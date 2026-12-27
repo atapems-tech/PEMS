@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1, e08): the user's filter and sort of a record grid by a lookup column whose label is a template, by its name:
+// the user's filter and sort of a record grid by a lookup column whose label is a template, by its name:
 //   "lookups": [ { "name": "requestedBy", "field": "requested-by", "label": "{first-name} {last-name}" } ]      a filter requestedBy contains "Ali", a sort by requestedBy
 // It is RecordLabelColumns for the labels that file leaves out. The value compared is the text the column shows (an empty part drops itself and its joining text, as EntityLabel.Format), so every
 // part must be a text of the target. Refused, as before, for a label the reader may not see: a target model whose read right, field right or row access keeps something from the reader, unless

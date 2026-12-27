@@ -11,7 +11,7 @@ using PEMS.Web.Helpers;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1067, SCRUM-1069: files made from the rows of grid data sources, served by GET /x/{key} like the PDF layouts.
+// files made from the rows of grid data sources, served by GET /x/{key} like the PDF layouts.
 //   a dataset of a file:  "datasets": { "order": { "source": "shop-order-print", "args": { "id": "param:id" }, "required": true } }
 //       the rows of a grid data source, read as the signed-in user with its own permission, gate and row access; args hands its filters over (param:x from the address, param:x? optional, literal:x);
 //       required: no row = no file (not found). The provider pdf takes the same dataset.
@@ -31,7 +31,7 @@ public static class FileDatasets
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:file.dataset");
 
-    /// <summary>SCRUM-1082: the dataset every PDF has without naming it: the organisation that runs the installation, from the letterhead settings of the server (name, address, phone, website, and
+    /// <summary>The dataset every PDF has without naming it: the organisation that runs the installation, from the letterhead settings of the server (name, address, phone, website, and
     /// contact: phone and website together), so a layout may print <c>{{site.name}}</c>.</summary>
     public const string Site = "site";
 
@@ -63,7 +63,7 @@ public static class FileDatasets
             var asked = filters.Append(new("pageSize", PEMS.Application.Grids.GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
             var result = await executor.QueryAsync(source, asked, culture, roles, userName, ct: ct);
             if (result.Status != DataStatus.Ok || result.Items is not { } items) return (result.Status == DataStatus.Ok ? DataStatus.Invalid : result.Status, []);
-            if (result.Total > MaxRows) return (DataStatus.Invalid, []);   // SCRUM-1384: the rows of a sheet or a layout are held, so more is refused, never cut
+            if (result.Total > MaxRows) return (DataStatus.Invalid, []);   // the rows of a sheet or a layout are held, so more is refused, never cut
             foreach (var item in items) rows.Add(JsonSerializer.SerializeToNode(item, Web));
             if (items.Count == 0 || rows.Count >= result.Total) break;
         }
@@ -150,7 +150,7 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
     }
 
     /// <summary>
-    /// SCRUM-1070: the datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else <c>all</c>) and <c>date</c> (the day as
+    /// the datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else <c>all</c>) and <c>date</c> (the day as
     /// yyyyMMdd), unless the workbook has a dataset of that name.
     /// </summary>
     public static IReadOnlyDictionary<string, JsonArray> Named(IReadOnlyDictionary<string, JsonArray> data, JsonArray? all, IReadOnlyList<JsonObject>? chosen, DateTime now)

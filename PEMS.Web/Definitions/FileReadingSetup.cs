@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1376: checks the inputs <c>ask</c>, <c>answer</c>, <c>table</c> and <c>head</c> of a source file-analysis when it is saved: every name is known, and every field a table fills is one the answer has.</summary>
+/// <summary>Checks the inputs <c>ask</c>, <c>answer</c>, <c>table</c> and <c>head</c> of a source file-analysis when it is saved: every name is known, and every field a table fills is one the answer has.</summary>
 public sealed class FileReadingSetup(List<DefinitionFieldError> errors)
 {
     private static readonly CatalogInputs AskInputs = CatalogInputs.Of("file-analysis.ask");

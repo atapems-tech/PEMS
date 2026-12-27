@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): `authority` of a flow transition: who may take the step is decided by a rule table (a model the customer edits), not by fixed roles.
+// `authority` of a flow transition: who may take the step is decided by a rule table (a model the customer edits), not by fixed roles.
 //   "authority": { "model": "shop.approval-rule", "where": { "is-active": true }, "order": "priority",
 //                  "range": { "value": "coalesce(record['current-value'], record.value, 0)", "min": "min-value", "max": "max-value" },
 //                  "equal": { "class": "class" }, "role": "approver-role", "none": "allow",

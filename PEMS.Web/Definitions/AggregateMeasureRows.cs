@@ -8,7 +8,7 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the one row of totals of an aggregate (no <c>groupBy</c>) as one row per measure, for a short list of counts
+/// the one row of totals of an aggregate (no <c>groupBy</c>) as one row per measure, for a short list of counts
 /// whose rows the definition names (a fixed set of statuses in a fixed order, a row that is zero included, a row that is not a status at all):
 /// <c>"measures": [ { "name": "open", "fn": "count", "where": { "Status": "Open" }, "label": { "en": "Open", "fa": "..." } }, ... ],
 /// "measureRows": { "label": "name", "value": "count", "skipZero": true, "largestFirst": true }</c>.

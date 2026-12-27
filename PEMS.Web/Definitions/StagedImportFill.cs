@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): the values a NEW record of a staged import takes at the commit from the rows it points to (profile property fill of record.import.stage). A line of a file names a
+// the values a NEW record of a staged import takes at the commit from the rows it points to (profile property fill of record.import.stage). A line of a file names a
 // master row by its text (a lookup); what the record must also keep of that master row at the moment it is written (a flag worked out from its limits, the profile it follows and the version
 // of it, the grade of a value on a scale of ranges) is read here, in the commit's transaction, just before the record is written. All of it is data of the profile; no module, model, table,
 // status or field name is known here.

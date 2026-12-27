@@ -7,10 +7,10 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1304 (E1-B12 of SCRUM-1250): the timers of the model flows. A record is in a status since the earliest <c>entered-at</c> of its open <c>[admin].[workflow-task]</c> rows for it
+/// the timers of the model flows. A record is in a status since the earliest <c>entered-at</c> of its open <c>[admin].[workflow-task]</c> rows for it
 /// (as B3 reads it); a timer is due <c>afterHours</c> later and again every <c>repeatHours</c>. A due timer notifies its roles once per window (de-duplicated by the notification's related
 /// type, as the record reminders are) or takes its transition as the system. A record that left the status has no open task there, so its timers stop.
-/// <para>SCRUM-1080: a timer with a <c>where</c> does not look at a status: <c>{ "where": { "letter-date": { "lt": "param:cutoff" } }, "age": { "setting": "Letters:ArchiveAfterYears", "unit": "years" },
+/// <para>A timer with a <c>where</c> does not look at a status: <c>{ "where": { "letter-date": { "lt": "param:cutoff" } }, "age": { "setting": "Letters:ArchiveAfterYears", "unit": "years" },
 /// "transition": "archive" }</c> takes the transition, as the system, on the rows of the where. <c>param:cutoff</c> is now minus the age; a setting that is missing or below 1 turns the timer off.</para>
 /// </summary>
 public static class ModelFlowTimers
@@ -95,12 +95,12 @@ public static class ModelFlowTimers
     private static Task<int> StepAsync(IServiceProvider services, RecordType type, IEnumerable<int> records, string step, CancellationToken ct)
         => ScheduledRuns.EachAsync(services, $"flow-timer:{type.Key}:{step}", records, async id => (await ModelFlows.TakeAsSystemAsync(services, type, id, step, ct)).Ok ? 1 : 0, ct);
 
-    /// <summary>SCRUM-1080: now minus the age the timer's setting names; null when the setting is missing or below 1.</summary>
+    /// <summary>Now minus the age the timer's setting names; null when the setting is missing or below 1.</summary>
     public static DateTime? Cutoff(FlowTimer timer, string? setting, DateTime now)
         => !int.TryParse(setting, NumberStyles.None, CultureInfo.InvariantCulture, out var age) || age is < 1 or > 10000 ? null
             : timer.AgeUnit switch { "years" => now.AddYears(-Math.Min(age, 1000)), "months" => now.AddMonths(-age), _ => now.AddDays(-age) };
 
-    /// <summary>SCRUM-1080: a timer of its own <c>where</c> takes its step on every row the where keeps.</summary>
+    /// <summary>A timer of its own <c>where</c> takes its step on every row the where keeps.</summary>
     private static async Task<int> RowsAsync(IServiceProvider services, RecordType type, FlowTimer timer, DateTime now, CancellationToken ct)
     {
         if (Cutoff(timer, timer.AgeSetting is { } key ? services.GetService<IConfiguration>()?[key] : null, now) is not { } cutoff) return 0;
@@ -114,7 +114,7 @@ public static class ModelFlowTimers
     }
 }
 
-/// <summary>appsettings <c>"ModelFlowTimers": { "Enabled": true, "EveryMinutes": 60, "Culture": "fa" }</c>: on by default (a flow without timers does nothing).</summary>
+/// <summary>Appsettings <c>"ModelFlowTimers": { "Enabled": true, "EveryMinutes": 60, "Culture": "fa" }</c>: on by default (a flow without timers does nothing).</summary>
 public sealed class ModelFlowTimerOptions
 {
     public bool Enabled { get; set; } = true;
@@ -122,7 +122,7 @@ public sealed class ModelFlowTimerOptions
     public string Culture { get; set; } = "fa";
 }
 
-/// <summary>SCRUM-1304 (E1-B12): the run of the flow timers, every <see cref="ModelFlowTimerOptions.EveryMinutes"/> (never at start-up); the logic is in <see cref="ModelFlowTimers"/>.</summary>
+/// <summary>The run of the flow timers, every <see cref="ModelFlowTimerOptions.EveryMinutes"/> (never at start-up); the logic is in <see cref="ModelFlowTimers"/>.</summary>
 public sealed class ModelFlowTimerBackgroundService(IServiceScopeFactory scopes, IOptions<ModelFlowTimerOptions> options, ILogger<ModelFlowTimerBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

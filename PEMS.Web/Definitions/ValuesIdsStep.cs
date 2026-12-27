@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1080: values.ids (a step): one list of the ids of a model out of several posted ones and a typed or imported list of names, for the write steps after it (a link list of a model).
+// values.ids (a step): one list of the ids of a model out of several posted ones and a typed or imported list of names, for the write steps after it (a link list of a model).
 //   { "as": "to", "handler": "values.ids", "values": { "group": "step:group.employees" },
 //     "parameters": { "target": "plant.person", "targetLabel": "{first-name} {last-name}", "from": [ "toEmployeeIds", "group" ],
 //       "typed": { "file": "recipientList", "by": [ "personnel-code", "email", "{first-name} {last-name}" ], "unmatched": { "fa": "...{count}...{names}", "en": "..." } },

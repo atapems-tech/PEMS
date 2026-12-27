@@ -4,14 +4,14 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>One aggregate column: its name in the row, the function (count, sum, avg, min, max), the index of the value it reads (null for count) and, for a filtered measure (SCRUM-1104), the
+/// <summary>One aggregate column: its name in the row, the function (count, sum, avg, min, max), the index of the value it reads (null for count) and, for a filtered measure, the
 /// index of the yes/no column that says whether a row counts for it (null = every row of the group).</summary>
 public sealed record AggregateMeasure(string Name, string Function, int? ValueIndex, int? FilterIndex = null)
 {
-    /// <summary>The function of a number the database counted already (SCRUM-1384): it is taken as it is, 0 without a row.</summary>
+    /// <summary>The function of a number the database counted already: it is taken as it is, 0 without a row.</summary>
     public const string Counted = "counted";
 
-    /// <summary>SCRUM-1384: the measure over the one row per group the database answers with; its value is in <paramref name="index"/>. A sum, an average or a bound of one value is that value.</summary>
+    /// <summary>The measure over the one row per group the database answers with; its value is in <paramref name="index"/>. A sum, an average or a bound of one value is that value.</summary>
     public static AggregateMeasure Grouped(JsonObject node, int index)
         => new(Str(node["name"])!, Str(node["fn"]) is "count" or "countDistinct" ? Counted : Str(node["fn"])!, index);
 }
@@ -40,7 +40,7 @@ public static class AggregateGroups
             IReadOnlyCollection<object?[]> rows = m.FilterIndex is int f ? group.Where(r => r[f] is true).ToList() : group;
             if (m.Function == "count") { row[m.Name] = rows.Count; continue; }
             if (m.Function == AggregateMeasure.Counted) { row[m.Name] = rows.FirstOrDefault()?[m.ValueIndex!.Value] ?? 0; continue; }
-            if (m.Function == "countDistinct") { row[m.Name] = rows.Select(r => r[m.ValueIndex!.Value]).Where(v => v is not null && v is not DBNull).Select(v => v!.ToString()).Distinct(StringComparer.Ordinal).Count(); continue; }   // SCRUM-1250 (wave 2c)
+            if (m.Function == "countDistinct") { row[m.Name] = rows.Select(r => r[m.ValueIndex!.Value]).Where(v => v is not null && v is not DBNull).Select(v => v!.ToString()).Distinct(StringComparer.Ordinal).Count(); continue; }
             var values = rows.Select(r => Number(r[m.ValueIndex!.Value])).Where(v => v.HasValue).Select(v => v!.Value).ToList();
             decimal? value = null;
             if (values.Count > 0)
@@ -63,8 +63,8 @@ public static class AggregateGroups
     }
 
     /// <summary>
-    /// SCRUM-1104: groups by the month (<c>yyyy-MM</c>) of the date in the first column; rows without a date are left out. With <paramref name="months"/>, only the months that end with the month of
-    /// <paramref name="now"/> are kept, each one present (a month without rows counts 0), oldest first. SCRUM-1087: with <paramref name="empty"/> every month between the first and the last one with
+    /// groups by the month (<c>yyyy-MM</c>) of the date in the first column; rows without a date are left out. With <paramref name="months"/>, only the months that end with the month of
+    /// <paramref name="now"/> are kept, each one present (a month without rows counts 0), oldest first. With <paramref name="empty"/> every month between the first and the last one with
     /// rows is present too, so a chart over time and a running total have no gap.
     /// </summary>
     public static List<Dictionary<string, object?>> Months(IEnumerable<object?[]> rows, string groupName, IReadOnlyList<AggregateMeasure> measures, int? months, DateTime now, bool empty = false)

@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1399: the steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same recordType and flow.
+// the steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same recordType and flow.
 //   { "handler": "workflow.start",  "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "permission": "Order.Approve" },
 //     "values": { "recordId": "step:order.id", "participants": "field:roles" } }
 //   { "handler": "workflow.cancel", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "transition": "cancel" }, "values": { "recordId": "field:id", "reason": "field:note" } }

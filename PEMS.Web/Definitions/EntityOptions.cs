@@ -17,7 +17,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler("entity-options"), IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
-    /// <summary>The most choices one list holds; a searched field (SCRUM-1384) reads them a page at a time.</summary>
+    /// <summary>The most choices one list holds; a searched field reads them a page at a time.</summary>
     public const int MostRows = 2000;
 
     public bool Searches(IReadOnlyDictionary<string, string?> parameters) => OptionSearch.InDatabase(parameters);
@@ -51,7 +51,7 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
         IQueryable<T> query = db.Set<T>().AsNoTracking();
         var x = Expression.Parameter(typeof(T), "x");
         if (request.Parameters.GetValueOrDefault("active") is { Length: > 0 } active) query = query.Where(Where<T>(Expression.Property(x, active), x));
-        if (request.Search is { } search)   // SCRUM-1384: pages need one order in the database
+        if (request.Search is { } search)   // pages need one order in the database
         {
             query = search.Narrow(query, value, label);
             foreach (var (field, i) in EntityLabel.Fields(label).Append(value).Select((f, i) => (f, i))) query = Ordered(query, field, then: i > 0);

@@ -64,9 +64,9 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     {
         foreach (var (name, _) in parameters ?? [])
             if (!Allowed.Contains(name)) errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash.");
-        foreach (var name in new[] { "multiple", "optional", "official", "hash" })   // SCRUM-1080
+        foreach (var name in new[] { "multiple", "optional", "official", "hash" })
             errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
-        if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 }) errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");   // SCRUM-1130
+        if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 }) errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");
         errors.ExpectRange(parameters?["maxFiles"], 1, 100, "/maxFiles", "maxFiles is a whole number from 1 to 100.");
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose record gets the file.");
@@ -92,10 +92,10 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         if (await ModelAttachments.SpecAsync(services, modelKey, ct) is not { } spec || ModelAttachments.ProfileOf(spec.Profile) is not { } profile)
             return ActionOutcome.NotSetUp;
 
-        // SCRUM-1080: "multiple": true stores every file of the field, "optional": true does nothing without one; all are checked before the first is stored
+        // "multiple": true stores every file of the field, "optional": true does nothing without one; all are checked before the first is stored
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
         if (files.Count == 0) return On(p["optional"]) ? Stored("") : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
-        if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)   // SCRUM-1130
+        if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)
             return ActionOutcome.Refused(fileField, Msg($"At most {most} files are allowed.", $"حداکثر {most} فایل مجاز است."));
         var names = new List<string>();
         foreach (var file in files)
@@ -119,7 +119,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             var name = ModelAttachments.NameOf(files.Count == 1 && Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
             string key;
             string? hash = null;
-            if (On(p["hash"]))   // SCRUM-1130
+            if (On(p["hash"]))
                 await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));
             await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
 
@@ -140,13 +140,13 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
 /// <summary>
 /// The decision of <c>/Files/Download</c> and <c>/Files/Preview</c> for a file that a model owns: a file whose link column a published model declares (<c>attachments.link</c>) opens for
-/// whoever may read that record (<see cref="ModelAttachments.MayReadRecordAsync"/>); when several models claim it, every one must allow it. SCRUM-1417: a file no link column ties to a record is the
+/// whoever may read that record (<see cref="ModelAttachments.MayReadRecordAsync"/>); when several models claim it, every one must allow it. A file no link column ties to a record is the
 /// file of the records that hold its number (<c>attachments.fields</c>), else a record of its own (<c>attachments.own</c>); a file no published model opens stays closed. Scoped: it reads with the
 /// request's services.
 /// </summary>
 public sealed class ModelAttachmentAccess(IServiceProvider services)
 {
-    /// <summary>SCRUM-1417: whether the user may open the file. Closed unless a published model says it is its own and opens it.</summary>
+    /// <summary>Whether the user may open the file. Closed unless a published model says it is its own and opens it.</summary>
     public async Task<bool> MayOpenAsync(IStoredFile attachment, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         if (await MayReadAsync(attachment, roles, userName, ct) is { } linked) return linked;
@@ -154,7 +154,7 @@ public sealed class ModelAttachmentAccess(IServiceProvider services)
         var holders = (await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct))
             .Select(m => ModelAttachments.HolderOf(m.Key, m.PayloadJson)).OfType<ModelFileHolder>().ToList();
         var files = holders.Where(h => h.Own is not null && ModelAttachments.IsFileModel(db, h.Model)).ToList();
-        // SCRUM-1402: the file of a record whose model is not served (its module is switched off, the model is not published)
+        // the file of a record whose model is not served (its module is switched off, the model is not published)
         if (ModelAttachments.HasRecord(db.Model, attachment, files.SelectMany(h => h.Own!).ToList())) return false;
         var held = false;
         foreach (var holder in holders)

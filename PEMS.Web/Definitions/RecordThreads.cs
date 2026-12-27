@@ -5,9 +5,9 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1082: the whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down to every answer.
+/// the whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down to every answer.
 /// <para>In a where: <c>"id": { "thread": { "parent": "answers", "of": "param:id" } }</c> keeps the rows of the thread the row <c>of</c> is in. Top level of a where only.</para>
-/// <para>SCRUM-1080: with <c>"up": true</c> only the row <c>of</c> and the rows above it: what it answers, what that answers, and so on.</para>
+/// <para>With <c>"up": true</c> only the row <c>of</c> and the rows above it: what it answers, what that answers, and so on.</para>
 /// <para>In the counts of a record grid: <c>{ "name": "inThread", "recordType": "m.note", "parent": "answers", "thread": true }</c>: how many rows of its thread the reader may see (at least 1).</para>
 /// Inactive rows are not walked, a loop in the data ends the walk, and at most <see cref="MaxLevels"/> levels are read each way. The rows shown or counted are always those the row access keeps.
 /// </summary>
@@ -50,7 +50,7 @@ public static class RecordThreads
         return firstOf.ToDictionary(f => f.Key, f => (IReadOnlySet<int>)members[f.Value]);
     }
 
-    /// <summary>SCRUM-1080: the row and the rows above it, at most <see cref="MaxLevels"/> of them; a loop in the data ends the walk. Pure over the read up.</summary>
+    /// <summary>The row and the rows above it, at most <see cref="MaxLevels"/> of them; a loop in the data ends the walk. Pure over the read up.</summary>
     public static async Task<IReadOnlySet<int>> UpAsync(int id, Func<IReadOnlyCollection<int>, Task<IReadOnlyDictionary<int, int?>>> parents)
     {
         var rows = new HashSet<int>();

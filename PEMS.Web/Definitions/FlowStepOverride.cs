@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350: two inputs of a flow step (section transitions).
+// two inputs of a flow step (section transitions).
 //   "deny": [ { "when": "...", "message": {...}, "override": ["Desk.Lead"] } ]
 //       a user with one of the named roles may take the step although the rule holds; the override is written to the authorization log in the step's transaction (who, which step, which
 //       record, the rule's message and the comment). Without "override" the rule refuses everyone.
@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 //       the step is refused without a comment.
 // Nothing here names a module.
 
-/// <summary>SCRUM-1350: the deny rules of a flow step some roles may pass, with a row in the authorization log.</summary>
+/// <summary>The deny rules of a flow step some roles may pass, with a row in the authorization log.</summary>
 public static class FlowStepOverride
 {
     public const string Property = "override";

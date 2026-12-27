@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374: the lookup columns of record.import. A sheet names a row of a list by its code, its name or one of its aliases; the field keeps the id of that row:
+// the lookup columns of record.import. A sheet names a row of a list by its code, its name or one of its aliases; the field keeps the id of that row:
 //   "columns": ["asset", "kind", "-", "note"], "key": "asset", "existing": "fill",
 //   "lookups": { "asset": { "name": "TagNumber" }, "department": { "code": "Code", "name": "Name", "aliases": "OtherNames" } }
 // The list is the target of the lookup field, read as the staged import reads it (StagedImportStageAction.LookupsAsync). Only an exact match of one active row counts (without case and double spaces):

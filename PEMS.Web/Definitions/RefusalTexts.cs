@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1383: the values a refusal text of a definition shows, the same words wherever a definition refuses (save rules, guards, unique rules, deny rules, refuse lists of steps and postings):
+// the values a refusal text of a definition shows, the same words wherever a definition refuses (save rules, guards, unique rules, deny rules, refuse lists of steps and postings):
 //   "message": { "en": "Only a sent letter is archived; this one is {row.status}.", "fa": "..." }
 //   {name}           a field of the record the rule is about (or a name of "show")
 //   {root.name}      a value of a root the condition reads: row, values, user, counts, line, balance ...

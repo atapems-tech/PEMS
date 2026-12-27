@@ -3,7 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1, e08): the path of a lookup (RecordLookupPaths) when the field itself does not point to the tree model:
+// the path of a lookup (RecordLookupPaths) when the field itself does not point to the tree model:
 //   "lookups": [ { "name": "location", "field": "location", "target": "plant.location", "label": "code", "path": true } ]        location is a lookup to an entity; the model on the same table is the tree
 //   "lookups": [ ..., { "name": "unitPath", "from": "unitId", "target": "plant.unit", "label": "code", "path": true } ]             the id is what an earlier lookup of the list gave
 // target is the model whose tree is read, with its own read right and row access or under the permission the lookup names. A model on another table than the field's entity is refused: the id

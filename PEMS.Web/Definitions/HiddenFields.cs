@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1268: the values of a data source that belong to a field the user may not read (the field's <c>read</c> roles). The record engine already sends such a value empty; with these names a page
+/// the values of a data source that belong to a field the user may not read (the field's <c>read</c> roles). The record engine already sends such a value empty; with these names a page
 /// and an export leave its column and label out too. A source that reads no record type hides nothing.
 /// </summary>
 public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry types)
@@ -23,7 +23,7 @@ public sealed class HiddenFields(IDefinitionStore store, RecordTypeRegistry type
 }
 
 /// <summary>
-/// SCRUM-1268: the hydrate stage of a page: the columns of a list and the values of a details view that show a field the user may not read are taken out of this request's copy of the page.
+/// the hydrate stage of a page: the columns of a list and the values of a details view that show a field the user may not read are taken out of this request's copy of the page.
 /// </summary>
 public sealed partial class HiddenFieldsHydrator(HiddenFields hidden) : IDefinitionHydrator
 {

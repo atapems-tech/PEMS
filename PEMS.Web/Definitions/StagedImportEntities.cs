@@ -10,7 +10,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, E1-b): the lookups of a staged import to platform entities, and the rows a commit creates when a lookup finds none. A model's lookup field that points to a catalog entity
+// the lookups of a staged import to platform entities, and the rows a commit creates when a lookup finds none. A model's lookup field that points to a catalog entity
 // (a model over its table) is resolved at stage by the entity's own properties (the profile's code, name, aliases and scope), and with "missing": "create" the commit finds or creates the row:
 // the profile's lookup names the entity properties to set (<c>create.values</c>, templates over the row's fields), the ones that must exist first (<c>requires</c>) and the scope of the match
 // (<c>scope</c>: entity property to a field of the row, the project of a document register). Rights decision: the stage runs with the profile's stage permission and the commit with its commit
@@ -30,7 +30,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
 
     private static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
 
-    /// <summary>SCRUM-1250 (MDR): a lookup the profile names without a model field: <c>{ entity, ... }</c> (the entity the key of the row stands for); the field of the model when it has one.</summary>
+    /// <summary>A lookup the profile names without a model field: <c>{ entity, ... }</c> (the entity the key of the row stands for); the field of the model when it has one.</summary>
     public static RecordField? FieldOf(RecordType type, string name, JsonObject? spec)
         => type.Field(name) ?? (Str(spec?["entity"]) is { Length: > 0 } entity
             ? new RecordField(name, "lookup", null, false, 0, 0, false, false, OldTargets.Model(ModelTargets.Platform + entity), null, null, null, null, null) { TargetLabel = (Str(spec?["label"]) ?? Str(spec?["name"])) is { } label ? OldTargets.Label(entity, label) : null }
@@ -60,7 +60,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         var agree = StagedImportConfirm.AgreeNames(spec);
         var names = new[] { code, title, aliases, parent, active }.Concat(agree).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
         var rows = await RowsAsync(entity, names, scope, ct);
-        // SCRUM-1350 (ERP round 1): parentCode { entity, code, source }: the code of the parent row of each candidate (the parent is named by its text in another column of the file)
+        // parentCode { entity, code, source }: the code of the parent row of each candidate (the parent is named by its text in another column of the file)
         Dictionary<int, string>? parentCodes = null;
         if (parent is not null && spec["parentCode"] is JsonObject parentCode && catalog.Get(Str(parentCode["entity"])) is { } parentEntity
             && Str(parentCode["code"]) is { } parentCodeName && parentEntity.Readable.Contains(parentCodeName))
@@ -82,7 +82,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     }
 
     /// <summary>
-    /// SCRUM-1350 (ERP round 1): the rows of a catalog entity for <see cref="StagedImportFill"/>, in key order: the one of key <paramref name="id"/> (when given) that also holds the
+    /// the rows of a catalog entity for <see cref="StagedImportFill"/>, in key order: the one of key <paramref name="id"/> (when given) that also holds the
     /// <paramref name="where"/> values. Each row has the entity's Readable properties and its key, nothing else; null when the entity is not in the catalog or a where name is not a Readable property.
     /// </summary>
     public async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>?> ReadAsync(string entityName, object? id, IReadOnlyDictionary<string, object?> where, CancellationToken ct)
@@ -125,7 +125,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
             if (!entity.Readable.Contains(n)) return $"'{n}' is not a readable property of {entity.Name}.";
         foreach (var (property, _) in spec["scope"] as JsonObject ?? [])
             if (!entity.Readable.Contains(property)) return $"'{property}' is not a readable property of {entity.Name}.";
-        if (spec["parentCode"] is JsonObject parentCode)   // SCRUM-1350 (ERP round 1): the parent entity and its code property
+        if (spec["parentCode"] is JsonObject parentCode)   // the parent entity and its code property
         {
             if (catalog.Get(Str(parentCode["entity"])) is not { } parentEntity) return $"'{Str(parentCode["entity"])}' is not an entity of the catalog.";
             if (Str(parentCode["code"]) is not { } parentCodeName || !parentEntity.Readable.Contains(parentCodeName)) return $"'{Str(parentCode["code"])}' is not a readable property of {parentEntity.Name}.";

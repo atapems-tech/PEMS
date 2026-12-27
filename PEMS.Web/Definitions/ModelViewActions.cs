@@ -8,13 +8,13 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1294 (IB1b): <c>workflow.move</c>, the move of a card on the board of a model's workflow (<c>m.x.move</c>). Parameters: <c>recordType</c> (the model <c>m.x</c>). Values: <c>id</c>, <c>to</c>
+/// <c>workflow.move</c>, the move of a card on the board of a model's workflow (<c>m.x.move</c>). Parameters: <c>recordType</c> (the model <c>m.x</c>). Values: <c>id</c>, <c>to</c>
 /// (the status the card was dropped on), <c>version</c> (the row version the board loaded) and an optional <c>comment</c>. The run is <see cref="ModelViews.WorkflowMoveAsync"/>.
 /// </summary>
 public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : DefinitionHandler(ScreenViews.WorkflowMoveHandler), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>
-    /// SCRUM-1283: the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>, which <see cref="ModelFlows.MoveAsync"/> asks first) without a row: false only when every live
+    /// the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>, which <see cref="ModelFlows.MoveAsync"/> asks first) without a row: false only when every live
     /// transition to the posted status is refused to these roles; true when none leads there (the run refuses that for another reason).
     /// </summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -47,7 +47,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
 }
 
 /// <summary>
-/// SCRUM-1294 (E2 IB1c): <c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>): a calendar day (<c>mode: day</c>, posts <c>{ id, date, version }</c>; the time of
+/// <c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>): a calendar day (<c>mode: day</c>, posts <c>{ id, date, version }</c>; the time of
 /// day and the duration kept), a timeline span (<c>span</c>, <c>{ id, start, end, version }</c>) or a lane (<c>lane</c>, <c>{ id, to, version }</c>). A record write (the edit permission before the
 /// run), then the checks in the scheduler's order (<see cref="ModelViews.MoveSteps"/>, ruling 2): the duration and the row, <c>deny</c>, <c>guards</c> (B5's shape through RecordRules), <c>check</c> (a B6 named check), then the write through
 /// <see cref="RecordWrites.UpdateAsync"/> with the posted version (stale: refused, nothing written).
@@ -111,12 +111,12 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                     if (Id(invocation) is not { } rowId || await RecordFields.RowAsync(db, type, rowId, ct) is not { } current
                         || !await RecordRowAccess.CanSeeAsync(db, type, rowId, invocation.Roles, invocation.UserName, ct)) return Stop(type.NotFound());
                     (id, row) = (rowId, current);
-                    return await RecordGates.RefusalAsync(services, db, type, p, rowId, invocation, ct) is { } gated ? Stop(gated) : null;   // SCRUM-1350: the named gate, as record.update asks it
+                    return await RecordGates.RefusalAsync(services, db, type, p, rowId, invocation, ct) is { } gated ? Stop(gated) : null;   // the named gate, as record.update asks it
                 case "duration":
                     moved = Moved(mode, row, startField!, endField!, values);
                     return moved.Refusal;
                 case "deny":
-                    return await RefusalTexts.DeniedAsync(services, db, type, p["deny"], row, invocation, ct);   // SCRUM-1350: with the user's employee, discipline and domain
+                    return await RefusalTexts.DeniedAsync(services, db, type, p["deny"], row, invocation, ct);   // with the user's employee, discipline and domain
                 case "guards":
                     if (RecordRules.Parse(p["guards"]) is not { Count: > 0 } guards) return null;
                     return RefusalTexts.Join((await RecordRules.CheckAsync(services, db, type with { Rules = guards }, row!, id, invocation.UserName, ct)).Select(RecordRules.MessageOf));
@@ -146,7 +146,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
 }
 
 /// <summary>
-/// SCRUM-1294 (E2 IB6b): <c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "recordType": "m.x", "file": {...}, "pins": {...} }</c>, posts
+/// <c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "recordType": "m.x", "file": {...}, "pins": {...} }</c>, posts
 /// <c>{ id, fileId, page, x, y, note }</c>), in the order of the old pin saves: the write right of the record (owner-edit; the pin model's own right does not stand in for it), then the posted
 /// file must be the previewed file of a record the user sees (<see cref="ScreenViews.PinSave"/>, ruling 4), then the pin is written through the record write (a new pin, or a pin of that record).
 /// </summary>
@@ -157,7 +157,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHa
     private static async Task<RecordType?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
         => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is { IsModel: true } type ? type : null;
 
-    /// <summary>SCRUM-1283: owner-edit, the write right of the record the file belongs to, the run's first check.</summary>
+    /// <summary>Owner-edit, the write right of the record the file belongs to, the run's first check.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);

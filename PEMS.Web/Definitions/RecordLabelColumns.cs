@@ -3,7 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086 (ERP finish B3): the user's filter and sort of a record grid by a lookup column, by its name:
+// the user's filter and sort of a record grid by a lookup column, by its name:
 //   "lookups": [ { "name": "categoryName", "field": "category", "label": "title" } ]      a facet or a column filter categoryName = "Pumps", a sort by categoryName
 // The value compared is the one the column shows: one label (not a template, a path or a set of columns) of the row the lookup points to. It is refused, as before, for a label the reader may not
 // see: a target model whose read right, field right or row access keeps something from the reader, unless the model labels the lookup itself (labelWith: model).
@@ -20,7 +20,7 @@ public static class RecordLabelColumns
     {
         if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field) || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup)
             return null;
-        // SCRUM-1364: the target is read under the permission the lookup names, when it names one; SCRUM-1398: or by a grant of the target that covers the label, as the column shows it
+        // the target is read under the permission the lookup names, when it names one; Or by a grant of the target that covers the label, as the column shows it
         var part = lookups!.OfType<JsonObject>().First(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase));
         if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
             || await LookupTargets.SeenAsync(services, lookup, model, part, [column.Label], roles, ct) is not { RowAccess: null } target

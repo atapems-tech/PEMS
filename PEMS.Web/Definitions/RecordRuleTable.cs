@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086 (batch B3): a rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. A certain match fills fields of the record, a likely one only makes a
+// a rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. A certain match fills fields of the record, a likely one only makes a
 // suggestion a person decides on. Two parts read one definition:
 //   the action record.apply-rules (with "start": true also run once at every start, for the rows that came in since):
 //   { "kind": "handler", "handler": "record.apply-rules", "permission": "X.Edit", "parameters": {

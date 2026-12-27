@@ -14,7 +14,7 @@ public static partial class ModelSchemaApplier
         private readonly List<SchemaChange> _planned = [];
         private readonly List<SchemaResult> _done = [], _ledger = [];
         private int _applied;
-        private bool? _canCreateSchema;   // SCRUM-1256: asked once, only when a schema is missing
+        private bool? _canCreateSchema;   // asked once, only when a schema is missing
 
         public async Task<SchemaRun> RunAsync(IReadOnlyList<string> modules, IReadOnlyList<IGrouping<string, ModelTable>> models, string actor, int? changeSet, ILogger? log)
         {
@@ -47,7 +47,7 @@ public static partial class ModelSchemaApplier
 
         private async Task ModelAsync(ModelTable read, bool schemaExists)
         {
-            if (read.Adopted && read.Fields.Count == 0) return;   // SCRUM-1302 (A7): no table of its own; SCRUM-1418: and no column of its own in the old one
+            if (read.Adopted && read.Fields.Count == 0) return;   // no table of its own; And no column of its own in the old one
             var where = $"model {read.Module}.{read.Slug}";
             if (await ReadingAsync(where, () => PlacedAsync(services, db, read, ct)) is not { Ok: true, Found: { } model }) return;
             if (model.Adopted && model.Store is null && services.GetService<EntityCatalog>() is not null)
@@ -70,7 +70,7 @@ public static partial class ModelSchemaApplier
             catch (DbException ex) { _problems.Add($"{where}: {ex.Message}"); return (false, default); }
         }
 
-        // SCRUM-1270: a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a change set publishes
+        // a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a change set publishes
         // the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it. Recovery: the move runs as one transaction (all or nothing);
         // a move that stopped halfway before that (the table transferred but not renamed, an empty model table made over it, a column not renamed, a choice not filled) is finished
         // the answer: whether the columns of the model may be planned now, and the table as it stands after the move
@@ -110,7 +110,7 @@ public static partial class ModelSchemaApplier
         {
             var (changes, refused) = ModelSchemaPlanner.Plan(model, existing);
             _problems.AddRange(refused);
-            // SCRUM-1418: without the right to alter the old table a new field waits and the model works on without it; a type change is refused with its publish
+            // without the right to alter the old table a new field waits and the model works on without it; a type change is refused with its publish
             if (model.Adopted && changes.Count > 0 && !await MayAlterAsync(db, model.Table, ct))
             {
                 if (changes.All(c => c.Change == "add-column" && c.Refusal is null)) { _problems.Add($"model {model.Module}.{model.Slug}: {ModelSql.NoAlterRight(model.Table)}"); return false; }
@@ -118,7 +118,7 @@ public static partial class ModelSchemaApplier
             }
             _planned.AddRange(changes);
             if (dryRun) return true;
-            if (changes.Any(c => c.Change == "rename-column" || c.Change == "fill-column" || c.Change == "add-default" || c.Refusal is not null))   // SCRUM-1418: a type change is done whole or not at all
+            if (changes.Any(c => c.Change == "rename-column" || c.Change == "fill-column" || c.Change == "add-default" || c.Refusal is not null))   // a type change is done whole or not at all
                 _applied += (await RunAllAsync(db, changes, model.Version, _ledger, _problems, ct)).Applied;
             else
                 foreach (var change in changes)
@@ -127,7 +127,7 @@ public static partial class ModelSchemaApplier
             return true;
         }
 
-        // SCRUM-1270 (recovery): a choice fill runs while a row waits for it, not only right after the move, so a fill that failed is done at the next start
+        // a choice fill runs while a row waits for it, not only right after the move, so a fill that failed is done at the next start
         private async Task FillAsync(ModelTable model, ModelLegacyChoice choice, ExistingTable existing)
         {
             var fill = ModelSchemaPlanner.FillChoice(model, choice);
@@ -137,7 +137,7 @@ public static partial class ModelSchemaApplier
             if (!dryRun && await ModelSchemaApplier.RunAsync(db, fill, model.Version, _ledger, _problems, ct)) _applied++;
         }
 
-        // SCRUM-1270: a value a customer added to the value list is kept in the rows (the engine keeps a choice a row holds); it is reported until it is one of the field's choices
+        // a value a customer added to the value list is kept in the rows (the engine keeps a choice a row holds); it is reported until it is one of the field's choices
         private async Task ReportHeldAsync(ModelTable model, ModelLegacyChoice choice)
         {
             List<string> held;

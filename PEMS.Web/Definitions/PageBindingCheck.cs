@@ -54,7 +54,7 @@ internal static class PageBindingCheck
             if (!(st[need] is JsonValue nv && nv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)nv))) errors.Required(at + "/" + need, need + " names a row property.");
     }
 
-    /// <summary>SCRUM-845: the items of a nav rail (the tag rail with counts beside the folders).</summary>
+    /// <summary>The items of a nav rail (the tag rail with counts beside the folders).</summary>
     private static void NavItems(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ni) { errors.WrongType(at, "navItems is an object (source, labelField, href, countField, keyField)."); return; }
@@ -64,7 +64,7 @@ internal static class PageBindingCheck
         foreach (var extra in ni.Select(x => x.Key).Where(k => k is not ("source" or "labelField" or "href" or "countField" or "keyField" or "dotField" or "depthField" or "flagField" or "flagIcon"))) errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of a navItems binding.");
     }
 
-    /// <summary>SCRUM-845: the comments of a comments-thread (the conversation of a letter).</summary>
+    /// <summary>The comments of a comments-thread (the conversation of a letter).</summary>
     private static void ThreadItems(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ti) { errors.WrongType(at, "threadItems is an object (source, authorField, textField, whenField, statusField, toneField, href, actionLabel)."); return; }
@@ -75,7 +75,7 @@ internal static class PageBindingCheck
         foreach (var extra in ti.Select(x => x.Key).Where(k => k is not ("source" or "authorField" or "textField" or "whenField" or "statusField" or "toneField" or "href" or "actionLabel"))) errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of a threadItems binding.");
     }
 
-    /// <summary>SCRUM-1012, SCRUM-1249: the entries of a workflow-history timeline.</summary>
+    /// <summary>The entries of a workflow-history timeline.</summary>
     private static void WorkflowHistory(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject wh) { errors.WrongType(at, "workflowHistory is an object (source)."); return; }
@@ -98,7 +98,7 @@ internal static class PageBindingCheck
         }
     }
 
-    /// <summary>SCRUM-944: the part once per row; map feeds its options.</summary>
+    /// <summary>The part once per row; map feeds its options.</summary>
     private static void Each(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ea) { errors.WrongType(at, "each is an object (source, map, top, sort)."); return; }
@@ -108,14 +108,14 @@ internal static class PageBindingCheck
         foreach (var extra in ea.Select(x => x.Key).Where(k => k is not ("source" or "map" or "top" or "sort"))) errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of an each binding.");
     }
 
-    /// <summary>The labels and series of a chart; a gauge reads one number of the first row (SCRUM-944).</summary>
+    /// <summary>The labels and series of a chart; a gauge reads one number of the first row .</summary>
     private static void Chart(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ch) { errors.WrongType(at, "chart is an object (source, labelField, series)."); return; }
         Source(ch["source"], at, errors);
         if (ch["kind"] is JsonValue gk && gk.GetValueKind() == JsonValueKind.String && (string?)gk == "gauge")
         {
-            // SCRUM-944: a gauge reads one number of the first row
+            // a gauge reads one number of the first row
             if (!(ch["valueField"] is JsonValue gvf && gvf.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)gvf))) errors.Required(at + "/valueField", "A gauge needs valueField, the row property of its number.");
             return;
         }
@@ -125,7 +125,7 @@ internal static class PageBindingCheck
         if (ch["series"] is not JsonArray sa || sa.Count == 0 || sa.Any(x => !(x is JsonObject xo && xo["field"] is JsonValue xf && xf.GetValueKind() == JsonValueKind.String))) errors.Required(at + "/series", "series is a list of { field, name, color }.");
     }
 
-    /// <summary>SCRUM-600: one row of a grid data source for a details part.</summary>
+    /// <summary>One row of a grid data source for a details part.</summary>
     private static void Record(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject rec) { errors.WrongType(at, "record is an object (source, idField, id)."); return; }
@@ -134,7 +134,7 @@ internal static class PageBindingCheck
         if (!firstRow && !(rec["idField"] is JsonValue iv && iv.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)iv))) errors.Required(at + "/idField", "idField names the row property of the id.");
         if (!firstRow && !(rec["id"] is JsonValue idv2 && idv2.GetValueKind() == JsonValueKind.String)) errors.Required(at + "/id", "id is text, usually {{params.id}}.");
         if (rec["map"] is { } map && !(map is JsonObject mo && mo.All(m => m.Value is JsonValue mv && mv.GetValueKind() == JsonValueKind.String))) errors.WrongType(at + "/map", "map is an object: option name to row property.");
-        RecordNumberText.Check(rec[RecordNumberText.Key], rec["map"], at, errors);   // SCRUM-1087
+        RecordNumberText.Check(rec[RecordNumberText.Key], rec["map"], at, errors);
         if (rec["showWhen"] is { } showWhen)
         {
             if (showWhen is JsonValue swv && swv.GetValueKind() == JsonValueKind.String)
@@ -144,7 +144,7 @@ internal static class PageBindingCheck
             }
             else errors.WrongType(at + "/showWhen", "showWhen is an expression (text) over record.");
     }
-    // SCRUM-1185: "empty" sets inputs when the source has no row (a fa/en text, or a plain value), e.g. { "value": { "en": "No employee is linked.", "fa": ... } }
+    // "empty" sets inputs when the source has no row (a fa/en text, or a plain value), e.g. { "value": { "en": "No employee is linked.", "fa": ... } }
     if (rec["empty"] is { } emptyNode)
     {
         if (emptyNode is not JsonObject emptyInputs || emptyInputs.Count == 0) errors.WrongType(at + "/empty", "empty is an object: input name -> a fa/en text or a value, used when there is no row.");
@@ -155,7 +155,7 @@ internal static class PageBindingCheck
     foreach (var extra in rec.Select(x => x.Key).Where(k => k is not ("source" or "idField" or "id" or "map" or "first" or "showWhen" or "empty" or RecordNumberText.Key))) errors.Unknown(at + "/" + extra, $"'{extra}' is not a property of a record binding.");
     }
 
-    /// <summary>SCRUM-1419: <c>fill</c> names its source, and the list option its rows go into.</summary>
+    /// <summary><c>fill</c> names its source, and the list option its rows go into.</summary>
     private static void Fill(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject fill) { errors.WrongType(at, "fill is an object (source, into, top)."); return; }

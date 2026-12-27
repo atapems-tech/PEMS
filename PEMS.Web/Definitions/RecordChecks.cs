@@ -10,7 +10,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1123: record-checks, a data source that judges ONE record by a named list of checks: one row per check with its answer and its text. The page shows the rows, an action refuses by them (the step
+// record-checks, a data source that judges ONE record by a named list of checks: one row per check with its answer and its text. The page shows the rows, an action refuses by them (the step
 // rows.read over this source, then a refusal of values.compute), so the list a user sees and the list that stops an action are one definition.
 //   { "kind": "grid", "provider": "record-checks", "permission": "Module.View", "parameters": {
 //       "recordType": "shop.order", "when": "record.state in ['open', 'held']",
@@ -250,7 +250,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         }
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(fact["recordType"]), ct) is not { } found)
             throw new GridQueryException("A fact of the checks names an unknown record type.");
-        if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;   // SCRUM-1398
+        if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;
         var (type, db, parameters) = (RecordAccess.EveryRow(found), services.GetRequiredService<PEMSDbContext>(), new List<object?>());
         var filter = new RecordFilter(type, parameters);
         await filter.WhereAsync(services, fact["where"] as JsonObject, Value, request.UserName, ct);

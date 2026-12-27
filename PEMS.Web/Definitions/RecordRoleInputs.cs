@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): a record that names a role in a text field (a rule table that says which role decides).
+// a record that names a role in a text field (a rule table that says which role decides).
 //
 // 1. The choices of that field: the role names, or only the roles that hold a permission.
 //      { "kind": "provider", "provider": "role-options", "parameters": { "permission": "Shop.Approve" } }

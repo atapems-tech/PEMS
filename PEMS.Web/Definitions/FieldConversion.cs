@@ -1,10 +1,10 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1418: a value to convert: the SQL that reads it, the SQL type it is stored as (<see cref="RecordSql.Declared"/>) and the field type it was stored for (null: not known).</summary>
+/// <summary>A value to convert: the SQL that reads it, the SQL type it is stored as (<see cref="RecordSql.Declared"/>) and the field type it was stored for (null: not known).</summary>
 public sealed record StoredValue(string Sql, string Declared, string? Type);
 
 /// <summary>
-/// SCRUM-1418: the SQL that turns a stored value into the value of a field of another type, or into NULL when it does not fit. A value goes through one text form first (<see cref="Text"/>), so every
+/// the SQL that turns a stored value into the value of a field of another type, or into NULL when it does not fit. A value goes through one text form first (<see cref="Text"/>), so every
 /// type has one way in and one way out. Only what comes back whole fits: 12.7 is no whole number, a text longer than the field is not cut, and a date is a day of the Gregorian calendar written
 /// year first (a Persian year would be read as another day). Pure.
 /// </summary>

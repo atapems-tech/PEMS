@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-939, G-12 (owner decision 2026-12-03): every form chooses where a link to it opens, its own page (the default, as at the baseline) or the shared form
+/// G-12 (owner decision 2026-12-03): every form chooses where a link to it opens, its own page (the default, as at the baseline) or the shared form
 /// dialog (<c>"openIn": "dialog"</c> in the form definition). The layout writes the keys of the dialog forms on <c>&lt;body data-pems-dialog-forms&gt;</c>; the grid
 /// script opens a dialog only for a link to one of them (or a link with its own modal flag). The list is worked out again only when a published form changes.
 /// </summary>
@@ -35,7 +35,7 @@ public static class FormOpenTargets
     }
 
     /// <summary>
-    /// SCRUM-1225: the entries of the dialog list for one form. A plain form: its key when it opens in the dialog. A form with modes: its key and its old
+    /// the entries of the dialog list for one form. A plain form: its key when it opens in the dialog. A form with modes: its key and its old
     /// <c>{key}-create</c> / <c>{key}-edit</c> keys when every mode opens in the dialog; otherwise <c>{key}/{mode}</c> and the old key of each mode that does
     /// (pems-grid.js takes the mode of a link from <c>formMode</c>, else a record id in the address means edit).
     /// </summary>
@@ -45,7 +45,7 @@ public static class FormOpenTargets
         try { if (!string.IsNullOrWhiteSpace(payloadJson)) node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson); }
         catch (JsonException) { }
         if (!FormModes.HasModes(node)) { if (OpensInDialog(payloadJson)) yield return key; yield break; }
-        var dialogModes = FormModes.Offered(node).Where(m => OpensInDialog(FormModes.Apply(node!, m).ToJsonString())).ToList();   // SCRUM-1270: of the modes the form offers
+        var dialogModes = FormModes.Offered(node).Where(m => OpensInDialog(FormModes.Apply(node!, m).ToJsonString())).ToList();   // of the modes the form offers
         if (dialogModes.Count == 2) yield return key;
         foreach (var mode in dialogModes)
         {

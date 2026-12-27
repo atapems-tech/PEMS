@@ -1,6 +1,6 @@
 namespace PEMS.Application.Definitions;
 
-/// <summary>SCRUM-591: one grant of a role to a definition.</summary>
+/// <summary>One grant of a role to a definition.</summary>
 public sealed record DefinitionGrantRecord(string Kind, string Key, string RoleName, string Effect);
 
 /// <summary>Reads the grants of a definition (stage 2 of the pipeline asks for them).</summary>

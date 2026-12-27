@@ -4,7 +4,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1302 (A13 rest, for E2 IB5): the two inputs of a model's derived form that are not plain values.
+// the two inputs of a model's derived form that are not plain values.
 // - A file field: the posted file of its form field is stored by file.upload (the upload guard, the field's profile and limit, the model's folder; RecordFiles.UploadParameters) before the
 //   write, and the field takes the stored key. An edit without a new file keeps the old key.
 // - A reference field (A8): a value set or changed points to an owner row the user may edit (the owner's edit permission and, for a model, its row access), so a preset owner from the

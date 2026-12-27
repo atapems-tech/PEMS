@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 3, model basis, E6): where the page of a record of a document type is, is a part of the model that holds the record. The model's section link
+// where the page of a record of a document type is, is a part of the model that holds the record. The model's section link
 //   "link": { "EngineeringDocument": { "address": "/EngineeringDocuments/Details/{id}" }, "kind:Vendor": [ { "model": "vdr.item", "id": "DocumentId", "when": "VendorId" } ] }
 // maps the name of a document type (an entity name, or kind:<DocumentKind> for a document no entity of the product stands for) to one entry or a list of entries { address | model, id, when },
 // tried in order (DocumentLinks.Target reads them). The types no model holds yet stay in the documentTargets of the module settings; both are merged, a model's entry first.

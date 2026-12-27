@@ -4,7 +4,7 @@ namespace PEMS.Application.Numbering;
 public sealed record CodeListMatch(int Id, string Code);
 
 /// <summary>
-/// SCRUM-1250 (wave 2g): finds the row of a code list that fits a raw text (a short code, an alias, a name) by a NAMED matcher. The matchers are data, the <c>codeMatchers</c> group of the module
+/// finds the row of a code list that fits a raw text (a short code, an alias, a name) by a NAMED matcher. The matchers are data, the <c>codeMatchers</c> group of the module
 /// settings (<see cref="PEMS.Application.Definitions.ModuleSettings.CodeMatchers"/>): each names the entity of the list, its code, name, alias and active properties and the steps tried in order
 /// (code, alias, name, near, contains). One engine serves the number patterns (<c>{code:matcher}</c>) and the imports; no list is named in C#. The active rows are read once per instance.
 /// </summary>

@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1070: the live statuses of a model's published flow, in the order the flow lists them, as grid data for an administration page:
+/// the live statuses of a model's published flow, in the order the flow lists them, as grid data for an administration page:
 /// <c>{ "kind": "grid", "provider": "flow-statuses", "permission": "Shop.Admin", "parameters": { "recordType": "shop.order", "responsible": true } }</c>. Rows: slug, order (1..n), title,
 /// responsibilityKey (the responsibilities that own the status, the first that applies wins), condition (when each applies). <c>responsible</c>: only the statuses a responsibility owns.
 /// No row while the model has no published flow.

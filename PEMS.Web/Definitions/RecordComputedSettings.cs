@@ -6,7 +6,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The row a computed field reads as <c>settings.x</c>. <c>"settings": "shop.limits"</c> is the newest active row of that model (SCRUM-1027). SCRUM-1417: a table of steps is
+/// The row a computed field reads as <c>settings.x</c>. <c>"settings": "shop.limits"</c> is the newest active row of that model. A table of steps is
 /// <c>"settings": { "recordType": "shop.price-step", "upTo": "limit", "of": "amount" }</c>: the active row with the smallest <c>limit</c> that is not under the record's <c>amount</c>; a row without a
 /// limit is the last step. So the limits stand in a table an administrator edits, never in the expression.
 /// </summary>

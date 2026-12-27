@@ -9,7 +9,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1300 (E2-IC1b): the cut-over of the EF entity flows, once per model whose published flow has an EF <c>legacy</c> block, at start after the module-data appliers (the admin tables exist then).
+/// the cut-over of the EF entity flows, once per model whose published flow has an EF <c>legacy</c> block, at start after the module-data appliers (the admin tables exist then).
 /// In one transaction per model: the status column is mapped through <c>legacy.values</c> (the column decides first; an unmapped value or a disagreeing instance is reported and the column wins);
 /// an agreeing running instance carries its open task and candidates over unchanged; the old instance history (Map 2) and every <c>legacy.histories</c> table become model history rows, merged in
 /// time order and not de-duplicated; the running instances of that business-object type are closed as <c>Migrated</c>; a ledger row makes it run once. SQL Server only: an in-memory world skips it.
@@ -58,7 +58,7 @@ public static class EntityFlowCutoverRun
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
                 report = [];
                 held = !await new Run(services, db, type, flow, legacy, report).CutOverAsync(ct);
-                // SCRUM-1250 (E9): a row no case holds for undoes the whole cut-over of the model; nothing is written, not even the ledger row, so the next start runs it again
+                // a row no case holds for undoes the whole cut-over of the model; nothing is written, not even the ledger row, so the next start runs it again
                 if (held) { await tx.RollbackAsync(ct); return; }
                 var clean = report.Count == 0;
                 await RecordDb.ExecuteAsync(db, ModelSql.Ledger,
@@ -88,7 +88,7 @@ public static class EntityFlowCutoverRun
         public async Task<bool> CutOverAsync(CancellationToken ct)
         {
             var field = ModelFlow.StatusField(type)!.Name;
-            // SCRUM-1250 (E9): the cases read the stored value as the table holds it (the raw column, before an adopted model's value map)
+            // the cases read the stored value as the table holds it (the raw column, before an adopted model's value map)
             var rawColumn = ModelAdoptions.WriteColumn(type, field, null).Column;
             var select = $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field)}, {rawColumn} FROM {RecordSql.Quoted(type.Key)};";
             var rows = await RecordDb.RowsAsync(db, select, [], ["id", "status", "raw"], ct);
@@ -124,7 +124,7 @@ public static class EntityFlowCutoverRun
             var instance = old.Newest.GetValueOrDefault(id);
             var running = instance is { Status: "Running" };
             var stage = running && instance!.CurrentStage is { } current ? EntityFlowCutover.StageKey(legacy, current.BusinessStatus, current.Name) : null;
-            // SCRUM-1386: a row on a stage an administrator added goes on from the step before it; the open lines of the added stage are not those of that step
+            // a row on a stage an administrator added goes on from the step before it; the open lines of the added stage are not those of that step
             var before = instance is null ? null : LegacyStages.Before(instance, old.Known, old.Steps, old.Stages);
             if (before is not null)
             {
@@ -133,7 +133,7 @@ public static class EntityFlowCutoverRun
             }
             if (legacy.Cases.Count > 0)
             {
-                // SCRUM-1250 (E9): strict: the first case that holds decides; none holds is an unknown combination, which holds the whole cut-over back
+                // strict: the first case that holds decides; none holds is an unknown combination, which holds the whole cut-over back
                 var raw = row.GetValueOrDefault("raw") is { } rawValue ? Convert.ToString(rawValue, CultureInfo.InvariantCulture) : null;
                 var lines = running ? await OpenLinesAsync(instance!, ct) : [];
                 var roles = lines.Select(l => l.AssignedToRole).ToList();
@@ -155,12 +155,12 @@ public static class EntityFlowCutoverRun
 
             // the open task: only from a running instance that agrees with the column (a disagreeing one would hand its candidates a status they were not resolved for)
             if (running && decision is { InstanceStep: true, Report: null, Status: { } open }) await CarryAsync(id, open, instance!, await OpenLinesAsync(instance!, ct), ct);
-            if (EntityFlowCutover.TakesUp(legacy, flow, decision, running)) await legacy.Unstarted!.TakeUpAsync(services, db, type, flow, id, decision.Status!, ct);   // SCRUM-1069
+            if (EntityFlowCutover.TakesUp(legacy, flow, decision, running)) await legacy.Unstarted!.TakeUpAsync(services, db, type, flow, id, decision.Status!, ct);
             else if (decision is { Report: null, Status: { } entered }) await GoOnAsync(id, entered, before, instance, ct);
             return true;
         }
 
-        /// <summary>SCRUM-1386: a record that stood on an added stage (<paramref name="before"/> is the step before it) enters its status; for any other nothing happens.</summary>
+        /// <summary>A record that stood on an added stage (<paramref name="before"/> is the step before it) enters its status; for any other nothing happens.</summary>
         private async Task GoOnAsync(int id, string status, string? before, WorkflowInstance? instance, CancellationToken ct)
         {
             if (before is null || flow.Status(status) is not { Final: false }) return;
@@ -179,7 +179,7 @@ public static class EntityFlowCutoverRun
             var task = await _write.OpenTaskAsync(id, status, carried.EnteredAt, carried.State, carried.Details, ct);
             foreach (var candidate in carried.Candidates) await _write.AddCandidateAsync(task, candidate, ct);
             if (entered.Vote is not { } vote) return;
-            // SCRUM-1250 (E9): the votes of the old stage's lines go on, so its participants vote on and a vote already given counts
+            // the votes of the old stage's lines go on, so its participants vote on and a vote already given counts
             var stage = instance.CurrentStageId!.Value;
             var votes = await db.WorkflowInstanceStages.AsNoTracking().Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.WorkflowStageId == stage)
                 .OrderBy(s => s.WorkflowInstanceStageId).Select(s => new OldLine(s.AssignedToRole, s.AssignedToEmployeeId, s.Status, s.Decision, s.ActionDate)).ToListAsync(ct);
@@ -231,13 +231,13 @@ public static class EntityFlowCutoverRun
     }
 }
 
-/// <summary>SCRUM-1300 (E2-IC1b): runs <see cref="EntityFlowCutoverRun"/> once at start (after the module-data appliers, which run before the host starts); problems are logged.</summary>
+/// <summary>Runs <see cref="EntityFlowCutoverRun"/> once at start (after the module-data appliers, which run before the host starts); problems are logged.</summary>
 public sealed class EntityFlowCutoverStart(IServiceScopeFactory scopes, ILogger<EntityFlowCutoverStart> log) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
     {
         using var scope = scopes.CreateScope();
-        // SCRUM-1359: under the start lock, so two instances that start together never both carry a model over (the ledger row is read before the transaction)
+        // under the start lock, so two instances that start together never both carry a model over (the ledger row is read before the transaction)
         await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(),
             scope.ServiceProvider.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), log, cancellationToken);
         foreach (var problem in await EntityFlowCutoverRun.ApplyAsync(scope.ServiceProvider, cancellationToken))

@@ -7,10 +7,10 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1199..1202: the generic definition editor. One stored page (definition-editor) shows any definition of any kind at a JSON Pointer; these providers only shape rows,
+// the generic definition editor. One stored page (definition-editor) shows any definition of any kind at a JSON Pointer; these providers only shape rows,
 // the kinds' schemas and validators decide what is expected and what is wrong. No kind, module or screen is named here.
 
-/// <summary>The addresses of the editor: open a part, the form that edits a value of a given type (a fa/en text side by side, a single value, or SCRUM-1268 the inputs of a part), and its JSON.</summary>
+/// <summary>The addresses of the editor: open a part, the form that edits a value of a given type (a fa/en text side by side, a single value, or the inputs of a part), and its JSON.</summary>
 public static class DefinitionEditorLinks
 {
     public static string Open(string reference, string pointer)
@@ -29,7 +29,7 @@ public static class DefinitionEditorLinks
         return $"/f/{form}?ref={Uri.EscapeDataString(reference)}&pointer={Uri.EscapeDataString(pointer)}&back={Uri.EscapeDataString(back)}{typed}";
     }
 
-    /// <summary>SCRUM-1269: the definition as it will look, with sample rows; with <paramref name="set"/> every draft of that change set counts.</summary>
+    /// <summary>The definition as it will look, with sample rows; with <paramref name="set"/> every draft of that change set counts.</summary>
     public static string Preview(string reference, int? set = null)
         => $"/preview/definition?ref={Uri.EscapeDataString(reference)}{(set is null ? "" : $"&set={set}")}";
 
@@ -42,7 +42,7 @@ public static class DefinitionEditorLinks
 public static class DefinitionEditorPayload
 {
     /// <summary>
-    /// SCRUM-1316: the definition as the engines get it, also one a stored container holds: its old document in the container's open draft, otherwise in its published version. SCRUM-767: found by
+    /// the definition as the engines get it, also one a stored container holds: its old document in the container's open draft, otherwise in its published version. Found by
     /// <see cref="ServedDefinitions"/>, the lookup the designers and the workbench change it by, so a row of the editor shows the value its form opens and replaces.
     /// </summary>
     public static async Task<(ServedDefinition? Served, ServedPayload? Payload)> LoadAsync(IDefinitionService definitions, string reference, CancellationToken ct)
@@ -56,7 +56,7 @@ public static class DefinitionEditorPayload
 }
 
 /// <summary>
-/// The properties a kind expects at a pointer of one definition (SCRUM-1199), filters <c>ref</c> (appKey:kind:key) and <c>pointer</c> (default the root). The schema is the kind's declared one
+/// The properties a kind expects at a pointer of one definition, filters <c>ref</c> (appKey:kind:key) and <c>pointer</c> (default the root). The schema is the kind's declared one
 /// (<see cref="IDefinitionKindSchema"/>) merged with one inferred from the kind's published definitions; under the <c>options</c> of a component instance (an object with <c>component</c>)
 /// it is the manifest of that component. Rows: name, type, required, present (in this definition), seen (present / parents), examples, description, source, pointer, editUrl, openUrl (a part with parts of its own).
 /// </summary>
@@ -98,8 +98,8 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes, Co
 }
 
 /// <summary>
-/// Every finding of the kind's validator for a payload (SCRUM-1200), with its JSON Pointer; a kind that is not registered or a validator that fails answers one finding at the root.
-/// SCRUM-1317: a stored container (model, flow, screen, module) is checked as the store checks it on publish (<see cref="DefinitionMembers.ContainerErrors"/>), not by its kind's flat shape.
+/// Every finding of the kind's validator for a payload, with its JSON Pointer; a kind that is not registered or a validator that fails answers one finding at the root.
+/// a stored container (model, flow, screen, module) is checked as the store checks it on publish (<see cref="DefinitionMembers.ContainerErrors"/>), not by its kind's flat shape.
 /// </summary>
 public static class DefinitionEditorProblems
 {
@@ -120,8 +120,8 @@ public static class DefinitionEditorProblems
     }
 
     /// <summary>
-    /// SCRUM-1259: the findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen against its model);
-    /// SCRUM-1317: of every definition a container gives, as the store asks them (<see cref="DefinitionMembers.KeyedErrorsAsync"/>).
+    /// the findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen against its model);
+    /// of every definition a container gives, as the store asks them (<see cref="DefinitionMembers.KeyedErrorsAsync"/>).
     /// </summary>
     public static async Task<IReadOnlyList<DefinitionFieldError>> OfAsync(IServiceProvider services, DefinitionSummary definition, string payload, CancellationToken ct)
     {
@@ -137,7 +137,7 @@ public static class DefinitionEditorProblems
         var (served, version) = await DefinitionEditorPayload.LoadAsync(definitions, reference, ct);
         if (served is null || version?.OwnJson is not { } document) return null;
         var problems = (await OfAsync(services, served.Summary, served.IsMember ? document : version.RowPayload, ct)).ToList();
-        // SCRUM-1250 (N5): what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
+        // what nothing reads in a container, as validate and publish tell it (against the published version, so a row already stored shows nothing new)
         if (!served.IsMember)
             problems.AddRange(PEMS.Persistence.Services.DefinitionService.UnreadErrors(served.Row.Kind, version.RowPayload, (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson));
         return (served, version, document, problems);
@@ -148,8 +148,8 @@ public static class DefinitionEditorProblems
 }
 
 /// <summary>
-/// Every problem of one definition by pointer (SCRUM-1200), filter <c>ref</c> (appKey:kind:key): the findings of the kind's validator for the open draft (otherwise the published version). Rows: rowId, pointer,
-/// code, message, openUrl (the editor at the part that holds the problem) and editUrl (the form for the value at the pointer). SCRUM-767: a container shows the problems of everything it holds (its
+/// Every problem of one definition by pointer, filter <c>ref</c> (appKey:kind:key): the findings of the kind's validator for the open draft (otherwise the published version). Rows: rowId, pointer,
+/// code, message, openUrl (the editor at the part that holds the problem) and editUrl (the form for the value at the pointer). A container shows the problems of everything it holds (its
 /// publish is refused for any of them); one inside another definition is opened under that definition's own reference.
 /// </summary>
 public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-problems"), IGridDataProvider
@@ -181,7 +181,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
 }
 
 /// <summary>
-/// SCRUM-767: from a pointer into a container's payload to the reference and pointer under which the editor shows that part: a definition the container holds is opened by its own reference, and the
+/// from a pointer into a container's payload to the reference and pointer under which the editor shows that part: a definition the container holds is opened by its own reference, and the
 /// head's sections are the old document of the container's own reference (<see cref="DefinitionSections.Heads"/>). A payload that is not a sectioned container has no places: its pointers are its own.
 /// </summary>
 public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
@@ -192,7 +192,7 @@ public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
     /// <summary>The member that holds the pointer, the pointer inside it and its document; null when no member does (a finding in the head already has the old document's pointer).</summary>
     public (string Reference, string Pointer, JsonNode? Document)? MemberAt(string pointer)
         => _held.FirstOrDefault(d => !d.Own && (pointer == d.Pointer || pointer.StartsWith(d.Pointer + "/", StringComparison.Ordinal))) is { } member
-            ? (Reference(member), DefinitionEditorProblems.Normalize(member.Inside(pointer)), DefinitionEditorPayload.Parse(member.PayloadJson)) : null;   // SCRUM-1250: a module menu's places are translated
+            ? (Reference(member), DefinitionEditorProblems.Normalize(member.Inside(pointer)), DefinitionEditorPayload.Parse(member.PayloadJson)) : null;   // a module menu's places are translated
 
     /// <summary>Where the editor opens a part of the container as it is stored: in a member, in the head's old document, or at the root of what is nearest.</summary>
     public (string Reference, string Pointer) StoredAt(string reference, string pointer)
@@ -214,9 +214,9 @@ public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
 }
 
 /// <summary>
-/// The difference between the published version of a shipped definition and the payload the product ships (SCRUM-1201, over <see cref="IDefinitionService.GetUpstreamAsync"/>, SCRUM-448), filter <c>ref</c>.
+/// The difference between the published version of a shipped definition and the payload the product ships (over <see cref="IDefinitionService.GetUpstreamAsync"/>), filter <c>ref</c>.
 /// Rows: rowId, pointer, change, published, shipped, and for the definition customized, upstreamChanged, shippedVersion, basedOnShippedVersion, publishedVersion, truncated, openUrl. A definition the product
-/// does not ship, or one with nothing different, has no rows. SCRUM-1317: an old definition a stored container holds shows the difference of that member between the container's published
+/// does not ship, or one with nothing different, has no rows. An old definition a stored container holds shows the difference of that member between the container's published
 /// and shipped versions (<see cref="IDefinitionService.GetHeldUpstreamAsync"/>; its own row is archived), with pointers into the old document, which the editor opens by the same reference.
 /// </summary>
 public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-upstream"), IGridDataProvider
@@ -229,7 +229,7 @@ public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) 
         if (await ServedDefinitions.FindAsync(definitions, reference, drafts: false, ct) is not { } served) return ([], 0);
         var upstream = served.IsMember ? await definitions.GetHeldUpstreamAsync(served.Held!, ct) : await definitions.GetUpstreamAsync(served.Row.Id, ct);
         if (!upstream.Success) return ([], 0);
-        // SCRUM-767: a container's own row is reset as a whole, so it shows every difference; a part of another definition is opened under that definition's reference
+        // a container's own row is reset as a whole, so it shows every difference; a part of another definition is opened under that definition's reference
         var places = served.Held is { SameRow: true } ? new DefinitionPlaces(served.Row, (await ServedDefinitions.PublishedAsync(definitions, served.Row, ct))?.PayloadJson) : null;
         var rows = Rows(reference, upstream.Value!, places);
         var page = Math.Max(1, request.Grid.Page);
@@ -252,7 +252,7 @@ public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) 
     }
 }
 
-/// <summary>SCRUM-1217: the part of a component's options schema one group (settings or inputs) of a rendered component holds.</summary>
+/// <summary>The part of a component's options schema one group (settings or inputs) of a rendered component holds.</summary>
 internal static class ManifestGroups
 {
     public static JsonNode Of(ComponentManifest manifest, string group)

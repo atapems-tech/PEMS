@@ -6,12 +6,12 @@ using PEMS.Application.Expressions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1082: the parts of a record where that a folder list needs.
+/// the parts of a record where that a folder list needs.
 /// <para><c>"$all": [ { ... }, { ... } ]</c>: every group holds, so two <c>exists</c> may stand in one where.</para>
 /// <para>On an <c>exists</c>: <c>"department": "DepartmentId"</c> (the member names the reader's department); <c>"onBehalf": { "model": "m.delegation", "giver": "from", "taker": "to", "expr": "..." }</c>
 /// (the user columns name somebody who handed their work to the reader, by a row of the model that holds <c>expr</c>); <c>"under": { "member": "tag", "model": "m.tag", "parent": "parent", "id": "param:tagId" }</c>
 /// (the member is that row or a row below it in its tree, four levels in all; <c>owner</c>: only shared rows and the reader's own).</para>
-/// <para>SCRUM-1082: a value of the <c>where</c> of an <c>exists</c> may be operators: <c>"status": { "ne": "Completed" }</c>, <c>"due-date": { "lt": "$now" }</c> (eq, ne, gt, gte, lt, lte, in, notIn, null).</para>
+/// <para>A value of the <c>where</c> of an <c>exists</c> may be operators: <c>"status": { "ne": "Completed" }</c>, <c>"due-date": { "lt": "$now" }</c> (eq, ne, gt, gte, lt, lte, in, notIn, null).</para>
 /// A part that is not set up keeps no row: it never widens the read.
 /// </summary>
 public static class RecordWhereGroups

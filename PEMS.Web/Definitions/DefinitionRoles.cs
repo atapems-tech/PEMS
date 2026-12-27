@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1111 (ERP finish B3): "roles": ["SystemAdmin"] on a data source or an action, beside "permission": only a user in one of the roles may read or run it. Both must hold when both are
+// "roles": ["SystemAdmin"] on a data source or an action, beside "permission": only a user in one of the roles may read or run it. Both must hold when both are
 // written. It is for a part that no permission of the matrix describes (an administration page that belongs to a role). It never widens anything: a list that cannot be read lets nobody in.
 public static class DefinitionRoles
 {
@@ -39,7 +39,7 @@ public static class DefinitionRoles
     /// <summary>Whether the user has one of the roles that are <paramref name="wanted"/>; null wants none.</summary>
     internal static bool HasOne(IEnumerable<string>? wanted, IReadOnlyCollection<string> roles) => wanted is null || wanted.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
-    /// <summary>SCRUM-1283: an executor's own decision before a run or a read: the permission of the definition (with its grants), its roles, and the roles its handler or provider asks for.</summary>
+    /// <summary>An executor's own decision before a run or a read: the permission of the definition (with its grants), its roles, and the roles its handler or provider asks for.</summary>
     public static async Task<bool> MayAsync(IDefinitionAccess access, string kind, string key, JsonObject root, IReadOnlyCollection<string>? wanted, IReadOnlyCollection<string> roles, CancellationToken ct)
         => await access.CanOpenAsync(kind, key, Str(root["permission"]), roles, ct) && Allow(root, roles) && HasOne(wanted, roles);
 }

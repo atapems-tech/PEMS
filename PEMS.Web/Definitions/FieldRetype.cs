@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1418: the values of a column on their way to another type, as the FROM of a statement: <c>t</c> the table, <c>v.[v0]</c> the text form of the value there is, <c>n.[new]</c> what it becomes.</summary>
+/// <summary>The values of a column on their way to another type, as the FROM of a statement: <c>t</c> the table, <c>v.[v0]</c> the text form of the value there is, <c>n.[new]</c> what it becomes.</summary>
 public sealed record FieldValues(string From)
 {
     private const string Unfit = "NULLIF(v.[v0], N'') IS NOT NULL AND n.[new] IS NULL";
@@ -27,7 +27,7 @@ public sealed record FieldValues(string From)
 }
 
 /// <summary>
-/// SCRUM-1418: a declared type change (<see cref="FieldChange"/>) of a field that has values: a new column of the new type takes the place of the old one, which stays whole beside it. In a column the
+/// a declared type change (<see cref="FieldChange"/>) of a field that has values: a new column of the new type takes the place of the old one, which stays whole beside it. In a column the
 /// engine made, the old one is renamed to an archive (<c>[due~1]</c>: no slug has a <c>~</c>); a column of an adopted table stays as it is and the field gets its own <c>[x-due]</c>. The values that
 /// fit are filled in from the column there was and, where that is empty, from the newest archive of the same type (so a change back or an undo brings back what did not fit). Pure; the applier runs
 /// the steps in one transaction.

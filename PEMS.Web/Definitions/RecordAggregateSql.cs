@@ -3,7 +3,7 @@ using System.Globalization;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1384: the grouped read of <see cref="RecordAggregateProvider"/>. The database groups the rows the filter keeps (row access, where and page filters) and works out the measures, so a total is
+/// the grouped read of <see cref="RecordAggregateProvider"/>. The database groups the rows the filter keeps (row access, where and page filters) and works out the measures, so a total is
 /// over every row, however many there are; what is read is one row per group: the group values, then a value per measure. <c>@p0</c> is the most groups to read.
 /// </summary>
 public static class RecordAggregateSql

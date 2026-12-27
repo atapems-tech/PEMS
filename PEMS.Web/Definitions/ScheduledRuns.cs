@@ -26,7 +26,7 @@ internal static class ScheduledRuns
         }
     }
 
-    /// <summary>SCRUM-1384: does <paramref name="work"/> for each record once; one that fails is logged and the next ones go on. The sum of what the work counts.</summary>
+    /// <summary>Does <paramref name="work"/> for each record once; one that fails is logged and the next ones go on. The sum of what the work counts.</summary>
     public static async Task<int> EachAsync(IServiceProvider services, string what, IEnumerable<int> records, Func<int, Task<int>> work, CancellationToken ct)
     {
         var count = 0;

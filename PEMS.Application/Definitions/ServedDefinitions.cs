@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>SCRUM-767: where a reference <c>appKey:kind:key</c> is stored: the row that is read and changed, and, when a stored container holds the definition, what it holds there.</summary>
+/// <summary>Where a reference <c>appKey:kind:key</c> is stored: the row that is read and changed, and, when a stored container holds the definition, what it holds there.</summary>
 /// <param name="Row">The row: the container, or the definition's own row.</param>
 /// <param name="Held">The definition inside the container <paramref name="Row"/> (a member, or its head); null for a row that is read as it is.</param>
 public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Held)
@@ -29,7 +29,7 @@ public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Hel
     }
 }
 
-/// <summary>SCRUM-767: the open draft of a served definition, otherwise its published version: the row's payload, and the definition's own document in it.</summary>
+/// <summary>The open draft of a served definition, otherwise its published version: the row's payload, and the definition's own document in it.</summary>
 public sealed record ServedPayload(DefinitionVersionInfo Info, string RowPayload, string? OwnJson, bool IsDraft)
 {
     /// <summary>The definition's own document as JSON; null when the payload does not hold it.</summary>
@@ -37,7 +37,7 @@ public sealed record ServedPayload(DefinitionVersionInfo Info, string RowPayload
 }
 
 /// <summary>
-/// SCRUM-767: the one lookup by which a definition is read and changed under its own kind and key, wherever it is stored. The editor, the designers, the workbench, the history, the export and the
+/// the one lookup by which a definition is read and changed under its own kind and key, wherever it is stored. The editor, the designers, the workbench, the history, the export and the
 /// preview ask it, so what is shown and what is changed is always the same document: a definition a container holds is read from the container and put back at its place there, and a container
 /// that is its own head (a model, screen or module kept under its old key) is shown and changed as that old document; the other definitions it holds are opened by their own references.
 /// </summary>
@@ -46,7 +46,7 @@ public static class ServedDefinitions
     public const string BadReference = "The reference is appKey:kind:key.";
 
     /// <summary>
-    /// SCRUM-1358: the mark at the end of a reference (<c>appKey:kind:key@stored</c>) that asks for the row as it is stored: a container with all its sections, not the old document it gives back
+    /// the mark at the end of a reference (<c>appKey:kind:key@stored</c>) that asks for the row as it is stored: a container with all its sections, not the old document it gives back
     /// as its head. The editor, its forms and the designer operations get the reference from each other, so the whole editor then shows and changes the sections themselves (a model's
     /// <c>import</c>, a screen's <c>replaces</c>, a module's <c>contents</c>: places no old document has). Every check of the container still runs when the draft is saved, validated and published.
     /// </summary>
@@ -72,7 +72,7 @@ public static class ServedDefinitions
             ? IsStored(reference) ? StoredAsync(definitions, appKey, kind, key, ct) : FindAsync(definitions, appKey, kind, key, drafts, ct)
             : Task.FromResult<ServedDefinition?>(null);
 
-    // SCRUM-1358: the row itself, read and changed as it is stored (nothing is held: the document is the row's payload); SCRUM-88: the row that holds the definition, when it is held by another
+    // the row itself, read and changed as it is stored (nothing is held: the document is the row's payload); The row that holds the definition, when it is held by another
     private static async Task<ServedDefinition?> StoredAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
     {
         var holder = await definitions.HolderAsync(appKey, kind, key, ct) is { SameRow: false } held ? await definitions.FindAsync(held.ContainerAppKey, held.ContainerKind, held.ContainerKey, ct) : null;
@@ -121,7 +121,7 @@ public static class ServedDefinitions
         }
         if (Parse(draft.Value!.PayloadJson) is not { } root) return (false, "The draft is not a JSON object.");
         var published = (await PublishedAsync(definitions, row, ct))?.PayloadJson;
-        // SCRUM-1358: the sections are changed in a draft that has them; a flat draft over a container is its head's old document alone
+        // the sections are changed in a draft that has them; a flat draft over a container is its head's old document alone
         if (IsStored(reference) && DefinitionSections.IsContainerKind(row.Kind) && !DefinitionSections.IsSectioned(row.Kind, root)
             && Parse(published) is { } stored && DefinitionSections.IsSectioned(row.Kind, stored))
             return (false, $"The draft of the {row.Kind} {row.Key} is its old document alone: publish or discard it, then change the sections.");

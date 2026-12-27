@@ -10,7 +10,7 @@ using static PEMS.Web.Definitions.EntityExpressions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: the rows of a table that can have no model (a view whose key is a text), under the rights of its registration:
+/// the rows of a table that can have no model (a view whose key is a text), under the rights of its registration:
 /// <c>{ "kind": "grid", "provider": "entity", "parameters": { "entity": "DefinitionGrantSummary", "fields": ["Kind", "RoleCount"], "search": ["Kind"], "sort": ["Kind", "-RoleCount"] } }</c>.
 /// Every other table is read by the record sources.
 /// </summary>
@@ -51,7 +51,7 @@ public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalo
         foreach (var row in await query.ApplyGridSort(asked, columns).Paged(asked).ToListAsync(ct))
         {
             var cells = shown.ToDictionary(f => EntityCatalog.Camel(f.Name), f => Cell(f.GetValue(row)));
-            cells.TryAdd("id", cells[EntityCatalog.Camel(entity.KeyProperty)]);   // SCRUM-1350: the key under the name a record source gives it
+            cells.TryAdd("id", cells[EntityCatalog.Camel(entity.KeyProperty)]);   // the key under the name a record source gives it
             rows.Add(cells);
         }
         return (rows, total);

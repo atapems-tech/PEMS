@@ -10,7 +10,7 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1418: <c>Designer.TypeChange</c>; see <see cref="IFieldTypeChanges"/>. It counts with the very SQL the change fills the new column with (<see cref="FieldRetype.Values"/>).</summary>
+/// <summary><c>Designer.TypeChange</c>; see <see cref="IFieldTypeChanges"/>. It counts with the very SQL the change fills the new column with (<see cref="FieldRetype.Values"/>).</summary>
 public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionStore store, IDefinitionImpact impact, ICurrentUserContext user) : IFieldTypeChanges
 {
     private const int MostSamples = 10, MostPlaces = 50;

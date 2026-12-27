@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1399: where a record stands in a flow. The flow of a record's own status keeps the place in the status field. A flow beside a record ("of": "shop.order" in place of "model") is an approval
+// where a record stands in a flow. The flow of a record's own status keeps the place in the status field. A flow beside a record ("of": "shop.order" in place of "model") is an approval
 // that runs next to the status: its place is the open task under its own address, so it has no column, no page and no right of its own. It is started, moved and stopped by the steps workflow.start,
 // workflow.transition and workflow.cancel ("flow": "shop.order-approval"), and it may run again after its end.
 
@@ -85,12 +85,12 @@ public static class FlowPlace
             RecordSql.IsModelKey(flow, out var module, out var model);
             return await RecordDb.ExecuteAsync(db, Hold, [module, model, id, stored, userName], ct) > 0;
         }
-        // SCRUM-1323 (G-WA): the status column as the table stores it (an adopted entity's own values), and only the stamp columns the table has
+        // the status column as the table stores it (an adopted entity's own values), and only the stamp columns the table has
         var (column, storedTo) = ModelAdoptions.WriteColumn(type, field.Name, to);
         var parameters = new List<object?> { storedTo, PEMS.Application.Common.ActorName.Resolve(userName), id };
         var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = @p3";
         if (stored is not null) parameters.Add(stored);
-        return await RecordAudit.UpdateAsync(db, type, $"{column} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2 AND {still}", parameters,   // SCRUM-1250: with its audit row
+        return await RecordAudit.UpdateAsync(db, type, $"{column} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2 AND {still}", parameters,   // with its audit row
             new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = to }, userName, ct) > 0;
     }
 

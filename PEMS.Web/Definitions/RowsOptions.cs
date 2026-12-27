@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1349, 1111 (batches B5 and B3): the <c>rows-options</c> provider: the choices of a form field are the rows of a grid data source, whatever its provider is (a list, a rows-pipeline), for
+/// the <c>rows-options</c> provider: the choices of a form field are the rows of a grid data source, whatever its provider is (a list, a rows-pipeline), for
 /// a label that takes more than one model (a looked-up name, a count, a computed text):
 /// <c>{ "provider": "rows-options", "parameters": { "source": "open-orders", "args": { "site": "param:site?" }, "value": "id", "label": "{number} - {title}", "maxRows": 500 } }</c>.
 /// <c>value</c> names the column that is posted (default <c>id</c>); <c>label</c> is a column, or a text with {column} places in which an empty part drops itself with its joining text, as the label

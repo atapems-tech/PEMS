@@ -15,8 +15,8 @@ internal static class EntityAccess
         => (e.WriteRoles is null || InRole(e.WriteRoles, roles)) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct);
 
     /// <summary>
-    /// SCRUM-1171: the properties this user may read: every readable one with the entity's read permission and roles (<see cref="EntityRegistration.Readable"/> itself), else the fields of the read
-    /// grants whose permission (SCRUM-1181: or one of whose roles) the user holds (the roles of the full read do not apply to a grant), else null (nothing).
+    /// the properties this user may read: every readable one with the entity's read permission and roles (<see cref="EntityRegistration.Readable"/> itself), else the fields of the read
+    /// grants whose permission (or one of whose roles) the user holds (the roles of the full read do not apply to a grant), else null (nothing).
     /// </summary>
     public static async Task<IReadOnlySet<string>?> ReadableAsync(IServiceProvider scope, EntityRegistration e, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
@@ -30,6 +30,6 @@ internal static class EntityAccess
         return granted;
     }
 
-    /// <summary>SCRUM-1171: whether <paramref name="readable"/> covers every name a read uses; the full read covers all, as before (its names are checked when the definition loads).</summary>
+    /// <summary>Whether <paramref name="readable"/> covers every name a read uses; the full read covers all, as before (its names are checked when the definition loads).</summary>
     public static bool Covers(IReadOnlySet<string> readable, EntityRegistration e, IEnumerable<string> names) => ReferenceEquals(readable, e.Readable) || names.All(readable.Contains);
 }

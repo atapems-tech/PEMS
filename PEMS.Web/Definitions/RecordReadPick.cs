@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): two inputs of a record.read with a match, for a row that must be chosen and never guessed:
+// two inputs of a record.read with a match, for a row that must be chosen and never guessed:
 //   "orderExpr": "row['on-hand'] - row['reserved']"      the rows are ordered by what the expression over the row gives ("desc": the largest first); rows that give the same are taken by id, the lowest first
 //   "agree": { "fields": ["store", "bin"], "message": { "fa": "...", "en": "..." } }      every row of the match holds the same values in these fields (an empty value is a value), else the step refuses
 //                                                        with the message ({name} shows a value of the step)
@@ -17,7 +17,7 @@ public static class RecordReadPick
     public const string OrderExpr = "orderExpr", Agree = "agree";
     public const int MaxFields = 5;
     private static readonly IReadOnlyCollection<string> Roots = ["row"];
-    /// <summary>SCRUM-1383: what the text of <c>agree</c> may show: the values of the step, and <c>{rows.field}</c>, the different values of a field in the rows of the match.</summary>
+    /// <summary>What the text of <c>agree</c> may show: the values of the step, and <c>{rows.field}</c>, the different values of a field in the rows of the match.</summary>
     private static readonly IReadOnlyCollection<string> AgreeRoots = ["values", "rows"];
 
     /// <summary>The load-time check of the two inputs.</summary>

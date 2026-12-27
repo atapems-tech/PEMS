@@ -5,10 +5,10 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1080 (Robust Flexible DEC, engine extend): reminders.run, a button that sends the reminders of the named models now, without waiting for the daily run:
+// reminders.run, a button that sends the reminders of the named models now, without waiting for the daily run:
 //   { "handler": "reminders.run", "parameters": { "recordTypes": ["shop.order", "shop.order-line"] } }
 // Every reminder of these models without a time of its own is run, also one with "daily": false. A reminder sent twice on one day takes the place of the earlier one (RecordReminders). It
-// returns sent, the number of notifications; SCRUM-1385: recordTypes as { "orders": "shop.order", "lines": "shop.order-line" } also returns the number of each name. The action's own permission or roles say who may press it: the texts are the system's, to the people the records name.
+// returns sent, the number of notifications; RecordTypes as { "orders": "shop.order", "lines": "shop.order-line" } also returns the number of each name. The action's own permission or roles say who may press it: the texts are the system's, to the people the records name.
 
 public sealed class RemindersRunAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:reminders.run")), IActionHandler, IStepResultKeys
 {

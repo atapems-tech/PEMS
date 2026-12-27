@@ -6,7 +6,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1420: the page on which the users see the records of a model, for the link after a publish: the one its list names, its list in the menu or its first one, the page under its own key, or the page of the menu whose
+/// the page on which the users see the records of a model, for the link after a publish: the one its list names, its list in the menu or its first one, the page under its own key, or the page of the menu whose
 /// first list reads the model (of several the one named after the model). Null when there is none: a wrong address is worse than no link.
 /// </summary>
 public static partial class ModelUsersPage

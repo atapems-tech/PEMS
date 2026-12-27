@@ -8,11 +8,11 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1290 (E2 IA4a, Robust Flexible DEC: engine): the pure template and error-report builders of the generic staged import (parity item 26).
+// the pure template and error-report builders of the generic staged import (parity item 26).
 // Reused: the workbook shape of the earlier service import templates (bold header row, one example row, fitted columns) and error reports
 // (Row, Reference, Status, Message; one line per message; rows not accepted or with messages), the `columns` forms of record.import.stage
 // and its staged-import-row fields. Extended: the headers come from the import profile (the stage action's parameters), the texts are fa+en
-// by culture and a Persian report reads right to left. SCRUM-1305 (IA4b): wired by the record.import.template and .errors handlers below.
+// by culture and a Persian report reads right to left. Wired by the record.import.template and .errors handlers below.
 
 /// <summary>Builds the template workbook of an import profile and the error report of its staged rows. Pure: no database, no services.</summary>
 public static class StagedImportFiles
@@ -62,7 +62,7 @@ public static class StagedImportFiles
         var placed = new Dictionary<int, TemplateColumn>();
         foreach (var c in columns.Where(c => c.Position is not null)) placed.TryAdd(c.Position!.Value, c);
         var next = 1;
-        // SCRUM-1250 (use train 1): template.order names the fields (or headers) in the order of the template's columns; a stored definition does not keep the order of the keys of columns
+        // template.order names the fields (or headers) in the order of the template's columns; a stored definition does not keep the order of the keys of columns
         var order = ((parameters["template"] as JsonObject)?["order"] as JsonArray)?.Select(o => Str(o)).Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o!.Trim()).ToList() ?? [];
         int Rank(TemplateColumn c) { var at = order.FindIndex(o => string.Equals(o, c.Field, StringComparison.Ordinal) || string.Equals(o, c.Header, StringComparison.Ordinal)); return at < 0 ? int.MaxValue : at; }
         foreach (var c in columns.Where(c => c.Position is null).OrderBy(Rank))
@@ -83,7 +83,7 @@ public static class StagedImportFiles
         }
         ws.Row(headerRow).Style.Font.Bold = true;
         ws.Columns().AdjustToContents();
-        foreach (var reference in references ?? [])   // SCRUM-1111 (ERP finish B3): the lists the file may name, for the one who fills it
+        foreach (var reference in references ?? [])   // the lists the file may name, for the one who fills it
         {
             var sheet = wb.AddWorksheet(SheetName(reference.Name) ?? "Reference");
             for (var c = 0; c < reference.Headers.Count; c++) sheet.Cell(1, c + 1).Value = reference.Headers[c];
@@ -199,10 +199,10 @@ public static class StagedImportFiles
 }
 
 /// <summary>
-/// <c>record.import.template</c> (SCRUM-1305, E2-A IA4b): downloads the template workbook of an import profile (<see cref="StagedImportFiles.Template"/>). With <c>profile</c> it reads
+/// <c>record.import.template</c>: downloads the template workbook of an import profile (<see cref="StagedImportFiles.Template"/>). With <c>profile</c> it reads
 /// the stage action of that key (<see cref="StagedImportProfile.OfAsync"/>); without, its own <c>columns</c>, <c>header</c>, <c>skipRows</c>, <c>sheets</c> and <c>template</c> are the profile.
 /// The right is the one of staging: the profile's <c>permissions.stage</c>, else the target's create right. The run and the gate call the same check.
-/// SCRUM-1250 (use train 1): without <c>recordType</c> and <c>profile</c> it is the template of a workbook import that is not staged (the strategy import): its own columns and example
+/// without <c>recordType</c> and <c>profile</c> it is the template of a workbook import that is not staged (the strategy import): its own columns and example
 /// are the template, and the action definition's own permission decides who may download it (an action that declares none serves the template, which holds no data, to every
 /// signed-in user, so a definition gives the permission of the import it belongs to). <c>fileName</c> (without extension) names the file; default the profile's name.
 /// </summary>
@@ -212,7 +212,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
     public const string XlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private static readonly Regex FileName = new("^[A-Za-z0-9._ -]{1,80}$", RegexOptions.Compiled);
 
-    /// <summary>SCRUM-1250: a template of its own columns with no record type and no profile (the definition's permission decides).</summary>
+    /// <summary>A template of its own columns with no record type and no profile (the definition's permission decides).</summary>
     private static bool Standalone(JsonObject? p) => p is not null && p["recordType"] is null && p["profile"] is null;
 
     protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
@@ -249,7 +249,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
 }
 
 /// <summary>
-/// <c>record.import.errors</c> (SCRUM-1305, E2-A IA4b): downloads the error report of a staged batch (<see cref="StagedImportFiles.ErrorReport"/>) in the user's culture: the rows not
+/// <c>record.import.errors</c>: downloads the error report of a staged batch (<see cref="StagedImportFiles.ErrorReport"/>) in the user's culture: the rows not
 /// committed or with messages. The batch is posted as <c>id</c> (or <c>batchField</c>); it must be of the action's record type and profile, as for the commit. The right is the one of
 /// staging (the profile's <c>permissions.stage</c>, else the target's create right) and the read right of staged-import-row.
 /// </summary>

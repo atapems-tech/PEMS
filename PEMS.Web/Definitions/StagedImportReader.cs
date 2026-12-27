@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1288 (E2-A, slice IA1; Robust Flexible DEC, generic engine): the staged import reader v2. Pure: it turns an XLSX or CSV stream and the
+/// the staged import reader v2. Pure: it turns an XLSX or CSV stream and the
 /// reader part of a <c>record.import.stage</c> profile into rows of field texts, with no database and no record type. It carries the reading rules
 /// of the old per-pipeline importers as data: the sheet choice (all, first, named, most rows, skip words), the header row (fixed, or detected
 /// by key words with the best score), header aliases after normalising, columns by position, a skip-row-when-blank field, typed and text dates,
@@ -33,9 +33,9 @@ public static class StagedImportReader
         /// <summary><c>all</c>, <c>first</c>, <c>named</c> or <c>most-rows</c>.</summary>
         public string SheetMode { get; init; } = "first";
         public string? SheetName { get; init; }
-        /// <summary>SCRUM-1250 (wave 2, E1-a): in mode <c>first</c> a sheet whose name contains one of these words (case-insensitive) is taken before the first sheet.</summary>
+        /// <summary>In mode <c>first</c> a sheet whose name contains one of these words (case-insensitive) is taken before the first sheet.</summary>
         public IReadOnlyList<string> SheetPrefer { get; init; } = [];
-        /// <summary>SCRUM-1250 (wave 2, E1-a): the repeated column blocks (<see cref="StagedImportGroups"/>); each becomes the child rows of its data row.</summary>
+        /// <summary>The repeated column blocks (<see cref="StagedImportGroups"/>); each becomes the child rows of its data row.</summary>
         public IReadOnlyList<StagedImportGroups.Spec> Groups { get; init; } = [];
         /// <summary>Sheets whose name contains one of these words (case-insensitive) are not read, except a sheet chosen by name.</summary>
         public IReadOnlyList<string> SkipSheetWords { get; init; } = [];
@@ -44,16 +44,16 @@ public static class StagedImportReader
         public HeaderDetect? Detect { get; init; }
         /// <summary><c>skip-sheet</c> or <c>refuse</c>; null means refuse for one sheet and skip-sheet for mode all.</summary>
         public string? Missing { get; init; }
-        /// <summary>SCRUM-1250 (wave 2, MDR): a blank header cell (a merged heading) takes the header of the nearest filled cell to its left.</summary>
+        /// <summary>A blank header cell (a merged heading) takes the header of the nearest filled cell to its left.</summary>
         public bool FillBlankHeaders { get; init; }
-        /// <summary>SCRUM-1250 (wave 2, MDR): a header that stands over several columns reads the last filled one (<c>last</c>), not the first.</summary>
+        /// <summary>A header that stands over several columns reads the last filled one (<c>last</c>), not the first.</summary>
         public bool RepeatedLast { get; init; }
         /// <summary>Fields whose column must be in the header row.</summary>
         public IReadOnlyList<string> RequiredHeaders { get; init; } = [];
         public IReadOnlyList<Column> Columns { get; init; } = [];
         /// <summary>A row whose value for this field is blank is skipped silently.</summary>
         public string? SkipRowWhenBlank { get; init; }
-        /// <summary>SCRUM-1350 (ERP round 1): <c>skipRowWhen: { "allBlank": [fields] }</c>: a row whose listed fields are all blank is skipped without a word.</summary>
+        /// <summary><c>skipRowWhen: { "allBlank": [fields] }</c>: a row whose listed fields are all blank is skipped without a word.</summary>
         public IReadOnlyList<string> SkipRowWhenAllBlank { get; init; } = [];
         /// <summary>A field that takes the sheet name.</summary>
         /// <summary>Fields read as dates: a typed date cell, else a text date parsed invariant first, then in the current culture.</summary>
@@ -136,7 +136,7 @@ public static class StagedImportReader
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups = null);
 
     /// <summary>A sheet that was read: its header row (0 when none) and its header texts that no column of the profile names.</summary>
-    /// <param name="Headers">SCRUM-1250 (ERP round 1): the header text of each column as written (index 0 is column 1), for the cells a profile keeps (<see cref="StagedImportUse.Cells"/>).</param>
+    /// <param name="Headers">the header text of each column as written (index 0 is column 1), for the cells a profile keeps (<see cref="StagedImportUse.Cells"/>).</param>
     public sealed record Sheet(string Name, int HeaderRow, IReadOnlyList<string> UnrecognisedColumns, IReadOnlyList<string>? Headers = null);
 
     /// <summary>The rows and sheets read, the sheets skipped, or a refusal of the whole file (fa and en).</summary>

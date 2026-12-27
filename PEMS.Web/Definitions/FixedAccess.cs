@@ -7,7 +7,7 @@ using PEMS.Persistence.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: the fixed access of a model (<see cref="FixedModels"/>). Its read roles decide every read and its write roles every write: a permission, all rows or open counts that another
+/// the fixed access of a model (<see cref="FixedModels"/>). Its read roles decide every read and its write roles every write: a permission, all rows or open counts that another
 /// definition names lift nothing (<see cref="RecordAccess.RowsForAsync"/>), and only a record action that passed the write roles writes it (<see cref="RecordWrites.ReadOnly"/>).
 /// </summary>
 public static class FixedAccess
@@ -36,7 +36,7 @@ public static class FixedAccess
             .Select(t => $"{t.Table} ({t.Owner})").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 }
 
-/// <summary>SCRUM-1398: what a draft of a model is refused for: another content than the package for a fixed model, a <c>fixed</c> of its own, or a table a fixed model owns.</summary>
+/// <summary>What a draft of a model is refused for: another content than the package for a fixed model, a <c>fixed</c> of its own, or a table a fixed model owns.</summary>
 public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) : IDefinitionKeyedCheck
 {
     public string Kind => FixedModels.Kind;
@@ -60,7 +60,7 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
     }
 }
 
-/// <summary>SCRUM-1398: a part of any other definition that names a fixed model names no right of its own beside it (run time would not follow it: <see cref="RecordAccess.RowsForAsync"/>).</summary>
+/// <summary>A part of any other definition that names a fixed model names no right of its own beside it (run time would not follow it: <see cref="RecordAccess.RowsForAsync"/>).</summary>
 public sealed class FixedPartCheck(string kind, FixedModels package) : IDefinitionKeyedCheck
 {
     /// <summary>The kinds whose parts read or write a model.</summary>

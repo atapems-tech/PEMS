@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1376: what a source file-analysis reads in a file is its input "answer", so no document type and none of its fields is named in code:
+// what a source file-analysis reads in a file is its input "answer", so no document type and none of its fields is named in code:
 //   "answer": { "about": { "name": "document", "fields": { "number": "string or null" } },                          what the file says about itself, once
 //               "lists": { "items": { "fields": { "code": "string", "note": "string or null" }, "needs": ["code"], "key": "code", "rest": "others" } } }
 // The words after a field tell the AI what is asked. A row of a list is kept when one of needs has a value (without needs: any field). key is the field the head tells the rows by; rest is the field

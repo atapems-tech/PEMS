@@ -12,10 +12,10 @@ namespace PEMS.Web.Definitions;
 
 public static class EntityJson
 {
-    // SCRUM-1250 (G8): an entry of a field list may be the object form { "name": "x", "hidden": true }
+    // an entry of a field list may be the object form { "name": "x", "hidden": true }
     public static IReadOnlyList<string> Names(JsonNode? n) => n is JsonArray a ? a.Select(x => Str(x) ?? (x is JsonObject o ? Str(o["name"]) : null) ?? "").ToList() : [];
 
-    /// <summary>SCRUM-1250 (G8): the entries of a field list written <c>{ "name": "x", "hidden": true }</c>: read for the source's own columns, never sent to the client.</summary>
+    /// <summary>The entries of a field list written <c>{ "name": "x", "hidden": true }</c>: read for the source's own columns, never sent to the client.</summary>
     public static IReadOnlyList<string> HiddenNames(JsonNode? n)
         => Objects(n).Where(o => On(o["hidden"])).Select(o => Str(o["name"]) ?? "").Where(x => x.Length > 0).ToList();
 
@@ -78,18 +78,18 @@ public static class EntityJson
 
     public static readonly string[] RuleRoots = ["row", "values", "user"];
 
-    /// <summary>The roots of a rule expression: <c>row</c> (the row's readable values), <c>values</c> (the posted form) and <c>user</c> (name, roles); deny rules and, SCRUM-1083, compute steps read them.</summary>
+    /// <summary>The roots of a rule expression: <c>row</c> (the row's readable values), <c>values</c> (the posted form) and <c>user</c> (name, roles); deny rules and, compute steps read them.</summary>
     public static ExpressionContext RuleContext(IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
         => RuleContext(row, values, FlowUser.Of(userName, roles));
 
-    /// <summary>SCRUM-1250 (E5): the same roots with the user of <see cref="FlowUser"/> (name, roles, and employee and discipline when they were read).</summary>
+    /// <summary>The same roots with the user of <see cref="FlowUser"/> (name, roles, and employee and discipline when they were read).</summary>
     public static ExpressionContext RuleContext(IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, FlowUser user)
         => new(new Dictionary<string, object?>
         {
             ["row"] = row?.ToDictionary(p => p.Key, p => InRule(p.Value)) ?? new Dictionary<string, object?>(),
             ["values"] = values.ToDictionary(p => p.Key, p => (object?)p.Value),
             ["user"] = user.Root()
-        }, Clock.Today) { Permissions = user.Permissions };   // SCRUM-1080: hasPermission in a deny rule
+        }, Clock.Today) { Permissions = user.Permissions };   // hasPermission in a deny rule
 
     // a value as the expressions read it: a date as text, every number as a double
     private static object? InRule(object? value) => value switch
@@ -100,7 +100,7 @@ public static class EntityJson
     };
 
     /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.
-    /// SCRUM-1383: <paramref name="textRoots"/> are the roots its text may show (<see cref="RefusalTexts"/>): those of the rule, none for a table without a model (it does not say who reads which field).</summary>
+    /// <paramref name="textRoots"/> are the roots its text may show (<see cref="RefusalTexts"/>): those of the rule, none for a table without a model (it does not say who reads which field).</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, IReadOnlyCollection<string>? textRoots = null)
     {
         var errors = new List<DefinitionFieldError>();
@@ -117,11 +117,11 @@ public static class EntityJson
         return errors;
     }
 
-    /// <summary>The first deny rule that holds for a row given as its values by name (a record row, SCRUM-34, or an entity row), with its message; null when none does.</summary>
+    /// <summary>The first deny rule that holds for a row given as its values by name (a record row, or an entity row), with its message; null when none does.</summary>
     public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, string? userName, IReadOnlyCollection<string> roles)
         => Denied(deny, row, values, FlowUser.Of(userName, roles));
 
-    /// <summary>SCRUM-1250 (E5): the same with the user of <see cref="FlowUser"/>, so a rule may read <c>user.employee</c> and <c>user.discipline</c> (<see cref="FlowUser.DeniedAsync"/> reads them).</summary>
+    /// <summary>The same with the user of <see cref="FlowUser"/>, so a rule may read <c>user.employee</c> and <c>user.discipline</c> (<see cref="FlowUser.DeniedAsync"/> reads them).</summary>
     public static TranslatableText? Denied(JsonNode? deny, IReadOnlyDictionary<string, object?>? row, IReadOnlyDictionary<string, string?> values, FlowUser user)
     {
         if (deny is not JsonArray rules) return null;

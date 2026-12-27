@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): person.read, a step of action.steps that says where another person stands in the organization, as the root user says it of the signed-in user (FlowUser):
+// person.read, a step of action.steps that says where another person stands in the organization, as the root user says it of the signed-in user (FlowUser):
 //   { "handler": "person.read", "as": "p", "when": "coalesce(values.personId, '') != ''", "values": { "employee": "field:personId" } }
 // Returned for step:{as}.{name}: "employee" (the id), "discipline" (its id) and "domain" (the organization domain of the own department, else of the nearest parent that has one). A value that
 // names no employee returns the three empty, so the rule that follows decides ("the person must belong to ..."). It takes no parameters and refuses nothing.

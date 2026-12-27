@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// One commit of a staged batch (SCRUM-1305): it follows the plan of <see cref="StagedImportCommit.Plan"/> step by step in one transaction. Each row goes through the write pipeline of a form
+/// One commit of a staged batch: it follows the plan of <see cref="StagedImportCommit.Plan"/> step by step in one transaction. Each row goes through the write pipeline of a form
 /// (<see cref="RecordWrites"/>), with the rows its lookups make, its links, its child rows and its posting; a refusal of any part undoes the whole row (or its group, or everything, as the
 /// profile says). The staged rows are marked and the parents refreshed once, before the commit step and the update of the batch.
 /// </summary>
@@ -23,10 +23,10 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     private readonly string? _user = invocation.UserName;
     private readonly StagedImportCommit.Options _options = StagedImportCommit.Options.From(p);
     private readonly JsonObject? _lookups = p["lookups"] as JsonObject, _groups = p["groups"] as JsonObject, _post = p["post"] as JsonObject, _taken = p["taken"] as JsonObject;
-    private readonly List<JsonObject> _links = Objects(p["links"]).ToList();   // SCRUM-1250 (wave 2, MDR): rows made (or found) for a row before it is written, their key into one of its fields
+    private readonly List<JsonObject> _links = Objects(p["links"]).ToList();   // rows made (or found) for a row before it is written, their key into one of its fields
     private readonly string? _splitField = Str((p["split"] as JsonObject)?["field"]);
-    private readonly StagedImportRuns.Run? _action = StagedImportRuns.ActionOf(p);   // SCRUM-1350: the rows are posted to an action in place of written to the target
-    private readonly bool _uses = StagedImportUse.Uses(p);   // SCRUM-1250 (ERP round 1): a line is committed against the record that is there
+    private readonly StagedImportRuns.Run? _action = StagedImportRuns.ActionOf(p);   // the rows are posted to an action in place of written to the target
+    private readonly bool _uses = StagedImportUse.Uses(p);   // a line is committed against the record that is there
     private readonly StagedImportEntities _entities = new(services.GetRequiredService<PEMSDbContext>(), services.GetRequiredService<EntityCatalog>());
     private readonly StagedImportCommit.Unit _total = new(null);
     private readonly Dictionary<string, int> _usedIds = new(StringComparer.Ordinal);   // the record of each key, the ones this commit makes too
@@ -107,10 +107,10 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     /// <summary>The rights of the committer over the planned rows, then what the writes need; a refusal when the commit may not start.</summary>
     private async Task<TranslatableText?> PrepareAsync(StagedImportCommit.Planned plan)
     {
-        // SCRUM-1263: the committer writes every field the staged rows fill, so none may be a field the committer may not write
+        // the committer writes every field the staged rows fill, so none may be a field the committer may not write
         if (_rows.Values.Any(r => r.Payload is { } payload && StagedImportStageAction.Locked(target, payload.Where(x => x.Value is not null).Select(x => (string?)x.Key), invocation.Roles)))
             return StagedImportStageAction.LockedFields;
-        // SCRUM-1305: changing existing rows needs the target's edit right, unless the profile names the commit permission (G5)
+        // changing existing rows needs the target's edit right, unless the profile names the commit permission (G5)
         if (plan.Steps.Any(s => s.Kind == StagedImportCommit.Steps.Update) && StagedImportProfile.Permission(p, StagedImportGate.Commit) is null
             && !await RecordAccess.CanWriteAsync(services, target, target.EditPermission, invocation.Roles, ct))
             return Msg("You do not have permission to change the existing rows of this register.", "اجازه‌ی تغییر ردیف‌های موجود این فهرست را ندارید.");
@@ -125,8 +125,8 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             _keys = live.Keys.ToHashSet(StringComparer.Ordinal);
             if (_uses) foreach (var (key, row) in live) _usedIds[key] = row.Id;
         }
-        _flow = await ModelFlows.ForAsync(services, target, ct);   // SCRUM-1305 (IA6): a model with a workflow starts its rows in the initial status, as a form does
-        _fill = StagedImportFill.Run.From(p[StagedImportFill.Property], _entities);   // SCRUM-1350 (ERP round 1): the values a new record takes from the rows it points to
+        _flow = await ModelFlows.ForAsync(services, target, ct);   // a model with a workflow starts its rows in the initial status, as a form does
+        _fill = StagedImportFill.Run.From(p[StagedImportFill.Property], _entities);   // the values a new record takes from the rows it points to
         (_groupTypes, var groupRefusal) = await StagedImportStageAction.GroupTypesAsync(_registry, p, ct);
         return groupRefusal;
     }
@@ -183,7 +183,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         _unit.Reason = reason;
     }
 
-    /// <summary>The end of a unit; SCRUM-1350: the rows of a group that wait for the action of the profile are posted to it together, and a refusal undoes the group.</summary>
+    /// <summary>The end of a unit; The rows of a group that wait for the action of the profile are posted to it together, and a refusal undoes the group.</summary>
     private async Task CloseAsync()
     {
         if (_unit.Waiting.Count > 0 && !_unit.Failed && await ActAsync(_unit.Waiting) is { } refused)
@@ -192,7 +192,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         _unit = _total;
     }
 
-    /// <summary>SCRUM-1111: the fields that name another line of the file, now that every line is written.</summary>
+    /// <summary>The fields that name another line of the file, now that every line is written.</summary>
     private async Task<TranslatableText?> LinesAsync()
     {
         foreach (var (id, field, text) in _total.Lines)
@@ -205,7 +205,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         return null;
     }
 
-    /// <summary>Once, after the last row: the staged rows get the id of the record they wrote, and SCRUM-35 the parents of the new and changed rows are refreshed.</summary>
+    /// <summary>Once, after the last row: the staged rows get the id of the record they wrote, and the parents of the new and changed rows are refreshed.</summary>
     private async Task FinishAsync()
     {
         if (_finished) return;
@@ -242,7 +242,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             _unit.Skipped++;
             return null;
         }
-        if (_action is not null)   // SCRUM-1350: the action writes the row; a group waits for its last row
+        if (_action is not null)   // the action writes the row; a group waits for its last row
         {
             var waiting = new StagedImportRuns.Waiting(row.Id, row.Key, row.Line, payload);
             if (_unit.Savepoint is null) return await WholeAsync(row, true, () => ActAsync([waiting]));
@@ -260,7 +260,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             await ParentAsync(row, parentRowId, values);
             await StagedImportUse.TakenAsync(_db, target, _taken, values, n => n == StagedImportUse.StagedId ? row.Id : Filled(values, payload, n), ct);
             if (_fill is not null && await _fill.ApplyAsync(target, values, _user, ct) is { } notFilled) return notFilled;
-            // SCRUM-1305 (IA6): the record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups once at the end
+            // the record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups once at the end
             if (await RecordWrites.CreateRowAsync(services, _db, target, values, _user, invocation.Roles, null, _flow, StagedImportRuns.RuleSet(p), rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused);
             var id = Number(values["id"]);
             if (await WriteGroupsAsync(payload, id, values, update: false) is { } notWritten) return notWritten;
@@ -287,7 +287,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         changes.Remove("id");
         if (StagedImportConfirm.Overtaken(p, row.Stored["replaceExisting"] is true, changes, current))
         {
-            _unit.Skipped++;   // SCRUM-1086: the record got another value since the stage, and nobody confirmed to replace it
+            _unit.Skipped++;   // the record got another value since the stage, and nobody confirmed to replace it
             return null;
         }
         var (creates, lines) = StagedImportRelations.Split(_lookups, _uses ? null : StagedImportCommit.StagedRow.CreatesOf(row.Resolved));
@@ -301,7 +301,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             foreach (var (field, key) in linked)
                 if (!Equals(merged.GetValueOrDefault(field), key)) changes[field] = merged[field] = key;
             foreach (var name in creates?.Keys ?? []) if (merged.TryGetValue(name, out var made)) changes[name] = made;
-            // SCRUM-1305 (IA6): the update pipeline of a form (required of the changed fields, compute, rules, unique, rollups), in this commit's transaction
+            // the update pipeline of a form (required of the changed fields, compute, rules, unique, rollups), in this commit's transaction
             if (changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, target, id, current, changes, _user, ct) is { } refused) return StagedImportRuns.Reason(refused);
             if (row.Payload is not null && (await WriteGroupsAsync(row.Payload, id, merged, update: true) ?? await PostAsync(row, row.Payload, id, merged)) is { } notWritten) return notWritten;
             Written(row, id, lines);
@@ -336,7 +336,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         _unit.Keys.Add(key);
     }
 
-    /// <summary>SCRUM-1350: runs the action of the profile for one row or one group; a refusal leaves the undo to the caller.</summary>
+    /// <summary>Runs the action of the profile for one row or one group; a refusal leaves the undo to the caller.</summary>
     private async Task<TranslatableText?> ActAsync(IReadOnlyList<StagedImportRuns.Waiting> rows)
     {
         var (id, done, refused) = await StagedImportRuns.RunAsync(services, _action!, _options.Mode == StagedImportCommit.Group ? _options.GroupBy : null, rows, invocation, ct);
@@ -360,7 +360,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             $"SELECT TOP 1 {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, _splitField)} = @p0 ORDER BY {RecordSql.Sys(target, "id")};", [code], ct);
     }
 
-    /// <summary>SCRUM-1250 (ERP round 1): the posting of a committed line (profile post): record = the written or used record, posted = the staged values, the batch and the staged line.</summary>
+    /// <summary>The posting of a committed line (profile post): record = the written or used record, posted = the staged values, the batch and the staged line.</summary>
     private async Task<TranslatableText?> PostAsync(Row row, JsonObject payload, int recordId, IReadOnlyDictionary<string, object?> record)
         => _post is not null && await RecordPosting.RunAsync(services, _db, _post, target, recordId, record, invocation with { Values = StagedImportUse.Posted(payload, batchId, row.Id) }, ct) is { } refused
             ? StagedImportRuns.Reason(refused) : null;

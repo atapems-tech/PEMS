@@ -7,7 +7,7 @@ public sealed record DisciplineOpResult(bool Success, string? ErrorKey = null, D
     public static DisciplineOpResult Fail(string key) => new(false, key);
 }
 
-/// <summary>One discipline as the REST API shows it (SCRUM-435 pilot resource); <c>RowVersion</c> is the ETag source.</summary>
+/// <summary>One discipline as the REST API shows it; <c>RowVersion</c> is the ETag source.</summary>
 public sealed record DisciplineDetail(int DisciplineId, string Code, string Name, string? Description, string? ImportAliases, string? TransmittalCode,
     bool IsActive, DateTime CreatedDate, byte[]? RowVersion);
 
@@ -31,7 +31,7 @@ public static class DisciplineErrorKeys
 /// </summary>
 public interface IDisciplineMasterService
 {
-    // REST API (SCRUM-435; the pages read and write through the generic entity layer): row version and a result that carries the stored record.
+    // REST API (the pages read and write through the generic entity layer): row version and a result that carries the stored record.
     Task<DisciplineDetail?> GetAsync(int disciplineId, CancellationToken ct = default);
     Task<DisciplinePageResult> QueryAsync(DisciplineQuery query, CancellationToken ct = default);
     Task<DisciplineOpResult> CreateAsync(DisciplineWrite write, CancellationToken ct = default);

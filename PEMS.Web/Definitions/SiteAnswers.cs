@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: two answers of GET /x/{key} (FileHostController) that need no operation.
+// two answers of GET /x/{key} (FileHostController) that need no operation.
 //
 // rows-json: the rows of a grid data source as JSON, for the scripts of a page.
 //   { "kind": "provider", "provider": "rows-json", "parameters": {

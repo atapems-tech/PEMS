@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1293: the pure parts of the model views (see the file comment).</summary>
+/// <summary>The pure parts of the model views (see the file comment).</summary>
 public static class ModelViews
 {
     /// <summary>A drop on a column no single transition leads to (the text of the task board).</summary>
@@ -49,7 +49,7 @@ public static class ModelViews
         foreach (var t in flow.Transitions.Where(t => !t.Retired))
         {
             if (t.Roles.Count > 0 && !t.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) continue;
-            if (await RecordAccess.CanWriteAsync(services, type, type.StepsByRole ? t.Permission : ModelOpenAccess.StepPermission(type, t.Slug, t.RequirePermission), roles, ct)) open.Add(t.Slug);   // SCRUM-1250 (E6): none when everyone takes steps
+            if (await RecordAccess.CanWriteAsync(services, type, type.StepsByRole ? t.Permission : ModelOpenAccess.StepPermission(type, t.Slug, t.RequirePermission), roles, ct)) open.Add(t.Slug);   // none when everyone takes steps
         }
         return open;
     }
@@ -62,7 +62,7 @@ public static class ModelViews
         string? userName, IReadOnlyCollection<string> roles)
     {
         var compiled = new Dictionary<string, CompiledExpression?>(StringComparer.Ordinal);
-        var user = FlowUser.Of(userName, roles).Root();   // SCRUM-1250 (E5): the one user root (no employee read: a board condition naming it sees null)
+        var user = FlowUser.Of(userName, roles).Root();   // the one user root (no employee read: a board condition naming it sees null)
         var now = Clock.Now;
         var result = new List<IReadOnlyList<string>>(rows.Count);
         foreach (var row in rows)
@@ -155,7 +155,7 @@ public static class ModelViews
         return e > s ? new ViewMove(s, e, null) : ViewMove.Refused(EndNotAfterStart);
     }
 
-    // ---- SCRUM-1294 (IB5, IB6b): the rows of another model that belong to a record
+    // ---- the rows of another model that belong to a record
 
     /// <summary>The record <c>f.id</c> of a view's request, when it exists and the user sees it; else null.</summary>
     public static async Task<int?> OwnerIdAsync(IServiceProvider services, RecordType type, GridRequest grid, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
@@ -178,7 +178,7 @@ public static class ModelViews
     }
 
     /// <summary>
-    /// Every row (SCRUM-1384: a page at a time) of the model <paramref name="modelKey"/> whose <paramref name="ownerField"/> holds <paramref name="ownerValue"/>, read through the model's read gate and its own grid (row access,
+    /// Every row (a page at a time) of the model <paramref name="modelKey"/> whose <paramref name="ownerField"/> holds <paramref name="ownerValue"/>, read through the model's read gate and its own grid (row access,
     /// hidden fields): an unknown model or grid is not set up, a model the user may not read is unauthorized.
     /// </summary>
     public static async Task<(RecordType Type, List<Dictionary<string, object?>> Rows)> OwnedRowsAsync(IServiceScopeFactory scopes, IServiceProvider services, string? modelKey, string ownerField,
@@ -225,13 +225,13 @@ public static class ModelViews
         return (null, null);
     }
 
-    // ---- SCRUM-1294 (IB1b): the row version, the stale check and the move of a card on the board of a workflow
+    // ---- the row version, the stale check and the move of a card on the board of a workflow
 
     /// <summary>The column of the row version of a model table (the system column <c>row-version</c>, ModelSql.SystemColumns), which the grid never reads.</summary>
     public const string VersionColumn = "[row-version]";
 
     /// <summary>
-    /// SCRUM-1311: the row version column of <paramref name="type"/>: a model's <see cref="VersionColumn"/>, a record type's <c>[RowVersion]</c>, and for a model that adopts an entity's table
+    /// the row version column of <paramref name="type"/>: a model's <see cref="VersionColumn"/>, a record type's <c>[RowVersion]</c>, and for a model that adopts an entity's table
     /// the column its adoption maps as <c>row-version</c> (null when it maps none: the model offers no version).
     /// </summary>
     public static string? VersionColumnOf(RecordType type)
@@ -254,7 +254,7 @@ public static class ModelViews
     public static async Task<Dictionary<int, string?>> VersionsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<int> ids, CancellationToken ct)
     {
         var versions = new Dictionary<int, string?>();
-        if (ids.Count == 0 || !type.IsModel || VersionColumnOf(type) is not { } versionColumn) return versions;   // SCRUM-1311: an adopted table without a mapped version offers none
+        if (ids.Count == 0 || !type.IsModel || VersionColumnOf(type) is not { } versionColumn) return versions;   // an adopted table without a mapped version offers none
         var sql = $"SELECT {RecordSql.Sys(type, "id")}, {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} IN ({RecordDb.Marks(ids)});";
         foreach (var row in await RecordDb.RowsAsync(db, sql, ids.Cast<object?>().ToList(), ["id", "version"], ct))
             if (RecordLookups.Id(row.GetValueOrDefault("id")) is { } id) versions[id] = Version(row.GetValueOrDefault("version"));
@@ -278,14 +278,14 @@ public static class ModelViews
             return ActionOutcome.Refused(RefusalTexts.Gone);
         var (transition, refusal) = Pick(flow, row.GetValueOrDefault(field.Name), values.GetValueOrDefault("to")?.Trim());
         if (transition is null) return ActionOutcome.Refused(refusal ?? NotAllowed);
-        var current = VersionColumnOf(type) is { } versionColumn   // SCRUM-1311: an adopted table without a mapped version has none; a posted version is then stale
+        var current = VersionColumnOf(type) is { } versionColumn   // an adopted table without a mapped version has none; a posted version is then stale
             ? Version(await RecordDb.ScalarAsync(db, $"SELECT {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct))
             : null;
         if (IsStale(values.GetValueOrDefault("version"), current)) return ActionOutcome.Refused(Stale);
         return await ModelFlows.MoveAsync(services, type, id, transition.Slug, values.GetValueOrDefault("comment"), invocation, ct);
     }
 
-    // ---- SCRUM-1294 (IB1b): the rows of the model-view provider
+    // ---- the rows of the model-view provider
 
     /// <summary>
     /// The parameters of the model's own grid source (<c>m.x</c>, provider <c>record</c>) for the rows of a view: the grid's as they are, plus a label column for each path through one lookup the view

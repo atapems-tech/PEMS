@@ -9,18 +9,18 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P21): who a notify effect tells. The old effect { "kind": "notify", "roles": [...], "text": {...} } is unchanged; with "to" it reads
+// who a notify effect tells. The old effect { "kind": "notify", "roles": [...], "text": {...} } is unchanged; with "to" it reads
 //   { "kind": "notify",
 //     "to": [ { "employee": "assigned-to" },                                                                  the user of the employee a field of the record holds
-//             { "candidates": true },                                                                       the users of the selected candidates of the record's open task (SCRUM-1069)
+//             { "candidates": true }, the users of the selected candidates of the record's open task
 //             { "members": { "model": "example.watcher", "match": { "task": "id" }, "employee": "employee" } },  the users of the employees the rows of a list model hold for this record
 //             { "members": { "model": "example.step", "match": { "task": "id" }, "user": "approver", "where": { "status": "Pending" }, "first": { "order": "step-order" } } },   user: the member's
-//                                                                                                           field holds a user id; first: only the first member row in that order (SCRUM-1080)
-//             { "permission": "Example.Approve" },                                                          every active user whose role holds the permission (SCRUM-1080)
-//             { "firstOf": [ target, target ] },                                                            the first of the targets that names anybody (SCRUM-1080)
+//                                                                                                           field holds a user id; first: only the first member row in that order
+//             { "permission": "Example.Approve" }, every active user whose role holds the permission
+//             { "firstOf": [ target, target ] }, the first of the targets that names anybody
 //             { "roles": ["X"] },                                                                             every user of the roles
-//             { "department": "HSE" }, { "discipline": "HSE" } ],                                              every active user whose employee is in the department of that name / has the discipline of that code (SCRUM-1250 wave 3)
-//     "about": "letter",                                a lookup of the record: title, text and link are filled from the record it points to, and the notification is linked to that one (SCRUM-1080)
+//             { "department": "HSE" }, { "discipline": "HSE" } ], every active user whose employee is in the department of that name / has the discipline of that code
+//     "about": "letter", a lookup of the record: title, text and link are filled from the record it points to, and the notification is linked to that one
 //     "exceptActor": true,                              the user who did the action is left out
 //     "when": "values['assigned-to'] != row['assigned-to']",   over row (the record before the write; empty on create) and values (the record after it)
 //     "title": { "fa": "...", "en": "..." }, "text": { ... }, "link": "/m/example.item/{id}" }
@@ -51,7 +51,7 @@ public static class RecordNotify
         {
             errors.ExpectExpression(when, Roots, at + "/when", "when is an expression over row and values.");
         }
-        if (effect["about"] is { } about && !RecordSql.IsName(Str(about)))   // SCRUM-1080
+        if (effect["about"] is { } about && !RecordSql.IsName(Str(about)))
             errors.InvalidName(at + "/about", "about is a lookup field of the record: the notification is about the record it points to.");
         if (effect["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
         if (effect["link"] is { } link && (Str(link) is not { } path || !path.StartsWith('/') || path.StartsWith("//")))
@@ -60,11 +60,11 @@ public static class RecordNotify
 
     private static bool Target(JsonNode? node, bool choice) => node is JsonObject { Count: 1 } target && target.First() switch
     {
-        { Key: "firstOf", Value: JsonArray { Count: >= 2 and <= 4 } options } => choice && options.All(o => Target(o, false)),   // SCRUM-1080
-        { Key: "permission", Value: var right } => Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],   // SCRUM-1080
-        { Key: "employee" or "user", Value: var field } => RecordSql.IsName(Str(field)),   // SCRUM-1080: user, a field that holds a user id
+        { Key: "firstOf", Value: JsonArray { Count: >= 2 and <= 4 } options } => choice && options.All(o => Target(o, false)),
+        { Key: "permission", Value: var right } => Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],
+        { Key: "employee" or "user", Value: var field } => RecordSql.IsName(Str(field)),   // user, a field that holds a user id
         { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => Str(r) is { Length: > 0 }),
-        { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,   // SCRUM-1069
+        { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,
         { Key: "department" or "discipline", Value: var named } => Str(named) is { Length: > 0 and <= 100 },
         { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(Str(m["model"])) && (m["employee"] is null) != (m["user"] is null) && RecordSql.IsName(Str(m["employee"] ?? m["user"]))
             && (m["first"] is null || m["first"] is JsonObject order && RecordSql.IsName(Str(order["order"])) && order.All(x => x.Key is "order" or "desc"))
@@ -73,7 +73,7 @@ public static class RecordNotify
         _ => false,
     };
 
-    /// <summary>Whether the effect's <c>when</c> holds (no when: yes; SCRUM-1417: a when that cannot be worked out throws).</summary>
+    /// <summary>Whether the effect's <c>when</c> holds (no when: yes; A when that cannot be worked out throws).</summary>
     public static bool Holds(JsonObject effect, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after, DateTime now)
     {
         if (Str(effect["when"]) is not { } when) return true;
@@ -83,7 +83,7 @@ public static class RecordNotify
     /// <summary>A text of the effect with <c>{id}</c> and <c>{field}</c> of the record filled in.</summary>
     public static string Fill(string template, int id, IReadOnlyDictionary<string, object?> record, bool escape = false)
     {
-        // SCRUM-1080: a day without its midnight
+        // a day without its midnight
         string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : EntityJson.Show(RecordValues.Shown(value)) ?? "";
             return escape ? Uri.EscapeDataString(text) : text; }
         template = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
@@ -95,14 +95,14 @@ public static class RecordNotify
     public static IReadOnlyList<int> Employees(JsonObject effect, IReadOnlyDictionary<string, object?> record)
         => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["employee"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
-    /// <summary>SCRUM-1080: the user ids the record's own fields name (the <c>user</c> targets).</summary>
+    /// <summary>The user ids the record's own fields name (the <c>user</c> targets).</summary>
     public static IReadOnlyList<int> UserIds(JsonObject effect, IReadOnlyDictionary<string, object?> record)
         => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["user"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
     /// <summary>The read of the employees a <c>members</c> target names for the record: the member rows that match the record's values and hold the where; null when it is not set up or a matched value is empty.</summary>
     public static (string Sql, List<object?> Parameters)? MembersSql(RecordType member, JsonObject target, int id, IReadOnlyDictionary<string, object?> record)
     {
-        if (member.Field(Str(target["employee"] ?? target["user"])) is not { } employee) return null;   // SCRUM-1080: a user id too
+        if (member.Field(Str(target["employee"] ?? target["user"])) is not { } employee) return null;   // a user id too
         var parameters = new List<object?>();
         var filter = new RecordFilter(member, parameters);
         foreach (var (memberField, own) in target["match"] as JsonObject ?? [])
@@ -113,7 +113,7 @@ public static class RecordNotify
             filter.Add($"{RecordSql.Column(member, memberField)} = {filter.Param(value)}");
         }
         filter.Fixed(target["where"] as JsonObject, null);
-        if (target["first"] is JsonObject first)   // SCRUM-1080
+        if (target["first"] is JsonObject first)
         {
             if (member.Field(Str(first["order"])) is not { } by) return null;
             var down = On(first["desc"]);
@@ -122,10 +122,10 @@ public static class RecordNotify
         return ($"SELECT DISTINCT {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql};", parameters);
     }
 
-    /// <summary>SCRUM-1250 (Tasks): a list of 1 to 5 related types of notifications.</summary>
+    /// <summary>A list of 1 to 5 related types of notifications.</summary>
     public static bool CheckTypes(JsonNode? types) => types is JsonArray { Count: > 0 and <= 5 } list && list.All(t => Str(t) is { Length: > 0 and <= 60 });
 
-    /// <summary>SCRUM-1250 (Tasks): marks the notifications of every user that are linked to the record (each related type, its id) as resolved.</summary>
+    /// <summary>Marks the notifications of every user that are linked to the record (each related type, its id) as resolved.</summary>
     internal static async Task ResolveAsync(IServiceProvider services, int id, IEnumerable<string> relatedTypes)
     {
         var notifications = services.GetRequiredService<INotificationService>();
@@ -146,7 +146,7 @@ public static class RecordNotify
         return ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && names.Contains(r.Name!)))), ct);
     }
 
-    /// <summary>SCRUM-1080: the active users the <paramref name="targets"/> of the record name (and those of <paramref name="roles"/>); a user may be named twice.</summary>
+    /// <summary>The active users the <paramref name="targets"/> of the record name (and those of <paramref name="roles"/>); a user may be named twice.</summary>
     internal static async Task<List<(int Id, string? UserName)>> FindAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> after,
         IEnumerable<JsonObject> targets, CancellationToken ct, IEnumerable<string>? roles = null)
     {
@@ -161,17 +161,17 @@ public static class RecordNotify
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var target in all)
         {
-            if (target["firstOf"] is JsonArray options)   // SCRUM-1080: the first target that names anybody
+            if (target["firstOf"] is JsonArray options)   // the first target that names anybody
             {
                 foreach (var option in options.OfType<JsonObject>())
                     if (await FindAsync(services, db, type, id, after, [option], ct) is { Count: > 0 } chosen) { found.AddRange(chosen); break; }
                 continue;
             }
-            if (Str(target["permission"]) is { } right)   // SCRUM-1080
+            if (Str(target["permission"]) is { } right)
                 found.AddRange(await ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id
                     && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right)))), ct));
             roleNames.AddRange(EntityJson.Names(target["roles"]));
-            // SCRUM-1069: the selected candidates of the record's open task (who may act on the status it is in)
+            // the selected candidates of the record's open task (who may act on the status it is in)
             if (target["candidates"] is not null) employees.AddRange((await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee) ?? []);
             if (Str(target["department"]) is { } department) departments.Add(department);
             if (Str(target["discipline"]) is { } discipline) disciplines.Add(discipline);
@@ -180,8 +180,8 @@ public static class RecordNotify
                 if (RecordLookups.Id(row["employee"]) is { } memberId) (members["user"] is null ? employees : userIds).Add(memberId);
         }
         if (employees.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => u.EmployeeId != null && employees.Contains(u.EmployeeId.Value)), ct));
-        if (userIds.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => userIds.Contains(u.Id)), ct));   // SCRUM-1080
-        // SCRUM-1250 (wave 3): the users of the employees of a department (by name) or a discipline (by code)
+        if (userIds.Count > 0) found.AddRange(await ReadAsync(db.Users.Where(u => userIds.Contains(u.Id)), ct));
+        // the users of the employees of a department (by name) or a discipline (by code)
         if (departments.Count > 0 || disciplines.Count > 0)
             found.AddRange(await ReadAsync(db.Users.Where(u => db.Employees.Any(e => u.EmployeeId == e.EmployeeId && e.IsActive
                 && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code))))), ct));
@@ -189,7 +189,7 @@ public static class RecordNotify
         return found;
     }
 
-    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. <paramref name="defaultTitle"/> is the title when the effect names none. SCRUM-1417: a refusal when
+    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. <paramref name="defaultTitle"/> is the title when the effect names none. A refusal when
     /// its condition cannot be worked out, else null.</summary>
     public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
         JsonObject effect, string defaultTitle, ActionInvocation invocation, CancellationToken ct)
@@ -201,7 +201,7 @@ public static class RecordNotify
         var exceptActor = On(effect["exceptActor"]);
         var users = Pick(found, invocation.UserName, exceptActor);
         if (users.Count == 0) return null;
-        // SCRUM-1080: the notification is about the record a lookup points to (its texts, link, kind and id)
+        // the notification is about the record a lookup points to (its texts, link, kind and id)
         if (Str(effect["about"]) is { } about)
         {
             if (type.Field(about)?.Target is not { } aboutKey || RecordLookups.Id(after.GetValueOrDefault(about)) is not { } aboutId
@@ -211,7 +211,7 @@ public static class RecordNotify
 
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         string? Text(JsonNode? node) => node is JsonObject o ? Str(o[fa ? "fa" : "en"]) ?? Str(o[fa ? "en" : "fa"]) : null;
-        // SCRUM-1080: {actor} is the full name of who did it (the user name when there is none), unless the record has a field of that name
+        // {actor} is the full name of who did it (the user name when there is none), unless the record has a field of that name
         if (new[] { Text(effect["title"]), Text(effect["text"]) }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true) && !after.ContainsKey("actor"))
         {
             var actor = await db.Users.AsNoTracking().Where(u => u.UserName == invocation.UserName).Select(u => u.FullName).FirstOrDefaultAsync(ct);
@@ -228,7 +228,7 @@ public static class RecordNotify
 }
 
 /// <summary>
-/// SCRUM-1250 (wave 2, P21): the <c>"after"</c> list of record.create, record.update and record.save: effects that run after the write, in its transaction. The one kind is
+/// the <c>"after"</c> list of record.create, record.update and record.save: effects that run after the write, in its transaction. The one kind is
 /// <c>notify</c> (<see cref="RecordNotify"/>), with a <c>title</c> of its own (an action has no transition title).
 /// </summary>
 public static class RecordEffects

@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1419, <c>definition-state</c>: how a definition stands, ONE row in the words of the state bar (<c>bindings.fill</c>): <c>title</c>, <c>marks</c> (published or not, how many changes the draft
+/// <c>definition-state</c>: how a definition stands, ONE row in the words of the state bar (<c>bindings.fill</c>): <c>title</c>, <c>marks</c> (published or not, how many changes the draft
 /// holds, how many problems) and <c>notice</c>. Filters: <c>ref</c>, and <c>done</c> = <c>published</c> after a publish, which gives the notice with the page its users see. Parameters:
 /// <c>problemsUrl</c>, <c>olderUrl</c> (templates with <c>{ref}</c>, <c>{module}</c>, <c>{model}</c>) and <c>page</c> (the reference of the model whose page the users see).
 /// </summary>

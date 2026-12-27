@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (G7, wave 2): <c>"rowsFrom": { "columns": ["a", "b"], "name": "column", "value": "value", "skipEmpty": true }</c> on a record grid turns each record row into one row per named column
+/// <c>"rowsFrom": { "columns": ["a", "b"], "name": "column", "value": "value", "skipEmpty": true }</c> on a record grid turns each record row into one row per named column
 /// (an unpivot): the row keeps its other columns and gets <c>name</c> (the column's field name) and <c>value</c> (its value). The columns are fields of the source. The page and the total count
 /// record rows; the page then holds up to as many rows as columns per record. <c>skipEmpty</c> leaves out the columns that are empty.
 /// </summary>

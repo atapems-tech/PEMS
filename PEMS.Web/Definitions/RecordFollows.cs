@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1130: a model whose rows follow the rows of another one: every active row of it that no row of the model points to yet gets one at the start of the application.
+// a model whose rows follow the rows of another one: every active row of it that no row of the model points to yet gets one at the start of the application.
 //   "follows": { "field": "supplier", "values": { "name": "{name}", "code": "{supplier-code}", "kind": "Supplier" } }
 // (sectioned: storage.follows). field is the lookup of the model to the followed one; values are the other fields of the new row: a text with {field} parts of the followed row, or a plain value.
 // It only adds: a row of the model that exists is never changed, and one that was switched off is not made again. The write is the model's own create (its rules, numbering and audit).

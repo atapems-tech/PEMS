@@ -9,7 +9,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, P8): what a record where says beyond "field: value" and the operator form (RecordFilter.Fixed, RecordFilter.Operators), in the words the entity grid and the row
+// what a record where says beyond "field: value" and the operator form (RecordFilter.Fixed, RecordFilter.Operators), in the words the entity grid and the row
 // access already use. Every part is optional: a where without them reads exactly as before.
 //   "work-space": "param:id"            the request's parameter, bound on the server as the entity grid binds it (WhereWords.BindParams): a missing required one reads no row,
 //   "sprint": "param:sprintId?"         a missing optional one drops only its condition
@@ -19,28 +19,28 @@ namespace PEMS.Web.Definitions;
 //   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
 //   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": { memberField: value }, "activeEmployee": true }
 //                                       a membership sub-select; without a user column a plain existence
-//                                       SCRUM-1133: a value of its "where" may be one of the user words above ("$userDisciplines": the member row is of the reader's discipline)
-//                                       SCRUM-1250 (ERP round 1): without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
-//   "candidate": true                   the user is a selected candidate of the open flow task of the row, "waiting for me" (SCRUM-1069)
+//                                       a value of its "where" may be one of the user words above ("$userDisciplines": the member row is of the reader's discipline)
+//                                       without "match" (then "where" is required) the existence does not depend on the row: any member row with those values
+//   "candidate": true the user is a selected candidate of the open flow task of the row, "waiting for me"
 //   "work-space.owner-department": 5    one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it shows nothing)
-//                                       SCRUM-1350: "order.exists": { ... } asks an existence of that row (match names the fields of the lookup's target), e.g. the lines of every order that
+//                                       "order.exists": { ... } asks an existence of that row (match names the fields of the lookup's target), e.g. the lines of every order that
 //                                       shares the group of one order: { "model": "shop.order", "match": { "group": "group" }, "where": { "id": "param:id" } }
-// SCRUM-1250 (wave 2, P4), on the linked ids of a link-list field (ModelAdoption.Links):
+// on the linked ids of a link-list field (ModelAdoption.Links):
 //   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } }   the rows the record m.x/id links to; "linkedTo": the rows that link to it;
 //   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
 // "owner": { "tree": { of, side, ... } }: a node of a tree with its ancestors or descendants (RecordTreeWhere)
 
-// SCRUM-1087: "order": { "inRows": { model, take, where } }: the rows whose field holds a value of the other model's rows that where keeps (RecordRowsIn)
+// "order": { "inRows": { model, take, where } }: the rows whose field holds a value of the other model's rows that where keeps (RecordRowsIn)
 //             "date": { "period": { type, from, to } }: the day, month or range of a report (RecordPeriodWhere)
 public static class RecordWhere
 {
     public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", LinkedTo = "linkedTo";
-    /// <summary>SCRUM-1250 (G6): <c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today() &amp;&amp; row['is-active']"</c>: a condition over the row's own columns in the expression language, run in the database
+    /// <summary><c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today &amp;&amp; row['is-active']"</c>: a condition over the row's own columns in the expression language, run in the database
     /// (the same text a computed column of a grid has), so an aggregate, an option list or a measure may count or list the rows a computed column marks. Only the subset <see cref="CompiledExpression.ToSql"/> names.</summary>
     public const string ExprKey = "$expr";
     private const int MaxExpr = 600;
 
-    /// <summary>SCRUM-1250 (wave 2c): whether the expression has a database form (every column answers; the names are the member's, so only the shape is tested here).</summary>
+    /// <summary>Whether the expression has a database form (every column answers; the names are the member's, so only the shape is tested here).</summary>
     private static bool CanTranslate(CompiledExpression compiled)
     {
         try { compiled.ToSql(_ => ("c", false), Clock.Now); return true; }
@@ -57,11 +57,11 @@ public static class RecordWhere
     }
     public const int MaxOr = 10;
 
-    /// <summary>SCRUM-1069: <c>"candidate": true</c>: the rows whose open flow task the user is a selected candidate of ("waiting for me"), as the row access says it (<see cref="RecordRowAccess.CandidateCondition"/>).</summary>
+    /// <summary><c>"candidate": true</c>: the rows whose open flow task the user is a selected candidate of ("waiting for me"), as the row access says it (<see cref="RecordRowAccess.CandidateCondition"/>).</summary>
     private static bool IsCandidate(string name, JsonNode? value) => name == RecordRowAccess.Candidate && On(value);
 
     /// <summary>
-    /// SCRUM-1250 (wave 2c): <c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other": ..., "missing": ... }</c>: the condition on the
+    /// <c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other": ..., "missing": ... }</c>: the condition on the
     /// field is chosen by the request's parameter (read as <c>param:</c> is): a value of <c>map</c> gives the condition it names (a plain value, an operator form, a user word such as
     /// <c>$userEmployee</c>); another value gives <c>other</c> (default: equals that value); no value gives <c>missing</c> (default: no condition). Only at the top level of a where.
     /// </summary>
@@ -107,7 +107,7 @@ public static class RecordWhere
 
     internal static AdoptedTable? EntityTable(string name) => Model is null ? null : Entities.GetOrAdd(name, n => RecordRowAccess.EntityTable(Model, n));
 
-    /// <summary>SCRUM-1250 (wave 2): the table of an entity with its one key column and its columns by property; null for an unknown entity or a key of more than one column.</summary>
+    /// <summary>The table of an entity with its one key column and its columns by property; null for an unknown entity or a key of more than one column.</summary>
     internal static (string Table, string Key, IReadOnlyDictionary<string, string> Columns)? EntityKeyTable(string name)
     {
         if (Model is null || EntityTable(name) is not { } table) return null;
@@ -121,9 +121,9 @@ public static class RecordWhere
         foreach (var (name, value) in where ?? [])
         {
             if (name == ExprKey) { foreach (var n in ExprNames(Str(value)) ?? []) yield return n; }
-            else if (IsCandidate(name, value)) continue;   // SCRUM-1069: no field
-            else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }   // SCRUM-1250 (ERP round 1)
-            else if (name == RecordWhereGroups.AllKey) { foreach (var group in Objects(value)) foreach (var inner in FieldNames(group)) yield return inner; }   // SCRUM-1082
+            else if (IsCandidate(name, value)) continue;   // no field
+            else if (name == RecordWhereWhen.Key) { foreach (var n in RecordWhereWhen.FieldNames(value)) yield return n; }
+            else if (name == RecordWhereGroups.AllKey) { foreach (var group in Objects(value)) foreach (var inner in FieldNames(group)) yield return inner; }
             else if (name == WhereWords.OrKey) { foreach (var branch in (value as JsonArray ?? []).OfType<JsonObject>()) foreach (var inner in FieldNames(branch)) yield return inner; }
             else if (name is Exists or NotExists) { foreach (var own in ((value as JsonObject)?["match"] as JsonObject ?? []).Select(m => Str(m.Value)).OfType<string>()) yield return own; }
             else yield return name.Split('.')[0];
@@ -136,9 +136,9 @@ public static class RecordWhere
         if (node is not JsonObject where || requireEntry && where.Count == 0) return false;
         foreach (var (name, value) in where)
         {
-            if (name == ExprKey) { if (ExprNames(Str(value)) is null) return false; continue; }   // SCRUM-1250 (G6)
-            if (name == RecordWhereWhen.Key) { if (inOr || !RecordWhereWhen.Shape(value)) return false; continue; }   // SCRUM-1250 (ERP round 1)
-            if (name == RecordWhereGroups.AllKey) { if (!RecordWhereGroups.AllShape(value)) return false; continue; }   // SCRUM-1082
+            if (name == ExprKey) { if (ExprNames(Str(value)) is null) return false; continue; }
+            if (name == RecordWhereWhen.Key) { if (inOr || !RecordWhereWhen.Shape(value)) return false; continue; }
+            if (name == RecordWhereGroups.AllKey) { if (!RecordWhereGroups.AllShape(value)) return false; continue; }
             if (name == WhereWords.OrKey)
             {
                 if (inOr || value is not JsonArray { Count: >= 2 and <= MaxOr } branches || branches.Any(b => !IsWhere(b, requireEntry: true, inOr: true)))
@@ -154,7 +154,7 @@ public static class RecordWhere
             }
             if (path.Length > 2 || path.Any(part => !RecordSql.IsName(part))) return false;
             if (value is null or JsonValue) continue;
-            if (value is JsonObject byEntry && byEntry.ContainsKey(ByParam)) { if (inOr || !ByParamShape(byEntry)) return false; continue; }   // SCRUM-1250 (wave 2c)
+            if (value is JsonObject byEntry && byEntry.ContainsKey(ByParam)) { if (inOr || !ByParamShape(byEntry)) return false; continue; }
             if (value is not JsonObject ops || ops.Count == 0) return false;
             if (ops.Any(o => !IsOperator(o.Key, o.Value, ops.Count == 1, inOr))) return false;
         }
@@ -209,25 +209,25 @@ public static class RecordWhere
     public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where, Func<string, string?>? parameter, CancellationToken ct)
     {
         if (where is null) return null;
-        // SCRUM-1250 (ERP round 1): before the parameters are bound, the inner wheres may hold them
+        // before the parameters are bound, the inner wheres may hold them
         where = RecordWhereWhen.Apply(where, parameter, await RecordWhereWhen.HeldAsync(services, where));
-        // SCRUM-1250 (ERP round 1): before the parameters are bound, the entry carries its own
+        // before the parameters are bound, the entry carries its own
         if (RecordTreeWhere.Has(where)) where = await RecordTreeWhere.ResolveAsync(services, type, where, parameter, ct);
-        where = ExpandByParam(where, parameter);   // SCRUM-1250 (wave 2c)
-        where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, Clock.Today);   // SCRUM-1082
-        // SCRUM-1087: before the parameters are bound, both read their own
+        where = ExpandByParam(where, parameter);
+        where = RecordDateRange.Resolve(await RecordThreads.ResolveAsync(services, type, where, parameter, ct), parameter, Clock.Today);
+        // before the parameters are bound, both read their own
         if (where is not null) where = await RecordRowsIn.ResolveAsync(services, filter, RecordPeriodWhere.Resolve(where, parameter, Clock.Now), parameter, ct);
-        // SCRUM-1374: before the parameters are bound, a list reads its own
+        // before the parameters are bound, a list reads its own
         if (where is not null && RecordWhereLists.Has(where)) where = RecordWhereLists.Resolve(where, parameter);
         if (where is null || WhereWords.HasParam(where) && (where = WhereWords.BindParams(where, parameter ?? (_ => null))) is null)
         {
             filter.Add("1 = 0");
             return null;
         }
-        // SCRUM-1398: a text that is no day keeps no row
+        // a text that is no day keeps no row
         if (RecordWhereDays.Has(where) && (where = RecordWhereDays.Resolve(where, Clock.Today)) is null) { filter.Add("1 = 0"); return null; }
         static IEnumerable<string> Keys(JsonObject w) => w.Select(e => e.Key).Concat((w[WhereWords.OrKey] as JsonArray ?? []).OfType<JsonObject>().SelectMany(b => b.Select(e => e.Key)));
-        // SCRUM-1082: the groups of $all too
+        // the groups of $all too
         var paths = Keys(where).Concat(Objects(where[RecordWhereGroups.AllKey]).SelectMany(Keys)).Where(k => k.Contains('.')).ToList();
         if (paths.Count == 0) return where;
         var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
@@ -314,7 +314,7 @@ public static class RecordWhere
             filter.Add(RecordTreeWhere.Sql(name == "id" ? RecordSql.Sys(type, name) : RecordSql.Column(type, name), tree));
             return true;
         }
-        if (RecordRowsIn.Add(filter, type, name, value, userName)) return true;   // SCRUM-1087
+        if (RecordRowsIn.Add(filter, type, name, value, userName)) return true;
         if (value is JsonObject { Count: 1 } linked && (linked[LinkedFrom] ?? linked[LinkedTo]) is JsonObject link)
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
@@ -325,7 +325,7 @@ public static class RecordWhere
     }
 
     /// <summary>
-    /// SCRUM-1250 (P4): the rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c> (<paramref name="from"/>), or the reverse (the rows that link to the
+    /// the rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c> (<paramref name="from"/>), or the reverse (the rows that link to the
     /// record). "1 = 0" when the model has no such link list or the id is not a whole number.
     /// </summary>
     public static string LinkedSql(string column, JsonObject link, bool from, Func<object?, string> param)

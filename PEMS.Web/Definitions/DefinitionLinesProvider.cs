@@ -6,7 +6,7 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1419, <c>definition-lines</c>: the columns of a list or the fields of a form of a model, as cards with the labels its users see. Filters: <c>ref</c> (the stored model, <c>...@stored</c>),
+/// <c>definition-lines</c>: the columns of a list or the fields of a form of a model, as cards with the labels its users see. Filters: <c>ref</c> (the stored model, <c>...@stored</c>),
 /// <c>section</c> (<c>list</c> or <c>form</c>), <c>view</c> (which one of them; the first one when it is empty) and <c>show</c>: <c>lines</c> (as they stand), <c>rest</c> (the fields of the model
 /// that are not shown), <c>views</c> (the lists or forms themselves, the tables of other pages last) or <c>page</c> (the page on which the users see the chosen list; none for a table that stands in
 /// other pages). Parameters: <c>url</c> (template with <c>{pointer}</c>, <c>{row}</c>, <c>{view}</c>) and <c>buttons</c> (their values also with <c>{lines}</c>, the pointer of the list, and
@@ -69,7 +69,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
         return new[] { "", "-name", "-id", "-id-name" }.Where(end => slug.EndsWith(end, StringComparison.Ordinal)).Select(end => fields.GetValueOrDefault(slug[..^end.Length])).FirstOrDefault(f => f is not null);
     }
 
-    /// <summary>SCRUM-1443: the text a line of a form has by its name when it names no field of the model.</summary>
+    /// <summary>The text a line of a form has by its name when it names no field of the model.</summary>
     private static string? Standard(StudioView view, Dictionary<string, JsonObject> fields, JsonNode? line, string pointer)
         => JsonPointer.Segments(pointer)[0] == "form" && (line as JsonObject)?[ModelFieldLines.Fills] is null && DefinitionStudio.NameOf(line) is { } name && !fields.ContainsKey(name)
             ? view.TextOf(StandardTexts.Of(name)) : null;

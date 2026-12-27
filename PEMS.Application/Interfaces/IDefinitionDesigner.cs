@@ -1,7 +1,7 @@
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// The designers as operations (SCRUM-439 page, 604 form, 606 action, 607 data source, 608 menu): one small set of edits of the open draft of any definition, addressed by <c>reference</c> (<c>appKey:kind:key</c>) and by
+/// The designers as operations (page, form, action, data source, menu): one small set of edits of the open draft of any definition, addressed by <c>reference</c> (<c>appKey:kind:key</c>) and by
 /// JSON Pointer, plus typed helpers that build the right item for a form field, a page instance, a menu item and an action. The draft is opened when there is none; every edit goes through the definition service
 /// (If-Match, kind validation at validate and publish), so a designer is a stored page and form over these operations, never a compiled screen. The result is <c>(Success, Error)</c> with the first problem.
 /// </summary>
@@ -11,7 +11,7 @@ public interface IDefinitionDesigner
     Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor);
 
     /// <summary>
-    /// SCRUM-1268: writes the inputs of one part of a definition into its open draft: <paramref name="valuesJson"/> is the posted fields of the part form (names to texts, see
+    /// writes the inputs of one part of a definition into its open draft: <paramref name="valuesJson"/> is the posted fields of the part form (names to texts, see
     /// <see cref="PEMS.Application.Definitions.DefinitionParts"/>).
     /// </summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SavePart", "Definitions.Edit")]
@@ -25,29 +25,29 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "MoveRow", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveRowAsync(string rowId, string direction, string actor);
 
-    /// <summary>A field of a form (SCRUM-604): <c>{ name, kind, label: { en, fa }, required }</c> at the end of <c>/fields</c>.</summary>
+    /// <summary>A field of a form: <c>{ name, kind, label: { en, fa }, required }</c> at the end of <c>/fields</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddFormField", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa, string required, string actor);
 
-    /// <summary>A component instance in a region of a page (SCRUM-439): <c>{ id, component, options }</c> at the end of <c>/regions/{region}</c>.</summary>
+    /// <summary>A component instance in a region of a page: <c>{ id, component, options }</c> at the end of <c>/regions/{region}</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddPageInstance", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddPageInstanceAsync(string reference, string region, string id, string component, string? optionsJson, string actor);
 
-    /// <summary>An item of a menu (SCRUM-608): <c>{ key, parent, kind: link, order, title: { en, fa }, page }</c> at the end of <c>/items</c>.</summary>
+    /// <summary>An item of a menu: <c>{ key, parent, kind: link, order, title: { en, fa }, page }</c> at the end of <c>/items</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddMenuItem", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa, string page, int order, string actor);
 
-    /// <summary>A new action definition that runs an operation (SCRUM-606): handler operation.invoke with model, action and the arguments; created as a definition, published through the workbench.</summary>
+    /// <summary>A new action definition that runs an operation: handler operation.invoke with model, action and the arguments; created as a definition, published through the workbench.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "CreateAction", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson, string successEn, string successFa, string? redirect, string actor);
 
-    // ---- SCRUM-813: the menu designer moves an item under another parent
+    // ---- the menu designer moves an item under another parent
 
     /// <summary>Moves the item <paramref name="itemKey"/> of a menu draft under <paramref name="parent"/> (empty = the top level) at the order <paramref name="order"/>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "MoveMenuItem", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveMenuItemAsync(string reference, string itemKey, string? parent, int order, string actor);
 
-    // ---- SCRUM-809: the page designer edits a component instance by its id, wherever it is
+    // ---- the page designer edits a component instance by its id, wherever it is
 
     /// <summary>Sets one option of the component instance <paramref name="instanceId"/> of a page draft (any region): the value is JSON (<c>"text"</c>, <c>12</c>, <c>true</c>, an object); an empty value removes the option. The options are checked against the manifest of the component when the draft is validated.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SetInstanceOption", "Definitions.Edit")]
@@ -57,7 +57,7 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "MoveInstance", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveInstanceAsync(string reference, string instanceId, string region, int position, string actor);
 
-    // ---- SCRUM-1201: the generic definition editor edits a value by its type, a fa/en text side by side, and reads the value it edits
+    // ---- the generic definition editor edits a value by its type, a fa/en text side by side, and reads the value it edits
 
     /// <summary>The value at <paramref name="pointer"/> of the draft (otherwise the published version) as one row for the editor's forms: ref, pointer, back (the pointer one level up), type, value (JSON),
     /// text (a single value as text), textEn and textFa (a fa/en text). A pointer that holds nothing answers the row with type <c>empty</c>.</summary>
@@ -73,5 +73,5 @@ public interface IDefinitionDesigner
     Task<(bool Success, string? Error)> SetTextAsync(string reference, string pointer, string textEn, string textFa, string actor);
 }
 
-/// <summary>A value of a definition for the editor's forms (SCRUM-1201); the field names of the forms are these names in camel case.</summary>
+/// <summary>A value of a definition for the editor's forms; the field names of the forms are these names in camel case.</summary>
 public sealed record DefinitionValueRow(string Ref, string Pointer, string Back, string Type, string Value, string Text, string TextEn, string TextFa);

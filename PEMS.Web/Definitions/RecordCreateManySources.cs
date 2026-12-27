@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350, SCRUM-1398: the sources of record.createMany. The rows of a model (or record type):
+// the sources of record.createMany. The rows of a model (or record type):
 //   { "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" }, "kind": "param:kind" }, "sort": "-valid-until", "limit": 50,
 //     "map": { "parent": { "input": "id" }, "kind": { "value": "Test" }, "reference": { "from": "id" }, "text": { "text": "{order.number} - {place} - until {valid-until:yyyy-MM-dd HH:mm}" } } }
 // where is the record where (operators, $now, paths, exists; param:name is a value of the step, a missing one keeps no row). from is a field of the row or id. text has the places {field},
@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 public static class RecordCreateManySources
 {
     public const string Property = "recordType";
-    /// <summary>SCRUM-1120: <c>{state.stored}</c>, the value of a status or choice field as the table keeps it.</summary>
+    /// <summary><c>{state.stored}</c>, the value of a status or choice field as the table keeps it.</summary>
     public const string Stored = "stored";
     private const int Chunk = 1000;   // the ids of one read of the rows that are pointed to
     private static readonly Regex Place = new(@"\{([A-Za-z][A-Za-z0-9_-]*)(?:\.([A-Za-z][A-Za-z0-9_-]*))?(?::([^{}]{1,40}))?\}", RegexOptions.CultureInvariant);

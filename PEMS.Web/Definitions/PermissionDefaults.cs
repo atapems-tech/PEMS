@@ -10,10 +10,10 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// The default access rows of the permission sets, for modules whose rights are the module matrix (RolePermissions) or named actions (RoleModuleActions). Every rule only adds:
 /// <list type="bullet">
-/// <item><c>matrix</c> (SCRUM-1250): what a role may do in a module, where the role has no row of that module; <c>only</c> (SCRUM-1348) narrows it: <c>new-module</c> (no role had a row of the module
+/// <item><c>matrix</c>: what a role may do in a module, where the role has no row of that module; <c>only</c> narrows it: <c>new-module</c> (no role had a row of the module
 /// before this install) or <c>new-role</c> (the role did not exist before this install).</item>
-/// <item><c>actions</c> (SCRUM-1348): the named actions of a module, while it has none: for the named <c>roles</c>, or for every role whose matrix row of the module has <c>flag</c>.</item>
-/// <item><c>viewWithAny</c> (SCRUM-1348): modules where a role that may do anything may also view.</item>
+/// <item><c>actions</c>: the named actions of a module, while it has none: for the named <c>roles</c>, or for every role whose matrix row of the module has <c>flag</c>.</item>
+/// <item><c>viewWithAny</c>: modules where a role that may do anything may also view.</item>
 /// </list>
 /// </summary>
 public static class PermissionDefaults
@@ -43,7 +43,7 @@ public static class PermissionDefaults
             var byFlag = Flags.ContainsKey(Str(row["flag"]) ?? "");
             if (byRoles == byFlag) errors.Required($"{at}/roles", "An actions row names its roles or a flag of the matrix, not both.");
         }
-        // SCRUM-1417: a default row is the whole word on its flags, so a grant of a flag its row leaves out would be switched off at the next start
+        // a default row is the whole word on its flags, so a grant of a flag its row leaves out would be switched off at the next start
         var grants = root["grants"] as JsonArray ?? [];
         for (var i = 0; i < grants.Count; i++)
         {

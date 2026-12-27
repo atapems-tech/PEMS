@@ -7,10 +7,10 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the path of a row of a tree model (a model with a tree lookup to itself, <see cref="RecordTrees"/>): the label of the row and of its ancestors, root first.
+/// the path of a row of a tree model (a model with a tree lookup to itself, <see cref="RecordTrees"/>): the label of the row and of its ancestors, root first.
 /// A lookup of a record grid: <c>{ "name": "locationPath", "field": "location", "label": "code", "path": true }</c> (or <c>"path": { "separator": " > " }</c>); <c>field</c> is a lookup to
 /// the tree model, or <c>id</c> in a grid of the tree model itself. One read per level of the tree for the page's rows, under the target's read right and row access (a row the reader may
-/// not see ends the path). SCRUM-1385: <c>"own": true</c> in the object form puts the label of the row itself before the path ("A3 A1 / A2 / A3"). The options of a tree model: <c>"path": true</c> on a <c>record-options</c> source labels each option with its path among the options read and orders them by it.
+/// not see ends the path). <c>"own": true</c> in the object form puts the label of the row itself before the path ("A3 A1 / A2 / A3"). The options of a tree model: <c>"path": true</c> on a <c>record-options</c> source labels each option with its path among the options read and orders them by it.
 /// </summary>
 public static class RecordLookupPaths
 {
@@ -83,7 +83,7 @@ public static class RecordLookupPaths
         var target = await TargetAsync(services, type, fieldName, ct);
         if (target is null || ParentOf(target) is not { } parent || label.Length == 0 || RecordFields.Of(target, label) is null)
             throw new GridQueryException($"The lookup '{column}' is not set up.");
-        // SCRUM-1364: or under the permission the lookup names
+        // or under the permission the lookup names
         var seen = await RecordAccess.ReaderAsync(services, target, Str(lookup[RecordAccess.Permission]), roles, ct);
         target = seen ?? target;
         var key = fieldName == "id" ? "id" : source!.Name;
@@ -135,7 +135,7 @@ public static class RecordLookupPaths
             .Select(o => new FieldOption { Value = o.Value, Label = TranslatableText.Literal(o.Text) }).ToList();
     }
 
-    /// <summary>SCRUM-1384: the found options of a searched field (<see cref="OptionSearch"/>): the rows by their own label, each shown with its path, whose ancestors are read for these rows only.</summary>
+    /// <summary>The found options of a searched field (<see cref="OptionSearch"/>): the rows by their own label, each shown with its path, whose ancestors are read for these rows only.</summary>
     internal static async Task<IReadOnlyList<FieldOption>> FoundAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonNode path, string value, string label, string filterSql,
         List<object?> parameters, DataSourceRequest request, int max, CancellationToken ct)
     {

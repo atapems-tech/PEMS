@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Validation;
 
-// SCRUM-372 (the catalog), SCRUM-373 (this engine): one type-dispatched validator for every write path. The server is the authority; the browser only repeats it for feedback. The constraint codes are the
-// stable contract of SCRUM-380 (docs/architecture/FIELD_VALIDATION_CATALOG.md lists them): a form, the REST API and an import report the same code, the same JSON Pointer and the same parameters.
+// one type-dispatched validator for every write path. The server is the authority; the browser only repeats it for feedback. The constraint codes are the
+// stable contract of a form, the REST API and an import report the same code, the same JSON Pointer and the same parameters.
 
 public enum FieldType { Text, TextArea, RichText, Password, Number, Money, Date, Time, Select, Radio, Checkbox, Switch, Tags, File, DateTime, MultiSelect }
 
@@ -54,7 +54,7 @@ public static class ConstraintCodes
     public const string Pattern = "pattern";
     public const string MinItems = "min-items";
     public const string MaxItems = "max-items";
-    // file constraints are checked by the upload step (SCRUM-596) with the same codes
+    // file constraints are checked by the upload step with the same codes
     public const string FileTooLarge = "file-too-large";
     public const string FileType = "file-type";
     public const string FileCount = "file-count";
@@ -132,7 +132,7 @@ public static class FieldValidator
                 if (f.Options is { Count: > 0 } opts && !opts.Contains(value)) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;
             case FieldType.MultiSelect:
-                // SCRUM-821: every chosen value must be one of the options
+                // every chosen value must be one of the options
                 var chosen = value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
                 if (f.Options is { Count: > 0 } choices && chosen.Any(c => !choices.Contains(c))) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;

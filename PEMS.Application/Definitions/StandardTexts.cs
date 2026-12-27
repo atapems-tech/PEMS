@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1443: a definition writes a label only where it says something else than its name does. The standard text of a name is the one a grid heads such a column with (<c>columns</c> of
+/// a definition writes a label only where it says something else than its name does. The standard text of a name is the one a grid heads such a column with (<c>columns</c> of
 /// <c>default-texts.json</c>): <c>status</c> is "Status", also for a field of a model without a <c>title</c>, a field of a form and a filter without a <c>label</c>. A choice without a text shows
 /// the value it holds. A field of a model that names no type is a text, and a decimal without a size has the size of its column. The engines are served all of it. Pure; tools/unify/model_sections.py holds the same rules.
 /// </summary>

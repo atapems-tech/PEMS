@@ -6,10 +6,10 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Migration;
 
-// SCRUM-581: one signed package (a zip) carries an install, an update or a feed. The migrator reads it, verifies the signature and the checksums, and the detector says what to do with it.
+// one signed package (a zip) carries an install, an update or a feed. The migrator reads it, verifies the signature and the checksums, and the detector says what to do with it.
 // Layout: manifest.json at the root, every other file listed in the manifest's "files" with its SHA-256 (definitions/*.json, data/*.json, migrations/*.json).
-// The vendor's public keys are configuration (Migrator:TrustedKeys, never a file of the repository); the private key never leaves the vendor tool (SCRUM-584).
-// SCRUM-1272 (decision 9 of the redesign): a definitions package is the same zip with the kind "definitions" and only definitions/*.json. It may be unsigned (a customer's site has no vendor key):
+// The vendor's public keys are configuration (Migrator:TrustedKeys, never a file of the repository); the private key never leaves the vendor tool.
+// a definitions package is the same zip with the kind "definitions" and only definitions/*.json. It may be unsigned (a customer's site has no vendor key):
 // its files are still checked against their checksums, and its definitions only become drafts in the importer's open change set, so the check and the admin publish are its trust, not a signature.
 
 /// <summary>What the package asks for. The detector may answer with another action (a feed whose hash was fed before is a refeed).</summary>
@@ -61,7 +61,7 @@ public static class MigrationPackage
 
     /// <summary>
     /// Reads and verifies a package: the zip shape, the manifest, the signature against the trusted keys, the checksum of every file, and no file the manifest does not list. Throws <see cref="PackageRefusedException"/> for anything wrong.
-    /// An unsigned definitions package skips only the signature (SCRUM-1272); a signed one is verified like any other.
+    /// An unsigned definitions package skips only the signature; a signed one is verified like any other.
     /// </summary>
     public static (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files, string PackageHash) Read(byte[] package, TrustedKeys trust)
     {
@@ -121,7 +121,7 @@ public static class MigrationPackage
         var signer = root["signerKeyId"]?.GetValue<string>();
         var signature = root["signature"]?.GetValue<string>();
         var signed = !string.IsNullOrWhiteSpace(signer) && !string.IsNullOrWhiteSpace(signature);
-        if (!signed && kind != PackageKind.Definitions) throw new PackageRefusedException("The package is not signed.");   // only a definitions package may be unsigned (SCRUM-1272)
+        if (!signed && kind != PackageKind.Definitions) throw new PackageRefusedException("The package is not signed.");   // only a definitions package may be unsigned
         if (!signed) { signer = ""; signature = ""; }
 
         var definitions = (root["definitions"] as JsonArray)?.Select(n => n!.GetValue<string>()).ToList() ?? [];
@@ -152,7 +152,7 @@ public static class MigrationPackage
     }
 
     /// <summary>
-    /// What to do with a verified package (SCRUM-581): an install needs an empty database; an update needs the version it comes from and a newer target; a feed needs an installed database
+    /// What to do with a verified package: an install needs an empty database; an update needs the version it comes from and a newer target; a feed needs an installed database
     /// and, when the same package was fed before (same hash), is a refeed that runs again idempotently. Anything else is refused with the reason.
     /// </summary>
     public static PackagePlan Detect(PackageManifest manifest, string packageHash, DatabaseState db)
@@ -169,7 +169,7 @@ public static class MigrationPackage
                     return Refuse($"This update is from version {manifest.FromVersion}; the database is at {db.ProductVersion ?? "an unknown version"}.");
                 if (CompareVersions(manifest.ToVersion, manifest.FromVersion) <= 0) return Refuse("The update does not go to a newer version.");
                 return new(PackageAction.Update, $"Update from {manifest.FromVersion} to {manifest.ToVersion}.", packageHash, manifest);
-            case PackageKind.Definitions:   // SCRUM-1272: nothing is published; the drafts go through the check and the admin publish of the change set
+            case PackageKind.Definitions:   // nothing is published; the drafts go through the check and the admin publish of the change set
                 if (db.IsEmpty) return Refuse("The database is empty; install first, then import definitions.");
                 if (manifest.Definitions.Count == 0) return Refuse("The package has no definitions.");
                 return new(PackageAction.Import, "The definitions become drafts in your open change set; nothing is published until the set is checked and published.", packageHash, manifest);
@@ -201,8 +201,8 @@ public static class MigrationPackage
 }
 
 /// <summary>
-/// Builds and signs a package (SCRUM-584 uses it from the vendor tool). The private key is passed in by the caller; nothing here stores a key. A definitions package may be built without a key
-/// (<paramref name="signerKeyId"/> and <paramref name="privateKey"/> null, SCRUM-1272): it is then unsigned and only checksummed.
+/// Builds and signs a package. The private key is passed in by the caller; nothing here stores a key. A definitions package may be built without a key
+/// (<paramref name="signerKeyId"/> and <paramref name="privateKey"/> null): it is then unsigned and only checksummed.
 /// </summary>
 public static class MigrationPackageBuilder
 {

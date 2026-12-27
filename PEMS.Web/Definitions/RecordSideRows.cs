@@ -3,7 +3,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, P3 and P4): the writes of the fields an adopted model stores outside its own row (ModelAdoption.Children, ModelAdoption.Links). The record's INSERT and UPDATE
+// the writes of the fields an adopted model stores outside its own row (ModelAdoption.Children, ModelAdoption.Links). The record's INSERT and UPDATE
 // leave these fields out (ModelAdoptions.WriteColumns gives them no column); after the record's own row is written, in the same transaction:
 //   - the fields of one side row (same child, key and fixed values) are written together: UPDATE the row, and INSERT it when there was none (the other required columns of a new row take
 //     the values a new entity has, AdoptedChild.Defaults). The audit row is the side entity's, with the side row's own key, as the EF audit wrote it.
@@ -62,7 +62,7 @@ public static class RecordSideRows
 
     /// <summary>
     /// The statements that replace the link rows of the record <paramref name="id"/> for each link list among <paramref name="written"/>: one DELETE, then one INSERT per linked id
-    /// (<see cref="AdoptedLinks.Ids"/>). @p0 is the record's id. SCRUM-1080: only the rows with a linked id of this list go, so two lists may share a join table (people in one column, companies in another).
+    /// (<see cref="AdoptedLinks.Ids"/>). @p0 is the record's id. Only the rows with a linked id of this list go, so two lists may share a join table (people in one column, companies in another).
     /// </summary>
     public static IReadOnlyList<SideStatement> LinkStatements(AdoptedTable table, int id, IReadOnlyDictionary<string, object?> written)
     {
@@ -73,7 +73,7 @@ public static class RecordSideRows
             statements.Add(new SideStatement($"DELETE FROM {links.Links} WHERE {links.Key} = @p0 AND {links.Value} IS NOT NULL{links.Only("AND")};", [id]));
             var fixedValues = links.Fixed;
             var place = 0;
-            if (links.Text is { } text)   // SCRUM-1069: named texts, one line each
+            if (links.Text is { } text)   // named texts, one line each
             {
                 foreach (var (name, value) in links.Lines(posted))
                 {
@@ -85,7 +85,7 @@ public static class RecordSideRows
             }
             foreach (var linked in links.Ids(posted, id))
             {
-                place++;   // SCRUM-1067: a list that keeps its order writes the place of each id
+                place++;   // a list that keeps its order writes the place of each id
                 statements.Add(new SideStatement($"INSERT INTO {links.Links} ({links.Key}, {links.Value}{(links.Order is null ? "" : ", " + links.Order)}{string.Concat(fixedValues.Select(w => ", " + w.Key))}) VALUES (@p0, @p1{(links.Order is null ? "" : ", " + place.ToString(CultureInfo.InvariantCulture))}{string.Concat(fixedValues.Select(w => ", " + (w.Value == "{now}" ? "SYSDATETIME()" : ModelAdoptions.Literal(w.Value))))});",
                     [id, linked]));
             }

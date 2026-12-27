@@ -1,6 +1,6 @@
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086 (ERP finish B3): a count of a record grid whose child rows name the row through another record, one lookup further:
+// a count of a record grid whose child rows name the row through another record, one lookup further:
 //   "counts": [ { "name": "totalCost", "recordType": "shop.payment", "parent": "order.customer", "measure": "sum", "field": "amount" } ]
 // is the sum of the payments of all the orders of each customer. parent is lookup.lookup: a lookup of the child to a model, and the lookup of that model that holds the id of the row (or the
 // value of its field "on"). For the measures count, sum, min and max. The where and the row access are the child's; of the record between only the two columns are read.

@@ -7,7 +7,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1370: the definitions that ship inside the program: the JSON files of <c>PEMS.Web/AcceptedPages</c>, in the envelope and the schema of every other definition file (a screen with its
+/// the definitions that ship inside the program: the JSON files of <c>PEMS.Web/AcceptedPages</c>, in the envelope and the schema of every other definition file (a screen with its
 /// <c>pages</c>, a layout). They are resources of the assembly, so they need no database, no folder on the server and no setting, and nothing a user stores or posts can stand in the place of one:
 /// this store asks no other store, and no host finds a definition here by an address. A page of it is drawn by <see cref="CodePages"/>.
 /// </summary>

@@ -1,7 +1,7 @@
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1054 (E2): the label of a row, one formatter for choices and lookups. A label is a property name (<c>"Name"</c>, as before) or a
+/// the label of a row, one formatter for choices and lookups. A label is a property name (<c>"Name"</c>, as before) or a
 /// template with <c>{Property}</c> placeholders (<c>"{Code} - {Name}"</c>, <c>"{FirstName} {LastName}"</c>). An empty placeholder drops itself and the literal text that joins it to its
 /// neighbour, so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>; the text before the first and after the last placeholder stays only when that placeholder is shown. A label reads only the
 /// properties it names (<see cref="Fields"/>), and every one of them must be readable.

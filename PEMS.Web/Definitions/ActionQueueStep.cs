@@ -6,14 +6,14 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374 (batch B10): action.queue (a step): runs another action of the store in the background, after the calling action is committed, so slow work (an analysis of a file) does not hold the user:
+// action.queue (a step): runs another action of the store in the background, after the calling action is committed, so slow work (an analysis of a file) does not hold the user:
 //   { "handler": "action.queue", "parameters": { "action": "scan-read", "pass": ["id"] }, "values": { "id": "step:file.id" } }
 // pass names the values of the step the other action is given (nothing else of the form goes along). The action runs as the user who queued it, with the roles they had then, in a transaction
 // of its own; whether the user may run it is asked now, so a queued action is never one its user could not run, and asked again by the run. A rolled-back caller queues nothing. An action that asks for
 // a security key cannot be queued.
 // "failed": "scan-failed" names the action that is run when the queued one is refused or breaks: it is given the same values and reason, so the record shows what happened. Without it the reason is in
 // the log only.
-// "tries": 3 (1 to 5, 1 when left out; SCRUM-1386) runs an action that broke again, after 5 and 10 minutes, before failed is run: a database that was locked for a moment needs no person. Each run starts
+// "tries": 3 (1 to 5, 1 when left out) runs an action that broke again, after 5 and 10 minutes, before failed is run: a database that was locked for a moment needs no person. Each run starts
 // clean (what a broken run wrote is undone). A refusal is an answer: it is never tried again.
 
 public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.queue")), IActionHandler, IAccessGate<ActionInvocation>

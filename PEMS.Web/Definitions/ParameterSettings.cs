@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1420: a limit in an expression of a data source or an action stands in a settings model, not in the expression:
+/// a limit in an expression of a data source or an action stands in a settings model, not in the expression:
 /// <c>"expression": "row.due &lt; addDays(today(), settings['shop.settings']['soon-days'])"</c>. Before the source is read or the action runs, each one is replaced by the number (or yes/no) of the
 /// newest active row of that model (<see cref="RecordRules.SettingsAsync"/>), so every place that takes an expression, in memory or in the database, has it without an input of its own.
 /// </summary>
@@ -19,7 +19,7 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     /// <summary>The <c>parameters</c> of a definition with its settings and named texts filled in; the same object when it asks none.</summary>
     public async Task<JsonNode?> FilledAsync(JsonNode? parameters, CancellationToken ct)
     {
-        return await WithSettingsAsync(await WithTextsAsync(await WithStagesAsync(parameters, ct), ct), ct);   // SCRUM-1426, 1427
+        return await WithSettingsAsync(await WithTextsAsync(await WithStagesAsync(parameters, ct), ct), ct);
     }
 
     /// <summary>The definition with its settings filled in; the same object when it asks none.</summary>

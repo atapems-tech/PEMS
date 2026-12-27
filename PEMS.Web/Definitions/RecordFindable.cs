@@ -2,12 +2,12 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1342: which rows of a model a reader may find. The one rule of every search: the global search and the entries of the semantic search (KnowledgeBaseService) both ask it, so a new reader of
+// which rows of a model a reader may find. The one rule of every search: the global search and the entries of the semantic search (KnowledgeBaseService) both ask it, so a new reader of
 // either has it too. A row is found when the reader may read its model (read right and roles), the row access of the model shows it, it is active, and the fixed filter of the model's own search
 // keeps it. A model that says nobody and nothing about its readers (open to everyone, without rowAccess) is not found through the semantic search: it gives nothing, not everything.
 //   "index": { ..., "parents": [ { "field": "order" }, { "field": "target-id", "model": "shop.offer", "where": { "target-kind": "Offer" } } ] }
 // A row that belongs to another record (a file of an order) follows that record: it is found when every parent it has is found, whatever its own row access says. A row without a parent follows its
-// own rule. The global search follows the parents too (SCRUM-1386), so a file is not found by who may not open its record. field holds the id of the parent: a lookup, or a number with the model it is of; where says for which rows it is a parent.
+// own rule. The global search follows the parents too, so a file is not found by who may not open its record. field holds the id of the parent: a lookup, or a number with the model it is of; where says for which rows it is a parent.
 
 /// <summary>Who asks: the roles and the name of the signed-in user.</summary>
 public sealed record RecordFinder(IReadOnlyCollection<string> Roles, string? UserName);

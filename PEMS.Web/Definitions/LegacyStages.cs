@@ -5,7 +5,7 @@ using PEMS.Domain.Entities;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1386: a running record that stands on a stage an administrator added to the old workflow, which the flow of the definition does not have. It goes on from the known stage it came from
+/// a running record that stands on a stage an administrator added to the old workflow, which the flow of the definition does not have. It goes on from the known stage it came from
 /// (the newest one its history left), or from the first known stage of its version, and is named in the start log, so the added stage can be added to the flow in the definition editor.
 /// </summary>
 public static class LegacyStages

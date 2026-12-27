@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): the rows of several grid data sources as one list (a lookup that finds a thing kept in more than one model).
+// the rows of several grid data sources as one list (a lookup that finds a thing kept in more than one model).
 //
 //   { "kind": "grid", "provider": "rows-union", "parameters": { "sources": ["parts-approved", "parts-stock"], "pass": ["q"], "distinct": "partNumber", "limit": 20 } }
 //
@@ -34,7 +34,7 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         if (parameters["distinct"] is { } distinct && !RecordSql.IsName(Str(distinct))) errors.InvalidName("/distinct", "distinct is a column of the rows.");
         if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxLimit))
             errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
-        RowsUnionList.Check(parameters, errors);   // SCRUM-1111 (ERP finish B3): "sort": the whole list, sorted and paged as a grid
+        RowsUnionList.Check(parameters, errors);   // "sort": the whole list, sorted and paged as a grid
     }
 
     /// <summary>The names of a list parameter (it arrives as JSON text).</summary>
@@ -80,7 +80,7 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         var min = int.TryParse(request.Parameters.GetValueOrDefault("min"), NumberStyles.None, CultureInfo.InvariantCulture, out var least) && least >= 1 ? least : 1;
         if (!Given(Names(request.Parameters.GetValueOrDefault("require")), min, request.Query)) return ([], 0);
         var query = Passed(Names(request.Parameters.GetValueOrDefault("pass")), request.Query);
-        if (Names(request.Parameters.GetValueOrDefault(RowsUnionList.SortProperty)) is { Count: > 0 } sort) return await WholeAsync(request, query, sort, ct);   // SCRUM-1111 (ERP finish B3)
+        if (Names(request.Parameters.GetValueOrDefault(RowsUnionList.SortProperty)) is { Count: > 0 } sort) return await WholeAsync(request, query, sort, ct);
         query.Add(new("pageSize", limit.ToString(CultureInfo.InvariantCulture)));
         using var scope = ActionScope.Open(scopes);
         var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
@@ -94,7 +94,7 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         return (rows, rows.Count);
     }
 
-    /// <summary>SCRUM-1111 (ERP finish B3): the union as a whole list (see <see cref="RowsUnionList"/>).</summary>
+    /// <summary>The union as a whole list (see <see cref="RowsUnionList"/>).</summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> WholeAsync(GridDataRequest request, IReadOnlyList<KeyValuePair<string, string?>> passed, IReadOnlyList<string> sort, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);

@@ -1,6 +1,6 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1304 (E1-B11): what the votes of a status decide. A comment counts as an approval (its text stays in the history) and any reject blocks.</summary>
+/// <summary>What the votes of a status decide. A comment counts as an approval (its text stays in the history) and any reject blocks.</summary>
 public static class FlowVotes
 {
     /// <summary>

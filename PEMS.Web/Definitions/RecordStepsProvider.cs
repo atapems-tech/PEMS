@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): the steps of a fixed list for a stepper, read against one record:
+// the steps of a fixed list for a stepper, read against one record:
 //   { "kind": "grid", "provider": "record-steps", "parameters": { "recordType": "shop.order", "field": "stage",
 //       "steps": [ "Draft", "Packed", { "value": "Sent", "label": { "fa": "...", "en": "..." } } ], "allDone": { "field": "status", "value": "Closed" } } }
 // asked as /d/{key}?f.id={id}. One row per step in the order of the list: { value, label, state }. state is "done" for the steps before the value the record's field holds, "current" for

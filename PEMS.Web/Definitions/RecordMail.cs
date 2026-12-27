@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): the rows of a model as an e-mail outbox. A model keeps one row per message (address, name, subject, body, a state, the attempts, the last error, the time it
+// the rows of a model as an e-mail outbox. A model keeps one row per message (address, name, subject, body, a state, the attempts, the last error, the time it
 // was sent); earlier steps of the action write the rows (record.create, record.createFrom), and two steps hand them to the mail server of the organisation:
 //   { "handler": "mail.check" }
 //       refuses the action while the mail sender of the server is switched off (first step: nothing is read or written for a message that cannot leave).
@@ -151,7 +151,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
         RecordMailSpec.Check(parameters, errors);
     }
 
-    /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
+    /// <summary>The rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)

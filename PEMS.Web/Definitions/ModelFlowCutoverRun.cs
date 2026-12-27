@@ -9,7 +9,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1303 (C2): the cut-over of the approvals of one flow (see <see cref="ModelFlowCutover"/>); the caller runs it in one transaction.</summary>
+/// <summary>The cut-over of the approvals of one flow (see <see cref="ModelFlowCutover"/>); the caller runs it in one transaction.</summary>
 public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, ModelFlow flow, CutoverLegacy legacy, ICutoverTarget target)
 {
     private readonly CutoverReport _report = new(type.FlowKey);
@@ -30,7 +30,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
             if (ModelFlowActors.Employee(row.GetValueOrDefault("id")) is not { } id) continue;
             var mine = byRecord[id].OrderByDescending(i => i.StartDate).ThenByDescending(i => i.WorkflowInstanceId).ToList();
             if (legacy.Follows is { } follows && await FollowAsync(follows, row, id, mine, ct)) { _report.Records++; continue; }
-            if (mine.Count == 0 && (type.Beside is not null || legacy.KeepsStatus)) continue;   // SCRUM-1399: a flow beside the record that never ran
+            if (mine.Count == 0 && (type.Beside is not null || legacy.KeepsStatus)) continue;   // a flow beside the record that never ran
             _report.Records++;
             if (legacy.KeepsStatus) await HistoryOnlyAsync(row, id, mine, ct);
             else await RecordAsync(row, id, mine, map, ct);
@@ -65,7 +65,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     {
         var newest = mine.FirstOrDefault();
         var stored = row.GetValueOrDefault(_field.Name);
-        var before = newest is null ? null : LegacyStages.Before(newest, _statuses, _history, _stages);   // SCRUM-1386
+        var before = newest is null ? null : LegacyStages.Before(newest, _statuses, _history, _stages);
         if ((before ?? ModelFlowCutover.StatusOf(newest, _statuses, stored, map, legacy, flow)) is not { } status)
         {
             _report.Unknown.Add(newest is null ? $"record {id}: the stored status '{stored}'" : $"record {id}: instance {newest.WorkflowInstanceId} ({newest.Status})");
@@ -99,7 +99,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     }
 
     /// <summary>
-    /// SCRUM-1399 (<see cref="CutoverLegacy.KeepsStatus"/>): the history of the runs, and for one that is still open a last row that says where it goes on. The record waits at its own status as
+    /// the history of the runs, and for one that is still open a last row that says where it goes on. The record waits at its own status as
     /// before; the task My Work lists it by is opened when it has none (it entered that status before the flow engine), and nobody is told again.
     /// </summary>
     private async Task HistoryOnlyAsync(Dictionary<string, object?> row, int id, List<WorkflowInstance> mine, CancellationToken ct)
@@ -118,7 +118,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     }
 
     /// <summary>
-    /// SCRUM-1399 (<see cref="CutoverFollows"/>): the approval of a record that runs, by its review rows, whatever its old run says; for any other record a run that is still open ends. False when the
+    /// the approval of a record that runs, by its review rows, whatever its old run says; for any other record a run that is still open ends. False when the
     /// old run says it as well: it never ran, it ended, or it is past the vote as the record is.
     /// </summary>
     private async Task<bool> FollowAsync(CutoverFollows follows, Dictionary<string, object?> row, int id, List<WorkflowInstance> mine, CancellationToken ct)
@@ -176,7 +176,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         _report.Tasks++;
     }
 
-    /// <summary>SCRUM-1386: the record goes on from <paramref name="status"/>, the stage before the one the flow does not have. The people of a status they are given at are not known again.</summary>
+    /// <summary>The record goes on from <paramref name="status"/>, the stage before the one the flow does not have. The people of a status they are given at are not known again.</summary>
     private async Task GoOnAsync(Dictionary<string, object?> row, int id, string status, WorkflowInstance instance, CancellationToken ct)
     {
         _report.Added.Add(LegacyStages.Line(id, instance, _stages, status));
@@ -194,7 +194,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     private static DateTime Utc(DateTime local) => DateTime.SpecifyKind(local, DateTimeKind.Local).ToUniversalTime();
 }
 
-/// <summary>SCRUM-1303 (C2): the cut-over's writes to the model, its history, the task tables and the ledger.</summary>
+/// <summary>The cut-over's writes to the model, its history, the task tables and the ledger.</summary>
 public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db, RecordType type, ModelFlow flow) : ICutoverTarget
 {
     private const string Actor = "system";
@@ -253,7 +253,7 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
 }
 
 /// <summary>
-/// SCRUM-1303 (C2): the start step: once per published flow with a <c>legacy</c> block (not an EF entity block), after the start appliers (the schema applier's legacy move) ran: what the installation
+/// the start step: once per published flow with a <c>legacy</c> block (not an EF entity block), after the start appliers (the schema applier's legacy move) ran: what the installation
 /// changed in the old workflow goes into the flow (<see cref="LegacyFlowChanges"/>), then the cut-over in one transaction. A flow whose run fails is logged and left for the next start; the others go on.
 /// </summary>
 public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<ModelFlowCutoverStep> logger) : IHostedService
@@ -263,7 +263,7 @@ public sealed class ModelFlowCutoverStep(IServiceScopeFactory scopes, ILogger<Mo
         using var scope = scopes.CreateScope();
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<PEMSDbContext>();
-        // SCRUM-1359: under the start lock, so two instances that start together never both carry a model over
+        // under the start lock, so two instances that start together never both carry a model over
         await using var startLock = await PEMS.Persistence.Initialization.StartLock.AcquireAsync(db, services.GetService<PEMS.Persistence.Initialization.StartLockOptions>(), logger, cancellationToken);
         foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", cancellationToken))
         {

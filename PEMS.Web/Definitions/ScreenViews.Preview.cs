@@ -46,11 +46,11 @@ public static partial class ScreenViews
         if (result["regions"] is not JsonObject pageRegions) result["regions"] = pageRegions = new JsonObject();
         if (pageRegions["content"] is not JsonArray content) pageRegions["content"] = content = new JsonArray();
         content.Add(Instance(model, screenKey, view, flow));
-        if (UploadButton(model, view) is { } upload) content.Add(upload);   // SCRUM-1294 IB5
+        if (UploadButton(model, view) is { } upload) content.Add(upload);
         return result;
     }
 
-    // ---- SCRUM-1294 (IB6b): the preview of a record's file with its comment pins
+    // ---- the preview of a record's file with its comment pins
 
     /// <summary>A pin posted for a file that is not the previewed file of its record (a pin on another file than the previewed one is refused).</summary>
     public static readonly TranslatableText PinOffPreview = Msg("A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
@@ -189,14 +189,14 @@ public static partial class ScreenViews
         return (values, null);
     }
 
-    // ---- SCRUM-1294 (IB5): the files of a record
+    // ---- the files of a record
 
     /// <summary>
     /// The attachments instance: <c>def:related-table</c> (reused) over the rows of the screen's source (<c>f.id</c>: the record), newest first, the name linking to the file's
     /// <c>/a/</c> address (shown in the page for PDF, images and text, else downloaded), and the upload date.
     /// </summary>
     /// <summary>
-    /// SCRUM-1294 (IB5): the upload button of an attachments view: the file model's create form (<c>/m/x/new</c>, which carries the file and the reference fields, SCRUM-1302) with the
+    /// the upload button of an attachments view: the file model's create form (<c>/m/x/new</c>, which carries the file and the reference fields) with the
     /// <c>owner</c> preset to the record shown (<c>?owner=m.x%2F{id}</c>). Shown to who may change the record (owner-edit, the model's edit permission); the save checks the file model's
     /// create right and the owner's edit right again (RecordFormInputs.CheckOwnersAsync). Null for any other view.
     /// </summary>

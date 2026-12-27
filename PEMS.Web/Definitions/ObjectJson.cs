@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: object-json, an answer of GET /x/{key} (FileHostController): one JSON object put together from grid data sources, for a script of a page that wants all its data at once.
+// object-json, an answer of GET /x/{key} (FileHostController): one JSON object put together from grid data sources, for a script of a page that wants all its data at once.
 //   { "kind": "provider", "provider": "object-json", "parameters": {
 //       "failed": "failedSections",
 //       "object": {

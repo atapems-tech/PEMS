@@ -8,12 +8,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P13, P15, P16): optional inputs of a model's field that change what a write stores. A field without them is written as before.
+// optional inputs of a model's field that change what a write stores. A field without them is written as before.
 //   "normalize": ["trim", "upper", { "cut": 50 }]   P16: the steps a posted text goes through, in order, before its size is checked (trim, upper, lower, collapse, emptyNull, alphanumeric = letters and digits only, { cut: n }, { replace: [from, to] }, { list: "," })
 //   "sanitize": "rich-text"                         P16: the text is cleaned by the rich-text sanitizer on every write, whatever the form
 //   "codec": "node-edge-lines"                      P15: the user edits a text, a named codec stores another form of it (FieldCodecs)
 //   "clampInsteadOfRefuse": true                    P13: a number outside min and max is stored as the nearest limit
-//   "defaultInsteadOfRefuse": true                  SCRUM-1385: a posted value that does not fit (no choice of the field, outside min and max) is stored as the field's default
+//   "defaultInsteadOfRefuse": true a posted value that does not fit (no choice of the field, outside min and max) is stored as the field's default
 //   "default": { "next": { "scope": ["parent"] } }  P13: the next order number among the rows with the same scope values (1 when there is none)
 //   "numberingScope": ["vdr-item"]                  the {seq:N} of the field's "numbering" counts only among the rows with the same values in these fields (up to 4): C-001 for each document
 
@@ -38,15 +38,15 @@ public static class FieldNormalize
             if (Str(item) is { } kind && Kinds.Contains(kind, StringComparer.Ordinal)) steps.Add(new NormalizeStep(kind));
             else if (item is JsonObject o && o.Count == 1 && o["cut"] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= MaxCut) steps.Add(new NormalizeStep("cut", n));
             else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && Str(pair[0]) is { Length: >= 1 and <= 20 } find && pair[1] is JsonValue && Str(pair[1]) is { Length: <= 20 } put)
-                steps.Add(new NormalizeStep("replace", 0, find, put));   // SCRUM-1250 (ERP round 1): { "replace": [" ", "_"] }: every "from" becomes "to"
+                steps.Add(new NormalizeStep("replace", 0, find, put));   // { "replace": [" ", "_"] }: every "from" becomes "to"
             else if (item is JsonObject l && l.Count == 1 && Str(l["list"]) is { Length: 1 } separator)
-                steps.Add(new NormalizeStep("list", 0, separator, separator + " "));   // SCRUM-1398: { "list": "," }: the entries of a list, trimmed, each once
+                steps.Add(new NormalizeStep("list", 0, separator, separator + " "));   // { "list": "," }: the entries of a list, trimmed, each once
             else return null;
         }
         return steps;
     }
 
-    /// <summary>SCRUM-1130: the cases of <c>numberingWhen</c>; null when the node is not such a list.</summary>
+    /// <summary>The cases of <c>numberingWhen</c>; null when the node is not such a list.</summary>
     public static IReadOnlyList<(IReadOnlyDictionary<string, string> When, string Numbering)>? NumberingCases(JsonNode? node)
     {
         if (node is not JsonArray { Count: >= 1 and <= 5 } list) return null;
@@ -67,14 +67,14 @@ public static class FieldNormalize
             errors.WrongType(at + "/normalize", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }} or {{ \"list\": \",\" }}.");
         if (f["sanitize"] is { } sanitize && (type != "text" || Str(sanitize) != RichText))
             errors.WrongType(at + "/sanitize", $"sanitize is \"{RichText}\", on a text field.");
-        if (f["derived"] is { } derived && !IsYesNo(derived))   // SCRUM-1080
+        if (f["derived"] is { } derived && !IsYesNo(derived))
             errors.WrongType(at + "/derived", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports.");
         if (f["clampInsteadOfRefuse"] is { } clamp && (type is not ("number" or "decimal") || clamp is not JsonValue cv || !cv.TryGetValue<bool>(out _) || f["min"] is null && f["max"] is null))
             errors.WrongType(at + "/clampInsteadOfRefuse", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max.");
         if (f["defaultInsteadOfRefuse"] is { } fallback && (fallback is not JsonValue fv || !fv.TryGetValue<bool>(out _) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
             errors.WrongType(at + "/defaultInsteadOfRefuse", "defaultInsteadOfRefuse is true or false, on a field with a default and without clampInsteadOfRefuse.");
         if (f["numberingWhen"] is { } cases && (type != "text" || f["numbering"] is null || NumberingCases(cases) is not { } read || read.Any(c => c.When.Keys.Any(k => !fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == k))
-            || RecordNumbers.Problem(c.Numbering, n => Str(fields.OfType<JsonObject>().FirstOrDefault(o => Str(o["slug"]) == n)?["type"]), withId: false) is not null)))   // SCRUM-1130
+            || RecordNumbers.Problem(c.Numbering, n => Str(fields.OfType<JsonObject>().FirstOrDefault(o => Str(o["slug"]) == n)?["type"]), withId: false) is not null)))
             errors.WrongType(at + "/numberingWhen", "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern over fields of the model.");
         if (f["numberingScope"] is { } numberingScope)
         {
@@ -127,10 +127,10 @@ public static class FieldNormalize
                 "lower" => text.ToLowerInvariant(),
                 "collapse" => Spaces.Replace(text, " ").Trim(),
                 "emptyNull" => string.IsNullOrWhiteSpace(text) ? null : text,
-                "alphanumeric" => new string(text.Where(char.IsLetterOrDigit).ToArray()),   // SCRUM-1067: the compared form of a name
+                "alphanumeric" => new string(text.Where(char.IsLetterOrDigit).ToArray()),   // the compared form of a name
                 "cut" => text.Length > step.Length ? text[..step.Length] : text,
                 "list" => string.Join(step.To, RecordListUnique.Entries(text, step.From!)),
-                "replace" => text.Replace(step.From!, step.To ?? "", StringComparison.Ordinal),   // SCRUM-1250 (ERP round 1)
+                "replace" => text.Replace(step.From!, step.To ?? "", StringComparison.Ordinal),
                 _ => text,
             };
         }
@@ -176,7 +176,7 @@ public static class FieldNormalize
 }
 
 /// <summary>
-/// SCRUM-1250 (wave 2, P15): a named part that stores another form of a text than the one the user edits. <see cref="Encode"/> gives the stored form, or a refusal in fa and en;
+/// a named part that stores another form of a text than the one the user edits. <see cref="Encode"/> gives the stored form, or a refusal in fa and en;
 /// <see cref="Decode"/> gives the edited text of a stored value (empty for an empty one). Registered in <c>EngineRegistrations.Model.cs</c>; a field names it with <c>codec</c>.
 /// </summary>
 public interface IFieldCodec
@@ -223,7 +223,7 @@ public static class FieldCodecs
 }
 
 /// <summary>
-/// SCRUM-1250 (wave 2, P15): a small graph as text lines. A line is <c>NODE|id|labelEn|labelFa[|icon]</c> or <c>EDGE|from|toOrEmpty|labelEn|labelFa|kind</c>; the stored form is the JSON
+/// a small graph as text lines. A line is <c>NODE|id|labelEn|labelFa[|icon]</c> or <c>EDGE|from|toOrEmpty|labelEn|labelFa|kind</c>; the stored form is the JSON
 /// <c>{ "Nodes": [ { Id, LabelEn, LabelFa, IconCssClass, ChildNodeIds } ], "Edges": [ { FromNodeId, ToNodeId, LabelEn, LabelFa, Kind } ] }</c>, with the names and the order the stored
 /// rows have. Lines are trimmed; blank and unknown lines are skipped; a graph needs one node; an edge names nodes that exist (case ignored; its end may be empty).
 /// </summary>

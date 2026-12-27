@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): record.create with child rows typed as lines of text (one row per line, the cells split by a separator), as a form's line editor posts them.
+// record.create with child rows typed as lines of text (one row per line, the cells split by a separator), as a form's line editor posts them.
 //
 //   "lines": { "from": "items", "recordType": "shop.order-line", "parent": "order", "separator": "|", "cells": ["description", "part", "quantity", "unit"],
 //              "find": { "source": "parts-by-code", "param": "code", "cell": "part" },

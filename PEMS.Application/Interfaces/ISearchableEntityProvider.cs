@@ -12,7 +12,7 @@ public interface ISearchableEntityProvider
     // نام قابل‌نمایش برای فهرست انواع موجودیت‌های قابل‌جستجو (مثلاً برای UI انتخاب دامنه‌ی جستجو)
     string DisplayName { get; }
 
-    // SCRUM-64: the security contract - the rule of the page the results open. GlobalSearchService checks it before
+    // the security contract - the rule of the page the results open. GlobalSearchService checks it before
     // SearchAsync runs; the provider itself only applies its row-level scope. No default: a new provider must decide.
     SearchAccessRule Access { get; }
 

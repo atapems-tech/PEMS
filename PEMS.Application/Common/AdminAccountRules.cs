@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 namespace PEMS.Application.Common;
 
-/// <summary>قواعد خالص بازیابی حساب مدیر توسط مدیر دیگر (SCRUM-354): انقضای رمز موقت و تولید رمز موقتِ تصادفی.</summary>
+/// <summary>قواعد خالص بازیابی حساب مدیر توسط مدیر دیگر: انقضای رمز موقت و تولید رمز موقتِ تصادفی.</summary>
 public static class AdminAccountRules
 {
     /// <summary>عمر رمز موقت بعد از ریست.</summary>

@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// The <c>menu</c> section of a container, served as a menu definition the side menu is made of. SCRUM-1250 (N1): a module writes its submenus, SCRUM-1387: a model or a screen writes its place.
+/// The <c>menu</c> section of a container, served as a menu definition the side menu is made of. A module writes its submenus, a model or a screen writes its place.
 /// <list type="bullet">
-/// <item>module: <c>{ title, icon, order, hidden, items }</c>: its own submenu (key: the module, when it has a title) and under it further subheadings and links. <c>servedAs</c> names the menu
+/// <item>Module: <c>{ title, icon, order, hidden, items }</c>: its own submenu (key: the module, when it has a title) and under it further subheadings and links. <c>servedAs</c> names the menu
 /// definition when it is not <c>{module}-menu</c>.</item>
-/// <item>model or screen: <c>{ "in": "&lt;submenu&gt;", "order": 10 }</c>, or <c>{ "links": [ ... ] }</c> for several places. The link opens the only page of the container, else its slug address;
+/// <item>Model or screen: <c>{ "in": "&lt;submenu&gt;", "order": 10 }</c>, or <c>{ "links": [ ... ] }</c> for several places. The link opens the only page of the container, else its slug address;
 /// its key is the key of what it opens and its title that one's title, unless the place says otherwise.</item>
 /// </list>
 /// Who sees a link is never written here: it is worked out from the page (<c>permission</c> or <c>roles</c> only for what the page cannot know). <see cref="Read"/> makes the menu document,
@@ -26,7 +26,7 @@ public static class MenuSection
     /// <summary>What a link may point at: a page, a form, the slug address of a model or a screen, or a path of this site.</summary>
     public static readonly IReadOnlyList<string> Targets = ["page", "form", DefinitionSections.Model, DefinitionSections.Screen, "url"];
 
-    /// <summary>What menus wrote before SCRUM-1387; read (a customized menu keeps working), never shipped.</summary>
+    /// <summary>What menus wrote in older versions; read (a customized menu keeps working), never shipped.</summary>
     public static readonly IReadOnlyList<string> Obsolete = ["titleKey", "rule", "activeControllers", "activeArea"];
 
     private static readonly string[] Shown = ["order", "title", "icon", "hidden", "badge"];

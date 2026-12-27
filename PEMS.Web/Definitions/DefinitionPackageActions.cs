@@ -4,14 +4,14 @@ using PEMS.Web.Services;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-784 (gap of SCRUM-449): the export and import of definitions as actions, so the history page and an import form are stored definitions over the same service the REST API uses. Export serves the package of one
+// the export and import of definitions as actions, so the history page and an import form are stored definitions over the same service the REST API uses. Export serves the package of one
 // version as a file; import reads an uploaded package file and creates drafts (nothing is published). The rights are the permissions of the action definitions (Definitions.View to export, Definitions.Create to import).
-// SCRUM-1272: both go through the one migrator service of definition packages (IDefinitionPackages): the file is a definitions package of the migrator, and the import puts the drafts into the
+// both go through the one migrator service of definition packages (IDefinitionPackages): the file is a definitions package of the migrator, and the import puts the drafts into the
 // importer's open change set.
 
 /// <summary>
 /// <c>definition.export</c>: the package of one version of a definition as a file. The posted <c>id</c> is the version reference of the history grid, <c>appKey:kind:key:number</c> (a reference without a number exports
-/// the published version). The file is a definitions package of the migrator (SCRUM-1272), so it imports anywhere through the definition import or the migrator center.
+/// the published version). The file is a definitions package of the migrator, so it imports anywhere through the definition import or the migrator center.
 /// </summary>
 public sealed class DefinitionExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {

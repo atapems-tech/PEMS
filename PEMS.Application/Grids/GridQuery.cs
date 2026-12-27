@@ -3,13 +3,13 @@ using System.Linq.Expressions;
 
 namespace PEMS.Application.Grids;
 
-// SCRUM-54 (#32): the server side of the data grid. One request shape (page, page size, sort, filters, search) and one safe way to apply it to any IQueryable:
+// the server side of the data grid. One request shape (page, page size, sort, filters, search) and one safe way to apply it to any IQueryable:
 // only the fields a controller declares can be sorted or filtered, values are parsed by the field's type, and the order is always deterministic so a page never repeats a row.
 
 public sealed record GridSort(string Field, bool Descending);
 
 /// <summary>One column filter. <see cref="Op"/> is eq, ne, contains, startsWith, endsWith, gt, gte, lt, lte, in (a comma separated list), range (<c>from..to</c>: from inclusive, to exclusive; either side may be empty) or empty (blank value).
-/// SCRUM-1177 (B9): the url form <c>opt:</c> is an optional equality, read by <see cref="GridRequest.FromQuery"/> only: "eq" when a value is given, no filter at all when it is blank (a filter fed by
+/// the url form <c>opt:</c> is an optional equality, read by <see cref="GridRequest.FromQuery"/> only: "eq" when a value is given, no filter at all when it is blank (a filter fed by
 /// an empty page parameter); a blank "eq", "ne" or "in" keeps its meaning (equals empty, not empty, none).</summary>
 public sealed record GridFilter(string Field, string Op, string Value);
 
@@ -37,11 +37,11 @@ public sealed record GridRequest(int Page, int PageSize, IReadOnlyList<GridSort>
             if (!key.StartsWith("f.", StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(value)) continue;
             var field = key[2..];
             var colon = value.IndexOf(':');
-            if (colon > 0 && value[..colon] == "opt")   // SCRUM-1177 (B9): eq when given, nothing when blank
+            if (colon > 0 && value[..colon] == "opt")   // eq when given, nothing when blank
             {
                 if (!string.IsNullOrWhiteSpace(value[(colon + 1)..])) filters.Add(new GridFilter(field, "eq", value[(colon + 1)..].Trim()));
             }
-            else if (colon > 4 && value.StartsWith("opt-", StringComparison.Ordinal) && IsOperator(value[4..colon]))   // SCRUM-1133: any operator when given, nothing when blank ("f.count=opt-gt:{{params.least}}")
+            else if (colon > 4 && value.StartsWith("opt-", StringComparison.Ordinal) && IsOperator(value[4..colon]))   // any operator when given, nothing when blank ("f.count=opt-gt:{{params.least}}")
             {
                 if (!string.IsNullOrWhiteSpace(value[(colon + 1)..])) filters.Add(new GridFilter(field, value[4..colon], value[(colon + 1)..].Trim()));
             }
@@ -143,7 +143,7 @@ public static class GridQueryExtensions
         if (f.Op == "in")
         {
             var parts = f.Value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            if (parts.Length > MaxListed) throw new GridQueryException($"in takes at most {MaxListed} values.");   // SCRUM-1384: a longer list is refused, never cut
+            if (parts.Length > MaxListed) throw new GridQueryException($"in takes at most {MaxListed} values.");   // a longer list is refused, never cut
             var values = Array.CreateInstance(type, parts.Length);
             for (var i = 0; i < parts.Length; i++) values.SetValue(Parse(parts[i], under, f.Field), i);
             body = Expression.Call(typeof(Enumerable), nameof(Enumerable.Contains), [type], Expression.Constant(values), member);

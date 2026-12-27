@@ -10,7 +10,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (e13): a staged import whose rows run an action that is already defined. A page and a workbook that do the same thing share one set of steps: the import finds the rows a line
+// a staged import whose rows run an action that is already defined. A page and a workbook that do the same thing share one set of steps: the import finds the rows a line
 // talks about, says before the commit what the action would refuse, and the commit runs the action. Optional properties of the profile (the parameters of record.import.stage); all data, no
 // module, model, table, status or field name is known here.
 //   find:  { "<lookup field>": { source, args, by: [ { "<column of the file>": "<column of the source>" } ], value, messages: { blank, none, many } } }
@@ -141,7 +141,7 @@ public static class StagedImportRuns
     public static (string? Value, TranslatableText? Problem) Found(JsonObject spec, Func<string, string> cell, IReadOnlyList<Dictionary<string, object?>> rows)
     {
         var asks = Objects(spec["by"]).SelectMany(w => w.Select(c => c.Key)).Distinct(StringComparer.Ordinal);
-        TranslatableText? Said(string which)   // SCRUM-1383: with the cells of the line
+        TranslatableText? Said(string which)   // with the cells of the line
             => TextOf((spec["messages"] as JsonObject)?[which]) is { } text ? RefusalTexts.Fill(text, asks.ToDictionary(c => c, c => (object?)cell(c), StringComparer.Ordinal)) : null;
         foreach (var way in Objects(spec["by"]))
         {
@@ -216,7 +216,7 @@ public static class StagedImportRuns
     private static TranslatableText? Filled(TranslatableText? text, IReadOnlyDictionary<string, object?> row)
         => text is null ? null : TranslatableText.From(text.Texts.Select(t => KeyValuePair.Create(t.Key, (string?)RowsReadStep.Fill(t.Value, new Dictionary<string, object?>(row, StringComparer.Ordinal)))));
 
-    /// <summary>What the checks and the rule set of the profile refuse of the rows that would be committed, by the 1-based position of the row; every problem of a row (SCRUM-1383): one for each check, then each broken rule at its field.</summary>
+    /// <summary>What the checks and the rule set of the profile refuse of the rows that would be committed, by the 1-based position of the row; every problem of a row: one for each check, then each broken rule at its field.</summary>
     internal static async Task<(IReadOnlyList<ImportStepError> Errors, TranslatableText? Refusal)> ProblemsAsync(IServiceProvider services, PEMSDbContext db, RecordType target, JsonObject p,
         IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows, ActionInvocation invocation, CancellationToken ct)
     {

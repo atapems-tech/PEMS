@@ -10,7 +10,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1111 (ERP finish B3): the sign-in accounts of the platform for a definition; the account tables are no model (they hold password hashes), so these two parts are the only way to them.
+// the sign-in accounts of the platform for a definition; the account tables are no model (they hold password hashes), so these two parts are the only way to them.
 //
 // account.create (a step, or an action): a new account without any role for a person, with a random one-time password that is shown once and must be changed at the first sign-in:
 //   { "handler": "account.create", "when": "values.wantsAccount == 'true'",
@@ -67,7 +67,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
         if (!await db.Employees.AnyAsync(e => e.EmployeeId == employeeId, ct)) return Refuse("The person was not found.", "کارمند پیدا نشد.");
         if (await db.Users.AnyAsync(u => u.EmployeeId == employeeId, ct)) return Refuse("This person already has an account.", "این کارمند هم‌اکنون حساب کاربری دارد.");
 
-        var password = TemporaryPasswordGenerator.Generate();   // SCRUM-17: random per account, shown once, never a fixed default
+        var password = TemporaryPasswordGenerator.Generate();   // random per account, shown once, never a fixed default
         var account = new ApplicationUser
         {
             UserName = userName, Email = Value("email"), EmailConfirmed = true, FullName = Value("fullName") ?? userName, IsActive = true, EmployeeId = employeeId, MustChangePassword = true, CreatedDate = Clock.Now

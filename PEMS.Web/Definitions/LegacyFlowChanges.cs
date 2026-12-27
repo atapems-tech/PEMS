@@ -9,7 +9,7 @@ using PEMS.Domain.Entities;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1399: what an installation changed in an old workflow on its administration page goes into the flow, before the running approvals do (<see cref="ModelFlowCutoverStep"/>), by the rule the
+/// what an installation changed in an old workflow on its administration page goes into the flow, before the running approvals do (<see cref="ModelFlowCutoverStep"/>), by the rule the
 /// install has for a customized container: the version in force is compared with the one shipped before it, each stage that differs is put into the delivered flow (<see cref="LegacyFlowStages"/>),
 /// and the install publishes the result (<see cref="IDefinitionShipper.CarryAsync"/>). Carried are the stages (their names, hours, roles and rule of the votes; added ones too) and their steps
 /// (target, name, permission and the bar for the initiator; added and removed ones too). A condition is written over facts a flow does not know, and one named employee is no role: what has one

@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: the notifications of the signed-in user as a data source and as an action. Whose they are is always the user of the request, never a value of the request.
+// the notifications of the signed-in user as a data source and as an action. Whose they are is always the user of the request, never a value of the request.
 //   { "kind": "grid", "provider": "notifications" }                                 rows: notificationId, title, message, createdDate (sortable text), created (a date as the reader reads
 //                                                                                   it), status (Unread, Read, Dismissed), isRead, isUnread; the filter "filter" is all, unread, read or dismissed
 //   { "kind": "grid", "provider": "notifications", "parameters": { "count": true } }  one row { unread }: how many active ones are not read

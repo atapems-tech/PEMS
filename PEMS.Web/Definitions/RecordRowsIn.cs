@@ -4,7 +4,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: a where part that keeps the rows whose field holds a value of another model's rows:
+// a where part that keeps the rows whose field holds a value of another model's rows:
 //   "contract": { "inRows": { "model": "shop.order", "take": "contract", "where": { "customer.region": "param:region?", "is-active": true } } }
 // is: contract IN (SELECT contract FROM the orders the inner where keeps). "take" is the field of the other model that is compared (its id when left out). The inner where is the whole
 // where grammar over the other model: paths through a lookup, request parameters, "$or", "exists" and an "inRows" of its own (at most 4 deep), so a figure may follow a chain of records

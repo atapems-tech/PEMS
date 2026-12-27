@@ -7,11 +7,11 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1252 (W1-A of SCRUM-1250, design §3.4 schema rule, §3.4c, §3.4d): the general schema applier. Every module has its own SQL schema named by its slug, every model its table
+// the general schema applier. Every module has its own SQL schema named by its slug, every model its table
 // [module-slug].[model-slug], every field its column [field-slug]; the system columns are slugs too. Every identifier comes from a valid slug and is bracketed. Additive only: a schema, a table,
 // a nullable column, an index, a wider column. Narrowing or a type change makes a new column beside the old one, and only where the definition says what becomes of the values (storage.changed,
 // FieldChange, FieldRetype); a drop is never done. Every change is written to [admin].[schema-ledger]. The record types of schema mod (RecordSchemaApplier) are not touched.
-// SCRUM-1418: in the table a model adopts, only the model's own columns [x-slug] are added and changed; no old column is renamed, altered or dropped (compiled classes read them).
+// in the table a model adopts, only the model's own columns [x-slug] are added and changed; no old column is renamed, altered or dropped (compiled classes read them).
 
 /// <summary>
 /// Applies the models to the database (SQL Server only): the schema of each module that has models (or that is named), then each model's table, columns and indexes, as the planner says.
@@ -34,14 +34,14 @@ public static partial class ModelSchemaApplier
     }
 
     /// <summary>
-    /// SCRUM-1257: the modules a change set touches, after its versions are published (inside its transaction): their schemas, tables, columns and indexes, every change written to the ledger with
+    /// the modules a change set touches, after its versions are published (inside its transaction): their schemas, tables, columns and indexes, every change written to the ledger with
     /// the change set. The caller fails the whole set when <see cref="SchemaRun.Failed"/>.
     /// </summary>
     public static Task<SchemaRun> ApplyModulesAsync(IServiceProvider services, IReadOnlyCollection<string> modules, string actor, int? changeSet, CancellationToken ct = default)
         => RunCoreAsync(services, modules.Where(Slug.IsValid).Distinct(StringComparer.Ordinal).ToList(), [], actor, changeSet, false, ct);
 
     /// <summary>
-    /// SCRUM-1257 (design §3.4a, Check): the plan only, nothing is run and nothing is written: the SQL the publish of <paramref name="drafts"/> would run for <paramref name="modules"/>. A draft model
+    /// the plan only, nothing is run and nothing is written: the SQL the publish of <paramref name="drafts"/> would run for <paramref name="modules"/>. A draft model
     /// stands in for the published model of the same key; a module or model that does not exist yet is planned from nothing.
     /// </summary>
     public static Task<SchemaRun> PlanAsync(IServiceProvider services, IReadOnlyCollection<string> modules, IReadOnlyList<PublishedDefinition> drafts, CancellationToken ct = default)
@@ -56,7 +56,7 @@ public static partial class ModelSchemaApplier
         if (onlyModules is { Count: 0 }) return new SchemaRun([], [], []);
 
         // the bootstrap first: the admin module's own models from the shipped files win over a stored copy of the same key, so the ledger exists before anything else is written;
-        // SCRUM-1257: a draft model (the plan of a change set) stands in for the published model of its key
+        // a draft model (the plan of a change set) stands in for the published model of its key
         var bootstrap = Bootstrap(services);
         var draftModels = drafts.Where(d => d.Kind == SlugKinds.Model && bootstrap.All(b => b.Key != d.Key)).ToList();
         var stored = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct);
@@ -71,14 +71,14 @@ public static partial class ModelSchemaApplier
         return await new Work(services, db, dryRun, ct).RunAsync(modules, models, actor, changeSet, log);
     }
 
-    /// <summary>SCRUM-1256: whether the login of the application may create a schema in this database (HAS_PERMS_BY_NAME; db_owner, or CREATE SCHEMA granted). An unknown answer counts as yes, so the statement itself reports its error.</summary>
+    /// <summary>Whether the login of the application may create a schema in this database (HAS_PERMS_BY_NAME; db_owner, or CREATE SCHEMA granted). An unknown answer counts as yes, so the statement itself reports its error.</summary>
     private static async Task<bool> CanCreateSchemaAsync(PEMSDbContext db, CancellationToken ct)
     {
         try { return Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT ISNULL(HAS_PERMS_BY_NAME(NULL, N'DATABASE', N'CREATE SCHEMA'), 1);", [], ct), CultureInfo.InvariantCulture) == 1; }
         catch (DbException) { return true; }
     }
 
-    /// <summary>SCRUM-1418: whether the login may alter the table; an unknown answer counts as yes, as <see cref="CanCreateSchemaAsync"/>.</summary>
+    /// <summary>Whether the login may alter the table; an unknown answer counts as yes, as <see cref="CanCreateSchemaAsync"/>.</summary>
     internal static async Task<bool> MayAlterAsync(PEMSDbContext db, string table, CancellationToken ct)
     {
         try { return Convert.ToInt32(await RecordDb.ScalarAsync(db, "SELECT ISNULL(HAS_PERMS_BY_NAME(@p0, N'OBJECT', N'ALTER'), 1);", [table], ct), CultureInfo.InvariantCulture) == 1; }
@@ -86,7 +86,7 @@ public static partial class ModelSchemaApplier
     }
 
     /// <summary>
-    /// SCRUM-1418: the model with what only the database context knows: the adopted table its own columns stand in (with the old columns of the changed fields as they were read), and the tables the
+    /// the model with what only the database context knows: the adopted table its own columns stand in (with the old columns of the changed fields as they were read), and the tables the
     /// changed lookups point to. An adoption that is refused has no <see cref="ModelTable.Store"/>, so nothing is planned (its registration says why).
     /// </summary>
     internal static async Task<ModelTable> PlacedAsync(IServiceProvider services, PEMSDbContext db, ModelTable model, CancellationToken ct)
@@ -120,7 +120,7 @@ public static partial class ModelSchemaApplier
         }
         try
         {
-            // SCRUM-1418: the values of a large table take longer than a page may
+            // the values of a large table take longer than a page may
             await RecordDb.RunAsync(db, change.Sql, [], c => { c.CommandTimeout = Math.Max(c.CommandTimeout, 600); return c.ExecuteNonQueryAsync(ct); }, ct);
             if (change.Count is { } count && (await RecordDb.RowsAsync(db, count, [], ["rows", "converted", "left"], ct)) is [var row])
                 change = change with { Sql = $"{change.Sql} -- rows: {row["rows"]}, converted: {row["converted"]}, not converted: {row["left"]}" };
@@ -135,7 +135,7 @@ public static partial class ModelSchemaApplier
         }
     }
 
-    /// <summary>SCRUM-1257: writes the ledger rows of changes that were rolled back with their change set (the transaction took the ledger rows with it), so a failed publish stays on record.</summary>
+    /// <summary>Writes the ledger rows of changes that were rolled back with their change set (the transaction took the ledger rows with it), so a failed publish stays on record.</summary>
     public static async Task WriteFailedAsync(IServiceProvider services, IReadOnlyList<SchemaResult> results, string actor, int? changeSet, CancellationToken ct = default)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -145,7 +145,7 @@ public static partial class ModelSchemaApplier
     }
 
     /// <summary>
-    /// SCRUM-1270: the record table a model takes over: its columns and whether it is already in the module's schema under its old name (a half move); null when there is none to take (never
+    /// the record table a model takes over: its columns and whether it is already in the module's schema under its old name (a half move); null when there is none to take (never
     /// there, already moved, or, when the model's table exists, empty). <see cref="LegacySource.Blocked"/>: the model's table exists and both have rows, so nothing is moved.
     /// </summary>
     private sealed record LegacySource(IReadOnlyCollection<string> Columns, bool Transferred, bool Blocked = false);
@@ -174,7 +174,7 @@ public static partial class ModelSchemaApplier
     private static async Task<bool> HasRowsAsync(PEMSDbContext db, string table, CancellationToken ct)
         => Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {table}) THEN 1 ELSE 0 END;", [], ct), CultureInfo.InvariantCulture) == 1;
 
-    /// <summary>SCRUM-1270 (recovery): whether a row still waits for a choice fill; never when the value list's table is gone; always when the choice column is not there yet (a plan, or just added).</summary>
+    /// <summary>Whether a row still waits for a choice fill; never when the value list's table is gone; always when the choice column is not there yet (a plan, or just added).</summary>
     private static async Task<bool> ChoicePendingAsync(PEMSDbContext db, ModelTable model, ModelLegacyChoice choice, ExistingTable existing, CancellationToken ct)
     {
         if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [RecordSql.Quoted(choice.RecordType)], ct), CultureInfo.InvariantCulture) == 0) return false;
@@ -183,7 +183,7 @@ public static partial class ModelSchemaApplier
     }
 
     /// <summary>
-    /// SCRUM-1270 (recovery): runs <paramref name="changes"/> as one: in a transaction of its own, or in the running one (a change set's, which fails as a whole). On a failure nothing of them stays:
+    /// runs <paramref name="changes"/> as one: in a transaction of its own, or in the running one (a change set's, which fails as a whole). On a failure nothing of them stays:
     /// the ones that ran are rolled back and written to the ledger as failed. Returns whether all ran and how many were applied.
     /// </summary>
     private static async Task<(bool Ok, int Applied)> RunAllAsync(PEMSDbContext db, IReadOnlyList<SchemaChange> changes, int version, List<SchemaResult> ledger, List<string> problems, CancellationToken ct)
@@ -231,7 +231,7 @@ public static partial class ModelSchemaApplier
         var indexes = (await RecordDb.RowsAsync(db, ModelSql.IndexNames, [name], ["name"], ct)).Select(r => (string)r["name"]!).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var existing = new ExistingTable(declared, indexes);
         if (model.Changed.Count == 0) return existing;
-        // SCRUM-1418: what a type change asks besides; no model without one pays for it
+        // what a type change asks besides; no model without one pays for it
         async Task<List<Dictionary<string, object?>>> Rows(string sql, IReadOnlyList<object?> of, params string[] names) => await RecordDb.RowsAsync(db, sql, of, names, ct);
         var oldTypes = new Dictionary<string, string>(StringComparer.Ordinal);
         var required = new List<RequiredColumn>();
@@ -252,7 +252,7 @@ public static partial class ModelSchemaApplier
         };
     }
 
-    /// <summary>SCRUM-1418: the plain columns of the record's own row (its table with it) an old mapping writes; none for a side row or a link list.</summary>
+    /// <summary>The plain columns of the record's own row (its table with it) an old mapping writes; none for a side row or a link list.</summary>
     private static IEnumerable<(string Table, string Column)> OldColumns(AdoptedTable store, string field)
     {
         if (store.Children.ContainsKey(field) || store.Links.ContainsKey(field)) return [];
@@ -278,7 +278,7 @@ public sealed class ModelSchemaOnPublish(IServiceProvider services) : IDefinitio
     public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
     {
         if (appKey != "core") return [];
-        if (DefinitionPublishScope.Current is not null) return [];   // SCRUM-1257: a change set applies the schema of every module it touches once, after all its versions, and fails as a whole
+        if (DefinitionPublishScope.Current is not null) return [];   // a change set applies the schema of every module it touches once, after all its versions, and fails as a whole
         string module;
         if (kind == SlugKinds.Module && Slug.TryParseKey(kind, key, out var m, out _, out _)) module = m;
         else if (kind == SlugKinds.Model && Slug.TryParseKey(kind, key, out var mm, out _, out _)) module = mm;

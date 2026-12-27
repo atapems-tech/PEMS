@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Application.ActorResolution;
 
-// SCRUM-1415: a model says that its rows name responsible persons (storage.persons), and the actor resolver reads every such model in the same way.
+// a model says that its rows name responsible persons (storage.persons), and the actor resolver reads every such model in the same way.
 //   "persons": { "kind": "RegionPosition", "key": "responsibility", "group": "region", "facts": ["RegionId"], "employee": "employee", "position": "position",
 //                "priority": "priority", "from": "valid-from", "to": "valid-to", "where": { "is-active": true }, "words": { ... } }
 //     kind: the kind of the responsibilities that take their persons here; a row belongs to the responsibility its key field names.

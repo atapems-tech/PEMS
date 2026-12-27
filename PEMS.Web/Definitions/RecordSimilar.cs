@@ -4,7 +4,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): record-similar, the rows of a model whose name is the typed name or resembles it, so a form can warn before a second row of the same thing is made
+// record-similar, the rows of a model whose name is the typed name or resembles it, so a form can warn before a second row of the same thing is made
 // (a new maker, a new supplier, a new customer typed by hand).
 //   { "kind": "grid", "provider": "record-similar", "parameters": {
 //       "recordType": "example.maker", "where": { "is-active": true }, "field": "name", "normalized": "normalized-name", "text": "name", "min": 2, "max": 10 } }

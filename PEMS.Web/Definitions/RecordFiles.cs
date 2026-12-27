@@ -5,8 +5,8 @@ using PEMS.Application.Uploads;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1296 (E2 IB4a): the pure parts of a model's file field, <c>{ "slug": "evidence", "type": "file", "profile": "attachment", "maxFileMb": 20 }</c>. A file field stores the key the upload gave
-/// (<c>nvarchar(400)</c>, RecordTypes) in the folder <c>m/&lt;module&gt;/&lt;model&gt;</c>. Nothing here is a new engine: the upload is <c>file.upload</c> (the upload guard of SCRUM-202 with the
+/// the pure parts of a model's file field, <c>{ "slug": "evidence", "type": "file", "profile": "attachment", "maxFileMb": 20 }</c>. A file field stores the key the upload gave
+/// (<c>nvarchar(400)</c>, RecordTypes) in the folder <c>m/&lt;module&gt;/&lt;model&gt;</c>. Nothing here is a new engine: the upload is <c>file.upload</c> (the upload guard with the
 /// profile, a generated stored name), the download is <c>file.download</c> (the folder as <c>prefix</c>, the owning row through <c>authorizeBy</c> on the model grid), shown in the page through
 /// its <c>inline</c> mode on the GET route <c>GET /a/{key}</c>. This class only derives their settings from the field and checks the field's own properties; the binding into the model
 /// definition, the derived form and the write pipeline is stream A's (A13, after A5).
@@ -26,7 +26,7 @@ public static class RecordFiles
     public const string ActionSlug = "file";
 
     /// <summary>The GET route of an inline file (ruling 1: <c>/f/</c> is the form host's).</summary>
-    public const string Route = "/a/";   // SCRUM-1294: the generic action host; its GET runs only inline file.download actions
+    public const string Route = "/a/";   // the generic action host; its GET runs only inline file.download actions
 
     /// <summary>The storage folder of a model's files: <c>m/&lt;module&gt;/&lt;model&gt;</c>.</summary>
     public static string Folder(string module, string model) => "m/" + module + "/" + model;

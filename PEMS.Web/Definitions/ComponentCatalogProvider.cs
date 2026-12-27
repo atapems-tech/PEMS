@@ -2,7 +2,7 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-340: the component catalog is data too. Every registered component describes itself (key, category, icon, options schema, a sample); this provider serves those descriptions as grid rows,
+// the component catalog is data too. Every registered component describes itself (key, category, icon, options schema, a sample); this provider serves those descriptions as grid rows,
 // so the catalog list and its details are stored pages over a data source (entity-list and entity-details), not a compiled host. A designer reads the same rows to build its palette.
 
 /// <summary>Grid rows of the registered components: <c>key, component, category, icon, nameKey, parameters, sample, options</c>. Read-only; any signed-in user may read it (it is the vocabulary of the product, no customer data).</summary>
@@ -19,7 +19,7 @@ public sealed class ComponentCatalogGridProvider(ComponentManifestCatalog catalo
             ["nameKey"] = m.NameKey,
             ["parameters"] = string.Join(", ", m.Parameters.Select(p => p.Name + (p.Required ? "*" : ""))),
             ["sample"] = m.Sample?.ToJsonString(),
-            ["settings"] = string.Join(", ", m.Settings),   // SCRUM-1217: the two groups of a rendered component
+            ["settings"] = string.Join(", ", m.Settings),   // the two groups of a rendered component
             ["inputs"] = string.Join(", ", m.Inputs),
             ["options"] = m.Options.ToJsonString()
         }).ToList();

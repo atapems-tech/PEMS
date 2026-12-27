@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1067: the grid data source calendar: the reporting period a page asks for, as rows, so a report made of definitions (rows-pipeline) can count within it and show its empty months.
+// the grid data source calendar: the reporting period a page asks for, as rows, so a report made of definitions (rows-pipeline) can count within it and show its empty months.
 //   { "kind": "grid", "provider": "calendar", "parameters": { "unit": "month", "preset": "ThisYear", "openMonths": 12 } }
 // The request names the period: f.period = All, ThisMonth, LastMonth, ThisQuarter, ThisYear or Custom with f.from and f.to (both days included; a missing one leaves that side open; given the wrong
 // way round they are swapped); another value, or none, is "preset". unit "period" gives one row, "month" one row per month of the period, at most MaxMonths; a side that is open starts openMonths

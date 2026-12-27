@@ -7,7 +7,7 @@ using PEMS.Shared.Search;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): the parts of the staged import for a file whose rows are movements of a master row, not master rows (a receipt sheet, a ledger): the same master row stands on
+// the parts of the staged import for a file whose rows are movements of a master row, not master rows (a receipt sheet, a ledger): the same master row stands on
 // many lines, so a line is matched to the record that is already there (or that an earlier line of the file makes), nothing of that record changes, and each committed line posts its own
 // quantities. All of it is data of the import profile (the parameters of record.import.stage); no module, model, table or field name is known here.
 //   existing: { mode: "use", match: [ { field, how: "same" | "near" } ] }   the existing record of a line: the first target row whose field holds the line's text (same: without case and

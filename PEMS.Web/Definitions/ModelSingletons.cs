@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1302 (E1-A3 rest, A12): a singleton settings model ("singleton": true), one active row such as a replenishment switch or the part-catalogue settings.
+// a singleton settings model ("singleton": true), one active row such as a replenishment switch or the part-catalogue settings.
 // Its address /m/x opens the edit form of the newest active row (/f/m.x/{id}), or the create form when there is none, so its save makes that row; and a save that would make a second
 // active row is refused by a counts rule the engine adds (the record itself is not counted on an edit). A singleton has no workflow.
 public static class ModelSingletons

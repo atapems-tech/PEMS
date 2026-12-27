@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P17): a flow whose statuses and transitions are rows (a workflow per scope).
+// a flow whose statuses and transitions are rows (a workflow per scope).
 //   "rows": { "scope": "work-space",                                  the record's field that names the scope; empty = the flow's fixed statuses and transitions
 //             "statuses":    { "model": "m.status", "match": { "work-space": "work-space" }, "title": "name", "active": "is-active", "order": "sort-order",
 //                              "initial": { "category": "ToDo" }, "final": { "category": "Done" } },
@@ -229,7 +229,7 @@ public static class ModelFlowRows
             foreach (var (name, value) in changes) row[name] = value;
             if (await RecordWrites.AfterStatusMoveAsync(services, db, type, before, row, invocation.UserName, ct) is { } uncomputable) return uncomputable;
             await ModelFlows.WriteHistoryAsync(db, type, id, transition.Slug, current, transition.To, comment, null, invocation.UserName, await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct), ct);
-            // SCRUM-1250 (Tasks): the notifications linked to a record that is closed are resolved; the effects of "notify" tell the people the step concerns
+            // the notifications linked to a record that is closed are resolved; the effects of "notify" tell the people the step concerns
             if (rows["resolve"] is JsonArray && changes.Count > 0 && resolved.Flow.Status(transition.To) is { Final: true } && !(resolved.Flow.Status(current) is { Final: true }))
                 await RecordNotify.ResolveAsync(services, id, EntityJson.Names(rows["resolve"]));
             foreach (var told in Objects(rows["notify"]))

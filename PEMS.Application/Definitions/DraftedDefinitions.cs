@@ -1,10 +1,10 @@
 namespace PEMS.Application.Definitions;
 
-/// <summary>SCRUM-767: one row whose open draft is checked: the payload it is served with now (null: nothing is published) and the payload that would be published.</summary>
+/// <summary>One row whose open draft is checked: the payload it is served with now (null: nothing is published) and the payload that would be published.</summary>
 public sealed record DraftedRow(string Kind, string Key, string AppKey, int Version, string? TitleJson, string? CurrentJson, string DraftJson, string DraftHash = "");
 
 /// <summary>
-/// SCRUM-767: the definitions as they will be once some drafts are published together: what the drafts give (a container's every member and head, by old kind and key) and what they no longer give.
+/// the definitions as they will be once some drafts are published together: what the drafts give (a container's every member and head, by old kind and key) and what they no longer give.
 /// The impact check asks "is it there" through this, so a new form and the page that uses it pass in one draft (or in two drafts of one change set), and a member the draft removed counts as
 /// missing. Pure.
 /// </summary>
@@ -55,7 +55,7 @@ public sealed class DraftedDefinitions
             : [new PublishedDefinition(row.Kind, row.Key, row.AppKey, row.Version, payloadJson, hash, row.TitleJson)];
 }
 
-/// <summary>SCRUM-767: the read side with the drafts of <paramref name="drafts"/> standing over <paramref name="inner"/>: what they give wins, what they removed is not there.</summary>
+/// <summary>The read side with the drafts of <paramref name="drafts"/> standing over <paramref name="inner"/>: what they give wins, what they removed is not there.</summary>
 public sealed class DraftedDefinitionStore(IDefinitionStore inner, DraftedDefinitions drafts) : IDefinitionStore
 {
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
@@ -64,7 +64,7 @@ public sealed class DraftedDefinitionStore(IDefinitionStore inner, DraftedDefini
         return drafts.Find(kind, key, appKey) is { } given ? Of(given, stored?.Module) : stored;
     }
 
-    /// <summary>SCRUM-1417: a draft alone does not know which module lists its container: the published definition does.</summary>
+    /// <summary>A draft alone does not know which module lists its container: the published definition does.</summary>
     private static PublishedDefinition Of(PublishedDefinition given, string? module) => module is null ? given : given with { Module = module };
 
     public async Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
@@ -77,7 +77,7 @@ public sealed class DraftedDefinitionStore(IDefinitionStore inner, DraftedDefini
 }
 
 /// <summary>
-/// SCRUM-767: the definitions the engines derive at run time and nothing stores (the pages, forms, data sources and actions of a model, the conventional actions of a record type or a model). The
+/// the definitions the engines derive at run time and nothing stores (the pages, forms, data sources and actions of a model, the conventional actions of a record type or a model). The
 /// impact check asks it before it calls a reference missing; the engines that derive them implement it, so the check knows what run time knows. A module that is switched off is still there.
 /// </summary>
 public interface IDerivedDefinitions

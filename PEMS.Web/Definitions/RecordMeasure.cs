@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2e): record.measure (a step): counts rows of record types and returns each count under its name, so a later step reads step:{as}.{name} (a value for a compute expression, a
+// record.measure (a step): counts rows of record types and returns each count under its name, so a later step reads step:{as}.{name} (a value for a compute expression, a
 // text of a redirect). It reads nothing else and writes nothing.
 //   { "handler": "record.measure", "as": "m", "values": { "ownerId": "field:id" },
 //     "parameters": { "measures": [
@@ -42,7 +42,7 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
                 errors.Required($"/measures/{i}/recordType", "A measure names the record type it counts.");
             if (m["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
                 errors.WrongType($"/measures/{i}/where", RecordFilter.WhereShape);
-            // SCRUM-1250 (ERP round 1): "measure": "sum" with "expr", an expression over row that has a database form (the $expr subset): the sum over the rows the where keeps (0 when none)
+            // "measure": "sum" with "expr", an expression over row that has a database form (the $expr subset): the sum over the rows the where keeps (0 when none)
             if (m["measure"] is { } kind && Str(kind) is not ("count" or Sum))
                 errors.WrongType($"/measures/{i}/measure", "measure is count (the default) or sum.");
             if ((Str(m["measure"]) == Sum) != (m["expr"] is not null) || (m["expr"] is { } expr && SumNames(Str(expr)) is null))

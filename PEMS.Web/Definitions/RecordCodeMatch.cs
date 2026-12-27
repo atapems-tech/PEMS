@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): record-code-match, the rows of one or more models that carry a typed code (a part number, a drawing number, a tag), compared without its separators and case,
+// record-code-match, the rows of one or more models that carry a typed code (a part number, a drawing number, a tag), compared without its separators and case,
 // so a form can show what already exists under that code before a second row is made, and a search can find a row by any of its codes.
 //   { "kind": "grid", "provider": "record-code-match", "parameters": {
 //       "probes": { "code": "q" },                       a name for each typed code and the request parameter that carries it
@@ -95,7 +95,7 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
     private static bool IsType(JsonNode? node) => RecordSql.IsTypeKey(Str(node));
 
     /// <summary>The names a column (or the holder) of a source reads: one name or a list of them.</summary>
-    /// <summary>SCRUM-1067: the names of a column: a name, a list (the first that has a value) or { join: names, separator } (all that have a value).</summary>
+    /// <summary>The names of a column: a name, a list (the first that has a value) or { join: names, separator } (all that have a value).</summary>
     private static List<string>? ColumnNames(JsonNode? node) => node is not JsonObject join ? Names(node)
         : join["join"] is JsonArray && join.All(p => p.Key is "join" or "separator") && (join["separator"] is null || Str(join["separator"]) is { Length: > 0 and <= 10 }) ? Names(join["join"]) : null;
 

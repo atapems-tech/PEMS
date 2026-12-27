@@ -6,7 +6,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1111 (ERP finish B3): the whole list of a rows-union: "sort": ["severity", "-date"] instead of "limit".
+// the whole list of a rows-union: "sort": ["severity", "-date"] instead of "limit".
 //
 //   { "kind": "grid", "provider": "rows-union", "parameters": { "sources": ["checks-a", "checks-b"], "sort": ["severity", "subject"] } }
 //

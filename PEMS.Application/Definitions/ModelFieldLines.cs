@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1328: what the fields of a model already say about a line of its sections (<see cref="ModelSections"/>): a column of a list, a field of a detail page or of a form, a button, a column of an
+/// what the fields of a model already say about a line of its sections (<see cref="ModelSections"/>): a column of a list, a field of a detail page or of a form, a button, a column of an
 /// export. A line is the name alone, or an object with what differs from the default of that name; a property written as null takes the default away. A name that is no field of the model has the
 /// standard text of its name (<see cref="StandardTexts"/>). tools/unify/model_sections.py holds the same rules.
 /// </summary>
@@ -81,7 +81,7 @@ public sealed class ModelFieldLines
     };
 
     /// <summary>
-    /// SCRUM-1429: a line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it fills under a name of its own
+    /// a line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it fills under a name of its own
     /// (<see cref="Filled"/>). With <paramref name="requiredText"/> (<c>requiredText</c> of the form) a required field without messages of its own says it, with its label in place of <c>{label}</c>.
     /// </summary>
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText)
@@ -150,7 +150,7 @@ public sealed class ModelFieldLines
     public static JsonNode? TitleOf(string slug, JsonObject field) => field.ContainsKey("title") ? field["title"]?.DeepClone() : StandardTexts.Of(slug);
 
     /// <summary>
-    /// SCRUM-1443: a column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the title and the type of the field when
+    /// a column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the title and the type of the field when
     /// the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the name; an object with its <c>key</c> is a column as it is.
     /// One with <c>actions</c> and no <c>key</c> is the column of the buttons of a row.
     /// </summary>
@@ -193,7 +193,7 @@ public sealed class ModelFieldLines
     {
         if (name is null || _fields.GetValueOrDefault(name) is not { } f) return new() { ["name"] = name, ["label"] = StandardTexts.Of(name), ["kind"] = "text" };
         var type = Word(f["type"]) ?? "text";
-        var listed = f["choices"] is JsonArray { Count: > 0 } or JsonValue;   // SCRUM-1420: a field with choices offers them (m.x.f.options)
+        var listed = f["choices"] is JsonArray { Count: > 0 } or JsonValue;   // a field with choices offers them (m.x.f.options)
         var wide = type == "text" && !listed && IsTrue(f["multiline"]);
         var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null };
         if (ModelTargets.IsPlatform(choices)) choices = null;

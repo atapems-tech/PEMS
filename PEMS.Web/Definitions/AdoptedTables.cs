@@ -8,7 +8,7 @@ using PEMS.Persistence.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: which tables a model may adopt, by what a table is and never by its name: it stands in a schema of the tables of the product (<see cref="Outside"/>, asked when a definition is checked
+/// which tables a model may adopt, by what a table is and never by its name: it stands in a schema of the tables of the product (<see cref="Outside"/>, asked when a definition is checked
 /// and when its table is registered), and it is a user table of this database (<see cref="NoTableAsync"/>, asked at registration). A system view (<c>sys.sql_logins</c>, <c>dbo.sysusers</c>), a view,
 /// a synonym or a table of an engine is none. Its own table, its base, its side rows and its link lists alike.
 /// </summary>
@@ -32,7 +32,7 @@ public static class AdoptedTables
         return AdoptedSecrets.Tables(adopt, catalog, model).Where(t => !schemas.Contains(t.Schema ?? "dbo")).Select(t => $"{t.Schema}.{t.Table}").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Why the tables or columns of an adoption are refused; null when they are not. SCRUM-1418: an old column a changed field left counts too, its values are read once.</summary>
+    /// <summary>Why the tables or columns of an adoption are refused; null when they are not. An old column a changed field left counts too, its values are read once.</summary>
     public static string? Refused(string key, ModelAdoption adopt, EntityCatalog catalog, IModel model)
         => adopt.Earlier is { } earlier ? Refused(key, earlier, catalog, model)
             : AdoptedSecrets.Of(adopt, catalog, model) is { Count: > 0 } secrets ? $"a secret column is never adopted: {string.Join(", ", secrets)}."

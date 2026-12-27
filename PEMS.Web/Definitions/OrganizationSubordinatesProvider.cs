@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1082: the people below the signed-in user on the organization chart as rows, in the order of the chart: <c>{ "kind": "grid", "provider": "organization-subordinates" }</c>.
+/// the people below the signed-in user on the organization chart as rows, in the order of the chart: <c>{ "kind": "grid", "provider": "organization-subordinates" }</c>.
 /// Columns: <c>id</c> (the employee), <c>name</c>, <c>position</c>, <c>depth</c> (1: reports to the user directly). A user without an employee or without subordinates gets no row. It has no
 /// parameters and answers only about the user who asks; what a page shows of these people comes from other sources, each with its own rights.
 /// </summary>

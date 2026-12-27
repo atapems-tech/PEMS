@@ -5,7 +5,7 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2f): <see cref="IRecordCreator"/> over <see cref="RecordWrites.CreateAsync"/>. It works in the scope of the caller (the same database context, so a transaction the caller holds is
+/// <see cref="IRecordCreator"/> over <see cref="RecordWrites.CreateAsync"/>. It works in the scope of the caller (the same database context, so a transaction the caller holds is
 /// the write's too) and names no model: the record type comes from the caller.
 /// </summary>
 public sealed class RecordCreator(IServiceProvider services) : IRecordCreator

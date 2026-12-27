@@ -3,10 +3,10 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-// SCRUM-1199: the generic definition editor needs, at any JSON Pointer of any kind's payload, the properties the kind expects there. A kind may declare a JSON Schema
+// the generic definition editor needs, at any JSON Pointer of any kind's payload, the properties the kind expects there. A kind may declare a JSON Schema
 // (IDefinitionKindSchema); otherwise the schema is inferred from the kind's published definitions (the database is the example). Nothing here knows a kind, a module or a screen.
 
-/// <summary>A kind that declares the JSON Schema of its payload (SCRUM-1199). Optional: a kind without it gets a schema inferred from its published definitions.</summary>
+/// <summary>A kind that declares the JSON Schema of its payload. Optional: a kind without it gets a schema inferred from its published definitions.</summary>
 public interface IDefinitionKindSchema
 {
     string Key { get; }
@@ -19,7 +19,7 @@ public interface IDefinitionKindSchema
 /// </summary>
 public sealed record SchemaProperty(string Name, string Type, bool Required, int Present, int Seen, IReadOnlyList<string> Examples, string? Description, string Source)
 {
-    /// <summary>SCRUM-1268: what the value is a name of (the <c>of</c> of a catalog line: fields, models, permissions, statuses): the editor offers those names.</summary>
+    /// <summary>What the value is a name of (the <c>of</c> of a catalog line: fields, models, permissions, statuses): the editor offers those names.</summary>
     public string? Of { get; init; }
 
     /// <summary>The values a declared line allows (its <c>enum</c>).</summary>
@@ -33,7 +33,7 @@ public sealed record SchemaProperty(string Name, string Type, bool Required, int
 }
 
 /// <summary>
-/// SCRUM-1358: what the catalog adds to the inference of a part. <paramref name="Schema"/>: the declared schema of the document (its keyed places match every entry), resolved in
+/// what the catalog adds to the inference of a part. <paramref name="Schema"/>: the declared schema of the document (its keyed places match every entry), resolved in
 /// <paramref name="Root"/>; <paramref name="Like"/>: the edited document, and <paramref name="Discriminators"/>: the property names by which an example must agree with it along the pointer.
 /// </summary>
 public sealed record InferOptions(JsonNode? Schema = null, JsonNode? Root = null, JsonNode? Like = null, IReadOnlyList<string>? Discriminators = null);
@@ -59,7 +59,7 @@ public static class DefinitionValueTypes
         _ => Empty
     };
 
-    /// <summary>A language map: at least one of <c>fa</c>, <c>en</c>, and every value a text (the rule of the translation report, SCRUM-419).</summary>
+    /// <summary>A language map: at least one of <c>fa</c>, <c>en</c>, and every value a text (the rule of the translation report).</summary>
     public static bool IsTexts(JsonObject o)
         => o.Count > 0 && o.Any(p => p.Key is "fa" or "en") && o.All(p => p.Value is JsonValue v && v.GetValueKind() == JsonValueKind.String);
 
@@ -133,7 +133,7 @@ public static class JsonPointer
 }
 
 /// <summary>
-/// The properties a kind expects at a pointer (SCRUM-1199): from a declared JSON Schema (<see cref="FromSchema"/>), inferred from example payloads (<see cref="Infer"/>), or both merged
+/// The properties a kind expects at a pointer: from a declared JSON Schema (<see cref="FromSchema"/>), inferred from example payloads (<see cref="Infer"/>), or both merged
 /// (<see cref="Merge"/>, declared first). A numeric segment of the pointer stands for any item of a list, so <c>/fields/3</c> is read as "an item of fields" across every example.
 /// </summary>
 public static class DefinitionSchemas
@@ -147,7 +147,7 @@ public static class DefinitionSchemas
     public static IReadOnlyList<SchemaProperty> Infer(IEnumerable<JsonNode?> payloads, string? pointer) => Infer(payloads, pointer, null);
 
     /// <summary>
-    /// SCRUM-1358: <see cref="Infer(IEnumerable{JsonNode?}, string?)"/> with what the catalog knows (<see cref="InferOptions"/>): a segment under a keyed place of the declared schema (an object
+    /// <see cref="Infer(IEnumerable{JsonNode?}, string?)"/> with what the catalog knows (<see cref="InferOptions"/>): a segment under a keyed place of the declared schema (an object
     /// with <c>additionalProperties</c>: the imports of a model by key, the members of a section) matches every entry of that place, and the examples are narrowed to the parts that agree with
     /// the edited one on its discriminators (the parameters of an action are learned from the actions of the same handler). When the narrowing leaves the edited part alone, every example counts.
     /// </summary>
@@ -165,7 +165,7 @@ public static class DefinitionSchemas
             foreach (var payload in all) Collect(payload, segments, 0, parents, keyed, null, null, false);
         }
 
-        var items = new Dictionary<string, string>(StringComparer.Ordinal);   // SCRUM-1268: what the lists of a property hold: plain texts in every one, or parts
+        var items = new Dictionary<string, string>(StringComparer.Ordinal);   // what the lists of a property hold: plain texts in every one, or parts
         var stats = new Dictionary<string, (int Present, Dictionary<string, int> Types, List<string> Examples, int Order)>(StringComparer.Ordinal);
         foreach (var parent in parents)
             foreach (var (name, value) in parent)
@@ -243,7 +243,7 @@ public static class DefinitionSchemas
     public static IReadOnlyList<SchemaProperty> FromSchema(JsonNode? schema, string? pointer) => FromSchema(schema, schema, pointer, null);
 
     /// <summary>
-    /// SCRUM-1358: <see cref="FromSchema(JsonNode?, string?)"/> for a schema inside a larger document (<paramref name="root"/>: where a <c>$ref</c> is resolved, the catalog), with the description
+    /// <see cref="FromSchema(JsonNode?, string?)"/> for a schema inside a larger document (<paramref name="root"/>: where a <c>$ref</c> is resolved, the catalog), with the description
     /// in the language asked (a description is a text or a <c>{ fa, en }</c> map; one written beside a <c>$ref</c> wins over the referred one).
     /// </summary>
     public static IReadOnlyList<SchemaProperty> FromSchema(JsonNode? root, JsonNode? schema, string? pointer, string? culture)

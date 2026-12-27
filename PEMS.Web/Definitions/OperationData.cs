@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-775: ONE generic way to READ through a service, as operation.invoke is the one way to WRITE. A service method marked [PemsOperation(model, action)] that returns a list, a text list or one object is a data
+// ONE generic way to READ through a service, as operation.invoke is the one way to WRITE. A service method marked [PemsOperation(model, action)] that returns a list, a text list or one object is a data
 // source for a definition: grid rows ("operation" grid provider) or choices ("operation-options" provider). Parameters: model, action, args (parameter name to literal:text or context:userName|roles|employeeId|culture),
 // path (a property path to a list inside the answer, for example "PendingMigrations"), and for options value and label (property names; a list of text needs neither). No provider and no controller per page.
 
@@ -44,14 +44,14 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
     private static bool IsSource(string s) => s.StartsWith("literal:") || s.StartsWith("param:") && s.Length > 6 || s.StartsWith("context:") && s[8..] is "employeeId" or "roles" or "userName" or "culture" or "userId";
 
     /// <summary>
-    /// SCRUM-1283: who may call a registered operation, read or write: its permission (<see cref="IDefinitionAccess"/>) and, when it names roles (SCRUM-773), one of them. The reads here and
+    /// who may call a registered operation, read or write: its permission (<see cref="IDefinitionAccess"/>) and, when it names roles, one of them. The reads here and
     /// <see cref="OperationInvokeAction"/> ask it before the service is called.
     /// </summary>
     public static async Task<bool> MayRunAsync(IServiceProvider services, OperationRegistration op, IReadOnlyCollection<string> roles, CancellationToken ct)
         => await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(op.Permission, roles, ct)
             && (op.Roles.Count == 0 || roles.Any(r => op.Roles.Contains(r, StringComparer.OrdinalIgnoreCase)));
 
-    /// <summary>SCRUM-1283: <see cref="MayRunAsync"/> for the operation the parameters of a read name; true when they name none (refused for the definition, not the user).</summary>
+    /// <summary><see cref="MayRunAsync"/> for the operation the parameters of a read name; true when they name none (refused for the definition, not the user).</summary>
     public async Task<bool> MayReadAsync(IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (catalog.Get(parameters.GetValueOrDefault("model"), parameters.GetValueOrDefault("action")) is not { } op) return true;
@@ -103,7 +103,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
         }
         catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException is InvalidOperationException or UnauthorizedAccessException)
         {
-            return new(false, false, null);   // SCRUM-836: a business refusal of a read (for example a user without an employee record) is a refusal, as the old controller redirected with a message, not a crash
+            return new(false, false, null);   // a business refusal of a read (for example a user without an employee record) is a refusal, as the old controller redirected with a message, not a crash
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException) { return new(false, false, null); }
     }
@@ -139,7 +139,7 @@ public sealed class OperationReader(IServiceScopeFactory scopes, OperationCatalo
 /// <summary>Grid rows from a read operation (parameters: model, action, args, path). The standard grid query (quick search over the text columns, equality filters, sort, paging) is applied to the rows.</summary>
 public sealed class OperationGridProvider(OperationReader reader) : DefinitionHandler("operation"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);   // SCRUM-1283
+    public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => reader.Validate(parameters);
 
@@ -169,7 +169,7 @@ public sealed class OperationGridProvider(OperationReader reader) : DefinitionHa
 /// <summary>Choices from a read operation (parameters: model, action, args, path, and value and label unless the answer is a list of text).</summary>
 public sealed class OperationOptionsProvider(OperationReader reader) : DefinitionHandler("operation-options"), IDataSourceProvider, IAccessGate<DataSourceRequest>
 {
-    public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);   // SCRUM-1283
+    public Task<bool> MayAsync(DataSourceRequest request, CancellationToken ct) => reader.MayReadAsync(request.Parameters, request.Roles, ct);
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => reader.Validate(parameters);
 
@@ -184,7 +184,7 @@ public sealed class OperationOptionsProvider(OperationReader reader) : Definitio
 }
 
 /// <summary>
-/// SCRUM-6b: the file source of a definition (a data source of kind provider with the provider <c>operation-file</c>; parameters: model, action, args with param:x from the query, disposition inline or attachment). It names a read
+/// the file source of a definition (a data source of kind provider with the provider <c>operation-file</c>; parameters: model, action, args with param:x from the query, disposition inline or attachment). It names a read
 /// operation whose answer is a file (an object with Bytes, FileName and ContentType: a label image, a PDF, a workbook) or any object (answered as JSON, for the scripts of a page); it is served by <c>GET /x/{key}</c>
 /// (FileHostController). The operation keeps its permission and roles; the data source may name a permission too. No controller per file.
 /// </summary>

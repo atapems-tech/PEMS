@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2f): the "takes" input of record.create and record.update: a posted value that only some users may send.
+// the "takes" input of record.create and record.update: a posted value that only some users may send.
 //   "takes": { "letterNumber": { "when": "values.useManualNumber == 'true'", "permission": "Correspondence.ManualNumber" } }
 // The entry names a posted value (the form field, as map does). It is taken only when its permission is held by the user and its when (over values and user, as deny) holds; otherwise the value is
 // left out of the posted ones, as if the form had not sent it, so the write goes on without it (a numbered field the form left empty is numbered by the engine, a default applies). Nothing is

@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The votes of a step: the lines, the slots and what each voter may still do.</summary>
 public static partial class ModelFlowActors
 {
-    /// <summary>SCRUM-1304 (E1-B11): the state of a vote status with no participant.</summary>
+    /// <summary>The state of a vote status with no participant.</summary>
     public const string NoParticipants = "NO_PARTICIPANTS";
 
     public static readonly TranslatableText NoVote = Msg("You have no vote on this step, or you have already voted.", "در این گام رأی ندارید، یا قبلاً رأی داده‌اید.");
@@ -30,7 +30,7 @@ public static partial class ModelFlowActors
         WHERE [id] = @p0 AND [decision] = N'Pending';
         """;
 
-    /// <summary>SCRUM-1399: the value of a step that names the role whose vote is cast, for a user who votes in more than one.</summary>
+    /// <summary>The value of a step that names the role whose vote is cast, for a user who votes in more than one.</summary>
     public const string VoteAs = "voteAs";
 
     /// <summary>The roles a user votes with: <paramref name="roles"/>, or only the one <paramref name="voteAs"/> names. It narrows, a role the user does not hold gives none.</summary>
@@ -38,8 +38,8 @@ public static partial class ModelFlowActors
         => string.IsNullOrWhiteSpace(voteAs) ? roles : roles.Where(r => string.Equals(r, voteAs.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
 
     /// <summary>
-    /// SCRUM-1304 (E1-B11): the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has
-    /// already voted on this entry (a participant votes once). SCRUM-1250: with <paramref name="perRole"/> a user votes once for each pending role slot it holds (the old line per role).
+    /// the pending vote <paramref name="userName"/> casts: the first pending participant it is (its role, its user name or its employee); null when it has none or has
+    /// already voted on this entry (a participant votes once). With <paramref name="perRole"/> a user votes once for each pending role slot it holds (the old line per role).
     /// </summary>
     public static VoteSlot? Slot(IReadOnlyList<VoteSlot> slots, string? userName, IReadOnlyCollection<string> roles, int? employee, bool perRole = false, string? member = null)
     {
@@ -54,12 +54,12 @@ public static partial class ModelFlowActors
             if (participant.StartsWith("role:", StringComparison.Ordinal)) return roles.Contains(participant[5..], StringComparer.OrdinalIgnoreCase);
             if (participant.StartsWith("user:", StringComparison.Ordinal)) return IsUser(participant[5..]);
             if (employee is { } e && participant == "employee:" + e.ToString(CultureInfo.InvariantCulture)) return true;
-            return member is not null && string.Equals(participant, FlowVoteEach.Prefix + member, StringComparison.OrdinalIgnoreCase);   // SCRUM-1250 (G1): the group of the employee's value
+            return member is not null && string.Equals(participant, FlowVoteEach.Prefix + member, StringComparison.OrdinalIgnoreCase);   // the group of the employee's value
         }
     }
 
     /// <summary>
-    /// SCRUM-1250 (G1): the value of the <see cref="FlowVoteEach.Match"/> property of the actor's employee (an active one when the voters name an <see cref="FlowVoteEach.Active"/> property), which names the
+    /// the value of the <see cref="FlowVoteEach.Match"/> property of the actor's employee (an active one when the voters name an <see cref="FlowVoteEach.Active"/> property), which names the
     /// voter group the actor belongs to; null for no employee, an unknown entity or property, or an inactive employee (fail closed). The entity is read through the database model, never as free text.
     /// </summary>
     public static async Task<string?> MemberAsync(PEMSDbContext db, FlowVoteEach each, int? employee, CancellationToken ct)
@@ -76,7 +76,7 @@ public static partial class ModelFlowActors
     }
 
     /// <summary>
-    /// SCRUM-1250 (G1): the review list of a record: the lines of the newest task of the flow's first vote status (open or closed, as the old review list kept its lines), as rows
+    /// the review list of a record: the lines of the newest task of the flow's first vote status (open or closed, as the old review list kept its lines), as rows
     /// <c>value</c> (the voter group's value, a role or user), <c>title</c> (the label of the title entity's row for the value, else the value), <c>status</c> (Pending, Approve, Comment, Reject),
     /// <c>by</c> and <c>at</c>. Empty when the flow has no vote or none was opened.
     /// </summary>
@@ -112,7 +112,7 @@ public static partial class ModelFlowActors
         return rows.Where(r => r["title"] is string { Length: > 0 }).ToDictionary(r => Convert.ToString(r["key"], CultureInfo.InvariantCulture)!, r => (string)r["title"]!, StringComparer.Ordinal);
     }
 
-    /// <summary>SCRUM-1304 (E1-B11): the votes of the open task of <paramref name="status"/>.</summary>
+    /// <summary>The votes of the open task of <paramref name="status"/>.</summary>
     public static async Task<IReadOnlyList<VoteSlot>> SlotsAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);

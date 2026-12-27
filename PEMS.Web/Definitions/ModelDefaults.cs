@@ -5,7 +5,7 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1258 (W2-C of SCRUM-1250, design §3.1a, §3.2, §3.4d): what the engine derives from a model when no definition says otherwise. A model owns every fact about its data (type, size, label,
+// what the engine derives from a model when no definition says otherwise. A model owns every fact about its data (type, size, label,
 // required, choices, lookups); from it come the list, detail, create and edit screens, the save, delete and export actions, the option source used by lookups, and the menu entry under its
 // module. Every key and address is built from the slugs only, so no engine knows any module. A written Screen definition wins: a screen of the model with purpose list, detail or form arranges
 // the derived screen (fields, order, sort, sections, columns), and a screen with its own "page" or "form" replaces it whole. Nothing derived has a row in the store: it is not shipped, exported or
@@ -16,16 +16,16 @@ public static partial class ModelDefaults
 {
     public const string DetailSuffix = "_detail";
     public const string OptionsSuffix = "options";
-    /// <summary>SCRUM-1302 (E1-A8): the grid source <c>m.x.options-grid</c> a cascading lookup to the model reloads its choices from (<see cref="OptionsGrid"/>).</summary>
+    /// <summary>The grid source <c>m.x.options-grid</c> a cascading lookup to the model reloads its choices from (<see cref="OptionsGrid"/>).</summary>
     public const string OptionsGridSuffix = "options-grid";
-    /// <summary>SCRUM-1302 (A13, E2 IB7): the action <c>m.x.image</c> the editor of a rich-text field with <c>images</c> posts its pictures to (handler <c>editor.image</c>, IB7b).</summary>
+    /// <summary>The action <c>m.x.image</c> the editor of a rich-text field with <c>images</c> posts its pictures to (handler <c>editor.image</c>, IB7b).</summary>
     public const string ImageSuffix = "image";
-    /// <summary>SCRUM-1302 (A13): the grid source <c>m.x.tree-nodes</c> the tree picker of the model's own tree lookup reads one level at a time (<see cref="TreeNodes"/>).</summary>
+    /// <summary>The grid source <c>m.x.tree-nodes</c> the tree picker of the model's own tree lookup reads one level at a time (<see cref="TreeNodes"/>).</summary>
     public const string TreeNodesSuffix = "tree-nodes";
 
-    /// <summary>SCRUM-1302: the last slug of a model's active switch <c>m.x.toggle</c> (<see cref="ToggleAction"/>).</summary>
+    /// <summary>The last slug of a model's active switch <c>m.x.toggle</c> (<see cref="ToggleAction"/>).</summary>
     public const string ToggleSuffix = "toggle";
-    /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> (the record's statuses, transitions and history) and the action <c>m.x.transition</c> of a model with a workflow.</summary>
+    /// <summary>The data source <c>m.x.workflow</c> (the record's statuses, transitions and history) and the action <c>m.x.transition</c> of a model with a workflow.</summary>
     public const string WorkflowSuffix = "workflow", TransitionSuffix = "transition";
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
 
@@ -65,7 +65,7 @@ public static partial class ModelDefaults
     /// </summary>
     public static JsonObject Grid(ModelInfo model, ScreenArrangement? list = null, IReadOnlyDictionary<string, string?>? targetTitles = null, ScreenArrangement? detail = null)
     {
-        var shown = new[] { list, detail }.SelectMany(a => a?.Fields ?? []).Where(n => ModelInfo.SystemField(n) is not null);   // SCRUM-1274: a system column the list or the detail page shows
+        var shown = new[] { list, detail }.SelectMany(a => a?.Fields ?? []).Where(n => ModelInfo.SystemField(n) is not null);   // a system column the list or the detail page shows
         var fields = model.Fields.Select(f => f.Slug).Concat(["is-active", "created-at", .. shown]).Distinct(StringComparer.Ordinal).Select(n => (JsonNode?)n).ToArray();
         var lookups = new JsonArray();
         foreach (var f in model.Fields.Where(HasLabel))
@@ -105,7 +105,7 @@ public static partial class ModelDefaults
     }
 
     /// <summary>
-    /// SCRUM-1302 (E1-A8): the grid source <c>m.x.options-grid</c> of a model that a cascading lookup points to: its active rows as choices (value the id, label the title field), with the
+    /// the grid source <c>m.x.options-grid</c> of a model that a cascading lookup points to: its active rows as choices (value the id, label the title field), with the
     /// target fields the lookups filter by (<paramref name="filterFields"/>), so <c>GET /d/m.x.options-grid?f.{field}={value}</c> answers the choices of the chosen value (FormEngine
     /// <c>dependsSource</c>). It reads with <c>m.x.read</c>, as the model's grid.
     /// </summary>
@@ -119,11 +119,11 @@ public static partial class ModelDefaults
         return Source(model, parameters);
     }
 
-    /// <summary>SCRUM-1302 (A13): the parent field of the model's tree, the first lookup of the model to itself marked <c>tree</c>; null when the model has none.</summary>
+    /// <summary>The parent field of the model's tree, the first lookup of the model to itself marked <c>tree</c>; null when the model has none.</summary>
     public static ModelFieldInfo? TreeParent(ModelInfo model) => model.Fields.FirstOrDefault(f => f.Type == "lookup" && f.Tree && f.Target == model.Key);
 
     /// <summary>
-    /// SCRUM-1302 (A13): the grid source <c>m.x.tree-nodes</c> of a model with a tree (<paramref name="parent"/>, its tree lookup): its active rows one level at a time, as the tree picker
+    /// the grid source <c>m.x.tree-nodes</c> of a model with a tree (<paramref name="parent"/>, its tree lookup): its active rows one level at a time, as the tree picker
     /// (pems-tree-select) asks them: <c>GET /d/m.x.tree-nodes?parentId=&amp;q=&amp;page=</c> answers <c>items[].value</c> (the id), <c>text</c> (the title field), <c>hasChildren</c> and
     /// <c>hasMore</c> (provider <c>record</c>, parameter <c>nodes</c>). It reads with <c>m.x.read</c> and the model's row access, as the model's grid.
     /// </summary>
@@ -138,10 +138,10 @@ public static partial class ModelDefaults
     }
 
     /// <summary>
-    /// The detail screen <c>/m/x/{id}</c>: the read-only fields (or the arranged ones) of the row of <c>params.id</c>, with back to the list and edit. SCRUM-1264: with <paramref name="workflow"/> (the
+    /// The detail screen <c>/m/x/{id}</c>: the read-only fields (or the arranged ones) of the row of <c>params.id</c>, with back to the list and edit. With <paramref name="workflow"/> (the
     /// model has a workflow that drives its status) also the workflow of the record: its statuses, the buttons of the transitions the user may take, and the history.
     /// </summary>
-    /// <param name="editable">SCRUM-1270: false when the model's form <c>m.x</c> offers no edit (<see cref="FormOffer"/>): then the page has no edit button.</param>
+    /// <param name="editable">false when the model's form <c>m.x</c> offers no edit (<see cref="FormOffer"/>): then the page has no edit button.</param>
     public static JsonObject DetailPage(ModelInfo model, ScreenArrangement? arrangement = null, bool workflow = false, bool editable = true)
     {
         arrangement ??= ScreenArrangement.None;
@@ -163,23 +163,23 @@ public static partial class ModelDefaults
         };
         if (editable)
         {
-            args["editHref"] = model.Address + "/{{params.id|url}}/edit";   // SCRUM-1260: the slug address of the edit screen, /m/x/{id}/edit
-            args["editLabel"] = DefaultTexts.Json(DefaultTexts.RowActionLabel("edit")!);   // SCRUM-1279: the standard texts are in default-texts.json
-            args["editPermission"] = model.EditPermission;   // SCRUM-1270: shown only to who may save; SCRUM-1302 (G-CE): who may change
+            args["editHref"] = model.Address + "/{{params.id|url}}/edit";   // the slug address of the edit screen, /m/x/{id}/edit
+            args["editLabel"] = DefaultTexts.Json(DefaultTexts.RowActionLabel("edit")!);   // the standard texts are in default-texts.json
+            args["editPermission"] = model.EditPermission;   // shown only to who may save; Who may change
         }
         if (workflow)
         {
             args["workflowUrl"] = "/d/" + model.Key + "." + WorkflowSuffix + "?f.id={{params.id|url}}";
-            if (!model.DerivedOff.Contains(ModelDerivedOff.Transition)) args["workflowAction"] = "/a/" + model.Key + "." + TransitionSuffix;   // SCRUM-1250: turned off, no step buttons
+            if (!model.DerivedOff.Contains(ModelDerivedOff.Transition)) args["workflowAction"] = "/a/" + model.Key + "." + TransitionSuffix;   // turned off, no step buttons
         }
         return new JsonObject { ["layout"] = "detail-page", ["permission"] = model.ReadPermission, ["template"] = "entity-details", ["args"] = args };
     }
 
-    /// <summary>SCRUM-1264: the data source <c>m.x.workflow</c> of the detail screen: the record's statuses, the transitions the user may take, and its history (<see cref="ModelWorkflowProvider"/>).</summary>
+    /// <summary>The data source <c>m.x.workflow</c> of the detail screen: the record's statuses, the transitions the user may take, and its history (<see cref="ModelWorkflowProvider"/>).</summary>
     public static JsonObject WorkflowSource(ModelInfo model) => Source(model, new JsonObject { ["recordType"] = model.Key }, "model-workflow");
 
     /// <summary>
-    /// SCRUM-1264: the action <c>m.x.transition</c> the transition buttons post to (<c>workflow.transition</c>); it needs the read right, and each transition its own <c>m.x.{transition}</c>.
+    /// the action <c>m.x.transition</c> the transition buttons post to (<c>workflow.transition</c>); it needs the read right, and each transition its own <c>m.x.{transition}</c>.
     /// Back to the page it came from.
     /// </summary>
     public static JsonObject TransitionAction(ModelInfo model)

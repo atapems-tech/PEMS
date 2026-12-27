@@ -5,7 +5,7 @@ using static PEMS.Web.Definitions.DefinitionChecks;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1398: who may read a few fields of a model without its read right, said once in the model (section access.grants):
+// who may read a few fields of a model without its read right, said once in the model (section access.grants):
 //   "grants": [ { "permission": "Shop.Order", "fields": ["code", "name", "is-active"] }, { "roles": ["Planner"], "fields": ["name"] }, { "permission": "Shop.View" } ]   (no fields: every field)
 // A holder reads those fields of every row through a list, a choice list, a total, a label or a count that a definition declares and that reads nothing else of the model. A part that reads one more field is
 // refused as without the grant, and the pages, views and history of the model stay closed. The fields of all the grants a user holds count together. A field's own read roles still hold.
@@ -54,7 +54,7 @@ public static class RecordFieldGrants
         return SourceNames(type, parameters) is { } names && await CoverAsync(services, type, names, roles, ct) ? (await EveryRowAsync(services, type, roles, ct), true) : gate;
     }
 
-    /// <summary>SCRUM-1283: <see cref="GateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
+    /// <summary><see cref="GateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
     public static async Task<bool> MayReadAsync(IServiceScopeFactory scopes, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);

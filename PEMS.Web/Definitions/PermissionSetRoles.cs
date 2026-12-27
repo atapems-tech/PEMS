@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// The roles the permission sets declare. Only additive: a missing role is made; a role is never removed, renamed or merged, and nobody is added to one.
-/// SCRUM-1151: a role with <c>system</c> is a base role of the platform (before: the C# role catalogue): it is marked as such, and of an existing one only what is empty is filled (title, description,
+/// a role with <c>system</c> is a base role of the platform (before: the C# role catalogue): it is marked as such, and of an existing one only what is empty is filled (title, description,
 /// domain, category, sort order), so what an administrator wrote stays. A custom role that looks like a base role is only told. Names are compared without case, as the unique index does.
 /// </summary>
 public static class PermissionSetRoles

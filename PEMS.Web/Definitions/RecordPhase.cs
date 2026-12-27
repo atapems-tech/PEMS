@@ -40,7 +40,7 @@ public sealed record PhaseDecision(bool Allowed, string Code, PhaseText Message,
 {
     public TranslatableText Text => Msg(Message.En, Message.Fa);
 
-    /// <summary>SCRUM-1350: the stage of the running workflow of the record; null when it has none or it has ended (phase.check returns it, so a rule can ask for a running workflow).</summary>
+    /// <summary>The stage of the running workflow of the record; null when it has none or it has ended (phase.check returns it, so a rule can ask for a running workflow).</summary>
     public string? Stage { get; init; }
 }
 

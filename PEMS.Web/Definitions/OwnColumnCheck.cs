@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1418: two models over one old table share its columns, and so a column of their own with the same slug too. That is what both mean while they agree on its type; a draft that names another type
+/// two models over one old table share its columns, and so a column of their own with the same slug too. That is what both mean while they agree on its type; a draft that names another type
 /// than a published model over the same table is refused, or one of them would read the values of the other wrong.
 /// </summary>
 public sealed class OwnColumnCheck(EntityCatalog catalog, IDefinitionStore store) : IDefinitionKeyedCheck

@@ -5,13 +5,13 @@ using System.Text.RegularExpressions;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1225 (Robust Flexible DEC, owner decision 2026-12-09): one form serves both the new record and the saved one. The payload holds what both modes share and
+/// one form serves both the new record and the saved one. The payload holds what both modes share and
 /// <c>"modes": { "create": {...}, "edit": {...} }</c> holds what one mode changes: any top-level property of the form (title, submitLabel, actionKey, load,
 /// sections, ...) replaced as a JSON merge patch (null removes it), and <c>"fields": { "name": {...} | null }</c>, a merge patch for that field
 /// (readOnly, hidden, required, default, label, ...) or null when the field is not part of that mode. The field order is the payload's.
 /// The mode is the explicit <c>formMode</c> value of the request, else <c>edit</c> when the request carries a record id and <c>create</c> without one.
 /// A form without <c>modes</c> is returned unchanged, byte for byte.
-/// SCRUM-1270: a mode set to <c>false</c> (<c>"modes": { "create": false }</c>) is a mode the form does not offer: the pipeline answers it as not found (the new address of an edit-only
+/// a mode set to <c>false</c> (<c>"modes": { "create": false }</c>) is a mode the form does not offer: the pipeline answers it as not found (the new address of an edit-only
 /// form, say), and the checks and references of the form skip it. At least one mode stays offered.
 /// </summary>
 public static class FormModes
@@ -48,11 +48,11 @@ public static class FormModes
 
     public static bool HasModes(JsonNode? payload) => payload is JsonObject o && o[Property] is JsonObject;
 
-    /// <summary>SCRUM-1270: false when the form's <c>modes</c> set <paramref name="mode"/> to <c>false</c> (the form does not offer it); true otherwise, a form without modes included.</summary>
+    /// <summary>False when the form's <c>modes</c> set <paramref name="mode"/> to <c>false</c> (the form does not offer it); true otherwise, a form without modes included.</summary>
     public static bool Offers(JsonNode? payload, string mode)
         => !(payload is JsonObject o && o[Property] is JsonObject modes && modes[mode] is JsonValue v && v.GetValueKind() == JsonValueKind.False);
 
-    /// <summary>SCRUM-1270: the modes <paramref name="payload"/> offers, of create and edit (both for a form without modes).</summary>
+    /// <summary>The modes <paramref name="payload"/> offers, of create and edit (both for a form without modes).</summary>
     public static IReadOnlyList<string> Offered(JsonNode? payload) => new[] { Create, Edit }.Where(m => Offers(payload, m)).ToList();
 
     /// <summary>The form as it is in <paramref name="mode"/>: a new node; the payload itself is not changed. Without <c>modes</c> the payload node itself is returned.</summary>
@@ -105,7 +105,7 @@ public static class FormModes
         {
             var at = "/modes/" + mode;
             if (!IsMode(mode)) { errors.Add((at, "A mode is create or edit.")); continue; }
-            if (value is JsonValue off && off.GetValueKind() == JsonValueKind.False) continue;   // SCRUM-1270: the form does not offer this mode
+            if (value is JsonValue off && off.GetValueKind() == JsonValueKind.False) continue;   // the form does not offer this mode
             if (value is not JsonObject patch) { errors.Add((at, "A mode is an object of the properties it changes, or false when the form does not offer it.")); continue; }
             foreach (var (name, v) in patch)
             {
@@ -122,7 +122,7 @@ public static class FormModes
                 }
             }
         }
-        if (Offered(root).Count == 0) errors.Add(("/modes", "A form offers at least one mode: create, edit or both."));   // SCRUM-1270
+        if (Offered(root).Count == 0) errors.Add(("/modes", "A form offers at least one mode: create, edit or both."));
         return errors;
     }
 }

@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1294 (IB1b): <c>model-view</c>, the rows of a screen's view (ScreenViews.Source): <c>{ "kind": "grid", "provider": "model-view", "parameters": { "recordType": "m.x", "view": "board",
+/// <c>model-view</c>, the rows of a screen's view (ScreenViews.Source): <c>{ "kind": "grid", "provider": "model-view", "parameters": { "recordType": "m.x", "view": "board",
 /// "group": "status", "paths": ["assigned-team.name"], "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish",
 /// "except": { "status": ["cancelled", "rejected"] } } }, "window": { "from": "-90d", "to": "+365d" } } }</c>. The rows are those of the model's grid source <c>m.x</c> (the same columns, label
 /// columns, row access and hidden fields, read by the record grid provider), each with <c>version</c> (its row version), <c>allowed</c> on a board of the workflow's status (the statuses the card
@@ -15,7 +15,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionHandler(ScreenViews.Provider), IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    /// <summary>SCRUM-1283: the read of the model, as the record grid it reads through checks it.</summary>
+    /// <summary>The read of the model, as the record grid it reads through checks it.</summary>
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
     private static readonly string[] FieldNames = ["date", "end", "lane", "group", "parent", "title", "subtitle", "badge", "image"];
@@ -24,7 +24,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
     {
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "parameters.recordType is the address of a model (module.model) whose rows the view shows.");
-        if (Str(parameters?["view"]) == "attachments")   // SCRUM-1294 IB5
+        if (Str(parameters?["view"]) == "attachments")
         {
             if (!RecordSql.IsModelKey(Str(parameters?["model"]), out _, out _))
                 errors.Required("/model", "parameters.model is the address of the file model (module.model).");
@@ -60,11 +60,11 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // SCRUM-1283: the gate MayAsync asks
+        var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // the gate MayAsync asks
         var type = gated is { IsModel: true } ? gated : throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
-        if (request.Parameters.GetValueOrDefault("view") == "attachments") return await AttachmentsAsync(services, type, request, ct);   // SCRUM-1294 IB5
-        if (request.Parameters.GetValueOrDefault("view") == "preview") return await PreviewAsync(services, type, request, ct);   // SCRUM-1294 IB6b
+        if (request.Parameters.GetValueOrDefault("view") == "attachments") return await AttachmentsAsync(services, type, request, ct);
+        if (request.Parameters.GetValueOrDefault("view") == "preview") return await PreviewAsync(services, type, request, ct);
         // the rows of the model's own grid source, read by the record grid (its row access, hidden fields and lookups), with the paths the view shows
         var parameters = await ModelViews.GridOfAsync(services, type, request.Parameters.GetValueOrDefault("paths"), ct);
         var (items, total) = await new RecordGridProvider(scopes).QueryAsync(new GridDataRequest(request.Grid, request.Culture, request.Roles, request.UserName, parameters), ct);
@@ -91,7 +91,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
     }
 
     /// <summary>
-    /// SCRUM-1294 (IB5): the files of the record <c>f.id</c> of the screen's model: the record must be one the user sees, the file model is read through its own read gate and grid (row
+    /// the files of the record <c>f.id</c> of the screen's model: the record must be one the user sees, the file model is read through its own read gate and grid (row
     /// access, hidden fields), filtered on its reference <c>owner</c> (<c>m.x/id</c>), newest first with the <c>/a/</c> address of each file (<see cref="ScreenViews.Attachments"/>).
     /// </summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> AttachmentsAsync(IServiceProvider services, RecordType type, GridDataRequest request, CancellationToken ct)
@@ -104,7 +104,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
     }
 
     /// <summary>
-    /// SCRUM-1294 (IB6b): the preview of the record <c>f.id</c>: <c>f.part=file</c> gives the previewed file as one row <c>{ id, src, title }</c> (its <c>/a/</c> address), <c>f.part=pins</c> the
+    /// the preview of the record <c>f.id</c>: <c>f.part=file</c> gives the previewed file as one row <c>{ id, src, title }</c> (its <c>/a/</c> address), <c>f.part=pins</c> the
     /// pins of the record (or, with <c>pins.file</c>, of the previewed file). The record must be one the user sees; the file and pin models are read through their own gates and grids.
     /// </summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> PreviewAsync(IServiceProvider services, RecordType type, GridDataRequest request, CancellationToken ct)

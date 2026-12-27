@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>Shared checks of the small kinds (SCRUM-451): a text is an object with both languages, a name is a short plain identifier. SCRUM-1250: the view and theme kinds that
+/// <summary>Shared checks of the small kinds: a text is an object with both languages, a name is a short plain identifier. The view and theme kinds that
 /// shared them are gone (nothing read them); the checks stay for the kinds that use them.</summary>
 internal static class KindChecks
 {

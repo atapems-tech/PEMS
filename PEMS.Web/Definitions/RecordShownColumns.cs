@@ -3,7 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086 (ERP finish B3): the user's filter and sort of a record grid by a column that is worked out per row, by the name of the column; no input to write:
+// the user's filter and sort of a record grid by a column that is worked out per row, by the name of the column; no input to write:
 //   "counts":  [ { "name": "openOrders", "recordType": "shop.order", "parent": "customer" } ]            sort by openOrders, filter openOrders > 3
 //   "lookups": [ { "name": "placePath", "field": "place", "label": "code", "path": true } ]              sort by placePath, filter placePath contains "North"
 // A lookup column of one plain label stays with RecordLabelColumns. The value compared is the one the column shows, under the same rights: the read right, the field right and the row access of

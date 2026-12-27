@@ -10,7 +10,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// One stage of a file (SCRUM-1305): its rows are read, classified and checked, then the file is stored and the batch and its rows are written; with <c>commit.auto</c> they are committed at once.
+/// One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are written; with <c>commit.auto</c> they are committed at once.
 /// Each part answers a refusal, or null to go on; nothing is stored before the last check.
 /// </summary>
 internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvocation invocation, JsonObject p, string fileField, RecordType target, IReadOnlyDictionary<string, RecordType> groupTypes,
@@ -70,16 +70,16 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         if (lookupRefusal is not null) return ActionOutcome.Refused(lookupRefusal);
         var existing = await StagedImportStageAction.ExistingAsync(_db, target, p, _context, ct);
 
-        // SCRUM-1350: the keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the good rows
+        // the keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the good rows
         (_source, var notFound, var findRefusal) = await StagedImportRuns.FindAsync(services, p, _source, invocation, ct);
         if (findRefusal is not null) return ActionOutcome.Refused(findRefusal);
         _rows = StagedImportClassifier.Classify(target, p, _source, new StagedImportClassifier.Data(_context, lookups, existing, invocation.UserName, groupTypes)).Rows
             .Select(r => StagedImportRuns.WithFound(r, notFound, p)).ToList();
-        Mark(StagedImportRelations.LineErrors(p, _rows, existing.Values));   // SCRUM-1111 (ERP finish B3): the lines that name another line of the file
+        Mark(StagedImportRelations.LineErrors(p, _rows, existing.Values));   // the lines that name another line of the file
         var (problems, checkRefusal) = await StagedImportRuns.ProblemsAsync(services, _db, target, p, _rows, invocation, ct);
         if (checkRefusal is not null) return ActionOutcome.Refused(checkRefusal);
         Mark(problems);
-        // SCRUM-1111 (ERP finish B3): what the commit would refuse or write about the saved child of a line is told now
+        // what the commit would refuse or write about the saved child of a line is told now
         _children = await StagedImportChildren.ReadAsync(services, _db, p, groupTypes, _rows, invocation.UserName, ct);
         if (_children is null) return null;
         Mark(_children.Errors);
@@ -105,7 +105,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
         var batch = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["profileKey"] = StagedImportProfile.BatchKey(p, target.KeptKey),   // SCRUM-1305: the profile (the stage action's own key) when given, else the target as before
+            ["profileKey"] = StagedImportProfile.BatchKey(p, target.KeptKey),   // the profile (the stage action's own key) when given, else the target as before
             ["targetRecordType"] = target.KeptKey,
             ["mappingVersion"] = Str(p["mappingVersion"]) ?? "v1",
             ["parentRecordId"] = Str(p["parentField"]) is { } parent && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
@@ -136,7 +136,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         };
         var redirect = Str(p["redirect"]);
         foreach (var (name, value) in returned) redirect = redirect?.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
-        return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);   // SCRUM-1279: the texts are in default-texts.json
+        return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);   // the texts are in default-texts.json
     }
 
     private static string? Cut(string? text, int max) => text is null || text.Length <= max ? text : text[..max];
@@ -145,8 +145,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
     {
         var splitField = Str((p["split"] as JsonObject)?["field"]);
         var (english, persian) = (CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("fa"));
-        var kept = StagedImportUse.Kept.From(p["cells"] as JsonObject, _read);   // SCRUM-1250 (ERP round 1): the filled cells of each line, when the profile keeps them
-        var textsOf = _source.GroupBy(r => (r.Sheet, r.RowNumber)).ToDictionary(g => g.Key, g => g.First().Values);   // SCRUM-1350: the texts of the file for {field:text} of a preview
+        var kept = StagedImportUse.Kept.From(p["cells"] as JsonObject, _read);   // the filled cells of each line, when the profile keeps them
+        var textsOf = _source.GroupBy(r => (r.Sheet, r.RowNumber)).ToDictionary(g => g.Key, g => g.First().Values);   // the texts of the file for {field:text} of a preview
         var tally = StagedImportChildren.TallyOf(p);
         return _rows.Select((row, index) =>
         {
@@ -165,7 +165,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
                 ["payloadJson"] = JsonSerializer.Serialize(payload, PemsJson.Options),
                 ["previewTitle"] = StagedImportRuns.Preview(Str(p["previewTitle"]), p, row.Values, texts),
                 ["previewSubtitle"] = StagedImportRuns.Preview(Str(p["previewSubtitle"]), p, row.Values, texts),
-                // SCRUM-1305: the v2 row fields (the review shows and filters by them)
+                // the v2 row fields (the review shows and filters by them)
                 ["level"] = row.Level,
                 ["rowStatus"] = Cut(row.Status, 40),
                 ["rowAction"] = Cut(row.Action, 30),

@@ -1,13 +1,13 @@
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// SCRUM-1418: what a type change of a published model field does to its values: the field types <paramref name="From"/> and <paramref name="To"/>, the <paramref name="Rows"/> of the table, how many
+/// what a type change of a published model field does to its values: the field types <paramref name="From"/> and <paramref name="To"/>, the <paramref name="Rows"/> of the table, how many
 /// values fit the new type and how many do not (the other rows are empty), up to ten of the values that do not fit (none, and <paramref name="SamplesHidden"/>, when the user may not read every value
 /// of the field), the places that name the field (<c>kind key /pointer</c>) and the reason the change cannot be made (<c>en | fa</c>), if there is one.
 /// </summary>
 public sealed record FieldTypeChange(string From, string To, int Rows, int Fitting, int NotFitting, IReadOnlyList<string> Samples, bool SamplesHidden, IReadOnlyList<string> UsedIn, string? Problem);
 
-/// <summary>SCRUM-1418: asks what a type change of a model field would do, before it is made; reads only.</summary>
+/// <summary>Asks what a type change of a model field would do, before it is made; reads only.</summary>
 public interface IFieldTypeChanges
 {
     /// <summary>

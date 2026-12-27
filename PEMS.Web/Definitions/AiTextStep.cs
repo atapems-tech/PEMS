@@ -8,12 +8,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1090 (batch B5): text.generate, a step that asks a named part of the AI engine (IAiPart, as answer.ask) for a text over the values of the step; what is done with the text is said by
+// text.generate, a step that asks a named part of the AI engine (IAiPart, as answer.ask) for a text over the values of the step; what is done with the text is said by
 // the steps after it.
 //   { "as": "ai", "handler": "text.generate", "values": { "facts": "step:top.summary" }, "parameters": {
 //       "part": "grounded-answer", "prompt": "Suggest up to 3 ... \n\n{facts}", "temperature": 0.7, "maxTokens": 400,
 //       "noAnswer": { fa, en }, "failure": { fa, en } } }                 the refusal when the part gives no text, or cannot reach the engine ({detail})
-// "optional": true (SCRUM-1374) does not refuse: text is then the text of noAnswer or failure, and answered is false (true when the part gave a text).
+// "optional": true does not refuse: text is then the text of noAnswer or failure, and answered is false (true when the part gave a text).
 // It returns text, answered and model (the name of the model that answered). Name it before the steps that write: the wait for the engine is not a wait of a database transaction then.
 public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {

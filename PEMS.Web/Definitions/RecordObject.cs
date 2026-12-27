@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P24): one record as ONE JSON object for a script of a page (a context drawer). A data source of kind provider:
+// one record as ONE JSON object for a script of a page (a context drawer). A data source of kind provider:
 //   { "kind": "provider", "provider": "record-object", "parameters": {
 //       "recordType": "help.article",
 //       "require": ["key"],                                                 request parameters that must not be blank (a blank one answers { found: false })

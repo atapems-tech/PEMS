@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-// SCRUM-1252 (W1-A of SCRUM-1250, design §3.4d): every name in the system (schema, table, column, address, permission, text key) is built from slugs only, so an engine needs nothing
+// every name in the system (schema, table, column, address, permission, text key) is built from slugs only, so an engine needs nothing
 // but the slugs to find anything. This file is the one rule for a slug: its format, how it is made from the English name, the reserved words, and the free slug among siblings. Pure.
 
 /// <summary>The objects that carry a slug, and so the sibling scopes of the uniqueness rule.</summary>
@@ -55,7 +55,7 @@ public static class Slug
 
     private static readonly Regex Shape = new("^[a-z](-?[a-z0-9])*$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The system columns of every table, as slugs; reserved as field slugs. SCRUM-1303 (G-RD): <c>record-key</c>, the stable key of a shipped row (null for other rows).</summary>
+    /// <summary>The system columns of every table, as slugs; reserved as field slugs. <c>record-key</c>, the stable key of a shipped row (null for other rows).</summary>
     public static readonly IReadOnlyList<string> SystemColumns = ["id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by", "row-version"];
 
     /// <summary>Module slugs: the system module, SQL schemas of the server, and today's address prefixes.</summary>
@@ -71,7 +71,7 @@ public static class Slug
     public static bool IsValid(string? slug) => slug is { Length: > 0 and <= MaxLength } && Shape.IsMatch(slug);
 
     /// <summary>
-    /// The slug made from an English name: A-Z lowercased (ASCII only, SCRUM-1253: the same rule as <c>PemsSlug.make</c> in pems-slug.js; both run
+    /// The slug made from an English name: A-Z lowercased (ASCII only, the same rule as <c>PemsSlug.make</c> in pems-slug.js; both run
     /// <c>tools/js-tests/slug-cases.json</c>), every run of other characters becomes one dash, the dashes at the ends go, a letter is put first when it starts with a digit,
     /// and it is cut to 60 characters (no dash left at the end). A name with no Latin letter or digit gives the empty text.
     /// </summary>

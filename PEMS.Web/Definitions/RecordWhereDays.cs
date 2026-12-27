@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1398: the rows of a day in a where of a record source, for a span that touches it:
+// the rows of a day in a where of a record source, for a span that touches it:
 //   "planned-start": { "beforeDayEnd": "param:date?" }, "planned-finish": { "afterDayStart": "param:date?" }
 // The value is "$today", today moved by days ("$today-90d"), a date or a parameter; an optional parameter without a value is today. A text that is no day keeps no row.
 

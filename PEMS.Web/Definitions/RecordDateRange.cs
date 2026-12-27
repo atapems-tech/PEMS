@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1082: the period of a report in a where: <c>"letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }</c>. Both days count. Without <c>to</c> (or with a text
+/// the period of a report in a where: <c>"letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }</c>. Both days count. Without <c>to</c> (or with a text
 /// that is no date) the period ends today; without <c>from</c> it is <c>days</c> long (90 when left out); two days in the wrong order are read the other way round; a longer period than
 /// <c>max</c> days keeps its end. So every source of one report page reads the same period. Top level of a where only; the name may be a path through a lookup.
 /// </summary>

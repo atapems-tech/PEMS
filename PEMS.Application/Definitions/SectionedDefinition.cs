@@ -14,11 +14,11 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
     /// <summary>True for the container's own head, false for an old definition it holds.</summary>
     public bool Own => Pointer.Length == 0;
 
-    /// <summary>SCRUM-1328: true for a definition an entry of a readable section gives (<see cref="ModelSections"/>, <see cref="ModelImportSection"/>): its place is the whole entry, its document is made.</summary>
+    /// <summary>True for a definition an entry of a readable section gives (<see cref="ModelSections"/>, <see cref="ModelImportSection"/>): its place is the whole entry, its document is made.</summary>
     public bool Made => !Own && !MenuSection.Holds(this) && DefinitionSections.Parts(Pointer).Count == 2;
 
     /// <summary>
-    /// SCRUM-1443: the title and the description with those of the container where the definition says none: the head and a page have both texts of the container, any other definition is described by
+    /// the title and the description with those of the container where the definition says none: the head and a page have both texts of the container, any other definition is described by
     /// its title. A menu has no texts of its own to describe.
     /// </summary>
     public (string? Title, string? Description) TextsIn(string? title, string? description)
@@ -42,7 +42,7 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
     public string Inside(string place) => MenuSection.Holds(this) ? MenuSection.ToItems(this, place) : Made ? "" : place[Pointer.Length..];
 }
 
-/// <summary>SCRUM-1250 (N5): a place of a container that nothing reads (<see cref="DefinitionSections.Unread"/>): a whole section, or an unknown property inside a read one.</summary>
+/// <summary>A place of a container that nothing reads (<see cref="DefinitionSections.Unread"/>): a whole section, or an unknown property inside a read one.</summary>
 public sealed record UnreadPlace(string Pointer, string Name, bool Section);
 
 /// <summary>What <see cref="DefinitionSections.Expand"/> found in one container: the definitions it gives, and what is wrong with its sections.</summary>

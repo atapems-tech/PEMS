@@ -46,7 +46,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>
-    /// SCRUM-1419: options a source works out in the words of the component: <c>{ "source": "/d/key", "into": "items" }</c> puts every row into that list option, without <c>into</c> the properties of
+    /// options a source works out in the words of the component: <c>{ "source": "/d/key", "into": "items" }</c> puts every row into that list option, without <c>into</c> the properties of
     /// the first row are the options (of a state bar: its marks and its notice). What the page writes itself stays.
     /// </summary>
     private async Task<bool> FillAsync(PageRender part, JsonObject fill, JsonObject options)
@@ -66,7 +66,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>
-    /// The record a details part shows (SCRUM-600): <c>{ "source": "/d/key", "idField": "workOrderId", "id": "{{params.id}}" }</c> reads one row, <c>"first": true</c> the first row of the source (a one-object
+    /// The record a details part shows: <c>{ "source": "/d/key", "idField": "workOrderId", "id": "{{params.id}}" }</c> reads one row, <c>"first": true</c> the first row of the source (a one-object
     /// read operation has no id). Every value is text. No row means the record was not found or the request names none.
     /// </summary>
     public async Task<(bool Allowed, JsonObject? Row)> RecordAsync(PageRender part, JsonObject record)
@@ -82,14 +82,14 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
             query.Insert(0, new("f." + idField, "eq:" + id));
         }
         if (await PageAsync(part, key, query, 1, 1, "record", "record is") is not { } result) return (false, null);
-        return (true, Objects(result.Items).FirstOrDefault() is { } row ? RecordNumberText.Apply(AsText(row), record) : null);   // SCRUM-1087: "numbers"
+        return (true, Objects(result.Items).FirstOrDefault() is { } row ? RecordNumberText.Apply(AsText(row), record) : null);   // "numbers"
     }
 
-    /// <summary>SCRUM-944: the rows of an <c>each</c> binding, which writes the part once per row (a KPI tile per discipline).</summary>
+    /// <summary>The rows of an <c>each</c> binding, which writes the part once per row (a KPI tile per discipline).</summary>
     public Task<List<JsonObject>?> EachAsync(PageRender part, JsonObject each) => RowsAsync(part, each, "rows", Top(each));
 
     /// <summary>
-    /// The first <paramref name="top"/> rows of a binding (its <c>source</c> and <c>sort</c>), or every row, a page of the source at a time (SCRUM-1384). <paramref name="denied"/> is the subject of the refusal, "<paramref name="what"/> data is" when not given.
+    /// The first <paramref name="top"/> rows of a binding (its <c>source</c> and <c>sort</c>), or every row, a page of the source at a time. <paramref name="denied"/> is the subject of the refusal, "<paramref name="what"/> data is" when not given.
     /// </summary>
     private async Task<List<JsonObject>?> RowsAsync(PageRender part, JsonObject binding, string what, int? top, string? denied = null)
     {
@@ -168,7 +168,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     public static JsonObject AsText(JsonObject row) => new(row.Select(p => new KeyValuePair<string, JsonNode?>(p.Key, Shown(p.Value))));
 
     /// <summary>
-    /// Options from a row (SCRUM-600, SCRUM-944): <c>"option": "field"</c> takes the field's value; a value with <c>{field}</c> in it is a template, its fields replaced
+    /// Options from a row: <c>"option": "field"</c> takes the field's value; a value with <c>{field}</c> in it is a template, its fields replaced
     /// (URL-encoded when the template is a path, <c>/p/x?id={id}</c>); the option may be a path into the options (<see cref="PageRenderer.SetOption"/>).
     /// </summary>
     public static void ApplyMap(JsonObject options, JsonObject map, JsonObject row)
@@ -182,8 +182,8 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>
-    /// A chart from the rows of a grid data source (SCRUM-619): <c>{ "source": "/d/key", "labelField": "month", "series": [{ "field": "count", "name": {en,fa}, "color": "..." }], "kind": "bar", "stacked": false,
-    /// "top": 10, "othersLabel": {en,fa}, "sort": "-count", "ariaLabel": {en,fa}, "emptyText": {en,fa} }</c>. SCRUM-944: a <c>gauge</c> shows one number of the first row (<c>valueField</c>), with its unit, decimals and caption
+    /// A chart from the rows of a grid data source: <c>{ "source": "/d/key", "labelField": "month", "series": [{ "field": "count", "name": {en,fa}, "color": "..." }], "kind": "bar", "stacked": false,
+    /// "top": 10, "othersLabel": {en,fa}, "sort": "-count", "ariaLabel": {en,fa}, "emptyText": {en,fa} }</c>. A <c>gauge</c> shows one number of the first row (<c>valueField</c>), with its unit, decimals and caption
     /// (<c>centerLabel</c>).
     /// </summary>
     private async Task<bool> ChartAsync(PageRender part, JsonObject chart, JsonObject options)
@@ -207,7 +207,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         if (Text(chart, "labelField") is not { } labelField || chart["series"] is not JsonArray { Count: > 0 } series) { part.Problem("the chart binding needs a /d/ source, a labelField and series."); return false; }
         var others = Say("othersLabel");
         if (await RowsAsync(part, chart, "chart", others is null ? Top(chart) : null) is not { } rows) return false;
-        // SCRUM-944: othersLabel folds the rows past `top` into one "Other"
+        // othersLabel folds the rows past `top` into one "Other"
         if (others is not null && Top(chart) is { } top && rows.Count > top && series is [var only] && Str(only?["field"]) is { Length: > 0 } folded)
         {
             var ordered = rows.OrderByDescending(r => Number(r, folded)).ToList();
@@ -219,7 +219,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         spec["labels"] = List(labels.Select(l => (JsonNode?)l));
         spec["series"] = List(series.OfType<JsonObject>().Where(s => Text(s, "field") is not null).Select(s => Series(s, rows, part.Culture)));
         if (kind == "donut" && spec["series"]![0] is { } ring) spec["centerLabel"] = Say("centerLabel") ?? (string?)ring["name"];
-        // SCRUM-944: labels "yyyy-MM" shown as month names (Jalali in Persian); a colour per label from the chart palette (Low neutral, Critical negative)
+        // labels "yyyy-MM" shown as month names (Jalali in Persian); a colour per label from the chart palette (Low neutral, Critical negative)
         if (On(chart["monthly"])) spec["monthly"] = true;
         if (chart["colors"] is JsonObject colors) spec["colors"] = List(labels.Select(l => (JsonNode?)(Str(colors[l]) is { } token ? PageRenderer.ChartColor(token) : null)));
         return true;
@@ -236,7 +236,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>
-    /// SCRUM-845: the items of a nav rail: <c>{ "source": "/d/key", "labelField": "name", "href": "/p/letters?tagId={tagId}", "countField": "letterCount", "keyField": "tagId", "dotField": "color",
+    /// the items of a nav rail: <c>{ "source": "/d/key", "labelField": "name", "href": "/p/letters?tagId={tagId}", "countField": "letterCount", "keyField": "tagId", "dotField": "color",
     /// "depthField": "level", "flagField": "isLocked", "flagIcon": "lock" }</c>.
     /// </summary>
     private async Task<bool> NavItemsAsync(PageRender part, JsonObject nav, JsonObject options)
@@ -258,7 +258,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     }
 
     /// <summary>
-    /// SCRUM-845: the comments of a thread (comments-thread): <c>{ "source": "/d/key?f.id={{params.id|url}}", "authorField": "sender", "textField": "text", "whenField": "date", "statusField": "kind",
+    /// the comments of a thread (comments-thread): <c>{ "source": "/d/key?f.id={{params.id|url}}", "authorField": "sender", "textField": "text", "whenField": "date", "statusField": "kind",
     /// "toneField": "tone", "href": "/p/x?id={id}", "actionLabel": { "en": "Open", "fa": "باز کردن" } }</c>; the text is shown as plain text.
     /// </summary>
     private async Task<bool> ThreadItemsAsync(PageRender part, JsonObject thread, JsonObject options)

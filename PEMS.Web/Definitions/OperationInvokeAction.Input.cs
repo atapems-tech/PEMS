@@ -39,7 +39,7 @@ public sealed partial class OperationInvokeAction
     }
 
     /// <summary>A file is a byte[] (required, the file of the field), an <see cref="OperationFile"/> (optional: null when none is chosen) or a list of them (every file of the field, none is an empty
-    /// list); source "file:&lt;field&gt;", else the parameter name (SCRUM-685).</summary>
+    /// list); source "file:&lt;field&gt;", else the parameter name .</summary>
     private static async Task<(object? Value, ActionOutcome? Refused)> FilesAsync(IServiceProvider services, ParameterInfo p, string? source, ActionInvocation invocation, CancellationToken ct)
     {
         var (type, fileField) = (p.ParameterType, source?.StartsWith("file:") == true ? source[5..] : p.Name!);
@@ -77,7 +77,7 @@ public sealed partial class OperationInvokeAction
         return (p.ParameterType == typeof(int[]) ? ids.ToArray() : ids, null);
     }
 
-    /// <summary>SCRUM-824: the repeated values of the field named by field:name (the same field as the parameter when no source is given); at most <see cref="MaxTextListItems"/> values of
+    /// <summary>The repeated values of the field named by field:name (the same field as the parameter when no source is given); at most <see cref="MaxTextListItems"/> values of
     /// <see cref="MaxTextListLength"/> characters, empty ones dropped.</summary>
     private static (object? Value, ActionOutcome? Refused) Texts(ParameterInfo p, string? source, ActionInvocation invocation)
     {

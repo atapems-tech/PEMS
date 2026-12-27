@@ -22,17 +22,17 @@ public static class RecordValues
     {
         if (text is "$user") return field.IsText ? userName : new EntityJson.NotConvertible();
         if (field.Type == "date" && text is "$now" or "$utcnow") return Clock.Today;
-        if (field.Normalize is { } steps) text = FieldNormalize.Apply(steps, text);   // SCRUM-1250 (wave 2, P16): before the size check, so a cut text fits
+        if (field.Normalize is { } steps) text = FieldNormalize.Apply(steps, text);   // before the size check, so a cut text fits
         var value = EntityJson.Convert(field.ClrType, text);
         if (value is EntityJson.NotConvertible) return value;
-        value = FieldNormalize.Clamp(field, value);   // SCRUM-1250 (wave 2, P13)
+        value = FieldNormalize.Clamp(field, value);
         if (value is string s)
         {
-            // SCRUM-1302 (A8): target/id of a listed target
+            // target/id of a listed target
             if (field.Type == ModelReferences.Type) return ModelReferences.Fit(field, s) ?? (object)new EntityJson.NotConvertible();
             var max = field.Type switch { "text" => field.MaxLength ?? (field.Multiline ? int.MaxValue : 200), "user" => 256, "file" => 400, _ => 100 };
             if (s.Length > max) return new EntityJson.NotConvertible();
-            // SCRUM-1260 (design §3.1: the model owns its list of choices, the reference data inside the model): a model's choice field takes the value of one of its choices only
+            // a model's choice field takes the value of one of its choices only
             if (field.Type == "choice" && field.Choices is { Count: > 0 } choices && !choices.Any(c => string.Equals(c.Value, s, StringComparison.Ordinal)))
                 return new EntityJson.NotConvertible();
         }
@@ -45,34 +45,34 @@ public static class RecordValues
     }
 
     /// <summary>
-    /// SCRUM-1270: a value a row already holds (kept on an edit, or copied from another row): a choice that is not, or no longer, one of the field's choices stays valid (a choice removed from the
+    /// a value a row already holds (kept on an edit, or copied from another row): a choice that is not, or no longer, one of the field's choices stays valid (a choice removed from the
     /// model later, a value a customer added to a value list before the module was converted); every other check is <see cref="Convert"/>'s.
     /// </summary>
     public static object? ConvertHeld(RecordField field, string? text, string? userName)
         => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
 
-    /// <summary>SCRUM-1385: a posted value that did not convert, or the default of a field with <c>defaultInsteadOfRefuse</c> in its place.</summary>
+    /// <summary>A posted value that did not convert, or the default of a field with <c>defaultInsteadOfRefuse</c> in its place.</summary>
     public static object? OrDefault(RecordField field, object? value, string? userName)
         => value is EntityJson.NotConvertible && field.DefaultForInvalid ? Default(field, field.Default, userName) : value;
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
-        => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write
+        => node is null or JsonObject ? null :   // an object default ({ next }) is worked out by the write
             Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
             Convert(field, AsText(node)!, userName);
 
-    /// <summary>SCRUM-1089: the default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is never read as it.</summary>
+    /// <summary>The default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is never read as it.</summary>
     public const string GuidDefault = "$guid";
 
-    /// <summary>SCRUM-1250 (E5): the default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none leaves the field empty.</summary>
+    /// <summary>The default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none leaves the field empty.</summary>
     public const string EmployeeDefault = "$employee";
 
-    /// <summary>SCRUM-1250 (E5): <see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the caller) on a number or lookup field.</summary>
+    /// <summary><see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the caller) on a number or lookup field.</summary>
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee)
         => Str(node) == EmployeeDefault
             ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
             : Default(field, node, userName);
 
-    /// <summary>SCRUM-1250 (wave 2): the default that is the user id of the signed-in user, on a number or lookup field (an action's <c>defaults</c>).</summary>
+    /// <summary>The default that is the user id of the signed-in user, on a number or lookup field (an action's <c>defaults</c>).</summary>
     public const string UserIdDefault = "$userId";
 
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee, int? userId)
@@ -84,8 +84,8 @@ public static class RecordValues
 }
 
 /// <summary>
-/// SCRUM-35: computed fields of a record type: expressions (ADR-0015) over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and (SCRUM-1027)
-/// <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the field is left empty. SCRUM-1425:
+/// computed fields of a record type: expressions (ADR-0015) over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and
+/// <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the field is left empty.
 /// <c>choices</c>, the title of the choice each field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the choices of the model.
 /// </summary>
 public static class RecordComputed
@@ -123,7 +123,7 @@ public static class RecordComputed
         return null;
     }
 
-    /// <summary>SCRUM-1425: by field, the titles (<c>en</c>, <c>fa</c>) of the choice the row holds; empty for a word that is none of the choices.</summary>
+    /// <summary>By field, the titles (<c>en</c>, <c>fa</c>) of the choice the row holds; empty for a word that is none of the choices.</summary>
     private static Dictionary<string, object?> Chosen(RecordType type, IReadOnlyDictionary<string, object?> row)
         => type.Fields.Where(f => f.Choices is { Count: > 0 }).ToDictionary(f => f.Name, f =>
         {
@@ -135,7 +135,7 @@ public static class RecordComputed
 }
 
 /// <summary>
-/// SCRUM-35: number patterns of text fields. A pattern is fixed text (letters, digits, <c>- / . _</c>) with the date parts <c>{yyyy}</c> <c>{mm}</c> (Gregorian) and <c>{jyyyy}</c> <c>{jmm}</c> (Jalali), ending with
+/// number patterns of text fields. A pattern is fixed text (letters, digits, <c>- /. _</c>) with the date parts <c>{yyyy}</c> <c>{mm}</c> (Gregorian) and <c>{jyyyy}</c> <c>{jmm}</c> (Jalali), ending with
 /// <c>{seq:N}</c>: the next number among the rows that share the same prefix (so <c>{jyyyy}</c> restarts every Jalali year), at least N digits. The record engine works the number out inside the insert,
 /// under an update lock, so two users never get the same number.
 /// </summary>
@@ -144,7 +144,7 @@ public static class RecordNumbering
     public static readonly Regex Pattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
 
     /// <summary>
-    /// SCRUM-1302 (E1-A6 part b, A9): a model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points to); since the
+    /// a model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points to); since the
     /// counter counts by prefix, a token gives a sequence of its own per value (per space) with no table of its own.
     /// </summary>
     public static readonly Regex ModelPattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\}|\{field:[a-z][a-z0-9]*(-[a-z0-9]+)*\.[a-z][a-z0-9]*(-[a-z0-9]+)*\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
@@ -152,15 +152,15 @@ public static class RecordNumbering
     private static readonly Regex Token = new(@"\{field:([a-z0-9.-]+)\}", RegexOptions.Compiled);
 
     /// <summary>
-    /// SCRUM-1250 (E10 of the MOC pilot): the token <c>{field:x.id}</c> is the id of the row the lookup <c>x</c> points to, that is the lookup's own value, so it works for a lookup to a model
+    /// the token <c>{field:x.id}</c> is the id of the row the lookup <c>x</c> points to, that is the lookup's own value, so it works for a lookup to a model
     /// and to a platform entity alike (<c>MOC-{field:project.id}-{seq:4}</c>: a sequence per project).
     /// </summary>
     public const string IdToken = "id";
 
-    /// <summary>SCRUM-1302 (A9): the token paths of a pattern (<c>space.key</c>), in order.</summary>
+    /// <summary>The token paths of a pattern (<c>space.key</c>), in order.</summary>
     public static IReadOnlyList<string> Tokens(string? pattern) => pattern is null ? [] : Token.Matches(pattern).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
 
-    /// <summary>SCRUM-1302 (A9): the prefix with the token values of <paramref name="tokens"/> filled in (by path).</summary>
+    /// <summary>The prefix with the token values of <paramref name="tokens"/> filled in (by path).</summary>
     public static string Prefix(string pattern, DateTime now, IReadOnlyDictionary<string, string> tokens)
         => Prefix(Token.Replace(pattern, m => tokens.GetValueOrDefault(m.Groups[1].Value) ?? ""), now);
     private static readonly System.Globalization.PersianCalendar Jalali = new();
@@ -174,7 +174,7 @@ public static class RecordNumbering
             .Replace("{jmm}", Jalali.GetMonth(now).ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     /// <summary>
-    /// SCRUM-1250 (review finding 11): the extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds (<c>IS NULL</c> for an empty one); the values are
+    /// the extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds (<c>IS NULL</c> for an empty one); the values are
     /// added to <paramref name="parameters"/> as the next parameters. Empty for a field without a scope.
     /// </summary>
     public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)

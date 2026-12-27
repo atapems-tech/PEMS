@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1111 (ERP finish B3): the rows of grid data sources as nested JSON for a script of a page (a chart, a picker). A data source of kind provider, served by GET /x/{key}:
+// the rows of grid data sources as nested JSON for a script of a page (a chart, a picker). A data source of kind provider, served by GET /x/{key}:
 //   { "kind": "provider", "provider": "rows-tree", "permission": "X.View", "parameters": {
 //       "source": "chart-groups", "pass": ["disciplineId"],               the rows of this grid source; request parameters handed on to it
 //       "id": "id", "parent": "parentId", "children": "children",         a tree in the rows themselves: a row is put into the children of the row its parent column names

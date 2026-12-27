@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P20): record.bulk runs one chosen action for each selected row and counts the answers.
+// record.bulk runs one chosen action for each selected row and counts the answers.
 //   { "kind": "handler", "handler": "record.bulk", "parameters": {
 //       "ids": "ids",                                  the posted value with the selected ids ("3,7,12")
 //       "max": 200,                                    the most ids of one run (1 to 500; default 200)
@@ -17,11 +17,11 @@ namespace PEMS.Web.Definitions;
 //       "pass": { "value": "value" },                  value of the inner action to the posted value it takes (the id is always passed as id)
 //       "label": { "recordType": "example.item", "field": "item-key" },   what a failed row is called in the answer (default: its id)
 //       "result": { "fa": "...", "en": "{done} done, {failed} failed: {failedLabels}" }, "unknown": { "fa": "...", "en": "..." } } }
-//       SCRUM-1080: "results": { "assign": { fa, en } } is the answer of one choice (else result), "none" the refusal when no row was changed, and {reasons} in a text is "label: reason" of the first
+//       "results": { "assign": { fa, en } } is the answer of one choice (else result), "none" the refusal when no row was changed, and {reasons} in a text is "label: reason" of the first
 //       five rows that were refused.
 // Each row is one run of the chosen action through the action executor: its own permission, gate, checks and transaction, so one failing row does not stop the others.
 // The answer returns done, failed and failedLabels (comma separated); an unknown choice answers "unknown"; no id, or more than max, is refused.
-// SCRUM-1350: or the rows come from a grid data source and one action runs for each: "source", "args", "maxRows", "action", "partial" (RecordBulkSource).
+// or the rows come from a grid data source and one action runs for each: "source", "args", "maxRows", "action", "partial" (RecordBulkSource).
 
 public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, ActionInvocation, CancellationToken, Task<bool>>? run = null,
     Func<ActionInvocation, CancellationToken, Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>>? read = null) : DefinitionHandler(RecordBulkAction.HandlerKey), IActionHandler
@@ -35,7 +35,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     {
         if (parameters is null) { errors.Required("", "record.bulk needs ids, choose and actions."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.bulk");
-        RecordBulkSource.Check(parameters, errors);   // SCRUM-1350
+        RecordBulkSource.Check(parameters, errors);
         var fromSource = RecordBulkSource.Is(parameters);
         if (!fromSource) foreach (var name in new[] { "ids", "choose" })
             if (!IsValueName(Str(parameters[name]))) errors.Required("/" + name, $"{name} is the name of a posted value.");
@@ -47,7 +47,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             errors.WrongType("/pass", "pass is an object: a value of the inner action to the posted value it takes (the id is always passed).");
         if (!fromSource && parameters["label"] is { } label && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(Str(l["recordType"])) || !RecordSql.IsName(Str(l["field"]))))
             errors.WrongType("/label", "label is { recordType, field }: what a failed row is called in the answer.");
-        if (parameters["results"] is { } results)   // SCRUM-1080
+        if (parameters["results"] is { } results)
         {
             if (results is not JsonObject perChoice || perChoice.Any(r => (parameters["actions"] as JsonObject)?.ContainsKey(r.Key) != true))
                 errors.WrongType("/results", "results is an object: a choice of actions to its answer in fa and en.");
@@ -81,7 +81,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
-        if (p is not null && RecordBulkSource.Is(p)) return await ExecuteSourceAsync(p, invocation, ct);   // SCRUM-1350
+        if (p is not null && RecordBulkSource.Is(p)) return await ExecuteSourceAsync(p, invocation, ct);
         if (p is null || p["actions"] is not JsonObject actions) return ActionOutcome.NotSetUp;
         var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax ? m : DefaultMax;
         var ids = Ids(invocation.Values.GetValueOrDefault(Str(p["ids"]) ?? ""));
@@ -102,13 +102,13 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             failed.Add(id);
             reasons.Add(reason);
         }
-        if (done == 0 && p["none"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } none)   // SCRUM-1080
+        if (done == 0 && p["none"]?.Deserialize<TranslatableText>(PemsJson.Options) is { } none)
             return ActionOutcome.Refused(none);
         var labels = await LabelsAsync(p["label"] as JsonObject, failed, invocation, ct);
         return Answer(p, done, labels, choice, reasons);
     }
 
-    /// <summary>SCRUM-1350: the source shape: the rows are read, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
+    /// <summary>The source shape: the rows are read, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
     private async Task<ActionOutcome> ExecuteSourceAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.NotSetUp;

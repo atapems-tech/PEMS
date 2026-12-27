@@ -3,7 +3,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1086: the parts of the staged import for a file that only sets fields of records that already exist (existing mode "confirm": an assignment sheet). All of it is data of the import
+// the parts of the staged import for a file that only sets fields of records that already exist (existing mode "confirm": an assignment sheet). All of it is data of the import
 // profile (the parameters of record.import.stage); no module, model, table or field name is known here.
 //   existing: "confirm"                          a compared field (conflictOn, else the written ones) that is EMPTY on the record is filled like an update; one that holds another value needs the
 //                                                reviewer's replace. A required field of the target that the file does not write is not asked for: the record has it. The commit looks at the

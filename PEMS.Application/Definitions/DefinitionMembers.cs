@@ -6,11 +6,11 @@ namespace PEMS.Application.Definitions;
 /// <summary>What <see cref="DefinitionMembers.Upgrade"/> made: the container to publish, and the members that stay the customer's (by old kind and key; the head as its container kind and key).</summary>
 public sealed record MemberUpgrade(string PayloadJson, IReadOnlyList<string> Kept);
 
-/// <summary>SCRUM-767: one definition that differs between two payloads of a row, by old kind and key: <c>Before</c> null when it is added, <c>After</c> null when it is removed.</summary>
+/// <summary>One definition that differs between two payloads of a row, by old kind and key: <c>Before</c> null when it is added, <c>After</c> null when it is removed.</summary>
 public sealed record ChangedDefinition(string Kind, string Key, SectionedDefinition? Before, SectionedDefinition? After);
 
 /// <summary>
-/// SCRUM-1316 (customization per member, docs/guidelines/14-four-kinds-structure.md section 10): a stored container holds many old definitions, so a customer who changed one of them
+/// a stored container holds many old definitions, so a customer who changed one of them
 /// must not stop the product upgrades of the others. Customization is told per member: a member (an entry of a member section, keyed by its old key) or the head (the container's
 /// other sections) is customized when the published container differs from the version shipped before in that member. A product upgrade takes the new shipped container and keeps
 /// only the customized members (a three-way merge, member by member).
@@ -25,8 +25,8 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// The units of a sectioned container: each member entry, each page or form of a readable section (SCRUM-1328, <see cref="ModelSections"/>), and the head as one object of every
-    /// section that is not a member section (absent when there is none). SCRUM-1250: a module's
+    /// The units of a sectioned container: each member entry, each page or form of a readable section, and the head as one object of every
+    /// section that is not a member section (absent when there is none). A module's
     /// <c>menu</c> section is a unit of its own (<c>Section</c> = menu, <c>Key</c> empty), so a customer who changed the module's settings still gets the product's menu, and the other way round.
     /// </summary>
     public static IReadOnlyDictionary<Unit, JsonNode> Units(string kind, JsonObject payload)
@@ -42,7 +42,7 @@ public static class DefinitionMembers
                 foreach (var (oldKey, entry) in entries)
                     if (entry is not null) units[new Unit(name, oldKey)] = entry;
             }
-            else if (ModelSections.Is(kind, name))   // SCRUM-1328: a page or form of a readable section, with the sources and actions written in it
+            else if (ModelSections.Is(kind, name))   // a page or form of a readable section, with the sources and actions written in it
             {
                 foreach (var (key, entry) in ModelSections.Entries(value)) units[new Unit(name, key)] = entry;
                 if (ModelSections.Addresses(value) is { } addresses) head[name] = addresses;
@@ -77,7 +77,7 @@ public static class DefinitionMembers
     /// The product upgrade of a customized container row: <paramref name="shippedNow"/> with the customer's members of <paramref name="published"/> kept (<see cref="Customized"/>; a member
     /// the customer removed stays removed). A published version of today's flat shape under the same kind and key (a model, screen or module customized before the move) is the head: it
     /// goes into the shipped container's head (<see cref="DefinitionSections.Replace"/>), so the members are served from the container. Null when <paramref name="shippedNow"/> is not
-    /// sectioned or the flat document cannot be put into its head (the row is then kept as it is). SCRUM-1415: a customized head gets what the product adds to it
+    /// sectioned or the flat document cannot be put into its head (the row is then kept as it is). A customized head gets what the product adds to it
     /// (<see cref="DefinitionAdditions"/>), unless <paramref name="additions"/> is false.
     /// </summary>
     public static MemberUpgrade? Upgrade(string kind, string key, JsonObject? shippedBefore, JsonObject published, JsonObject shippedNow, bool additions = true)
@@ -100,7 +100,7 @@ public static class DefinitionMembers
             if (unit.IsHead)
             {
                 var was = kind == "module" && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore) ? shippedBefore : null;
-                TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));   // SCRUM-766: a module that is only switched off still gets the product's settings
+                TakeHead(kind, result, published, name => was is not null && JsonNode.DeepEquals(published[name], was[name]));   // a module that is only switched off still gets the product's settings
                 if (additions && shippedBefore is not null && DefinitionSections.IsSectioned(kind, shippedBefore)) TakeAdditions(kind, result, shippedBefore, shippedNow);
                 kept.Add(kind + " " + key);
                 continue;
@@ -112,7 +112,7 @@ public static class DefinitionMembers
                 continue;
             }
             var held = DefinitionSections.Contained.GetValueOrDefault(unit.Section);
-            if (held is not null && !ModelSections.IsShort(unit.Section, value ?? result[unit.Section]?[unit.Key])) ModelSections.Unfold(result, held, unit.Key);   // SCRUM-1328: the customer's member stands beside the product's other ones, not beside an entry that gives it too
+            if (held is not null && !ModelSections.IsShort(unit.Section, value ?? result[unit.Section]?[unit.Key])) ModelSections.Unfold(result, held, unit.Key);   // the customer's member stands beside the product's other ones, not beside an entry that gives it too
             if (held == "page" && (value?["payload"] ?? value)?["details"] is not null) TakeOut(result, held, unit.Key + PageDetails.Suffix);   // the customer's page holds its details page itself
             if (result[unit.Section] is not JsonObject target)
             {
@@ -130,7 +130,7 @@ public static class DefinitionMembers
     /// <summary>Takes a definition out of its container, wherever it stands.</summary>
     private static void TakeOut(JsonObject container, string kind, string key)
     {
-        if (kind == DefinitionSections.Screen) return;   // SCRUM-1424: a screen stands in its entry only
+        if (kind == DefinitionSections.Screen) return;   // a screen stands in its entry only
         ModelSections.Unfold(container, kind, key);
         var section = DefinitionSections.MemberSection(kind);
         if (container[section] is JsonObject members && members.Remove(key) && members.Count == 0) container.Remove(section);
@@ -163,8 +163,8 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// SCRUM-1315: the findings of a sectioned container, checked as the loader checks its file: its sections, then every definition it gives by its old kind, each problem at its place in the
-    /// container. Null when the payload is not a sectioned container (its kind's own check is the one to ask). SCRUM-1317: the store (validate, publish, ship) and the definition editor ask it.
+    /// the findings of a sectioned container, checked as the loader checks its file: its sections, then every definition it gives by its old kind, each problem at its place in the
+    /// container. Null when the payload is not a sectioned container (its kind's own check is the one to ask). The store (validate, publish, ship) and the definition editor ask it.
     /// </summary>
     public static IReadOnlyList<DefinitionFieldError>? ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds, DefinitionLimits limits)
     {
@@ -181,8 +181,8 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// SCRUM-1262: the findings of the keyed checks (<see cref="IDefinitionKeyedCheck"/>) on a payload; SCRUM-1315: a container's are those of every definition it gives, each at its place.
-    /// SCRUM-1317: the store and the definition editor ask it.
+    /// the findings of the keyed checks (<see cref="IDefinitionKeyedCheck"/>) on a payload; A container's are those of every definition it gives, each at its place.
+    /// the store and the definition editor ask it.
     /// </summary>
     public static async Task<IReadOnlyList<DefinitionFieldError>> KeyedErrorsAsync(string appKey, string kind, string key, string payloadJson, IReadOnlyCollection<IDefinitionKeyedCheck> checks, CancellationToken ct)
     {
@@ -200,7 +200,7 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// SCRUM-1316: the references of a payload of <paramref name="kind"/>: a sectioned container's are those of every definition it gives, each by its old kind's handler; any other payload's
+    /// the references of a payload of <paramref name="kind"/>: a sectioned container's are those of every definition it gives, each by its old kind's handler; any other payload's
     /// are its kind's. A kind with no handler gives none.
     /// </summary>
     public static IReadOnlyList<DefinitionRef> References(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds)
@@ -212,7 +212,7 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// SCRUM-1316: the compatibility findings (<see cref="DefinitionCompatibility.Analyze"/>) between two payloads of <paramref name="kind"/>: for two sectioned containers, each definition the
+    /// the compatibility findings (<see cref="DefinitionCompatibility.Analyze"/>) between two payloads of <paramref name="kind"/>: for two sectioned containers, each definition the
     /// new one gives against the same old (kind, key) of the old one, its paths under the member's place; otherwise the two payloads as they are.
     /// </summary>
     public static IReadOnlyList<ImpactItem> Compatibility(string kind, string key, string fromJson, string toJson)
@@ -227,7 +227,7 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// SCRUM-767: the definitions (by old kind and key) that differ between two payloads of one row: changed, added (<c>Before</c> null) or removed (<c>After</c> null); an envelope text of a member
+    /// the definitions (by old kind and key) that differ between two payloads of one row: changed, added (<c>Before</c> null) or removed (<c>After</c> null); an envelope text of a member
     /// counts too. A flat document over a container that is its own head goes into that head when it is published (the members stay), so only the head is compared; over any other container it has no
     /// place, so everything the container gives counts as removed. Nothing published (<paramref name="fromJson"/> null): everything the payload gives is added.
     /// </summary>
@@ -243,7 +243,7 @@ public static class DefinitionMembers
     }
 
     /// <summary>
-    /// SCRUM-767: the container <paramref name="currentJson"/> with only the definition (<paramref name="kind"/>, <paramref name="key"/>) as <paramref name="sourceJson"/>, another payload of the same
+    /// the container <paramref name="currentJson"/> with only the definition (<paramref name="kind"/>, <paramref name="key"/>) as <paramref name="sourceJson"/>, another payload of the same
     /// container, holds it: a member's whole entry (its payload, title, description and version), or the head's sections. Everything else stays as it is, so a discard, a rollback or a reset of one
     /// form changes only that form, as before the containers. Null when one of them is not sectioned or the source does not hold the definition.
     /// </summary>
@@ -256,14 +256,14 @@ public static class DefinitionMembers
             TakeHead(containerKind, current, source, _ => false);
             return current.ToJsonString();
         }
-        if (MenuSection.Holds(held))   // SCRUM-1250: a menu is the whole section
+        if (MenuSection.Holds(held))   // a menu is the whole section
         {
             current[MenuSection.Name] = source[MenuSection.Name]!.DeepClone();
             return current.ToJsonString();
         }
         var parts = DefinitionSections.Parts(held.Pointer);   // its section and its entry there
         if (!held.Made) ModelSections.Unfold(current, kind, key);
-        else if (current[parts[0]]?[parts[1]] is not JsonObject there || there.ContainsKey("payload") || ModelArrangements.Is(source, held.Pointer))   // SCRUM-1328: a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it
+        else if (current[parts[0]]?[parts[1]] is not JsonObject there || there.ContainsKey("payload") || ModelArrangements.Is(source, held.Pointer))   // a definition a readable entry gives comes back with the whole entry, in place of the members an edit wrote for it
             foreach (var given in DefinitionSections.Expand(containerKind, containerKey, source).Definitions.Where(d => d.Pointer == held.Pointer))
                 TakeOut(current, given.Kind, given.Key);
         if (current[parts[0]] is not JsonObject target) current[parts[0]] = target = new JsonObject();
@@ -271,7 +271,7 @@ public static class DefinitionMembers
         return current.ToJsonString();
     }
 
-    /// <summary>SCRUM-767: the definitions the published payload gives and the new one does not (<see cref="Changed"/>).</summary>
+    /// <summary>The definitions the published payload gives and the new one does not (<see cref="Changed"/>).</summary>
     public static IReadOnlyList<SectionedDefinition> Removed(string kind, string key, string fromJson, string toJson)
         => Changed(kind, key, fromJson, toJson).Where(c => c.After is null).Select(c => c.Before!).ToList();
 
@@ -280,7 +280,7 @@ public static class DefinitionMembers
             ? DefinitionSections.Expand(kind, key, container).Definitions.GroupBy(d => (d.Kind, d.Key)).ToDictionary(g => g.Key, g => g.First())
             : new() { [(kind, key)] = new SectionedDefinition(kind, key, payloadJson, null, null, null, "") };
 
-    /// <summary>SCRUM-1223: gives a definition the container holds its own title and description. Its head takes those of the container, and a menu has none.</summary>
+    /// <summary>Gives a definition the container holds its own title and description. Its head takes those of the container, and a menu has none.</summary>
     public static void Retitle(JsonObject container, SectionedDefinition held, string titleJson, string? descriptionJson)
     {
         if (held.Own || MenuSection.Holds(held) || JsonNode.Parse(titleJson) is not JsonObject title) return;
@@ -313,7 +313,7 @@ public static class DefinitionMembers
         catch (System.Text.Json.JsonException) { return null; }
     }
 
-    /// <summary>SCRUM-1250: a section that is one definition as a whole (a menu), neither a member section nor part of the head.</summary>
+    /// <summary>A section that is one definition as a whole (a menu), neither a member section nor part of the head.</summary>
     private static bool IsWholeSection(string kind, string name) => name == MenuSection.Name && MenuSection.In(kind);
 
     private static bool IsMemberSection(string kind, string name) => DefinitionSections.Contained.ContainsKey(name) && DefinitionSections.Sections.TryGetValue(kind, out var s) && s.Contains(name);

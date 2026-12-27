@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1294 (E2 IB3b): the base of the rank handlers (<c>{ "recordType": "m.x", "field": "rank" }</c>, the edit permission of the model as a record write): the row (gone or not
+/// the base of the rank handlers (<c>{ "recordType": "m.x", "field": "rank" }</c>, the edit permission of the model as a record write): the row (gone or not
 /// visible: "no longer exists"), then the gate in the row's scope (<see cref="RecordRanks.Gate"/>: the edit permission, checked before the run, and the field's <c>exists</c> membership asked
 /// for that row), then the pure step, then the writes of the ranks in one transaction.
 /// </summary>
@@ -64,7 +64,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         if (spec.Gate is null && spec.GateName is null) return true;
         var parameters = new List<object?> { id };
         string Param(object? value) => RecordDb.Param(parameters, value);
-        // SCRUM-1250 (wave 2, P19): a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
+        // a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
         var condition = spec.GateName is { } named ? RecordGates.Sql(type, named, userName, Param) : RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, userName, Param);
         var found = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition};", parameters, ct) > 0;
         return spec.GateName is not null ? found : RecordRanks.Gate(true, spec, _ => found);
@@ -77,7 +77,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         await RecordTransaction.RunAsync(db, async () =>
         {
             foreach (var write in writes)
-                await RecordAudit.UpdateAsync(db, type, $"{Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2",   // SCRUM-1323 (G-WA)
+                await RecordAudit.UpdateAsync(db, type, $"{Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2",
                     [write.Rank, PEMS.Application.Common.ActorName.Resolve(userName), write.Id], new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = write.Rank }, userName, ct);
             return true;
         }, _ => true, ct);
@@ -89,19 +89,19 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
             ? (id, row) : null;
 }
 
-/// <summary>SCRUM-1294 (IB3b): <c>rank.up</c>, one place up in the active rows of the row's scope (posts <c>{ id }</c>; MoveRankAsync).</summary>
+/// <summary><c>rank.up</c>, one place up in the active rows of the row's scope (posts <c>{ id }</c>; MoveRankAsync).</summary>
 public sealed class RankUpAction(IServiceScopeFactory scopes) : RankStepAction(scopes, HandlerKey, up: true)
 {
     public const string HandlerKey = "rank.up";
 }
 
-/// <summary>SCRUM-1294 (IB3b): <c>rank.down</c>, one place down; see <see cref="RankUpAction"/>.</summary>
+/// <summary><c>rank.down</c>, one place down; see <see cref="RankUpAction"/>.</summary>
 public sealed class RankDownAction(IServiceScopeFactory scopes) : RankStepAction(scopes, HandlerKey, up: false)
 {
     public const string HandlerKey = "rank.down";
 }
 
-/// <summary>SCRUM-1294 (IB3b): the step of <see cref="RankUpAction"/> and <see cref="RankDownAction"/>.</summary>
+/// <summary>The step of <see cref="RankUpAction"/> and <see cref="RankDownAction"/>.</summary>
 public abstract class RankStepAction(IServiceScopeFactory scopes, string key, bool up) : RankAction(scopes, key)
 {
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
@@ -119,7 +119,7 @@ public abstract class RankStepAction(IServiceScopeFactory scopes, string key, bo
     }
 }
 
-/// <summary>SCRUM-1294 (IB3b): <c>rank.reorder</c>, the given rows in the given order inside their own slots (posts <c>{ ids: [..] }</c>, a JSON list or a comma list; ReorderAsync).</summary>
+/// <summary><c>rank.reorder</c>, the given rows in the given order inside their own slots (posts <c>{ ids: [..] }</c>, a JSON list or a comma list; ReorderAsync).</summary>
 public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(scopes, HandlerKey)
 {
     public const string HandlerKey = "rank.reorder";
@@ -155,7 +155,7 @@ public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(
 }
 
 /// <summary>
-/// SCRUM-1294 (IB3b): <c>rank.set-scope</c>, a row moved to another value of a scope field (<c>{ "scope": "sprint" }</c>; posts <c>{ id, sprint }</c>; SetSprintAsync): the gate and an active row,
+/// <c>rank.set-scope</c>, a row moved to another value of a scope field (<c>{ "scope": "sprint" }</c>; posts <c>{ id, sprint }</c>; SetSprintAsync): the gate and an active row,
 /// then the field's <c>scopeTargets</c> rule over the target row, then the same value is a no-op; otherwise the row goes last in the new scope, written through the record write
 /// (<see cref="RecordWrites.UpdateAsync"/>: rules, rollups).
 /// </summary>

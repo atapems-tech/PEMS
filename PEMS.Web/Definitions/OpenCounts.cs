@@ -5,7 +5,7 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1087: <c>"openCounts": true</c> on <c>record-aggregate</c> and <c>entity-aggregate</c>: figures of a start page or a set-up page that every signed-in user may see. The read right and
+/// <c>"openCounts": true</c> on <c>record-aggregate</c> and <c>entity-aggregate</c>: figures of a start page or a set-up page that every signed-in user may see. The read right and
 /// the row access of the model (or entity) are not asked, and in return the source can give nothing but counts of a condition the definition fixes: every measure is a <c>count</c> (or an
 /// <c>expr</c> over counts), no part of it reads the request, and the filters, search and rights inputs of the provider are refused (<see cref="Check"/>). The permission of the source
 /// itself, when it names one, still counts. A group (<c>groupBy</c>) shows its values and labels, so group only by what every user may know, such as a status.
@@ -24,7 +24,7 @@ public static class OpenCounts
     /// <summary>The type an aggregate of open counts reads: every row, and no field hidden by a role (only the condition of the definition reads one).</summary>
     public static async Task<(RecordType? Type, bool May)> GateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (!On(parameters)) return await RecordFieldGrants.GateAsync(scope, parameters, roles, ct);   // SCRUM-1398
+        if (!On(parameters)) return await RecordFieldGrants.GateAsync(scope, parameters, roles, ct);
         var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
         return (type is null ? null : RecordAccess.EveryRow(type), type is not { Fixed: true } || await RecordAccess.CanReadAsync(scope, type, roles, ct));
     }

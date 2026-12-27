@@ -14,16 +14,16 @@ public static partial class RecordRules
 {
     public const int MaxRules = 50;
     public const int MaxCounts = 5, MaxListed = 20;
-    // SCRUM-1250 (wave 2, P13): row, the stored record before the save (empty on create)
+    // row, the stored record before the save (empty on create)
     public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "counts", "lookups", "row", RecordRuleHolds.Root];
     private static readonly Regex EntityName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     private static readonly Regex CountName = new("^[a-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled);
-    /// <summary>SCRUM-1350: the parameter of a write that names the rule set it asks, and the property of a rule that names its set.</summary>
+    /// <summary>The parameter of a write that names the rule set it asks, and the property of a rule that names its set.</summary>
     public const string SetParameter = "rules", SetProperty = "set";
     private static readonly Regex SetName = new("^[a-z][a-z0-9-]{0,39}$", RegexOptions.Compiled);
     private static readonly CatalogInputs RuleProperties = CatalogInputs.Of("rule");
 
-    /// <summary>SCRUM-1350: the rules a write asks: those without a set, then those of the set it names (null = names none). Null when no rule has the named set.</summary>
+    /// <summary>The rules a write asks: those without a set, then those of the set it names (null = names none). Null when no rule has the named set.</summary>
     public static IReadOnlyList<RecordRule>? Asked(IReadOnlyList<RecordRule>? rules, string? set, bool deleting)
     {
         var kind = (rules ?? []).Where(r => r.On == "delete" == deleting).ToList();
@@ -75,7 +75,7 @@ public static partial class RecordRules
         IReadOnlyDictionary<string, object?>? stored = null, IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>>? holds = null)
         => Held(rules, values, settings, counts, now, lookups, stored, holds).Select(h => Told(h.Rule, h.Roots, now)).FirstOrDefault();
 
-    /// <summary>SCRUM-1383: the rule with its message filled (<see cref="RefusalTexts.Fill"/>), the names of its <c>show</c> beside the fields of the record; the rule itself when its message has no slot.</summary>
+    /// <summary>The rule with its message filled (<see cref="RefusalTexts.Fill"/>), the names of its <c>show</c> beside the fields of the record; the rule itself when its message has no slot.</summary>
     private static RecordRule Told(RecordRule rule, Dictionary<string, object?> roots, DateTime now, Dictionary<string, IReadOnlySet<string>>? hidden = null, RecordType? type = null)
     {
         if (!RefusalTexts.HasSlots(MessageOf(rule))) return rule;
@@ -95,10 +95,10 @@ public static partial class RecordRules
     {
         foreach (var rule in rules)
         {
-            // SCRUM-1250 (wave 2, P13): a rule of the other kind of save
+            // a rule of the other kind of save
             if (rule.On is "create" or "update" && rule.On == "update" != stored is not null) continue;
             if (rule.Settings is { } key && !settings.ContainsKey(key)) continue;
-            // SCRUM-1027: a rule whose looked-up row is missing does not apply
+            // a rule whose looked-up row is missing does not apply
             var looked = lookups?.GetValueOrDefault(rule);
             var roots = new Dictionary<string, object?>(StringComparer.Ordinal)
             {
@@ -109,11 +109,11 @@ public static partial class RecordRules
                 ["row"] = stored is null ? new Dictionary<string, object?>() : Shown(stored),
                 [RecordRuleHolds.Root] = holds?.GetValueOrDefault(rule) is { } h ? h.ToDictionary(x => x.Key, x => x.Value) : new Dictionary<string, object?>(),
             };
-            // SCRUM-1250 (wave 2): every named row is there: nothing is missing
+            // every named row is there: nothing is missing
             if (rule.Missing && rule.Lookups.Count > 0 && looked is not null && rule.Lookups.Keys.All(looked.ContainsKey)) continue;
             if (rule.Lookups.Count > 0 && (looked is null || rule.Lookups.Keys.Any(n => !looked.ContainsKey(n))))
             {
-                // SCRUM-1250 (wave 2): "missing": a named lookup field holds a value but its row is not there: the rule holds
+                // "missing": a named lookup field holds a value but its row is not there: the rule holds
                 bool Holds(string field) => !string.IsNullOrEmpty(Convert.ToString(values.GetValueOrDefault(field), CultureInfo.InvariantCulture));
                 if (rule.Missing && rule.Lookups.Any(l => looked?.ContainsKey(l.Key) != true && Holds(l.Value))) yield return (rule, roots);
                 continue;
@@ -128,25 +128,25 @@ public static partial class RecordRules
     public static TranslatableText MessageOf(RecordRule rule)
         => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This breaks a rule of the record.", "این مقدار با قاعده‌ی رکورد جور نیست.");
 
-    /// <summary>Reads the settings rows and counts the rules need and returns every rule the row breaks, in their order, each message filled for the signed-in user (SCRUM-1383). <paramref name="id"/> is the
+    /// <summary>Reads the settings rows and counts the rules need and returns every rule the row breaks, in their order, each message filled for the signed-in user. <paramref name="id"/> is the
     /// record's id (null while it is new).</summary>
     public static async Task<IReadOnlyList<RecordRule>> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null, bool deleting = false, string? set = null)
     {
         var broken = new List<RecordRule>();
-        // SCRUM-1302 (E1-A7, A11): a tree lookup's parent never sits under the record itself, and the chain stays within its depth
+        // a tree lookup's parent never sits under the record itself, and the chain stays within its depth
         foreach (var parent in type.Fields.Where(f => f.TreeDepth is not null && !deleting))
             if (await RecordTrees.CheckAsync(db, type, parent, row, id, ct) is { } untreed) broken.Add(untreed);
-        // SCRUM-1080: the ids of a link list with a target exist
+        // the ids of a link list with a target exist
         if (!deleting && await RecordLinkTargets.CheckAsync(services, db, type, row, stored, ct) is { } unknownLink) broken.Add(unknownLink);
-        // SCRUM-1080: a rule "on": "delete" is asked by record.delete only, every other rule by the saves only
-        // SCRUM-1350: and a rule of a set only by a write that names the set; a set no rule has is a mistake of the definition, never a write without its checks
+        // a rule "on": "delete" is asked by record.delete only, every other rule by the saves only
+        // and a rule of a set only by a write that names the set; a set no rule has is a mistake of the definition, never a write without its checks
         if (Asked(type.Rules, set, deleting) is not { } rules)
             return [new RecordRule("true", JsonSerializer.SerializeToNode(RefusalTexts.NotSetUp, PemsJson.Options), null, null, [])];
         if (rules.Count == 0) return broken;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var settings = await SettingsAsync(services, db, rules.Select(r => r.Settings), ct);
-        // SCRUM-1027: the rows the lookup fields of this record point to, per rule
+        // the rows the lookup fields of this record point to, per rule
         var lookups = new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>();
         foreach (var rule in rules.Where(r => r.Lookups.Count > 0))
         {
@@ -165,7 +165,7 @@ public static partial class RecordRules
             foreach (var c in rule.Counts) named[c.Name] = await CountedAsync(services, db, type, c, row, id, lookups.GetValueOrDefault(rule), userName, ct);
             counts[rule] = named;
         }
-        // SCRUM-1250 (ERP round 1): the role tests of each rule (holds)
+        // the role tests of each rule (holds)
         var holds = new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>>();
         foreach (var rule in rules.Where(r => r.Holds.Count > 0)) holds[rule] = await RecordRuleHolds.ReadAsync(services, db, rule.Holds, row, ct);
         var now = Clock.Now;
@@ -182,7 +182,7 @@ public static partial class RecordRules
     private static async Task<object?> CountedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordRuleCount c, IReadOnlyDictionary<string, object?> row, int? id,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? looked, string? userName, CancellationToken ct)
     {
-        // SCRUM-1080: the two questions about a person
+        // the two questions about a person
         if (c.Subordinate is not null) return await SubordinateAsync(services, db, RecordLookups.Id(row.GetValueOrDefault(c.Subordinate)), userName, ct) ? 1d : 0d;
         if (c.HolderField is not null) return await AllHoldAsync(db, type, c.HolderField, row.GetValueOrDefault(c.HolderField), c.HolderRight, ct) ? 1d : 0d;
         if (c.Entity is not null) return await EntityCountAsync(db, c, row, looked, ct);
@@ -190,14 +190,14 @@ public static partial class RecordRules
         if (c.Parent is not null && id is null) return c.Measure == "list" ? new List<object?>() : 0d;   // a new record has no child rows yet
         var parameters = new List<object?>();
         var filter = new RecordFilter(counted, parameters);
-        // SCRUM-1250 (ERP round 1): "param:field" in the where of a count is the value of that field of the record being saved ("param:field?" drops its condition when the field is empty;
+        // "param:field" in the where of a count is the value of that field of the record being saved ("param:field?" drops its condition when the field is empty;
         // an empty required one counts no row), so a count can compare a range of the counted rows with the saved one
         string? Saved(string field) => RecordValues.Shown(row.GetValueOrDefault(field)) is { } shown ? Convert.ToString(shown, CultureInfo.InvariantCulture) : null;
         await filter.WhereAsync(services, c.Where, Saved, userName, ct);
         foreach (var (countField, own) in c.Match ?? [])
         {
             var value = row.GetValueOrDefault(Str(own) ?? "");
-            // SCRUM-1069: the counted field keeps its text normalized, so the value is compared as that field would keep it (as the match of record.read)
+            // the counted field keeps its text normalized, so the value is compared as that field would keep it (as the match of record.read)
             if (value is string text && FieldNormalize.Apply(counted.Field(countField)?.Normalize, text) is { } kept) value = kept;
             filter.Equal(countField, value);
         }
@@ -207,12 +207,12 @@ public static partial class RecordRules
         if (c.Measure == "list") return await ListedAsync(services, db, counted, c.Of, filter, parameters, userName, ct);
         var from = RecordSql.Quoted(counted.Key) + filter.Sql;
         if (c.Measure is null) return (double)await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {from};", parameters, ct);
-        if (counted.Field(c.Of) is null) return null;   // SCRUM-1080
+        if (counted.Field(c.Of) is null) return null;
         return RecordValues.Shown(await RecordDb.ScalarAsync(db, $"SELECT {(c.Measure == "max" ? "MAX" : "MIN")}({RecordSql.Column(counted, c.Of!)}) FROM {from};", parameters, ct));
     }
 
     /// <summary>
-    /// SCRUM-1383: the names of each root the text of a held rule may not show the signed-in user: of the record, of the settings row, a looked-up row of which the user may not read all, and a least or
+    /// the names of each root the text of a held rule may not show the signed-in user: of the record, of the settings row, a looked-up row of which the user may not read all, and a least or
     /// greatest value of rows with an access rule of their own. The numbers of rows are shown.
     /// </summary>
     private static async Task<Dictionary<string, IReadOnlySet<string>>> HiddenAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordRule rule, IReadOnlyDictionary<string, object?> row, string? userName,
@@ -236,7 +236,7 @@ public static partial class RecordRules
         return hidden;
     }
 
-    /// <summary>SCRUM-1383: the different values of a field of the counted rows the signed-in user sees (at most <see cref="MaxListed"/>, then "..."): made for the text, a condition reads the number of rows.</summary>
+    /// <summary>The different values of a field of the counted rows the signed-in user sees (at most <see cref="MaxListed"/>, then "..."): made for the text, a condition reads the number of rows.</summary>
     private static async Task<IReadOnlyList<object?>> ListedAsync(IServiceProvider services, PEMSDbContext db, RecordType counted, string? field, RecordFilter filter, List<object?> parameters, string? userName, CancellationToken ct)
     {
         var roles = services.GetService<PEMS.Application.Interfaces.ICurrentUserContext>()?.Roles ?? [];
@@ -257,7 +257,7 @@ public static partial class RecordRules
         return listed;
     }
 
-    /// <summary>SCRUM-1080: whether the active user <paramref name="user"/> has a role that holds <paramref name="permission"/>.</summary>
+    /// <summary>Whether the active user <paramref name="user"/> has a role that holds <paramref name="permission"/>.</summary>
     // a link list holds the right when every user of it does (an empty list has nobody who does not)
     private static async Task<bool> AllHoldAsync(PEMSDbContext db, RecordType type, string field, object? held, string? permission, CancellationToken ct)
     {
@@ -272,7 +272,7 @@ public static partial class RecordRules
                 && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
                     && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == permission))), ct);
 
-    /// <summary>SCRUM-1080: whether <paramref name="employee"/> is below the employee of <paramref name="userName"/> in the organization chart; a user without an employee has nobody below.</summary>
+    /// <summary>Whether <paramref name="employee"/> is below the employee of <paramref name="userName"/> in the organization chart; a user without an employee has nobody below.</summary>
     private static async Task<bool> SubordinateAsync(IServiceProvider services, PEMSDbContext db, int? employee, string? userName, CancellationToken ct)
     {
         if (employee is null || userName is null || services.GetService<PEMS.Application.Organization.IOrganizationSubordinateResolver>() is not { } chart)
@@ -282,7 +282,7 @@ public static partial class RecordRules
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2d): a count over a mapped entity's table. <c>match</c> is entity property to a field of this record; <c>where</c> is entity property to a plain value, or to
+    /// a count over a mapped entity's table. <c>match</c> is entity property to a field of this record; <c>where</c> is entity property to a plain value, or to
     /// <c>"lookups.name.field"</c>, a field of a row the rule's <c>lookups</c> found (a value that is empty or not found gives 0: nothing matches). An unmapped entity or property counts 0.
     /// </summary>
     private static async Task<double> EntityCountAsync(PEMSDbContext db, RecordRuleCount c, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? looked, CancellationToken ct)
@@ -332,8 +332,8 @@ public static partial class RecordRules
     }
 
     /// <summary>
-    /// The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules, the computed fields (SCRUM-1027) and the expressions of sources
-    /// and actions. SCRUM-1420: a singleton that nobody has saved yet is read as the defaults of its fields, when it has any: the shipped limits stand in the model and need no row. Of another model without a row, only the required fields with a default have a value.
+    /// The newest active row of each named settings record type (a key whose type or row is missing has no entry). Shared by the rules, the computed fields and the expressions of sources
+    /// and actions. A singleton that nobody has saved yet is read as the defaults of its fields, when it has any: the shipped limits stand in the model and need no row. Of another model without a row, only the required fields with a default have a value.
     /// </summary>
     internal static async Task<Dictionary<string, IReadOnlyDictionary<string, object?>>> SettingsAsync(IServiceProvider services, PEMSDbContext db, IEnumerable<string?> keys, CancellationToken ct)
     {

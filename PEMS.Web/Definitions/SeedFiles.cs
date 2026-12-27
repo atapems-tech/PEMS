@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1070: the rows of a reference-data list that come from a data file shipped with the product (<c>"file": { "name": "shop.colour.xlsx", "columns": ["code", "name"] }</c>, a file of
+/// the rows of a reference-data list that come from a data file shipped with the product (<c>"file": { "name": "shop.colour.xlsx", "columns": ["code", "name"] }</c>, a file of
 /// PEMS.Persistence/Definitions/Data): the first sheet, a heading row, then one row per line with the field of each column. For a long list that would make the definition itself unreadable.
 /// A line without its first column is skipped. The rows are handled like the rows written in the list.
 /// </summary>

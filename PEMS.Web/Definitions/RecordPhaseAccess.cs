@@ -11,7 +11,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1, e07): phase access of a model. A record goes through phases; each part of it (its child rows, a group of fields) is hidden, read only, editable or correctable
+// phase access of a model. A record goes through phases; each part of it (its child rows, a group of fields) is hidden, read only, editable or correctable
 // in each phase, for the holders of a permission. One decision answers the page (which controls it shows) and every write (whether it is allowed), so the two cannot differ.
 //   "access": { "phaseAccess": {
 //     "status":   "status",                                           the field of the model that holds the status
@@ -178,17 +178,17 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     public static string Fill(string template, Func<string, string?> value) => Token().Replace(template, m => value(m.Groups[1].Value) ?? "");
 }
 
-/// <summary>SCRUM-1350: where a record stands in the flow of its model: the slug of its open step (null: none is open), the title of that step, whether it started in the flow (not a record carried
+/// <summary>Where a record stands in the flow of its model: the slug of its open step (null: none is open), the title of that step, whether it started in the flow (not a record carried
 /// over without a start) and whether the flow still runs.</summary>
 public sealed record RecordPosition(string? Status, string? Stage, bool Started, bool Running);
 
-/// <summary>SCRUM-1350: reads <see cref="RecordPosition"/>; null for a model without a flow.</summary>
+/// <summary>Reads <see cref="RecordPosition"/>; null for a model without a flow.</summary>
 public interface IRecordFlowPosition
 {
     Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct);
 }
 
-/// <summary>SCRUM-1350: the position from the open task and the start row of the record in the flow's own tables.</summary>
+/// <summary>The position from the open task and the start row of the record in the flow's own tables.</summary>
 public sealed class RecordFlowPosition(PEMSDbContext db, IServiceProvider services) : IRecordFlowPosition
 {
     public async Task<RecordPosition?> ReadAsync(RecordType type, int id, CancellationToken ct)
@@ -244,7 +244,7 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             if (await RecordFields.RowAsync(db, type, id, CancellationToken.None) is not { } row) return null;
             stored = status = row.GetValueOrDefault(phaseAccess.Status) as string;
         }
-        // SCRUM-1350: the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in; the step is the stage
+        // the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in; the step is the stage
         if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position)
             return new State(stored, status, null);
         if (position.Status is { } slug && (type.Adopt?.Values.GetValueOrDefault(phaseAccess.Status)?.Values.GetValueOrDefault(slug) ?? slug) == stored) status = slug;

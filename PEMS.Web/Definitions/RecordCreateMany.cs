@@ -6,7 +6,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398 (was <c>entity.createMany</c>, SCRUM-1152): <c>record.createMany</c> makes one record of a model for each row of one or more sources, so a snapshot of several lists into one child list
+/// <c>record.createMany</c> makes one record of a model for each row of one or more sources, so a snapshot of several lists into one child list
 /// is one step: <c>{ "recordType": "shop.handover-item", "permission": "Shop.Prepare", "sources": [ { "recordType": "shop.permit", "where": { "state": "open" }, "map": { "handover": { "input": "id" },
 /// "kind": { "value": "Permit" }, "reference": { "from": "id" }, "text": { "text": "{number} - {title}" } } }, { "lines": "notes", "map": { ... } } ] }</c> (<see cref="RecordCreateManySources"/>).
 /// Each row gets the defaults, computed fields, rules and unique checks of record.create; all of them are written in one transaction (the steps' one, else its own). More rows than <c>limit</c>

@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350: the second shape of record.bulk: "for each row of this source run this action", every row in a transaction of its own.
+// the second shape of record.bulk: "for each row of this source run this action", every row in a transaction of its own.
 //   { "handler": "record.bulk", "values": { "before": "literal:today" }, "parameters": {
 //       "source": "late-orders", "args": { "before": "param:before" }, "maxRows": 5000,      the rows: a grid data source, with the args of rows-pipeline over the values of the step
 //       "action": "order-remind",                                                            the action that runs for each row; the column id of the row is its posted id

@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1070: record.import, the one-step import of a reference list into a model: the rows of the first sheet are matched by a key field, new rows are added, held rows are brought up to date and
+// record.import, the one-step import of a reference list into a model: the rows of the first sheet are matched by a key field, new rows are added, held rows are brought up to date and
 // nothing is deleted. A file whose lines need a review first (errors a person decides on) is the staged import (record.import.stage), not this.
 //   { "handler": "record.import", "parameters": { "recordType": "shop.colour", "gate": "admin", "file": "file", "maxFileMb": 15, "maxRows": 100000,
 //       "columns": ["code", "name"], "required": ["code", "name"], "key": "code", "skipRows": 1, "header": ["Code"],

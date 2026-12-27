@@ -9,7 +9,7 @@ using PEMS.Persistence.Initialization;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1270 (W3 pilot of SCRUM-1250, design §4): the record type a model was converted from. Its table <c>[mod].[key_with_underscores]</c> is moved to <c>[module].[model]</c> once, when the model's
+/// the record type a model was converted from. Its table <c>[mod].[key_with_underscores]</c> is moved to <c>[module].[model]</c> once, when the model's
 /// table does not exist yet, with every row: the system columns take their slugs (<c>Id</c> to <c>id</c> ...; <c>RecordKey</c> to <c>record-key</c>, kept for the shipped rows), the
 /// <see cref="Columns"/> (old field name to field slug) are renamed, and each <see cref="Choices"/> fills a choice field from the row of a value list the old column pointed to. A column the
 /// model does not name stays as it is. Nothing is dropped.
@@ -26,10 +26,10 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
     private static readonly CatalogInputs LegacyProperties = CatalogInputs.Of("model.legacy");
     private static readonly CatalogInputs ViewProperties = CatalogInputs.Of("model.legacy.view");
 
-    /// <summary>SCRUM-1270: the shape of an old grid's views key and of an old grid column key.</summary>
+    /// <summary>The shape of an old grid's views key and of an old grid column key.</summary>
     public static readonly System.Text.RegularExpressions.Regex ViewsKey = new("^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"), GridKey = new("^[A-Za-z_][A-Za-z0-9_]{0,99}$");
 
-    /// <summary>SCRUM-1270: the saved views of the old lists of the record type (their views keys), which move to the model's list; see <see cref="ModelLegacyViews"/>.</summary>
+    /// <summary>The saved views of the old lists of the record type (their views keys), which move to the model's list; see <see cref="ModelLegacyViews"/>.</summary>
     public IReadOnlyList<ModelLegacyView> Views { get; init; } = [];
     private static readonly CatalogInputs ChoiceProperties = CatalogInputs.Of("model.legacy.choice");
 
@@ -104,11 +104,11 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
     }
 }
 
-/// <summary>SCRUM-1270: the saved views of an old list (<see cref="Key"/>, its views key) and its grid column keys that are not old field names (a label column) to field slugs.</summary>
+/// <summary>The saved views of an old list (<see cref="Key"/>, its views key) and its grid column keys that are not old field names (a label column) to field slugs.</summary>
 public sealed record ModelLegacyView(string Key, IReadOnlyDictionary<string, string> Columns);
 
 /// <summary>
-/// SCRUM-1270 (W3 pilot, loss fix): the saved grid views of a converted module's old lists move to the model's list (views key <c>m.x</c>): the views key changes and the column keys of the saved
+/// the saved grid views of a converted module's old lists move to the model's list (views key <c>m.x</c>): the views key changes and the column keys of the saved
 /// state (columns, sort, filters) take the model's (old field name to field slug through <c>legacy.columns</c> and the view's own <c>columns</c>; a lookup, choice or status field is its label
 /// column, which neither sorts nor filters, so its sort and filter are dropped). A view whose name the model's list already has for the same user or role stays where it is. Runs at start, after
 /// the schema; once moved, nothing matches the old key any more.
@@ -198,5 +198,5 @@ public static class ModelLegacyViews
     }
 }
 
-/// <summary>SCRUM-1270: a choice field filled from a value list: the old <see cref="Column"/> held the id of a row of <see cref="RecordType"/>, whose <see cref="Value"/> in lower case is the choice slug.</summary>
+/// <summary>A choice field filled from a value list: the old <see cref="Column"/> held the id of a row of <see cref="RecordType"/>, whose <see cref="Value"/> in lower case is the choice slug.</summary>
 public sealed record ModelLegacyChoice(string Column, string Field, string RecordType, string Value);

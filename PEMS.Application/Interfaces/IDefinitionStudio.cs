@@ -3,7 +3,7 @@ using PEMS.Application.Common;
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// SCRUM-1419: what the graphical editor of a model and a flow does beside the designers (<see cref="IKindDesigner"/>, <see cref="IDefinitionDesigner"/>): it puts, adds and takes things in the draft of
+/// what the graphical editor of a model and a flow does beside the designers (<see cref="IKindDesigner"/>, <see cref="IDefinitionDesigner"/>): it puts, adds and takes things in the draft of
 /// <c>appKey:kind:key</c>, takes the last step back and says what a publish changes. No kind or definition is named by the pages' code: the forms and actions of the pages run these operations.
 /// </summary>
 public interface IDefinitionStudio

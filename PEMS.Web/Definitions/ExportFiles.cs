@@ -5,7 +5,7 @@ using System.Xml;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1384: a CSV file or a workbook written page by page into a file on disk while the rows are read, so an export holds one page in memory and has no most of its own.</summary>
+/// <summary>A CSV file or a workbook written page by page into a file on disk while the rows are read, so an export holds one page in memory and has no most of its own.</summary>
 public static class ExportFiles
 {
     /// <summary>The rows of one worksheet, without its header (a limit of the workbook format).</summary>
@@ -27,7 +27,7 @@ public static class ExportFiles
             foreach (var row in page) await text.WriteAsync(Line(row));
     }
 
-    /// <summary>A workbook of text cells (nothing in a cell is evaluated): bold headers in a frozen row, the sheet right to left for a right-to-left language (SCRUM-228), the columns as wide as the first rows (6 to 60 characters, longer text wraps).</summary>
+    /// <summary>A workbook of text cells (nothing in a cell is evaluated): bold headers in a frozen row, the sheet right to left for a right-to-left language, the columns as wide as the first rows (6 to 60 characters, longer text wraps).</summary>
     public static async Task XlsxAsync(Stream to, IReadOnlyList<string> headers, IAsyncEnumerable<List<IReadOnlyList<string>>> pages, bool rtl)
     {
         using var zip = new ZipArchive(to, ZipArchiveMode.Create, leaveOpen: true);

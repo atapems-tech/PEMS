@@ -9,7 +9,7 @@ public sealed record MovedMember(string Kind, string Key, SectionedDefinition? M
 public sealed record MovedMembersResult(IReadOnlyList<string> Carried, IReadOnlyList<string> Left);
 
 /// <summary>
-/// SCRUM-1397: a new version of the product may hold a definition in another container than before (a page of a screen moves into its model). What a customer changed in it moves along: it is put
+/// a new version of the product may hold a definition in another container than before (a page of a screen moves into its model). What a customer changed in it moves along: it is put
 /// into the new container as if they had changed it there, so <see cref="DefinitionMembers.Upgrade"/> keeps it from then on. Pure: the definition store calls it after it shipped the package.
 /// </summary>
 public static class MovedMembers

@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1399: `legacy.follows` of a flow beside a record: the record and its review rows say where the approval stands, not the old run, for a record whose approval went on without the run.
+// `legacy.follows` of a flow beside a record: the record and its review rows say where the approval stands, not the old run, for a record whose approval went on without the run.
 //   "follows": { "where": { "state": "under-review" },
 //                "votes": { "recordType": "shop.review", "match": "order", "voter": "unit", "voters": { "Money": "Finance", "Law": "Legal" }, "decision": "decision", "approve": "Approved", "reject": "Rejected", "at": "date" } }
 // A record that fits `where` runs after the move, with or without an old run: `voters` are the roles that vote in the first status, each with the decision its review row holds (any other text, or no

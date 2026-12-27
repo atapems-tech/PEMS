@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): two optional inputs of record.update-where, for a change that needs a row of another list for each matched row (link each line to the registered item its
+// two optional inputs of record.update-where, for a change that needs a row of another list for each matched row (link each line to the registered item its
 // code names) and may refuse by what it found.
 //   "find":   { "source": "items-by-code", "params": { "code": "row['part-number']", "request": "row['catalogue-request']" } }
 //   "refuse": [ { "when": "isEmpty(found.id)", "message": { "fa": "...", "en": "Line {= row['line-no']}: {= coalesce(row['part-number'], row.description)} ..." } } ],

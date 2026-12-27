@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 internal sealed partial class PageBindings
 {
     /// <summary>
-    /// SCRUM-835: the steps of a stepper: <c>{ "source": "/d/key?f.id={{params.id|url}}", "labelField": "stepLabel", "stateField": "step", "detailField": "by" }</c>; the state is done, current, upcoming or
+    /// the steps of a stepper: <c>{ "source": "/d/key?f.id={{params.id|url}}", "labelField": "stepLabel", "stateField": "step", "detailField": "by" }</c>; the state is done, current, upcoming or
     /// rejected (any other text is upcoming).
     /// </summary>
     private async Task<bool> StepsAsync(PageRender part, JsonObject steps, JsonObject options)
@@ -28,8 +28,8 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// The cells of a matrix (SCRUM-627): <c>{ "source": "/d/key", "rowField": "assetId", "columnField": "criterion", "valueField": "score", "rowLabelField": "assetName", "columnLabelField": "criterion",
-    /// "idField": "scoreId", "sort": "assetName" }</c>. SCRUM-1008: rows or columns the definition fixes (a 1 to 5 scale) are kept, so an empty cell still shows.
+    /// The cells of a matrix: <c>{ "source": "/d/key", "rowField": "assetId", "columnField": "criterion", "valueField": "score", "rowLabelField": "assetName", "columnLabelField": "criterion",
+    /// "idField": "scoreId", "sort": "assetName" }</c>. Rows or columns the definition fixes (a 1 to 5 scale) are kept, so an empty cell still shows.
     /// </summary>
     private async Task<bool> MatrixAsync(PageRender part, JsonObject matrix, JsonObject options)
     {
@@ -52,7 +52,7 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// SCRUM-1010: the boxes and arrows of a layered diagram: <c>{ "nodes": { "source": "/d/objectives", "idField": "id", "layerField": "perspective", "labelField": "title", "toneField": "status",
+    /// the boxes and arrows of a layered diagram: <c>{ "nodes": { "source": "/d/objectives", "idField": "id", "layerField": "perspective", "labelField": "title", "toneField": "status",
     /// "tones": { "onTrack": "success", "atRisk": "warning" }, "url": "/p/objective?id={id}" }, "links": { "source": "/d/objective-links", "fromField": "causeId", "toField": "effectId", "labelField": "note" } }</c>.
     /// The arrows are optional; the layers stay as the definition gives them.
     /// </summary>
@@ -85,7 +85,7 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// SCRUM-1012: the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>model-workflow</c> data source: <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>.
+    /// the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>model-workflow</c> data source: <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>.
     /// The bar posts <c>instanceId</c>, <c>actionType</c> and <c>comment</c> to its <c>action</c> (a <c>workflow.transition</c> action definition, <c>/a/{key}</c>) and comes back to this page. Without rows
     /// (no workflow, or no action for this user) the bar shows its <c>none</c> text.
     /// </summary>
@@ -112,7 +112,7 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// SCRUM-1012: the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>model-workflow</c> data source (title, detail, actor, comment, when, tone):
+    /// the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>model-workflow</c> data source (title, detail, actor, comment, when, tone):
     /// <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=history" }</c>; newest first as the source gives them.
     /// </summary>
     private async Task<bool> WorkflowHistoryAsync(PageRender part, JsonObject binding, JsonObject options)

@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: the label of an option may show a label of the row a lookup field points to: <c>"label": "{number} - {vendor.Name}"</c>. That part is the value a grid sorts such a column by
+/// the label of an option may show a label of the row a lookup field points to: <c>"label": "{number} - {vendor.Name}"</c>. That part is the value a grid sorts such a column by
 /// (<see cref="RecordLabelColumns"/>, with its rights: a label the reader may not see is left out), so the database orders and searches the options by the whole label.
 /// </summary>
 public static class RecordOptionLabels

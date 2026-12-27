@@ -6,7 +6,7 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1087: a search of a type of its own. <c>"search": { "type": "Vendor", ... }</c> gives the rows a group of their own in the command palette and answers a form's picker of that type
+/// a search of a type of its own. <c>"search": { "type": "Vendor", ... }</c> gives the rows a group of their own in the command palette and answers a form's picker of that type
 /// (<c>/SearchApi?type=Vendor</c>). It takes these inputs besides those of <see cref="RecordSearch"/>, all optional:
 /// <list type="bullet">
 /// <item><c>pick</c>: true = a picker finds the rows for every signed-in user, as a form that asks for one needs it; the model's read right and row access are then not asked, the <c>where</c> stays.</item>
@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 /// <item><c>meaning</c>: the source type of the knowledge base whose entries stand for these rows: rows near in meaning are found too.</item>
 /// <item><c>order</c>: the fields that order rows of the same score (a leading - is descending); the label without it.</item>
 /// <item><c>texts</c>: by sub-label field, the shown text of its stored values.</item>
-/// <item><c>mark</c>: <c>{ "when": "row.stock &lt;= row.least", "text": { fa, en } }</c>: a word after the sub-label of the rows the condition holds for (SCRUM-1385); not shown to who may not read a field it names.</item>
+/// <item><c>mark</c>: <c>{ "when": "row.stock &lt;= row.least", "text": { fa, en } }</c>: a word after the sub-label of the rows the condition holds for; not shown to who may not read a field it names.</item>
 /// <item><c>url</c> may be a list: the first address whose fields all have a value; and one address may be a field that holds the whole address (<c>"{link}"</c>).</item>
 /// </list>
 /// A <c>where</c> of a typed search is the where of a record source (<see cref="RecordWhere"/>), without request parameters.

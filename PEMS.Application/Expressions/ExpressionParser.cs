@@ -178,7 +178,7 @@ public static partial class ExpressionCompiler
             var (min, max) = (function.Min, function.Max);
             if (args.Count < min || args.Count > max)
                 throw new ExpressionException("arity", $"{name.Text} takes {(min == max ? min.ToString() : min + " to " + (max == int.MaxValue ? "any number of" : max.ToString()))} argument(s).", name.Pos);
-            // SCRUM-1250 (wave 2, P10): the permission is a fixed name, so the caller can resolve every asked one before the expression runs
+            // the permission is a fixed name, so the caller can resolve every asked one before the expression runs
             if (name.Text == "hasPermission" && args[0] is not Literal { Value: string { Length: > 0 } }) throw new ExpressionException("syntax", "hasPermission takes one permission name as a text ('Module.Permission').", name.Pos);
             return name.Text == "pick" ? Picked(args) : Count(new Call(name.Text, args));
         }

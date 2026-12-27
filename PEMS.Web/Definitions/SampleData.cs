@@ -8,7 +8,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1269: the values a preview shows in place of stored ones, made from the type of a field or column alone: nothing is read, so a field that has no column yet shows like any other. Pure.</summary>
+/// <summary>The values a preview shows in place of stored ones, made from the type of a field or column alone: nothing is read, so a field that has no column yet shows like any other. Pure.</summary>
 public static class SampleData
 {
     public const int Rows = 3;
@@ -48,7 +48,7 @@ public static class SampleData
     private static readonly TranslatableText Word = Msg("Sample", "نمونه");
 }
 
-/// <summary>SCRUM-1269: a source of rows as the preview answers it: sample rows of the model its parameters name, whatever is asked; the real provider is never called.</summary>
+/// <summary>A source of rows as the preview answers it: sample rows of the model its parameters name, whatever is asked; the real provider is never called.</summary>
 internal sealed class SampleRowsProvider(string key, IDefinitionStore store) : DefinitionHandler(key), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -61,7 +61,7 @@ internal sealed class SampleRowsProvider(string key, IDefinitionStore store) : D
     }
 }
 
-/// <summary>SCRUM-1269: a source of choices as the preview answers it: a few sample choices; the real provider is never called.</summary>
+/// <summary>A source of choices as the preview answers it: a few sample choices; the real provider is never called.</summary>
 internal sealed class SampleOptionsProvider(string key) : DefinitionHandler(key), IDataSourceProvider
 {
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct)
@@ -73,7 +73,7 @@ internal sealed class SampleOptionsProvider(string key) : DefinitionHandler(key)
 }
 
 /// <summary>
-/// SCRUM-1269: the components of a preview. A preview runs no script, so a list, which reads its rows with one, is drawn as a table of its shown columns with sample rows, and the fields of a
+/// the components of a preview. A preview runs no script, so a list, which reads its rows with one, is drawn as a table of its shown columns with sample rows, and the fields of a
 /// record that has no value get a sample one. Every other component is drawn as it is.
 /// </summary>
 public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPemsComponentRenderer

@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1302 (E1-A5 of SCRUM-1250): the record write pipeline in one place. The steps of record.create, record.createFrom and record.update moved here from <see cref="RecordWriteAction"/>,
+/// the record write pipeline in one place. The steps of record.create, record.createFrom and record.update moved here from <see cref="RecordWriteAction"/>,
 /// in the order they ran there, so a flow effect (B4), an import (IA6) or a board move (IB1) writes a row with the same defaults, computed fields, required, rules, unique, numbering,
 /// history and rollups as a form does. The order is a pure plan (<see cref="CreateSteps"/>, <see cref="UpdateSteps"/>, <see cref="AfterStatusMoveSteps"/>) and the runs follow it step by step.
 /// The actions keep what is theirs: the gate, <c>map</c> (<see cref="RecordWriteAction"/>'s Apply), <c>deny</c>, the action's <c>unique</c> and the redirect. <c>deny</c> stays where it sat:
@@ -34,23 +34,23 @@ public static partial class RecordWrites
             RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, .. Formats(type, Rank), Update, Rollups, .. Formats(type, Index)];
 
     /// <summary>
-    /// SCRUM-1302 (A13): the steps of the field formats, only for a type that has such a field (the others keep their steps): <see cref="Html"/> cleans the rich text before required sees it
+    /// the steps of the field formats, only for a type that has such a field (the others keep their steps): <see cref="Html"/> cleans the rich text before required sees it
     /// (<see cref="RecordHtml"/>), <see cref="Rank"/> puts a new row, or one moved to another scope, last in its scope (<see cref="RecordRanks.Place"/>) just before the write.
     /// </summary>
     private static string[] Formats(RecordType type, string step) => step switch
     {
-        // SCRUM-1250 (wave 2, P16): or a field cleaned on every write
+        // or a field cleaned on every write
         Html when type.Fields.Any(f => RecordHtml.IsHtml(f.Format) || f.Sanitize is not null) => [Html],
-        Next when type.Fields.Any(f => f.NextScope is not null) => [Next],   // SCRUM-1250 (wave 2, P13): the next order number of a scope
-        Codec when type.Fields.Any(f => f.Codec is not null) => [Codec],   // SCRUM-1250 (wave 2, P15): the stored form of an edited text
+        Next when type.Fields.Any(f => f.NextScope is not null) => [Next],   // the next order number of a scope
+        Codec when type.Fields.Any(f => f.Codec is not null) => [Codec],   // the stored form of an edited text
         Rank when type.Fields.Any(f => f.Rank is not null) => [Rank],
-        Index when type.Index is not null => [Index],   // SCRUM-1250 (wave 2f): the knowledge-base entry of the written row, last (the row is written and its rollups are done)
-        Scheme when RecordNumberScheme.Any(type) => [Scheme],   // SCRUM-1250 (ERP round 1): the number of an admin scheme of a named document type, before required
-        Numbering when type.IsModel && type.Fields.Any(f => f.Numbering is not null) => [Numbering],   // SCRUM-1302 (A9): an admin scheme, else the pattern's lookup tokens
+        Index when type.Index is not null => [Index],   // the knowledge-base entry of the written row, last (the row is written and its rollups are done)
+        Scheme when RecordNumberScheme.Any(type) => [Scheme],   // the number of an admin scheme of a named document type, before required
+        Numbering when type.IsModel && type.Fields.Any(f => f.Numbering is not null) => [Numbering],   // an admin scheme, else the pattern's lookup tokens
         _ => [],
     };
 
-    /// <summary>SCRUM-1302 (E1-A1): the <see cref="LookupsExist"/> step, only for a type with a lookup that requires an active row (the others keep their steps).</summary>
+    /// <summary>The <see cref="LookupsExist"/> step, only for a type with a lookup that requires an active row (the others keep their steps).</summary>
     private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive || f.MustExist is not null) ? [LookupsExist] : [];
 
     /// <summary>The steps after a workflow moved a record's status: the computed fields and the rollups follow; no save rule is checked (a move never ran them).</summary>
@@ -66,7 +66,7 @@ public static partial class RecordWrites
     {
         var flow = await ModelFlows.ForAsync(services, type, ct);
         Task<ActionOutcome?> Create() => CreateRowAsync(services, db, type, row, userName, roles, gate, flow, parameters, rollups: true, ct);
-        // SCRUM-1264: the row and its start in the history together
+        // the row and its start in the history together
         return flow is null ? await Create() : await RecordTransaction.RunAsync(db, Create, refused => refused is null, ct);
     }
 
@@ -77,12 +77,12 @@ public static partial class RecordWrites
     internal static async Task<ActionOutcome?> CreateRowAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles,
         Func<ActionOutcome?>? gate, ModelFlow? flow, JsonObject? parameters, bool rollups, CancellationToken ct)
     {
-        if (ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7)
+        if (ReadOnly(type) is { } readOnly) return readOnly;
         IReadOnlyDictionary<string, string>? tokens = null;
-        ActionOutcome? broken = null;   // SCRUM-1383: what the save rules refuse, told with what the unique rules refuse
+        ActionOutcome? broken = null;   // what the save rules refuse, told with what the unique rules refuse
         foreach (var step in CreateSteps(type, flow is not null))
         {
-            if (step == Numbering)   // SCRUM-1302 (A9)
+            if (step == Numbering)
             {
                 var (numberRefusal, tokenValues) = await NumberingAsync(services, db, type, parameters, row, ct, userName);
                 if (numberRefusal is not null) return numberRefusal;
@@ -116,7 +116,7 @@ public static partial class RecordWrites
         return null;
     }
 
-    /// <summary>SCRUM-1070: a write of rows outside the record's own row (a link list, a side row) that names a row which does not exist (error 547) is refused with a text, not a failure. Null = written.</summary>
+    /// <summary>A write of rows outside the record's own row (a link list, a side row) that names a row which does not exist (error 547) is refused with a text, not a failure. Null = written.</summary>
     private static async Task<ActionOutcome?> LinkedAsync(RecordType type, IReadOnlyDictionary<string, object?> written, Func<Task<ActionOutcome?>> write)
     {
         try { return await write(); }
@@ -126,7 +126,7 @@ public static partial class RecordWrites
         }
     }
 
-    /// <summary>SCRUM-1250 (wave 2f): the <see cref="Index"/> step: the knowledge-base entry of the written row (best effort, never a refusal).</summary>
+    /// <summary>The <see cref="Index"/> step: the knowledge-base entry of the written row (best effort, never a refusal).</summary>
     private static ActionOutcome? Indexed(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
     {
         RecordIndex.Apply(services, db, type, row);   // queued, never awaited: a background service makes the entry after the commit
@@ -140,9 +140,9 @@ public static partial class RecordWrites
     public static async Task<ActionOutcome?> UpdateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes,
         string? userName, CancellationToken ct, JsonObject? parameters = null, string? expectedVersion = null)
     {
-        if (ReadOnly(type) is { } readOnly) return readOnly;   // SCRUM-1302 (A7)
+        if (ReadOnly(type) is { } readOnly) return readOnly;
         var merged = new Dictionary<string, object?>(current, StringComparer.Ordinal);
-        ActionOutcome? broken = null;   // SCRUM-1383, as in a create
+        ActionOutcome? broken = null;   // as in a create
         foreach (var step in UpdateSteps(type))
         {
             if (step == Rules) broken = await RulesAsync(services, db, type, parameters, merged, id, userName, ct, current);
@@ -154,11 +154,11 @@ public static partial class RecordWrites
                 Html => CleanHtml(services, type, changes),
                 Codec => FieldCodecs.Encode(services, type, parameters, changes),
                 Rank => await PlaceAsync(db, type, merged, current, ct),
-                Compute => await ComputeAsync(services, db, type, merged, userName, ct),   // SCRUM-35: the computed fields follow the changed values
+                Compute => await ComputeAsync(services, db, type, merged, userName, ct),   // the computed fields follow the changed values
                 Rules => null,
                 Unique => ActionOutcome.Both(broken, await CheckUniqueAsync(services, db, type, parameters, merged, id, userName, ct, current)),
                 Update => await WriteChangesAsync(db, type, id, current, changes, userName, parameters, expectedVersion, ct),
-                Rollups => await RollupsAsync(services, db, type, [current, merged], userName, ct),   // SCRUM-35: the parent before and after
+                Rollups => await RollupsAsync(services, db, type, [current, merged], userName, ct),   // the parent before and after
                 Index => Indexed(services, db, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id }),
                 _ => throw new InvalidOperationException(step),
             };
@@ -178,12 +178,12 @@ public static partial class RecordWrites
     private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, string? userName,
         JsonObject? parameters, string? expectedVersion, CancellationToken ct)
     {
-        // SCRUM-1302 (A13): with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
+        // with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
         var version = expectedVersion is null ? null : Version(expectedVersion);
         KeepSameLinks(type, id, current, changes);
-        // SCRUM-1250 (Tasks): the action's own refusal text
+        // the action's own refusal text
         var stale = (parameters?["stale"] as JsonObject)?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Stale;
-        // SCRUM-1311: no version column, nothing to check against
+        // no version column, nothing to check against
         if (expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null)) return ActionOutcome.Refused(stale);
         var written = 0;
         var unlinked = await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; });
@@ -191,7 +191,7 @@ public static partial class RecordWrites
         return expectedVersion is null ? type.NotFound() : ActionOutcome.Refused(stale);
     }
 
-    /// <summary>SCRUM-1080: a link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step).</summary>
+    /// <summary>A link list the save did not change keeps its rows, with what they hold besides the linked id (the decision of an approval step).</summary>
     private static void KeepSameLinks(RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes)
     {
         foreach (var (slug, links) in type.Adopt?.Links ?? new Dictionary<string, AdoptedLinks>())
@@ -228,8 +228,8 @@ public static partial class RecordWrites
         return null;
     }
 
-    /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the record type's (SCRUM-1233), then each field's.</summary>
-    /// <remarks>SCRUM-1250 (E5): <paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
+    /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the record type's, then each field's.</summary>
+    /// <remarks><paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
     internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null, int? userId = null, string? fullName = null)
     {
         bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
@@ -262,25 +262,25 @@ public static partial class RecordWrites
     /// <summary>Whether one of the defaults is this token, so what it stands for is read once, and only then.</summary>
     private static bool Asks(JsonObject? defaults, string token) => (defaults ?? []).Any(d => Str(d.Value) == token);
 
-    /// <summary>SCRUM-1250 (wave 2): the field names of an action default <c>"$field:a|b"</c> (the value of another field of the new row: the first that is not empty, in the order of
+    /// <summary>The field names of an action default <c>"$field:a|b"</c> (the value of another field of the new row: the first that is not empty, in the order of
     /// the action's defaults); null for any other default.</summary>
     public static string[]? FieldDefault(string? value)
         => value is { Length: > 7 } && value.StartsWith("$field:", StringComparison.Ordinal)
             ? value[7..].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : null;
 
-    /// <summary>SCRUM-1250 (E5): whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
+    /// <summary>Whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
     public static bool AsksEmployee(RecordType type, JsonObject? parameters)
         => Asks(DefaultsOf(parameters), RecordValues.EmployeeDefault) || Asks(type.Defaults, RecordValues.EmployeeDefault)
             || type.Fields.Any(f => Str(f.Default) == RecordValues.EmployeeDefault);
 
-    /// <summary>SCRUM-1080: the default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks it.</summary>
+    /// <summary>The default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks it.</summary>
     public const string UserFullName = "$userFullName";
 
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;
 
-    /// <summary>SCRUM-1264: a model with a workflow starts in its initial status, whatever was posted; SCRUM-1250 (wave 2, P17): and in the status row of a flow with rows.</summary>
+    /// <summary>A model with a workflow starts in its initial status, whatever was posted; And in the status row of a flow with rows.</summary>
     private static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow? flow, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
         if (flow is null) return null;
@@ -289,7 +289,7 @@ public static partial class RecordWrites
     }
 
     /// <summary>
-    /// SCRUM-1264: the start of the new row in the workflow history (from nothing to the initial status). SCRUM-1304 (E1-B2, F22): and the entry into the initial status (its task, a
+    /// the start of the new row in the workflow history (from nothing to the initial status). And the entry into the initial status (its task, a
     /// responsible status's candidates); a Failed entry refuses, which undoes the create.
     /// </summary>
     private static Task<ActionOutcome?> HistoryAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? userName,

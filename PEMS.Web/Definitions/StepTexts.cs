@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): the step value source "text:...", a line of text composed from the posted values and from what the earlier steps returned:
+// the step value source "text:...", a line of text composed from the posted values and from what the earlier steps returned:
 //   "values": { "details": "text:{quantity} into batch {batch.batch-number}" }
 // {name} is the posted value of that name, {as.key} the value the earlier step `as` returned under `key`; one that has no value reads empty. It is for a step that writes a line about
 // the action itself (a log row); a value that decides anything stays a field:, step: or literal: source.

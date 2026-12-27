@@ -7,7 +7,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: figures, a data source that names figures read from other grid data sources and gives them as one row, or as a list of rows worked out from them (a start page, a list of what
+// figures, a data source that names figures read from other grid data sources and gives them as one row, or as a list of rows worked out from them (a start page, a list of what
 // needs attention, the steps of a set-up):
 //   { "kind": "grid", "provider": "figures", "parameters": {
 //       "figures": { "orders":   { "source": "orders-open", "column": "number", "else": 0 },

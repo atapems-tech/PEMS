@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-// SCRUM-516: reference data (lookups, templates, numbering schemes) that the product ships. A list has an owner (platform or application) and so has every row; a shipped row is identified by a stable key.
+// reference data (lookups, templates, numbering schemes) that the product ships. A list has an owner (platform or application) and so has every row; a shipped row is identified by a stable key.
 // The update rule is pure and proven by tests: what the product ships is added and updated by us, what the customer owns or edited is never overwritten (a difference is reported as an upstream change),
 // and a row the product no longer ships is retired (inactive), never deleted. The table of lists with their owner is data (one definition per list), confirmed by the owner before a list is moved.
 
@@ -22,21 +22,21 @@ public static class DataOwners
 public sealed class ReferenceDataKind : IDefinitionKind
 {
     public const int MaxRows = 5000;
-    private static readonly Regex KeyShape = new("^[A-Za-z0-9]+([._-]+[A-Za-z0-9]+)*$", RegexOptions.Compiled);   // SCRUM-1018: a run of separators is allowed (LIST__VALUE keys of the shipped option lists)
+    private static readonly Regex KeyShape = new("^[A-Za-z0-9]+([._-]+[A-Za-z0-9]+)*$", RegexOptions.Compiled);   // a run of separators is allowed (LIST__VALUE keys of the shipped option lists)
     private static readonly Regex RecordTypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
 
-    /// <summary>SCRUM-1001: the record type the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>
+    /// <summary>The record type the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>
     public static (string? RecordType, bool Sample) Target(string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), root["sample"] is JsonValue v && v.TryGetValue<bool>(out var b) && b) : (null, false);
 
-    /// <summary>SCRUM-1303 (G-RD): the field of a model whose value is each row's key (<c>keyField</c>); null: the model's only unique field. Record types key their rows by RecordKey.</summary>
+    /// <summary>The field of a model whose value is each row's key (<c>keyField</c>); null: the model's only unique field. Record types key their rows by RecordKey.</summary>
     public static string? KeyField(string payloadJson) => JsonNode.Parse(payloadJson) is JsonObject root ? Str(root["keyField"]) : null;
 
-    /// <summary>SCRUM-1303 (G-RD): a target of the rows: a record type key, or the address <c>m.x</c> of a model.</summary>
+    /// <summary>A target of the rows: a record type key, or the address <c>m.x</c> of a model.</summary>
     public static bool IsTargetKey(string key) => key.Length <= 100 && (RecordTypeKey.IsMatch(key) || (key.Contains('.') && Slug.TryParseKey(SlugKinds.Model, key, out _, out _, out _)));
 
     /// <summary>
-    /// SCRUM-1250 (wave 2f): the seed inputs of a list that writes into a model (all optional, none names a module or a model): <c>retire</c> (<c>{ "field": "is-published", "value": "false" }</c>: the field and the
+    /// the seed inputs of a list that writes into a model (all optional, none names a module or a model): <c>retire</c> (<c>{ "field": "is-published", "value": "false" }</c>: the field and the
     /// value that switch a row the product stopped shipping off; without it the system column is-active), <c>defaults</c> (field to value, written only when a row is inserted), <c>ensure</c> (rows of a
     /// model that must exist before the rows, added when missing and never changed), <c>legacy</c> (<c>{ "list", "names", "keys" }</c>: the list key and the value names the rows were remembered under
     /// before the list moved here, so a row nobody edited keeps being the product's), <c>addMissing</c> (field slugs: the rows are only added, a row whose values of these fields match a stored row is
@@ -62,11 +62,11 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
     public string Key => "reference-data";
 
-    /// <summary>SCRUM-1230: a definition is one list, or a bundle <c>{ "lists": [ { "key": "...", "list": ..., "rows": [...] } ] }</c> holding the lists of one module. Each inner key is the list's own key
+    /// <summary>A definition is one list, or a bundle <c>{ "lists": [ { "key": "...", "list": ..., "rows": [...] } ] }</c> holding the lists of one module. Each inner key is the list's own key
     /// (the key its rows are remembered under in ReferenceDataRowStates and the key a record type's choice field names), so bundling changes no stored state.</summary>
     public static bool IsBundle(string payloadJson) => JsonNode.Parse(payloadJson) is JsonObject root && root.ContainsKey("lists");
 
-    /// <summary>SCRUM-1230: the lists of a definition as (key, single-list payload). A single-list definition gives one entry with <paramref name="definitionKey"/>.</summary>
+    /// <summary>The lists of a definition as (key, single-list payload). A single-list definition gives one entry with <paramref name="definitionKey"/>.</summary>
     public static IReadOnlyList<(string Key, string PayloadJson)> Lists(string definitionKey, string payloadJson)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
@@ -82,7 +82,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         return result;
     }
 
-    /// <summary>SCRUM-1230: the single-list payload with this key among published definitions: the definition of that key, else the inner list of a bundle.</summary>
+    /// <summary>The single-list payload with this key among published definitions: the definition of that key, else the inner list of a bundle.</summary>
     public static async Task<string?> FindAsync(IDefinitionStore store, string key, string appKey = "core", CancellationToken ct = default)
     {
         if (await store.GetPublishedAsync("reference-data", key, appKey, ct) is { } own && !IsBundle(own.PayloadJson)) return own.PayloadJson;
@@ -120,9 +120,9 @@ public sealed class ReferenceDataKind : IDefinitionKind
         var errors = new List<DefinitionFieldError>();
         foreach (var p in root) if (p.Key is not ("$schema" or "list" or "owner" or "rows" or "recordType" or "keyField" or "sample" or "retire" or "defaults" or "ensure" or "legacy" or "addMissing" or "onlyEmpty" or "file" or "table")) errors.Add(DefinitionFieldError.Unknown(prefix + "/" + p.Key, $"'{p.Key}' is not a property of a reference data list."));
         ValidateSeedInputs(root, prefix, errors);
-        errors.AddRange(ReferenceTable.Problems(root).Select(p => new DefinitionFieldError(prefix + p.Pointer, "invalid-table", "Def_Err_Type", p.Message)));   // SCRUM-1348
-        // SCRUM-1001 (ADR-0017): the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
-        // SCRUM-1303 (G-RD): or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
+        errors.AddRange(ReferenceTable.Problems(root).Select(p => new DefinitionFieldError(prefix + p.Pointer, "invalid-table", "Def_Err_Type", p.Message)));
+        // the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched on)
+        // or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
         if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType))) errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key", "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
         if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
             errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key", "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
@@ -131,7 +131,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
         if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80) errors.Add(new(prefix + "/list", "invalid-key", "Def_Err_Key", "list is the key of the list (letters, digits and . _ -)."));
         if (!DataOwners.IsOwner(Str(root["owner"]))) errors.Add(new(prefix + "/owner", "unknown-owner", "Def_Err_Type", "owner is platform or application."));
-        if (root["file"] is not null && root["rows"] is null) return errors;   // SCRUM-1070: the rows come from the file
+        if (root["file"] is not null && root["rows"] is null) return errors;   // the rows come from the file
         if (root["rows"] is not JsonArray rows || rows.Count == 0) { errors.Add(new(prefix + "/rows", "required", "Def_Err_Required", "A list ships at least one row.")); return errors; }
         if (rows.Count > MaxRows) errors.Add(new(prefix + "/rows", "too-many", "Def_Err_Range", $"A list definition has at most {MaxRows} rows."));
 
@@ -148,7 +148,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
             else
             {
                 foreach (var v in values) if (v.Value is not null && !(v.Value is JsonValue)) errors.Add(new($"{at}/values/{v.Key}", "wrong-type", "Def_Err_Type", "A value is text, a number, true or false."));
-                // SCRUM-1003 (bilingual rule): a Persian value {x}Fa comes with its English value {x}, both filled (the platform lists' name/nameFa and the record types' twins)
+                // a Persian value {x}Fa comes with its English value {x}, both filled (the platform lists' name/nameFa and the record types' twins)
                 foreach (var v in values)
                     if (v.Key.Length > 2 && v.Key.EndsWith("Fa", StringComparison.Ordinal) && (string.IsNullOrWhiteSpace(Str(v.Value)) || string.IsNullOrWhiteSpace(Str(values[v.Key[..^2]]))))
                         errors.Add(new($"{at}/values/{v.Key}", "missing-translation", "Def_Err_Translation", $"'{v.Key}' and '{v.Key[..^2]}' are the fa and en of one text: both are filled."));
@@ -157,7 +157,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         return errors;
     }
 
-    // SCRUM-1250 (wave 2f): the seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is applied
+    // the seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is applied
     private static void ValidateSeedInputs(JsonObject root, string prefix, List<DefinitionFieldError> errors)
     {
         var isModel = Str(root["recordType"]) is { } rt && rt.Contains('.');
@@ -216,24 +216,24 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
 public sealed record ShippedRow(string Key, string Owner, IReadOnlyDictionary<string, string?> Values)
 {
-    /// <summary>SCRUM-1250 (wave 2f): values written only into fields of the stored row that are still empty (never compared, remembered or changed after).</summary>
+    /// <summary>Values written only into fields of the stored row that are still empty (never compared, remembered or changed after).</summary>
     public IReadOnlyDictionary<string, string?> Fill { get; init; } = new Dictionary<string, string?>(StringComparer.Ordinal);
 
-    /// <summary>SCRUM-1250 (wave 2f): link-list field to the row keys it links to; missing links are added after every list is applied, none is removed.</summary>
+    /// <summary>Link-list field to the row keys it links to; missing links are added after every list is applied, none is removed.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Links { get; init; } = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
 }
 
-/// <summary>SCRUM-1250 (wave 2f): the seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
+/// <summary>The seed inputs of a list (see <see cref="ReferenceDataKind.Options"/>).</summary>
 public sealed record SeedOptions(string? RetireField, string? RetireValue, IReadOnlyDictionary<string, string?> Defaults, IReadOnlyList<SeedEnsure> Ensure, SeedLegacy? Legacy, IReadOnlyList<string>? AddMissing)
 {
-    /// <summary>SCRUM-1070: the list is applied only while the table has no row (the first start; after that the list is the customer's).</summary>
+    /// <summary>The list is applied only while the table has no row (the first start; after that the list is the customer's).</summary>
     public bool OnlyEmpty { get; init; }
 
-    /// <summary>SCRUM-1070: the shipped data file the rows come from.</summary>
+    /// <summary>The shipped data file the rows come from.</summary>
     public SeedFile? File { get; init; }
 }
 
-/// <summary>SCRUM-1070: a shipped data file and the field of each of its columns.</summary>
+/// <summary>A shipped data file and the field of each of its columns.</summary>
 public sealed record SeedFile(string Name, IReadOnlyList<string> Columns);
 
 /// <summary>A row of another model (or the same) that must exist before the rows of the list.</summary>
@@ -266,7 +266,7 @@ public static class ReferenceDataSync
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(values.OrderBy(v => v.Key, StringComparer.Ordinal).ToDictionary(v => v.Key, v => v.Value))))) [..16].ToLowerInvariant();
 
     /// <summary>
-    /// SCRUM-1420: the fingerprint of <paramref name="values"/> when <paramref name="hash"/> is what the same values had under the names of <paramref name="oldNames"/> (name to old name): the row
+    /// the fingerprint of <paramref name="values"/> when <paramref name="hash"/> is what the same values had under the names of <paramref name="oldNames"/> (name to old name): the row
     /// was not edited since the product wrote it, only its fields got new names. Else <paramref name="hash"/> as it is.
     /// </summary>
     public static string? Renamed(IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string> oldNames, string? hash)

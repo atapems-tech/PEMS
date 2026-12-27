@@ -12,14 +12,14 @@ using QuestPDF.Infrastructure;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-596 (uploads) and SCRUM-615 (file results): a file that comes in and a file that goes out are settings of an action definition, not controller code. The upload pipeline of SCRUM-202 is reused as it is:
+// A file that comes in and a file that goes out are settings of an action definition, not controller code. The upload pipeline is reused as it is:
 // the allow-list of the profile, the size limit, the content check and the malware-scan hook all run in IUploadGuard, and the file is stored by IFileStorageService (a generated name, never the user's).
 
 /// <summary>A file of the request, for the action to read: the form field it came in, its name, declared type and size, and a way to open it.</summary>
 public sealed record UploadedFile(string Field, string FileName, string? ContentType, long Length, Func<Stream> Open);
 
 /// <summary>
-/// A file an action produced for the user to download (SCRUM-615). SCRUM-1296: <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with <c>inline: true</c>);
+/// A file an action produced for the user to download. <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with <c>inline: true</c>);
 /// only the GET route <c>GET /a/{key}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>POST /a/{key}</c>, the model API) ignore it and always send an attachment.
 /// </summary>
 public sealed record FileResult(Stream Content, string FileName, string ContentType, bool Inline = false)
@@ -50,7 +50,7 @@ public static class HostFiles
 }
 
 /// <summary>
-/// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following step of <c>action.steps</c> (SCRUM-593, 594) can write them to a record.
+/// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following step of <c>action.steps</c> can write them to a record.
 /// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>docs/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
 /// </summary>
 public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
@@ -70,7 +70,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:file.upload");
 
-    /// <summary>SCRUM-1296: the upload profiles a definition may name (a model file field's <c>profile</c> is checked against the same list).</summary>
+    /// <summary>The upload profiles a definition may name (a model file field's <c>profile</c> is checked against the same list).</summary>
     public static IReadOnlyCollection<string> ProfileNames => [.. Profiles.Keys];
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -110,7 +110,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         using var scope = ActionScope.Open(scopes);
         var storage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
         string hash;
-        // SCRUM-1069: the SHA-256 of the content, for a row that keeps it
+        // the SHA-256 of the content, for a row that keeps it
         await using (var content = file.Open()) hash = Convert.ToHexString(await System.Security.Cryptography.SHA256.HashDataAsync(content, ct));
         await using var stream = file.Open();
         var key = await storage.SaveAsync(folder, name, stream);
@@ -145,7 +145,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 }
 
 /// <summary>
-/// SCRUM-1173: <c>image.save</c>: an uploaded image, or a drawn signature sent as a PNG data URL, stored in the protected image store, and its URL written to a property of the
+/// <c>image.save</c>: an uploaded image, or a drawn signature sent as a PNG data URL, stored in the protected image store, and its URL written to a property of the
 /// user's own row. Parameters:
 /// <list type="bullet">
 /// <item><c>field</c>: the form field (a file, or the data URL for <c>"source": "drawn"</c>);</item>
@@ -175,7 +175,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
             errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", $"folder is one of: {string.Join(", ", Folders)}."));
         errors.ExpectRange(parameters?["maxFileMb"], 1, 50, "/maxFileMb", "maxFileMb is a whole number from 1 to 50.");
         if (parameters?["noRow"] is { } noRow) DataSourceDefinitionKind.CheckLabel(noRow, "/noRow", errors);
-        if (parameters?["inline"] is { } inline)   // SCRUM-1080: a picture inside a text belongs to no row: it is only stored and its address is given
+        if (parameters?["inline"] is { } inline)   // a picture inside a text belongs to no row: it is only stored and its address is given
         {
             if (!On(inline) || parameters["row"] is not null || parameters["noRow"] is not null)
                 errors.Overlap("/inline", "inline is true, on a step without row and noRow: the picture is stored and its address returned.");

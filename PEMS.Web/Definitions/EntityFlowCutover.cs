@@ -8,7 +8,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1300 (E2-IC1a of SCRUM-1250, spec IC1 and ruling 3): the cut-over of an EF entity flow, pure. A model's `legacy` block with `entity` names an adopted dbo entity whose status is its own
+// the cut-over of an EF entity flow, pure. A model's `legacy` block with `entity` names an adopted dbo entity whose status is its own
 // column, written by its service. Its `values` map turns every stored value into a flow status slug (case sensitive), its `histories` import the `*StatusHistory` rows as `legacy: true` history
 // rows, and the column decides first: the instance only supplies the open task. A block without `entity` is a record-workflow block and stays C2's. Nothing here is registered (IC1b does that).
 
@@ -21,26 +21,26 @@ public sealed record EntityHistoryMap(string Table, string Key, string? From, st
 /// <summary>One model history row; <see cref="Legacy"/> marks a row imported from a <c>*StatusHistory</c> table.</summary>
 public sealed record EntityHistoryRow(string Key, string? From, string To, string? By, DateTime At, string? Comment, bool Legacy)
 {
-    /// <summary>SCRUM-1300 (IC1b): the employee id of <c>by</c> as stored (the model history's <c>employee</c>).</summary>
+    /// <summary>The employee id of <c>by</c> as stored (the model history's <c>employee</c>).</summary>
     public int? Employee { get; init; }
 
-    /// <summary>SCRUM-1300 (IC1b): the stored <c>to</c> value as it was (the old name of the step, shown when no transition of the flow matches the row).</summary>
+    /// <summary>The stored <c>to</c> value as it was (the old name of the step, shown when no transition of the flow matches the row).</summary>
     public string? Action { get; init; }
 }
 
-/// <summary>SCRUM-1300 (IC1b): one row the cut-over writes to <c>[admin].[workflow-history]</c> (created at <see cref="At"/>, UTC).</summary>
+/// <summary>One row the cut-over writes to <c>[admin].[workflow-history]</c> (created at <see cref="At"/>, UTC).</summary>
 public sealed record EntityHistoryInsert(int Record, string? Transition, string? From, string? To, string? Comment, string? Role, string? CreatedBy, int? Employee, bool Legacy, string? Action, DateTime At);
 
-/// <summary>SCRUM-1300 (IC1b): the open task an agreeing running instance carries over: entered at the earliest pending assignment (UTC), its resolution state and details, and its candidates unchanged.</summary>
+/// <summary>The open task an agreeing running instance carries over: entered at the earliest pending assignment (UTC), its resolution state and details, and its candidates unchanged.</summary>
 public sealed record CarriedTask(DateTime EnteredAt, string? State, string? Details, IReadOnlyList<FlowCandidate> Candidates);
 
-/// <summary>SCRUM-1250 (E9): one line of an old parallel stage, as the vote carry-over reads it (<see cref="EntityFlowCutover.Votes"/>).</summary>
+/// <summary>One line of an old parallel stage, as the vote carry-over reads it (<see cref="EntityFlowCutover.Votes"/>).</summary>
 public sealed record OldLine(string? Role, int? Employee, string Status, string? Decision, DateTime? ActionDate);
 
-/// <summary>SCRUM-1250 (E9): one vote a carried task of a vote status starts with: its participant, its decision (Pending, Approve or Reject) and when it was given.</summary>
+/// <summary>One vote a carried task of a vote status starts with: its participant, its decision (Pending, Approve or Reject) and when it was given.</summary>
 public sealed record CarriedVote(string Participant, string Decision, DateTime? When);
 
-/// <summary>SCRUM-1300 (IC1b): one pending stage of an old instance, as the carry-over reads it.</summary>
+/// <summary>One pending stage of an old instance, as the carry-over reads it.</summary>
 public sealed record PendingStage(DateTime Assigned, string? State, string? Details, IReadOnlyList<FlowCandidate> Candidates);
 
 /// <summary>The merged history (time order, not de-duplicated) and what could not be mapped.</summary>
@@ -50,7 +50,7 @@ public sealed record EntityHistoryResult(IReadOnlyList<EntityHistoryRow> Rows, i
 public sealed record EntityDecision(bool Applies, string? Status, bool InstanceStep, string? Report);
 
 /// <summary>
-/// SCRUM-1250 (E9): one strict case of the cut-over, <c>{ "value": "PendingSeniorApproval", "stage": "SeniorApproval", "open": [ "SystemAdmin" ], "status": "senior-sys-left" }</c>: the row's stored
+/// one strict case of the cut-over, <c>{ "value": "PendingSeniorApproval", "stage": "SeniorApproval", "open": [ "SystemAdmin" ], "status": "senior-sys-left" }</c>: the row's stored
 /// status value as the table holds it (<see cref="AnyValue"/> when <c>value</c> is left out; JSON null is a stored NULL), the stage of its running instance (the <c>legacy.stages</c> key, else the
 /// stage name; <see cref="AnyStage"/> when <c>stage</c> is left out; JSON null is no running instance), the roles of that stage's open lines (<c>AssignedToRole</c> as stored, in any order, one entry
 /// per line; an entry ending in <c>*</c> matches by prefix, as <c>Discipline:*</c>; null when <c>open</c> is left out), and the flow status the row gets.
@@ -83,12 +83,12 @@ public sealed record EntityFlowLegacy(string Entity, string? BusinessObjectType,
     public bool HasInstanceStep => BusinessObjectType is not null;
 
     /// <summary>
-    /// SCRUM-1250 (E9): the strict cases (<see cref="EntityCase"/>); when there are any, they alone decide each row (the first that holds wins), and a row none holds for stops the whole cut-over of
+    /// the strict cases (<see cref="EntityCase"/>); when there are any, they alone decide each row (the first that holds wins), and a row none holds for stops the whole cut-over of
     /// the model: it is rolled back, reported, and run again at the next start.
     /// </summary>
     public IReadOnlyList<EntityCase> Cases { get; init; } = [];
 
-    /// <summary>SCRUM-1069: how a row without a running instance is taken up; null: its status is mapped and nothing else.</summary>
+    /// <summary>How a row without a running instance is taken up; null: its status is mapped and nothing else.</summary>
     public EntityUnstarted? Unstarted { get; init; }
 }
 
@@ -113,18 +113,18 @@ public static partial class EntityFlowCutover
     private static EntityHistoryMap HistoryMap(JsonObject h)
         => new(Str(h["table"]) ?? "", Str(h["key"]) ?? "", Str(h["from"]), Str(h["to"]) ?? "", Str(h["by"]), Str(h["at"]) ?? "", Str(h["comment"]));
 
-    /// <summary>SCRUM-1069: whether the row is taken up by <see cref="EntityFlowLegacy.Unstarted"/>: no running instance, a mapped status, and that status waits for a responsible.</summary>
+    /// <summary>Whether the row is taken up by <see cref="EntityFlowLegacy.Unstarted"/>: no running instance, a mapped status, and that status waits for a responsible.</summary>
     public static bool TakesUp(EntityFlowLegacy legacy, ModelFlow flow, EntityDecision decision, bool running)
         => legacy.Unstarted is not null && !running && decision is { Applies: true, Report: null, Status: { } status } && flow.Status(status) is { Final: false, Responsible: true };
 
-    /// <summary>SCRUM-1250 (E9): the cases of a block, in order; an entry without a status is left out (the keyed check refuses it).</summary>
+    /// <summary>The cases of a block, in order; an entry without a status is left out (the keyed check refuses it).</summary>
     private static IReadOnlyList<EntityCase> CasesOf(JsonNode? node)
         => Objects(node).Where(c => Slug(c["status"]) is not null)
             .Select(c => new EntityCase(Str(c["value"]), !c.ContainsKey("value"), Str(c["stage"]), !c.ContainsKey("stage"),
                 (c["open"] as JsonArray)?.Select(role => Str(role) ?? "").ToList(), Slug(c["status"])!))
             .ToList();
 
-    /// <summary>SCRUM-1250 (E9): the first case that holds for a row (its stored value, its running instance's stage or null, the roles of that stage's open lines); null when none does.</summary>
+    /// <summary>The first case that holds for a row (its stored value, its running instance's stage or null, the roles of that stage's open lines); null when none does.</summary>
     public static EntityCase? CaseOf(EntityFlowLegacy legacy, string? stored, string? stage, IReadOnlyList<string?> open)
         => legacy.Cases.FirstOrDefault(c => c.Matches(stored, stage, open));
 
@@ -155,7 +155,7 @@ public static partial class EntityFlowCutover
         return new EntityDecision(true, value.Status, instanceStep, report);
     }
 
-    /// <summary>SCRUM-1386: the decision for a row on a stage an administrator added: the column decides as without an instance; a value the map does not know is that of the known stage <paramref name="before"/>.</summary>
+    /// <summary>The decision for a row on a stage an administrator added: the column decides as without an instance; a value the map does not know is that of the known stage <paramref name="before"/>.</summary>
     public static EntityDecision DecideAdded(EntityFlowLegacy legacy, string? stored, string before)
         => stored is not null && ValueOf(legacy, stored).Mapped ? Decide(legacy, stored, null, null) : new EntityDecision(true, legacy.Stages[before], false, null);
 
@@ -245,7 +245,7 @@ public static partial class EntityFlowCutover
     }
 
     /// <summary>
-    /// SCRUM-1250 (E9, E8): the votes a carried task of a vote status starts with, from every line of the old parallel stage: a line of a role is the participant <c>role:{role}</c>, a line of
+    /// the votes a carried task of a vote status starts with, from every line of the old parallel stage: a line of a role is the participant <c>role:{role}</c>, a line of
     /// one employee <c>employee:{id}</c> (a line with neither is left out); a pending line is a pending vote, a decided one keeps its decision (a reject stays a reject, anything else approves,
     /// as a comment counts as an approval in the old outcome) and its time. Who decided is not known from the line, so a carried decided vote blocks nobody from the votes still open.
     /// </summary>
@@ -255,7 +255,7 @@ public static partial class EntityFlowCutover
     private static string? ParticipantOf(OldLine line, string? legacyRole)
     {
         if (string.IsNullOrWhiteSpace(line.Role)) return line.Employee is { } e ? "employee:" + e.ToString(CultureInfo.InvariantCulture) : null;
-        return EachValue(legacyRole, line.Role) is { } each ? FlowVoteEach.Prefix + each : "role:" + line.Role;   // SCRUM-1250 (G1): a line of a voter group
+        return EachValue(legacyRole, line.Role) is { } each ? FlowVoteEach.Prefix + each : "role:" + line.Role;   // a line of a voter group
     }
 
     private static CarriedVote VoteOf(OldLine line, string participant)
@@ -265,7 +265,7 @@ public static partial class EntityFlowCutover
         return new CarriedVote(participant, rejected ? "Reject" : "Approve", line.ActionDate);
     }
 
-    /// <summary>SCRUM-1250 (G1): the value of an old line's role by the <c>legacyRole</c> pattern (<c>Discipline:{value}</c>); null when there is no pattern or the role does not fit it.</summary>
+    /// <summary>The value of an old line's role by the <c>legacyRole</c> pattern (<c>Discipline:{value}</c>); null when there is no pattern or the role does not fit it.</summary>
     public static string? EachValue(string? legacyRole, string? role)
     {
         if (legacyRole is null || role is null || legacyRole.IndexOf("{value}", StringComparison.Ordinal) is not (>= 0 and var at)) return null;

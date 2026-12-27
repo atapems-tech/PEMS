@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-578 (#578, ADR-0014): the form engine. A form is a definition; this class is everything that is decided about it at run time and nothing else: which fields are visible, required or read
+// the form engine. A form is a definition; this class is everything that is decided about it at run time and nothing else: which fields are visible, required or read
 // only (conditions in the expression language, ADR-0015), whether the posted values are valid (built-in checks, the field rules and the form rules, every message in both languages from the
 // definition), and the cleaned values the action receives. The server is the authority; the browser (pems-form-rules.js) only repeats the same conditions so the form reacts while typing.
 
@@ -77,19 +77,19 @@ public static partial class FormEngine
                 Visible: string.IsNullOrWhiteSpace(f.Visible) || Holds(f.Visible, ctx),
                 Required: f.Required || Holds(f.RequiredWhen, ctx),
                 ReadOnly: f.ReadOnly || Holds(f.ReadOnlyWhen, ctx),
-                SlugFrozen: f.SlugFrozen || Holds(f.SlugFrozenWhen, ctx));   // SCRUM-1265
+                SlugFrozen: f.SlugFrozen || Holds(f.SlugFrozenWhen, ctx));
         return result;
     }
 
     private static readonly Regex LocalHref = new(@"^/(?![/\\])[A-Za-z0-9\-._~/?&=%{}]*$", RegexOptions.Compiled);
     private static readonly Regex Placeholder = new(@"\{([A-Za-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
-    /// <summary>SCRUM-995: the rows of a form panel come from a data source of this host (<c>/d/{key}</c>, its grid query with <c>{value}</c>).</summary>
+    /// <summary>The rows of a form panel come from a data source of this host (<c>/d/{key}</c>, its grid query with <c>{value}</c>).</summary>
     private static readonly Regex PanelSource = new(@"^/d/[a-z0-9][a-z0-9._-]{0,80}(\?[A-Za-z0-9\-._~=&%:,{}]*)?$", RegexOptions.Compiled);
     private static readonly Regex ItemColumnKey = new("^[a-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);
     private static readonly Regex PanelKey = new("^[a-z][a-z0-9-]{0,40}$", RegexOptions.Compiled);
     private static readonly Regex ItemName = new("^[A-Za-z][A-Za-z0-9]{0,40}$", RegexOptions.Compiled);
 
-    /// <summary>SCRUM-845: the links of the form for these values: a link whose condition is false, or whose address names a field without a value, is left out; the others get the values (encoded) in their address.</summary>
+    /// <summary>The links of the form for these values: a link whose condition is false, or whose address names a field without a value, is left out; the others get the values (encoded) in their address.</summary>
     public static FormDefinition WithLinks(FormDefinition form, IReadOnlyDictionary<string, string?> raw, FormRequestContext request)
     {
         if (form.Links is not { Count: > 0 }) return form;
@@ -172,7 +172,7 @@ public static partial class FormEngine
         return new FormValidation(errors, formErrors, cleaned);
     }
 
-    // SCRUM-373: the built-in checks are the one validator of PEMS.Application (stable constraint codes); the form shows the first violation of the field, in the definition's own text when it has one.
+    // the built-in checks are the one validator of PEMS.Application (stable constraint codes); the form shows the first violation of the field, in the definition's own text when it has one.
     private static TranslatableText? CheckValue(FieldDescriptor f, string value, FieldMessages? m)
     {
         var first = FieldValidator.CheckValue(ToConstraints(f), value).FirstOrDefault();
@@ -206,7 +206,7 @@ public static partial class FormEngine
     };
 
     /// <summary>
-    /// SCRUM-995 (baseline "register and next"): the address of the empty form for the next record after a submit action with <see cref="FormSubmitAction.Next"/>:
+    /// the address of the empty form for the next record after a submit action with <see cref="FormSubmitAction.Next"/>:
     /// the query the form was opened with, the kept fields' posted values in place of their own (a value of the query pre-fills the field of the same name),
     /// and never the record id.
     /// </summary>
@@ -219,7 +219,7 @@ public static partial class FormEngine
         return "/f/" + Uri.EscapeDataString(key) + Microsoft.AspNetCore.Http.QueryString.Create(next).ToUriComponent();
     }
 
-    /// <summary>SCRUM-845 (F-g): the values the action gets: the valid values without the fields that only reopen the form (<see cref="FieldDescriptor.Reload"/>, a template picker).</summary>
+    /// <summary>The values the action gets: the valid values without the fields that only reopen the form (<see cref="FieldDescriptor.Reload"/>, a template picker).</summary>
     public static IReadOnlyDictionary<string, string?> ActionValues(FormDefinition form, IReadOnlyDictionary<string, string?> values)
     {
         var screenOnly = form.Fields.Where(f => f.Reload).Select(f => f.Name).ToHashSet(StringComparer.Ordinal);

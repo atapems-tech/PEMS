@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1379: what every engine needs to read and check a part of a definition: a text in both languages, a yes/no value, the shapes of a value and the refusals of a wrong one at its pointer.</summary>
+/// <summary>What every engine needs to read and check a part of a definition: a text in both languages, a yes/no value, the shapes of a value and the refusals of a wrong one at its pointer.</summary>
 internal static class DefinitionChecks
 {
     public static TranslatableText Msg(string? en, string? fa) => TranslatableText.Of(("en", en), ("fa", fa));

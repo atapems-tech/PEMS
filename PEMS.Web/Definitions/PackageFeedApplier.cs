@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-807 (gap of SCRUM-583): the apply step of a data feed. FeedPlanner is the dry run; this runs the plan through the entity catalog: the same writable properties, the same create and edit permissions, the same
+// the apply step of a data feed. FeedPlanner is the dry run; this runs the plan through the entity catalog: the same writable properties, the same create and edit permissions, the same
 // validation attributes (MaxLength, Range, Required) and the same audit (the context's SaveChanges) as the screens, with no code per entity. The all-or-nothing option runs every row in one transaction and writes
 // nothing when any row is refused; running the same package again changes nothing, and every run is recorded with the package hash (table AppliedPackages).
 //

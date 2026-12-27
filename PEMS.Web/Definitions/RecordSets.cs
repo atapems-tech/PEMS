@@ -8,13 +8,13 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1066: row sets, a calculation over several models as data. "sets" is an object; each entry is a named list of rows that another one may read:
+// row sets, a calculation over several models as data. "sets" is an object; each entry is a named list of rows that another one may read:
 //   "sets": {
 //     "stock":  { "model": "shop.stock", "fields": { "item": "material", "qty": "on-hand" }, "where": { "is-active": true }, "by": { "field": "material", "set": "lines", "column": "item" } },
 //     "orders": { "entity": "Order", "fields": { "id": "OrderId", "state": "Status" }, "where": { "Status": { "in": ["Open"] } } },     a table that has no model yet (column to property)
 //     "codes":  { "model": "shop.item", ..., "by": { "field": "code", "set": "lines", "column": "code", "text": true } },     by a text instead of an id
-//     "period": { "rows": [ { "days": 30 } ], "add": { "start": "coalesce(posted.start, addDays(today(), 1 - row.days))" } },     fixed rows (SCRUM-1373); [ {} ] is one row for values worked out once
-//     "recent": { "model": "shop.order", ..., "where": { "ordered": { "gte": "expr:sets.period.first.start" } } },     a where value worked out over posted, user and sets (SCRUM-1373)
+//     "period": { "rows": [ { "days": 30 } ], "add": { "start": "coalesce(posted.start, addDays(today, 1 - row.days))" } }, fixed rows; [ {} ] is one row for values worked out once
+//     "recent": { "model": "shop.order", ..., "where": { "ordered": { "gte": "expr:sets.period.first.start" } } }, a where value worked out over posted, user and sets
 //     "lines":  { "from": "orders",                       the rows of another set, or of several ([ "a", "b" ])
 //                 "split": { "field": "notes", "by": ";", "as": "note" },                      one row per part of a text or a list
 //                 "join":  { "item": { "set": "stock", "on": { "item": "row.itemId" } } },     the first row of that set whose columns hold these values; its alias is a root (null: no row); "on": "row.itemId" matches the column id

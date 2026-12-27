@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): flow effects that hold a quantity of a balance row for the child lines of a record, take it out, or give it back, and one that settles the status after them.
+// flow effects that hold a quantity of a balance row for the child lines of a record, take it out, or give it back, and one that settles the status after them.
 //   { "kind": "allocate", "lines": { "model": "m.line", "parent": "order", "where": { "is-active": true }, "quantity": "coalesce(line.approved, line.asked)" },
 //     "balance": { "model": "m.balance", "match": { "item": "line.item", "store": "record.store" }, "where": { "is-active": true }, "onHand": "on-hand", "reserved": "reserved", "stamp": "last-updated" },
 //     "allocation": { "model": "m.hold", "line": "order-line", "parent": "order", "quantity": "quantity", "consumed": "issued", "status": "status",
@@ -55,7 +55,7 @@ public static partial class RecordAllocations
         public decimal Left => Quantity - Consumed;
     }
 
-    /// <summary>allocate: what a line still needs held: its quantity minus what its live allocations hold; never negative.</summary>
+    /// <summary>Allocate: what a line still needs held: its quantity minus what its live allocations hold; never negative.</summary>
     public static decimal Needed(decimal target, IEnumerable<Held> held) => Math.Max(0m, target - held.Sum(h => h.Quantity));
 
     /// <summary>
@@ -373,7 +373,7 @@ public static partial class RecordAllocations
         return null;
     }
 
-    /// <summary>settle: when no child row fits <c>none.when</c>, the record lands in <c>to</c> (the status column, its audit row and <paramref name="row"/>, which the rest of the step reads).</summary>
+    /// <summary>Settle: when no child row fits <c>none.when</c>, the record lands in <c>to</c> (the status column, its audit row and <paramref name="row"/>, which the rest of the step reads).</summary>
     private static async Task<ActionOutcome?> SettleAsync(Run run, Dictionary<string, object?> row, RecordField statusField)
     {
         var none = run.Effect["none"] as JsonObject;

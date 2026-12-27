@@ -3,7 +3,7 @@ using System.Net;
 namespace PEMS.Application.Common;
 
 /// <summary>
-/// تنظیمات break-glass روی سرور (SCRUM-356 / ۳۵۳.۳). همه از env/&lt;name&gt;.env می‌آیند (Security:BreakGlass:*).
+/// تنظیمات break-glass روی سرور. همه از env/&lt;name&gt;.env می‌آیند (Security:BreakGlass:*).
 /// </summary>
 public sealed class BreakGlassOptions
 {

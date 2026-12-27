@@ -8,7 +8,7 @@ using PEMS.Application.ActorResolution;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1287: the actors of a model flow (see the file comment). The decisions are pure, so they are tested without a database.</summary>
+/// <summary>The actors of a model flow (see the file comment). The decisions are pure, so they are tested without a database.</summary>
 public static partial class ModelFlowActors
 {
     /// <summary>The start rows of one record, newest first: their transition, employee and legacy mark (a record has few; more than this many restarts is not expected).</summary>
@@ -21,16 +21,16 @@ public static partial class ModelFlowActors
     public static TranslatableText InitiatorMayNotTakeThisStep { get; } =
         Msg("Separation of duties: the workflow initiator cannot take this action.", "تفکیک وظایف: آغازکننده‌ی گردش‌کار نمی‌تواند این اقدام را انجام دهد.");
 
-    /// <summary>SCRUM-1304: an actor with no employee may not act on a responsible status, the old engine's text (WorkflowRuntimeService.cs:363).</summary>
+    /// <summary>An actor with no employee may not act on a responsible status, the old engine's text (WorkflowRuntimeService.cs:363).</summary>
     public static TranslatableText KnownEmployeeOnly { get; } = Msg("You must be a known employee to act on this stage.", "برای اقدام روی این مرحله باید کارمند شناخته‌شده باشید.");
 
-    /// <summary>SCRUM-1304: the actor is no selected candidate of the open task, the old engine's text (WorkflowRuntimeService.cs:373).</summary>
+    /// <summary>The actor is no selected candidate of the open task, the old engine's text (WorkflowRuntimeService.cs:373).</summary>
     public static TranslatableText NotACandidate { get; } = Msg("You do not have the role needed to act on the current stage of this workflow, or you have already acted.", "شما نقش لازم برای اقدام روی مرحله‌ی جاری این گردش‌کار را ندارید، یا قبلاً اقدام کرده‌اید.");
 
-    /// <summary>SCRUM-1304: the most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
+    /// <summary>The most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
     public const int MaxSkips = 100;
 
-    /// <summary>SCRUM-1304 (E1-B11): the step the votes take (the vote's approve or reject) (<see cref="FlowVotes.Decide"/>); null while they wait.</summary>
+    /// <summary>The step the votes take (the vote's approve or reject) (<see cref="FlowVotes.Decide"/>); null while they wait.</summary>
     public static string? Next(FlowVote vote, IReadOnlyList<VoteSlot> slots)
         => FlowVotes.Decide(vote.Strategy, vote.Minimum, slots) switch
         {
@@ -41,7 +41,7 @@ public static partial class ModelFlowActors
         };
 
     /// <summary>
-    /// SCRUM-1304 (E1-B10): the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; SCRUM-1417: one that cannot be
+    /// the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; One that cannot be
     /// worked out throws, so the next entry never takes its place); null when none holds.
     /// </summary>
     public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null)
@@ -49,7 +49,7 @@ public static partial class ModelFlowActors
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
         {
             ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
-            ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // SCRUM-1250 (E5)
+            ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),
         }, Clock.Now);
         foreach (var actor in actors)
         {
@@ -121,7 +121,7 @@ public static partial class ModelFlowActors
 
     /// <summary>
     /// The initiator of one record from its history: null when the history table or its employee column is not made yet (<see cref="NotMadeYet"/>). Every other database error propagates, so a
-    /// step with separation of duties fails (nothing is written) rather than being let through unchecked (SCRUM-1287 review: the old engine never skips silently).
+    /// step with separation of duties fails (nothing is written) rather than being let through unchecked.
     /// </summary>
     public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct) => Initiator(flow, await StartRowsAsync(db, flow, type, id, ct));
 
@@ -135,10 +135,10 @@ public static partial class ModelFlowActors
         catch (SqlException e) when (NotMadeYet(e.Number)) { return []; }
     }
 
-    /// <summary>SCRUM-1323 (G-2LEG): the lifecycles a transition may name: started in the flow, or carried over without a start.</summary>
+    /// <summary>The lifecycles a transition may name: started in the flow, or carried over without a start.</summary>
     public const string FlowLifecycle = "flow", LegacyLifecycle = "legacy";
 
-    /// <summary>SCRUM-1323 (G-2LEG): whether a record that <paramref name="started"/> (or not) is of the lifecycle <paramref name="lifecycle"/>; null is every record, an unknown name none.</summary>
+    /// <summary>Whether a record that <paramref name="started"/> (or not) is of the lifecycle <paramref name="lifecycle"/>; null is every record, an unknown name none.</summary>
     public static bool OfLifecycle(string? lifecycle, bool started) => lifecycle switch
     {
         null => true,
@@ -148,17 +148,17 @@ public static partial class ModelFlowActors
     };
 
     /// <summary>
-    /// SCRUM-1323 (G-2LEG): whether the record has a start row in the flow's history (<see cref="IsStartRow"/>: the start, a step marked <c>start</c>, never a carried-over row). The history table
+    /// whether the record has a start row in the flow's history (<see cref="IsStartRow"/>: the start, a step marked <c>start</c>, never a carried-over row). The history table
     /// not made yet means nothing started (<see cref="NotMadeYet"/>); every other database error propagates, so the step fails closed.
     /// </summary>
     public static async Task<bool> StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct) => (await StartRowsAsync(db, flow, type, id, ct)).Any(r => IsStartRow(flow, r));
 
     /// <summary>The parties of a step on record <paramref name="id"/> by <paramref name="userName"/>.</summary>
-    /// <param name="withTask">SCRUM-1304: read the record's open task too (a step leaves a responsible status).</param>
+    /// <param name="withTask">read the record's open task too (a step leaves a responsible status).</param>
     public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct, bool withTask = false)
         => new(await EmployeeOfAsync(db, userName, ct), await InitiatorAsync(db, flow, type, id, ct)) { Task = withTask ? await OpenTaskAsync(db, type, id, ct) : null };
 
-    // ---- SCRUM-1304 (E1-B2): responsible statuses
+    // ---- responsible statuses
 
     /// <summary>
     /// Whether the actor may take a step that leaves a responsible status, in the old engine's order (WorkflowRuntimeService.cs:359-366): an actor with no employee is refused; the initiator is
@@ -188,10 +188,10 @@ public static partial class ModelFlowActors
         for (var hop = 0; hop < MaxSkips; hop++)
         {
             if (flow.Status(status) is not { } s) return ActionOutcome.Refused(ModelFlows.NotSetUpText);
-            if (s.Vote is not null)   // SCRUM-1304 (E1-B11): a vote status, its task and one pending vote per participant
+            if (s.Vote is not null)   // a vote status, its task and one pending vote per participant
             {
                 var voters = await entry.VotersAsync(s, ct);
-                if (voters.Count == 0 && s.Vote.EmptyApproves && flow.Leaving(s.Slug, s.Vote.Approve) is { } approved)   // SCRUM-1250 (G1): empty: approve, as the old stage with no participant was skipped
+                if (voters.Count == 0 && s.Vote.EmptyApproves && flow.Leaving(s.Slug, s.Vote.Approve) is { } approved)   // empty: approve, as the old stage with no participant was skipped
                 {
                     if (await entry.SkipAsync(s, approved, NoParticipants, ct) is { } failed) return failed;
                     status = approved.To;
@@ -284,7 +284,7 @@ public static partial class ModelFlowActors
         SELECT [entered-at] FROM [admin].[workflow-task] WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND [status] = @p3 AND [closed-at] IS NULL;
         """;
 
-    /// <summary>SCRUM-1304 (E1-B3): when the record entered <paramref name="status"/>, from its open tasks (UTC); empty when none or the task table is not made yet.</summary>
+    /// <summary>When the record entered <paramref name="status"/>, from its open tasks (UTC); empty when none or the task table is not made yet.</summary>
     public static async Task<IReadOnlyList<DateTime>> OpenEntriesAsync(PEMSDbContext db, RecordType type, int id, string status, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);

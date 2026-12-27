@@ -9,7 +9,7 @@ namespace PEMS.Application.Definitions;
 public sealed record DefinitionChange(string List, string Slug, string Kind, string Text);
 
 /// <summary>
-/// SCRUM-1419: what a publish changes, in sentences for people who do not read JSON: every item of a list with slugs is found again by its slug, so a new, changed or removed field, status or step is
+/// what a publish changes, in sentences for people who do not read JSON: every item of a list with slugs is found again by its slug, so a new, changed or removed field, status or step is
 /// named by its title. What has no words here is named as it is written in the definition. Pure.
 /// </summary>
 public static class DefinitionChanges

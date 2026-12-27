@@ -5,7 +5,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// The standard grid query over rows that are already in memory (the answer of an operation, the rows of a pipeline): the quick search over the text columns, equality or contained-text filters, one sort
-/// and the page. SCRUM-1089: taken out of <see cref="OperationGridProvider"/>, unchanged, so every provider with finished rows answers the grid the same way.
+/// and the page. Taken out of <see cref="OperationGridProvider"/>, unchanged, so every provider with finished rows answers the grid the same way.
 /// </summary>
 public static class GridRows
 {
@@ -18,7 +18,7 @@ public static class GridRows
     };
 
     /// <summary>
-    /// SCRUM-1384: every row of a grid data source, a page at a time and with the rights of the user. When the source refuses, or holds more than <paramref name="most"/> rows (<see cref="DataStatus.Invalid"/>), the status says it
+    /// every row of a grid data source, a page at a time and with the rights of the user. When the source refuses, or holds more than <paramref name="most"/> rows (<see cref="DataStatus.Invalid"/>), the status says it
     /// and there are no rows: a list is whole or it is not given.
     /// </summary>
     public static async Task<(DataStatus Status, List<object> Rows)> EveryAsync(DataSourceExecutor data, string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey, CancellationToken ct,
@@ -48,7 +48,7 @@ public static class GridRows
         foreach (var f in grid.Filters.Where(f => !taken.Contains(f.Field)))
         {
             var field = f.Field; var value = f.Value;
-            if (f.Op == "in")   // SCRUM-1384: as the database lists take it
+            if (f.Op == "in")   // as the database lists take it
             {
                 var listed = value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 query = query.Where(r => Text(r, field) is { } held && listed.Contains(held));

@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374: a list the request gives as one text (the ticked rows of a grid) in a where of a record source:
+// a list the request gives as one text (the ticked rows of a grid) in a where of a record source:
 //   "id": { "in": "param:ids" }        the rows of the list; without a value no row
 //   "id": { "in": "param:ids?" }       optional: without a value the condition is dropped
 // The parts stand between commas, semicolons or blanks; a part given twice counts once, a part that is no value of the field is refused. "notIn" reads its list the same way (without a value

@@ -5,13 +5,13 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-784 (gap of SCRUM-449) and SCRUM-789: the version history of a definition, the difference between two versions and the verdict of publishing a retired version again are rows of data sources, so the
+// The version history of a definition, the difference between two versions and the verdict of publishing a retired version again are rows of data sources, so the
 // history page is a stored page over them (no compiled screen). Rights: the data sources name Definitions.View; the providers only shape rows.
 
 /// <summary>One difference between two payloads: a JSON Pointer, what happened (<c>added</c>, <c>removed</c>, <c>changed</c>) and both values as text.</summary>
 public sealed record PayloadDifference(string Pointer, string Change, string? From, string? To);
 
-/// <summary>The JSON-aware difference of two payloads (SCRUM-784): objects are compared by property and arrays by position, so a text in fa or en shows as its own pointer. Pure.</summary>
+/// <summary>The JSON-aware difference of two payloads: objects are compared by property and arrays by position, so a text in fa or en shows as its own pointer. Pure.</summary>
 public static class PayloadDiff
 {
     public const int MaxRows = 500;
@@ -54,11 +54,11 @@ internal static class HistoryRows
     /// <summary>The id of the definition of <c>appKey:kind:key</c>, or null.</summary>
     public static async Task<int?> FindAsync(IDefinitionService definitions, string reference, CancellationToken ct)
     {
-        var parts = ServedDefinitions.Plain(reference).Split(':', 3);   // SCRUM-1358: the stored view of the editor keeps its mark in the reference
+        var parts = ServedDefinitions.Plain(reference).Split(':', 3);   // the stored view of the editor keeps its mark in the reference
         return parts.Length == 3 ? (await definitions.FindAsync(parts[0], parts[1], parts[2], ct))?.Id : null;
     }
 
-    /// <summary>SCRUM-767: the document of a served definition in one version of its row; null when there is none.</summary>
+    /// <summary>The document of a served definition in one version of its row; null when there is none.</summary>
     public static async Task<string?> DocumentAsync(IDefinitionService definitions, ServedDefinition served, int version, CancellationToken ct)
     {
         var found = served.IsMember ? await definitions.GetHeldVersionAsync(served.Held!, version, ct) : await definitions.GetVersionAsync(served.Row.Id, version, ct);
@@ -67,9 +67,9 @@ internal static class HistoryRows
 }
 
 /// <summary>
-/// The versions of one definition (filter <c>ref</c> = <c>appKey:kind:key</c>), newest first (SCRUM-784, 789): <c>versionRef</c> (the row id, <c>ref:number</c>), <c>number</c>, <c>status</c>, <c>hash</c>, <c>summary</c>, <c>createdAt</c>,
+/// The versions of one definition (filter <c>ref</c> = <c>appKey:kind:key</c>), newest first: <c>versionRef</c> (the row id, <c>ref:number</c>), <c>number</c>, <c>status</c>, <c>hash</c>, <c>summary</c>, <c>createdAt</c>,
 /// <c>publishedAt</c>, <c>publishedBy</c>, <c>retiredAt</c> and <c>verdict</c> with <c>reason</c>: for a retired or published version whether it can be published again against today's definitions (allowed, warnings or blocked and why),
-/// for an open draft whether it can be published. SCRUM-767: a definition a stored container holds shows the versions of its container that changed it, with the hash of its own document; the verdict is of
+/// for an open draft whether it can be published. A definition a stored container holds shows the versions of its container that changed it, with the hash of its own document; the verdict is of
 /// taking only it back.
 /// </summary>
 public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-versions"), IGridDataProvider
@@ -143,7 +143,7 @@ public sealed class DefinitionDiffGridProvider(IServiceScopeFactory scopes) : De
     }
 }
 
-/// <summary>The packages run on this installation (SCRUM-814), newest first: <c>id</c>, <c>kind</c>, <c>version</c>, <c>result</c> (applied or failed), <c>summary</c>, <c>backup</c>, <c>by</c>, <c>at</c>, <c>hash</c> (first 12 characters).</summary>
+/// <summary>The packages run on this installation, newest first: <c>id</c>, <c>kind</c>, <c>version</c>, <c>result</c> (applied or failed), <c>summary</c>, <c>backup</c>, <c>by</c>, <c>at</c>, <c>hash</c> (first 12 characters).</summary>
 public sealed class MigratorHistoryGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("migrator-history"), IGridDataProvider
 {
     public override IReadOnlyCollection<string>? AllowedRoles => ["SystemAdmin"];

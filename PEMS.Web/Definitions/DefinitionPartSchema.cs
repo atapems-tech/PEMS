@@ -57,7 +57,7 @@ public sealed class PartSchemaReader
         var (kind, payload) = (served.Summary.Kind, version is (_, _, var held, _) ? held : null);
         var current = DefinitionEditorPayload.Parse(payload);
         var db = services.GetRequiredService<PEMSDbContext>();
-        // SCRUM-1316: a container is compared with the other containers of its kind; any other definition with the definitions of its kind as they are served, the ones the
+        // a container is compared with the other containers of its kind; any other definition with the definitions of its kind as they are served, the ones the
         // stored containers give included (their own rows are archived)
         var examples = payload is not null && DefinitionSections.IsStoredContainer(kind, payload)
             ? await db.Definitions.AsNoTracking()
@@ -68,7 +68,7 @@ public sealed class PartSchemaReader
                 .ToListAsync(ct)
             : (await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, await WorkbenchRows.SectionsAsync(services, db, ct), [kind], ct))
                 .Take(MaxExamples).Select(d => d.PayloadJson).ToList();
-        // SCRUM-1358: a kind's own schema first; else the catalog (the sections of a stored container, or the old document its head gives back). The catalog also tells the keyed places
+        // a kind's own schema first; else the catalog (the sections of a stored container, or the old document its head gives back). The catalog also tells the keyed places
         // (every entry is an example) and the names by which the examples are narrowed to the parts like the edited one (the same handler, provider, type).
         var declared = services.GetServices<IDefinitionKind>().OfType<IDefinitionKindSchema>().FirstOrDefault(k => k.Key == kind)?.Schema;
         return new PartSchemaReader(catalog, kind, current, examples.Select(DefinitionEditorPayload.Parse).Append(current).ToList(), declared ?? DefinitionCatalog.Root,
@@ -116,14 +116,14 @@ public sealed class PartSchemaReader
         if (ComponentOptions(_catalog, _current, pointer) is { } options) return DefinitionSchemas.Merge(options.Declared, DefinitionSchemas.Infer([options.Value], options.Under));
         var own = DefinitionSchemas.Merge(DefinitionSchemas.FromSchema(_root, _declared, pointer, _culture),
             DefinitionSchemas.Infer(_examples, pointer, new InferOptions(_declared, _root, _current, DefinitionCatalog.Discriminators)));
-        // SCRUM-1446: on a short part of a page stand also the inputs of its component
+        // on a short part of a page stand also the inputs of its component
         return ManifestOf(_catalog, _current, JsonPointer.Segments(pointer)) is { Short: true, Manifest: var manifest }
             ? DefinitionSchemas.Merge(own, [.. DefinitionSchemas.FromSchema(ManifestGroups.Of(manifest, ComponentSettings.InputsKey), "/").Where(p => PartShapes.IsInput(p.Name))])
             : own;
     }
 
     /// <summary>
-    /// When the pointer is at or under what a component is given (the <c>settings</c> or <c>inputs</c> of an instance, or an input that stands on a short part, SCRUM-1446), the manifest's properties at
+    /// When the pointer is at or under what a component is given (the <c>settings</c> or <c>inputs</c> of an instance, or an input that stands on a short part), the manifest's properties at
     /// the rest of the pointer, the value they describe, and the rest of the pointer. A component definition (<c>def:</c>) or an unknown key has no manifest here (null: the kind's schema is used).
     /// </summary>
     public static (IReadOnlyList<SchemaProperty> Declared, JsonNode? Value, string Under)? ComponentOptions(ComponentManifestCatalog? catalog, JsonNode? payload, string pointer)
@@ -133,7 +133,7 @@ public sealed class PartSchemaReader
         {
             var held = segments[i] is ComponentSettings.SettingsKey or ComponentSettings.InputsKey;
             if (ManifestOf(catalog, payload, segments.Take(i).ToList()) is not { } found || !held && !(found.Short && PartShapes.IsInput(segments[i]))) continue;
-            // SCRUM-1217: the settings and the inputs are two groups, each with the part of the manifest schema it holds
+            // the settings and the inputs are two groups, each with the part of the manifest schema it holds
             var rest = JsonPointer.Of(segments.Skip(held ? i + 1 : i));
             return (DefinitionSchemas.FromSchema(ManifestGroups.Of(found.Manifest, held ? segments[i] : ComponentSettings.InputsKey), rest), held ? found.Instance[segments[i]] : found.Instance, rest);
         }

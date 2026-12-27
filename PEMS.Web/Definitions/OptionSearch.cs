@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1384: "searched": true on a select or multiSelect field with optionsFrom (or optionsSource): the page holds no list. The choices come from the same source, under the same rights, a page at
+// "searched": true on a select or multiSelect field with optionsFrom (or optionsSource): the page holds no list. The choices come from the same source, under the same rights, a page at
 // a time and by the words the user types (GET /f/{form}/options/{field}?q=&page=); the form itself reads the options of the chosen values only, which label them and check the post. So a list has no
 // number where it stops:
 //   { "name": "vendorId", "kind": "select", "optionsFrom": "vendor-options", "searched": true }

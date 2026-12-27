@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1090 (batch B5): record.create-rows, a step that writes one new record for every row of a grid data source, or for every line of a text an earlier step returned; each through the
+// record.create-rows, a step that writes one new record for every row of a grid data source, or for every line of a text an earlier step returned; each through the
 // create pipeline (rules, unique, numbering, audit, stamps), all of them or none.
 //   { "handler": "record.create-rows", "as": "made", "values": { "days": "literal:90", "actor": "context:userName" }, "parameters": {
 //       "recordType": "shop.notice", "gate": "create",
@@ -121,7 +121,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
         var db = services.GetRequiredService<PEMSDbContext>();
         var starts = p[Start] is JsonObject ? StartOf(p) : null;
         var count = 0;
-        using var _ = ActionScope.Enter(services);   // SCRUM-1350: the start of a workflow works on the same connection and transaction as the new row
+        using var _ = ActionScope.Enter(services);   // the start of a workflow works on the same connection and transaction as the new row
         var refused = await RecordTransaction.RunAsync<ActionOutcome?>(db, async () =>
         {
             count = 0;   // the work may be run again after a lost connection

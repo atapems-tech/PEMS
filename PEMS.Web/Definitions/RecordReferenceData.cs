@@ -10,14 +10,14 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1001 (ADR-0017): value lists and sample records of a module as reference data. A reference-data definition with "recordType" writes its rows into that record type's table, by the same rule as the
-// platform lists (ReferenceDataSync.Plan, SCRUM-516/803): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written; a row the product stopped
+// value lists and sample records of a module as reference data. A reference-data definition with "recordType" writes its rows into that record type's table, by the same rule as the
+// platform lists (ReferenceDataSync.Plan): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written; a row the product stopped
 // shipping is made inactive, never deleted. The row key is the record's RecordKey; what the product wrote is remembered in ReferenceDataRowStates. A lookup value may name the RecordKey of the target row
 // ("categoryId": "HAND"); it is stored as that row's Id. A list with "sample": true is synthetic demo data and is applied only where Definitions:Samples:Apply is true (demo, UAT, development).
-// SCRUM-1303 (G-RD): "recordType" may be a model m.x: the same path writes into [m].[x], keyed by the model's unique field (the definition's "keyField", else the model's only unique field) instead
+// "recordType" may be a model m.x: the same path writes into [m].[x], keyed by the model's unique field (the definition's "keyField", else the model's only unique field) instead
 // of RecordKey (or by its system column record-key when "keyField" names it), with the model's system columns; a lookup value names the key of the target row the same way (RecordKey of a record type, the unique field of a model).
 
-// SCRUM-1250 (wave 2f): the seed inputs of a list that writes into a model (ReferenceDataKind.Options): retire (the field that switches a row off), defaults (insert only), ensure (rows that must exist
+// the seed inputs of a list that writes into a model (ReferenceDataKind.Options): retire (the field that switches a row off), defaults (insert only), ensure (rows that must exist
 // first), legacy (the list key and value names the rows were remembered under, so an unedited row stays the product's), addMissing (rows only added, matched by field values), and per row fill (only
 // empty fields) and links (link-list fields, added after every list is applied). A field with sanitize: rich-text is cleaned before it is compared or written. An adopted model is written through
 // the record engine's insert (stamps, side rows, links), its side-row fields through RecordSideRows.
@@ -26,16 +26,16 @@ public static partial class RecordReferenceDataApplier
 {
     public const string SamplesSetting = "Definitions:Samples:Apply";
 
-    /// <summary>SCRUM-1070: a lookup value written as <c>key:10850</c> is always the key of the target row; without it a number is the row's id.</summary>
+    /// <summary>A lookup value written as <c>key:10850</c> is always the key of the target row; without it a number is the row's id.</summary>
     public const string KeyPrefix = "key:";
 
     /// <summary>
-    /// SCRUM-1039: a list that writes into a record type of another module (its key does not start with the record type's module prefix, as <c>erm-risk-indicators</c> writing into
+    /// a list that writes into a record type of another module (its key does not start with the record type's module prefix, as <c>erm-risk-indicators</c> writing into
     /// <c>indicators-indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first. Order: shipped before samples, own before foreign, then by key.
     /// </summary>
     public static bool IsForeign(string listKey, string recordTypeKey)
     {
-        // SCRUM-1303: a model's module
+        // a model's module
         if (RecordSql.IsModelKey(recordTypeKey, out var module, out _)) return !listKey.StartsWith(module + "-", StringComparison.Ordinal);
         var dash = recordTypeKey.IndexOf('-');
         var prefix = dash > 0 ? recordTypeKey[..(dash + 1)] : recordTypeKey + "-";
@@ -51,7 +51,7 @@ public static partial class RecordReferenceDataApplier
             return $"'{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}.";
         if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
             return $"'{notLinks}' is not a link-list field of {type.Key}.";
-        // SCRUM-1003 (bilingual rule): a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
+        // a row that fills a text field with a Persian twin fills the twin too; a list that breaks it is not written
         foreach (var r in rows)
             foreach (var (name, value) in r.Values)
                 if (!string.IsNullOrWhiteSpace(value) && type.Twin(name) is { } twin && string.IsNullOrWhiteSpace(r.Values.GetValueOrDefault(twin.Name)))
@@ -92,7 +92,7 @@ public static partial class RecordReferenceDataApplier
         foreach (var (name, shipped) in row.Values)
         {
             var field = RecordFields.Of(type, name)!;
-            // SCRUM-1070: a key that is a number itself
+            // a key that is a number itself
             var named = field.Type == "lookup" && shipped?.StartsWith(KeyPrefix, StringComparison.Ordinal) == true;
             var text = named ? shipped![KeyPrefix.Length..] : shipped;
             if (field.Type == "lookup" && text is not null && (named || RecordLookups.Id(text) is null))
@@ -137,7 +137,7 @@ public static partial class RecordReferenceDataApplier
             states.TryGetValue(key, out var state);
             var active = options.RetireField is null ? r[flag] is not false : Canon(r[flag]) != options.RetireValue;
             var values = names.ToDictionary(n => n, n => Canon(r[n]), StringComparer.Ordinal);
-            // SCRUM-1420: a converted record type kept its rows and got slugs
+            // a converted record type kept its rows and got slugs
             if (state is not null) state.ShippedHash = ReferenceDataSync.Renamed(values, type.OldNames, state.ShippedHash);
             return new StoredRow(key, state?.Owner ?? DataOwners.Application, values, state?.ShippedHash, active, state is not null);
         }).ToList();
@@ -287,7 +287,7 @@ public static partial class RecordReferenceDataApplier
         var all = new SortedDictionary<string, string?>(StringComparer.Ordinal);
         foreach (var v in extra ?? new Dictionary<string, string?>()) all[v.Key] = v.Value;
         foreach (var v in row.Values) all[v.Key] = v.Value;
-        if (type.Adopt is not null)   // SCRUM-1250 (wave 2f): an adopted model is written as the record engine writes it (stamps, side rows, links)
+        if (type.Adopt is not null)   // an adopted model is written as the record engine writes it (stamps, side rows, links)
         {
             var data = new Dictionary<string, object?>(StringComparer.Ordinal);
             if (keyName is not null) data[keyName] = KeyValue(type, keyName, row.Key);
@@ -299,7 +299,7 @@ public static partial class RecordReferenceDataApplier
         var parameters = new List<object?> { KeyValue(type, keyName!, row.Key) };
         var columns = new List<string> { RecordSql.Column(type, keyName!) };
         var values = new List<string> { "@p0" };
-        if (ModelAdoptions.HasSystem(type, "createdBy")) { columns.Add(RecordSql.Sys(type, "createdBy")); values.Add("N'system'"); }   // SCRUM-1323 (G-WA)
+        if (ModelAdoptions.HasSystem(type, "createdBy")) { columns.Add(RecordSql.Sys(type, "createdBy")); values.Add("N'system'"); }
         foreach (var (name, text) in all)
         {
             columns.Add(RecordSql.Column(type, name));
@@ -315,12 +315,12 @@ public static partial class RecordReferenceDataApplier
         var sets = new List<string>();
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
         var side = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (Audit(type) is { Length: > 0 } audit) sets.Add(audit);   // SCRUM-1323 (G-WA): an adopted table may have no stamp columns
+        if (Audit(type) is { Length: > 0 } audit) sets.Add(audit);   // an adopted table may have no stamp columns
         foreach (var (name, text) in values)
         {
-            // SCRUM-1250 (P3, P4): written after the record's own row
+            // written after the record's own row
             if (type.Adopt?.IsSide(name) == true) { side[name] = Value(type, name, text); continue; }
-            if (ModelAdoptions.Waits(type, name)) continue;   // SCRUM-1418: its column is not there yet
+            if (ModelAdoptions.Waits(type, name)) continue;   // its column is not there yet
             sets.Add($"{RecordSql.Column(type, name)} = {RecordDb.Param(parameters, Value(type, name, text))}");
             changes[name] = parameters[^1];
         }
@@ -330,8 +330,8 @@ public static partial class RecordReferenceDataApplier
     }
 
     /// <summary>
-    /// SCRUM-1303 (G-RD): the name of the column that holds a row's key: <c>recordKey</c> for a record type; for a model the unique field <paramref name="keyField"/> names, else its only unique
-    /// field; null when there is none (a model whose rows cannot be keyed). A unique field is one marked <c>unique</c> or the only field of a unique rule (SCRUM-1284). <paramref name="keyField"/> may
+    /// the name of the column that holds a row's key: <c>recordKey</c> for a record type; for a model the unique field <paramref name="keyField"/> names, else its only unique
+    /// field; null when there is none (a model whose rows cannot be keyed). A unique field is one marked <c>unique</c> or the only field of a unique rule. <paramref name="keyField"/> may
     /// name the system column <c>record-key</c> (unique where set), which keys the rows of a model with no unique field as a record type's are keyed.
     /// </summary>
     public static string? KeyName(RecordType type, string? keyField)
@@ -347,7 +347,7 @@ public static partial class RecordReferenceDataApplier
     /// <summary>A row key as its column stores it: the text itself for RecordKey and record-key, the converted value for a model's key field (a number key of a number field).</summary>
     private static object? KeyValue(RecordType type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
 
-    // SCRUM-1323 (G-WA): only the stamp columns the table has
+    // only the stamp columns the table has
     private static string Audit(RecordType type) => ModelAdoptions.Stamp(type, "N'system'").TrimStart(',', ' ');
 
     private static object? Value(RecordType type, string name, string? canonical)

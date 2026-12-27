@@ -15,7 +15,7 @@ namespace PEMS.Web.Definitions;
 public sealed record RenderedPage(string Html, string? Title, IReadOnlyList<string> Problems);
 
 /// <summary>
-/// SCRUM-1283 (E1 step 0, "nothing lost" as a test): hears what the renderer decided about each part of a page, so a test reads the decisions of the real engine instead of a copy of them.
+/// hears what the renderer decided about each part of a page, so a test reads the decisions of the real engine instead of a copy of them.
 /// Called once per part instance it meets, nested template parts included: <paramref name="hiddenBy"/> is null when the part passed its <c>visible</c> expression and its <c>permission</c>
 /// (then <paramref name="options"/> are its options as rendered, the row actions the user lacks already left out), else <c>visible</c> or <c>permission</c> (then the options are the instance's own).
 /// A part that passes these checks may still be hidden later by its data bindings; that depends on the rows, not on the definition or the user's rights.
@@ -26,7 +26,7 @@ public interface IPagePartObserver
 }
 
 /// <summary>
-/// The render stage of the pipeline for a page definition (ADR-0011 point 8, SCRUM-438): the page names a layout (a definition of its own); the layout's containers are written
+/// The render stage of the pipeline for a page definition (ADR-0011 point 8): the page names a layout (a definition of its own); the layout's containers are written
 /// around the regions; every region holds component instances that are evaluated (<c>visible</c>, ADR-0015) and rendered by the component registry with the options of the
 /// definition. Nothing about the page lives in code: a changed definition is a changed page.
 /// </summary>
@@ -37,15 +37,15 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     private readonly PageBindings _bindings = new(data, optionLists);
 
     /// <summary>
-    /// SCRUM-1270: a part or a row action that names a <c>permission</c> is shown only to a user who has it (the instance's <c>permission</c>; a row action's <c>permission</c> in the
+    /// a part or a row action that names a <c>permission</c> is shown only to a user who has it (the instance's <c>permission</c>; a row action's <c>permission</c> in the
     /// <c>actions</c> of a grid column). The server decides again when the action runs; without the access service (tests, a host without it) such a part or action is left out.
-    /// SCRUM-1270: the question is asked of the definition the part leads to (its <c>href</c> or <c>url</c>: <c>/a/{key}</c> an action, <c>/f/{key}</c> a form, <c>/p/{key}</c> a page, a slug
+    /// the question is asked of the definition the part leads to (its <c>href</c> or <c>url</c>: <c>/a/{key}</c> an action, <c>/f/{key}</c> a form, <c>/p/{key}</c> a page, a slug
     /// address the definition it maps to, <see cref="ModelAddresses"/>), with the same kind and key as the host asks it, so the grants of that definition (allow or deny) count for the button as
     /// they count for the page, the form or the action; a part whose address names no definition asks for the permission alone.
     /// </summary>
     private readonly Dictionary<string, bool> _granted = new(StringComparer.Ordinal);
     private readonly Dictionary<string, (string Kind, string Key)?> _targets = new(StringComparer.Ordinal);
-    /// <summary>SCRUM-1283: the observer of the render running on this call path (a scope of one <see cref="RenderAsync(ResolvedDefinition, PipelineRequest, CultureInfo, IPagePartObserver?, CancellationToken)"/> call, never shared by two renders).</summary>
+    /// <summary>The observer of the render running on this call path (a scope of one <see cref="RenderAsync(ResolvedDefinition, PipelineRequest, CultureInfo, IPagePartObserver?, CancellationToken)"/> call, never shared by two renders).</summary>
     private static readonly AsyncLocal<IPagePartObserver?> CurrentObserver = new();
 
     private async Task<bool> GrantedAsync(string permission, string? address, PageRender render)
@@ -65,7 +65,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
 
     private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{\{[^}]*\}\}|\{[^}]*\}", System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    /// <summary>SCRUM-1270: the kind and key of the definition an address opens or runs (placeholders such as <c>{id}</c> stand for a record id); null for any other address.</summary>
+    /// <summary>The kind and key of the definition an address opens or runs (placeholders such as <c>{id}</c> stand for a record id); null for any other address.</summary>
     private async Task<(string Kind, string Key)?> TargetAsync(string? address, string appKey, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(address) || address[0] != '/' || address.StartsWith("//", StringComparison.Ordinal)) return null;
@@ -92,17 +92,17 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     }
 
     /// <summary>
-    /// SCRUM-1270: the registered component of the same key when a customised row of it is served instead (null when the served one is the registered one, or none is registered), so a
+    /// the registered component of the same key when a customised row of it is served instead (null when the served one is the registered one, or none is registered), so a
     /// page written for the newer template binds against the row (<see cref="ComponentTemplate.Bind"/>).
     /// </summary>
     private static JsonObject? RegisteredOf(PublishedDefinition served)
         => RegisteredDefinitions.Get("component", served.Key, served.AppKey) is { } registered && registered.ContentHash != served.ContentHash
             ? JsonNode.Parse(registered.PayloadJson) as JsonObject : null;
 
-    /// <summary>SCRUM-1270: the address a part leads to: its <c>href</c>, else its <c>url</c>.</summary>
+    /// <summary>The address a part leads to: its <c>href</c>, else its <c>url</c>.</summary>
     private static string? AddressOf(JsonObject options) => Str(options["href"]) ?? Str(options["url"]);
 
-    /// <summary>SCRUM-1270: the row actions of the grid columns (<c>columns[].actions[]</c>), and (SCRUM-1385) the actions in the head of a record (<c>hero.actions[]</c>), whose <c>permission</c> the user lacks are left out.</summary>
+    /// <summary>The row actions of the grid columns (<c>columns[].actions[]</c>), and the actions in the head of a record (<c>hero.actions[]</c>), whose <c>permission</c> the user lacks are left out.</summary>
     private async Task KeepPermittedActionsAsync(JsonObject options, PageRender render)
     {
         foreach (var holder in (options["columns"] as JsonArray ?? []).Append(options["hero"]).OfType<JsonObject>())
@@ -110,10 +110,10 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
                 if (!await MayAsync(action["permission"], action, render)) ((JsonArray)holder["actions"]!).Remove(action);
     }
 
-    /// <summary>SCRUM-1294: what <see cref="ActionExecutor.AccessAsync"/> answered for an action key and a set of roles during this render.</summary>
+    /// <summary>What <see cref="ActionExecutor.AccessAsync"/> answered for an action key and a set of roles during this render.</summary>
     private readonly Dictionary<string, bool> _mayRun = new(StringComparer.Ordinal);
 
-    /// <summary>SCRUM-1294: the action key of a stored-action address (<c>/a/{key}</c>, a query or fragment cut off); null for any other value or an address with a placeholder.</summary>
+    /// <summary>The action key of a stored-action address (<c>/a/{key}</c>, a query or fragment cut off); null for any other value or an address with a placeholder.</summary>
     private static string? ActionKeyOf(JsonNode? value)
     {
         if (Str(value) is not { } address || !address.StartsWith("/a/", StringComparison.Ordinal)) return null;
@@ -122,7 +122,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     }
 
     /// <summary>
-    /// SCRUM-1294 (IB6b and every component that posts to an action address): an option named <c>...Url</c> (saveUrl, deleteUrl, moveUrl, uploadUrl, actionUrl) that holds a stored-action address
+    /// an option named <c>...Url</c> (saveUrl, deleteUrl, moveUrl, uploadUrl, actionUrl) that holds a stored-action address
     /// <c>/a/{key}</c> is left out when the user may not run that action, so the component shows its read-only form (a preview without a pin save, a board without moves) instead of offering a
     /// post the server refuses. The answer is <see cref="ActionExecutor.AccessAsync"/>, the check <see cref="ActionExecutor.RunAsync"/> makes before the handler and the handler's own gate
     /// (one code path): forbidden or denied drops the option; an action that is not found or that only refuses the posted values keeps it. Without the executor (tests, the preview) nothing changes.
@@ -145,7 +145,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     }
 
     /// <summary>
-    /// SCRUM-1012: the antiforgery field of the request for a component that posts a form (it declares an <c>antiforgery</c> option and the definition gives none),
+    /// the antiforgery field of the request for a component that posts a form (it declares an <c>antiforgery</c> option and the definition gives none),
     /// so a definition page can hold a form that posts to <c>/a/{key}</c>; null outside a request (tests, the preview).
     /// </summary>
     private JsonObject? AntiforgeryField()
@@ -157,7 +157,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
 
     public Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, CancellationToken ct = default) => RenderAsync(page, request, culture, null, ct);
 
-    /// <summary>SCRUM-1283: the same render, with <paramref name="observer"/> told what was decided about each part (<see cref="IPagePartObserver"/>); the markup is the same with or without it.</summary>
+    /// <summary>The same render, with <paramref name="observer"/> told what was decided about each part (<see cref="IPagePartObserver"/>); the markup is the same with or without it.</summary>
     public async Task<RenderedPage> RenderAsync(ResolvedDefinition page, PipelineRequest request, CultureInfo culture, IPagePartObserver? observer, CancellationToken ct = default)
     {
         var previous = CurrentObserver.Value;
@@ -189,7 +189,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     }
 
     /// <summary>
-    /// SCRUM-944 (R6): <c>"card": { "title": { "en": "...", "fa": "..." } }</c> puts the rendered part in the registered content card with a level-6 heading, as the baseline
+    /// <c>"card": { "title": { "en": "...", "fa": "..." } }</c> puts the rendered part in the registered content card with a level-6 heading, as the baseline
     /// reports framed each chart and list; a part that renders nothing (hidden, not allowed) leaves no empty card.
     /// </summary>
     private async Task WriteInstanceAsync(JsonObject instance, PageRender render, StringBuilder html, int depth)
@@ -200,7 +200,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         if (inner.Length > 0) html.Append(await CardAsync(card, inner.ToString(), render.Culture));
     }
 
-    /// <summary>SCRUM-1283: tells the observer of this render, if any, what was decided about a part (a copy, so the observer never changes what is rendered).</summary>
+    /// <summary>Tells the observer of this render, if any, what was decided about a part (a copy, so the observer never changes what is rendered).</summary>
     private void Observe(string id, JsonObject instance, JsonObject? options, string? hiddenBy)
     {
         if (CurrentObserver.Value is not { } observer) return;
@@ -227,7 +227,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
                 Observe(render.Id, instance, null, "visible");
                 return;
             }
-            // SCRUM-1270: a part that names a permission (a new or edit button of a derived screen) is shown only to a user who has it
+            // a part that names a permission (a new or edit button of a derived screen) is shown only to a user who has it
             if (!await MayAsync(instance["permission"], ComponentSettings.Options(instance), render))
             {
                 Observe(render.Id, instance, null, "permission");
@@ -250,7 +250,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     {
         if (depth >= MaxDepth) { render.Problem("component definitions are nested too deep."); return; }
         var key = ComponentTemplate.KeyOf(component);
-        Observe(render.Id, instance, null, null);   // SCRUM-1283: the container of a component definition; its parts follow
+        Observe(render.Id, instance, null, null);   // the container of a component definition; its parts follow
         var definition = await store.GetPublishedAsync("component", key, render.AppKey, render.Ct);
         if (definition is null) { render.Problem($"the component definition \"{key}\" does not exist."); return; }
         var children = ComponentTemplate.ExpandInstances((JsonObject)JsonNode.Parse(definition.PayloadJson)!, ComponentSettings.Options(instance), render.Id, RegisteredOf(definition));
@@ -260,25 +260,25 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     /// <summary>The markup of a registered component with what the user may read: once, or once per row of an <c>each</c> binding; nothing when the part is hidden.</summary>
     private async IAsyncEnumerable<string> PiecesAsync(JsonObject instance, string component, PageRender render, int depth)
     {
-        var options = RuntimeValues.Substitute(ComponentSettings.Options(instance), render.Request) as JsonObject ?? [];   // SCRUM-1217: settings, then inputs
-        await KeepPermittedActionsAsync(options, render);   // SCRUM-1270
-        await KeepRunnableActionAddressesAsync(options, render);   // SCRUM-1294: no post the run would refuse
-        Observe(render.Id, instance, options, null);   // SCRUM-1283
+        var options = RuntimeValues.Substitute(ComponentSettings.Options(instance), render.Request) as JsonObject ?? [];   // settings, then inputs
+        await KeepPermittedActionsAsync(options, render);
+        await KeepRunnableActionAddressesAsync(options, render);   // no post the run would refuse
+        Observe(render.Id, instance, options, null);
         var manifest = catalog.Get(component);
-        if (options.ContainsKey(ComponentLook.LegacyVariant)) ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(manifest, ComponentLook.LegacyVariant));   // SCRUM-1024: a legacy type is the variant
-        if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(manifest, "antiforgery") && AntiforgeryField() is { } token) options["antiforgery"] = token;   // SCRUM-1012
+        if (options.ContainsKey(ComponentLook.LegacyVariant)) ComponentLook.ReadLegacy(options, ComponentManifestCatalog.Declares(manifest, ComponentLook.LegacyVariant));   // a legacy type is the variant
+        if (options["antiforgery"] is null && ComponentManifestCatalog.Declares(manifest, "antiforgery") && AntiforgeryField() is { } token) options["antiforgery"] = token;
         var bindings = instance["bindings"] as JsonObject ?? [];
-        var seen = WithRecord(render.Expressions, []);   // SCRUM-1385: what a condition of a block reads
+        var seen = WithRecord(render.Expressions, []);   // what a condition of a block reads
         if (bindings["record"] is JsonObject record)
         {
             var (allowed, row) = await _bindings.RecordAsync(render, record);
             if (!allowed) yield break;
             if (row is not null) seen = WithRecord(render.Expressions, row);
-            // SCRUM-944: "showWhen" decides over the record whether the part shows at all (the baseline hid a card without failures, a block for an empty list)
+            // "showWhen" decides over the record whether the part shows at all (the baseline hid a card without failures, a block for an empty list)
             if (row is not null && Str(record["showWhen"]) is { } showWhen && !ExpressionCompiler.Compile(showWhen, RecordExpressionRoots).EvaluateCondition(seen)) yield break;
             ApplyRecord(options, record, row, manifest, render.Culture);
         }
-        if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render))) yield break;   // SCRUM-1385
+        if (!await PageBlocks.KeepShownAsync(options, seen, (permission, address) => GrantedAsync(permission, address, render))) yield break;
         if (!await _bindings.ApplyAsync(render, bindings, options, searches: depth == 0)) yield break;
         if (bindings["each"] is not JsonObject each)
         {
@@ -297,7 +297,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
 
     /// <summary>
     /// The options a bound record gives: <c>map</c> feeds named options from row properties (a badge label, a number, a link); without it the whole row goes to <c>values</c> of a component that has it (the
-    /// record view). SCRUM-1185: no row: the inputs of <c>empty</c> (a fa/en text in the request's language), for example "no employee is linked".
+    /// record view). No row: the inputs of <c>empty</c> (a fa/en text in the request's language), for example "no employee is linked".
     /// </summary>
     private static void ApplyRecord(JsonObject options, JsonObject record, JsonObject? row, ComponentManifest manifest, CultureInfo culture)
     {
@@ -307,7 +307,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
         else if (ComponentManifestCatalog.Declares(manifest, "values")) options["values"] = row;
     }
 
-    /// <summary>The component with its options. Typed Baseline (SCRUM-934): the variant, size and (SCRUM-1217) css a component does not map itself go on its root.</summary>
+    /// <summary>The component with its options. Typed Baseline: the variant, size and css a component does not map itself go on its root.</summary>
     private async Task<string> MarkupAsync(string component, ComponentManifest manifest, JsonObject options, CultureInfo culture)
     {
         string? Look(string option) => ComponentManifestCatalog.Declares(manifest, option) ? null : ComponentLook.Of(options, option);
@@ -355,7 +355,7 @@ public sealed partial class PageRenderer(IPemsComponentRenderer renderer, Compon
     }
 
     /// <summary>
-    /// SCRUM-845: a `map` key of a record binding names the option it feeds. A plain name sets that option (as before); a dot path sets a nested
+    /// a `map` key of a record binding names the option it feeds. A plain name sets that option (as before); a dot path sets a nested
     /// option, an array index included, so one row can feed several parts of one option ("items.0.count" is the count of the first folder of a
     /// rail). A path that does not exist in the options is left alone: the binding never creates items the definition did not declare.
     /// </summary>

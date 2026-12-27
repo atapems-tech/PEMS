@@ -3,13 +3,13 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): a part of a record where that holds only while the request asks for it. A list page with an on/off filter ("only the rows that ...") names the conditions
+// a part of a record where that holds only while the request asks for it. A list page with an on/off filter ("only the rows that ...") names the conditions
 // of the filter once, and the read applies them when the request's parameter has the asked value:
 //   "$when": [ { "param": "lowOnly", "where": { "exists": { ... } } },                      applied when the parameter is "true" (the default value asked)
 //              { "param": "scope", "equals": "mine", "where": { "owner": "$userEmployee" } },
 //              { "without": "Order.ViewAll", "where": { "$or": [ { "group": "$userDepartment" }, { "group": null } ] } } ]
-// SCRUM-1082: beside "equals", "not": ["all", "trash"] (the parameter is none of these values; also when the request gives none) and "given": true (any value) or false (SCRUM-1398: the request gives none).
-// SCRUM-1087: "without": a permission; the inner where narrows the read for a user who does not hold it (also for a read without a user). SCRUM-1385: "with": it narrows the read of a user who
+// beside "equals", "not": ["all", "trash"] (the parameter is none of these values; also when the request gives none) and "given": true (any value) or false (the request gives none).
+// "without": a permission; the inner where narrows the read for a user who does not hold it (also for a read without a user). "with": it narrows the read of a user who
 // holds it. A right may stand beside a param; the entry then holds when both do.
 // 1 to 30 entries; the inner where is the where grammar without "$when" and without "byParam". Entries that name the same field or part are joined ("$all"): none replaces another.
 // The parameter is read as "param:" is (the grid filter f.name or the query value). Only at the top level of a where.
@@ -67,7 +67,7 @@ public static class RecordWhereWhen
     {
         if (where is null || !where.ContainsKey(Key)) return where;
         var applied = new JsonObject();
-        var joined = new List<JsonNode?>();   // SCRUM-1082: a group whose names the where holds already stands beside it
+        var joined = new List<JsonNode?>();   // a group whose names the where holds already stands beside it
         foreach (var (name, value) in where) if (name != Key) applied[name] = value?.DeepClone();
         foreach (var entry in Objects(where[Key]))
         {

@@ -10,7 +10,7 @@ public sealed record NumberingSchemeView(
 public sealed record NumberingSchemeInput(
     string DocumentType, string Pattern, int PadWidth, string Calendar, string ResetPeriod, bool IsActive, bool AllowManualEntry, string? RowVersion);
 
-/// <summary>SCRUM-40: administration of numbering schemes (Admin > Numbering).</summary>
+/// <summary>Administration of numbering schemes (Admin > Numbering).</summary>
 public interface INumberingSchemeService
 {
     /// <summary>One row per document type the modules offer (<c>settings.numberingTypes</c>), its scheme or the first pattern, not active.</summary>

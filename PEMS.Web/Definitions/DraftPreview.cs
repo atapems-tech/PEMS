@@ -12,14 +12,14 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1269: one screen a draft shows: a page, a form or the picture of a flow (kind <c>workflow</c>), with the title of its definition.</summary>
+/// <summary>One screen a draft shows: a page, a form or the picture of a flow (kind <c>workflow</c>), with the title of its definition.</summary>
 public sealed record PreviewScreen(string Kind, string Key, string AppKey, string? TitleJson)
 {
     public string Reference => $"{Kind}:{Key}";
 }
 
 /// <summary>
-/// SCRUM-1269: some drafts as they will look once published together, for one request: the definitions are the published ones with the drafts over them, the pages and forms are derived from those by
+/// some drafts as they will look once published together, for one request: the definitions are the published ones with the drafts over them, the pages and forms are derived from those by
 /// the same engines as at run time, and every row and choice is a sample made from the field types. No row is read, nothing is written, and no shared cache is filled. The parts of a page are shown
 /// as for a user with every right: there is nothing in them but the definition, which the reader of the preview may read anyway.
 /// </summary>
@@ -115,7 +115,7 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
     }
 }
 
-/// <summary>SCRUM-1269: finds the drafts a preview is asked for: a definition's open draft (else what is published), one of its versions, or every draft of a change set. Scoped.</summary>
+/// <summary>Finds the drafts a preview is asked for: a definition's open draft (else what is published), one of its versions, or every draft of a change set. Scoped.</summary>
 public sealed class DraftPreviews(DefinitionStore store, IDefinitionService definitions, IDefinitionImpact impact, PEMSDbContext db, IPemsComponentRenderer renderer, ComponentManifestCatalog catalog,
     IEnumerable<IGridDataProvider> grids, IEnumerable<IDataSourceProvider> lists, Microsoft.Extensions.Localization.IStringLocalizer<PEMS.Web.Resources.SharedResource> texts)
 {

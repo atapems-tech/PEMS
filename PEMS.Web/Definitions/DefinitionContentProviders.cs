@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 // What the definitions hold: their texts, their payload, the operations they call, the menu and the duties kept apart.
 
 /// <summary>
-/// Missing translations of published definitions (SCRUM-419, 609): every language map (an object with <c>en</c> or <c>fa</c>) of a published form, page or menu whose other language is empty or absent is one row: <c>ref</c>,
+/// Missing translations of published definitions: every language map (an object with <c>en</c> or <c>fa</c>) of a published form, page or menu whose other language is empty or absent is one row: <c>ref</c>,
 /// <c>kind</c>, <c>key</c>, <c>path</c> in the payload, <c>missing</c> (the language), <c>shown</c> (the text a user sees through the fallback). Filter <c>kind</c> narrows to one kind.
 /// </summary>
 public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-translations"), IGridDataProvider
@@ -21,7 +21,7 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
         var kind = WorkbenchRows.FilterValue(request, "kind");
-        // SCRUM-1316: the definitions as they are served, the ones the stored containers give included (their own rows are archived), by their old kind and key
+        // the definitions as they are served, the ones the stored containers give included (their own rows are archived), by their old kind and key
         var published = await PEMS.Persistence.Services.DefinitionStore.PublishedOfKindsAsync(db, await WorkbenchRows.SectionsAsync(scope.ServiceProvider, db, ct), kind == "" ? new[] { "form", "page", "menu" } : new[] { kind }, ct);
         var rows = new List<object>();
         foreach (var d in published)
@@ -67,9 +67,9 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
 }
 
 /// <summary>
-/// The parts of one definition as rows for the designers (SCRUM-439, 604, 606, 607, 608) and the generic editor (SCRUM-1200): filter <c>ref</c> (appKey:kind:key) and <c>pointer</c> (a JSON Pointer to a list or an
+/// The parts of one definition as rows for the designers and the generic editor: filter <c>ref</c> (appKey:kind:key) and <c>pointer</c> (a JSON Pointer to a list or an
 /// object, default /fields). The open draft is read when there is one, otherwise the published version. A list gives one row per item, an object one row per property (<c>index</c> is the property name).
-/// Columns: <c>rowId</c>, <c>index</c>, <c>summary</c>, <c>json</c> (SCRUM-439), and for the editor <c>path</c> (the pointer of the row), <c>type</c> (<see cref="DefinitionValueTypes"/>), <c>en</c> and <c>fa</c>
+/// Columns: <c>rowId</c>, <c>index</c>, <c>summary</c>, <c>json</c>, and for the editor <c>path</c> (the pointer of the row), <c>type</c> (<see cref="DefinitionValueTypes"/>), <c>en</c> and <c>fa</c>
 /// (the two languages of a text, side by side), <c>problem</c> (the first finding of the kind's validator at or under the row), <c>openUrl</c> (an object or a list) and <c>editUrl</c> (the form for its type).
 /// </summary>
 public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-payload"), IGridDataProvider
@@ -84,7 +84,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         if (served is null || version?.OwnJson is not { } document || DefinitionEditorPayload.Parse(document) is not { } root) return ([], 0);
         var problems = await DefinitionEditorProblems.OfAsync(scope.ServiceProvider, served.Summary, document, ct);
         var rows = Rows(reference, pointer, JsonPointer.Resolve(root, pointer), problems, at => DefinitionParts.ShortOf(served.Summary.Kind, root, at) is not null);
-        // SCRUM-1358: the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
+        // the sections of a stored container come in the catalog's order, whatever order the row keeps them in (a name the catalog does not know comes last)
         if (JsonPointer.Segments(pointer).Count == 0 && root is JsonObject sections && DefinitionCatalog.Sections.TryGetValue(served.Summary.Kind, out var order)
             && DefinitionSections.IsSectioned(served.Summary.Kind, sections))
         {
@@ -133,7 +133,7 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
     }
 }
 
-/// <summary>The operations of the product as rows for the action designer picker (SCRUM-606): <c>ref</c> (Model.Action), <c>model</c>, <c>action</c>, <c>permission</c>, <c>arguments</c> (the names the operation takes).</summary>
+/// <summary>The operations of the product as rows for the action designer picker: <c>ref</c> (Model.Action), <c>model</c>, <c>action</c>, <c>permission</c>, <c>arguments</c> (the names the operation takes).</summary>
 public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : DefinitionHandler("operation-catalog"), IGridDataProvider
 {
     public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -148,7 +148,7 @@ public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : Def
 }
 
 /// <summary>
-/// The arguments of one operation as rows for the action designer (SCRUM-811): filter <c>ref</c> = <c>Model.Action</c>; one row per argument with <c>argument</c>, <c>source</c> (the source the designer suggests: <c>context:userName</c>
+/// The arguments of one operation as rows for the action designer: filter <c>ref</c> = <c>Model.Action</c>; one row per argument with <c>argument</c>, <c>source</c> (the source the designer suggests: <c>context:userName</c>
 /// for <c>actor</c> and <c>userName</c>, <c>context:roles</c> for <c>roles</c>, else <c>field:name</c> of the same name) and the <c>json</c> of the whole arguments object, so an action is written without guessing a name.
 /// </summary>
 public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : DefinitionHandler("operation-arguments"), IGridDataProvider
@@ -176,7 +176,7 @@ public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : D
 }
 
 /// <summary>
-/// The items of a menu definition as an indented tree (SCRUM-813): filter <c>ref</c> = <c>appKey:menu:key</c> (the published version, or the draft with <c>draft</c> = <c>1</c>); rows <c>id</c> (<c>ref|/items|index</c>, the row id of the
+/// The items of a menu definition as an indented tree: filter <c>ref</c> = <c>appKey:menu:key</c> (the published version, or the draft with <c>draft</c> = <c>1</c>); rows <c>id</c> (<c>ref|/items|index</c>, the row id of the
 /// designer move buttons), <c>key</c>, <c>title</c> (indented by depth), <c>parent</c>, <c>order</c>, <c>target</c>.
 /// </summary>
 public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("menu-tree"), IGridDataProvider
@@ -238,8 +238,8 @@ public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : Definiti
 }
 
 /// <summary>
-/// Who may design and who may publish (SCRUM-813): one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the permission matrix through the same access check the pages use) and
-/// <c>separation</c>: <c>one person can design and publish</c> when the role holds both Edit and Approve (the two-person rule, SCRUM-808, is what stops the author publishing a protected definition), <c>designs only</c>, <c>publishes only</c> or empty.
+/// Who may design and who may publish: one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the permission matrix through the same access check the pages use) and
+/// <c>separation</c>: <c>one person can design and publish</c> when the role holds both Edit and Approve (the two-person rule, is what stops the author publishing a protected definition), <c>designs only</c>, <c>publishes only</c> or empty.
 /// </summary>
 public sealed class DefinitionSodGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-sod"), IGridDataProvider
 {

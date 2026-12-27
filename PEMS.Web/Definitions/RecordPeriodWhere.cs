@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1087: the named period of a report in a where:
+// the named period of a report in a where:
 //   "transaction-date": { "period": { "type": "param:periodType?", "from": "param:from?", "to": "param:to?" } }
 // "type" is Day (when left out), Month or CustomRange, fixed or from the request; "from" is the day, a day of the month, or the first day of the range (today when left out, except for a
 // range, which needs both days); "to" is the last day of a range, counted in full. The rules are those of ReportingPeriod, so every source of a report page reads the same period.

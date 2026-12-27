@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1302 (E1-A7, A11): the tree rule of a model. A lookup of a model to itself marked tree is its parent field:
+// the tree rule of a model. A lookup of a model to itself marked tree is its parent field:
 //   { "slug": "parent", "type": "lookup", "target": "assets.location", "tree": true, "maxDepth": 10 }
 // A save whose parent would put the record under itself, or make the chain (with the moved record's own subtree) deeper than maxDepth, is refused on that field (RecordRules.CheckAsync, the rules step of both writes).
 // The chain is walked up from the new parent (TreeRules, shared with the tag tree), one row read per level.
@@ -32,14 +32,14 @@ public static class RecordTrees
     internal static async Task<RecordRule?> CheckAsync(PEMSDbContext db, RecordType type, RecordField parent, IReadOnlyDictionary<string, object?> row, int? id, CancellationToken ct)
     {
         var newParent = RecordLookups.Id(row.GetValueOrDefault(parent.Name));
-        // SCRUM-1302 (A11): a record that moves takes its children along, so the height of its subtree counts, not only its own level
+        // a record that moves takes its children along, so the height of its subtree counts, not only its own level
         var below = id is int self && newParent is not null ? await TreeRules.HeightAsync(self, level => ChildrenAsync(db, type, parent, level, ct), parent.TreeDepth!.Value) : 1;
         var problem = await TreeRules.WouldCycleAsync(id, newParent,
             async node => RecordLookups.Id((await RecordFields.RowAsync(db, type, node, ct))?.GetValueOrDefault(parent.Name)), parent.TreeDepth!.Value, below);
         return problem is { } p ? Rule(parent, p, own: id is not null && id == newParent) : null;
     }
 
-    /// <summary>SCRUM-1302 (A11): the ids of the rows whose <paramref name="parent"/> is one of <paramref name="level"/>, read in parts of <see cref="ChunkSize"/> ids.</summary>
+    /// <summary>The ids of the rows whose <paramref name="parent"/> is one of <paramref name="level"/>, read in parts of <see cref="ChunkSize"/> ids.</summary>
     private static async ValueTask<IReadOnlyList<int>> ChildrenAsync(PEMSDbContext db, RecordType type, RecordField parent, IReadOnlyList<int> level, CancellationToken ct)
     {
         var found = new List<int>();

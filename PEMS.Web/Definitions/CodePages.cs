@@ -27,7 +27,7 @@ public sealed record CodePageData
 }
 
 /// <summary>
-/// SCRUM-1370: draws a page of <see cref="CodeDefinitions"/> for a controller that has its own logic, and reads the post of its form. The page engine and the components are those of every page; what
+/// draws a page of <see cref="CodeDefinitions"/> for a controller that has its own logic, and reads the post of its form. The page engine and the components are those of every page; what
 /// is left out is what needs the definition store: the pipeline, data sources, permissions. Who may open the page, what a post does and which headers the answer has stay with the controller, which
 /// names the page by a constant, never by a value of the request.
 /// </summary>

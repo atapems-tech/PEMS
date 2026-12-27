@@ -4,7 +4,7 @@ using PEMS.Web.Security;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2c): the way the shell reads a count a data source definition already gives (a badge of the side menu), as the signed-in user. The rights and the row access are those of the
+/// the way the shell reads a count a data source definition already gives (a badge of the side menu), as the signed-in user. The rights and the row access are those of the
 /// definition (<see cref="DataSourceExecutor"/>); a source the user may not read counts nothing.
 /// </summary>
 public interface IDefinedReads

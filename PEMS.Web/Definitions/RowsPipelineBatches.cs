@@ -3,7 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1384: a rows-pipeline reads its base source page by page, so it works over a source of any size. The first stages that take each row by itself run on every page; what stays in memory is
+// a rows-pipeline reads its base source page by page, so it works over a source of any size. The first stages that take each row by itself run on every page; what stays in memory is
 // what they leave: a row a where drops is never held, a group after them is folded page by page, a limit after them ends the read. maxRows is the most rows held, and more is refused, never cut.
 public static class RowsPipelineBatches
 {

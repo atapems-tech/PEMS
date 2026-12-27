@@ -21,7 +21,7 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
         INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id] VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7);
         """;
 
-    /// <summary>SCRUM-1250 (E9): a carried vote of a vote status, with its decision and time as the old line holds them.</summary>
+    /// <summary>A carried vote of a vote status, with its decision and time as the old line holds them.</summary>
     private const string VoteInsert = """
         INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [when], [created-by]) VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);
         """;
@@ -35,7 +35,7 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
 
     public Task SetStatusAsync(int id, string status, CancellationToken ct)
     {
-        var (column, stored) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // SCRUM-1323 (G-WA): as the table stores it
+        var (column, stored) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // as the table stores it
         return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [stored, id], ct);
     }
 

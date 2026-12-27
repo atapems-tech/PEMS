@@ -21,7 +21,7 @@ public static partial class ModelSections
             var saves = new List<(string Key, JsonObject Written)>();
             var document = section == Sources ? Source(entry) : section == Actions ? Action(entry) : !page ? FormOf(entry, saves) : IsTable(entry) ? TableOf(entry) : Page(Layouts.GetValueOrDefault(section), entry);
             var title = page ? entry["title"] : entry["name"] ?? document["title"] ?? (document["modes"] as JsonObject)?.Select(m => (m.Value as JsonObject)?["title"]).FirstOrDefault(t => t is not null);
-            // SCRUM-1443: a page, a source and an action without a title have that of the container
+            // a page, a source and an action without a title have that of the container
             if (title is not JsonObject && (title is not null || !page || IsTable(entry))) throw new FormatException(page ? "title is required as a text in fa and en." : "A form has a title, or a name, as a text in fa and en.");
             Add(KindOf(section, entry), key, entry, document, title);
             if (section is Sources or Actions) return _given;

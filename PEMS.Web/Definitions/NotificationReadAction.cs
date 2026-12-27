@@ -8,9 +8,9 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1082: <c>notification.read</c> (a step): the reader's own unread notifications about one record become read, as when the reader opens the record itself.
+/// <c>notification.read</c> (a step): the reader's own unread notifications about one record become read, as when the reader opens the record itself.
 /// <c>{ "handler": "notification.read", "parameters": { "relatedType": "Letter" }, "values": { "id": "field:id" } }</c>. It touches only notifications of the signed-in user, so it has no right of its own.
-/// SCRUM-1080: <c>relatedType</c> may be a list of kinds; <c>"resolve": true</c> marks the notifications as done instead, those of the user of the employee in the value <c>employee</c> (a step after the
+/// <c>relatedType</c> may be a list of kinds; <c>"resolve": true</c> marks the notifications as done instead, those of the user of the employee in the value <c>employee</c> (a step after the
 /// work they ask for was written; without the value, those of the signed-in user).
 /// </summary>
 public sealed class NotificationReadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler

@@ -13,7 +13,7 @@ using QuestPDF.Infrastructure;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-839: the PDF engine. A PDF layout is a definition (the parameters of a data source of the provider <c>pdf</c>): the page (size, orientation, margin, font, direction), named datasets (read operations, read with the rights of the user),
+/// the PDF engine. A PDF layout is a definition (the parameters of a data source of the provider <c>pdf</c>): the page (size, orientation, margin, font, direction), named datasets (read operations, read with the rights of the user),
 /// and the blocks of the header, the body and the footer. One renderer draws every PDF of the product from such a layout; a form or page gets its PDF by naming the layout's key, and the layout is a stored definition that the form editor can edit later.
 ///
 /// Blocks (field <c>type</c>): <c>text</c>, <c>heading</c> (text, size, bold, align, color), <c>keyValue</c> (rows of label and value), <c>table</c> (dataset, columns with header, field, width, align), <c>html</c> (rich text drawn as plain text),
@@ -25,7 +25,7 @@ public static class PdfLayoutRenderer
     private static readonly string[] Types = ["text", "heading", "keyValue", "table", "html", "row", "line", "spacer", "pageNumber", "image", "svg", "code"];
     private static readonly Regex Merge = new(@"\{\{([A-Za-z0-9_.]{1,80})\}\}", RegexOptions.Compiled);
 
-    /// <summary>SCRUM-1416: the fonts that travel inside the program (Definitions/Fonts, the licence beside them), so a PDF does not depend on the fonts of the server.</summary>
+    /// <summary>The fonts that travel inside the program (Definitions/Fonts, the licence beside them), so a PDF does not depend on the fonts of the server.</summary>
     static PdfLayoutRenderer()
     {
         var program = typeof(PdfLayoutRenderer).Assembly;
@@ -111,7 +111,7 @@ public static class PdfLayoutRenderer
         public bool Truthy(string path) { var s = Value(path); return !string.IsNullOrWhiteSpace(s) && s != "0" && !string.Equals(s, "false", StringComparison.OrdinalIgnoreCase); }
     }
 
-    /// <summary>SCRUM-1069: a text with <c>{{dataset.field}}</c> slots filled from the first row of each dataset, as the blocks of a layout fill theirs.</summary>
+    /// <summary>A text with <c>{{dataset.field}}</c> slots filled from the first row of each dataset, as the blocks of a layout fill theirs.</summary>
     public static string FillText(string text, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture) => new Context(data, culture).Fill(text);
 
     private static float Num(JsonNode? n, float fallback) => n is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
@@ -191,7 +191,7 @@ public static class PdfLayoutRenderer
                 container.AlignCenter().Text(t => { t.DefaultTextStyle(x => x.FontSize(Num(b["size"], 8f))); if (Str(b["prefix"]) is { } prefix) t.Span(ctx.Text(b["prefix"])); t.CurrentPageNumber(); t.Span(" / "); t.TotalPages(); });
                 break;
             case "svg": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "")); break;
-            case "code": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "") is { Length: > 0 } code ? CodeSymbols.Svg(code, ctx.Text(b["symbology"])) : ""); break;   // SCRUM-1374: a text as a barcode or a QR code
+            case "code": DrawSvg(container, b, ctx.Value(Str(b["field"]) ?? "") is { Length: > 0 } code ? CodeSymbols.Svg(code, ctx.Text(b["symbology"])) : ""); break;   // a text as a barcode or a QR code
             case "image": DrawImage(container, b, ctx); break;
         }
     }
@@ -294,7 +294,7 @@ public static class PdfLayoutRenderer
     }
 }
 
-/// <summary>SCRUM-839: the data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation: model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET /x/{key}</c>.</summary>
+/// <summary>The data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation: model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET /x/{key}</c>.</summary>
 public sealed class PdfLayoutProvider(OperationReader reader) : DefinitionHandler("pdf"), IDataSourceProvider
 {
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -302,7 +302,7 @@ public sealed class PdfLayoutProvider(OperationReader reader) : DefinitionHandle
         var datasets = parameters?["datasets"] as JsonObject ?? [];
         foreach (var (name, spec) in datasets)
         {
-            if (FileDatasets.IsSource(spec)) { FileDatasets.Check((JsonObject)spec!, "/datasets/" + name, errors); continue; }   // SCRUM-1069: the rows of a grid data source
+            if (FileDatasets.IsSource(spec)) { FileDatasets.Check((JsonObject)spec!, "/datasets/" + name, errors); continue; }   // the rows of a grid data source
             foreach (var e in reader.Validate(spec as JsonObject)) errors.Add(new($"/datasets/{name}{e.Pointer}", e.Code, e.MessageKey, e.Message));
         }
         errors.AddRange(PdfLayoutRenderer.Validate(parameters?["layout"] as JsonObject, datasets.Select(d => d.Key).ToList()));

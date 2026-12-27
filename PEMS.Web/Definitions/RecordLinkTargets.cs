@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1080 (Robust Flexible DEC, engine extend): what the ids of a link-list field are. A link list (AdoptedLinks) that names its target,
+// what the ids of a link-list field are. A link list (AdoptedLinks) that names its target,
 //   "employees": { "links": "GroupMember", "key": "GroupId", "value": "EmployeeId", "target": "plant.person", "targetLabel": "{first-name} {last-name}" }
 // is checked on a save (every id is an active row of the target) and is read as names by a grid lookup without a label:
 //   "lookups": [ { "name": "employeeNames", "field": "employees" } ]   -> "Sara Amini, Reza Karimi"

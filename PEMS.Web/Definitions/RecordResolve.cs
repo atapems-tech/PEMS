@@ -6,12 +6,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2): two optional inputs of the record write actions. An action without them runs as before.
+// two optional inputs of the record write actions. An action without them runs as before.
 //   "resolve": { "equipmentId": { "from": "equipmentTag", "field": "equipment", "by": "TagNumber", "prefer": { "ProjectId": "project" }, "message": { "fa", "en" } } }
 //       record.create / record.update: the user types a text (from) that names a row of the entity a lookup field points to (field) by one of its properties (by, compared without case);
 //       the row's id is posted under the entry's name (which map writes to the lookup field). Several rows: first the one whose prefer property equals the record's own field (the stored
 //       row of an update, else the posted value), then the lowest id. An empty text posts an empty value (the lookup is cleared). No row: refused with the message.
-//   SCRUM-1250 (wave 2g): an entry may also hold "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" }, "permission": "Vendors.Create" }: when no row
+//   an entry may also hold "create": { "values": { "Name": "{text}", "RiskLevel": "Unknown", "IsActive": true, "CreatedDate": "{now}" }, "permission": "Vendors.Create" }: when no row
 //       fits, the row is made (the find-or-create of the staged import, StagedImportEntities.EnsureAsync: only Writable properties of the catalog, {text} is the typed text, {now} the time, any other
 //       {name} a posted value) and its id is posted. The permission, when given, is one the user must hold, else the step is refused; without it the right of the action stands for the new row (the
 //       rule of the staged import). The new row stays when a later step refuses, unless the action's steps run in one transaction (then they roll back together).

@@ -6,11 +6,11 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (E5): the <c>user</c> root every flow expression reads, built in one place: <c>user.name</c>, <c>user.roles</c>, and <c>user.employee</c> (the user's employee id, null for none) and
+/// the <c>user</c> root every flow expression reads, built in one place: <c>user.name</c>, <c>user.roles</c>, and <c>user.employee</c> (the user's employee id, null for none) and
 /// <c>user.discipline</c> (that employee's discipline id, null for none), read as the operation context reads them (Users.EmployeeId, then Employees.DisciplineId). The two ids are read only when
 /// an expression names them (<see cref="Needs(string)"/>), so a flow that does not use them reads nothing more. Conditions, the inbox, the owner list of a responsible status, the values of an
 /// effect and the deny rules of the record and workflow handlers take their user from here.
-/// SCRUM-1350: also <c>user.domain</c> (the organization domain of that employee: of the own department or the nearest parent that has one, null for none) and, in the rules of a flow step,
+/// also <c>user.domain</c> (the organization domain of that employee: of the own department or the nearest parent that has one, null for none) and, in the rules of a flow step,
 /// <c>user.steps</c> (the steps of this record's flow the employee has taken), each read only when an expression names it.
 /// </summary>
 public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
@@ -21,16 +21,16 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     /// <summary>The discipline id of the user's employee; null when there is none or it was not read.</summary>
     public int? Discipline { get; init; }
 
-    /// <summary>SCRUM-1350: the organization domain of the user's employee; null when there is none or it was not read.</summary>
+    /// <summary>The organization domain of the user's employee; null when there is none or it was not read.</summary>
     public string? Domain { get; init; }
 
-    /// <summary>SCRUM-1350: the steps of one record's flow the user's employee has taken (imported ones included); empty when it was not read.</summary>
+    /// <summary>The steps of one record's flow the user's employee has taken (imported ones included); empty when it was not read.</summary>
     public IReadOnlyCollection<string> Steps { get; init; } = [];
 
-    /// <summary>SCRUM-1080: the permissions among the ones the rules ask (<c>hasPermission('X.Y')</c>) that the user has; empty when they were not read (<see cref="ForDenyAsync"/>).</summary>
+    /// <summary>The permissions among the ones the rules ask (<c>hasPermission('X.Y')</c>) that the user has; empty when they were not read (<see cref="ForDenyAsync"/>).</summary>
     public IReadOnlyCollection<string> Permissions { get; init; } = [];
 
-    /// <summary>SCRUM-1080: the user's id and full name (the user name when there is none); null when no expression names <c>user.id</c> or <c>user.fullName</c>.</summary>
+    /// <summary>The user's id and full name (the user name when there is none); null when no expression names <c>user.id</c> or <c>user.fullName</c>.</summary>
     public int? Id { get; init; }
     public string? FullName { get; init; }
 
@@ -41,11 +41,11 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         ["steps"] = Steps.Cast<object?>().ToList(),
     };
 
-    /// <summary>SCRUM-1080: whether an expression may read <c>user.id</c> or <c>user.fullName</c>.</summary>
+    /// <summary>Whether an expression may read <c>user.id</c> or <c>user.fullName</c>.</summary>
     public static bool NeedsName(string? expression)
         => expression is not null && (expression.Contains("user.id", StringComparison.Ordinal) || expression.Contains("user.fullName", StringComparison.Ordinal));
 
-    /// <summary>SCRUM-1080: the user with the id and the full name read.</summary>
+    /// <summary>The user with the id and the full name read.</summary>
     public static async Task<FlowUser> WithNameAsync(PEMSDbContext db, FlowUser user, CancellationToken ct)
     {
         var found = string.IsNullOrEmpty(user.Name) ? null : await db.Users.AsNoTracking().Where(u => u.UserName == user.Name).Select(u => new { u.Id, u.FullName }).FirstOrDefaultAsync(ct);
@@ -59,10 +59,10 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     public static bool Needs(string? expression)
         => expression is not null && (expression.Contains("employee", StringComparison.Ordinal) || expression.Contains("discipline", StringComparison.Ordinal) || NeedsDomain(expression) || NeedsSteps(expression));
 
-    /// <summary>SCRUM-1350: whether an expression reads <c>user.domain</c>.</summary>
+    /// <summary>Whether an expression reads <c>user.domain</c>.</summary>
     public static bool NeedsDomain(string? expression) => expression?.Contains("user.domain", StringComparison.Ordinal) == true;
 
-    /// <summary>SCRUM-1350: whether an expression reads <c>user.steps</c>.</summary>
+    /// <summary>Whether an expression reads <c>user.steps</c>.</summary>
     public static bool NeedsSteps(string? expression) => expression?.Contains("user.steps", StringComparison.Ordinal) == true;
 
     /// <summary>The expressions of a list of rules (<c>[{ when, message }]</c>).</summary>
@@ -88,10 +88,10 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     {
         var read = expressions.ToList();
         var user = read.Any(Needs) ? await OfAsync(db, name, roles, ct, null, read.Any(NeedsDomain)) : Of(name, roles);
-        return read.Any(NeedsName) ? await WithNameAsync(db, user, ct) : user;   // SCRUM-1080
+        return read.Any(NeedsName) ? await WithNameAsync(db, user, ct) : user;
     }
 
-    /// <summary>SCRUM-1350: the user for the rules of a flow step on the record <paramref name="id"/>: as <see cref="ForAsync"/>, and with <see cref="Steps"/> when a rule names them.</summary>
+    /// <summary>The user for the rules of a flow step on the record <paramref name="id"/>: as <see cref="ForAsync"/>, and with <see cref="Steps"/> when a rule names them.</summary>
     public static async Task<FlowUser> ForStepAsync(PEMSDbContext db, RecordType type, int? id, string? name, IReadOnlyCollection<string> roles, IReadOnlyCollection<string?> expressions, CancellationToken ct)
     {
         var user = await ForAsync(db, name, roles, expressions, ct);
@@ -99,7 +99,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         return user with { Steps = (await StepsAsync(db, type, employee, record, ct)).GetValueOrDefault(record) ?? [] };
     }
 
-    /// <summary>SCRUM-1350: the steps one employee has taken, by record: of the record <paramref name="id"/>, or of every record of the model (My Work reads them once).</summary>
+    /// <summary>The steps one employee has taken, by record: of the record <paramref name="id"/>, or of every record of the model (My Work reads them once).</summary>
     public const string StepsSelect = """
         SELECT DISTINCT TOP (5000) [record], [transition] FROM [admin].[workflow-history]
         WHERE [module] = @p0 AND [model] = @p1 AND [employee] = @p2 AND (@p3 IS NULL OR [record] = @p3) AND [transition] IS NOT NULL;
@@ -115,7 +115,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     }
 
     /// <summary>
-    /// SCRUM-1080: the user the <paramref name="deny"/> rules of a record action read: with the employee and discipline when a rule names them, and with the answer of every permission a rule asks
+    /// the user the <paramref name="deny"/> rules of a record action read: with the employee and discipline when a rule names them, and with the answer of every permission a rule asks
     /// by <c>hasPermission('X.Y')</c> (through <see cref="IDefinitionAccess"/>, as a gate asks it). A list without rules reads nothing.
     /// </summary>
     public static async Task<FlowUser> ForDenyAsync(IServiceProvider services, PEMSDbContext db, JsonNode? deny, string? name, IReadOnlyCollection<string> roles, CancellationToken ct)

@@ -4,14 +4,14 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1000, ADR-0017: the permissions and roles of a module as a definition, instead of a C# seeder per module. A permission set declares the module's permissions (Module.Action), its roles and the
+// ADR-0017: the permissions and roles of a module as a definition, instead of a C# seeder per module. A permission set declares the module's permissions (Module.Action), its roles and the
 // default grants; PermissionSetApplier writes them when they are installed or published, additive only: a missing permission or role is created, a missing grant is added; nothing is renamed, deactivated or removed, and a grant an
 // administrator switched off stays off. A set may grant only its own permissions (it cannot widen access to anything else), to its own roles or to roles that already exist (Admin, a platform role).
 
 /// <summary>The <c>permission-set</c> definition kind: <c>{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { fa, en }, "destructive": false } ],
-/// "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission": "ToolLoans.View", "roles": ["ToolLoans.StoreKeeper"] } ] }</c>. SCRUM-1150: a grant may say <c>"keepActive": true</c> (switched on again at
+/// "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission": "ToolLoans.View", "roles": ["ToolLoans.StoreKeeper"] } ] }</c>. A grant may say <c>"keepActive": true</c> (switched on again at
 /// start when an administrator switched it off), and <c>"separationOfDuties": [ { "first": "ToolLoans.Create", "second": "ToolLoans.Approve", "description": { fa, en } } ]</c> lists pairs of the set's
-/// own permissions that one person may not both use on the same record (an active policy is added when none exists for the pair in either order). SCRUM-1270: <c>"replaces": [ { "permission":
+/// own permissions that one person may not both use on the same record (an active policy is added when none exists for the pair in either order). <c>"replaces": [ { "permission":
 /// "Survey.View", "by": ["survey.results.read"] } ]</c> carries the grants of an old permission of the module, of every role (custom roles and Admin too), to the permissions that replace it
 /// (<see cref="PermissionSetApplier.CarryAsync"/>).</summary>
 public sealed class PermissionSetKind : IDefinitionKind
@@ -23,7 +23,7 @@ public sealed class PermissionSetKind : IDefinitionKind
     public string Key => "permission-set";
 
     /// <summary>
-    /// SCRUM-1270 (design §3.4d): a permission the module's models and screens derive, <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c>, <c>m.x.{transition}</c> or <c>m.s.read</c>, with
+    /// a permission the module's models and screens derive, <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c>, <c>m.x.{transition}</c> or <c>m.s.read</c>, with
     /// <c>m</c> the module's slug. A set grants it to its roles without declaring it (the model adds the permission, <see cref="ModelPermissions"/>).
     /// </summary>
     public static bool IsDerived(string? module, string? name)
@@ -57,7 +57,7 @@ public sealed class PermissionSetKind : IDefinitionKind
     {
         public void Permissions()
         {
-            // SCRUM-1270: a set of a module on the four kinds may declare none and grant only the permissions its models derive
+            // a set of a module on the four kinds may declare none and grant only the permissions its models derive
             if (Root["permissions"] is null or JsonArray { Count: 0 } && !new[] { "grants", "matrix", "actions", "roles" }.Any(s => Root[s] is JsonArray { Count: > 0 }) && Root["entities"] is not JsonObject { Count: > 0 })
                 Add("/permissions", "required", "Def_Err_Required", "A permission set declares at least one permission, grants the permissions its module's models derive, declares roles, or gives default rows (matrix, actions).");
             foreach (var (p, at) in Each("permissions", "permission", "name, title, destructive", CatalogInputs.Of("permission-set.permission")))
@@ -73,7 +73,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var (role, at) in Each("roles", "role", "name, title, description", CatalogInputs.Of("permission-set.role")))
             {
-                var system = On(role["system"]);   // SCRUM-1151: a base role of the platform belongs to no module
+                var system = On(role["system"]);   // a base role of the platform belongs to no module
                 Named(role, at, roles, n => RoleName.IsMatch(n) && (system || IsOwn(n)), "role", $"A role of the module is named {Module}.Role.");
                 Label(role, at);
                 foreach (var word in new[] { "domain", "category" })
@@ -94,7 +94,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             }
         }
 
-        /// <summary>SCRUM-1270: the old permissions of the module and the permissions that replace them (declared by the set or derived by its models).</summary>
+        /// <summary>The old permissions of the module and the permissions that replace them (declared by the set or derived by its models).</summary>
         public void Replaces()
         {
             var olds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -111,7 +111,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             }
         }
 
-        /// <summary>SCRUM-1150: separation of duties over the set's own permissions.</summary>
+        /// <summary>Separation of duties over the set's own permissions.</summary>
         public void SeparationOfDuties()
         {
             foreach (var (pair, at) in Each("separationOfDuties", "separation of duties", "first, second, description", CatalogInputs.Of("permission-set.separation")))

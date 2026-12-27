@@ -5,7 +5,7 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1419, <c>definition-cards</c>: the items of a list of a definition as cards (<c>bindings.fill</c> into <c>items</c>): the fields of a model, the effects of a step, the rules of a model. Filters:
+/// <c>definition-cards</c>: the items of a list of a definition as cards (<c>bindings.fill</c> into <c>items</c>): the fields of a model, the effects of a step, the rules of a model. Filters:
 /// <c>ref</c> and <c>list</c> (with <c>item</c>, its owner) or <c>pointer</c>. Parameters: <c>url</c> (template with <c>{slug}</c>, <c>{item}</c>, <c>{pointer}</c>), <c>types</c> (the type of an item to its
 /// <c>icon</c> and <c>title</c>), <c>icon</c> (of the others) and <c>buttons</c> (card buttons, their values templates too). The key of a card is the row id the designer operations take.
 /// </summary>

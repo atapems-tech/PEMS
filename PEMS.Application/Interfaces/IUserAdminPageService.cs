@@ -71,7 +71,7 @@ public sealed record UserResetResult(bool Success, string? Error, string? Secret
 /// <summary>An exported file (the engine downloads a result with Bytes) or a refusal.</summary>
 public sealed record UserExportResult(bool Success, string? Error, byte[]? Bytes = null, string? FileName = null, string? ContentType = null);
 
-/// <summary>SCRUM-650: the Admin Users pages as operations. The rules stay here (Identity validation before any side effect, employee creation with rollback, last active administrator, role diff and synchronisation, password reset with recovery audit, administrator reset); the pages are definitions.</summary>
+/// <summary>The Admin Users pages as operations. The rules stay here (Identity validation before any side effect, employee creation with rollback, last active administrator, role diff and synchronisation, password reset with recovery audit, administrator reset); the pages are definitions.</summary>
 public interface IUserAdminPageService
 {
     [PEMS.Application.Common.PemsOperation("Users", "Rows", Roles = "SystemAdmin")]

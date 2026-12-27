@@ -49,9 +49,9 @@ public sealed partial class PageRenderer
     /// <summary>
     /// Renders all instances of a region. Instances without a <c>tab</c> property render directly;
     /// instances with <c>"tab": { "key": "...", "label": { "en": "...", "fa": "..." } }</c> are grouped
-    /// by key into a standard <c>[data-pems-tabs]</c> tablist/tabpanel container (SCRUM-857).
-    /// Typed Baseline (SCRUM-938): the group has the baseline tab look; <c>"tab": { "variant": "minimal" }</c> on any tab of the group gives the whole group that look
-    /// (the first valid variant other than <c>default</c> wins; SCRUM-1024: a legacy <c>type</c> is read as the variant), and a tab shows the live row count badge only with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
+    /// by key into a standard <c>[data-pems-tabs]</c> tablist/tabpanel container.
+    /// Typed Baseline: the group has the baseline tab look; <c>"tab": { "variant": "minimal" }</c> on any tab of the group gives the whole group that look
+    /// (the first valid variant other than <c>default</c> wins; A legacy <c>type</c> is read as the variant), and a tab shows the live row count badge only with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
     /// </summary>
     private async Task WriteRegionInstancesAsync(string regionName, JsonArray instances, PageRender render, StringBuilder html)
     {
@@ -68,7 +68,7 @@ public sealed partial class PageRenderer
         await WriteInstanceListAsync(plain, render, html);
         if (tabs.Count == 0) return;
 
-        var open = tabs.Find(t => On(t.Settings["default"])) ?? tabs[0];   // SCRUM-889: the tab with "default": true opens first
+        var open = tabs.Find(t => On(t.Settings["default"])) ?? tabs[0];   // the tab with "default": true opens first
         var groupId = WebUtility.HtmlEncode("region-tabs-" + regionName);
         html.Append($"<div class=\"pems-tabs mt-3\" id=\"{groupId}\" data-pems-tabs");
         if (look is not null) html.Append($" {ComponentLook.AttributeOf(ComponentLook.Variant)}=\"{look}\"");
@@ -109,11 +109,11 @@ public sealed partial class PageRenderer
         }
     }
 
-    /// <summary>SCRUM-1384: the source of the searched filter <paramref name="field"/> of the page or of its template; null when there is none.</summary>
+    /// <summary>The source of the searched filter <paramref name="field"/> of the page or of its template; null when there is none.</summary>
     public async Task<string?> SearchedFilterAsync(ResolvedDefinition page, string field, string appKey, CancellationToken ct)
         => page.Payload is JsonObject root ? PageFilterChoices.SearchedSource(await ResolveRegionsAsync(root, appKey, [], ct, page.Source.Key), field) : null;
 
-    /// <summary>The regions of the page: those of its template (a component definition, SCRUM-589) with the template's arguments, then the page's own regions added after them.</summary>
+    /// <summary>The regions of the page: those of its template (a component definition) with the template's arguments, then the page's own regions added after them.</summary>
     private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct, string? pageKey = null)
     {
         var regions = new JsonObject();
@@ -125,7 +125,7 @@ public sealed partial class PageRenderer
             else
                 try
                 {
-                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!, root["args"] as JsonObject, pageKey, RegisteredOf(definition)))   // SCRUM-1242: ${page} defaults take the page key
+                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!, root["args"] as JsonObject, pageKey, RegisteredOf(definition)))   // ${page} defaults take the page key
                         regions[name] = list?.DeepClone();
                 }
                 catch (ComponentTemplateException ex) { problems.Add($"The template \"{key}\": {ex.Message}"); }
@@ -140,7 +140,7 @@ public sealed partial class PageRenderer
     }
 
     /// <summary>
-    /// SCRUM-944 (R6, baseline report and dashboard grids): consecutive instances with <c>"col": { "sm": 6, "md": 2, "lg": 8 }</c> share one registered <c>row</c>, each in a
+    /// consecutive instances with <c>"col": { "sm": 6, "md": 2, "lg": 8 }</c> share one registered <c>row</c>, each in a
     /// registered <c>col</c> with those widths; <c>"row": "new"</c> starts a new row. An instance without <c>col</c> is written as before, so a page without them is unchanged.
     /// </summary>
     private async Task WriteInstanceListAsync(IReadOnlyList<JsonObject> instances, PageRender render, StringBuilder html)

@@ -6,11 +6,11 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374 (batch B10): semantic-search, a data source whose rows are the records near in meaning to a text:
+// semantic-search, a data source whose rows are the records near in meaning to a text:
 //   { "kind": "grid", "provider": "semantic-search", "parameters": { "text": "q", "top": 8, "types": ["Item"], "least": 0.6 } }
 // text names the filter of the request with the text (f.q); without that filter the search box of a grid (q) is the text. top is the number of nearest entries asked for (10), of which types (the
 // entry types of the model input "index") and least (the least similarity, 0 to 1) keep some. The columns: id (1, 2, ...), sourceType, sourceId, content, similarityScore and percent.
-// No text, or no model to compare with: no rows. Only records the reader may find are searched and counted (RecordFindable, SCRUM-1342).
+// No text, or no model to compare with: no rows. Only records the reader may find are searched and counted (RecordFindable).
 public sealed class SemanticSearchProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:semantic-search")), IGridDataProvider
 {
     public const string ProviderKey = "semantic-search";

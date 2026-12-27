@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1415: the check of <c>storage.persons</c>, the input with which a model says that its rows name responsible persons; it is read by <see cref="PersonSources"/>.</summary>
+/// <summary>The check of <c>storage.persons</c>, the input with which a model says that its rows name responsible persons; it is read by <see cref="PersonSources"/>.</summary>
 public static class ModelPersons
 {
     public static void Validate(JsonObject root, RecordType type, List<DefinitionFieldError> errors)

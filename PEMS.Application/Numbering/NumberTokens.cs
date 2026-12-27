@@ -13,18 +13,18 @@ namespace PEMS.Application.Numbering;
 public sealed record NumberPart(string Kind, string Text, int Width = 0, string? Mode = null, IReadOnlyList<NumberPart>? Scope = null, string? Else = null);
 
 /// <summary>
-/// SCRUM-1250 (wave 2, P11): the composed number patterns of the record engine. Fixed text (letters, digits, <c>- / . _ : |</c>) with the date parts <c>{yyyy} {mm} {jyyyy} {jmm}</c> and
+/// the composed number patterns of the record engine. Fixed text (letters, digits, <c>- /. _: |</c>) with the date parts <c>{yyyy} {mm} {jyyyy} {jmm}</c> and
 /// <c>{id}</c> (the id of the record), <c>{field:path}</c> (an own field, or <c>lookup.field</c> of the row a lookup points to; <c>{field:path:int}</c> reads a text as a whole number when
 /// it is one, an empty one as 0), <c>{tail:path:N:digits|upper}</c> (the last N characters of the digits, or of the upper-cased text, left-padded with 0; empty gives N zeros),
 /// <c>{counter:Type:scope}</c> (the next value of the platform counter <c>Type</c> for the scope, itself fixed text with <c>{id}</c> and <c>{field:..}</c>; <c>:N</c> at its end pads it to N
 /// digits), <c>{code:matcher}</c> (the code a named matcher finds for the own field of the same name, or <c>{code:matcher:path}</c> for another path; <c>path|path</c>: the first
 /// that has a value, up to four) and, only at the end,
-/// <c>{seq:N}</c> (the next number among the rows of the same prefix) and, SCRUM-1250 (wave 2f), <c>{user:department.Code}</c> or <c>{user:department.Code:GEN}</c> (a code of the department of the
+/// <c>{seq:N}</c> (the next number among the rows of the same prefix) and, <c>{user:department.Code}</c> or <c>{user:department.Code:GEN}</c> (a code of the department of the
 /// signed-in user's employee: the readable property of the department, made a code of upper-case letters and digits, at most <see cref="UserCodeLength"/> long; none gives the fallback, else
-/// the number is refused; the counter's scope may hold it, with the date parts; SCRUM-1080: <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that
-/// field, when it names one). SCRUM-1130: <c>{field:project.ProjectCode:code:GEN}</c> makes any path such a code, and <c>{jyyyy:received-date}</c> (each date part) reads a date field of the
-/// record instead of today. SCRUM-1374: <c>{random:16}</c> is that many characters nobody can guess (4 to 32, of <see cref="RandomAlphabet"/>), for a code that is printed or handed out.
-/// SCRUM-1118: <c>{field:path:else:GEN}</c> shows the text of the path as it is, and <c>GEN</c> when it is empty (also in a counter's scope); <c>{code:matcher:path:letters:3:DOC}</c> takes the first 3
+/// the number is refused; the counter's scope may hold it, with the date parts; <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that
+/// field, when it names one). <c>{field:project.ProjectCode:code:GEN}</c> makes any path such a code, and <c>{jyyyy:received-date}</c> (each date part) reads a date field of the
+/// record instead of today. <c>{random:16}</c> is that many characters nobody can guess (4 to 32, of <see cref="RandomAlphabet"/>), for a code that is printed or handed out.
+/// <c>{field:path:else:GEN}</c> shows the text of the path as it is, and <c>GEN</c> when it is empty (also in a counter's scope); <c>{code:matcher:path:letters:3:DOC}</c> takes the first 3
 /// letters of the text, upper-cased, when no code of the list fits, and <c>DOC</c> when it has no letter. Pure: it parses and composes; the engine gives the values.
 /// </summary>
 public static class NumberTokens
@@ -87,22 +87,22 @@ public static class NumberTokens
         var colon = token.IndexOf(':');
         var name = colon < 0 ? token : token[..colon];
         var rest = colon < 0 ? "" : token[(colon + 1)..];
-        if (Dates.Contains(name) && IsSegment(rest)) return new NumberPart("date", name, Mode: rest);   // SCRUM-1130: the date part of a date field of the record
-        if (colon < 0 && Dates.Contains(name)) return new NumberPart("date", name);   // SCRUM-1250 (wave 2f): also in a counter's scope (a counter per year)
+        if (Dates.Contains(name) && IsSegment(rest)) return new NumberPart("date", name, Mode: rest);   // the date part of a date field of the record
+        if (colon < 0 && Dates.Contains(name)) return new NumberPart("date", name);   // also in a counter's scope (a counter per year)
         var args = rest.Split(':');
         switch (name)
         {
             case "field" when args.Length is 1 or 2 && IsPath(args[0]) && (args.Length == 1 || args[1] == "int"):
                 return new NumberPart("field", args[0], Mode: args.Length == 2 ? "int" : null);
-            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "code" && IsFallback(args[2]):   // SCRUM-1130
+            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "code" && IsFallback(args[2]):
                 return new NumberPart("field", args[0], Mode: "code:" + args[2]);
-            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "else" && IsFallback(args[2]):   // SCRUM-1118
+            case "field" when args.Length == 3 && IsPath(args[0]) && args[1] == "else" && IsFallback(args[2]):
                 return new NumberPart("field", args[0], Else: args[2]);
             case "tail" when !inScope && args.Length == 3 && IsPath(args[0]) && args[1] is [>= '1' and <= '9'] && args[2] is "digits" or "upper":
                 return new NumberPart("tail", args[0], args[1][0] - '0', args[2]);
             case "code" when !inScope && args.Length is 1 or 2 && IsSegment(args[0]) && (args.Length == 1 || AreAlternatives(args[1])):
                 return new NumberPart("code", args[0], Mode: args.Length == 2 ? args[1] : args[0]);
-            case "code" when !inScope && args.Length == 5 && IsSegment(args[0]) && AreAlternatives(args[1]) && args[2] == "letters" && args[3] is [>= '1' and <= '9'] && IsFallback(args[4]):   // SCRUM-1118
+            case "code" when !inScope && args.Length == 5 && IsSegment(args[0]) && AreAlternatives(args[1]) && args[2] == "letters" && args[3] is [>= '1' and <= '9'] && IsFallback(args[4]):
                 return new NumberPart("code", args[0], args[3][0] - '0', args[1], Else: args[4]);
             case "user" when args.Length is 1 or 2 && IsUserPath(args[0]) && (args.Length == 1 || IsFallback(args[1])):
                 return new NumberPart("user", args[0], Mode: args.Length == 2 ? args[1] : null);
@@ -124,10 +124,10 @@ public static class NumberTokens
         return null;
     }
 
-    /// <summary>SCRUM-1250 (wave 2f): the path of a user part: the user's own <c>department</c> and one property of it (<c>department.Code</c>).</summary>
+    /// <summary>The path of a user part: the user's own <c>department</c> and one property of it (<c>department.Code</c>).</summary>
     public static bool IsUserPath(string? path) => path is not null && path.Split('@') is { Length: 1 or 2 } sides && (sides.Length == 1 || IsSegment(sides[1])) && sides[0].Split('.') is ["department", var property] && IsSegment(property);
 
-    /// <summary>SCRUM-1080: the two sides of a user part's path: the property of the department, and the record's own field that names the department when it holds one (<c>department.Code@sender-department</c>; null for none).</summary>
+    /// <summary>The two sides of a user part's path: the property of the department, and the record's own field that names the department when it holds one (<c>department.Code@sender-department</c>; null for none).</summary>
     public static (string Property, string? Field) UserPath(string path) => path.Split('@') is [var left, .. var rest] ? (left.Split('.')[1], rest.FirstOrDefault()) : (path, null);
     private static bool AreAlternatives(string paths) => paths.Split('|') is { Length: <= 4 } alternatives && alternatives.All(IsPath);
     private static bool IsFallback(string text) => text.Length is > 0 and <= UserCodeLength && text.All(char.IsAsciiLetterOrDigit);
@@ -159,7 +159,7 @@ public static class NumberTokens
         return kept.Length >= width ? kept[^width..] : kept.PadLeft(width, '0');
     }
 
-    /// <summary>SCRUM-1118: the first <paramref name="count"/> letters of a text, upper-cased; <paramref name="fallback"/> when it has no letter.</summary>
+    /// <summary>The first <paramref name="count"/> letters of a text, upper-cased; <paramref name="fallback"/> when it has no letter.</summary>
     public static string Letters(string? text, int count, string fallback)
         => new string((text ?? "").Where(char.IsLetter).Take(count).ToArray()).ToUpperInvariant() is { Length: > 0 } letters ? letters : fallback;
 

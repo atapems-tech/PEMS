@@ -10,10 +10,10 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// <c>record.import.stage</c> (SCRUM-1197): stages an uploaded XLSX or CSV file into <c>staged-import-batch</c> and <c>staged-import-row</c>,
+/// <c>record.import.stage</c>: stages an uploaded XLSX or CSV file into <c>staged-import-batch</c> and <c>staged-import-row</c>,
 /// preserving the raw file + SHA-256 checksum, validating every row against the target <c>recordType</c>, and classifying duplicates
 /// without writing directly into the target register.
-/// SCRUM-1305 (E2-A, IA3): v2. The file is read by <see cref="StagedImportReader"/> (sheets, header detection, aliases, dates) and the rows are classified by
+/// v2. The file is read by <see cref="StagedImportReader"/> (sheets, header detection, aliases, dates) and the rows are classified by
 /// <see cref="StagedImportClassifier"/> (lookups by text, legacy values, split rows, identity keys, in-file repeats, the existing-row mode, the pipeline's status texts);
 /// the stage writes the row and batch fields the review shows. Its parameters are the import
 /// profile (<see cref="StagedImportProfile"/>). Without the new properties a profile stages exactly as before (the AVL stage).
@@ -30,7 +30,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
 
     internal static TranslatableText LockedFields => Msg("You may not fill some of the imported fields.", "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید.");
 
-    /// <summary>SCRUM-1283; SCRUM-1305: <c>permissions.stage</c>. The parameters of this action are the profile itself.</summary>
+    /// <summary><c>permissions.stage</c>. The parameters of this action are the profile itself.</summary>
     public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(Scopes);
@@ -42,9 +42,9 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     {
         RecordFields.CheckKey(parameters, errors);
         if (string.IsNullOrWhiteSpace(Str(parameters["mappingVersion"]))) errors.Required("/mappingVersion", "mappingVersion is required (e.g. npc-rev-08-v1).");
-        if (parameters["textRows"] is null || parameters["columns"] is not null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // SCRUM-1086: rows read from a text have no columns; SCRUM-1305: source to field (AVL), or field to aliases or to a 1-based number
+        if (parameters["textRows"] is null || parameters["columns"] is not null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // rows read from a text have no columns; Source to field (AVL), or field to aliases or to a 1-based number
         RecordFields.CheckNames(EntityJson.Names(parameters["required"]), "/required", errors);
-        StagedImportProfile.CheckIdentityKey(parameters["identityKey"], errors);   // SCRUM-1305: names, { date } or { coalesce }
+        StagedImportProfile.CheckIdentityKey(parameters["identityKey"], errors);   // names, { date } or { coalesce }
         if (parameters["contextMap"] is JsonObject context) RecordFields.CheckNames(context.Select(c => Str(c.Value) ?? ""), "/contextMap", errors);
         if (parameters["defaults"] is JsonObject defaults) RecordFields.CheckNames(defaults.Select(d => d.Key), "/defaults", errors);
         if (parameters["folder"] is { } folder && (Str(folder) is not { } name || !FolderRegex.IsMatch(name)))
@@ -52,7 +52,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         errors.ExpectRange(parameters["skipRows"], 0, 10, "/skipRows", "skipRows must be between 0 and 10.");
         errors.ExpectRange(parameters["maxRows"], 1, AbsoluteMaxRows, "/maxRows", $"maxRows must be between 1 and {AbsoluteMaxRows}.");
         errors.ExpectRedirect(parameters);
-        StagedImportProfile.Validate(parameters, errors);   // SCRUM-1305: the v2 properties of the profile
+        StagedImportProfile.Validate(parameters, errors);   // the v2 properties of the profile
     }
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -64,7 +64,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var file = invocation.Files?.FirstOrDefault(f => f.Field == fileField);
         if (file is null || file.Length == 0) return Refused("Choose an .xlsx or .csv file.", "یک فایل اکسل (.xlsx) یا CSV انتخاب کنید.");
         var ext = UploadPolicy.ExtensionOf(file.FileName);
-        var textRows = StagedImportTextRows.Spec.From(p);   // SCRUM-1086: a profile that finds its rows in the text of a PDF
+        var textRows = StagedImportTextRows.Spec.From(p);   // a profile that finds its rows in the text of a PDF
         if (textRows is not null && ext != StagedImportTextRows.Extension) return Refused("Choose a PDF file.", "یک فایل PDF انتخاب کنید.");
         if (textRows is null && ext is not (".xlsx" or ".xlsm" or ".csv"))
             return Refused("Only .xlsx, .xlsm or .csv files are accepted for staged import.", "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند.");
@@ -76,12 +76,12 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var services = scope.ServiceProvider;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordType, RowRecordType)) return ActionOutcome.Refused(NoTypes);
-        if (!await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Stage, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotImport);   // SCRUM-1283: the gate MayAsync asks
-        var (groupTypes, groupRefusal) = await GroupTypesAsync(registry, p, ct);   // SCRUM-1250 (wave 2, E1-a): the record types of the repeated column blocks
+        if (!await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Stage, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotImport);   // the gate MayAsync asks
+        var (groupTypes, groupRefusal) = await GroupTypesAsync(registry, p, ct);   // the record types of the repeated column blocks
         if (groupRefusal is not null) return ActionOutcome.Refused(groupRefusal);
         var reading = StagedImportReader.Options.From(p, target.Fields.Where(f => f.Type is "date" or "datetime").Select(f => f.Name).Concat(StagedImportRelations.DateCells(p, groupTypes)));
-        if (StagedImportUse.SheetFrom(p, invocation.Values) is { } namedSheet) reading = reading with { SheetMode = "named", SheetName = namedSheet };   // SCRUM-1250 (ERP round 1): sheets.nameFrom
-        // SCRUM-1263, SCRUM-1260: a column or form value may not fill a field the user may not write (its read and write roles)
+        if (StagedImportUse.SheetFrom(p, invocation.Values) is { } namedSheet) reading = reading with { SheetMode = "named", SheetName = namedSheet };   // sheets.nameFrom
+        // a column or form value may not fill a field the user may not write (its read and write roles)
         if (Locked(target, reading.Columns.Select(c => (string?)c.Field).Concat((p["contextMap"] as JsonObject ?? []).Select(c => Str(c.Value))), invocation.Roles)) return ActionOutcome.Refused(LockedFields);
 
         using var content = new MemoryStream();   // read once: the checksum, the stored copy and the rows are of the same bytes
@@ -89,7 +89,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return await new StagedImportStageRun(services, invocation, p, fileField, target, groupTypes, reading, textRows, ct).RunAsync(content.ToArray(), ext, check.FileName ?? UploadPolicy.SafeFileName(file.FileName));
     }
 
-    /// <summary>SCRUM-1305: a row with step errors becomes an error row (the profile's text for <c>invalid</c>, not included), keeping its other messages.</summary>
+    /// <summary>A row with step errors becomes an error row (the profile's text for <c>invalid</c>, not included), keeping its other messages.</summary>
     internal static StagedImportClassifier.ClassifiedRow WithErrors(StagedImportClassifier.ClassifiedRow row, IEnumerable<ImportStepError> errors, JsonObject p)
     {
         var added = errors.Select(e => new StagedImportClassifier.Message(e.Field, "step", StagedImportClassifier.Levels.Error, Msg(e.En, e.Fa))).ToList();
@@ -106,10 +106,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     }
 
     /// <summary>
-    /// SCRUM-1305: the rows each <c>lookups</c> field may resolve to: the active and inactive rows of the record type or model its lookup field points to, read with that type's own
+    /// the rows each <c>lookups</c> field may resolve to: the active and inactive rows of the record type or model its lookup field points to, read with that type's own
     /// read right (a user who may not read the list cannot import by its text). <c>code</c> (default the field <c>code</c>), <c>name</c> (default the title field), <c>aliases</c>
     /// (a text field, values separated by , ; or a new line) and <c>parent</c> (for <c>within</c>) name its fields.
-    /// SCRUM-1250 (wave 2, E1-a, E1-b): a lookup of a group (a repeated column block) is read for the group's record type under the key <c>group.field</c>; a lookup field that points to the model
+    /// a lookup of a group (a repeated column block) is read for the group's record type under the key <c>group.field</c>; a lookup field that points to the model
     /// over a platform table is read from the catalog entity with the profile's own permission (<see cref="StagedImportEntities"/>), by the entity properties <c>code</c>, <c>name</c>, <c>aliases</c>,
     /// <c>parent</c> and the <c>scope</c> (entity property to a context field).
     /// </summary>
@@ -164,7 +164,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             Compared: StagedImportConfirm.AgreeValues(agree, r))).ToList();
     }
 
-    /// <summary>SCRUM-1250 (wave 2, E1-a): the record type each group of the profile writes its child rows into (its <c>recordType</c>), or a refusal when one is not available.</summary>
+    /// <summary>The record type each group of the profile writes its child rows into (its <c>recordType</c>), or a refusal when one is not available.</summary>
     internal static async Task<(Dictionary<string, RecordType> Types, TranslatableText? Refusal)> GroupTypesAsync(RecordTypeRegistry registry, JsonObject p, CancellationToken ct)
     {
         var types = new Dictionary<string, RecordType>(StringComparer.Ordinal);
@@ -180,15 +180,15 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     }
 
     /// <summary>
-    /// SCRUM-1305: the target rows that already hold an identity key (scoped by the context values, as before), by that key: the stored identity field when the target keeps one,
+    /// the target rows that already hold an identity key (scoped by the context values, as before), by that key: the stored identity field when the target keeps one,
     /// else the profile's <c>identityKey</c> worked out the way the classifier keys a staged row (<see cref="StagedImportClassifier.IdentityKeyOf"/>).
     /// </summary>
     internal static async Task<Dictionary<string, StagedImportClassifier.ExistingTarget>> ExistingAsync(PEMSDbContext db, RecordType targetType, JsonObject p, IReadOnlyDictionary<string, object?> scopeValues, CancellationToken ct)
     {
         var result = new Dictionary<string, StagedImportClassifier.ExistingTarget>(StringComparer.Ordinal);
-        var matched = StagedImportUse.Matches(p);   // SCRUM-1250 (ERP round 1): existing.match reads every target row, also one without a key or with a key another row holds
+        var matched = StagedImportUse.Matches(p);   // existing.match reads every target row, also one without a key or with a key another row holds
         if (p["identityKey"] is not JsonArray { Count: > 0 } && !matched) return result;
-        if (StagedImportRuns.ActionOf(p) is not null) return result;   // SCRUM-1350: the action of the commit decides about the stored rows; the key tells a repeat in the file
+        if (StagedImportRuns.ActionOf(p) is not null) return result;   // the action of the commit decides about the stored rows; the key tells a repeat in the file
 
         var parameters = new List<object?>();
         var filter = new RecordFilter(targetType, parameters);
@@ -208,10 +208,10 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return result;
     }
 
-    /// <summary>SCRUM-1260: the field that keeps a row's identity key: <c>identityKey</c> of a record type, <c>identity-key</c> of a model (slugs); null when the target keeps none.</summary>
+    /// <summary>The field that keeps a row's identity key: <c>identityKey</c> of a record type, <c>identity-key</c> of a model (slugs); null when the target keeps none.</summary>
     public static string? IdentityField(RecordType type) => (type.Field("identityKey") ?? type.Field("identity-key"))?.Name;
 
-    /// <summary>SCRUM-1263: whether one of <paramref name="names"/> is a field the user may not write.</summary>
+    /// <summary>Whether one of <paramref name="names"/> is a field the user may not write.</summary>
     public static bool Locked(RecordType type, IEnumerable<string?> names, IReadOnlyCollection<string> roles)
         => names.Any(n => n is not null && type.Field(n) is { } f && !f.CanWrite(roles));
 }

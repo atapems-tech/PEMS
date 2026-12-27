@@ -10,16 +10,16 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (E7 of the re-audit): the files of a record are a part of its model. The platform keeps every business file in one table (the class flagged IStoredFile, SCRUM-1382), with one nullable
+// the files of a record are a part of its model. The platform keeps every business file in one table (the class flagged IStoredFile), with one nullable
 // key column per owning table (DocumentId, LetterId, TechnicalQueryId, ...). A model names the column that holds its record's id and the storage folder:
 //   "attachments": { "link": "TechnicalQueryId", "folder": "tq", "profile": "attachment", "maxFileMb": 20 }
 // (sectioned: storage.attachments). Three engine parts read it, none knows a module:
 //   - the grid provider record-attachments lists the active files of one record (?f.id=), for whoever may read that record (the model's read right, then its row access);
 //   - the handler record.attach stores one posted file through the upload guard (the model's profile and limit) and the storage provider (the model's folder), and writes its row;
 //   - ModelAttachmentAccess answers /Files/Download and /Files/Preview for a file whose link column a model declares: the same read right and row access, else 403.
-// SCRUM-1415: "access" opens the files by a rule of their own, in the words of rowAccess, where they are not read by whoever reads the record:
+// "access" opens the files by a rule of their own, in the words of rowAccess, where they are not read by whoever reads the record:
 //   "access": { "rules": [ { "permission": "Shop.ViewAllBranches" }, { "everyone": true, "where": { "branch": "$userDisciplines" } } ] }
-// SCRUM-1417: two more ways a model says which files are its own, and with them every file of the platform is closed unless a model opens it:
+// two more ways a model says which files are its own, and with them every file of the platform is closed unless a model opens it:
 //   "attachments": { "fields": [ "attachment", "reply-attachment" ] }   the fields of its records that hold the number of a file (a comment and its reply): it opens for whoever may read the record
 //   "attachments": { "own": [ "IntakeProjectId" ] }   the model of the file table itself: a file no record holds is a record of its own; the listed link columns are facts of the file, not its owner
 // The texts of a refusal are the old upload path's (operation.invoke with upload), word for word.
@@ -29,7 +29,7 @@ namespace PEMS.Web.Definitions;
 public sealed record ModelAttachmentSpec(string Link, string Folder, string Profile, int? MaxFileMb, JsonObject? Access = null);
 
 /// <summary>
-/// SCRUM-1417: the files a model has without a link column: the <see cref="Fields"/> of its records that hold the number of a file, or (<see cref="Own"/>, null when it is not that model) the model
+/// the files a model has without a link column: the <see cref="Fields"/> of its records that hold the number of a file, or (<see cref="Own"/>, null when it is not that model) the model
 /// of the file table, with the link columns that are facts of a file and not its owner. <see cref="Access"/> as in <see cref="ModelAttachmentSpec"/>.
 /// </summary>
 public sealed record ModelFileHolder(string Model, IReadOnlyList<string> Fields, IReadOnlyList<string>? Own, JsonObject? Access);
@@ -39,10 +39,10 @@ public static class ModelAttachments
     /// <summary>The model property (flat) and the property of the <c>storage</c> section (sectioned).</summary>
     public const string Property = "attachments";
 
-    /// <summary>SCRUM-1415: the property with the rule that opens a file.</summary>
+    /// <summary>The property with the rule that opens a file.</summary>
     public const string AccessProperty = "access";
 
-    /// <summary>SCRUM-1417: the fields that hold the number of a file, and the mark of the model of the file table (<see cref="ModelFileHolder"/>).</summary>
+    /// <summary>The fields that hold the number of a file, and the mark of the model of the file table (<see cref="ModelFileHolder"/>).</summary>
     public const string FieldsProperty = "fields", OwnProperty = "own";
 
     /// <summary>The profile when the model names none.</summary>
@@ -54,7 +54,7 @@ public static class ModelAttachments
     private static readonly System.Text.RegularExpressions.Regex FolderName = new("^[a-z0-9][a-z0-9/_-]{0,60}$", System.Text.RegularExpressions.RegexOptions.Compiled);
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("model.attachments");
 
-    /// <summary>SCRUM-1382: the class of the file table: the one that says it is one (<see cref="IStoredFile"/>).</summary>
+    /// <summary>The class of the file table: the one that says it is one (<see cref="IStoredFile"/>).</summary>
     private static readonly Type FileType = typeof(IStoredFile).Assembly.GetTypes().Single(t => t is { IsClass: true, IsAbstract: false } && typeof(IStoredFile).IsAssignableFrom(t));
 
     // the columns of the file table that are not the key of an owning record
@@ -85,7 +85,7 @@ public static class ModelAttachments
     private static JsonNode? NodeOf(string? payloadJson)
         => string.IsNullOrEmpty(payloadJson) || !payloadJson.Contains("\"" + Property + "\"", StringComparison.Ordinal) ? null : (JsonNode.Parse(payloadJson) as JsonObject)?[Property];
 
-    /// <summary>SCRUM-1417: the files the model <paramref name="model"/> has without a link column; null when it has none.</summary>
+    /// <summary>The files the model <paramref name="model"/> has without a link column; null when it has none.</summary>
     public static ModelFileHolder? HolderOf(string model, string? payloadJson)
         => RecordSql.IsModelKey(model, out _, out _) && NodeOf(payloadJson) is JsonObject o && (Names(o[FieldsProperty]) is { Count: > 0 } || o[OwnProperty] is JsonArray)
             ? new ModelFileHolder(model, Names(o[FieldsProperty]) ?? [], Names(o[OwnProperty]), o[AccessProperty] as JsonObject) : null;
@@ -95,7 +95,7 @@ public static class ModelAttachments
     /// <summary>
     /// The start check of a model's <c>attachments</c> (pointers under <c>/attachments</c>): <c>link</c> a nullable whole-number column of the file table that keys an owning record,
     /// <c>folder</c> a logical folder (lower-case letters, digits, / _ -), <c>profile</c> an upload profile, <c>maxFileMb</c> a whole number from 1 to 500, <c>access</c> a row access of <paramref name="type"/>.
-    /// SCRUM-1417: or, without a link column, <c>fields</c> (number or lookup fields) or <c>own</c> (link columns), with <c>access</c> only.
+    /// or, without a link column, <c>fields</c> (number or lookup fields) or <c>own</c> (link columns), with <c>access</c> only.
     /// </summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
@@ -118,7 +118,7 @@ public static class ModelAttachments
         errors.ExpectRange(o["maxFileMb"], 1, MaxFileMb, at + "/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}.");
     }
 
-    /// <summary>SCRUM-1417: a model whose records hold files in <paramref name="fields"/> of their own, or a file model that names the link columns that own nothing.</summary>
+    /// <summary>A model whose records hold files in <paramref name="fields"/> of their own, or a file model that names the link columns that own nothing.</summary>
     private static void ValidateHolder(JsonObject o, bool fields, RecordType type, List<DefinitionFieldError> errors, string at)
     {
         var name = fields ? FieldsProperty : OwnProperty;
@@ -138,7 +138,7 @@ public static class ModelAttachments
     public static int? LinkOf(IStoredFile attachment, string link) => LinkProperty(link)?.GetValue(attachment) as int?;
 
     /// <summary>
-    /// SCRUM-1402: whether the file fills a foreign key of the file table to an owning record, other than the columns <paramref name="facts"/> that name no owner (<c>own</c>). When no published
+    /// whether the file fills a foreign key of the file table to an owning record, other than the columns <paramref name="facts"/> that name no owner (<c>own</c>). When no published
     /// model has claimed such a file (its module is switched off, or the model is not published), nobody can say who may read the record, so the file is closed.
     /// </summary>
     public static bool HasRecord(Microsoft.EntityFrameworkCore.Metadata.IModel model, IStoredFile attachment, IReadOnlyCollection<string> facts)
@@ -163,7 +163,7 @@ public static class ModelAttachments
 
     /// <summary>
     /// Whether the user may read the record <paramref name="id"/> of the model <paramref name="modelKey"/>: the model's read right (and its read roles and grants), then the record exists, was
-    /// not removed (SCRUM-1402) and its row access shows it to the user. The same checks as the record's own reads (RecordAccess.ReadGateAsync, RecordRowAccess.CanSeeAsync).
+    /// not removed and its row access shows it to the user. The same checks as the record's own reads (RecordAccess.ReadGateAsync, RecordRowAccess.CanSeeAsync).
     /// </summary>
     public static async Task<bool> MayReadRecordAsync(IServiceProvider services, string modelKey, int id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
@@ -174,7 +174,7 @@ public static class ModelAttachments
     }
 
     /// <summary>
-    /// SCRUM-1415: whether the user may open a file of the record <paramref name="id"/> of the model <paramref name="modelKey"/>; null when the model has no such record. By the model's
+    /// whether the user may open a file of the record <paramref name="id"/> of the model <paramref name="modelKey"/>; null when the model has no such record. By the model's
     /// <c>access</c> of its files when it has one, which decides alone; else by the read of the record (<see cref="MayReadRecordAsync"/>). The files of a removed record are closed.
     /// </summary>
     public static async Task<bool?> MayOpenFileAsync(IServiceProvider services, string modelKey, JsonObject? access, int id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
@@ -193,7 +193,7 @@ public static class ModelAttachments
     }
 
     /// <summary>
-    /// SCRUM-1417: whether a record of <paramref name="holder"/> holds the file <paramref name="id"/> in one of its fields, and whether the user may open it: one such record that is not removed and
+    /// whether a record of <paramref name="holder"/> holds the file <paramref name="id"/> in one of its fields, and whether the user may open it: one such record that is not removed and
     /// that they may read is enough.
     /// </summary>
     public static async Task<(bool Held, bool May)> HeldAsync(IServiceProvider services, ModelFileHolder holder, int id, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
@@ -206,7 +206,7 @@ public static class ModelAttachments
         return (true, await FileReaderAsync(services, holder.Model, holder.Access, roles, ct) is { } reader && await RecordRowAccess.AnyAsync(db, reader, holds, roles, userName, ct));
     }
 
-    /// <summary>SCRUM-1417: whether the model is the one of the file table, whose rows are the files themselves.</summary>
+    /// <summary>Whether the model is the one of the file table, whose rows are the files themselves.</summary>
     public static bool IsFileModel(PEMSDbContext db, string modelKey)
         => ModelAdoptions.TableOf(modelKey) is { } table && table.Table == RecordRowAccess.EntityTable(db.Model, FileType.Name)?.Table;
 

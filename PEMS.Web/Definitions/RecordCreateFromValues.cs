@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): optional inputs of record.createFrom, for child rows that are worked out from the source rows rather than copied field by field (the lines of an order from
+// optional inputs of record.createFrom, for child rows that are worked out from the source rows rather than copied field by field (the lines of an order from
 // the items of a request: a cut text, a flag from two fields, a value of the step on every row, a field of the row a lookup of the source points to).
 //   "source": { "recordType": "m.item", "match": { "request": "requestId" },
 //               "where": { "notExists": { "model": "m.line", "match": { "item": "id" } }, "kind": "param:kind?" },

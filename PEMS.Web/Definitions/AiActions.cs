@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P23): answer.ask, a question answered by a named part of the AI engine from the text of one record.
+// answer.ask, a question answered by a named part of the AI engine from the text of one record.
 //   { "kind": "handler", "handler": "answer.ask", "parameters": {
 //       "part": "grounded-answer",                                   the named part (PEMS.AI, IAiPart)
 //       "question": "question", "maxQuestion": 1000,                 the posted value with the question and its longest length

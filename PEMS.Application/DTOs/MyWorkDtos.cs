@@ -19,18 +19,18 @@ public class MyApprovalItemDto
     public DateTime? DueDate { get; set; }
     public bool IsOverdue { get; set; }
 
-    /// <summary>true = مستقیماً به خود کاربر ارجاع شده (کاندیدای انتخاب‌شده)؛ false = صف نقش.</summary>
+    /// <summary>True = مستقیماً به خود کاربر ارجاع شده (کاندیدای انتخاب‌شده)؛ false = صف نقش.</summary>
     public bool IsPersonal { get; set; }
 
-    /// <summary>SCRUM-1303 (C3): the module's own title (en, fa) for a source whose module has no resx key <c>MyWork_Module_&lt;Module&gt;</c>, such as a model module; null for platform rows.</summary>
+    /// <summary>The module's own title (en, fa) for a source whose module has no resx key <c>MyWork_Module_&lt;Module&gt;</c>, such as a model module; null for platform rows.</summary>
     public string? ModuleTitle { get; set; }
 
     public string? ModuleTitleFa { get; set; }
 
-    /// <summary>SCRUM-1399: the address of the flow beside the record this step belongs to (its page may be another one than the record's); null for the flow of the record's status.</summary>
+    /// <summary>The address of the flow beside the record this step belongs to (its page may be another one than the record's); null for the flow of the record's status.</summary>
     public string? Flow { get; set; }
 
-    /// <summary>SCRUM-1250 (T3): the page of the record when its source knows it (a model's own detail page); null = the link My Work builds from the module and type.</summary>
+    /// <summary>The page of the record when its source knows it (a model's own detail page); null = the link My Work builds from the module and type.</summary>
     public string? RecordPath { get; set; }
 }
 

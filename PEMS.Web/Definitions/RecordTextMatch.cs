@@ -6,7 +6,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): record-text-match, the rows of a model that a typed free text names. A coded reference list (a class, a category, a commodity) has a code and a standard
+// record-text-match, the rows of a model that a typed free text names. A coded reference list (a class, a category, a commodity) has a code and a standard
 // name; a user types a description that starts with the name or carries the code. The source answers the one row the text names for certain, or the rows it may mean, never a guess.
 //   { "kind": "grid", "provider": "record-text-match", "parameters": {
 //       "recordType": "example.class", "where": { "is-active": true }, "code": "code", "name": "description",

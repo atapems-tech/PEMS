@@ -10,9 +10,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-34 (#10), ADR-0017: reads of record types. The providers know no module: the record type (a definition) says which columns exist and who may read them; the data source definition says which of them
+// ADR-0017: reads of record types. The providers know no module: the record type (a definition) says which columns exist and who may read them; the data source definition says which of them
 // a grid shows, searches, sorts and filters. Every identifier comes from the record type and is quoted, every value is a parameter, and the read permission and roles of the record type (plus the grants of
-// the definition, SCRUM-591) are checked on every call.
+// the definition) are checked on every call.
 
 /// <summary>The access check of a record type: its permissions and roles, and the grants kept for it.</summary>
 public static class RecordAccess
@@ -24,27 +24,27 @@ public static class RecordAccess
         => (t.WriteRoles is null || t.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(t), t.Key, permission, roles, ct);
 
     /// <summary>
-    /// SCRUM-1283: the gate of a provider that reads the record type (or model) its parameters name: the type (null when unknown; the provider refuses that for another reason) and whether the
+    /// the gate of a provider that reads the record type (or model) its parameters name: the type (null when unknown; the provider refuses that for another reason) and whether the
     /// caller may read it. The providers' runs call this, and so does their <see cref="IAccessGate{TRequest}.MayAsync"/>.
     /// </summary>
     public static async Task<(RecordType? Type, bool May)> ReadGateAsync(IServiceProvider scope, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var type = await scope.GetRequiredService<RecordTypeRegistry>().GetAsync(parameters.GetValueOrDefault("recordType"), ct);
         if (type is null) return (null, true);
-        // SCRUM-1310: the type bound to the user's row grant, which the run filters by; a grant that gives the user no row at all closes the type
-        // SCRUM-1364: or the type under the permission the source names ("permission")
+        // the type bound to the user's row grant, which the run filters by; a grant that gives the user no row at all closes the type
+        // or the type under the permission the source names ("permission")
         if (await ReaderAsync(scope, type, parameters.GetValueOrDefault(Permission), roles, ct) is not { } bound) return (type, false);
         return (bound, AllRows(parameters) || RecordRowAccess.Reaches(bound, roles));
     }
 
     /// <summary>
-    /// SCRUM-1364: <c>"permission": "Module.Action"</c> on a part that reads the rows of a model for another module (a step, a data source, the source of record.createFrom, a lookup): who holds
+    /// <c>"permission": "Module.Action"</c> on a part that reads the rows of a model for another module (a step, a data source, the source of record.createFrom, a lookup): who holds
     /// that permission reads, through this part only, every row its own conditions keep; the model's read right and row access are not asked. So the
     /// model keeps its own readers and no rule for the other module, whose users find nothing through the model's derived parts, lists, options or search. Field roles still hold.
     /// </summary>
     public const string Permission = "permission";
 
-    /// <summary>The definition check of <see cref="Permission"/>: Module.Action, or several with | between them, of which the reader holds one (SCRUM-1374).</summary>
+    /// <summary>The definition check of <see cref="Permission"/>: Module.Action, or several with | between them, of which the reader holds one .</summary>
     public static void CheckPermission(JsonNode? permission, string at, List<DefinitionFieldError> errors)
     {
         if (permission is not null && !(Str(permission) is { } named && named.Split('|').All(p => RecordSql.Permission.IsMatch(p))))
@@ -54,7 +54,7 @@ public static class RecordAccess
     /// <summary>The rows of the type as the part sees them: bound to the reader, or every row for a holder of the named <paramref name="permission"/>; null when the reader does not hold it. No read right is asked without one.</summary>
     public static async Task<RecordType?> RowsForAsync(IServiceProvider scope, RecordType type, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        // SCRUM-1398: a named permission opens nothing of a model with fixed access
+        // a named permission opens nothing of a model with fixed access
         if (type.Fixed && !await CanReadAsync(scope, type, roles, ct)) return null;
         if (string.IsNullOrEmpty(permission) || type.Fixed) return await RecordRowAccess.BindAsync(scope, type, roles, ct);
         if (!await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(type), type.Key, permission, roles, ct)) return null;
@@ -69,13 +69,13 @@ public static class RecordAccess
         => !string.IsNullOrEmpty(permission) || await CanReadAsync(scope, type, roles, ct) ? await RowsForAsync(scope, type, permission, roles, ct) : null;
 
     /// <summary>
-    /// SCRUM-1250 (wave 2d): <c>"allRows": true</c> in a record grid: the source reads every row its <c>where</c> keeps, without the model's row access (its read permission and the source's own
+    /// <c>"allRows": true</c> in a record grid: the source reads every row its <c>where</c> keeps, without the model's row access (its read permission and the source's own
     /// permission stay). Only for a list or count whose where is bound by a request parameter or by the signed-in user, or that names a permission (<see cref="CheckAllRows"/>): what is related to
     /// one record that every reader may see, or what is the user's own.
     /// </summary>
     public static bool AllRows(IReadOnlyDictionary<string, string?> parameters) => string.Equals(parameters.GetValueOrDefault("allRows"), "true", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The definition check of <c>allRows</c>: true, with a <see cref="Permission"/> or a where bound to the request or the signed-in user (<see cref="WhereWords.IsBound"/>), so nobody reads the whole model by leaving a parameter out (SCRUM-1417).</summary>
+    /// <summary>The definition check of <c>allRows</c>: true, with a <see cref="Permission"/> or a where bound to the request or the signed-in user (<see cref="WhereWords.IsBound"/>), so nobody reads the whole model by leaving a parameter out .</summary>
     public static void CheckAllRows(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["allRows"] is not { } node) return;
@@ -84,7 +84,7 @@ public static class RecordAccess
             errors.Required("/allRows", "A source that reads every row names a permission, or a where with a parameter the request must give (param:name, not param:name?) or a user value ($userEmployee): it never reads the whole model.");
     }
 
-    /// <summary>SCRUM-1283: <see cref="ReadGateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
+    /// <summary><see cref="ReadGateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
     public static async Task<bool> MayReadAsync(IServiceScopeFactory scopes, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
@@ -100,7 +100,7 @@ public static class RecordAccess
         return type is not null && await CanReadAsync(scope.ServiceProvider, type, invocation.Roles, ct);
     }
 
-    /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or (SCRUM-1258) <c>model</c> for a model of the redesign.</summary>
+    /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or <c>model</c> for a model of the redesign.</summary>
     internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : "record-type";
 }
 
@@ -174,7 +174,7 @@ internal static class RecordDb
 /// <summary>The fields and system columns of a record type by name, as field descriptions.</summary>
 public static class RecordFields
 {
-    /// <summary>SCRUM-1003 (bilingual rule): the column of a field as a reader in <paramref name="culture"/> sees it: for a Persian reader the Persian twin (<c>{name}Fa</c>) when it is not empty, else the
+    /// <summary>The column of a field as a reader in <paramref name="culture"/> sees it: for a Persian reader the Persian twin (<c>{name}Fa</c>) when it is not empty, else the
     /// field itself. Used for what is shown and sorted, never for what is written or filtered.</summary>
     public static string Shown(RecordType type, string name, string? culture)
         => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) && type.Twin(name) is { } twin
@@ -187,13 +187,13 @@ public static class RecordFields
     private static readonly Dictionary<string, RecordField> SystemFields = Columns(("id", "number"), ("recordKey", "choice"), ("isActive", "bool"),
         ("createdAtUtc", "datetime"), ("createdBy", "user"), ("updatedAtUtc", "datetime"), ("updatedBy", "user"));
 
-    /// <summary>SCRUM-1258: the system columns of a model by their slugs (<see cref="RecordSql.ModelSystemColumns"/>); SCRUM-1303 (G-RD): record-key as a record type's recordKey.</summary>
+    /// <summary>The system columns of a model by their slugs (<see cref="RecordSql.ModelSystemColumns"/>); Record-key as a record type's recordKey.</summary>
     private static readonly Dictionary<string, RecordField> ModelSystemFields = Columns(("id", "number"), ("record-key", "choice"), ("is-active", "bool"),
         ("created-at", "datetime"), ("created-by", "user"), ("updated-at", "datetime"), ("updated-by", "user"));
 
     private static Dictionary<string, RecordField> SystemOf(RecordType type)
-        => type.Adopt is { } adopt   // SCRUM-1302 (A7): an adopted model has its id and the system columns it maps
-            ? ModelSystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key) || (adopt.Absent.Contains(s.Key) && ModelAdoptions.Required.Contains(s.Key)))   // SCRUM-1250 (P2): read as a constant
+        => type.Adopt is { } adopt   // an adopted model has its id and the system columns it maps
+            ? ModelSystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key) || (adopt.Absent.Contains(s.Key) && ModelAdoptions.Required.Contains(s.Key)))   // read as a constant
                 .ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal)
             : type.IsModel ? ModelSystemFields : SystemFields;
 
@@ -220,14 +220,14 @@ public static class RecordFields
     /// <summary>The structural check of a data source or action naming a record type: the key and the shape of the names (the names themselves are checked against the record type when it runs).</summary>
     public static void CheckKey(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (Str(parameters?["recordType"]) is not { } key || !RecordSql.IsTypeKey(key))   // SCRUM-1258: or the address m.x of a model
+        if (Str(parameters?["recordType"]) is not { } key || !RecordSql.IsTypeKey(key))   // or the address m.x of a model
             errors.Required("/recordType", "parameters.recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model).");
     }
 
     public static void CheckNames(IEnumerable<string> names, string at, List<DefinitionFieldError> errors)
     {
         foreach (var n in names)
-            if (!RecordSql.IsName(n)) errors.InvalidName(at, $"'{n}' is not a field name.");   // SCRUM-1258: a slug names a field of a model
+            if (!RecordSql.IsName(n)) errors.InvalidName(at, $"'{n}' is not a field name.");   // a slug names a field of a model
     }
 }
 

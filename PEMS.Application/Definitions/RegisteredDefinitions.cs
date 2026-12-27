@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1245: the definitions the product brings along beside those of its modules (<c>Registered/{kind}/{key}.json</c>, embedded): the component templates (<c>entity-list</c>, <c>related-table</c>, ...) and the layouts
+/// the definitions the product brings along beside those of its modules (<c>Registered/{kind}/{key}.json</c>, embedded): the component templates (<c>entity-list</c>, <c>related-table</c>, ...) and the layouts
 /// (<c>list-page</c>, <c>detail-page</c>, ...). They are composite components: pages keep naming them as before (<c>"template"</c>, <c>"def:{key}"</c>, <c>"layout"</c>).
 /// The definition stores serve a stored definition first; only when none is stored (no row, nothing in the files) is the registered one served. So a definition in the database,
 /// a customised row or an administrator's own definition of the same key always wins, and the kinds <c>component</c> and <c>layout</c> stay editable as data.

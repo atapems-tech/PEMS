@@ -22,7 +22,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A data source is an object.")];
         root = DefinitionRoles.CheckHead(root, Allowed, "a data source", errors);
         var kind = Str(root["kind"]);
-        if (kind != "grid" && root[OpenedAction.Property] is not null) errors.Overlap("/opened", "Only a grid data source has opened.");   // SCRUM-1082
+        if (kind != "grid" && root[OpenedAction.Property] is not null) errors.Overlap("/opened", "Only a grid data source has opened.");
         switch (kind)
         {
             case "static":
@@ -44,7 +44,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
             case "grid":
                 CheckProvider(root, _grids, p => p.ValidateParameters(root["parameters"] as JsonObject), "grid data source", "grid data provider", errors);
                 if (root["items"] is not null) errors.Overlap("/items", "A grid data source has no inline items.");
-                if (root[OpenedAction.Property] is { } opened && string.IsNullOrEmpty(Str(opened))) errors.WrongType("/opened", "opened is the key of an action.");   // SCRUM-1082
+                if (root[OpenedAction.Property] is { } opened && string.IsNullOrEmpty(Str(opened))) errors.WrongType("/opened", "opened is the key of an action.");
                 break;
             default:
                 errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is static, provider or grid."));
@@ -90,7 +90,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         root = DefinitionRoles.CheckHead(root, Allowed, "an action", errors);
         var kind = Str(root["kind"]);
         var handler = Str(root["handler"]);
-        if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // SCRUM-1236: only what differs from the conventional action of the key
+        if (kind == ActionConventions.Kind) ValidateOverride(root, errors);   // only what differs from the conventional action of the key
         else if (kind != "handler") errors.Add(new("/kind", "unknown-kind", "Def_Err_Kind", "kind is handler, or convention for the standard action of a record type."));
         else if (string.IsNullOrEmpty(handler)) errors.Required("/handler", "An action needs a handler key.");
         else if (!_handlers.TryGetValue(handler, out var registered)) errors.Add(new("/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handler}' is not a registered action handler."));
@@ -121,7 +121,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
 
     /// <summary>
-    /// SCRUM-1236: an override of a conventional action names no handler (the key's verb names it) and no record type (the key names it); its parameters are checked as the record handlers check
+    /// an override of a conventional action names no handler (the key's verb names it) and no record type (the key names it); its parameters are checked as the record handlers check
     /// theirs (names, required, defaults, unique, deny, deactivate, field), with no map required. That the key is conventional and its record type exists is checked when it runs.
     /// </summary>
     private void ValidateOverride(JsonObject root, List<DefinitionFieldError> errors)
@@ -138,7 +138,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
             errors.InvalidName("/parameters/field", "field is a bool field (isActive when omitted).");
     }
 
-    /// <summary>SCRUM-1236: the shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's verb and record type).</summary>
+    /// <summary>The shipper may retire a System action that is no longer shipped when the convention of its key says the same (a record action of the key's verb and record type).</summary>
     public bool SupersededByConvention(string key, string payloadJson)
         => JsonNode.Parse(payloadJson) is JsonObject root && ActionConventions.IsRecordActionOfKey(key, root);
 }

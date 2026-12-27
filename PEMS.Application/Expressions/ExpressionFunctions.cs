@@ -49,7 +49,7 @@ public static partial class ExpressionCompiler
             catch (ArgumentException) { throw Wrong($"The pattern of {name} is not a valid pattern."); }
         }
 
-        /// <summary>SCRUM-1250 (wave 2, P10): a list of texts of the user root (user.roles, user.permissions); empty when the context has none.</summary>
+        /// <summary>A list of texts of the user root (user.roles, user.permissions); empty when the context has none.</summary>
         public IEnumerable<string> OfUser(string list)
             => Context.Roots.GetValueOrDefault("user") is IReadOnlyDictionary<string, object?> user && user.GetValueOrDefault(list) is IList texts ? texts.OfType<string>() : [];
 
@@ -75,42 +75,42 @@ public static partial class ExpressionCompiler
             ["contains"] = new(2, 2, a => a[0] is string s && a[1] is string part ? s.Contains(part, StringComparison.Ordinal) : Items(a[0]).Any(e => Eval.Equal(e, a[1]))),
             ["startsWith"] = new(2, 2, a => a[0] is string s && a[1] is string part && s.StartsWith(part, StringComparison.Ordinal)),
             ["endsWith"] = new(2, 2, a => a[0] is string s && a[1] is string part && s.EndsWith(part, StringComparison.Ordinal)),
-            ["isLetter"] = new(1, 1, a => a[0] is string { Length: > 0 } s && s.EnumerateRunes().All(Rune.IsLetter)),   // SCRUM-1093: every character (Unicode code point) is a letter, in any script
+            ["isLetter"] = new(1, 1, a => a[0] is string { Length: > 0 } s && s.EnumerateRunes().All(Rune.IsLetter)),   // every character (Unicode code point) is a letter, in any script
             ["lower"] = OfText(s => s.ToLowerInvariant()),
             ["upper"] = OfText(s => s.ToUpperInvariant()),
             ["trim"] = OfText(s => s.Trim()),
             ["normalize"] = OfText(Normalize),
             ["digits"] = OfText(s => string.Concat(s.Where(char.IsAsciiDigit))),
-            ["alphanumeric"] = OfText(s => string.Concat(s.Where(char.IsLetterOrDigit))),   // SCRUM-1069: only the letters and digits (two codes compared without their separators)
+            ["alphanumeric"] = OfText(s => string.Concat(s.Where(char.IsLetterOrDigit))),   // only the letters and digits (two codes compared without their separators)
             ["collapse"] = OfText(Collapse),
-            ["plainText"] = OfText(HtmlText),   // SCRUM-1082: the words of a rich text, without its tags
+            ["plainText"] = OfText(HtmlText),   // the words of a rich text, without its tags
             ["text"] = new(1, 1, a => a[0] switch { null => "", bool b => b ? "true" : "false", double d => NumberText(d), string s => s, _ => throw a.Wrong($"text cannot show {Eval.Kind(a[0])}.") }),
             ["left"] = new(2, 2, a => a[0] is null ? null : a.Text(0)[..Taken(a)]),
             ["right"] = new(2, 2, a => a[0] is null ? null : a.Text(0)[^Taken(a)..]),
             ["padLeft"] = new(2, 3, PadLeft),
-            ["replace"] = new(3, 3, Replace),   // SCRUM-1350
+            ["replace"] = new(3, 3, Replace),
             ["before"] = new(2, 2, a => Parted(a, (whole, at, _) => at < 0 ? whole : whole[..at])),   // the text before the first separator; all of it when it has none
             ["after"] = new(2, 2, a => Parted(a, (whole, at, length) => at < 0 ? "" : whole[(at + length)..])),   // the text after it; "" when it has none
-            ["without"] = new(3, 3, Without),   // SCRUM-1385
+            ["without"] = new(3, 3, Without),
             ["matches"] = new(2, 2, a => a.Fit(whole: true)?.Success),
-            ["firstMatch"] = new(2, 2, a => a.Fit(whole: false) is { Success: true, Length: > 0 } hit ? hit.Value : null),   // SCRUM-1349: the first part of the text that fits the pattern
+            ["firstMatch"] = new(2, 2, a => a.Fit(whole: false) is { Success: true, Length: > 0 } hit ? hit.Value : null),   // the first part of the text that fits the pattern
             ["isUrl"] = new(1, 1, a => a[0] is string { Length: > 0 } url && IsUrl(url)),
-            // SCRUM-1145: the distinct {{name}} tokens (letters only, as the letter templates read them) of one or more texts, in order of first use; a null text has none
+            // the distinct {{name}} tokens (letters only, as the letter templates read them) of one or more texts, in order of first use; a null text has none
             ["tokens"] = new(1, Any, a => a.Values.SelectMany(v => TokenPattern.Matches(a.Text(v)).Select(m => m.Groups[1].Value)).Distinct(StringComparer.Ordinal).ToList<object?>()),
-            // SCRUM-1080: fillTokens(text, 'Name', value, ...): each {{Name}} of the text (any case) as its value; a token without a value (null, or not named) stays as typed.
+            // fillTokens(text, 'Name', value, ...): each {{Name}} of the text (any case) as its value; a token without a value (null, or not named) stays as typed.
             // fillTokensHtml is the same for a rich text: the values are encoded, so what a user typed never becomes a tag
             ["fillTokens"] = new(3, Any, a => FillTokens(a, value => value)),
             ["fillTokensHtml"] = new(3, Any, a => FillTokens(a, value => value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;").Replace("'", "&#39;"))),
 
             ["number"] = new(1, 1, a => a[0] is string s ? Parsed(Normalize(s)) : a[0] as double?),
             ["round"] = new(1, 2, a => a[0] is null ? null : Rounded(a)),   // an exact half goes away from zero
-            ["roundEven"] = new(1, 2, a => a[0] is null ? null : Rounded(a, toEven: true)),   // SCRUM-1385: to the even neighbour
-            ["grouped"] = new(1, 2, Grouped),   // SCRUM-1364
+            ["roundEven"] = new(1, 2, a => a[0] is null ? null : Rounded(a, toEven: true)),   // to the even neighbour
+            ["grouped"] = new(1, 2, Grouped),
             ["abs"] = new(1, 1, a => a[0] is null ? null : Math.Abs(a.Number(0))),
             ["min"] = new(1, Any, a => Extreme(a, texts => texts.First(), numbers => numbers.Min())),
             ["max"] = new(1, Any, a => Extreme(a, texts => texts.Last(), numbers => numbers.Max())),
             ["sum"] = new(1, 1, a => a[0] is IList list ? list.Cast<object?>().Where(e => e is not null).Sum(e => a.Number(e)) : null),
-            ["except"] = new(2, 2, Except),   // SCRUM-1145
+            ["except"] = new(2, 2, Except),
 
             ["today"] = new(0, 0, a => Iso(a.Context.Now)),
             ["now"] = new(0, 0, a => IsoTime(a.Context.Now)),
@@ -119,12 +119,11 @@ public static partial class ExpressionCompiler
             ["addDays"] = new(2, 2, a => a.Date(0) is { } d && a[1] is double days ? Iso(d.AddDays(days)) : null),
             ["diffDays"] = new(2, 2, a => (a.Date(0) - a.Date(1))?.TotalDays),
             ["addWorkingDays"] = new(2, 3, AddWorkingDays),
-            ["addHours"] = new(2, 2, a => a.Moment(0) is { } d && a[1] is double hours ? IsoTime(d.AddHours(hours)) : null),   // SCRUM-1250 (wave 3): a date-time, or a date, plus hours (fractions allowed)
-            ["diffHours"] = new(2, 2, a => (a.Moment(0) - a.Moment(1))?.TotalHours),   // SCRUM-1373: as diffDays, with the time of day (a date = midnight)
-            // SCRUM-1133: the date-time read as universal time, in the time of the server (the engine keeps the times of the flow history universal); a date alone is none
+            ["addHours"] = new(2, 2, a => a.Moment(0) is { } d && a[1] is double hours ? IsoTime(d.AddHours(hours)) : null),   // a date-time, or a date, plus hours (fractions allowed)
+            ["diffHours"] = new(2, 2, a => (a.Moment(0) - a.Moment(1))?.TotalHours),   // as diffDays, with the time of day (a date = midnight)
+            // the date-time read as universal time, in the time of the server (the engine keeps the times of the flow history universal); a date alone is none
             ["localTime"] = new(1, 1, a => a[0] is string { Length: > 10 } && a.Moment(0, DateTimeStyles.AssumeUniversal) is { } local ? IsoTime(local) : null),
 
-            // SCRUM-1250 (wave 2, P10)
             ["hasRole"] = new(1, 1, a => a[0] is string role && a.OfUser("roles").Contains(role, StringComparer.Ordinal)),
             ["hasPermission"] = new(1, 1, a => a[0] is string permission && (a.Context.Permissions ?? a.OfUser("permissions")).Contains(permission, StringComparer.Ordinal)),
         };
@@ -164,7 +163,7 @@ public static partial class ExpressionCompiler
             return (Rounded(a) + 0d).ToString("N" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);   // + 0: no "-0"
         }
 
-        /// <summary>SCRUM-1082: of texts, so of dates too, the first or the last in the order "&lt;" uses; else of numbers. Nulls are passed over.</summary>
+        /// <summary>Of texts, so of dates too, the first or the last in the order "&lt;" uses; else of numbers. Nulls are passed over.</summary>
         private static object? Extreme(FunctionArgs a, Func<IEnumerable<string>, string> ofTexts, Func<List<double>, double> ofNumbers)
         {
             var given = a.Values.Where(v => v is not null).ToList();
@@ -260,7 +259,7 @@ public static partial class ExpressionCompiler
             return (end < 0 ? name : name[..end]).ToString();
         }
 
-        /// <summary>SCRUM-1082: the words of a rich text: a block tag (p, div, li, br ...) is a space and a tag inside a line (b, span, a ...) is nothing, the entities an editor writes are their characters, white space is one space.</summary>
+        /// <summary>The words of a rich text: a block tag (p, div, li, br ...) is a space and a tag inside a line (b, span, a ...) is nothing, the entities an editor writes are their characters, white space is one space.</summary>
         private static string HtmlText(string html)
         {
             var text = new StringBuilder(html.Length);

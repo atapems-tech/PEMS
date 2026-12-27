@@ -8,7 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1069: what a flow needs when its approval route is worked out from the record and the organisation (all optional, none names a module or a model):
+// what a flow needs when its approval route is worked out from the record and the organisation (all optional, none names a module or a model):
 //
 //   "facts": { "spare-review": { "lookup": "section", "field": "requires-spare-parts-review", "none": true }, "Region": { "field": "region" } }
 //       values the flow reads besides the record's own fields: a field of the row a lookup points to, or a field of the record under another name; none: the value when there is nothing to read.
@@ -56,7 +56,7 @@ public static class ModelFlowRouting
     /// <summary>Whether the transition is taken by who passes its gate, not by the candidates of the status it leaves.</summary>
     public static bool ByGate(JsonObject transition) => Str(transition["by"]) == "gate";
 
-    /// <summary>SCRUM-1399: whether the transition is taken only by a step of an action that names it (<see cref="WorkflowCancelAction"/>), never offered to a user.</summary>
+    /// <summary>Whether the transition is taken only by a step of an action that names it (<see cref="WorkflowCancelAction"/>), never offered to a user.</summary>
     public static bool ByStep(JsonObject transition) => Str(transition["by"]) == "step";
 
     /// <summary>The checks of the inputs of this file in a flow (called by the flow's own check; the enter effects are checked there, as any effect).</summary>

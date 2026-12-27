@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-767: the one transaction of a record or model-flow write. The product connects with EnableRetryOnFailure, which refuses every command inside a transaction opened outside the context's
+/// the one transaction of a record or model-flow write. The product connects with EnableRetryOnFailure, which refuses every command inside a transaction opened outside the context's
 /// execution strategy, so the engine never calls BeginTransactionAsync itself. Inside a transaction that is already open (an <c>action.steps</c>, a publish) the body joins it and the caller commits.
 /// </summary>
 internal static class RecordTransaction
@@ -24,7 +24,7 @@ internal static class RecordTransaction
             {
                 await using var own = await db.Database.BeginTransactionAsync(ct);
                 var done = await body();
-                // SCRUM-1250: the knowledge-base entries of the committed writes go to the indexer
+                // the knowledge-base entries of the committed writes go to the indexer
                 if (commit(done)) { await own.CommitAsync(ct); RecordIndexPending.Release(db); ActionAfterCommit.Release(db); }
                 else { RecordIndexPending.Discard(db); ActionAfterCommit.Discard(db); }
                 return done;

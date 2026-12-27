@@ -4,12 +4,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1080: action.run (a step): runs another action of the store with the values of the step, so the steps two buttons share are written once (save the letter; save it and send it).
+// action.run (a step): runs another action of the store with the values of the step, so the steps two buttons share are written once (save the letter; save it and send it).
 //   { "as": "saved", "handler": "action.run", "parameters": { "action": "letter-compose-store" }, "values": { "reason": "literal:Draft" } }
 // The other action is asked for its own right (its permission and the gates of its steps), runs in the transaction of the calling action, and its refusal is the refusal of the whole. The step returns
 // what the other action returned (step:saved.done.id). Its success text, redirect and confirmation by a security key are not used; an action that asks for such a confirmation is refused. An action
 // that is run this way runs no third one.
-// "askWhenRun": true (SCRUM-1374) is for a step with a when, one of several ways an action can go: the right to the other action is asked when the step runs, not before, so a user without it
+// "askWhenRun": true is for a step with a when, one of several ways an action can go: the right to the other action is asked when the step runs, not before, so a user without it
 // can still go the other ways.
 
 public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.run")), IActionHandler, IAccessGate<ActionInvocation>
@@ -17,7 +17,7 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandl
     public const string HandlerKey = "action.run", AskWhenRun = "askWhenRun";
     private static readonly AsyncLocal<bool> Inside = new();
 
-    /// <summary>SCRUM-1374: an action judged from here on is not run by this step but starts on its own (action.queue); it holds for the calling async method only.</summary>
+    /// <summary>An action judged from here on is not run by this step but starts on its own (action.queue); it holds for the calling async method only.</summary>
     internal static void StartFresh() => Inside.Value = false;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)

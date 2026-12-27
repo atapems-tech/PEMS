@@ -12,18 +12,18 @@ namespace PEMS.Web.Definitions;
 
 // When the reminders run: their options, their times and the services that wake them.
 
-/// <summary>appsettings <c>"RecordReminders": { "Enabled": true, "RunAtLocalTime": "07:00", "Culture": "fa" }</c>: on by default (a record type without reminders sends nothing).</summary>
+/// <summary>Appsettings <c>"RecordReminders": { "Enabled": true, "RunAtLocalTime": "07:00", "Culture": "fa" }</c>: on by default (a record type without reminders sends nothing).</summary>
 public sealed class RecordReminderOptions
 {
     public bool Enabled { get; set; } = true;
     public string RunAtLocalTime { get; set; } = "07:00";
     public string Culture { get; set; } = "fa";
 
-    /// <summary>SCRUM-1080: how often the reminders with <c>at</c> are looked at, in minutes; 0 = never.</summary>
+    /// <summary>How often the reminders with <c>at</c> are looked at, in minutes; 0 = never.</summary>
     public int TimedIntervalMinutes { get; set; } = 5;
 }
 
-/// <summary>SCRUM-1080: the run of the reminders with a time of their own (<c>at</c>), every <see cref="RecordReminderOptions.TimedIntervalMinutes"/> (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
+/// <summary>The run of the reminders with a time of their own (<c>at</c>), every <see cref="RecordReminderOptions.TimedIntervalMinutes"/> (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
 public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options, ILogger<RecordTimedReminderBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -61,7 +61,7 @@ public static class ReminderSchedule
     }
 }
 
-/// <summary>SCRUM-1210: the daily run of the record reminders, at the set time (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
+/// <summary>The daily run of the record reminders, at the set time (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
 public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options, ILogger<RecordReminderBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -82,7 +82,7 @@ public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes,
         }, stoppingToken);
     }
 
-    /// <summary>SCRUM-1385: the times of the reminders; the time of the setting alone when they cannot be read.</summary>
+    /// <summary>The times of the reminders; the time of the setting alone when they cannot be read.</summary>
     private async Task<IReadOnlyList<TimeSpan>> TimesAsync(TimeSpan setting, CancellationToken ct)
     {
         try

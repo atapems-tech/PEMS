@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a): the change set, checked as a whole, published in one transaction, undone as a whole. Check: the validation of every draft together (a reference or a
+// the change set, checked as a whole, published in one transaction, undone as a whole. Check: the validation of every draft together (a reference or a
 // parent that is in the same set counts), the impact report, preview links and the planned SQL (the applier's dry run). Publish: every draft published, the schema of every module the set touches
 // applied, the ledger written with the set and the set marked published, in one database transaction; when any part fails nothing is published and the caches drop what they read inside it.
 // Undo: the version each definition had before the set is published again; a definition the set published first is published no more; a field the set added to a model stays as a retired
@@ -84,7 +84,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
             var first = run.Done.First(r => r.Result == "failed");
             return ChangeSetOutcome.Refused(ChangeSetText.Of("changeSet.schemaFailed", first.Change.Change, first.Change.Target, first.Error));
         }
-        if (run.Problems.FirstOrDefault(p => !InstallNote.Is(p)) is { } waits) await InstallRecord.ReopenAsync(db, $"change set {id} was {done}: {waits}", ct);   // SCRUM-1397: the next start tries it again
+        if (run.Problems.FirstOrDefault(p => !InstallNote.Is(p)) is { } waits) await InstallRecord.ReopenAsync(db, $"change set {id} was {done}: {waits}", ct);   // the next start tries it again
         return null;
     }
 
@@ -104,7 +104,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
     }
 
     /// <summary>
-    /// SCRUM-767: the two-person rule (SCRUM-808) of the definitions a container holds: a protected form, page, action, permission set and so on that a draft of the set changes is published by
+    /// the two-person rule of the definitions a container holds: a protected form, page, action, permission set and so on that a draft of the set changes is published by
     /// another person than the one who made the draft, as before it moved into its container. The module, model, screen or workflow itself has no such rule in a change set.
     /// </summary>
     public async Task<ChangeSetOutcome?> SecondPersonAsync(IReadOnlyList<ChangeSetItem> drafts, string actor, CancellationToken ct = default)
@@ -118,11 +118,11 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         return null;
     }
 
-    // ------------------------------------------------------------------ one definition (SCRUM-1261)
+    // ------------------------------------------------------------------ one definition
 
     /// <summary>
-    /// SCRUM-1261: a module, model, screen or workflow published on its own (the workbench, the REST API) goes through the change set that holds its draft (a draft no set holds yet joins the
-    /// publisher's open set first): a set with no other draft is checked and published as a whole; out of an open set with other drafts this one is taken and published alone (SCRUM-1420), the others
+    /// a module, model, screen or workflow published on its own (the workbench, the REST API) goes through the change set that holds its draft (a draft no set holds yet joins the
+    /// publisher's open set first): a set with no other draft is checked and published as a whole; out of an open set with other drafts this one is taken and published alone, the others
     /// stay drafts. When it cannot go alone it goes back to its set, and the answer says why. Null when the definition is not published through a change set (another kind or app, no draft, or no change set tables yet).
     /// </summary>
     public async Task<ChangeSetOutcome?> PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct = default)
@@ -175,7 +175,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
 
     /// <summary>
     /// Publishes again the version each definition of a published set had before it; a definition the set published first is published no more; a model keeps the fields the set added as retired
-    /// (hidden) fields, so no column and no data is lost; SCRUM-1418: a type the set changed changes back with its values. Refused when a definition was published again after the set or has an open draft.
+    /// (hidden) fields, so no column and no data is lost; A type the set changed changes back with its values. Refused when a definition was published again after the set or has an open draft.
     /// </summary>
     public async Task<ChangeSetOutcome> UndoAsync(int id, string actor, CancellationToken ct = default)
     {
@@ -207,7 +207,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
                 var mine = previous is null ? null : await definitions.GetVersionAsync(defId, item.Version, ct);
                 if (await GoBackAsync(step, actor, note, ct) is { } refused) return refused;
                 if (ScopeRefusal(scope) is { } failed) return failed;
-                // SCRUM-767: what the undo changes back (a definition that is published no more has nothing to apply)
+                // what the undo changes back (a definition that is published no more has nothing to apply)
                 if (mine is { Success: true } && await PublishedAsync(defId, ct) is { } now) changed.AddRange(DefinitionMembers.Changed(item.Kind, item.Key, mine.Value!.PayloadJson, now));
             }
             var modules = steps.Where(s => s.Item.Kind == SlugKinds.Model).Select(s => s.Item.Module).Distinct(StringComparer.Ordinal).ToList();
@@ -289,7 +289,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
 
     /// <summary>
     /// Runs <paramref name="body"/> in one database transaction (inside the execution strategy) with the publish scope of the set: a refusal or an exception rolls everything back. Afterwards the
-    /// definition caches drop what they read inside it; a schema change that was rolled back is written to the ledger as failed. SCRUM-767: what the body says it changed is told once to what
+    /// definition caches drop what they read inside it; a schema change that was rolled back is written to the ledger as failed. What the body says it changed is told once to what
     /// follows a publish (<see cref="IDefinitionsChanged"/>), after the commit and outside the scope; not when the set failed.
     /// </summary>
     public async Task<ChangeSetOutcome?> InTransactionAsync(int id, string actor, Func<DefinitionPublishScope, List<SchemaResult>, List<ChangedDefinition>, Task<ChangeSetOutcome?>> body,
@@ -305,7 +305,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
             {
                 using var inner = DefinitionPublishScope.Begin(id);
                 failure = await body(inner, rolledBack, changed);
-                if (failure is null && changed.Count > 0)   // the action's transaction is still open: what follows opens its own connection, so it cannot run here; the next start installs again (SCRUM-1397)
+                if (failure is null && changed.Count > 0)   // the action's transaction is still open: what follows opens its own connection, so it cannot run here; the next start installs again
                 {
                     await InstallRecord.ReopenAsync(db, $"change set {id} was published inside a larger action.", ct);
                     log.LogInformation("Change set {Id} is part of a larger action: the next start applies the module data of what it changed.", id);
@@ -334,7 +334,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         finally
         {
             if (!joined) db.ChangeTracker.Clear();
-            cache.Forget();   // SCRUM-767: everything read inside it, also the old keys the containers of the set give
+            cache.Forget();   // everything read inside it, also the old keys the containers of the set give
         }
         if (failure is null) await FollowAsync(id, changed, actor);
         if (failure is not null && rolledBack.Count > 0)

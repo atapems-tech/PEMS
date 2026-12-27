@@ -4,7 +4,7 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (ERP round 1): the two day operators of a fixed <c>where</c> (<see cref="WhereWords"/>), for the rows of one day:
+/// the two day operators of a fixed <c>where</c> (<see cref="WhereWords"/>), for the rows of one day:
 /// <c>"where": { "PlannedStart": { "beforeDayEnd": "param:date?" }, "PlannedFinish": { "afterDayStart": "param:date?" } }</c> keeps the rows whose start is before the end of the day and
 /// whose end is after its start (a span that touches the day). The value is <c>"$today"</c>, today moved by whole days (<c>"$today-90d"</c>, <c>"$today+364d"</c>, at most 36500), a date
 /// (<c>2026-12-23</c>; a time part is dropped) or a parameter; a missing or blank OPTIONAL

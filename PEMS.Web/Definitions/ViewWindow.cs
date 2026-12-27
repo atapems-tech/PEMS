@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 
 // What a view asks: the move of a card, the days it shows, the rule of two rows that may not overlap.
 
-// SCRUM-1293 (IB1a of SCRUM-1250, E2-B, spec reports/e2-slice-specs-2026-12-11.md IB1 and ruling 2): the board and the calendar on models, the pure parts. The existing data-view component (kanban,
+// the board and the calendar on models, the pure parts. The existing data-view component (kanban,
 // calendar, timeline) shows them unchanged; what a model needs is a server-side source and two movers:
 // - the model-view provider (IB1b) adds to each row of the model's grid source the statuses the card may be dropped on (allowed), its flags (conflict) and its row version;
 // - workflow.move (IB1b) takes the single transition from the row's status to the column it was dropped on, through ModelFlows.MoveAsync;

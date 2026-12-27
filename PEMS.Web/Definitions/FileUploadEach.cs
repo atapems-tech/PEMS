@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374 (batch B10): file.upload-each (a step): stores every file of a form field that takes more than one, and runs the same steps for each stored file:
+// file.upload-each (a step): stores every file of a form field that takes more than one, and runs the same steps for each stored file:
 //   { "as": "files", "handler": "file.upload-each", "parameters": {
 //       "field": "files", "profile": "attachment", "folder": "scans", "maxFileMb": 50, "maxFiles": 50, "required": true,
 //       "steps": [ { "as": "row", "handler": "record.create", "parameters": { ... }, "values": { "path": "field:key", "name": "field:fileName" } }, ... ] } }

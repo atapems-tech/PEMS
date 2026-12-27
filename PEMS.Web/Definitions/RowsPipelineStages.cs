@@ -5,7 +5,7 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1089 (batch B5): the stages of the data source rows-pipeline (RowsPipeline.cs) as pure functions over rows in memory; nothing here reads a source. One stage is an object with one key:
+// the stages of the data source rows-pipeline (RowsPipeline.cs) as pure functions over rows in memory; nothing here reads a source. One stage is an object with one key:
 //   split    { column, as, separator? }              one row per part of a list text (",", trimmed); a row whose text is empty is left out
 //   where    "expression over row and param"         keeps the rows for which it holds (one that cannot be worked out does not hold)
 //   compute  { name: "expression" | { calc, ... } }    adds columns in order (a later one may read an earlier one); calc: days or hours { from, to } with the time of day, ln, exp { of }, pow { of, by }
@@ -15,9 +15,9 @@ namespace PEMS.Web.Definitions;
 //   window   { by?, order, columns: { name: { calc, of? } } }   a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count
 //   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
 //   unpivot  { columns, name?, value?, skipEmpty? }  one row per named column of a row: its name (in "key") and its value (in "value"), beside the other columns (a row of totals as a list)
-//   texts    { name: { of, texts: { "Open": { fa, en } } } }  the text of a code in the reader's language ({column} in it is that column of the row, SCRUM-1385); a value without an entry stays as it is
+//   texts { name: { of, texts: { "Open": { fa, en } } } } the text of a code in the reader's language ({column} in it is that column of the row); a value without an entry stays as it is
 //   ancestors, simulate                               a series of values made from a row (RowsPipelineSeries.cs)
-//   stages   "order-lines-shown"                     the stages of that source in this place, put in before the run (ParameterStages.cs, SCRUM-1427)
+//   stages "order-lines-shown" the stages of that source in this place, put in before the run (ParameterStages.cs)
 //   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
 {
@@ -51,7 +51,7 @@ public static class RowsPipelineStages
                 "sort" => Sorted(rows, (JsonArray)node!),
                 "limit" => rows.Take(node!.GetValue<int>()).ToList(),
                 "select" => rows.Select(r => ((JsonObject)node!).ToDictionary(c => c.Key, c => r.GetValueOrDefault(Str(c.Value)!), StringComparer.Ordinal)).ToList(),
-                "stages" => throw new PEMS.Application.Grids.GridQueryException($"The stages of the data source '{Str(node)}' could not be read."),   // SCRUM-1427: they are put in before the run
+                "stages" => throw new PEMS.Application.Grids.GridQueryException($"The stages of the data source '{Str(node)}' could not be read."),   // they are put in before the run
                 _ => rows,
             };
         }
@@ -125,11 +125,11 @@ public static class RowsPipelineStages
         return rows;
     }
 
-    // SCRUM-1067: the rows of a second source below the first ones
+    // the rows of a second source below the first ones
     private static List<Dictionary<string, object?>> Union(List<Dictionary<string, object?>> rows, List<Dictionary<string, object?>> others, JsonObject stage)
         => rows.Concat(others.Select(o => stage["columns"] is JsonObject columns ? columns.ToDictionary(c => c.Key, c => o.GetValueOrDefault(Str(c.Value)!), StringComparer.Ordinal) : new(o, StringComparer.Ordinal))).ToList();
 
-    // SCRUM-1067: a row of totals as the rows of a list
+    // a row of totals as the rows of a list
     private static List<Dictionary<string, object?>> Unpivot(List<Dictionary<string, object?>> rows, JsonObject stage)
     {
         var columns = EntityJson.Names(stage["columns"]);
@@ -201,7 +201,7 @@ public static class RowsPipelineStages
             "max" => values.Order(ByValue).Last(),
             "first" => values[0],
             "last" => values[^1],
-            "join" => string.Join(Str(measure["separator"]) ?? ", ", values.Select(Text)),   // SCRUM-1080: the texts of the rows as one text, in their order
+            "join" => string.Join(Str(measure["separator"]) ?? ", ", values.Select(Text)),   // the texts of the rows as one text, in their order
             _ => null,
         };
     }

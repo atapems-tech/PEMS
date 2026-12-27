@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1305 (E2-A, IA3): the import profile, which is the parameters of the <c>record.import.stage</c> action (G2). Its v2 properties are checked here at load, each at its pointer.
+/// the import profile, which is the parameters of the <c>record.import.stage</c> action (G2). Its v2 properties are checked here at load, each at its pointer.
 /// The other staged-import actions name it with <c>"profile": "&lt;the stage action's key&gt;"</c> and read it from the published stage action (<see cref="OfAsync"/>); a batch staged
 /// without a profile (its <c>profileKey</c> is the target type's key, every AVL batch) keeps the action's own parameters (<see cref="ForBatch"/>).
 /// </summary>
@@ -154,12 +154,12 @@ public static class StagedImportProfile
         errors.Expect(p["template"], v => v is JsonObject t && t["example"] is null or JsonObject && t["order"] is null or JsonArray, "/template", "template is { example: { field: value } }.");
         errors.Expect(p["statuses"], IsTextMap, "/statuses", "statuses maps an outcome to its status text.");
         errors.Expect(p["actions"], IsTextMap, "/actions", "actions maps an outcome to its action text.");
-        StagedImportTextRows.Validate(p["textRows"], errors);   // SCRUM-1086
-        StagedImportRelations.Validate(p, errors);   // SCRUM-1111 (ERP finish B3): refuse, groups.cells/existing/uniqueRows, permissions.roles, template.references
-        StagedImportUse.Validate(p, errors);   // SCRUM-1250 (ERP round 1): existing.match, post, taken, cells, sheets.nameFrom, codeNormalizer
+        StagedImportTextRows.Validate(p["textRows"], errors);
+        StagedImportRelations.Validate(p, errors);   // refuse, groups.cells/existing/uniqueRows, permissions.roles, template.references
+        StagedImportUse.Validate(p, errors);   // existing.match, post, taken, cells, sheets.nameFrom, codeNormalizer
         errors.Expect(p["invalidFirst"], IsYesNo, "/invalidFirst", "invalidFirst is true or false.");
-        StagedImportRuns.Validate(p, errors);   // SCRUM-1350 (e13): find, rules, check, commit.action
-        StagedImportFill.Validate(p, errors);   // SCRUM-1350 (ERP round 1): fill, and parentCode of a lookup
+        StagedImportRuns.Validate(p, errors);   // find, rules, check, commit.action
+        StagedImportFill.Validate(p, errors);   // fill, and parentCode of a lookup
     }
 
     private static void CheckSheets(JsonNode? node, List<DefinitionFieldError> errors)
@@ -229,14 +229,14 @@ public static class StagedImportProfile
         errors.Expect(lookup["scope"], IsTextMap, at + "/scope", "scope maps an entity property to a field of the row.");
         errors.ExpectOptionalField(lookup["within"], at + "/within");
         if (StagedImportConfirm.Problem(lookup["agree"]) is { } notAgree) errors.WrongType(at + "/agree", notAgree);
-        // SCRUM-1250 (E1-b): code, name, aliases and parent of a lookup name a field of the list or, for a platform entity, a property of it (letters, digits, dash)
+        // code, name, aliases and parent of a lookup name a field of the list or, for a platform entity, a property of it (letters, digits, dash)
         foreach (var key in new[] { "code", "name", "aliases", "parent" })
             errors.Expect(lookup[key], v => Str(v) is { } name && PropertyName.IsMatch(name), at + "/" + key, key + " is a field of the list or a property of the entity.");
     }
 
     private static void CheckGroup(JsonObject group, string at, List<DefinitionFieldError> errors)
     {
-        if (group["recordType"] is null)   // SCRUM-1250 (wave 2, MDR): a group without a record type is a bag of texts that its derive rules work out and its links write
+        if (group["recordType"] is null)   // a group without a record type is a bag of texts that its derive rules work out and its links write
         {
             if (group["links"] is not JsonArray { Count: > 0 }) errors.Required(at + "/links", "A group without a record type names the links that write its blocks.");
         }
@@ -310,7 +310,7 @@ public static class StagedImportProfile
     {
         errors.Expect(node, v => v is JsonObject, "/permissions", "permissions is { stage, commit, discard, reject, read }, each a permission name.");
         foreach (var (verb, permission) in node as JsonObject ?? [])
-            if (verb == "roles") continue;   // SCRUM-1111: checked by StagedImportRelations.Validate
+            if (verb == "roles") continue;   // checked by StagedImportRelations.Validate
             else if (!StagedImportGate.Verbs.Contains(verb)) errors.Unknown("/permissions/" + verb, $"'{verb}' is not a verb: stage, commit, discard, reject or read.");
             else if (Str(permission) is not { Length: > 0 } name || name.Any(char.IsWhiteSpace)) errors.WrongType("/permissions/" + verb, "A permission is a permission name.");
     }

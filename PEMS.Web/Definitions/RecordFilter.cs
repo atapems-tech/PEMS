@@ -36,28 +36,28 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         return true;
     }
 
-    /// <summary>SCRUM-1384: the column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the database.</summary>
+    /// <summary>The column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the database.</summary>
     public void Among(string column, IReadOnlyCollection<object?> values)
     {
         string AsOne() => $"SELECT [value] FROM OPENJSON({Param(new JsonArray(values.Select(v => (JsonNode?)RowsPipelineStages.Text(v)).ToArray()).ToJsonString())})";
         Add($"{column} IN ({(values.Count <= MaxListed ? string.Join(", ", values.Select(Param)) : AsOne())})");
     }
 
-    /// <summary>SCRUM-1250 (P8): the target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without paths.</summary>
+    /// <summary>The target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without paths.</summary>
     public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
 
     /// <summary>Keeps the rows the <paramref name="where"/> of a definition keeps; <paramref name="parameter"/> gives the value of a parameter it names.</summary>
     public async Task WhereAsync(IServiceProvider services, JsonObject? where, Func<string, string?>? parameter, string? userName, CancellationToken ct)
         => Fixed(await RecordWhere.PrepareAsync(services, this, type, where, parameter, ct), userName);
 
-    /// <summary>SCRUM-1250 (P8): a filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path points to.</summary>
+    /// <summary>A filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path points to.</summary>
     internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, parameters) { Targets = other is null ? Targets : null, RowsIn = RowsIn };
 
-    /// <summary>SCRUM-1087: the rows of other models the entries <c>inRows</c> of the where name (<see cref="RecordRowsIn"/>), looked up when the where was prepared.</summary>
+    /// <summary>The rows of other models the entries <c>inRows</c> of the where name (<see cref="RecordRowsIn"/>), looked up when the where was prepared.</summary>
     internal List<RecordRowsIn.Rows> RowsIn { get; init; } = [];
 
     /// <summary>
-    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. SCRUM-1027: a text on a lookup field to a record type or a model is the row key
+    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. A text on a lookup field to a record type or a model is the row key
     /// (RecordKey) of the target row, as in reference data (<c>"group": "STAFF"</c>); no such row matches nothing.
     /// </summary>
     public void Fixed(JsonObject? where, string? userName)
@@ -65,16 +65,16 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         if (where is null) return;
         foreach (var (name, given) in where)
         {
-            // SCRUM-1250 (P8, P4): $or, exists, notExists, a path, a user word, linked ids
+            // $or, exists, notExists, a path, a user word, linked ids
             if (RecordWhere.Special(this, type, name, given, userName)) continue;
-            var v = RecordWhere.Dated(given);   // SCRUM-1250 (P8): "$today"
+            var v = RecordWhere.Dated(given);   // "$today"
             var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
-            if (v is JsonObject operators) { Operators(name, operators); continue; }   // SCRUM-1250 (E13)
+            if (v is JsonObject operators) { Operators(name, operators); continue; }
             if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsTypeKey(target) && Str(v) is { } rowKey
                 && RecordLookups.Id(rowKey) is null && rowKey != "$user")
             {
-                // SCRUM-1425: a model has the same two columns under its own names
+                // a model has the same two columns under its own names
                 var (id, key) = RecordSql.IsModel(target) ? ("id", "record-key") : ("Id", "RecordKey");
                 Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
                 continue;
@@ -86,31 +86,31 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     }
 
     /// <summary>
-    /// SCRUM-1250 (E13): the shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>; <c>in</c> and <c>notIn</c> a
+    /// the shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>; <c>in</c> and <c>notIn</c> a
     /// list of 1 to 50 plain values, <c>null</c> true or false, the others one plain value). <paramref name="requireEntry"/>: at least one entry. The names are checked against the record type when it runs.
     /// </summary>
-    // SCRUM-1250 (P8): one grammar, with the parts of RecordWhere
+    // one grammar, with the parts of RecordWhere
     public static bool IsWhere(JsonNode? node, bool requireEntry = false) => RecordWhere.IsWhere(node, requireEntry);
 
-    /// <summary>SCRUM-1250 (P8): the words of the where grammar, for a definition error.</summary>
+    /// <summary>The words of the where grammar, for a definition error.</summary>
     public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
 
     /// <summary>The check of the <c>where</c> of a source.</summary>
     internal static void CheckWhere(JsonObject? parameters, List<DefinitionFieldError> errors)
         => errors.Expect(parameters?["where"], w => w is JsonObject && IsWhere(w), "/where", parameters?["where"] is JsonObject ? WhereShape : "where is an object: field to value.");
 
-    /// <summary>SCRUM-1250 (E13): the operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="WhereWords"/>, without paths, lookups and user values).</summary>
-    // SCRUM-1250 (ERP round 1): codeEq, codeHas (RecordCodeKey)
+    /// <summary>The operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="WhereWords"/>, without paths, lookups and user values).</summary>
+    // codeEq, codeHas (RecordCodeKey)
     public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", WhereWords.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };
 
     /// <summary>The most values of one <c>in</c> list (a statement takes about two thousand parameters).</summary>
     public const int MaxListed = 1000;
 
-    /// <summary>SCRUM-1250 (E13): the conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
+    /// <summary>The conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
 
     /// <summary>
-    /// SCRUM-1250 (E13 of the MOC pilot): the object form of a fixed <c>where</c> entry, in the shared words of a where (<see cref="WhereWords.Filters"/>):
+    /// the object form of a fixed <c>where</c> entry, in the shared words of a where (<see cref="WhereWords.Filters"/>):
     /// <c>"status": { "notIn": ["closed", "rejected"] }</c>, <c>{ "ne": "low" }</c>, <c>{ "in": [...] }</c>, <c>gt</c>, <c>gte</c>, <c>lt</c>, <c>lte</c> (<c>"$now"</c> is the time of the read) and
     /// <c>{ "null": true }</c>. Each operator becomes the grid filter of the same name on the field (<see cref="Column"/>); <c>notIn</c> is one <c>ne</c> per value.
     /// </summary>
@@ -124,7 +124,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
                 Add(RecordSql.Column(type, name) + (IsYesNo(value) && !On(value) ? " IS NOT NULL" : " IS NULL"));
                 continue;
             }
-            // SCRUM-1250 (ERP round 1): a typed code against the code of a text field, separators and case left out
+            // a typed code against the code of a text field, separators and case left out
             if (op is RecordCodeKey.Equal or RecordCodeKey.Has)
             {
                 if (RecordFields.Of(type, name) is not { IsText: true }) throw new GridQueryException($"'{op}' compares a text field.");
@@ -178,7 +178,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     public void Search(string? q, IReadOnlyList<string> searched, IReadOnlyList<string>? expressions = null, bool words = false)
     {
         if (string.IsNullOrWhiteSpace(q) || searched.Count + (expressions?.Count ?? 0) == 0) return;
-        if (words)   // SCRUM-1250 (ERP round 1): every word in one of the columns, separators ignored (RecordSearchWords)
+        if (words)   // every word in one of the columns, separators ignored (RecordSearchWords)
         {
             var columns = searched.Select(s => RecordSql.Column(type, s)).Concat(expressions ?? []).Select(RecordSearchWords.Bare).ToList();
             foreach (var word in RecordSearchWords.Split(q))
@@ -189,7 +189,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             return;
         }
         var p = Param(RecordSql.Like(q.Trim(), true, true));
-        // SCRUM-1250 (G5): expressions = a property of a looked-up row
+        // expressions = a property of a looked-up row
         Add("(" + string.Join(" OR ", searched.Select(s => RecordSql.Column(type, s)).Concat(expressions ?? []).Select(c => $"{c} LIKE {p} ESCAPE '\\'")) + ")");
     }
 }

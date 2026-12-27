@@ -22,7 +22,7 @@ public interface IAccessControlService
     /// </summary>
     Task<AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName);
 
-    /// <summary>The same decision on many permissions at once, in the order given (SCRUM-1429).</summary>
+    /// <summary>The same decision on many permissions at once, in the order given .</summary>
     async Task<IReadOnlyList<AccessDecision>> AuthorizeForRolesAsync(IReadOnlyCollection<string> roles, IReadOnlyCollection<Permission> permissions)
     {
         var decisions = new List<AccessDecision>();

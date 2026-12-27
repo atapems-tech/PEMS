@@ -6,7 +6,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1303 (redesign C2), SCRUM-1399: the cut-over of the approvals of the old workflow tables to a flow. The flow's `legacy` block says which they were: the object types their instances were bound
+// the cut-over of the approvals of the old workflow tables to a flow. The flow's `legacy` block says which they were: the object types their instances were bound
 // to, the module and context of the old workflow (left out: every instance of the types), the status of each old stage by its key or name, and the ends:
 //   "legacy": { "recordType": "<old record type>" (or "objectTypes": [..]), "module": "..", "context": "..", "stages": { "<stage>": "<status>" }, "completed": "..", "rejected": "..", "returned": "..", "cancelled": "..",
 //     "permissions": ["<a permission the old steps asked for and the delivered ones leave to their roles>"],
@@ -21,22 +21,22 @@ namespace PEMS.Web.Definitions;
 // all in one transaction, recorded in [admin].[schema-ledger] (change flow-cut-over), so a second start changes nothing. What an installation changed in the old workflow itself is first written
 // into the flow (LegacyFlowChanges).
 
-/// <summary>SCRUM-1303 (C2): the <c>legacy</c> block of a flow cut over from the old workflow tables.</summary>
+/// <summary>The <c>legacy</c> block of a flow cut over from the old workflow tables.</summary>
 public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyDictionary<string, string> Stages, string? Completed, string? Rejected, string? Returned, string? Cancelled)
 {
-    /// <summary>SCRUM-1399: the old workflow, by its module and context; null: every instance of the object types is one of its runs.</summary>
+    /// <summary>The old workflow, by its module and context; null: every instance of the object types is one of its runs.</summary>
     public (string Module, string Context)? Workflow { get; init; }
 
-    /// <summary>SCRUM-1399: the permissions of the old workflow the delivered steps give to their roles alone.</summary>
+    /// <summary>The permissions of the old workflow the delivered steps give to their roles alone.</summary>
     public IReadOnlyList<string> Permissions { get; init; } = [];
 
     /// <summary>
-    /// SCRUM-1399: <c>"keepsStatus": true</c>: the record carried this approval in its own status already, beside the old run. Only the history moves: the status is not written, and a run that is
+    /// <c>"keepsStatus": true</c>: the record carried this approval in its own status already, beside the old run. Only the history moves: the status is not written, and a run that is
     /// still open goes on in the record.
     /// </summary>
     public bool KeepsStatus { get; init; }
 
-    /// <summary>SCRUM-1399: the record and its review rows say where the approval stands, not the old run; null for every other flow.</summary>
+    /// <summary>The record and its review rows say where the approval stands, not the old run; null for every other flow.</summary>
     public CutoverFollows? Follows { get; init; }
 
     /// <summary>The block of a flow root: null when there is none, or for a block with <c>entity</c> (an EF entity flow, E2 IC1, left to its own cut-over).</summary>
@@ -80,7 +80,7 @@ public sealed class CutoverReport(string model)
     public int Tasks { get; set; }
     public int Closed { get; set; }
     public List<string> Unknown { get; } = [];
-    /// <summary>SCRUM-1386: the running records that stood on a stage an administrator added (<see cref="LegacyStages"/>).</summary>
+    /// <summary>The running records that stood on a stage an administrator added (<see cref="LegacyStages"/>).</summary>
     public List<string> Added { get; } = [];
     public bool Complete => Unknown.Count == 0;
 
@@ -88,7 +88,7 @@ public sealed class CutoverReport(string model)
         $"{Model}: {Records} records, {Changed} statuses written, {Started} started, {History} history rows ({HistoryWithoutUser} without a user), {Tasks} open tasks, {Closed} instances migrated, {Unknown.Count} unknown");
 }
 
-/// <summary>SCRUM-1303 (C2): what the cut-over writes on the model side, so that <see cref="ModelFlowCutoverRun.RunAsync"/> is tested over a fake (the old tables are read through EF).</summary>
+/// <summary>What the cut-over writes on the model side, so that <see cref="ModelFlowCutoverRun.RunAsync"/> is tested over a fake (the old tables are read through EF).</summary>
 public interface ICutoverTarget
 {
     /// <summary>Whether this model's cut-over already ran (its ledger row).</summary>
@@ -104,27 +104,27 @@ public interface ICutoverTarget
     /// <summary>Opens the task of the record's status, with the old stage's resolution state and details; returns its id.</summary>
     Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct);
 
-    /// <summary>SCRUM-1399: the rows of <paramref name="recordType"/> whose field <paramref name="match"/> is the record.</summary>
+    /// <summary>The rows of <paramref name="recordType"/> whose field <paramref name="match"/> is the record.</summary>
     Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct);
 
-    /// <summary>SCRUM-1399: whether the record has an open task of this flow.</summary>
+    /// <summary>Whether the record has an open task of this flow.</summary>
     Task<bool> HasTaskAsync(int id, CancellationToken ct);
 
     Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct);
 
-    /// <summary>SCRUM-1399: a vote of the task of a status with a vote, as the old line of that person holds it.</summary>
+    /// <summary>A vote of the task of a status with a vote, as the old line of that person holds it.</summary>
     Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct);
 
     /// <summary>Ruling 1: starts a never-started record as record.create does (start row, entry into the initial status) by <paramref name="userName"/>; a refusal undoes only this record.</summary>
     Task<ActionOutcome?> StartAsync(Dictionary<string, object?> row, string userName, CancellationToken ct);
 
-    /// <summary>SCRUM-1386: a running record enters <paramref name="status"/> as a move does: its task and the people who may take it; a refusal (nobody can take it) undoes only this entry.</summary>
+    /// <summary>A running record enters <paramref name="status"/> as a move does: its task and the people who may take it; a refusal (nobody can take it) undoes only this entry.</summary>
     Task<ActionOutcome?> EnterAsync(Dictionary<string, object?> row, string status, int? initiator, CancellationToken ct);
 
     Task LedgerAsync(CutoverReport report, CancellationToken ct);
 }
 
-/// <summary>SCRUM-1303 (C2): the maps of the cut-over (see the file comment). Pure.</summary>
+/// <summary>The maps of the cut-over (see the file comment). Pure.</summary>
 public static class ModelFlowCutover
 {
     public const string LedgerChange = "flow-cut-over";
@@ -169,7 +169,7 @@ public static class ModelFlowCutover
 
     /// <summary>
     /// Map 2: one old history row as a model history row. From and to are the statuses of the stages (an instance's end by the action when there is no next stage); the transition is the
-    /// flow's only one between them, else none (a row of an instance is a step of a started record, so a transition of the legacy lifecycle is not asked: SCRUM-1350). Ruling 2: only a Start row is a start row (no transition, the instance's initiator as its employee); every other row keeps its old action and is
+    /// flow's only one between them, else none (a row of an instance is a step of a started record, so a transition of the legacy lifecycle is not asked). Ruling 2: only a Start row is a start row (no transition, the instance's initiator as its employee); every other row keeps its old action and is
     /// marked legacy. The employee's user name is the row's author; the local action date is stored as UTC.
     /// </summary>
     public static CutoverHistoryRow HistoryRow(WorkflowHistory h, WorkflowInstance instance, IReadOnlyDictionary<int, string> stages, CutoverLegacy legacy, ModelFlow flow,
@@ -206,7 +206,7 @@ public static class ModelFlowCutover
     }
 }
 
-/// <summary>SCRUM-1303 (C2): the keyed check of a flow's <c>legacy</c> block (<see cref="ModelFlowCutover.Problems"/>); an EF entity block is left to E2 IC1's check.</summary>
+/// <summary>The keyed check of a flow's <c>legacy</c> block (<see cref="ModelFlowCutover.Problems"/>); an EF entity block is left to E2 IC1's check.</summary>
 public sealed class ModelFlowCutoverCheck : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Workflow;

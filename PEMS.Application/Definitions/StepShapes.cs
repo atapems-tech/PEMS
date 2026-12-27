@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1444: the short way to write a step of <c>steps</c>, written out before a container is read, so the engine gets the same steps as before:
+/// the short way to write a step of <c>steps</c>, written out before a container is read, so the engine gets the same steps as before:
 /// <list type="bullet">
-/// <item>a parameter of the handler stands on the step itself, without <c>parameters</c>; the parameter <c>values</c> is written <c>compute</c> there,
+/// <item>A parameter of the handler stands on the step itself, without <c>parameters</c>; the parameter <c>values</c> is written <c>compute</c> there,
 /// because <c>values</c> are what the step is given;</item>
-/// <item>a step on the rows of the model it stands in names no <c>recordType</c>;</item>
+/// <item>A step on the rows of the model it stands in names no <c>recordType</c>;</item>
 /// <item><c>id</c> is the value <c>id</c>; a step that works on one record and says none takes the posted one.</item>
 /// </list>
 /// A step that is written out already stays as it is. A name the catalog does not declare for the handler stays on the step, where the check of the

@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2): two small grid sources of the record engine.
+// two small grid sources of the record engine.
 //
 // record-pairs: every ordered pair of two different rows of a model, with whether a row of a pair model joins them: the cells of a matrix (which status may follow which).
 //   { "kind": "grid", "provider": "record-pairs", "parameters": {
@@ -21,7 +21,7 @@ namespace PEMS.Web.Definitions;
 //   { "kind": "grid", "provider": "user-row", "parameters": { "computed": [ { "name": "isAdmin", "expression": "hasRole('SystemAdmin')" },
 //       { "name": "notice", "expression": "user.employee == null", "texts": { "true": { "fa": "...", "en": "..." } } } ] } }
 //   The row has id 1 and the computed columns (RecordReadColumns: an expression over user, with texts). It reads no table.
-//   SCRUM-1087: "employee": { "fullName": "{FirstName} {LastName}", "photoUrl": "{PhotoPath}" } adds texts made of the reader's own employee record (EmployeeFields), empty when the account
+//   "employee": { "fullName": "{FirstName} {LastName}", "photoUrl": "{PhotoPath}" } adds texts made of the reader's own employee record (EmployeeFields), empty when the account
 //   has none. Nobody else's record is ever read, so no permission is asked. computed may be left out then.
 
 /// <summary>The cells of a matrix of pairs (see the head of the file).</summary>

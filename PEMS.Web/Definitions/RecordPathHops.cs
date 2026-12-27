@@ -1,6 +1,6 @@
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): a path of a row access where, of a gate or of a condition may take more steps: lookup.lookup.field; SCRUM-1111 (ERP finish B3): and lookup.lookup.lookup.field
+// a path of a row access where, of a gate or of a condition may take more steps: lookup.lookup.field; And lookup.lookup.lookup.field
 //   "rowAccess": { "default": "none", "rules": [ { "permission": "Member.View", "where": { "unit.group.branch": "$userDisciplines" } } ] }
 // The row's lookup points to a model, a lookup of that model points to the next one, and the field of the next one holds the value (a value of the field, a $user value, null, in, notIn).
 // The bind of the record gives the first target the model of the second step; a step that is not a lookup to a model lets no row through (fail closed).

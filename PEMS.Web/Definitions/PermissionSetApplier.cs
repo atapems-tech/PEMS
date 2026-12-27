@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// Writes the permission sets into the permission and role tables (after the record schema, before reference data; ADR-0017 point 2). Idempotent and additive only.
-/// SCRUM-1397: in one pass over all sets, the default access rows before the roles: a row for a new role asks whether the role was there before, so a run that stops between them loses nothing, and a
+/// in one pass over all sets, the default access rows before the roles: a row for a new role asks whether the role was there before, so a run that stops between them loses nothing, and a
 /// grant finds every role whichever set declares it.
 /// </summary>
 public static class PermissionSetApplier
@@ -17,7 +17,7 @@ public static class PermissionSetApplier
     {
         public string? Module { get; } = Str(Root["module"]);
         public HashSet<string> Declared { get; } = Rows(Root, "permissions").Select(p => Str(p["name"])).OfType<string>().Where(n => PermissionSetKind.Name.IsMatch(n)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        public bool Gives(string? permission) => permission is not null && (Declared.Contains(permission) || PermissionSetKind.IsDerived(Module, permission));   // SCRUM-1270: or a model of the module derives it
+        public bool Gives(string? permission) => permission is not null && (Declared.Contains(permission) || PermissionSetKind.IsDerived(Module, permission));   // or a model of the module derives it
         public IEnumerable<JsonObject> Of(string section) => Rows(Root, section);
     }
 
@@ -31,14 +31,14 @@ public static class PermissionSetApplier
         var matrix = await PermissionDefaults.ApplyAsync(db, sets.Select(s => s.Root).ToList(), ct);
         var roles = await PermissionSetRoles.ApplyAsync(db, sets.SelectMany(s => s.Of("roles")).ToList(), problems, ct);
         var permissions = await AddPermissionsAsync(db, sets, ct);
-        // SCRUM-1270: the grants of the old permissions a converted module replaces go to their replacements first, so the default grants below do not switch on what an administrator
+        // the grants of the old permissions a converted module replaces go to their replacements first, so the default grants below do not switch on what an administrator
         // switched off, and a custom role keeps its access
         var carried = 0;
         foreach (var set in sets) carried += await CarryAsync(db, set.Key, set.Module, set.Declared, set.Root["replaces"] as JsonArray, problems, ct);
         var ids = await IdsAsync(db.Permissions.Select(p => new KeyValuePair<string, int>(p.Name, p.PermissionId)), ct);
         var (added, reactivated) = await GrantAsync(db, sets, ids, problems, ct);
         var policies = await SeparateAsync(db, sets, ids, problems, ct);
-        if (matrix > 0) await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(services, addOnly: true);   // SCRUM-1397: new default rows are rights at once; no stored grant changes
+        if (matrix > 0) await PEMS.Persistence.Seed.AccessControlSeeder.SeedFromLegacyAsync(services, addOnly: true);   // new default rows are rights at once; no stored grant changes
         log?.LogInformation("Permission sets: {Permissions} permissions, {Roles} roles and {Grants} grants added, {Reactivated} grants switched on again, {Policies} separation-of-duties policies and {Matrix} default access rows added.", permissions, roles, carried + added, reactivated, policies, matrix);
         foreach (var p in problems) log?.LogWarning("Permission set problem: {Problem}", p);
         return problems;
@@ -62,7 +62,7 @@ public static class PermissionSetApplier
         return known.Count - before;
     }
 
-    /// <summary>The default grants. Any grant row of the role keeps, active or not: a grant an administrator switched off stays off, unless the set says keepActive (SCRUM-1150).</summary>
+    /// <summary>The default grants. Any grant row of the role keeps, active or not: a grant an administrator switched off stays off, unless the set says keepActive .</summary>
     private static async Task<(int Added, int Reactivated)> GrantAsync(PEMSDbContext db, IReadOnlyList<PermissionSet> sets, IReadOnlyDictionary<string, int> permissions, List<string> problems, CancellationToken ct)
     {
         var roles = await IdsAsync(db.Roles.Where(r => r.Name != null).Select(r => new KeyValuePair<string, int>(r.Name!, r.Id)), ct);
@@ -94,7 +94,7 @@ public static class PermissionSetApplier
         return (added, reactivated);
     }
 
-    /// <summary>SCRUM-1150: separation of duties: an active policy is added when none is active for the pair in either order; none is changed or switched off.</summary>
+    /// <summary>Separation of duties: an active policy is added when none is active for the pair in either order; none is changed or switched off.</summary>
     private static async Task<int> SeparateAsync(PEMSDbContext db, IReadOnlyList<PermissionSet> sets, IReadOnlyDictionary<string, int> permissions, List<string> problems, CancellationToken ct)
     {
         static (int, int) Pair(int a, int b) => a < b ? (a, b) : (b, a);
@@ -115,7 +115,7 @@ public static class PermissionSetApplier
     }
 
     /// <summary>
-    /// SCRUM-1270: carries the grants of each replaced permission to the permissions that replace it, for every role that has a grant of it (custom roles and Admin too). A role with an active grant
+    /// carries the grants of each replaced permission to the permissions that replace it, for every role that has a grant of it (custom roles and Admin too). A role with an active grant
     /// of one of the old permissions gets the new one switched on; a role whose grants of them are all switched off gets it switched off, so it stays off (the default grants keep any grant row).
     /// Only where the role has no grant row of the new permission yet: a grant an administrator changed stays as it is. Returns how many grants were added.
     /// </summary>

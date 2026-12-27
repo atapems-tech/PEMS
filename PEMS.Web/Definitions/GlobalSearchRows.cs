@@ -5,7 +5,7 @@ using PEMS.Web.Navigation;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1087: the grid source <c>global-search</c>: what the command palette finds for the search text of the request (<c>?q=</c>), as rows <c>{ type, label, sub, url }</c>: the group title, the
+/// the grid source <c>global-search</c>: what the command palette finds for the search text of the request (<c>?q=</c>), as rows <c>{ type, label, sub, url }</c>: the group title, the
 /// two lines of the hit and its page. Only what the reader may open, with the checks of <see cref="GlobalSearchService"/>; a text under two characters finds nothing.
 /// </summary>
 public sealed class GlobalSearchRowsProvider(IServiceScopeFactory scopes) : DefinitionHandler("global-search"), IGridDataProvider

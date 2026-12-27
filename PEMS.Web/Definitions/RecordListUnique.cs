@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: a unique rule over a field that holds a list in one text: <c>{ "fields": ["aliases"], "separator": ",", "against": ["code", "name", "aliases"], "message": ... }</c>. The rule is broken
+/// a unique rule over a field that holds a list in one text: <c>{ "fields": ["aliases"], "separator": ",", "against": ["code", "name", "aliases"], "message": ... }</c>. The rule is broken
 /// when an entry of the list is, whatever the case, the value of one of the <c>against</c> fields of another row, or an entry of that row's list when it is the same field.
 /// </summary>
 public static class RecordListUnique

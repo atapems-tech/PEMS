@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 internal sealed partial class StagedImportCommitRun
 {
     /// <summary>
-    /// SCRUM-1250 (E1-b): the rows the lookups of a row create when they find none; the new keys go into the row's values. A lookup whose new row names another new lookup ({vendor} of a purchase
+    /// the rows the lookups of a row create when they find none; the new keys go into the row's values. A lookup whose new row names another new lookup ({vendor} of a purchase
     /// order) comes after it: the order does not depend on how the definition store keeps the keys.
     /// </summary>
     private async Task<TranslatableText?> EnsureAsync(RecordType type, JsonObject? specs, IReadOnlyDictionary<string, string>? creates, Dictionary<string, object?> values, Func<string, object?>? outer)
@@ -28,7 +28,7 @@ internal sealed partial class StagedImportCommitRun
 
     // ---- the child rows and the links of a row
 
-    /// <summary>SCRUM-1250 (E1-a): the child rows of a staged row, written after it: replaced (an update deletes the old ones first), their own lookups created, their links made.</summary>
+    /// <summary>The child rows of a staged row, written after it: replaced (an update deletes the old ones first), their own lookups created, their links made.</summary>
     private async Task<TranslatableText?> WriteGroupsAsync(JsonObject payload, int parentId, IReadOnlyDictionary<string, object?> parent, bool update)
     {
         foreach (var (name, node) in _groups ?? [])
@@ -48,7 +48,7 @@ internal sealed partial class StagedImportCommitRun
             await RecordDb.ExecuteAsync(_db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, link)} = @p0;", [parentId], ct);
         var flow = await ModelFlows.ForAsync(services, type, ct);
         object? Outer(string n) => n == "parent.id" ? parentId : parent.GetValueOrDefault(n);
-        // SCRUM-1111 (ERP finish B3): the saved child of the line's record is updated, or refuses another one; the unique rules are asked for every written child
+        // the saved child of the line's record is updated, or refuses another one; the unique rules are asked for every written child
         var rules = group["uniqueRows"] is JsonArray unique ? new JsonObject { ["unique"] = unique.DeepClone() } : null;
         var saved = update && group["existing"] is JsonObject existing ? await StagedImportRelations.SavedChildrenAsync(services, _db, type, link, parentId, existing, _user, ct) : [];
         foreach (var block in blocks)
@@ -87,7 +87,7 @@ internal sealed partial class StagedImportCommitRun
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2, MDR): the link <paramref name="at"/> (<c>{ entity, name, only, ifMade, when, unique, values, chain }</c>) of a row or a block: made only when it applies, its key kept
+    /// the link <paramref name="at"/> (<c>{ entity, name, only, ifMade, when, unique, values, chain }</c>) of a row or a block: made only when it applies, its key kept
     /// under <c>name</c> for the links after it; <c>chain</c> names the property of the row made before it (by the same link) that takes the new key.
     /// </summary>
     private async Task<TranslatableText?> LinkAsync(JsonObject link, int at, Func<string, object?> token, bool isLast, Made made)
@@ -132,7 +132,7 @@ internal sealed partial class StagedImportCommitRun
         return null;
     }
 
-    /// <summary>SCRUM-1250 (wave 2, MDR): the links of the profile that come before the row: the requisition a document refers to, made when there is none; the key goes into the field named by <c>into</c>.</summary>
+    /// <summary>The links of the profile that come before the row: the requisition a document refers to, made when there is none; the key goes into the field named by <c>into</c>.</summary>
     private async Task<TranslatableText?> RowLinksAsync(JsonObject payload, IReadOnlyDictionary<string, object?> row, Dictionary<string, object?> into)
     {
         var made = Made.Start();

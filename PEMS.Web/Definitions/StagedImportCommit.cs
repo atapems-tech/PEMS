@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1305 (E2-A, IA3): the pure plan of <c>record.import.commit</c>: which staged rows it writes, in which order and units, and what a refusal undoes (parity 16, 18-22).
+/// the pure plan of <c>record.import.commit</c>: which staged rows it writes, in which order and units, and what a refusal undoes (parity 16, 18-22).
 /// The handler follows the plan step by step in one transaction (<see cref="Steps"/>): begin, the writes (in <c>group</c> mode each group after a savepoint), the commit step,
 /// the batch update, commit.
 /// </summary>
@@ -51,7 +51,7 @@ public static class StagedImportCommit
                 On(resolved?["splitParent"]), Str(resolved?["splitKey"]), r.GetValueOrDefault("rowStatus") as string ?? classification);
         }
 
-        /// <summary>SCRUM-1250 (E1-b): the lookup texts the commit creates a row for (<c>creates</c> of the staged row's <c>resolvedJson</c>, field to text), or null when there are none.</summary>
+        /// <summary>The lookup texts the commit creates a row for (<c>creates</c> of the staged row's <c>resolvedJson</c>, field to text), or null when there are none.</summary>
         public static IReadOnlyDictionary<string, string>? CreatesOf(string? resolvedJson)
             => resolvedJson is not null && JsonNode.Parse(resolvedJson) is JsonObject o && o["creates"] is JsonObject c && c.Count > 0
                 ? c.ToDictionary(x => x.Key, x => Str(x.Value) ?? "", StringComparer.Ordinal) : null;
@@ -87,9 +87,9 @@ public static class StagedImportCommit
     /// <summary>
     /// The plan of a commit over the batch's rows that are not committed yet:
     /// <list type="bullet">
-    /// <item>a partial commit takes the chosen rows (by id or status) and refuses an error row among them (MRS: invalid rows are rejected, never committed);</item>
-    /// <item>else the included committable rows; an included error row refuses the commit (EFLA), and so does any error row in <c>all-or-nothing</c> mode (organization);</item>
-    /// <item>split parents come before the other rows, then source order; a child names its parent's staged row when that is written too, else it falls back to the existing parent (FL);</item>
+    /// <item>A partial commit takes the chosen rows (by id or status) and refuses an error row among them (MRS: invalid rows are rejected, never committed);</item>
+    /// <item>Else the included committable rows; an included error row refuses the commit (EFLA), and so does any error row in <c>all-or-nothing</c> mode (organization);</item>
+    /// <item>Split parents come before the other rows, then source order; a child names its parent's staged row when that is written too, else it falls back to the existing parent (FL);</item>
     /// <item><c>group</c> mode opens a unit per group key, in first-seen order (strategy assignments).</item>
     /// </list>
     /// </summary>
@@ -136,7 +136,7 @@ public static class StagedImportCommit
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2, E1-a): what the stage keeps of a classified row's values for the commit: the shown values, and under <see cref="StagedImportGroups.Marker"/> the child rows of its groups
+    /// what the stage keeps of a classified row's values for the commit: the shown values, and under <see cref="StagedImportGroups.Marker"/> the child rows of its groups
     /// (their shown values, and <c>$creates</c>, the lookup texts the commit creates a row for).
     /// </summary>
     public static Dictionary<string, object?> PayloadOf(StagedImportClassifier.ClassifiedRow row)
@@ -159,8 +159,8 @@ public static class StagedImportCommit
         if (row.Changes is { Count: > 0 } changes)
             o["changes"] = new JsonObject(changes.Select(c => KeyValuePair.Create(c.Key, RecordValues.Shown(c.Value) is { } v ? JsonValue.Create(EntityJson.Show(v)) : (JsonNode?)null)));
         if (row.ParentKey is not null) o["parentKey"] = row.ParentKey;
-        if (row.Use) o[StagedImportUse.Mode] = true;   // SCRUM-1250 (ERP round 1): a repeat that is committed against the record the first line made (or makes it when that line was not committed)
-        if (row.Creates is { Count: > 0 } creates) o["creates"] = new JsonObject(creates.Select(c => KeyValuePair.Create(c.Key, (JsonNode?)JsonValue.Create(c.Value))));   // SCRUM-1250 (E1-b)
+        if (row.Use) o[StagedImportUse.Mode] = true;   // a repeat that is committed against the record the first line made (or makes it when that line was not committed)
+        if (row.Creates is { Count: > 0 } creates) o["creates"] = new JsonObject(creates.Select(c => KeyValuePair.Create(c.Key, (JsonNode?)JsonValue.Create(c.Value))));
         if (row.IsSplitParent)
         {
             o["splitParent"] = true;
@@ -219,9 +219,9 @@ public static class StagedImportCommit
         public List<TranslatableText> Reasons { get; } = [];
         public List<IReadOnlyDictionary<string, object?>> Written { get; } = [];
         public List<string> Keys { get; } = [];
-        /// <summary>SCRUM-1111: the written records with a field that names another line of the file, set when every line is written.</summary>
+        /// <summary>The written records with a field that names another line of the file, set when every line is written.</summary>
         public List<(int Id, string Field, string Text)> Lines { get; } = [];
-        /// <summary>SCRUM-1350: the rows of a group that are posted together to the action of the profile when the group ends.</summary>
+        /// <summary>The rows of a group that are posted together to the action of the profile when the group ends.</summary>
         public List<StagedImportRuns.Waiting> Waiting { get; } = [];
         /// <summary>The staged rows that are written, each with the id of the record it wrote or was committed against.</summary>
         public Dictionary<int, int> Ids { get; } = [];

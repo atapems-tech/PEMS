@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-793 (gap of SCRUM-599): the saved views of a generic list live on the server, per user and per role, so a view follows its owner to another device and a role view is shared by its members. Everything is a
+// the saved views of a generic list live on the server, per user and per role, so a view follows its owner to another device and a role view is shared by its members. Everything is a
 // data source (grid-views) and two actions (grid.view.save, grid.view.delete): the list component reads and writes them through the same /d and /a hosts as any definition, with the rights of the signed-in user.
 // A user reads their own views and the views of the roles they hold; they write their own views and the views of a role they hold. Every change is in the audit log through the context.
 

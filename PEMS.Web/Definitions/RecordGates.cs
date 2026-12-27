@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P19, P22): named row gates of a model. Row access says which rows a user SEES; a gate says what the user may DO with a row he sees:
+// named row gates of a model. Row access says which rows a user SEES; a gate says what the user may DO with a row he sees:
 //   "access": { "gates": { "edit":   { "permission": "Task.Edit", "where": { "is-active": true }, "any": ["involved", "lead"], "message": { "fa": "...", "en": "..." } },
 //                          "unlink": { "anyOf": [ { "on": "source", "gate": "edit" }, { "on": "target", "gate": "edit" } ] },
 //                          "create": { "permission": "Item.Create", "values": { "exists": { "model": "example.member", "match": { "work-space": "work-space" }, "employee": "employee" } } } },
@@ -26,7 +26,7 @@ public sealed record GateRef(string? On, string Gate);
 
 public sealed record RecordGate(string Name, string? Permission, JsonObject? Where, IReadOnlyList<string> Any, IReadOnlyList<GateRef> AnyOf, JsonNode? Message, JsonObject? Values)
 {
-    /// <summary>SCRUM-1250 (ERP round 1): <c>"roles": [ ... ]</c>, the user is in one of these roles (as the roles of a row access rule); empty = not asked.</summary>
+    /// <summary><c>"roles": [ ... ]</c>, the user is in one of these roles (as the roles of a row access rule); empty = not asked.</summary>
     public IReadOnlyList<string> Roles { get; init; } = [];
 }
 
@@ -127,7 +127,7 @@ public static class RecordGates
         }
     }
 
-    /// <summary>SCRUM-1250 (wave 2): <c>{ "blank": "field" }</c> is a branch of a create gate that holds when the posted value of the field is empty (a record without the scope the other branches name).</summary>
+    /// <summary><c>{ "blank": "field" }</c> is a branch of a create gate that holds when the posted value of the field is empty (a record without the scope the other branches name).</summary>
     public const string Blank = "blank";
 
     private static IEnumerable<string> BlankNames(JsonObject v)
@@ -155,7 +155,7 @@ public static class RecordGates
 
     public static IEnumerable<string?> Permissions(RecordType type) => type.Gates?.Gates.Values.Select(g => g.Permission) ?? [];
 
-    /// <summary>SCRUM-1250 (ERP round 1): whether a gate of the model asks a role (the bind then carries the reader's roles).</summary>
+    /// <summary>Whether a gate of the model asks a role (the bind then carries the reader's roles).</summary>
     public static bool AsksRoles(RecordType type) => type.Gates?.Gates.Values.Any(g => g.Roles.Count > 0) == true;
 
     private static bool RolesHold(RecordType type, RecordGate gate) => gate.Roles.Count == 0 || type.RowBound?.Roles.Any(r => gate.Roles.Contains(r, StringComparer.Ordinal)) == true;
@@ -198,10 +198,10 @@ public static class RecordGates
         if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return "1 = 0";
         if (gate.Permission is { } permission && type.RowBound?.Permissions.Contains(permission) != true) return "1 = 0";
         if (!RolesHold(type, gate)) return "1 = 0";
-        // SCRUM-1250 (wave 2): a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
+        // a gate that names a permission and nothing about a row is the gate of a create too (who holds the permission may add a row)
         if (gate.Values is null && gate.Permission is not null && gate.Where is null && gate.Any.Count == 0 && gate.AnyOf.Count == 0) return "1 = 1";
         if (gate.Values is null && !(gate.AnyOf.Count > 0 && gate.Where is null && gate.Any.Count == 0)) return "1 = 0";
-        string OnPosted(GateRef r)   // SCRUM-1250 (wave 2d): { on, gate } of a create gate: the row the posted lookup points to passes that gate of its model
+        string OnPosted(GateRef r)   // { on, gate } of a create gate: the row the posted lookup points to passes that gate of its model
         {
             if (r.On is null || type.Field(r.On) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target || target.Key == type.Key)
                 return "1 = 0";
@@ -221,7 +221,7 @@ public static class RecordGates
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2 audit): whether the gate can let any row through for the user, no row read: false when it names a permission the user does not hold, or when every alternative of its
+    /// whether the gate can let any row through for the user, no row read: false when it names a permission the user does not hold, or when every alternative of its
     /// <c>anyOf</c> is false in turn (fail closed). A row condition (<c>where</c>, <c>any</c>) cannot be told without a row, so it counts as possible. Pure: the answer of a control that is shown or hidden.
     /// </summary>
     public static bool Possible(RecordType type, string gateName, int depth = 0)

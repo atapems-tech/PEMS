@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1119: the lines of a step value as rows, in place of a data source, for the steps rows.read and record.create-rows:
+// the lines of a step value as rows, in place of a data source, for the steps rows.read and record.create-rows:
 //   "lines": { "of": "people", "limit": 100 }                                                 row.text (trimmed) and row.index (from 1); blank lines are left out
 //   "lines": { "of": "people", "separator": "|", "cells": ["name", "kind", "answer"] }        a row of cells, each trimmed, and row.index; a line with only empty cells is left out
 public static class RowsOfLines

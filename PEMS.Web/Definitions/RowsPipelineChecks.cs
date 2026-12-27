@@ -6,7 +6,7 @@ using static PEMS.Web.Definitions.RowsPipelineProvider;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1379: the check of the parameters of a rows-pipeline: its sources, its limits and one method per stage; every refusal goes to <paramref name="errors"/> at its pointer.</summary>
+/// <summary>The check of the parameters of a rows-pipeline: its sources, its limits and one method per stage; every refusal goes to <paramref name="errors"/> at its pointer.</summary>
 internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
 {
     private static readonly Regex Column = new("^[A-Za-z][A-Za-z0-9_-]{0,60}$", RegexOptions.Compiled);
@@ -36,7 +36,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             case "sort": Columns(node, at, descending: true); return;
             case "limit": if (!IsRowCount(node)) errors.WrongType(at, $"limit is a whole number from 1 to {MaxRows}."); return;
             case "select": Renames(node, at); return;
-            case "stages": errors.Expect(node, n => IsSlug(n), at, "stages is the key of another rows-pipeline data source."); return;   // SCRUM-1427
+            case "stages": errors.Expect(node, n => IsSlug(n), at, "stages is the key of another rows-pipeline data source."); return;
             case "texts": foreach (var (name, value) in Named(node, at)) Text(value, $"{at}/{name}"); return;
             case "compute": foreach (var (name, value) in Named(node, at)) Compute(value, $"{at}/{name}"); return;
         }
@@ -64,7 +64,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         }
     }
 
-    private void Text(JsonNode? value, string at)   // SCRUM-1067
+    private void Text(JsonNode? value, string at)
     {
         if (value is not JsonObject text) { errors.WrongType(at, "A text column is { of, texts }."); return; }
         Known(text, CatalogInputs.Of("pipeline.texts"), at);
@@ -99,7 +99,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
         errors.Expect(body["default"], d => d is JsonValue, at + "/default", "default is one value.");
     }
 
-    private void Unpivot(JsonObject body, string at)   // SCRUM-1067
+    private void Unpivot(JsonObject body, string at)
     {
         Known(body, CatalogInputs.Of("pipeline.unpivot"), at);
         Columns(body["columns"], at + "/columns");
@@ -115,7 +115,7 @@ internal sealed class RowsPipelineChecks(List<DefinitionFieldError> errors)
             return;
         }
         Known(measure, CatalogInputs.Of("pipeline.measure"), at);
-        errors.Expect(measure["separator"], s => fn == "join" && Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");   // SCRUM-1080
+        errors.Expect(measure["separator"], s => fn == "join" && Str(s) is { Length: <= 20 }, at + "/separator", "separator is the text between the values of the calc join.");
         if (fn != "count") ColumnAt(measure["of"], at + "/of");
         if (fn is "slope" or "intercept") ColumnAt(measure["over"], at + "/over");
         if (measure["when"] is { } when) Expression(when, at + "/when");

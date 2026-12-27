@@ -6,7 +6,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1080: rules that people keep for themselves, applied to a record that reaches them (a flow effect; it names no module or model):
+// rules that people keep for themselves, applied to a record that reaches them (a flow effect; it names no module or model):
 //   { "kind": "personal-rules", "model": "example.rule", "where": { "active": true },
 //     "rules": { "owner": "owner",                                  the rule's field that holds the user id of its owner
 //                "to": [ { "members": { ... } } ],                  whose rules run: the targets of a notify effect (RecordNotify)
@@ -60,7 +60,7 @@ public static class RecordPersonalRules
         errors.ExpectExpression(when, Roots, at, "when is an expression over row, record, user and lookups.", 4000);
     }
 
-    /// <summary>Whether an expression over the rule, the record, the owner and the rule's looked-up rows holds (no expression: yes; SCRUM-1417: one that cannot be worked out throws).</summary>
+    /// <summary>Whether an expression over the rule, the record, the owner and the rule's looked-up rows holds (no expression: yes; One that cannot be worked out throws).</summary>
     public static bool Holds(string? when, IReadOnlyDictionary<string, object?> rule, IReadOnlyDictionary<string, object?> record, FlowUser owner, IReadOnlyDictionary<string, object?> lookups, DateTime now)
     {
         if (when is null) return true;
@@ -73,7 +73,7 @@ public static class RecordPersonalRules
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
         => AloneAsync(services, db, $"the personal rules of {Str(spec["model"])} on {type.Key}", id, () => ApplyAsync(services, db, type, id, record, spec, invocation, effect, ct), ct);
 
-    /// <summary>Runs <paramref name="work"/> so that its failure is logged and undone alone: the step, and (SCRUM-1417) the other rules, go on without it.</summary>
+    /// <summary>Runs <paramref name="work"/> so that its failure is logged and undone alone: the step, and the other rules, go on without it.</summary>
     public static async Task AloneAsync(IServiceProvider services, PEMSDbContext db, string what, int id, Func<Task> work, CancellationToken ct)
     {
         var transaction = db.Database.CurrentTransaction;

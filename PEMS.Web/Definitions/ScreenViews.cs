@@ -4,12 +4,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1294 (E2 IB2 of SCRUM-1250): the view of a screen. A screen of a model names a short "view" (board, calendar, timeline, gantt, cards, tree, org-chart; ScreenFields checks it) and the
+// the view of a screen. A screen of a model names a short "view" (board, calendar, timeline, gantt, cards, tree, org-chart; ScreenFields checks it) and the
 // engine expands it to the existing components: the data-view (with the default fa/en texts of the shipped calendar and board pages) or the org chart in rows mode. Its rows come from the
 // data source of the screen's key (provider model-view), a move posts to the screen's own view.move action, a board on a status to the model's workflow.move (m.x.move), or to a named action.
 // Pure, so it is tested without a database; the binding into the derived pages (ScreenArrangement.View, the custom case, ListPage and DetailPage) is A13.
 
-/// <summary>SCRUM-1294: the expansion of a screen's <c>view</c> into component instances, pages, its data source and its move actions.</summary>
+/// <summary>The expansion of a screen's <c>view</c> into component instances, pages, its data source and its move actions.</summary>
 public static partial class ScreenViews
 {
     /// <summary>The provider of the rows of a view (the data source at the screen's key).</summary>
@@ -71,13 +71,13 @@ public static partial class ScreenViews
     public static JsonObject? MoveAction(ModelInfo model, JsonObject view)
     {
         var kind = Kind(view);
-        if (kind == "preview")   // SCRUM-1294 IB6b: the action at a preview's key is its pin save, unless the view names one
+        if (kind == "preview")   // the action at a preview's key is its pin save, unless the view names one
             return view["pins"] is JsonObject pins && view["save"] is JsonObject save && Str(save["action"]) is null && view["file"] is JsonObject file
                 ? new JsonObject
                 {
                     ["kind"] = "handler",
                     ["handler"] = PreviewPinAction.HandlerKey,
-                    ["permission"] = model.EditPermission,   // owner-edit: the edit right of the record the file belongs to (m.x.edit when the model splits its rights, SCRUM-1302 G-CE)
+                    ["permission"] = model.EditPermission,   // owner-edit: the edit right of the record the file belongs to (m.x.edit when the model splits its rights)
                     ["parameters"] = new JsonObject { ["recordType"] = model.Key, ["file"] = file.DeepClone(), ["pins"] = pins.DeepClone() },
                 }
                 : null;
@@ -95,7 +95,7 @@ public static partial class ScreenViews
         {
             ["kind"] = "handler",
             ["handler"] = MoveHandler,
-            ["permission"] = model.EditPermission,   // a move changes a record: m.x.edit when the model splits its rights (SCRUM-1302 G-CE), else m.x.write
+            ["permission"] = model.EditPermission,   // a move changes a record: m.x.edit when the model splits its rights, else m.x.write
             ["parameters"] = parameters,
         };
     }
@@ -107,10 +107,10 @@ public static partial class ScreenViews
     public static JsonObject Source(ModelInfo model, JsonObject view)
     {
         var parameters = new JsonObject { ["recordType"] = model.Key, ["view"] = Kind(view) };
-        if (Kind(view) == "attachments")   // SCRUM-1294 IB5: the file model, its owner, name and file fields
+        if (Kind(view) == "attachments")   // the file model, its owner, name and file fields
             foreach (var name in new[] { "model", "owner", "name", "file" })
                 if (Str(view[name]) is { } value) parameters[name] = value;
-        foreach (var part in new[] { "file", "pins" })   // SCRUM-1294 IB6b: what a preview reads
+        foreach (var part in new[] { "file", "pins" })   // what a preview reads
             if (view[part] is JsonObject previewPart) parameters[part] = previewPart.DeepClone();
         foreach (var name in ScreenFields.ViewOwnFields.Concat(ShownNames))
             if (Str(view[name]) is { } field) parameters[name] = field;
@@ -190,8 +190,8 @@ public static partial class ScreenViews
     public static JsonObject Instance(ModelInfo model, string screenKey, JsonObject view, ModelFlow? flow = null)
     {
         var kind = Kind(view);
-        if (kind == "preview") return PreviewInstance(screenKey, view);   // SCRUM-1294 IB6b
-        if (kind == "attachments") return AttachmentsInstance(screenKey);   // SCRUM-1294 IB5
+        if (kind == "preview") return PreviewInstance(screenKey, view);
+        if (kind == "attachments") return AttachmentsInstance(screenKey);
         var title = Shown(model, Str(view["title"]) ?? model.TitleField ?? "id")!;
         var (component, options) = kind == "org-chart" ? ("pems-org-chart", ChartOptions(model, screenKey, view, title)) : ("data-view", DataOptions(model, screenKey, view, title, kind, flow));
         var instance = new JsonObject { ["id"] = InstanceId, ["component"] = component, ["options"] = options };
@@ -208,7 +208,7 @@ public static partial class ScreenViews
         if (Shown(model, Str(view["badge"])) is { } badge) rows["badge"] = badge;
         rows["itemUrl"] = model.Address + "/{id}";
         rows["kind"] = model.Title.DeepClone();
-        // SCRUM-1294 IB8b: the filter (by the shown value of its field) and the staffing summary (raw values: empty is vacant, false inactive, the where values as stored)
+        // the filter (by the shown value of its field) and the staffing summary (raw values: empty is vacant, false inactive, the where values as stored)
         if (Shown(model, Str(view["filter"])) is { } filter) rows["filter"] = filter;
         if (view["summary"] is JsonObject summary && Str(summary["vacant"]) is { } vacant)
         {
@@ -329,7 +329,7 @@ public static partial class ScreenViews
         var parts = new JsonArray();
         if (FilterBar(model, screenKey, view, flow, targetTitles) is { } bar) parts.Add(bar);
         parts.Add(Instance(model, screenKey, view, flow));
-        if (UploadButton(model, view) is { } upload) parts.Add(upload);   // SCRUM-1294 IB5
+        if (UploadButton(model, view) is { } upload) parts.Add(upload);
         return parts;
     }
 

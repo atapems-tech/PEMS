@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1399: the stages an installation changed in an old workflow, carried one by one by the rule of a customized container (<see cref="DefinitionMembers.Upgrade"/>): a stage with the steps that
+/// the stages an installation changed in an old workflow, carried one by one by the rule of a customized container (<see cref="DefinitionMembers.Upgrade"/>): a stage with the steps that
 /// leave it is one member. What nobody changed since it was shipped is the product's; a changed one is tried in the delivered flow, and one that does not fit is left out and told. Pure.
 /// </summary>
 public static class LegacyFlowStages

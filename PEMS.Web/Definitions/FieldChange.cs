@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1418: what a published field was before its type changed and what becomes of its values, one entry of <c>storage.changed</c>:
+/// what a published field was before its type changed and what becomes of its values, one entry of <c>storage.changed</c>:
 /// <c>{ "due": { "from": "text", "values": "convert" } }</c>. <c>from</c> is the old field type (<see cref="Type"/>), or, for a field that was a column of an adopted table, its old entry of
 /// <c>adopt.columns</c> (<see cref="Column"/>), so a value map or a reference is read as it always was, and <c>type</c> names its old type. Without an entry a column is never made anew; the schema only tells the difference.
 /// </summary>

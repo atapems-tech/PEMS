@@ -6,7 +6,7 @@ using PEMS.UI.Components;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1269, SCRUM-88: the picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps away from it. A step from
+/// the picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps away from it. A step from
 /// several statuses is an arrow from each; a step that stays where it is has none. Pure.
 /// </summary>
 public static class FlowPicture
@@ -34,7 +34,7 @@ public static class FlowPicture
         };
     }
 
-    /// <summary>SCRUM-1419: the colour a status names; without one the first is primary and an end is success.</summary>
+    /// <summary>The colour a status names; without one the first is primary and an end is success.</summary>
     public static string? ToneOf(JsonObject status, bool first)
         => Str(status["tone"]) ?? (first ? "primary" : DefinitionChecks.On(status["final"]) ? "success" : null);
 

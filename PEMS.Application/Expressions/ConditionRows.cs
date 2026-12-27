@@ -10,7 +10,7 @@ public sealed record ConditionRow(string Field, string Operator, string Value);
 public sealed record RowCondition(bool Any, IReadOnlyList<ConditionRow> Rows);
 
 /// <summary>
-/// SCRUM-1419: a condition over <c>record</c> as the rows field, operator, value that people fill in, and back. A condition that is more than such rows (a function, a mix of and and or, another
+/// a condition over <c>record</c> as the rows field, operator, value that people fill in, and back. A condition that is more than such rows (a function, a mix of and and or, another
 /// root) has no rows: it stays the text it is. The rows of a form are one line each, <c>field | operator | value</c>.
 /// </summary>
 public static class ConditionRows

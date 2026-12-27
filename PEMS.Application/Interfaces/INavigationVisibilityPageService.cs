@@ -20,7 +20,7 @@ public class NavigationOverridesRowDto { public string RoleName { get; set; } = 
 
 public sealed record NavigationSaveResult(bool Success, string? Error);
 
-/// <summary>SCRUM-637: the Admin navigation visibility pages as operations: what a role or a user sees, the nodes, the overrides of a role (cells "node|Show" and "node|Hide") and one save of them. The rules stay in the resolver and the override service.</summary>
+/// <summary>The Admin navigation visibility pages as operations: what a role or a user sees, the nodes, the overrides of a role (cells "node|Show" and "node|Hide") and one save of them. The rules stay in the resolver and the override service.</summary>
 public interface INavigationVisibilityPageService
 {
     [PEMS.Application.Common.PemsOperation("NavigationVisibility", "RoleRows", Roles = "SystemAdmin")]

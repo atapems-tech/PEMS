@@ -4,7 +4,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1111 (ERP finish B3, generic engine): what the commit would find about the one child of a line, already told by the stage. For a group with "existing" (StagedImportRelations):
+// what the commit would find about the one child of a line, already told by the stage. For a group with "existing" (StagedImportRelations):
 //   - a saved child with other match fields, and a rule of "uniqueRows" that a saved row or another line of the file breaks, make the line an error with the group's own text;
 //   - a line whose record does not change but whose child is new or changes is written (without this it is skipped as unchanged);
 //   - "tally": true on one group keeps in the staged row (group-key) what happens to the child, new, changed or same, so a page can count them (record-aggregate over the rows of the batch).

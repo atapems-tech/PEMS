@@ -6,13 +6,13 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1197 (Robust DEC, generic engine): staged, reviewable, versioned import of any record-type from XLSX or CSV.
+// staged, reviewable, versioned import of any record-type from XLSX or CSV.
 // Every upload is validated by IUploadGuard, stored immutably via IFileStorageService with its SHA-256 checksum,
 // staged into mod.staged_import_batch and mod.staged_import_row, reviewed (Include/Exclude), and committed idempotently
 // via record.import.commit (or discarded via record.import.discard). Zero module-specific code.
 
 /// <summary>
-/// SCRUM-1379: what the actions of the staged import share: the check of their parameters, the right of their verb on the profile (<see cref="StagedImportGate"/>), and the batch they work on.
+/// what the actions of the staged import share: the check of their parameters, the right of their verb on the profile (<see cref="StagedImportGate"/>), and the batch they work on.
 /// </summary>
 public abstract class StagedImportAction(IServiceScopeFactory scopes, string key, string verb) : DefinitionHandler(key), IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -24,7 +24,7 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
 
     protected IServiceScopeFactory Scopes { get; } = scopes;
 
-    /// <summary>SCRUM-1283: the right the run asks. With no record type, no parameters or a profile that is not available the gate lets the run refuse it (the definition's fault, not the user's).</summary>
+    /// <summary>The right the run asks. With no record type, no parameters or a profile that is not available the gate lets the run refuse it (the definition's fault, not the user's).</summary>
     public virtual async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(Scopes);
@@ -112,9 +112,9 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
 }
 
 /// <summary>
-/// <c>record.import.commit</c> (SCRUM-1197): explicitly and idempotently commits all <c>Include</c> + <c>Valid</c> rows of a staged import batch
+/// <c>record.import.commit</c>: explicitly and idempotently commits all <c>Include</c> + <c>Valid</c> rows of a staged import batch
 /// into the target <c>recordType</c>, stamping <c>committedRecordId</c> on each staged row and marking the batch <c>Committed</c>.
-/// SCRUM-1305 (IA3): v2. With <c>profile</c> it reads the profile from the stage action (an old batch keeps the commit's own parameters); it follows the plan of
+/// v2. With <c>profile</c> it reads the profile from the stage action (an old batch keeps the commit's own parameters); it follows the plan of
 /// <see cref="StagedImportCommit.Plan"/> (rows, all-or-nothing or group; parents before children; a partial commit of the chosen rows) in one transaction, with the
 /// rollups and the batch update inside it; updates of existing rows; the batch stays <c>InReview</c> while rows are pending.
 /// </summary>
@@ -146,8 +146,8 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
         var result = await new StagedImportCommitRun(scope.ServiceProvider, batch.Target, batchId, batch.Parameters, invocation, ct).RunAsync(selection);
         if (result.Refusal is { } refused) return ActionOutcome.Refused(refused);
 
-        var message = DefaultTexts.Format("stagedImport.committed", result.Committed, result.Skipped);   // SCRUM-1279: the texts are in default-texts.json
-        if (result.Reasons.Count > 0)   // SCRUM-1250: a refused row says why (the first five reasons follow the counts)
+        var message = DefaultTexts.Format("stagedImport.committed", result.Committed, result.Skipped);   // the texts are in default-texts.json
+        if (result.Reasons.Count > 0)   // a refused row says why (the first five reasons follow the counts)
         {
             string WithReasons(CultureInfo culture) => message.Resolve(culture) + " " + string.Join(" | ", result.Reasons.Take(5).Select(t => t.Resolve(culture)));
             message = Msg(WithReasons(CultureInfo.GetCultureInfo("en")), WithReasons(CultureInfo.GetCultureInfo("fa")));
@@ -159,7 +159,7 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2, MDR): whether a link of a profile applies to this row or block: <c>only: "last"</c> only for the last block of its row, and <c>ifMade: name</c> only when the link of that
+    /// whether a link of a profile applies to this row or block: <c>only: "last"</c> only for the last block of its row, and <c>ifMade: name</c> only when the link of that
     /// name made its row (<paramref name="made"/>: link name to whether it made a new row; a name no earlier link gave counts as not made).
     /// </summary>
     public static bool LinkApplies(JsonObject link, bool isLast, IReadOnlyDictionary<string, bool> made)
@@ -167,8 +167,8 @@ public sealed class StagedImportCommitAction(IServiceScopeFactory scopes) : Stag
 }
 
 /// <summary>
-/// <c>record.import.discard</c> (SCRUM-1197): marks a staged (not yet committed) import batch as <c>Discarded</c>.
-/// Committed batches are immutable and cannot be discarded. SCRUM-1305: nor can a batch with partly committed rows (<c>InReview</c>); <c>profile</c> as for the commit.
+/// <c>record.import.discard</c>: marks a staged (not yet committed) import batch as <c>Discarded</c>.
+/// Committed batches are immutable and cannot be discarded. Nor can a batch with partly committed rows (<c>InReview</c>); <c>profile</c> as for the commit.
 /// </summary>
 public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Discard)
 {
@@ -191,7 +191,7 @@ public sealed class StagedImportDiscardAction(IServiceScopeFactory scopes) : Sta
 }
 
 /// <summary>
-/// <c>record.import.reject</c> (SCRUM-1305, IA3; MRS RejectRows and RejectByStatus): closes the chosen rows of a batch that are not committed (posted <c>rows</c>, ids separated by
+/// <c>record.import.reject</c>: closes the chosen rows of a batch that are not committed (posted <c>rows</c>, ids separated by
 /// commas, or <c>status</c>, a row status text) as <c>Rejected</c>, with who and when. A rejected row is never committed. A partly committed batch (<c>InReview</c>) with no row
 /// left pending becomes <c>Committed</c>. Its right is the profile's <c>permissions.reject</c>, else the target's create right, as for the other verbs.
 /// </summary>
@@ -227,8 +227,8 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
 }
 
 /// <summary>
-/// SCRUM-1283: the rights check of the staged import actions, asked by their runs (stage, commit, discard) and by <see cref="IAccessGate{TRequest}.MayAsync"/>: the create right of the record type the
-/// rows are imported into (its write roles and its create permission). SCRUM-1305 (G5): when the profile names a permission for the verb (<c>permissions.stage</c>, <c>.commit</c>, <c>.discard</c>,
+/// the rights check of the staged import actions, asked by their runs (stage, commit, discard) and by <see cref="IAccessGate{TRequest}.MayAsync"/>: the create right of the record type the
+/// rows are imported into (its write roles and its create permission). When the profile names a permission for the verb (<c>permissions.stage</c>, <c>.commit</c>, <c>.discard</c>,
 /// <c>.reject</c>), that permission replaces the target's create right, as the old pipelines checked their own View, Create, Approve and Delete permissions. The run and the gate call the same method.
 /// </summary>
 public static class StagedImportGate
@@ -239,14 +239,14 @@ public static class StagedImportGate
     public static Task<bool> MayWriteAsync(IServiceProvider services, RecordType target, IReadOnlyCollection<string> roles, CancellationToken ct)
         => RecordAccess.CanWriteAsync(services, target, target.CreatePermission, roles, ct);
 
-    /// <summary>SCRUM-1305: the right of <paramref name="verb"/>: the profile's permission for it when given, else the target's create right.</summary>
+    /// <summary>The right of <paramref name="verb"/>: the profile's permission for it when given, else the target's create right.</summary>
     public static async Task<bool> MayAsync(IServiceProvider services, RecordType target, JsonObject? profile, string verb, IReadOnlyCollection<string> roles, CancellationToken ct)
         => StagedImportRelations.RolesAllow(profile, roles) && (StagedImportProfile.Permission(profile, verb) is { } permission
             ? await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct)
-            : StagedImportRelations.Roles(profile) is not null || await MayWriteAsync(services, target, roles, ct));   // SCRUM-1111: permissions.roles
+            : StagedImportRelations.Roles(profile) is not null || await MayWriteAsync(services, target, roles, ct));   // permissions.roles
 
     /// <summary>
-    /// SCRUM-1310: who reads the batches of a profile and their rows: the holders of the profile's <c>permissions.read</c> when it names one, and always the holders of the right that
+    /// who reads the batches of a profile and their rows: the holders of the profile's <c>permissions.read</c> when it names one, and always the holders of the right that
     /// stages them (<see cref="Stage"/>). The row grant <see cref="StagedImportReadGrant"/> asks this for every profile, so every grid, page and API over the staged rows follows it.
     /// </summary>
     public static async Task<bool> MayReadAsync(IServiceProvider services, RecordType target, JsonObject? profile, IReadOnlyCollection<string> roles, CancellationToken ct)
@@ -255,7 +255,7 @@ public static class StagedImportGate
 }
 
 /// <summary>
-/// SCRUM-1310: the row grant <c>staged-import.read</c> of staged-import-batch (its <c>profileKey</c>) and staged-import-row (through its <c>batchId</c>): the <c>profileKey</c> of every
+/// the row grant <c>staged-import.read</c> of staged-import-batch (its <c>profileKey</c>) and staged-import-row (through its <c>batchId</c>): the <c>profileKey</c> of every
 /// published <c>record.import.stage</c> action (<see cref="StagedImportProfile.BatchKey"/>, the key the stage writes on its batch) whose batches the roles may read
 /// (<see cref="StagedImportGate.MayReadAsync"/>). A batch of a profile that is no longer published is read by the roles the row access names only.
 /// </summary>

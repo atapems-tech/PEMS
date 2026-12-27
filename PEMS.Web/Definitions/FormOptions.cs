@@ -22,12 +22,12 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         if (definition.Source.Kind != "form" || definition.Payload["fields"] is not JsonArray fields) return;
         var options = new Dictionary<string, IReadOnlyList<FieldOption>>(StringComparer.Ordinal);
         var problems = new List<string>();
-        var oneField = request.Parameters?.ContainsKey(OptionSearch.OneField) == true;   // SCRUM-1384: a searched field starts empty (SearchAsync, ChosenAsync), and so does every field while one is asked
+        var oneField = request.Parameters?.ContainsKey(OptionSearch.OneField) == true;   // a searched field starts empty (SearchAsync, ChosenAsync), and so does every field while one is asked
         foreach (var field in fields.OfType<JsonObject>())
         {
             var name = Str(field["name"]);
             var from = Str(field["optionsFrom"]);
-            // SCRUM-1250 (model basis, E3): optionsSource is the same source written in the field, named after the form and the field
+            // optionsSource is the same source written in the field, named after the form and the field
             var inline = field["optionsSource"] as JsonObject;
             if (name is null || (from is null && inline is null)) continue;
             options[name] = oneField || On(field["searched"]) ? []
@@ -37,14 +37,14 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         definition.Hydrated[ProblemsKey] = problems;
         definition.Counts["optionLists"] = options.Count;
         definition.Counts["options"] = options.Values.Sum(o => o.Count);
-        if (cache is not null) { definition.Counts["cacheHits"] = (int)cache.Hits; definition.Counts["cacheMisses"] = (int)cache.Misses; }   // running totals, SCRUM-574
+        if (cache is not null) { definition.Counts["cacheHits"] = (int)cache.Hits; definition.Counts["cacheMisses"] = (int)cache.Misses; }   // running totals
     }
 
-    /// <summary>SCRUM-1384: the options of a searched field the search finds, from its own source and with the rights of the user.</summary>
+    /// <summary>The options of a searched field the search finds, from its own source and with the rights of the user.</summary>
     public Task<IReadOnlyList<FieldOption>> SearchAsync(string form, FieldDescriptor field, PipelineRequest request, OptionSearch search, CancellationToken ct)
         => LoadAsync(field.OptionsFrom ?? InlineKey(form, field.Name), request, QueryOf(field.OptionsArgs, request), [], ct, field.OptionsSource, search);
 
-    /// <summary>SCRUM-1384: the options of a form with, for each searched field, the options of its chosen values: they label the field and are the ones a post may name.</summary>
+    /// <summary>The options of a form with, for each searched field, the options of its chosen values: they label the field and are the ones a post may name.</summary>
     public async Task<IReadOnlyDictionary<string, IReadOnlyList<FieldOption>>> ChosenAsync(string form, IEnumerable<FieldDescriptor> searched, PipelineRequest request,
         IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> options, IReadOnlyDictionary<string, string?> values, CancellationToken ct)
     {
@@ -61,7 +61,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     /// <summary>The key an inline source of options is logged and cached under: the form and the field.</summary>
     public static string InlineKey(string form, string field) => "inline:" + form + ":" + field;
 
-    /// <summary>SCRUM-820: the values the field's optionsArgs name, taken from the request (the query of the form address); nothing else of the request reaches the source.</summary>
+    /// <summary>The values the field's optionsArgs name, taken from the request (the query of the form address); nothing else of the request reaches the source.</summary>
     private static Dictionary<string, string?> QueryOf(IReadOnlyDictionary<string, string>? map, PipelineRequest request)
     {
         var query = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -71,7 +71,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     }
 
     /// <summary>
-    /// SCRUM-1283: the hydrator's own decision about a data source of options, before anything is read (<see cref="LoadAsync"/> follows it): missing, not readable for the user (its permission
+    /// the hydrator's own decision about a data source of options, before anything is read (<see cref="LoadAsync"/> follows it): missing, not readable for the user (its permission
     /// with its grants), not a list of options, no registered provider, or a provider whose roles the user lacks; else the source and its provider (null for a static list).
     /// </summary>
     private async Task<(OptionsAccess Access, PublishedDefinition? Published, JsonObject? Root, IDataSourceProvider? Provider)> DecideAsync(string key, PipelineRequest request, CancellationToken ct, JsonObject? inline = null)
@@ -94,7 +94,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         => (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
 
     /// <summary>
-    /// SCRUM-1283: whether the user of <paramref name="request"/> may read the options of the data source <paramref name="key"/>, as <see cref="HydrateAsync"/> decides it: the hydrator's own
+    /// whether the user of <paramref name="request"/> may read the options of the data source <paramref name="key"/>, as <see cref="HydrateAsync"/> decides it: the hydrator's own
     /// decision (<see cref="DecideAsync"/>), then the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its load makes first: <see cref="OptionsAccess.Denied"/>).
     /// </summary>
     public async Task<OptionsAccess> AccessAsync(string key, PipelineRequest request, CancellationToken ct = default)
@@ -105,7 +105,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
             ? OptionsAccess.Allowed : OptionsAccess.Denied;
     }
 
-    /// <summary>SCRUM-767: the options of one data source for a part that is no form field (the filters of a page), decided and read as <see cref="HydrateAsync"/> does it; with <paramref name="search"/> only the ones it asks for (SCRUM-1384).</summary>
+    /// <summary>The options of one data source for a part that is no form field (the filters of a page), decided and read as <see cref="HydrateAsync"/> does it; with <paramref name="search"/> only the ones it asks for .</summary>
     public async Task<(OptionsAccess Access, IReadOnlyList<FieldOption> Options)> OptionsAsync(string key, PipelineRequest request, CancellationToken ct = default, OptionSearch? search = null)
     {
         var decided = await AccessAsync(key, request, ct);
@@ -132,7 +132,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         var dataRequest = new DataSourceRequest(request.Culture, request.Roles, request.UserName, parameters, query);
         if (search is not null && provider.Searches(parameters)) return (await provider.LoadAsync(dataRequest with { Search = search }, ct)).Skip(search.Skip).ToList();
         if (cache is null || provider.CacheSeconds <= 0) return Found(await provider.LoadAsync(dataRequest, ct));
-        // SCRUM-574: shared by the users of one permission set; the key holds the definition hash, the sorted roles, the culture and the parameters
+        // shared by the users of one permission set; the key holds the definition hash, the sorted roles, the culture and the parameters
         var cacheKey = HydrationCache.Key(published!.ContentHash, request.Roles, request.Culture, "options:" + key + ":" + string.Join(';', parameters.Concat(query).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => p.Key + "=" + p.Value)));
         return Found(await cache.GetOrAddAsync(cacheKey, TimeSpan.FromSeconds(provider.CacheSeconds), () => provider.LoadAsync(dataRequest, ct)));
     }

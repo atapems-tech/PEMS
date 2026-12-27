@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1250 (wave 2, P7): the inputs of <c>record-options</c> that change the list around its rows.
+/// the inputs of <c>record-options</c> that change the list around its rows.
 /// <c>"first": [ { "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } } ]</c>: 1 to 5 fixed options put before the rows ("no sprint", "all").
 /// <c>"exclude": { "model": "example.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } }</c>: the rows for which a row of the named model (or
 /// <c>entity</c>) exists with <c>match</c> (its field to a field of the option row) and the fixed <c>where</c> are left out; the short form of a <c>notExists</c> in the where.
@@ -17,7 +17,7 @@ public static class OptionInputs
     public const int MaxOrder = 3;
 
     /// <summary>
-    /// The fields an <c>order</c> names: one field, or (SCRUM-1385) a list of them, the next one deciding between equal values. SCRUM-1069: <c>"-field"</c> puts the largest first.
+    /// The fields an <c>order</c> names: one field, or a list of them, the next one deciding between equal values. <c>"-field"</c> puts the largest first.
     /// </summary>
     public static IReadOnlyList<(string Field, bool Descending)> Order(JsonNode? order)
         => (Str(order) is { } one ? [one] : EntityJson.Names(order)).Select(n => n.StartsWith('-') ? (n[1..], true) : (n, false)).ToList();

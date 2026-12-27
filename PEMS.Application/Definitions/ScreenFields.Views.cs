@@ -5,15 +5,15 @@ namespace PEMS.Application.Definitions;
 /// <summary>The checks of the views of a screen: their kinds, their shape and the preview beside a list.</summary>
 public static partial class ScreenFields
 {
-    // ---- SCRUM-1294 (E2 IB2 of SCRUM-1250): the view of a screen ----
+    // ---- the view of a screen ----
 
-    /// <summary>SCRUM-1294: the fields a kind of view needs, and the properties it takes (besides <c>kind</c>).</summary>
+    /// <summary>The fields a kind of view needs, and the properties it takes (besides <c>kind</c>).</summary>
     public sealed record ViewKind(IReadOnlyList<string> Required, IReadOnlyList<string> Allowed);
 
     private static readonly string[] Shown = ["title", "subtitle", "badge", "image"];
 
     /// <summary>
-    /// SCRUM-1294: the kinds of a screen's <c>view</c> (<c>"view": { "kind": "calendar", "date": "planned-start", ... }</c>), each expanded to an existing component (ScreenViews):
+    /// the kinds of a screen's <c>view</c> (<c>"view": { "kind": "calendar", "date": "planned-start", ... }</c>), each expanded to an existing component (ScreenViews):
     /// board (kanban; <c>group</c>, a status field means the board of its workflow), calendar and timeline (<c>date</c>, with <c>end</c> and a calendar's <c>lane</c>), gantt (<c>date</c>),
     /// cards, tree and org-chart (<c>parent</c>, a lookup to the same model, and <c>title</c>), and preview (<c>file</c>, with <c>pins</c> and <c>save</c>: IB6b).
     /// </summary>
@@ -25,22 +25,22 @@ public static partial class ScreenFields
         ["gantt"] = new(["date"], [.. Shown, "date", "end", "flags", "filters", "move", "height"]),
         ["cards"] = new([], [.. Shown, "flags", "filters", "height", "pageSize"]),
         ["tree"] = new(["parent", "title"], [.. Shown, "parent", "filters", "height"]),
-        ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters", "filter", "summary"]),   // SCRUM-1294 IB8b: filter and summary (rows mode)
-        ["preview"] = new(["file"], ["file", "pins", "save"]),   // SCRUM-1294 IB6b: the file of a record, its comment pins and their save
-        ["attachments"] = new(["model", "owner"], ["model", "owner", "name", "file"]),   // SCRUM-1294 IB5: the files of a record (a file model with a reference owner), newest first
+        ["org-chart"] = new(["parent", "title"], ["title", "subtitle", "badge", "parent", "filters", "filter", "summary"]),   // filter and summary (rows mode)
+        ["preview"] = new(["file"], ["file", "pins", "save"]),   // the file of a record, its comment pins and their save
+        ["attachments"] = new(["model", "owner"], ["model", "owner", "name", "file"]),   // the files of a record (a file model with a reference owner), newest first
     };
 
-    /// <summary>SCRUM-1294: the view properties that name a field of the model itself (a move writes them, a board groups by them), never a path through a lookup.</summary>
+    /// <summary>The view properties that name a field of the model itself (a move writes them, a board groups by them), never a path through a lookup.</summary>
     public static readonly IReadOnlyList<string> ViewOwnFields = ["date", "end", "lane", "group", "parent"];
 
-    /// <summary>SCRUM-1294: the flags a view shows: <c>overdue</c> (a field of the row that says so) and <c>conflict</c> (rows of one <c>overlap</c> value whose windows overlap).</summary>
+    /// <summary>The flags a view shows: <c>overdue</c> (a field of the row that says so) and <c>conflict</c> (rows of one <c>overlap</c> value whose windows overlap).</summary>
     public static readonly IReadOnlyList<string> ViewFlags = ["overdue", "conflict"];
 
-    /// <summary>SCRUM-1294: the calendars a view starts in.</summary>
+    /// <summary>The calendars a view starts in.</summary>
     public static readonly IReadOnlyList<string> ViewCalendars = ["gregorian", "jalali"];
 
     /// <summary>
-    /// SCRUM-1294: the slugs a screen with a view may not have. Its rows are the data source of the screen's key (<c>m.x.s</c>) and its mover the action of that key, next to the model's
+    /// the slugs a screen with a view may not have. Its rows are the data source of the screen's key (<c>m.x.s</c>) and its mover the action of that key, next to the model's
     /// derived <c>m.x.options</c>, <c>m.x.workflow</c>, <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>, <c>m.x.transition</c> and <c>m.x.move</c> (the board of a workflow).
     /// </summary>
     public static readonly IReadOnlyList<string> ViewReservedSlugs = ["options", "workflow", "save", "delete", "export", "transition", "move"];
@@ -85,11 +85,11 @@ public static partial class ScreenFields
                     if (name != "action") errors.Add(DefinitionFieldError.Unknown("/view/move/" + name, "move has action only."));
             }
         }
-        if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)   // SCRUM-1294 IB8b
+        if (v["filter"] is { } filter && kind.Allowed.Contains("filter") && Str(filter) is null)
             errors.Add(new("/view/filter", "wrong-type", "Def_Err_Type", "filter is the slug of the field the chart is narrowed by (for example discipline)."));
         if (v["summary"] is { } summary && kind.Allowed.Contains("summary")) SummaryShape(summary, errors);
-        if (kindName == "preview") PreviewShape(v, errors);   // SCRUM-1294 IB6b
-        if (kindName == "attachments")   // SCRUM-1294 IB5
+        if (kindName == "preview") PreviewShape(v, errors);
+        if (kindName == "attachments")
         {
             if (v["model"] is { } fileModel && !(Str(fileModel) is { } address && address.Split('.') is [var fileModule, var fileSlug] && Slug.IsValid(fileModule) && Slug.IsValid(fileSlug)))
                 errors.Add(new("/view/model", "wrong-type", "Def_Err_Type", "model is the address of the file model (module.model)."));
@@ -139,14 +139,14 @@ public static partial class ScreenFields
         }
     }
 
-    /// <summary>SCRUM-1294 IB6b: the properties of a preview's <c>file</c> and <c>pins</c> that name a field of their own model (checked against that model by ScreenFieldsCheck).</summary>
+    /// <summary>The properties of a preview's <c>file</c> and <c>pins</c> that name a field of their own model (checked against that model by ScreenFieldsCheck).</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> PreviewFields = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
     {
         ["file"] = ["owner", "src", "order"],
         ["pins"] = ["owner", "file", "page", "x", "y", "note"],
     };
 
-    /// <summary>SCRUM-1294 IB6b: the permissions a preview's save takes: <c>owner-edit</c>, the write right of the record the file belongs to.</summary>
+    /// <summary>The permissions a preview's save takes: <c>owner-edit</c>, the write right of the record the file belongs to.</summary>
     public static readonly IReadOnlyList<string> PreviewSavePermissions = ["owner-edit"];
 
     private static void PreviewShape(JsonObject v, List<DefinitionFieldError> errors)
@@ -187,11 +187,11 @@ public static partial class ScreenFields
         }
     }
 
-    /// <summary>SCRUM-1294 IB6b: the fields a preview names on its file and pin models: the model's address, the pointer and the field (a leading - of the order dropped).</summary>
+    /// <summary>The fields a preview names on its file and pin models: the model's address, the pointer and the field (a leading - of the order dropped).</summary>
     public static IEnumerable<(string ModelKey, string Pointer, string Path)> PreviewReferences(JsonObject screen)
     {
         if (screen["view"] is not JsonObject view) yield break;
-        if (Str(view["kind"]) == "attachments" && Str(view["model"]) is { } filesModel)   // SCRUM-1294 IB5: the owner, name and file fields of the file model
+        if (Str(view["kind"]) == "attachments" && Str(view["model"]) is { } filesModel)   // the owner, name and file fields of the file model
         {
             foreach (var name in new[] { "owner", "name", "file" })
                 if (Str(view[name]) is { } path) yield return (filesModel, "/view/" + name, path);
@@ -208,7 +208,7 @@ public static partial class ScreenFields
         }
     }
 
-    /// <summary>SCRUM-1294: the fields a view names, in the view's own order (the shown fields, the date, end, lane, group and parent, the filters, the flags and their except fields).</summary>
+    /// <summary>The fields a view names, in the view's own order (the shown fields, the date, end, lane, group and parent, the filters, the flags and their except fields).</summary>
     private static void ViewReferences(JsonObject view, List<(string, string)> found)
     {
         foreach (var (name, node) in view)
@@ -219,7 +219,7 @@ public static partial class ScreenFields
                 for (var i = 0; i < filters.Count; i++)
                     if (Str(filters[i]) is { } path) found.Add(($"/view/filters/{i}", path));
             }
-            else if (name == "filter" && Str(node) is { } filter) found.Add(("/view/filter", filter));   // SCRUM-1294 IB8b
+            else if (name == "filter" && Str(node) is { } filter) found.Add(("/view/filter", filter));
             else if (name == "summary" && node is JsonObject summary)
             {
                 foreach (var (part, value) in summary)
@@ -241,7 +241,7 @@ public static partial class ScreenFields
     }
 
     /// <summary>
-    /// SCRUM-1294: the rules of a view that need the screen's model (<paramref name="model"/>, the payload of <paramref name="modelKey"/>) beyond its fields existing (<see cref="UnknownAsync"/>
+    /// the rules of a view that need the screen's model (<paramref name="model"/>, the payload of <paramref name="modelKey"/>) beyond its fields existing (<see cref="UnknownAsync"/>
     /// reports a missing one): <c>date</c> and <c>end</c> are a date or a time, a tree's or a chart's <c>parent</c> is a lookup to the same model, and the screen's slug is not one of
     /// <see cref="ViewReservedSlugs"/>.
     /// </summary>

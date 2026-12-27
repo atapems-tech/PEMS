@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// A check of one definition that needs its key and other definitions, which <see cref="IDefinitionKind.Validate"/> does not get (SCRUM-1259: the fields a screen names against its model).
+/// A check of one definition that needs its key and other definitions, which <see cref="IDefinitionKind.Validate"/> does not get (the fields a screen names against its model).
 /// The designers, the definition editor's problems and the workbench's validate and publish run the checks of the definition's kind after the kind's own validation.
 /// </summary>
 public interface IDefinitionKeyedCheck
@@ -14,7 +14,7 @@ public interface IDefinitionKeyedCheck
 }
 
 /// <summary>
-/// SCRUM-1259 (W2-B of SCRUM-1250, design §3.1a): no overlap between a screen and its model. The model owns every fact about the data (type, size, label, help, required, default, rules,
+/// no overlap between a screen and its model. The model owns every fact about the data (type, size, label, help, required, default, rules,
 /// choices, lookups, formulas, roles); the screen owns only the arrangement (which fields, their order, sections, tabs, columns, width, sort, filters, component). A screen names a field by
 /// its slug and may follow lookups (<c>project.code</c>). <see cref="Validate"/> is the rule without the model (paths are slugs, no model property); <see cref="UnknownAsync"/> checks every
 /// path against the model of the screen. A screen that holds a whole <c>page</c> or <c>form</c> replaces the derived screen; what is inside them is not read here.
@@ -42,7 +42,7 @@ public static partial class ScreenFields
             if (!IsPath(path)) errors.Add(new(pointer, "field-path", "Def_Err_Type", $"'{path}' is not a field: a screen names a field of its model by slug, or follows lookups with dots (project.code)."));
         if (screen["columns"] is { } columns && !(columns is JsonValue c && c.TryGetValue<int>(out var n) && n is >= 1 and <= 4))
             errors.Add(new("/columns", "wrong-type", "Def_Err_Type", "columns is a whole number from 1 to 4."));
-        if (screen["view"] is { } view) ViewShape(view, errors);   // SCRUM-1294 (E2 IB2)
+        if (screen["view"] is { } view) ViewShape(view, errors);
         return errors;
     }
 
@@ -96,7 +96,7 @@ public static partial class ScreenFields
     }
 
     /// <summary>
-    /// SCRUM-1270 (design §3.1a: the model owns the choices): a field of a screen's whole form that names a choice field of the model (<paramref name="model"/>, its payload) lists no options of
+    /// a field of a screen's whole form that names a choice field of the model (<paramref name="model"/>, its payload) lists no options of
     /// its own, in the form or in a mode: the engine gives it the model's choices, so a choice added to the model is offered at once and the screen never repeats them.
     /// </summary>
     public static IReadOnlyList<DefinitionFieldError> RepeatedChoices(JsonObject screen, JsonObject model)
@@ -116,7 +116,7 @@ public static partial class ScreenFields
         for (var i = 0; i < fields.Count; i++)
             if (fields[i] is JsonObject field && Str(field["name"]) is { } name && choices.Contains(name)) Check(field, name, $"/form/fields/{i}");
         foreach (var (mode, patch) in form["modes"] as JsonObject ?? [])
-            foreach (var (name, fieldPatch) in (patch as JsonObject)?["fields"] as JsonObject ?? [])   // SCRUM-1270: a mode set to false has no fields
+            foreach (var (name, fieldPatch) in (patch as JsonObject)?["fields"] as JsonObject ?? [])   // a mode set to false has no fields
                 if (choices.Contains(name) && fieldPatch is JsonObject p) Check(p, name, $"/form/modes/{mode}/fields/{name}");
         return errors;
     }
@@ -125,7 +125,7 @@ public static partial class ScreenFields
     public static readonly IReadOnlyList<string> ArrangementKeys = ["fields", "filters", "sort", "sections", "tabs", "columns"];
 
     /// <summary>
-    /// SCRUM-1262 (decision): a module screen (<c>m.s</c>, a dashboard or a custom page at <c>/m/s</c>) has no model, so it does not name fields, not even as <c>model.field</c>: the runtime shows only
+    /// a module screen (<c>m.s</c>, a dashboard or a custom page at <c>/m/s</c>) has no model, so it does not name fields, not even as <c>model.field</c>: the runtime shows only
     /// its whole <c>page</c> or <c>form</c> (whose parts name their own data sources, such as the grid <c>m.x</c>), and an arrangement would be ignored without a word. So it holds a page or a
     /// form and no arrangement. Pure; the slug against the models of the module is checked with the key.
     /// </summary>
@@ -136,7 +136,7 @@ public static partial class ScreenFields
             if (screen.ContainsKey(name))
                 errors.Add(new($"/{name}", "module-screen-arrangement", "Def_Err_Type",
                     $"A module screen has no model, so it arranges no fields ({name}): it holds a whole page or form, whose parts name their data sources (for example the grid module.model)."));
-        if (screen.ContainsKey("view"))   // SCRUM-1294: a view shows the rows of a model
+        if (screen.ContainsKey("view"))   // a view shows the rows of a model
             errors.Add(new("/view", "module-screen-arrangement", "Def_Err_Type",
                 "A module screen has no model, so it has no view: a view shows the rows of a model; give the view to a screen of the model (module.model.screen)."));
         if (screen["page"] is not JsonObject && screen["form"] is not JsonObject)
@@ -174,7 +174,7 @@ public static partial class ScreenFields
                     if (tabList[i] is JsonObject tab) Groups(tab["sections"], $"/tabs/{i}/sections", found, errors, reported: false);
             Groups(tabs, "/tabs", found, errors, reported: true);
         }
-        if (screen["view"] is JsonObject view) ViewReferences(view, found);   // SCRUM-1294: in the view's own order
+        if (screen["view"] is JsonObject view) ViewReferences(view, found);   // in the view's own order
         return found;
     }
 

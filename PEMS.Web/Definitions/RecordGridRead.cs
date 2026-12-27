@@ -19,14 +19,14 @@ internal sealed class RecordGridRead
     private readonly PEMSDbContext _db;
     private readonly List<string> _fields;
     private readonly IReadOnlyList<string> _searched;
-    // SCRUM-1263: a field the reader may not read is read as empty and is never filtered, searched or sorted by, so no value of it leaks
+    // a field the reader may not read is read as empty and is never filtered, searched or sorted by, so no value of it leaks
     private readonly IReadOnlySet<string> _hidden;   
     private readonly List<string> _open;                // the fields without the hidden ones
     // the culture the fields are shown in; null ("asStored") reads and sorts them as they are stored, without the Persian twin
     private readonly string? _shownIn;               
     private readonly List<(string Name, string Source)> _aliases;
     private readonly JsonArray? _lookups, _counts;
-    // SCRUM-1250 (P5): "limit" caps the rows under the fixed conditions; what the user adds then filters within them
+    // "limit" caps the rows under the fixed conditions; what the user adds then filters within them
     private readonly int? _cap;                      
     private readonly List<string> _defaultOrder;
     private readonly RecordComputedSql _computed;
@@ -60,17 +60,17 @@ internal sealed class RecordGridRead
 
     private bool Yes(string parameter) => string.Equals(Text(parameter), "true", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>SCRUM-1086: a parameter of the request, also when the page sends it as a filter ("f.id=7"): the where of a count binds it as the where of the source does.</summary>
+    /// <summary>A parameter of the request, also when the page sends it as a filter ("f.id=7"): the where of a count binds it as the where of the source does.</summary>
     private string? Asked(string name) => _request.Queried(name) ?? _request.Filtered(name);
 
-    /// <summary>SCRUM-1250 (P8): a parameter of the where: the url equality filter of the same name ("f.id=7"), which it consumes, as in the entity grid; else from the query.</summary>
+    /// <summary>A parameter of the where: the url equality filter of the same name ("f.id=7"), which it consumes, as in the entity grid; else from the query.</summary>
     private string? Consumed(string name)
     {
         _consumed.Add(name);
         return _request.Filtered(name) ?? _request.Queried(name);
     }
 
-    /// <summary>SCRUM-1250: the name a sort or filter means: it may be the second name ("as") of a field.</summary>
+    /// <summary>The name a sort or filter means: it may be the second name ("as") of a field.</summary>
     private string Source(string name) => _aliases.FirstOrDefault(a => string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase)).Source ?? name;
 
     private bool IsField(string name) => _fields.Contains(Source(name), StringComparer.OrdinalIgnoreCase);
@@ -94,7 +94,7 @@ internal sealed class RecordGridRead
             else if (await ShownAsync(f.Field) is { } shown) _filter.Add(RecordShownColumns.Condition(shown, f, _filter.Param));
             else _filter.Column(f with { Field = Source(f.Field) }, _open);
         await SearchAsync();
-        // SCRUM-1302 (A13): one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree
+        // one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree
         var nodes = Json("nodes") as JsonObject;
         var nodeParent = Field(nodes?["parent"]);
         if (nodeParent is not null && _request.Grid.Search is not { Length: >= 2 })
@@ -114,8 +114,8 @@ internal sealed class RecordGridRead
         await OverlapsAsync(rows, total);
         await FillAsync(rows);
         if (nodeParent is not null) await NodesAsync(rows, nodeParent, LabelOf(nodes!));
-        if (Json("rowsFrom") is { } rowsFrom) rows = RecordRowsFrom.Apply(rows, rowsFrom as JsonObject);   // SCRUM-1250 (G7)
-        foreach (var helper in EntityJson.HiddenNames(Json("fields")))   // SCRUM-1250 (G8): helper columns are read, not sent
+        if (Json("rowsFrom") is { } rowsFrom) rows = RecordRowsFrom.Apply(rows, rowsFrom as JsonObject);
+        foreach (var helper in EntityJson.HiddenNames(Json("fields")))   // helper columns are read, not sent
             foreach (var row in rows) row.Remove(helper);
         return (rows.Cast<object>().ToList(), total);
     }
@@ -130,20 +130,20 @@ internal sealed class RecordGridRead
     /// <summary>The row access of the reader, then the conditions of the definition.</summary>
     private async Task FixedAsync()
     {
-        // SCRUM-1005; SCRUM-1250 (wave 2d): allRows reads the rows the where keeps
+        // allRows reads the rows the where keeps
         if (!RecordAccess.AllRows(_request.Parameters)) RecordRowAccess.Apply(_filter, _type, _request.Roles, _request.UserName);
-        // SCRUM-1111 (ERP finish B3): only the rows the named gate of the model lets through
+        // only the rows the named gate of the model lets through
         if (Text("gate") is { } gate) _filter.Add(RecordGates.Sql(_type, gate, _request.UserName, _filter.Param));
-        // SCRUM-1250 (wave 2c): "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
+        // "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
         if (Text("inactiveParam") is { Length: > 0 } inactive && !string.Equals(Consumed(inactive)?.Trim(), "true", StringComparison.OrdinalIgnoreCase)) _filter.Add(RecordSql.Sys(_type, "isActive") + " = 1");
-        // SCRUM-1250 (wave 2c): the url filter "f.name=text" of the search parameter is the search text, no column filter
+        // the url filter "f.name=text" of the search parameter is the search text, no column filter
         if (Text("searchParam") is { Length: > 0 } search) _consumed.Add(search);
         _where = await RecordWhere.PrepareAsync(_services, _filter, _type, Json("where") as JsonObject, Consumed, _ct);
         _filter.Fixed(_where, _request.UserName);
         RecordRootsOnly.Apply(_filter, _type, Json(RecordRootsOnly.Parameter) as JsonObject, Consumed);
     }
 
-    /// <summary>SCRUM-1250 (G5): the text may come from a named request parameter, and "lookup.property" searches a property of the row a lookup points to.</summary>
+    /// <summary>The text may come from a named request parameter, and "lookup.property" searches a property of the row a lookup points to.</summary>
     private async Task SearchAsync()
     {
         var text = string.IsNullOrWhiteSpace(_request.Grid.Search) && Text("searchParam") is { Length: > 0 } named ? _request.Filtered(named) ?? _request.Queried(named) : _request.Grid.Search;
@@ -156,16 +156,16 @@ internal sealed class RecordGridRead
 
     // ---- columns that are no field, worked out by the database
 
-    /// <summary>SCRUM-1086 (ERP finish B3): a name that is no field may be a lookup column: its filter and sort are by the label it shows, SCRUM-1350: or by a template of it ("{FirstName} {LastName}").</summary>
+    /// <summary>A name that is no field may be a lookup column: its filter and sort are by the label it shows, or by a template of it ("{FirstName} {LastName}").</summary>
     private async Task<string?> LabelSqlAsync(string name) => _cap is not null || IsField(name) ? null
         : await RecordLabelColumns.SqlAsync(_services, _type, _lookups, name, _open, _request.Roles, _request.Culture, _ct)
           ?? await RecordLabelTemplates.SqlAsync(_services, _type, _lookups, name, _open, _request.Roles, _request.Culture, _ct);
 
-    /// <summary>SCRUM-1086 (ERP finish B3): or a count or a path: its filter and sort are by the value it shows.</summary>
+    /// <summary>Or a count or a path: its filter and sort are by the value it shows.</summary>
     private Task<RecordShownColumns.Column?> CountedAsync(string name)
         => RecordShownColumns.OfAsync(_services, _type, _counts, _lookups, name, _open, _request.Roles, _request.UserName, _request.Culture, Asked, _parameters, _ct);
 
-    /// <summary>SCRUM-1384: the value a computed column or a composed label reads under a name.</summary>
+    /// <summary>The value a computed column or a composed label reads under a name.</summary>
     private async Task<(string Sql, SqlKind Kind)?> GivenAsync(string name)
     {
         if (!_fields.Contains(name))
@@ -176,7 +176,7 @@ internal sealed class RecordGridRead
 
     private async Task<RecordShownColumns.Column?> ShownAsync(string name) => _cap is not null || IsField(name) ? null : await CountedAsync(Source(name)) ?? await _computed.OfAsync(Source(name));
 
-    // ---- columns worked out after the read (SCRUM-1086, ERP finish B3): the list is then narrowed and ordered in memory (RecordWholeList)
+    // ---- columns worked out after the read: the list is then narrowed and ordered in memory (RecordWholeList)
 
     /// <summary>The sorted and filtered names that only have a value after the read.</summary>
     private async Task<List<string>> WorkedAsync(IEnumerable<GridFilter> filters)
@@ -208,7 +208,7 @@ internal sealed class RecordGridRead
 
     private static string Direction(bool descending) => descending ? " DESC" : " ASC";
 
-    /// <summary>The order the request asks, else the one of the definition (SCRUM-1069: an expression comes first); the id last, so a page never repeats a row.</summary>
+    /// <summary>The order the request asks, else the one of the definition (an expression comes first); the id last, so a page never repeats a row.</summary>
     private async Task<List<string>> OrderAsync()
     {
         var asked = _request.Grid.Sort.Count > 0;
@@ -216,7 +216,7 @@ internal sealed class RecordGridRead
         var order = asked ? [] : _defaultOrder.ToList();
         foreach (var s in sorts.Take(5))
         {
-            // SCRUM-1250 (wave 2): only a default sort names a field of a looked-up record
+            // only a default sort names a field of a looked-up record
             var sql = !asked && RecordGridProvider.LabelSort(s.Field) is { } label ? await TargetOrderAsync(s.Field, label.Lookup, label.Field) : await SortedAsync(s.Field, asked);
             if (sql is not null) order.Add(sql + Direction(s.Descending));
         }
@@ -241,7 +241,7 @@ internal sealed class RecordGridRead
         if ((await LabelSqlAsync(name) ?? (await ShownAsync(name))?.Sql) is { } value) return value;
         // a default sort by a label the reader may not see
         if (!asked && !_fields.Contains(Source(name)) && RecordShownColumns.Is(_counts, _lookups, name)) return null;
-        // SCRUM-1250 (wave 2): a second name that stands for a looked-up label ("category": the category's name) is no field; the field of that name is then the order
+        // a second name that stands for a looked-up label ("category": the category's name) is no field; the field of that name is then the order
         var field = RecordGridProvider.SortField(_fields, Source(name), name) ?? throw new GridQueryException($"'{name}' cannot be sorted.");
         return _hidden.Contains(field) ? null : Read(field);
     }
@@ -262,7 +262,7 @@ internal sealed class RecordGridRead
         return rows;
     }
 
-    /// <summary>SCRUM-1034: the whole hierarchy in tree order (at most <see cref="RecordGridProvider.MaxTreeRows"/>), then the page of it.</summary>
+    /// <summary>The whole hierarchy in tree order (at most <see cref="RecordGridProvider.MaxTreeRows"/>), then the page of it.</summary>
     private async Task<(List<Dictionary<string, object?>> Rows, int Total)> TreeAsync(string parent, string label, string from, List<string> order, int total)
     {
         var walked = RecordGridProvider.Walk(await RowsAsync($"TOP (@p{_parameters.Count}) ", from, order, "", RecordGridProvider.MaxTreeRows), parent);
@@ -274,7 +274,7 @@ internal sealed class RecordGridRead
         return (walked.Select(w => w.Row).Skip((_request.Grid.Page - 1) * _request.Grid.PageSize).Take(_request.Grid.PageSize).ToList(), Math.Min(total, walked.Count));
     }
 
-    /// <summary>SCRUM-1398: the overlap columns, before the computed ones (they may read them). The rows outside the page are read by the same source without its overlaps.</summary>
+    /// <summary>The overlap columns, before the computed ones (they may read them). The rows outside the page are read by the same source without its overlaps.</summary>
     private async Task OverlapsAsync(List<Dictionary<string, object?>> rows, int total)
     {
         if (Text(GridOverlaps.Key) is not { } overlaps) return;
@@ -287,28 +287,28 @@ internal sealed class RecordGridRead
     /// <summary>The columns the definition adds to the rows of the page. A hidden field was read empty, so nothing of it reaches a label, a template or an expression.</summary>
     private async Task FillAsync(List<Dictionary<string, object?>> rows)
     {
-        // SCRUM-1250 (wave 2, P22): the other side and the direction of a two-sided link row, before the lookups (one lookup labels the other side)
+        // the other side and the direction of a two-sided link row, before the lookups (one lookup labels the other side)
         var lookupType = RecordOtherSide.Apply(_type, rows, Text(RecordOtherSide.Parameter), Asked);
         await RecordLookups.ApplyAsync(_services, _db, lookupType, rows, Text("lookups"), _request.Roles, _request.UserName, _request.Culture, _ct);
-        // SCRUM-1250 (wave 2c): "versionAs": a column with the row version (hex) of each row, for a page that posts it back to an update or a move with a stale check
+        // "versionAs": a column with the row version (hex) of each row, for a page that posts it back to an update or a move with a stale check
         if (Text("versionAs") is { Length: > 0 } versionName)
         {
             var versions = await ModelViews.VersionsAsync(_db, _type, rows.Select(Id).OfType<int>().ToList(), _ct);
             foreach (var row in rows) row[versionName] = Id(row) is { } id ? versions.GetValueOrDefault(id) : null;
         }
-        // SCRUM-1250: a second name takes the value its source had as read, whatever the order of the names (it may be the name of another field); one of an added column waits for that column
+        // a second name takes the value its source had as read, whatever the order of the names (it may be the name of another field); one of an added column waits for that column
         var added = new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" }.SelectMany(k => (Json(k) as JsonArray ?? []).OfType<JsonObject>())
             .Select(o => Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var ofFields = _aliases.Where(a => !added.Contains(a.Source)).ToList();
         foreach (var row in rows)
             foreach (var (name, value) in ofFields.Select(a => (a.Name, row.GetValueOrDefault(a.Source))).ToList()) row[name] = value;
-        // SCRUM-1350: the phase access of the record a row belongs to, before the computed columns (they may read it)
+        // the phase access of the record a row belongs to, before the computed columns (they may read it)
         if (Json(PhaseColumns.Property) is JsonObject phase) await PhaseColumns.FillAsync(_services, phase, Str(phase["record"]) ?? "id", rows, _request.Roles, _request.Culture);
         await RecordReadColumns.ApplyAsync(_services, _db, rows, _request.Parameters, _request.Roles, _request.UserName, Asked, _ct);
-        await RecordLinkTexts.ApplyAsync(_services, rows, _request.Parameters, _request.Roles, _ct);   // SCRUM-1250 (ERP round 1)
+        await RecordLinkTexts.ApplyAsync(_services, rows, _request.Parameters, _request.Roles, _ct);
         foreach (var (name, source) in _aliases.Where(a => added.Contains(a.Source)))
             foreach (var row in rows) row[name] = row.GetValueOrDefault(source);
-        // SCRUM-1009: the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
+        // the option shape of a dependent select (GET /d/{key}?f.{arg}=value answers items[].value and items[].label)
         if (Text("value") is null && Text("label") is null) return;
         foreach (var row in rows)
         {
@@ -318,7 +318,7 @@ internal sealed class RecordGridRead
     }
 
     /// <summary>
-    /// SCRUM-1302 (A13): the node shape of the tree picker (pems-tree-select) on each row: <c>value</c> the id, <c>text</c> the label, <c>hasChildren</c> whether a row the reader may see (row access
+    /// the node shape of the tree picker (pems-tree-select) on each row: <c>value</c> the id, <c>text</c> the label, <c>hasChildren</c> whether a row the reader may see (row access
     /// and the fixed <c>where</c>) has it as its parent. One read for the page.
     /// </summary>
     private async Task NodesAsync(List<Dictionary<string, object?>> rows, string parent, string label)
@@ -330,7 +330,7 @@ internal sealed class RecordGridRead
             // over the parameters of the page: an inRows of the where was looked up with them
             var filter = new RecordFilter(_type, _parameters) { Targets = _filter.Targets, RowsIn = _filter.RowsIn };
             RecordRowAccess.Apply(filter, _type, _request.Roles, _request.UserName);
-            filter.Fixed(_where, _request.UserName);   // SCRUM-1250 (P8): the where the page was read with (its parameters bound)
+            filter.Fixed(_where, _request.UserName);   // the where the page was read with (its parameters bound)
             var column = RecordSql.Column(_type, parent);
             filter.Among(column, ids);
             var parents = await RecordDb.RowsAsync(_db, $"SELECT DISTINCT {column} FROM {RecordSql.Quoted(_type.Key)}{filter.Sql};", _parameters, ["parent"], _ct);

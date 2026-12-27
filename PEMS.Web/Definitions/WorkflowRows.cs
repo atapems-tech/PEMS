@@ -6,7 +6,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1120: workflow-rows, the flow of the records of a model as plain rows, for a pipeline or a page grid (model-workflow gives the parts of the workflow components instead):
+// workflow-rows, the flow of the records of a model as plain rows, for a pipeline or a page grid (model-workflow gives the parts of the workflow components instead):
 //   { "kind": "grid", "provider": "workflow-rows", "permission": "Module.View",
 //     "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "rows": "instance" } }
 // flow is a flow beside the record (FlowPlace); the flow of its status when left out. The names of the statuses are the English ones. rows:

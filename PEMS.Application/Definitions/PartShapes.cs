@@ -4,12 +4,12 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1446: the short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is read, so the engine gets the same part as before:
+/// the short way to write a table, a grid, a record or the filters among the <c>parts</c> of a page, written out before the page is read, so the engine gets the same part as before:
 /// <list type="bullet">
-/// <item>the part names in <c>table</c>, <c>grid</c> or <c>record</c> the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;</item>
-/// <item>what else the component is given (columns, fields, title) stands on the part itself, and its id is <c>inputId</c>, or the id of the part;</item>
-/// <item>the fields of the filters stand in <c>filters</c>; a field shows the value of the page of its own name, and names in <c>source</c> the address its choices are read from;</item>
-/// <item>the buttons of the rows stand in <c>buttons</c>, as in a list; one that names no method posts to an action (<c>/a/</c>) and opens anything else.</item>
+/// <item>The part names in <c>table</c>, <c>grid</c> or <c>record</c> the address it shows, in place of its component; the settings, inputs and bindings such a part always has are the default;</item>
+/// <item>What else the component is given (columns, fields, title) stands on the part itself, and its id is <c>inputId</c>, or the id of the part;</item>
+/// <item>The fields of the filters stand in <c>filters</c>; a field shows the value of the page of its own name, and names in <c>source</c> the address its choices are read from;</item>
+/// <item>The buttons of the rows stand in <c>buttons</c>, as in a list; one that names no method posts to an action (<c>/a/</c>) and opens anything else.</item>
 /// </list>
 /// A part that names its component stays as it is. tools/unify/part_shapes.py holds the same rules.
 /// </summary>

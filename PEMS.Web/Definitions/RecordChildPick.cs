@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2c): one value of a child row inside a read of its parent, as a sub-select. A read names these picks once, by an alias, and an aggregate measure may read an alias like a date field
+// one value of a child row inside a read of its parent, as a sub-select. A read names these picks once, by an alias, and an aggregate measure may read an alias like a date field
 // of its own row:  "with": { "firstIssued": { "model": "m.child", "match": { "parent-lookup": "id" }, "pick": "min", "order": "revision-no", "field": "issued-date" } }
 // `match` ties a field of the child to a field of the row (as an exists), `pick` is the child row that comes first (`min`) or last (`max`) by `order`, `field` is the value it gives (null for no child).
 // The child is read as an exists reads its member: its own rows, not under the child's row access.

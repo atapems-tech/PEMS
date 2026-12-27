@@ -8,8 +8,8 @@ using PEMS.Shared.Search;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1014: the rows of every record type and model that declares <c>search</c>, in the global search. The central check lets any signed-in user ask; the provider itself answers only from the types
-/// the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the same type. SCRUM-1087: a search with a <c>type</c>
+/// the rows of every record type and model that declares <c>search</c>, in the global search. The central check lets any signed-in user ask; the provider itself answers only from the types
+/// the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the same type. A search with a <c>type</c>
 /// (<see cref="RecordSearchTyped"/>) is a group of its own and answers the pickers of that type.
 /// </summary>
 public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserContext currentUser, IHttpContextAccessor? http = null) : ISearchableEntityProvider, ITypedSearch
@@ -58,7 +58,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private async Task<IReadOnlyList<RecordType>> SearchedAsync(CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        // SCRUM-1260: the models [m].[x] that declare search too
+        // the models [m].[x] that declare search too
         return (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).Where(t => t.Search is not null).ToList();
     }
 
@@ -102,7 +102,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         }
     }
 
-    /// <summary>The SQL of the columns. SCRUM-1263: a field the reader may not read is not searched and shows nothing; SCRUM-1250: "lookup.property" is a property of the row a lookup points to.</summary>
+    /// <summary>The SQL of the columns. A field the reader may not read is not searched and shows nothing; "lookup.property" is a property of the row a lookup points to.</summary>
     private async Task<Columns> ColumnsAsync(RecordType type, RecordSearchSpec spec, CancellationToken ct)
     {
         var culture = CultureInfo.CurrentUICulture.Name;
@@ -117,7 +117,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
             if (await ViaAsync(spec.Fields[i]) is { } via) searched.Add((spec.Fields[i], spec.Weights?[i] ?? 1, via));
             else if (!hidden.Contains(spec.Fields[i]) && RecordFields.Of(type, spec.Fields[i]) is { IsText: true }) searched.Add((spec.Fields[i], spec.Weights?[i] ?? 1, RecordSql.Column(type, spec.Fields[i])));
 
-        var labelName = spec.LabelIn(Language) ?? spec.Fields[0];   // SCRUM-1250: the field of the reader's language
+        var labelName = spec.LabelIn(Language) ?? spec.Fields[0];   // the field of the reader's language
         var label = "";
         if (RecordSearchTyped.LabelTemplate(labelName) is { } parts)
         {
@@ -160,7 +160,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         var filter = new RecordFilter(type, parameters);
         await RecordFindable.NarrowAsync(services, filter, type, Finder, open, ct);
         narrow?.Invoke(filter);
-        // SCRUM-1250 (E11): the project of the search narrows the rows by the field the search names; without one the project is not used
+        // the project of the search narrows the rows by the field the search names; without one the project is not used
         if (projectId.HasValue && spec.Project is { } project && RecordFields.Of(type, project) is not null) filter.Add($"{RecordSql.Column(type, project)} = {filter.Param(projectId.Value)}");
 
         var id = RecordSql.Sys(type, "id");
@@ -177,7 +177,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         return await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, select.Select(c => c.Name).ToList(), ct);
     }
 
-    /// <summary>The titles sub-label values show: of a choice and a status (SCRUM-1250, E11), and the <c>texts</c> of a typed search.</summary>
+    /// <summary>The titles sub-label values show: of a choice and a status, and the <c>texts</c> of a typed search.</summary>
     private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> TitlesAsync(RecordType type, RecordSearchSpec spec, CancellationToken ct)
     {
         if (spec.SubLabels is null) return null;
@@ -194,7 +194,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         var label = EntityJson.Show(row["label"]);
         var sub = titles is null ? Text("sub", 0) : RecordSearch.SubLabelText(columns.Subs.Select(s => s.Field).ToList(), columns.Subs.Select((s, i) => Short(spec, row["sub" + i.ToString(CultureInfo.InvariantCulture)])).ToList(), titles);
         var mark = columns.Mark is not null && Convert.ToInt32(row[Mark], CultureInfo.InvariantCulture) == 1 ? AccessSteps.Text(spec.Typed!.Mark!.Value.Text)?.Resolve(CultureInfo.CurrentUICulture) : null;
-        // SCRUM-1250: with weights the score counts where the text was found, else the label and the sub-label do
+        // with weights the score counts where the text was found, else the label and the sub-label do
         var score = spec.Weights is null && spec.Typed is null ? SearchScoring.ComputeWeightedScore(term, (label, 1.0), (sub, 0.6))
             : SearchScoring.ComputeWeightedScore(term, columns.Searched.Select((c, i) => ((string?)Text("text", i), c.Weight)).ToArray());
         if (Bare(term) is { Length: >= 3 } bare)

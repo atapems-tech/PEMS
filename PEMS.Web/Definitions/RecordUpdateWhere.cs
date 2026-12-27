@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): record.update-where (a step): changes every row of a record type that fits a where, each through the update pipeline (rules, unique, audit, stamps), in the
+// record.update-where (a step): changes every row of a record type that fits a where, each through the update pipeline (rules, unique, audit, stamps), in the
 // transaction of the action. It is the "close the open row before the new one is added" and "end the rows of this parent" of a write that touches rows it was not given the id of.
 //   { "handler": "record.update-where", "as": "closed", "values": { "ownerId": "field:ownerId", "from": "field:from" },
 //     "parameters": { "recordType": "shop.price", "where": { "owner": "param:ownerId", "is-active": true, "valid-to": null },
@@ -16,21 +16,21 @@ namespace PEMS.Web.Definitions;
 // fits no row. set is a field (or the active flag) to an expression over values (the step's values, texts) and row (the matched row as stored). first keeps one row, the first in that
 // order. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than maxRows (500 when left out) refuses, "all": true changes every one (RowsInBatches.cs); a refusal of any row is
 // the refusal of the step. It returns count, so a later step reads step:{as}.count.
-// SCRUM-1350 (ERP round 1): "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the record
+// "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the record
 // type, its rules "on": "delete", its log of changes and the roll-ups; a row another record still points to refuses the step.
 
 public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
-    /// <summary>SCRUM-1350: the most a step may ask for with <c>maxRows</c> (a move of every child row of a record, which the default would refuse).</summary>
+    /// <summary>The most a step may ask for with <c>maxRows</c> (a move of every child row of a record, which the default would refuse).</summary>
     public const int MostRows = 5000;
     private static bool IsRows(JsonNode? node, out int rows) { rows = 0; return node is JsonValue v && v.TryGetValue(out rows) && rows is >= 1 and <= MostRows; }
-    // SCRUM-1350: found, the row a find gave for the matched row (RecordRowFind)
+    // found, the row a find gave for the matched row (RecordRowFind)
     public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
 
-    /// <summary>SCRUM-1350: the parameter that removes the matched rows in place of changing them.</summary>
+    /// <summary>The parameter that removes the matched rows in place of changing them.</summary>
     public const string Delete = "delete";
     private static bool Deletes(JsonObject? parameters) => On(parameters?[Delete]);
 
@@ -57,9 +57,9 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             errors.WrongType("/first", "first is { order: field, desc: true or false }: only the first matched row in that order changes.");
         RecordRowFind.Check(parameters, errors);
         RowsInBatches.Check(parameters, errors);
-        if (parameters["maxRows"] is { } asked && !IsRows(asked, out _))   // SCRUM-1350
+        if (parameters["maxRows"] is { } asked && !IsRows(asked, out _))
             errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {MostRows}."));
-        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
+        RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
     }
 
     /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of the read of the rows: with <c>first</c> one row, the first in that order, else every row by id. Pure.</summary>
@@ -106,7 +106,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         return (changes, null);
     }
 
-    /// <summary>SCRUM-1283: the checks before the run, no row read: the parameters and the record type (else not set up), then a system model and the edit right of the type (else denied).</summary>
+    /// <summary>The checks before the run, no row read: the parameters and the record type (else not set up), then a system model and the edit right of the type (else denied).</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
@@ -120,7 +120,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (!await RecordAccess.CanWriteAsync(services, type, deletes ? type.DeletePermission : type.EditPermission, invocation.Roles, ct))
             return (null, GateResult.Deny(ActionOutcome.NotPermitted));
-        // SCRUM-1364: the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
+        // the rows bound to the reader, or every row the where keeps for a holder of the permission the step names (the edit right still decides)
         return await RecordAccess.RowsForAsync(services, type, Str(p[RecordAccess.Permission]), invocation.Roles, ct) is { } rows
             ? (rows, GateResult.Pass)
             : (null, GateResult.Deny(ActionOutcome.NotPermitted));
@@ -152,7 +152,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         var id = RecordSql.Sys(type, "id");
         var (top, order) = FirstOrder(type, p);
         var count = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct);
-        var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;   // SCRUM-1350
+        var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;
         if (!RowsInBatches.Asked(p) && top.Length == 0 && count > most)
             return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct)).Select(r => RecordDb.IdOf(r)).ToList();
@@ -161,7 +161,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         foreach (var matched in ids)
         {
             if (await RecordFields.RowAsync(db, type, matched, ct) is not { } current) continue;
-            // SCRUM-1350: the row a find gives for this row, then the refusals over it, before the change
+            // the row a find gives for this row, then the refusals over it, before the change
             var posted = invocation.Values.AsRoot();
             var shown = RecordPosting.Shown(current);
             if (await RecordRowFind.FoundAsync(services, p, posted, shown, invocation, ct) is not { } found) return ActionOutcome.NotSetUp;

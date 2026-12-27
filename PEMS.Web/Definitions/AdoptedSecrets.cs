@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: no model adopts a secret column (<see cref="SecretColumns"/>), whatever its definition says: not as a field, a system column, the key, a value map, a reference, nor in a side row or
+/// no model adopts a secret column (<see cref="SecretColumns"/>), whatever its definition says: not as a field, a system column, the key, a value map, a reference, nor in a side row or
 /// a link list. Asked twice: when a definition is checked, so it is not published, and when the table of a model is registered at start, so a stored one is not read.
 /// </summary>
 public static class AdoptedSecrets

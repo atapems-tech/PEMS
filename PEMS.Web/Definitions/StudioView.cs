@@ -7,7 +7,7 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1419: one definition as the graphical editor shows it: the draft (otherwise the published version), what was published, and what is wrong with it, read once for a picture or a list of cards.
+/// one definition as the graphical editor shows it: the draft (otherwise the published version), what was published, and what is wrong with it, read once for a picture or a list of cards.
 /// The addresses come from the data source as templates (<c>/f/some-form?ref={ref}&amp;slug={slug}</c>), so no form, page or definition is named here.
 /// </summary>
 public sealed partial class StudioView
@@ -17,7 +17,7 @@ public sealed partial class StudioView
     private StudioView(string reference, string culture, ServedDefinition served, JsonObject current, JsonObject? published, IReadOnlyList<DefinitionFieldError> problems)
     {
         (Reference, Culture, Served, Current, Published, _problems) = (reference, culture, served, current, published, problems);
-        if (served.Row.Kind == DefinitionSections.Model)   // SCRUM-1443: a field shows the title its name gives; the draft itself is read and saved by the designers
+        if (served.Row.Kind == DefinitionSections.Model)   // a field shows the title its name gives; the draft itself is read and saved by the designers
             foreach (var shown in new[] { current, published }) StandardTexts.WriteOut(shown?["fields"]);
         Changes = DefinitionChanges.Of(published, current, culture);
     }

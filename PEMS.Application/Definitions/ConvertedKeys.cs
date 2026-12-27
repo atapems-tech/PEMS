@@ -3,8 +3,8 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1313: an old key keeps answering after its definition was converted: a record type converted to a model is the published model whose <c>legacy.recordType</c> is the old key
-/// (SCRUM-1270). Read through the store (its cached list of the kind), so a publish is seen as soon as the store sees it. The old key itself always wins: this is asked only when the old
+/// an old key keeps answering after its definition was converted: a record type converted to a model is the published model whose <c>legacy.recordType</c> is the old key
+/// . Read through the store (its cached list of the kind), so a publish is seen as soon as the store sees it. The old key itself always wins: this is asked only when the old
 /// kind has no published definition of that key.
 /// </summary>
 public static class ConvertedKeys
@@ -24,7 +24,7 @@ public static class ConvertedKeys
     }
 
     /// <summary>
-    /// SCRUM-1424: the option source that took the place of the choice list <paramref name="oldKey"/>, so a customised form or page that still names it finds the same choices: <c>m.x.options</c> for
+    /// the option source that took the place of the choice list <paramref name="oldKey"/>, so a customised form or page that still names it finds the same choices: <c>m.x.options</c> for
     /// the list <c>{recordType}-options</c> of a converted record type, <c>m.x.f.options</c> for the list a field with choices names as its <c>formerOptions</c>; null when no model took it over.
     /// </summary>
     public static async Task<string?> OptionsNowAsync(IDefinitionStore store, string oldKey, CancellationToken ct = default)

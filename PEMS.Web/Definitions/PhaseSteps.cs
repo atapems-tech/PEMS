@@ -34,7 +34,7 @@ public static partial class PhaseGuard
             yield return new(at + "/logAs", "wrong-guard", "Def_Err_Type", "logAs is the word the log keeps for the change: a letter, then letters or digits.");
     }
 
-    /// <summary>SCRUM-1385: the word the log keeps for a change: <c>logAs</c>, else the action.</summary>
+    /// <summary>The word the log keeps for a change: <c>logAs</c>, else the action.</summary>
     internal static string LogWord(JsonObject o) => Str(o["logAs"]) ?? Str(o["action"])!;
 
     /// <summary>Asks the phase access for the change <paramref name="p"/> names, on the record of the values recordId, recordRef and reason: the refusal, or null, with the decision itself.</summary>
@@ -64,7 +64,7 @@ public static partial class PhaseGuard
 // The step values name the record the decision is for (recordId), the row the log line is about (recordRef) and a reason (reason). "optional": a row that belongs to no record is not guarded: the
 // step passes and writes nothing; without it a missing record refuses. check: a refusal is logged and is the answer of the step, in both languages; when it passes it returns "phase" (its key)
 // and "stage" (the stage of the running workflow, empty without one) for the rules of the next steps. record: one log row, best effort (a failure
-// never undoes the change); audit and before are texts with {value} placeholders of the step's values. SCRUM-1385: "logAs" on both is the word the log keeps in place of the action, and the
+// never undoes the change); audit and before are texts with {value} placeholders of the step's values. "logAs" on both is the word the log keeps in place of the action, and the
 // value "status" of record is the status the row names when the change itself moved the record (else the status it has now).
 // The row of a refusal is kept: with "transaction": false it is written at once; inside a transaction, where it is rolled back with everything else, the refusal is logged again after the
 // rollback, in a scope of its own (ActionAfterRollback). The row of a change is written with the change.
@@ -152,7 +152,7 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
 }
 
 /// <summary>
-/// The phase access of the record a grid row belongs to, as columns of an entity grid or (SCRUM-1350) of a grid over a model: <c>"phase": { "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }</c>.
+/// The phase access of the record a grid row belongs to, as columns of an entity grid or of a grid over a model: <c>"phase": { "recordType": "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }</c>.
 /// <c>record</c> is the field of the row that holds the id of the record (or the key of the entity itself). A column is <c>controls:Part</c> (whether the reader may change the part),
 /// <c>access:Part</c> (hidden, read, edit, correct), <c>flag:name</c>, <c>phase</c>, <c>phaseTitle</c>, <c>final</c> or <c>canCorrect</c>. A computed column may read them. It is for a grid on one
 /// record or a few: each record of a page is asked once.

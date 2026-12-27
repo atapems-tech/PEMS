@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1313 (four kinds, sectioned; docs/guidelines/14-four-kinds-structure.md, the converter tools/unify/convert.py): every definition file is one of four containers, <c>model</c>,
+/// every definition file is one of four containers, <c>model</c>,
 /// <c>flow</c>, <c>screen</c> or <c>module</c>, whose <c>payload</c> is a set of named sections. This is the one place that reads them, pure (no I/O), by the converter's own rule
 /// (its <c>unpack</c>): a container gives (a) the old definitions its member sections hold, each keyed by its old key with its document unchanged (<see cref="Contained"/>), and
 /// (b) its head: the old document it was made from, given back from the sections by <c>origin</c> (<c>kind</c>, <c>key</c>, <c>props</c>) and the mapping table <see cref="Heads"/>
@@ -26,7 +26,7 @@ public static partial class DefinitionSections
     };
 
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and not read yet.</summary>
-    /// <remarks>SCRUM-1358: the names and their order are the catalog's (<see cref="DefinitionCatalog.Sections"/>, the document <c>definition-catalog.json</c>), the one place the definition editor
+    /// <remarks>the names and their order are the catalog's (<see cref="DefinitionCatalog.Sections"/>, the document <c>definition-catalog.json</c>), the one place the definition editor
     /// also reads: a new section is written there, with its description, and nowhere else.</remarks>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = DefinitionCatalog.Sections;
 
@@ -42,24 +42,24 @@ public static partial class DefinitionSections
                 ("search", "search", null)),
             ["model"] = Rows(("titleField", "model", "titleField"), ("legacy", "model", "legacy"), ("workflow", "model", "workflow"), ("system", "model", "system"), ("fields", "fields", null),
                 ("indexes", "storage", "indexes"), ("unique", "rules", "unique"), ("rules", "rules", "validation"), ("rowAccess", "access", "rowAccess"), ("rights", "access", "rights"),
-                ("adopt", "storage", "adopt"),   // SCRUM-1323: an adopted EF table (storage.adopt, F1 of the fast waves)
-                ("changed", "storage", "changed"),   // SCRUM-1418: the fields whose type changed after they were published (storage.changed, FieldChange)
-                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),   // SCRUM-1250 (wave 2f): the knowledge-base entry of a record
-                ("everyone", "access", "everyone"), ("accessOf", "access", "of"), ("derivedOff", "access", "derivedOff"), ("derived", "access", "derived"), ("grants", "access", "grants"), ("fixed", "access", "fixed"),   // SCRUM-1250 (E11, E6, E6c of the MOC pilot)
-                ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // SCRUM-1420: the permissions the model names itself, and its list
-                ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // SCRUM-1250 (wave 2, P19): the named row gates
-                ("phaseAccess", "access", "phaseAccess"),   // SCRUM-1250 (ERP round 1): what each phase of a record lets a user do with its parts
-                ("detailPage", "detail", "page"),   // SCRUM-1250 (T3): detail.page
-                ("attachments", "storage", "attachments"),   // SCRUM-1250 (E7): the files of a record (storage.attachments, ModelAttachments)
-                ("follows", "storage", "follows"),   // SCRUM-1130: a row for every row of a platform table (storage.follows, RecordFollows)
-                ("persons", "storage", "persons"),   // SCRUM-1415: the rows name responsible persons (storage.persons, PersonSources)
-                ("link", "link", null), ("palette", "palette", null)),   // SCRUM-1250 (wave 3, E6): the page of a record by document type and the palette actions (ModelLinks)
+                ("adopt", "storage", "adopt"),   // an adopted EF table (storage.adopt, F1 of the fast waves)
+                ("changed", "storage", "changed"),   // the fields whose type changed after they were published (storage.changed, FieldChange)
+                ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),   // the knowledge-base entry of a record
+                ("everyone", "access", "everyone"), ("accessOf", "access", "of"), ("derivedOff", "access", "derivedOff"), ("derived", "access", "derived"), ("grants", "access", "grants"), ("fixed", "access", "fixed"),
+                ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // the permissions the model names itself, and its list
+                ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // the named row gates
+                ("phaseAccess", "access", "phaseAccess"),   // what each phase of a record lets a user do with its parts
+                ("detailPage", "detail", "page"),   // detail.page
+                ("attachments", "storage", "attachments"),   // the files of a record (storage.attachments, ModelAttachments)
+                ("follows", "storage", "follows"),   // a row for every row of a platform table (storage.follows, RecordFollows)
+                ("persons", "storage", "persons"),   // the rows name responsible persons (storage.persons, PersonSources)
+                ("link", "link", null), ("palette", "palette", null)),   // the page of a record by document type and the palette actions (ModelLinks)
             ["workflow"] = Rows(("module", "flow", "module"), ("context", "flow", "context"), ("name", "flow", "name"), ("description", "flow", "description"), ("slug", "flow", "slug"),
                 ("model", "flow", "model"), ("of", "flow", "of"), ("start", "flow", "start"), ("stages", "statuses", null), ("statuses", "statuses", null), ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
-                ("facts", "facts", null),   // SCRUM-1069: the values the flow reads besides the record's own fields
-                ("contract", "flow", "contract")),   // SCRUM-766: what the module's definitions rely on in the workflow (PemsWorkflowContracts)
+                ("facts", "facts", null),   // the values the flow reads besides the record's own fields
+                ("contract", "flow", "contract")),   // what the module's definitions rely on in the workflow (PemsWorkflowContracts)
             ["screen"] = null,
-            ["module"] = Rows(("enabled", "module", "enabled"), ("enabledFrom", "module", "enabledFrom"), ("order", "module", "order"), ("license", "module", "license"), ("settings", "settings", null)),   // SCRUM-1250 (wave 2f): the shell reads the settings groups (ModuleSettings)
+            ["module"] = Rows(("enabled", "module", "enabled"), ("enabledFrom", "module", "enabledFrom"), ("order", "module", "order"), ("license", "module", "license"), ("settings", "settings", null)),   // the shell reads the settings groups (ModuleSettings)
         };
 
     /// <summary>The member section that holds the definitions of an old kind.</summary>
@@ -100,7 +100,7 @@ public static partial class DefinitionSections
         Flow => true,
         Model => payload["rules"] is JsonObject || payload.Any(p => !FlatModel.Contains(p.Key)),
         Screen => payload.ContainsKey(Screen) || payload.Any(p => Contained.ContainsKey(p.Key)),
-        Module => payload.Any(p => p.Key != "settings" && Sections[Module].Contains(p.Key)),   // SCRUM-1250 (wave 2f): a flat head { enabled, settings } is not a sectioned container
+        Module => payload.Any(p => p.Key != "settings" && Sections[Module].Contains(p.Key)),   // a flat head { enabled, settings } is not a sectioned container
         _ => false,
     };
 
@@ -113,14 +113,14 @@ public static partial class DefinitionSections
         var problems = new List<DefinitionFieldError>();
         var found = new List<SectionedDefinition>();
         if (!IsContainerKind(kind)) { problems.Add(new("", "unknown-kind", "Def_Err_Type", $"'{kind}' is not a container kind (model, flow, screen, module).")); return new(kind, key, found, problems); }
-        payload = GrantShapes.Whole(StepShapes.Whole(OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems)))));   // SCRUM-1444, SCRUM-1446: the steps and the grants that are written short
+        payload = GrantShapes.Whole(StepShapes.Whole(OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems)))));   // the steps and the grants that are written short
         foreach (var (name, _) in payload)
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));
         if (Head(kind, key, payload, problems) is { } own) found.Add(own);
         if (MenuSection.Read(kind, key, payload, problems) is { } menu) found.Add(menu);
-        if (kind == Model && Sections[Model].Contains(ModelImportSection.Name)) found.AddRange(ModelImportSection.Read(key, payload, problems));   // SCRUM-1250 (E1): the staged import's six actions
-        found.AddRange(ModelArrangements.Read(payload, problems));   // SCRUM-1328, SCRUM-1424: the pages, forms, screens, sources and actions of list, detail, views and form; SCRUM-1429: the short members
+        if (kind == Model && Sections[Model].Contains(ModelImportSection.Name)) found.AddRange(ModelImportSection.Read(key, payload, problems));   // the staged import's six actions
+        found.AddRange(ModelArrangements.Read(payload, problems));   // the pages, forms, screens, sources and actions of list, detail, views and form; The short members
         foreach (var (section, oldKind) in Contained)
         {
             if (!Sections[kind].Contains(section) || payload[section] is not { } node) continue;
@@ -129,7 +129,7 @@ public static partial class DefinitionSections
             {
                 var at = PlaceOf(section, oldKey);
                 if (string.IsNullOrWhiteSpace(oldKey)) { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An old key is not empty.")); continue; }
-                if (ModelSections.IsShort(section, value)) continue;   // SCRUM-1429: read by ModelSections
+                if (ModelSections.IsShort(section, value)) continue;   // read by ModelSections
                 if (value is not JsonObject entry || entry["payload"] is not JsonObject held) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A held definition is { version, title, description, payload } with its old payload unchanged.")); continue; }
                 if (entry["title"] is not (null or JsonObject)) { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en; without it the definition has the title of its container.")); continue; }
                 foreach (var extra in entry.Select(p => p.Key).Where(p => !MemberProperties.Contains(p)))
@@ -210,7 +210,7 @@ public static partial class DefinitionSections
     }
 
     /// <summary>
-    /// SCRUM-1250 (the generic "replaces" rule): a screen container may say in its head that it replaces old screens, <c>"screen": { "slug": "staged-import-review", "replaces": ["mdr-import-review", "other.old-slug"] }</c>.
+    /// a screen container may say in its head that it replaces old screens, <c>"screen": { "slug": "staged-import-review", "replaces": ["mdr-import-review", "other.old-slug"] }</c>.
     /// An entry is the slug of a screen of the same module or <c>module.slug</c>; the result is the (kind, key) rows the old screens were stored under: the screen container <c>module.slug</c> and the page of the
     /// slug. The seeder archives them (<c>IDefinitionShipper.ArchiveReplacedAsync</c>); the old address is then answered by the route table. Nothing for a container that is not a screen or has no list.
     /// </summary>

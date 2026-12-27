@@ -3,7 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P22): a row that links two records of one model (source, target) shown from either side. A record grid takes
+// a row that links two records of one model (source, target) shown from either side. A record grid takes
 //   "other": { "name": "other", "of": ["source", "target"], "self": "param:id" }
 // and gives each row the id of the side that is not self in the column "other" and "direction": "out" (self is the first field) or "in" (self is the second). The column reads as a
 // lookup of the first field's target, so one entry of "lookups" ({ "name": "otherTitle", "field": "other", "label": "title", "visibleAs": "otherVisible" }) labels the other record.

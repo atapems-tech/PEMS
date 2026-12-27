@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1427: stages that several rows-pipelines run alike stand once, in one of them or in a source of their own: <c>"stages": [ { "union": { ... } }, { "stages": "order-lines-shown" } ]</c> runs the stages of
+/// stages that several rows-pipelines run alike stand once, in one of them or in a source of their own: <c>"stages": [ { "union": { ... } }, { "stages": "order-lines-shown" } ]</c> runs the stages of
 /// the source <c>order-lines-shown</c> in that place, never its rows. They are put in before the settings and texts, so a shared stage may name those too. A shared list holds no shared list itself.
 /// </summary>
 public sealed partial class ParameterSettings

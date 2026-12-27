@@ -6,14 +6,14 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): a quantity posting. One object, used as the parameters of the action handler "record.post" and as the "post" of a flow effect { "kind": "post", "post": { ... } }:
+// a quantity posting. One object, used as the parameters of the action handler "record.post" and as the "post" of a flow effect { "kind": "post", "post": { ... } }:
 //   { "recordType": "shop.order",                                  action only: the record the posted id names (read under its read right and row access); the root `record`
 //     "refuse": [ { "when": "number(posted.quantity) <= 0", "message": { "fa": "...", "en": "..." } } ],     checked before any leg, over record, posted and user
 //     "each":   { "model": "shop.order-line", "match": { "order": "id" }, "where": { "is-active": true } },   the legs run once per matched row (the root `line`), in the order of their ids
 //     "legs": [ { "when": "line['accepted'] > 0",                  the leg is left out when it does not hold
 //                 "balance": "shop.stock",                         the model of the balance rows
 //                 "key": { "item": "line.item", "store": "record.store", "bin": "line.bin" },   the ONE balance row: its fields equal to these values (an empty value: the field is empty)
-//                                                                  SCRUM-1350: the name "id" is the id of the row itself (a posting on one known row; it goes with no "create")
+//                                                                  the name "id" is the id of the row itself (a posting on one known row; it goes with no "create")
 //                 "activeOnly": true,                              only an active row is the balance row
 //                 "create": true,                                  no such row: a new one (the model's defaults, the key values) through the create pipeline
 //                 "add": { "on-hand": "line['accepted']" },        the field becomes its value plus this number
@@ -32,7 +32,7 @@ public static partial class RecordPosting
 {
     public const string Kind = "post";
     public const int MaxLegs = 6, MaxKey = 6, MaxRefuse = 8, MaxLines = 500, MaxCandidates = 5;
-    /// <summary>SCRUM-1350: the name of the row's own id in the key of a leg.</summary>
+    /// <summary>The name of the row's own id in the key of a leg.</summary>
     public const string RowId = "id";
     public static readonly IReadOnlyCollection<string> HeadRoots = ["record", "posted", "user"];
     public static readonly IReadOnlyCollection<string> LineRoots = ["record", "posted", "user", "line"];
@@ -193,7 +193,7 @@ public static partial class RecordPosting
         return (changes, delta, null);
     }
 
-    /// <summary>The first refusal of <paramref name="rules"/> that holds over <paramref name="roots"/>, its message filled; null when none holds (SCRUM-1417: a when that cannot be worked out throws: the posting stops and says so).</summary>
+    /// <summary>The first refusal of <paramref name="rules"/> that holds over <paramref name="roots"/>, its message filled; null when none holds (a when that cannot be worked out throws: the posting stops and says so).</summary>
     public static TranslatableText? Refused(JsonNode? rules, IReadOnlyDictionary<string, object?> roots, DateTime now, IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null)
     {
         foreach (var rule in (rules as JsonArray ?? []).OfType<JsonObject>())

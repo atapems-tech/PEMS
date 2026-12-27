@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1070: what the actor resolution (the owners of the responsible statuses of a flow) says about its own set-up, as grid data for an administration page. Both read through the one resolver the
+// what the actor resolution (the owners of the responsible statuses of a flow) says about its own set-up, as grid data for an administration page. Both read through the one resolver the
 // flows use, so a page never explains another rule than the one that runs. A definition that uses them names its permission: they show names of people.
 //
 //   { "kind": "grid", "provider": "actor-findings", "permission": "Shop.Admin" }

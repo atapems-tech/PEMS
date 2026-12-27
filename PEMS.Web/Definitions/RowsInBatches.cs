@@ -7,7 +7,7 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1384: <c>"all": true</c> of a step that takes one row after another (<c>record.create-rows</c>, <c>record.bulk</c> with a source, <c>record.update-where</c>, <c>rows.read</c>), in place of <c>maxRows</c>: every row,
+/// <c>"all": true</c> of a step that takes one row after another (<c>record.create-rows</c>, <c>record.bulk</c> with a source, <c>record.update-where</c>, <c>rows.read</c>), in place of <c>maxRows</c>: every row,
 /// however many. Only the ids are held; the rows are read again 500 at a time, as they are when their turn comes, so a row an earlier one took out of the source is left out and no row is met twice.
 /// Without it the step refuses more than its number, which keeps a wide condition from changing a whole table by mistake.
 /// </summary>

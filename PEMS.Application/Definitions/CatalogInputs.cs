@@ -7,7 +7,7 @@ namespace PEMS.Application.Definitions;
 public sealed record CatalogInput(string Name, string Type, bool Required, JsonNode? Default, string DescriptionEn, string DescriptionFa);
 
 /// <summary>
-/// SCRUM-1362: the inputs of one engine part, read from <c>inputs</c> of the definition catalog (<see cref="DefinitionCatalog"/>). An engine part asks for the inputs of its key
+/// the inputs of one engine part, read from <c>inputs</c> of the definition catalog (<see cref="DefinitionCatalog"/>). An engine part asks for the inputs of its key
 /// (<c>CatalogInputs.Of("action:file.upload")</c>) and checks a name with <see cref="Contains"/>; the definition editor shows the same lines with their descriptions. So an input is declared
 /// in one place: a new one is one line of the catalog, and neither the engine's check nor the editor is edited. The names come in the catalog's order, the ones of an included key last.
 /// </summary>

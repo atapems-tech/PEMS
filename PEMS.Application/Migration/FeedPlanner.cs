@@ -1,6 +1,6 @@
 namespace PEMS.Application.Migration;
 
-// SCRUM-583: the dry run of a data feed. Pure: rows from the package, the rows that exist (by key) and the entity's own validation go in; a plan per row comes out. The apply step runs the plan
+// the dry run of a data feed. Pure: rows from the package, the rows that exist (by key) and the entity's own validation go in; a plan per row comes out. The apply step runs the plan
 // through the entity write actions (same writable fields, permissions and audit as the screens), so no entity has feed code of its own, and running the same feed twice changes nothing (idempotent).
 
 public enum FeedRowAction { Add, Skip, Change, Refuse }

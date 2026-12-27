@@ -4,7 +4,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1398: the choices of a lookup field of another model, on record-options:
+// the choices of a lookup field of another model, on record-options:
 //   { "recordType": "shop.supplier", "label": "name", "model": "shop.order", "field": "supplier" }
 // When that field reads its label with the model's right ("labelWith": "model"), a reader of the model reads the choices too: the id, the label the field itself shows (its targetLabel) and which rows are
 // active, nothing else. A part that reads more, or another table, falls back to the rights of the rows themselves.

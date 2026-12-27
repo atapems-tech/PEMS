@@ -5,7 +5,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-373 and SCRUM-380: the built-in texts of the constraint codes (<see cref="ConstraintCodes"/>) in both languages, and the one mapping of violations to the RFC 9457 field-error list the
+/// the built-in texts of the constraint codes (<see cref="ConstraintCodes"/>) in both languages, and the one mapping of violations to the RFC 9457 field-error list the
 /// REST API, forms and imports share (pointer, code, message key, parameters, localised message). A definition may override a text per field (<c>messages</c>); these are the defaults.
 /// </summary>
 public static class ValidationMessages

@@ -7,15 +7,15 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-35 (field type catalog, ADR-0017): a rollup field keeps a total of the child records that point to the record through a lookup.
+// a rollup field keeps a total of the child records that point to the record through a lookup.
 //   { "name": "itemCount", "type": "number",  "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "count", "where": { "isActive": true } }, "title": { ... } }
 //   { "name": "total",     "type": "decimal", "rollup": { "recordType": "audit-item", "parent": "auditId", "measure": "sum", "field": "amount" }, "title": { ... } }
 //   { "name": "lastValue", "type": "decimal", "rollup": { "recordType": "kri-value", "parent": "kriId", "measure": "latest", "field": "value", "order": "period" }, "title": { ... } }
-// measure is count, sum, min, max, avg or latest (field: a number or decimal field of the child; none for count). latest (SCRUM-1206) keeps the field of the newest child row: the
+// measure is count, sum, min, max, avg or latest (field: a number or decimal field of the child; none for count). latest keeps the field of the newest child row: the
 // highest "order" (any field of the child, e.g. a period or a date; ties and no order: the highest id), so a parent can compare its latest reading with its own limits. The value is a column of the parent like any field, so grids, filters, sorting,
 // export, rules and computed fields read it as they read any number. The engine writes it, never a form: record.create, record.createFrom, record.update, record.delete and record.toggle of a
 // child work out the totals of the parents the child pointed to before and after the write (the whole total again, so it heals itself); a new record starts at 0 for count and sum; a rollup
-// field added to a record type that already has rows is worked out at start. The computed fields of a parent whose total changed are worked out again with it (SCRUM-1206). A total counts every child row the where admits, whatever the reader may see (row access applies to reading rows,
+// field added to a record type that already has rows is worked out at start. The computed fields of a parent whose total changed are worked out again with it. A total counts every child row the where admits, whatever the reader may see (row access applies to reading rows,
 // not to a total). A rollup over a child's own rollup follows up to three levels.
 
 /// <summary>The rollup of a field: <see cref="Measure"/> of <see cref="Field"/> over the rows of <see cref="RecordType"/> whose lookup <see cref="Parent"/> is this record.</summary>
@@ -40,7 +40,7 @@ public static class RecordRollups
         if (node is not JsonObject r) { errors.WrongType(at, "rollup is { recordType, parent, measure, field, where, order }."); return; }
         errors.ExpectOnly(r, Properties, at, "a property of a rollup");
         if (type is not ("number" or "decimal")) errors.WrongType(at, "A rollup field is a number or decimal field.");
-        // SCRUM-1260: a model totals the rows of a child model (module.model) by slug as a record type totals a child record type
+        // a model totals the rows of a child model (module.model) by slug as a record type totals a child record type
         if (!RecordSql.IsTypeKey(Str(r["recordType"]))) errors.Required($"{at}/recordType", "A rollup names the child record type (or model, module.model) it totals (recordType).");
         if (!RecordSql.IsName(Str(r["parent"]))) errors.Required($"{at}/parent", "A rollup names the child's lookup field to this record (parent).");
         var measure = Str(r["measure"]);
@@ -74,13 +74,13 @@ public static class RecordRollups
     }
 
     /// <summary>The statement that works out <paramref name="field"/> of the parent rows <paramref name="ids"/> (all rows when null) from the child rows; the values go into <paramref name="parameters"/>.
-    /// SCRUM-1250: <paramref name="output"/> is the OUTPUT clause of an audited run (<see cref="RecordAudit.Output"/>).</summary>
+    /// <paramref name="output"/> is the OUTPUT clause of an audited run (<see cref="RecordAudit.Output"/>).</summary>
     public static string RefreshSql(RecordType parent, RecordField field, RecordType child, List<object?> parameters, IReadOnlyCollection<int>? ids, string? userName, bool onlyEmpty = false, string output = "")
     {
         var r = field.Rollup!;
         var filter = new RecordFilter(child, parameters);
         filter.Fixed(r.Where, userName);
-        var parentId = "p." + RecordSql.Sys(parent, "id");   // SCRUM-1260: [Id] of a record type, [id] of a model
+        var parentId = "p." + RecordSql.Sys(parent, "id");   // [Id] of a record type, [id] of a model
         filter.Add($"c.{RecordSql.Column(child, r.Parent)} = {parentId}");
         var column = r.Field is null ? null : "c." + RecordSql.Column(child, r.Field);
         var aggregate = r.Measure switch
@@ -92,7 +92,7 @@ public static class RecordRollups
             _ => $"MAX({column})",
         };
         var where = ids is null ? (onlyEmpty ? $" WHERE p.{RecordSql.Column(parent, field.Name)} IS NULL" : "") : $" WHERE {parentId} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})";
-        if (r.Measure == "latest")   // SCRUM-1206: the field of the newest child row by order, then by id
+        if (r.Measure == "latest")   // the field of the newest child row by order, then by id
         {
             var order = r.Order is null ? "" : $"c.{RecordSql.Column(child, r.Order)} DESC, ";
             return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT TOP (1) {column} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql} ORDER BY {order}c.{RecordSql.Sys(child, "id")} DESC){output} FROM {RecordSql.Quoted(parent.Key)} p{where};";
@@ -111,9 +111,9 @@ public static class RecordRollups
     {
         if (depth >= MaxDepth || rows.Count == 0) return;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        foreach (var parent in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // SCRUM-1260: a model totals its child rows too
+        foreach (var parent in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // a model totals its child rows too
         {
-            // SCRUM-1418: a total whose column is not there yet
+            // a total whose column is not there yet
             var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key && !ModelAdoptions.Waits(parent, f.Name)).ToList();
             if (fields.Count == 0) continue;
             var touched = new HashSet<int>();
@@ -122,7 +122,7 @@ public static class RecordRollups
                 var ids = Parents(rows, field.Rollup!.Parent);
                 if (ids.Count == 0) continue;
                 var parameters = new List<object?>();
-                // SCRUM-1250: a total that changed is in the audit log
+                // a total that changed is in the audit log
                 var audited = RecordAudit.Columns(parent, new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = RecordAudit.AsStored });
                 await RecordAudit.RunAsync(db, parent, audited, RefreshSql(parent, field, child, parameters, ids, userName, output: RecordAudit.Output(parent, audited)), parameters, userName, ct);
                 touched.UnionWith(ids);
@@ -136,7 +136,7 @@ public static class RecordRollups
         }
     }
 
-    /// <summary>SCRUM-1206: the computed fields of a parent whose total changed follow the new total (a state from the latest reading, a flag from a count), as a save of the parent would
+    /// <summary>The computed fields of a parent whose total changed follow the new total (a state from the latest reading, a flag from a count), as a save of the parent would
     /// work them out. A computed value that does not fit its field leaves the row as it was; the next save of the parent reports it.</summary>
     private static async Task ComputedAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
@@ -155,7 +155,7 @@ public static class RecordRollups
     }
 
     /// <summary>
-    /// SCRUM-1260: works out the rollup fields of the models for the rows that have no total yet (a rollup field added to a model that has rows: the model schema applier adds its column,
+    /// works out the rollup fields of the models for the rows that have no total yet (a rollup field added to a model that has rows: the model schema applier adds its column,
     /// this fills it). Runs after the model tables (<see cref="ModuleDataAppliers"/>); a total already kept is left to the writes that keep it. Returns the problems.
     /// </summary>
     public static async Task<IReadOnlyList<string>> HealModelsAsync(IServiceProvider services, CancellationToken ct = default)

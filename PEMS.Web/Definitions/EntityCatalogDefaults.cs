@@ -10,7 +10,7 @@ using PEMS.Persistence.Seed;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1348: the entities a source, lookup or action may use, from the <c>entities</c> of the shipped permission sets (section <c>permissions</c> of a module): the key, the permissions and roles, each
+/// the entities a source, lookup or action may use, from the <c>entities</c> of the shipped permission sets (section <c>permissions</c> of a module): the key, the permissions and roles, each
 /// field as <c>read</c>, <c>write</c> or <c>read-write</c>, and narrow read <c>grants</c>. Read from the package of the application and never from a stored definition, so a
 /// change in the studio opens no data. A wrong row stops the start, as a wrong registration in code does.
 /// </summary>

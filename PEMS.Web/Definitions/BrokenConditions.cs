@@ -4,7 +4,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1417: a condition or a value of a definition that cannot be worked out (a text compared with a number, a division by zero) is a fault of the definition, never the answer "no": it is logged with its place,
+/// a condition or a value of a definition that cannot be worked out (a text compared with a number, a division by zero) is a fault of the definition, never the answer "no": it is logged with its place,
 /// and what depends on it is refused, so the transaction is undone and the user reads why. A run no user waits for (a reminder, the rules of other people) logs it and goes on with the others.
 /// </summary>
 public static class BrokenConditions

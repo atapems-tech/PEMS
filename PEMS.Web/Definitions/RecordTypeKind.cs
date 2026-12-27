@@ -32,18 +32,18 @@ public sealed class RecordTypeKind : IDefinitionKind
         for (var i = 0; i < fields.Count; i++)
             if (fields[i] is JsonObject field) CheckField(field, $"/fields/{i}", names, model, errors);
             else errors.WrongType($"/fields/{i}", "A field is an object.");
-        if (fields.OfType<JsonObject>().Count(f => f["sortable"] is not null) > 1)   // SCRUM-1233
+        if (fields.OfType<JsonObject>().Count(f => f["sortable"] is not null) > 1)
             errors.Duplicate("/fields", "At most one field has sortable (the default sort of the grid).");
-        ValidateWriteRules(root, model, errors);   // SCRUM-1233
-        // SCRUM-1003 (bilingual rule): a Persian text field {x}Fa has its English text field {x}, so every user-visible text of a record exists in fa and en
+        ValidateWriteRules(root, model, errors);
+        // a Persian text field {x}Fa has its English text field {x}, so every user-visible text of a record exists in fa and en
         for (var i = 0; i < fields.Count; i++)
             if (fields[i] is JsonObject f && Str(f["name"]) is { Length: > 2 } twin && twin.EndsWith("Fa", StringComparison.Ordinal) && Str(f["type"]) == "text"
                 && !fields.OfType<JsonObject>().Any(o => Str(o["name"]) == twin[..^2] && Str(o["type"]) == "text"))
                 errors.Add(new($"/fields/{i}/name", "missing-translation", "Def_Err_Translation", $"'{twin}' is the Persian twin of the text field '{twin[..^2]}', which is missing."));
-        RecordRowAccess.Validate(root["rowAccess"], model, errors);   // SCRUM-1005
-        RecordRules.Validate(root["rules"], model, errors);   // SCRUM-1007
-        RecordSearch.Validate(root["search"], model, errors);   // SCRUM-1014
-        RecordReminders.Validate(root["reminders"], model, errors);   // SCRUM-1210
+        RecordRowAccess.Validate(root["rowAccess"], model, errors);
+        RecordRules.Validate(root["rules"], model, errors);
+        RecordSearch.Validate(root["search"], model, errors);
+        RecordReminders.Validate(root["reminders"], model, errors);
         if (root["titleField"] is { } tf && (Str(tf) is not { } title || !names.Contains(title)))
             errors.UnknownField("/titleField", "titleField is one of the fields.");
         errors.Expect(root["permissions"], p => p is JsonObject, "/permissions", "permissions is an object { read, create, edit, delete }.");
@@ -80,19 +80,19 @@ public sealed class RecordTypeKind : IDefinitionKind
         if ((f["precision"] is not null || f["scale"] is not null) && (type != "decimal" || precision is < 1 or > 38 || scale < 0 || scale > precision))
             errors.OutOfRange($"{at}/precision", "precision (1 to 38) and scale (0 to precision) are for a decimal field.");
         errors.Expect(f["required"], IsYesNo, $"{at}/required", "required is true or false.");
-        ValidateUniqueField(f, at, errors);   // SCRUM-1284: shared with the model kind
+        ValidateUniqueField(f, at, errors);   // shared with the model kind
         CheckSource(f, type, at, model, errors);
-        ValidateNumbering(f, type, at, "compute", errors);   // SCRUM-1284: shared with the model kind
-        RecordRollups.Validate(f, type, at, errors);   // SCRUM-35
+        ValidateNumbering(f, type, at, "compute", errors);   // shared with the model kind
+        RecordRollups.Validate(f, type, at, errors);
         foreach (var bound in new[] { "min", "max" }) errors.Expect(f[bound], b => type is "number" or "decimal" && Number(b) is not null, $"{at}/{bound}", $"{bound} is a number, for a number or decimal field.");
         if (f["default"] is JsonValue d && name is not null && model.Field(name) is { } parsed && d.GetValueKind() != JsonValueKind.Null
             && Str(d) is not ("$now" or "$utcnow" or "$user") && EntityJson.Convert(parsed.ClrType, d) is EntityJson.NotConvertible)
             errors.WrongType($"{at}/default", "The default does not fit the type of the field.");
-        errors.Expect(f["searchable"], IsYesNo, $"{at}/searchable", "searchable is true or false.");   // SCRUM-1233
+        errors.Expect(f["searchable"], IsYesNo, $"{at}/searchable", "searchable is true or false.");
         errors.Expect(f["sortable"], s => Str(s) is "asc" or "desc", $"{at}/sortable", "sortable is \"asc\" or \"desc\": the default sort of the grid.");
     }
 
-    /// <summary>What the value of a field comes from: the target of a lookup, the list of a choice, the workflow of a status, or an expression (SCRUM-35).</summary>
+    /// <summary>What the value of a field comes from: the target of a lookup, the list of a choice, the workflow of a status, or an expression .</summary>
     private static void CheckSource(JsonObject f, string type, string at, RecordType model, List<DefinitionFieldError> errors)
     {
         if (type == "lookup" && (Str(f["target"]) is not { } target || !RecordSql.IsTypeKey(target)))
@@ -110,7 +110,7 @@ public sealed class RecordTypeKind : IDefinitionKind
             else if (ComputedSettings.Asked(source) && f["settings"] is null)
                 errors.Required($"{at}/settings", "The computed field reads settings, so it names the settings record type (settings).");
         }
-        // SCRUM-1027: the settings record type of a computed field
+        // the settings record type of a computed field
         errors.Expect(f["settings"], _ => f["compute"] is not null, $"{at}/settings", "settings is for a computed field.");
         if (f["settings"] is { } settings) ComputedSettings.Check(settings, $"{at}/settings", model.Fields.Select(x => x.Name), errors);
     }
@@ -121,7 +121,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         var refs = new List<DefinitionRef>();
         foreach (var f in fields.OfType<JsonObject>())
         {
-            // SCRUM-1302 (G-LK): a model target
+            // a model target
             if (Str(f["target"]) is { } target) refs.Add(new(RecordSql.IsModel(target) ? SlugKinds.Model : "record-type", target, "lookup"));
             if (Str(f["workflow"]) is { } workflow) refs.Add(new("workflow", workflow, "status"));
             if (Str(f["list"]) is { } list) refs.Add(new("reference-data", list, "choice"));
@@ -166,11 +166,11 @@ public sealed class RecordTypeKind : IDefinitionKind
             Reminders = RecordReminders.Parse(root["reminders"]),
             ListPage = Str(root["listPage"]),
             UniqueRules = ParseUnique(root["unique"]),
-            Defaults = root["defaults"]?.DeepClone() as JsonObject,   // SCRUM-1233
+            Defaults = root["defaults"]?.DeepClone() as JsonObject,
         };
     }
 
-    /// <summary>SCRUM-1233: listPage is a path of this site; unique and defaults have the shape of an action's and name fields of the record type.</summary>
+    /// <summary>ListPage is a path of this site; unique and defaults have the shape of an action's and name fields of the record type.</summary>
     private static void ValidateWriteRules(JsonObject root, RecordType model, List<DefinitionFieldError> errors)
     {
         ValidateListPage(root, errors);
@@ -180,7 +180,7 @@ public sealed class RecordTypeKind : IDefinitionKind
         ValidateUnique(root["unique"], model, errors);
     }
 
-    /// <summary>SCRUM-1420: the same for a model.</summary>
+    /// <summary>The same for a model.</summary>
     internal static void ValidateListPage(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root["listPage"] is { } page && !IsLocalPath(page))
@@ -188,7 +188,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     }
 
     /// <summary>
-    /// SCRUM-1233: the unique rules of a record type, <c>[ { fields, message, ignoreEmpty, whenChanged, where } ]</c>, each over fields (system columns included) of <paramref name="type"/>. SCRUM-1284: the model
+    /// the unique rules of a record type, <c>[ { fields, message, ignoreEmpty, whenChanged, where } ]</c>, each over fields (system columns included) of <paramref name="type"/>. The model
     /// kind checks its root <c>unique</c> with the same rule, and a message names a model or a record type, in en and fa.
     /// </summary>
     internal static void ValidateUnique(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
@@ -209,29 +209,29 @@ public sealed class RecordTypeKind : IDefinitionKind
             if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
             errors.Expect(rule["ignoreEmpty"], IsYesNo, $"/unique/{i}/ignoreEmpty", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است."));
             errors.Expect(rule["whenChanged"], IsYesNo, $"/unique/{i}/whenChanged", Both("whenChanged is true or false.", "whenChanged درست یا نادرست است."));
-            // SCRUM-1250 (wave 2, P22): (A, B) is the same pair as (B, A)
+            // (A, B) is the same pair as (B, A)
             if (rule["symmetric"] is { } sym && (!IsYesNo(sym) || EntityJson.Names(rule["fields"]).Count != 2))
                 errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type", Both("symmetric is true or false, on a rule of exactly two fields.", "symmetric درست یا نادرست است، روی قاعده‌ای با دقیقاً دو فیلد.")));
         }
     }
 
-    /// <summary>SCRUM-1284: a field's own <c>unique</c> (one field, empty values not compared) is true or false; the record type and the model kind check it alike.</summary>
+    /// <summary>A field's own <c>unique</c> (one field, empty values not compared) is true or false; the record type and the model kind check it alike.</summary>
     internal static void ValidateUniqueField(JsonObject field, string at, List<DefinitionFieldError> errors)
     {
         errors.Expect(field["unique"], IsYesNo, $"{at}/unique", Both("unique is true or false.", "unique درست یا نادرست است."));
     }
 
-    /// <summary>The unique rules as the engine reads them (<see cref="RecordType.UniqueRules"/>): every rule object, copied. SCRUM-1284: a model's root <c>unique</c> too.</summary>
+    /// <summary>The unique rules as the engine reads them (<see cref="RecordType.UniqueRules"/>): every rule object, copied. A model's root <c>unique</c> too.</summary>
     internal static IReadOnlyList<JsonObject>? ParseUnique(JsonNode? node) => (node as JsonArray)?.OfType<JsonObject>().Select(r => (JsonObject)r.DeepClone()).ToList();
 
     /// <summary>
-    /// SCRUM-35: a numbered field is a text field with a <see cref="RecordNumbering.Pattern"/>, and is not also worked out by an expression (<paramref name="computedBy"/>: a record type's
-    /// <c>compute</c>, a model's <c>formula</c>). SCRUM-1284: shared with the model kind.
+    /// a numbered field is a text field with a <see cref="RecordNumbering.Pattern"/>, and is not also worked out by an expression (<paramref name="computedBy"/>: a record type's
+    /// <c>compute</c>, a model's <c>formula</c>). Shared with the model kind.
     /// </summary>
     internal static void ValidateNumbering(JsonObject field, string? type, string at, string computedBy, List<DefinitionFieldError> errors, bool tokens = false)
     {
         if (field["numbering"] is not { } numbering) return;
-        // SCRUM-1250 (wave 2, P11): a model's pattern may also be a composed one (NumberTokens: {counter:..}, {tail:..}, {code:..}, {field:x:int}), checked against the fields by the model kind
+        // a model's pattern may also be a composed one (NumberTokens: {counter:..}, {tail:..}, {code:..}, {field:x:int}), checked against the fields by the model kind
         var pattern = Str(numbering);
         var fits = pattern is not null && (tokens ? RecordNumbering.ModelPattern.IsMatch(pattern) || RecordNumbers.IsComposed(pattern) : RecordNumbering.Pattern.IsMatch(pattern));
         if (type != "text" || !fits)
@@ -239,13 +239,13 @@ public sealed class RecordTypeKind : IDefinitionKind
         else if (field[computedBy] is not null) errors.Overlap($"{at}/numbering", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو."));
     }
 
-    /// <summary>SCRUM-1284: a definition message in en and then fa (every user-visible text is in both).</summary>
+    /// <summary>A definition message in en and then fa (every user-visible text is in both).</summary>
 }
 
 /// <summary>
-/// The record types of the database (published definitions), read through the definition store (cached there and refreshed by its stamp). SCRUM-1258: a key that is the slug address of a model
+/// The record types of the database (published definitions), read through the definition store (cached there and refreshed by its stamp). A key that is the slug address of a model
 /// (<c>m.x</c>) is the published <c>model</c> of that key, read by the same engine (<see cref="ModelRecords"/>); <see cref="AllAsync"/> stays the record types of schema <c>mod</c>.
-/// SCRUM-1313: the old key of a record type converted to a model (its <c>legacy.recordType</c>) is that model (<see cref="ConvertedKeys"/>).
+/// the old key of a record type converted to a model (its <c>legacy.recordType</c>) is that model (<see cref="ConvertedKeys"/>).
 /// </summary>
 public sealed class RecordTypeRegistry(IDefinitionStore store)
 {
@@ -261,7 +261,7 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
         if (key is null || !RecordSql.TypeKey.IsMatch(key)) return null;
         var published = await store.GetPublishedAsync("record-type", key, "core", ct);
         if (published is not null) return RecordTypeKind.Parse(key, published.PayloadJson);
-        // SCRUM-1313: a record type converted to a model keeps answering by its old key: the model whose legacy.recordType it is (only when no record type of that key is published)
+        // a record type converted to a model keeps answering by its old key: the model whose legacy.recordType it is (only when no record type of that key is published)
         return await ConvertedKeys.ModelOfRecordTypeAsync(store, key, ct) is { } converted && RecordSql.IsModelKey(converted.Key, out var convertedModule, out var convertedModel)
             ? ModelRecords.Parse(convertedModule, convertedModel, converted.PayloadJson) : null;
     }
@@ -269,7 +269,7 @@ public sealed class RecordTypeRegistry(IDefinitionStore store)
     public async Task<IReadOnlyList<RecordType>> AllAsync(CancellationToken ct)
         => (await store.ListPublishedAsync("record-type", "core", ct)).Where(d => RecordSql.TypeKey.IsMatch(d.Key)).Select(d => RecordTypeKind.Parse(d.Key, d.PayloadJson)).ToList();
 
-    /// <summary>SCRUM-1258: every published model of the redesign (key <c>m.x</c>) as the engine reads it; the admin module's own models included.</summary>
+    /// <summary>Every published model of the redesign (key <c>m.x</c>) as the engine reads it; the admin module's own models included.</summary>
     public async Task<IReadOnlyList<RecordType>> ModelsAsync(CancellationToken ct)
         => (await store.ListPublishedAsync(SlugKinds.Model, "core", ct))
             .Select(d => RecordSql.IsModelKey(d.Key, out var m, out var x) ? ModelRecords.Parse(m, x, d.PayloadJson) : null).OfType<RecordType>().ToList();

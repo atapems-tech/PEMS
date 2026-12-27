@@ -2,10 +2,10 @@ using PEMS.Application.DTOs;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>SCRUM-1087: a search type a model declares (<c>search.type</c>): its title in the reader's language, its icon, and whether the command palette and the search page show it (else form pickers only).</summary>
+/// <summary>A search type a model declares (<c>search.type</c>): its title in the reader's language, its icon, and whether the command palette and the search page show it (else form pickers only).</summary>
 public sealed record TypedSearch(string Type, string Title, string? Icon, bool Palette);
 
-/// <summary>SCRUM-1087: the searches with a type of their own that the published models declare.</summary>
+/// <summary>The searches with a type of their own that the published models declare.</summary>
 public interface ITypedSearch
 {
     Task<IReadOnlyList<TypedSearch>> TypesAsync(CancellationToken ct = default);

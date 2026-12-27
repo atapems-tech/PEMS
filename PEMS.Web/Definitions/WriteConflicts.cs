@@ -6,7 +6,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1090: the answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The unique rules of a model are checked
+/// the answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The unique rules of a model are checked
 /// before the write and answer first; only a real race (or an index no rule tells about) comes here. The transaction of the action is rolled back when the exception leaves it, so nothing is kept.
 /// </summary>
 public static class WriteConflicts
@@ -26,7 +26,7 @@ public static class WriteConflicts
         return false;
     }
 
-    /// <summary>SCRUM-1383: whether the database could not save: its own error, itself or as the reason of a wrapper (DbUpdateException, a retry that gave up).</summary>
+    /// <summary>Whether the database could not save: its own error, itself or as the reason of a wrapper (DbUpdateException, a retry that gave up).</summary>
     public static bool IsFailedSave(Exception? exception)
     {
         for (var e = exception; e is not null; e = e.InnerException)

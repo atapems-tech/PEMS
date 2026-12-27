@@ -137,7 +137,7 @@ public static partial class FormEngine
             }
         }
 
-        // SCRUM-995: the side panel and save-and-next
+        // the side panel and save-and-next
         private void Panels()
         {
             var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -235,7 +235,7 @@ public static partial class FormEngine
             if (f.Kind is FieldKind.Select or FieldKind.Radio or FieldKind.MultiSelect && !listed && !named && f.OptionsSource is null && !searched)
                 errors.Required(at + "/options", "A Select or Radio field needs options, optionsFrom, optionsSource or searchSource.");
             CheckOptionsAsked(f, at, errors);
-            // SCRUM-845: a searched multiSelect may name optionsFrom: the known choices that label the chosen values (a prefilled recipient shows its name) and check the post
+            // a searched multiSelect may name optionsFrom: the known choices that label the chosen values (a prefilled recipient shows its name) and check the post
             var searchable = f.Kind == FieldKind.MultiSelect || f.Kind == FieldKind.Select && !named;
             if (searched && (!searchable || listed))
                 errors.Overlap(at + "/searchSource", "searchSource belongs to a select or multiSelect field and replaces options (a multiSelect may name optionsFrom for the labels of its chosen values).");
@@ -274,7 +274,7 @@ public static partial class FormEngine
             }
         }
 
-        // SCRUM-947: the source of a suggestion or a check is a data source of this host whose placeholders are {value} and fields of the form
+        // the source of a suggestion or a check is a data source of this host whose placeholders are {value} and fields of the form
         private void WatchSource(string? source, string at)
         {
             if (!PanelSource.IsMatch(source ?? ""))
@@ -313,7 +313,7 @@ public static partial class FormEngine
             Text(check.Empty, at + "/empty");
         }
 
-        // SCRUM-996: the columns of an item-rows textarea
+        // the columns of an item-rows textarea
         private void ItemRows(FieldDescriptor f, FieldItemRows rows, string at)
         {
             if (f.Kind != FieldKind.TextArea) errors.Misplaced(at, "itemRows belongs to a textArea field.");
@@ -335,7 +335,7 @@ public static partial class FormEngine
                         errors.UnknownField(c + "/fill", $"fill maps another column of the field ('{target}') to a value of the item.");
         }
 
-        /// <summary>The kind of a column and where its values come from: a lookup reads a source by the typed text, a select has its options or reads them (SCRUM-1419).</summary>
+        /// <summary>The kind of a column and where its values come from: a lookup reads a source by the typed text, a select has its options or reads them .</summary>
         private void ItemColumnSource(FieldItemColumn column, string at)
         {
             if (column.Kind is not ("text" or "number" or "lookup" or "select")) errors.WrongPattern(at + "/kind", "A column kind is text, number, lookup or select.");

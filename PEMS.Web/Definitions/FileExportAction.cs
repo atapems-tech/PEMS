@@ -13,18 +13,18 @@ using QuestPDF.Infrastructure;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// <c>file.export</c>: the rows of a grid data source definition as a CSV, Excel or PDF file (SCRUM-615, SCRUM-800). Parameters: <c>dataSource</c> (key of a grid data source), <c>format</c> (csv, xlsx or pdf), <c>fileName</c> (without extension), <c>title</c> (pdf: the heading, a text in both languages), <c>landscape</c> (pdf, default true),
+/// <c>file.export</c>: the rows of a grid data source definition as a CSV, Excel or PDF file. Parameters: <c>dataSource</c> (key of a grid data source), <c>format</c> (csv, xlsx or pdf), <c>fileName</c> (without extension), <c>title</c> (pdf: the heading, a text in both languages), <c>landscape</c> (pdf, default true),
 /// <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (at most 50000; left out: every row of a csv or xlsx, which is written page by page, and 5000 of a pdf). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules); the posted values
 /// (search, sort, filters, as in a list) narrow the rows. A cell that would be read as a formula is written as text.
-/// SCRUM-1250 (use train 1): a column may name a date <c>format</c> (for example <c>yyyy-MM-dd HH:mm:ss</c>, always Gregorian with Latin digits, in both languages) for a date value; <c>get</c> (true or false, default
-/// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST). <c>dateSeparator</c> (<c>-</c> default, or <c>_</c>) is the character between the file name and its date; <c>dateFormat</c> (SCRUM-1385, <c>yyyyMMdd</c> default) is how the date is written, with the time when it is wanted (<c>yyyyMMdd_HHmm</c>).
+/// a column may name a date <c>format</c> (for example <c>yyyy-MM-dd HH:mm:ss</c>, always Gregorian with Latin digits, in both languages) for a date value; <c>get</c> (true or false, default
+/// false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate are the same as on POST). <c>dateSeparator</c> (<c>-</c> default, or <c>_</c>) is the character between the file name and its date; <c>dateFormat</c> is how the date is written, with the time when it is wanted (<c>yyyyMMdd_HHmm</c>).
 /// <c>fileNameFrom</c> (<c>{ "dataSource": "key", "field": "name", "suffix": "-x" }</c>) names the file after the record it is about: the first row of that grid source, read with the same posted
 /// values and the rights of the user, gives <c>{field}{suffix}.{format}</c> (no date; a character a file name cannot hold becomes <c>_</c>). When that read returns no row the export is refused
 /// (a GET answers not found), so a record the user may not read gives no file at all.
 /// </summary>
 public sealed partial class FileExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
-    /// <summary>SCRUM-1283: the run reads its data source through the data source executor, so its gate is the executor's decision on that source (forbidden: refused).</summary>
+    /// <summary>The run reads its data source through the data source executor, so its gate is the executor's decision on that source (forbidden: refused).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (Str(invocation.Parameters?["dataSource"]) is not { } key) return true;
@@ -41,7 +41,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     private static readonly Regex FieldName = new("^[A-Za-z][A-Za-z0-9_]{0,60}$", RegexOptions.Compiled);
     private static readonly Regex Suffix = new("^[A-Za-z0-9._ -]{0,40}$", RegexOptions.Compiled);
 
-    /// <summary>SCRUM-1250: whether the parameters of a <c>file.export</c> action declare <c>get: true</c> (a link may download it).</summary>
+    /// <summary>Whether the parameters of a <c>file.export</c> action declare <c>get: true</c> (a link may download it).</summary>
     public static bool IsGet(JsonObject? parameters) => On(parameters?["get"]);
 
     /// <summary>The error of a <c>get</c> that is not true or false (<c>file.export</c>, <c>record.import.template</c> and <c>.errors</c> take it).</summary>
@@ -89,7 +89,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     /// <summary>A text that a spreadsheet program would read as a formula gets a leading quote, so an exported cell can never run.</summary>
     public static string Safe(string text) => text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r' ? "'" + text : text;
 
-    // SCRUM-228: a date or date-time value of the data source arrives as ISO text ("2026-12-09T00:00:00"); it is written as the grid shows it, never as raw ISO
+    // a date or date-time value of the data source arrives as ISO text ("2026-12-09T00:00:00"); it is written as the grid shows it, never as raw ISO
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+-]\d{2}:\d{2})?)?$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>The text of one exported cell in the language of the request. A date (no time, or midnight) is <c>yyyy-MM-dd</c>, and in Persian the Jalali <c>yyyy/MM/dd</c> as the grid shows it;
@@ -102,7 +102,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
         _ => value.ToJsonString().Trim('"'),
     };
 
-    /// <summary>SCRUM-1250: an ISO date or date-time in a column's own <paramref name="format"/>, Gregorian with Latin digits in both languages (the request culture of the site keeps
+    /// <summary>An ISO date or date-time in a column's own <paramref name="format"/>, Gregorian with Latin digits in both languages (the request culture of the site keeps
     /// the Gregorian calendar for Persian too, so this is the text the old exports wrote); null when <paramref name="text"/> is not one.</summary>
     public static string? FormattedDate(string text, string format)
         => AsWritten(text)?.ToString(format, CultureInfo.InvariantCulture);
@@ -111,7 +111,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     private static DateTime? AsWritten(string text)
         => IsoDate.IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) ? parsed.DateTime : null;
 
-    /// <summary>SCRUM-1250: a record's value as part of a file name; a character a file name cannot hold becomes <c>_</c> (as a browser saves it).</summary>
+    /// <summary>A record's value as part of a file name; a character a file name cannot hold becomes <c>_</c> (as a browser saves it).</summary>
     public static string FileNamePart(string value)
         => new(value.Trim().Select(ch => char.IsControl(ch) || ch is '/' or '\\' or ':' or '*' or '?' or '"' or '<' or '>' or '|' ? '_' : ch).ToArray());
 
@@ -123,7 +123,7 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
         return culture.TwoLetterISOLanguageName == "fa" ? PEMS.Application.Common.JalaliDate.Format(clock) : clock.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>A PDF table of the rows (SCRUM-800), drawn by the one PDF engine (SCRUM-839): the grid is turned into a layout (heading, one table, page number) and the rows into a dataset; the page direction follows the language.</summary>
+    /// <summary>A PDF table of the rows, drawn by the one PDF engine: the grid is turned into a layout (heading, one table, page number) and the rows into a dataset; the page direction follows the language.</summary>
     public static byte[] Pdf(string? title, IReadOnlyList<string> headers, IReadOnlyList<IReadOnlyList<string>> rows, bool rtl)
     {
         var columns = new JsonArray();

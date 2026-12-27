@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-// SCRUM-576 (render plans) and SCRUM-574 (hydrated results per permission set): the two caches of the definition pipeline. Both are measured first (SCRUM-577: stage timings and counts) and both are safe by construction:
+// The render plans and the two caches of the definition pipeline. Both are measured first (stage timings and counts) and both are safe by construction:
 // a plan is immutable and keyed by the content hash of the definition version, a hydrated result is keyed by (definition hash, permission set, culture, scope) and is never row-level data.
 
 /// <summary>One definition version compiled for the pipeline: parsed once, never changed; every request works on its own copy (<see cref="Instantiate"/>).</summary>
@@ -16,7 +16,7 @@ public sealed record RenderPlan(string Kind, string Key, string ContentHash, Jso
 }
 
 /// <summary>
-/// SCRUM-576: definitions are compiled into <see cref="RenderPlan"/>s once per content hash instead of being parsed on every request. A new version (a new hash) replaces the plan in one atomic step, so a request
+/// definitions are compiled into <see cref="RenderPlan"/>s once per content hash instead of being parsed on every request. A new version (a new hash) replaces the plan in one atomic step, so a request
 /// sees either the old plan or the new one; a version that does not compile keeps the last good plan, so an invalid edit never takes a page down.
 /// </summary>
 public sealed class RenderPlanCache
@@ -54,7 +54,7 @@ public sealed class RenderPlanCache
 }
 
 /// <summary>
-/// SCRUM-574: hydrated results (option lists, lookups) shared by the users of one permission set. The key is (definition content hash, the sorted roles, culture, scope); a changed definition has a new hash, a changed
+/// hydrated results (option lists, lookups) shared by the users of one permission set. The key is (definition content hash, the sorted roles, culture, scope); a changed definition has a new hash, a changed
 /// permission set has other roles, and an entry lives only for its time to live, so a data change shows within that delay. A result that depends on the user (row-level rules, "my items") must not be cached: a provider opts in with
 /// <c>CacheSeconds</c> and only when its rows do not depend on the user beyond the roles.
 /// </summary>

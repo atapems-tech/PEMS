@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350: "changes" on record.update and record.create: the step returns, as "changes" (step:{as}.changes), one line for each named field whose value differs, "label: old -> new", so a later step
+// "changes" on record.update and record.create: the step returns, as "changes" (step:{as}.changes), one line for each named field whose value differs, "label: old -> new", so a later step
 // writes them into the history row of the record.
 //   record.update: "changes": { "fields": { "title": "Title", "due-date": "DueDate" }, "empty": "null" }                     the row before the write with the row after it
 //   record.create: "changes": { "against": "previousId", "fields": { ... } }                                                  the row whose id the value "previousId" holds with the new row

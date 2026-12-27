@@ -6,7 +6,7 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1384: the user's filter and sort of a record grid by a computed column or a composed label, in the database, so they work on a list of any size; no input to write. The value is the one the
+/// the user's filter and sort of a record grid by a computed column or a composed label, in the database, so they work on a list of any size; no input to write. The value is the one the
 /// column shows: what its expression gives over the fields, lookups and counts of the row and the columns before it, then its <c>texts</c>. A column the database cannot work out (a gate, a function
 /// without a SQL form) is null here, and the list is narrowed after it is read (<see cref="RecordWholeList"/>).
 /// </summary>

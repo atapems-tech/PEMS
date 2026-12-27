@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps:
+// steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps:
 //   { "kind": "grid", "provider": "steps-row", "permission": "Module.Action",
 //     "parameters": {
 //       "steps": [ { "as": "a", "handler": "record.read", "parameters": { "recordType": "module.example" } },

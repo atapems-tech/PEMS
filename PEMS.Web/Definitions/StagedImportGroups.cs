@@ -4,7 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, E1-a, Robust Flexible DEC, generic engine): repeated column blocks of a staged import. A wide workbook repeats one block of columns for each revision, round or
+// repeated column blocks of a staged import. A wide workbook repeats one block of columns for each revision, round or
 // period (REV 0, REV 1, ...); the profile's `groups` names the block (where it starts), the columns inside it (by header words) and the record type the blocks become. Pure: no database,
 // no record type, no module name. The reader (StagedImportReader) calls Blocks and Extract per sheet and per row; the classifier converts the values by the group's record type; the
 // commit (StagedImportGroupWrites) writes them as child rows of the row they came from.
@@ -32,7 +32,7 @@ public static class StagedImportGroups
         IReadOnlyDictionary<string, string> Fallback, string? UniqueField, IReadOnlyList<string> Prefer, string? Lead,
         IReadOnlyList<string>? StartWords = null, string? Bounds = null, string? Pick = null, IReadOnlyDictionary<string, IReadOnlyList<string>>? DropWhen = null)
     {
-        /// <summary>SCRUM-1250 (wave 2, MDR): the words a block start may be (<c>start.header</c> as a list); the single <see cref="StartWord"/> when none.</summary>
+        /// <summary>The words a block start may be (<c>start.header</c> as a list); the single <see cref="StartWord"/> when none.</summary>
         public IReadOnlyList<string> Starts => StartWords is { Count: > 0 } words ? words : [StartWord];
     }
 
@@ -88,7 +88,7 @@ public static class StagedImportGroups
             if (hit) starts.Add(c);
         }
         starts = starts.Skip(spec.Skip).ToList();
-        // bounds midpoint (SCRUM-1250, MDR): the column that names a block (its revision) sits anywhere in it; the block runs to the middle between two such columns, the first from column 1, the last to the end
+        // bounds midpoint: the column that names a block (its revision) sits anywhere in it; the block runs to the middle between two such columns, the first from column 1, the last to the end
         if (spec.Bounds == "midpoint")
             return starts.Select((s, i) => new Block(i == 0 ? 1 : (starts[i - 1] + s) / 2 + 1, i + 1 < starts.Count ? (s + starts[i + 1]) / 2 : lastCol, s)).ToList();
         return starts.Select((s, i) => new Block(s, i + 1 < starts.Count ? starts[i + 1] - 1 : lastCol, s)).ToList();
@@ -121,7 +121,7 @@ public static class StagedImportGroups
                 return true;
             }
             var columns = Enumerable.Range(blocks[b].Start, Math.Max(0, Math.Min(blocks[b].End, headers.Count - 1) - blocks[b].Start + 1)).Where(c => text(c).Length > 0).ToList();
-            if (spec.Pick == "nearest")   // each field takes the filled cell of the nearest column of the block (to its anchor) whose header it names (SCRUM-1250, MDR)
+            if (spec.Pick == "nearest")   // each field takes the filled cell of the nearest column of the block (to its anchor) whose header it names
             {
                 foreach (var field in spec.Fields)
                     if (columns.Where(c => field.Matches(headers[c])).OrderBy(c => Math.Abs(c - blocks[b].Centre)).ThenBy(c => c).Cast<int?>().FirstOrDefault() is { } nearest) Put(field, nearest);
@@ -157,7 +157,7 @@ public static class StagedImportGroups
             if (spec is not JsonObject g) { errors.WrongType(at, "A group is an object."); continue; }
             if (g["bounds"] is { } bounds && Str(bounds) is not "midpoint") errors.WrongType(at + "/bounds", "bounds is midpoint.");
             if (g["pick"] is { } pick && Str(pick) is not "nearest") errors.WrongType(at + "/pick", "pick is nearest.");
-            if (g["cells"] is not null) continue;   // SCRUM-1111: a child of the line's own cells has no block (StagedImportRelations.Validate)
+            if (g["cells"] is not null) continue;   // a child of the line's own cells has no block (StagedImportRelations.Validate)
             if (g["start"] is not JsonObject start || (start["header"] is JsonArray { Count: > 0 } ? Words(start["header"]).Count == 0 : string.IsNullOrWhiteSpace(Str(start["header"]))))
                 errors.Required(at + "/start/header", "start.header is the word the header of the first column of a block starts with.");
             else if (start["match"] is { } match && Str(match) is not ("starts-with" or "equals" or "contains"))

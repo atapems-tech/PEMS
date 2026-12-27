@@ -4,17 +4,17 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1328: the readable sections of a model, <c>list</c>, <c>detail</c>, <c>views</c> and <c>form</c> (docs/guidelines/14-four-kinds-structure.md, section 2a). An entry is one page or form
+/// the readable sections of a model, <c>list</c>, <c>detail</c>, <c>views</c> and <c>form</c> (docs/guidelines/14-four-kinds-structure.md, section 2a). An entry is one page or form
 /// under its address, without what the fields of the model already say (<see cref="ModelFieldLines"/>):
 /// <list type="bullet">
-/// <item>a page: <c>title</c>, <c>columns</c>, <c>buttons</c> and <c>new</c> of a list, <c>record</c> of a detail page, or <c>parts</c> (its regions); any other property is the page's own;
+/// <item>A page: <c>title</c>, <c>columns</c>, <c>buttons</c> and <c>new</c> of a list, <c>record</c> of a detail page, or <c>parts</c> (its regions); any other property is the page's own;
 /// a list with other parts beside it (a filter, tiles) stands where a part says <c>"list": "&lt;component&gt;"</c>;</item>
-/// <item>a table: a list that says in <c>table</c> with which component it is shown is no page: any page shows it as <c>"component": "def:&lt;key&gt;"</c> and hands over in <c>asked</c> what it asks of the rows;</item>
-/// <item>a form: <c>fields</c>, and what it saves with: <c>save</c>, for both modes in <c>create</c> and <c>edit</c>; any other property is the form's own;</item>
-/// <item>both: <c>rows</c> (the source of the rows), <c>reads</c> and <c>actions</c>: the sources and actions only this entry uses, by key.</item>
+/// <item>A table: a list that says in <c>table</c> with which component it is shown is no page: any page shows it as <c>"component": "def:&lt;key&gt;"</c> and hands over in <c>asked</c> what it asks of the rows;</item>
+/// <item>A form: <c>fields</c>, and what it saves with: <c>save</c>, for both modes in <c>create</c> and <c>edit</c>; any other property is the form's own;</item>
+/// <item>Both: <c>rows</c> (the source of the rows), <c>reads</c> and <c>actions</c>: the sources and actions only this entry uses, by key.</item>
 /// </list>
-/// SCRUM-1429: an entry of <c>pages</c>, <c>forms</c>, <c>sources</c> or <c>actions</c> of any container without a <c>payload</c> is written the same short way (<see cref="IsShort"/>); a page then names
-/// its layout itself. SCRUM-1443: a column of a part that is only a name, a filter without a label and a field of the arguments take the label their name gives. A step on the rows of the model names no model, and lists in <c>writes</c> the fields it writes from the form fields of the same name.
+/// an entry of <c>pages</c>, <c>forms</c>, <c>sources</c> or <c>actions</c> of any container without a <c>payload</c> is written the same short way (<see cref="IsShort"/>); a page then names
+/// its layout itself. A column of a part that is only a name, a filter without a label and a field of the arguments take the label their name gives. A step on the rows of the model names no model, and lists in <c>writes</c> the fields it writes from the form fields of the same name.
 /// <see cref="Read"/> gives the page, form, sources and actions the engines ask for, so every address stays. An edit by an old key first writes what the entry gives as members
 /// (<see cref="Unfold"/>), so a definition always stands in one place. Pure; tools/unify/model_sections.py is the same rule and the converter.
 /// </summary>
@@ -56,7 +56,7 @@ public static partial class ModelSections
     /// <summary>The kind of what an entry of a section is.</summary>
     public static string KindOf(string section, JsonNode? entry) => DefinitionSections.Contained.GetValueOrDefault(section) ?? (section == Form ? "form" : IsTable(entry) ? TableKind : "page");
 
-    /// <summary>SCRUM-1429: true for an entry of a member section that is written short: it holds no document (<c>payload</c>) but what differs from the defaults. One for another app stays a member.</summary>
+    /// <summary>True for an entry of a member section that is written short: it holds no document (<c>payload</c>) but what differs from the defaults. One for another app stays a member.</summary>
     public static bool IsShort(string section, JsonNode? entry) => Held.Contains(section) && entry is JsonObject o && !o.ContainsKey("payload") && !o.ContainsKey("appKey");
 
     /// <summary>True for a list that is no page of its own.</summary>
@@ -131,7 +131,7 @@ public static partial class ModelSections
         if (entries.Count == 0) payload.Remove(place[0]);
     }
 
-    /// <summary>The provider of a source as it is written: one that names none works its <c>stages</c> out, counts its <c>measures</c>, or gives the rows of a model (SCRUM-1446).</summary>
+    /// <summary>The provider of a source as it is written: one that names none works its <c>stages</c> out, counts its <c>measures</c>, or gives the rows of a model .</summary>
     public static string ProviderOf(JsonObject written)
     {
         var given = written["parameters"] as JsonObject ?? written;

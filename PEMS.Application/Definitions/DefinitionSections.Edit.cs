@@ -28,7 +28,7 @@ public static partial class DefinitionSections
     }
 
     /// <summary>
-    /// SCRUM-1315: what a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own payload; a sectioned container is not served
+    /// what a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own payload; a sectioned container is not served
     /// as itself but by the definitions it gives, so it gives back its head when that head is the same kind and key (a model, a screen or a module kept under its old key), else null.
     /// </summary>
     public static string? FlatOf(string kind, string key, string payloadJson)
@@ -41,7 +41,7 @@ public static partial class DefinitionSections
         return Head(kind, key, payload) is { } head && head.Kind == kind && head.Key == key ? head.PayloadJson : null;
     }
 
-    /// <summary>SCRUM-1315: true when a stored row is a sectioned container (served only by the definitions it gives, never as itself).</summary>
+    /// <summary>True when a stored row is a sectioned container (served only by the definitions it gives, never as itself).</summary>
     public static bool IsStoredContainer(string kind, string payloadJson)
     {
         if (!IsContainerKind(kind)) return false;
@@ -49,12 +49,12 @@ public static partial class DefinitionSections
         catch (System.Text.Json.JsonException) { return false; }
     }
 
-    /// <summary>SCRUM-1315: the old definition (<paramref name="kind"/>, <paramref name="key"/>) the container holds (a member or its head), or null.</summary>
+    /// <summary>The old definition (<paramref name="kind"/>, <paramref name="key"/>) the container holds (a member or its head), or null.</summary>
     public static SectionedDefinition? Locate(string containerKind, string containerKey, JsonObject payload, string kind, string key)
         => Expand(containerKind, containerKey, payload).Definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key);
 
     /// <summary>
-    /// SCRUM-1315: puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>: a member's payload in its section (its version,
+    /// puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>: a member's payload in its section (its version,
     /// title and description stay), or the head spread over the sections by the mapping table <see cref="Heads"/>, with <c>origin.props</c> following its property names. A property of the old
     /// document that a place no longer has is removed from it; what the converter added (<c>module</c>, <c>slug</c>, <c>origin</c>, a record type's <c>model.legacy</c>, a record workflow's
     /// <c>legacy</c>) stays. Answers the problem, or null. The old-key edit path uses it, so an edit of an old key lands in its container.
@@ -64,9 +64,9 @@ public static partial class DefinitionSections
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
         if (!held.Own)
         {
-            if (held.Made)   // SCRUM-1328: the edited document no longer follows from the entry
+            if (held.Made)   // the edited document no longer follows from the entry
             {
-                if (ModelArrangements.Unfold(payload, held) is { } entry) { entry[Screen] = flat.DeepClone(); return null; }   // SCRUM-1424: a screen stays in its entry
+                if (ModelArrangements.Unfold(payload, held) is { } entry) { entry[Screen] = flat.DeepClone(); return null; }   // a screen stays in its entry
                 ModelSections.Unfold(payload, held.Kind, held.Key);
             }
             if (payload[MemberSection(held.Kind)] is not JsonObject entries || entries[held.Key] is not JsonObject member)
@@ -112,7 +112,7 @@ public static partial class DefinitionSections
         }
         if (origin is not null)
         {
-            // SCRUM-767: the names keep their order and new ones follow, so a document that comes back with its properties sorted (an import) gives the same container
+            // the names keep their order and new ones follow, so a document that comes back with its properties sorted (an import) gives the same container
             var old = (origin["props"] as JsonArray ?? []).Select(Word).OfType<string>().Where(flat.ContainsKey).ToList();
             origin["props"] = new JsonArray(old.Concat(flat.Select(p => p.Key)).Distinct(StringComparer.Ordinal).Select(p => (JsonNode?)JsonValue.Create(p)).ToArray());
         }
@@ -120,7 +120,7 @@ public static partial class DefinitionSections
     }
 
     /// <summary>
-    /// SCRUM-1315: changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>: <paramref name="change"/> gets its old document
+    /// changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>: <paramref name="change"/> gets its old document
     /// and answers a problem or null; the changed document is put back by <see cref="Replace"/>. The designers edit an old key held by a container through this.
     /// </summary>
     public static string? Edit(string containerKind, string containerKey, JsonObject payload, string kind, string key, Func<JsonObject, string?> change)
@@ -131,7 +131,7 @@ public static partial class DefinitionSections
     }
 
     /// <summary>
-    /// SCRUM-1250 (N5): the places of a sectioned container that nothing reads: a filled section no row of <see cref="Heads"/> (for the head's old kind) and no member section reads
+    /// the places of a sectioned container that nothing reads: a filled section no row of <see cref="Heads"/> (for the head's old kind) and no member section reads
     /// (<c>Section</c> true; for example a model's <c>numbering</c>, a flow's <c>actors</c>, a module's <c>settings</c>), and an unknown property inside a section that is read (<c>Section</c> false;
     /// in the head section, a section read property by property, the <c>menu</c> and its entries, the module's <c>contents</c>). A place whose value is the same in
     /// <paramref name="published"/> is not named: a row already stored is never refused for it (the start only logs it). The module's <c>contents</c> is the converter's list of the module's
@@ -161,9 +161,9 @@ public static partial class DefinitionSections
         foreach (var (name, value) in payload)
         {
             if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;   // an unknown section is told by Expand; a member section by its old kind
-            if (kind == Model && name == ModelImportSection.Name) continue;   // SCRUM-1250 (E1): read whole by ModelImportSection
+            if (kind == Model && name == ModelImportSection.Name) continue;   // read whole by ModelImportSection
             var at = "/" + Escape(name);
-            if (ModelSections.Is(kind, name)) { Unknown(value, name, [], parts.GetValueOrDefault(name) ?? new HashSet<string>(StringComparer.Ordinal), at); continue; }   // SCRUM-1328: its entries are read by ModelSections
+            if (ModelSections.Is(kind, name)) { Unknown(value, name, [], parts.GetValueOrDefault(name) ?? new HashSet<string>(StringComparer.Ordinal), at); continue; }   // its entries are read by ModelSections
             if (MenuSection.In(kind) && name == MenuSection.Name)
             {
                 var (list, inside, around) = kind == Module ? ("items", MenuSection.ItemProperties, MenuSection.SectionProperties)

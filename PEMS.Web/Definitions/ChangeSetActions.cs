@@ -8,14 +8,14 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a): the change sets in the UI. The pages (change-sets, change-set, change-set-queue), their data sources and actions are definitions; these are the
+// the change sets in the UI. The pages (change-sets, change-set, change-set-queue), their data sources and actions are definitions; these are the
 // providers and handlers they name. The right to call an action is the permission of its definition: Definitions.Edit to send a set to publish, send it back and rename it, Definitions.Approve
 // (SystemAdmin only by default, permission set definition-studio-access) to publish, undo and export. An editor sends and renames only a set they own; whoever holds Definitions.Approve may
 // do it for any set, and may publish a set they edited themselves (no two-person rule).
 
 internal static class ChangeSetRows
 {
-    // SCRUM-1279: the names are engine texts of default-texts.json (changeSet.status.*, changeSet.section.*, changeSet.severity.*); an unknown value shows as is
+    // the names are engine texts of default-texts.json (changeSet.status.*, changeSet.section.*, changeSet.severity.*); an unknown value shows as is
     public static string Status(string status, string culture) => Name("changeSet.status.", status, culture);
 
     public static string Section(string section, string culture) => Name("changeSet.section.", section, culture);
@@ -41,7 +41,7 @@ internal static class ChangeSetRows
 /// <summary>
 /// <c>change-sets</c>: the change sets as rows (newest first): <c>id</c>, <c>name</c>, <c>description</c>, <c>owner</c>, <c>status</c>, <c>statusText</c>, <c>items</c>, <c>createdAt</c>,
 /// <c>publishedBy</c>, <c>publishedAt</c> and what may be done (<c>canReady</c>, <c>canPublish</c>, <c>canSendBack</c>, <c>canUndo</c>, <c>canExport</c>). Filters <c>status</c>, <c>owner</c>
-/// (<c>me</c> is the user) and <c>id</c> (one set, for the buttons of its page); the search matches name, owner and description. SCRUM-1261: what may be done follows the user's rights as the
+/// (<c>me</c> is the user) and <c>id</c> (one set, for the buttons of its page); the search matches name, owner and description. What may be done follows the user's rights as the
 /// handlers check them: publish, undo and export need Definitions.Approve; send and send back need the set to be the user's own, or Definitions.Approve.
 /// </summary>
 public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("change-sets"), IGridDataProvider
@@ -68,14 +68,14 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : Defini
                 ["id"] = s.Id, ["name"] = s.Name, ["description"] = s.Description ?? "", ["owner"] = s.Owner, ["status"] = s.Status, ["statusText"] = ChangeSetRows.Status(s.Status, request.Culture),
                 ["items"] = s.Items, ["createdAt"] = ChangeSetRows.Time(s.CreatedAt), ["publishedBy"] = s.PublishedBy ?? "", ["publishedAt"] = ChangeSetRows.Time(s.PublishedAt),
             };
-            foreach (var (flag, allowed) in May(s.Status, s.Owner, request.UserName, approve)) row[flag] = allowed;   // SCRUM-1261: a button shows only when it would work
+            foreach (var (flag, allowed) in May(s.Status, s.Owner, request.UserName, approve)) row[flag] = allowed;   // a button shows only when it would work
             return (object)row;
         }).ToList();
         return (ChangeSetRows.Page(rows, request), rows.Count);
     }
 
     /// <summary>
-    /// SCRUM-1261: what a user may do with a set in <paramref name="status"/>, as the handlers check it, so a button shows only when it would work: publish, undo and export need
+    /// what a user may do with a set in <paramref name="status"/>, as the handlers check it, so a button shows only when it would work: publish, undo and export need
     /// Definitions.Approve (<paramref name="approve"/>); send and send back need the set to be the user's own, or Definitions.Approve. Pure.
     /// </summary>
     public static IReadOnlyDictionary<string, bool> May(string status, string owner, string? user, bool approve)
@@ -182,7 +182,7 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : D
 }
 
 /// <summary>
-/// <c>change-set.export</c>: a published (or undone) set as one definitions package of the migrator (SCRUM-1272, through <see cref="IDefinitionPackages"/>), the versions the set published in
+/// <c>change-set.export</c>: a published (or undone) set as one definitions package of the migrator (through <see cref="IDefinitionPackages"/>), the versions the set published in
 /// publishing order. Imported anywhere through the definition import or the migrator center, it becomes drafts in the importer's open change set and so goes through the same check and publish.
 /// </summary>
 public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler

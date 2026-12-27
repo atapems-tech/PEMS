@@ -9,7 +9,7 @@ using ZXing.Common;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1374: draws a text as a machine-readable symbol (a linear barcode or a QR code), on this server only: no text leaves it. It serves the picture source <c>code-image</c>
+/// draws a text as a machine-readable symbol (a linear barcode or a QR code), on this server only: no text leaves it. It serves the picture source <c>code-image</c>
 /// (<see cref="CodeImageProvider"/>) and the block <c>code</c> of a PDF layout (<see cref="PdfLayoutRenderer"/>).
 /// </summary>
 public static class CodeSymbols
@@ -52,7 +52,7 @@ public static class CodeSymbols
 }
 
 /// <summary>
-/// SCRUM-1374: a stored text as a picture of its symbol, answered by <c>GET /x/{key}</c>:
+/// a stored text as a picture of its symbol, answered by <c>GET /x/{key}</c>:
 /// <c>{ "kind": "provider", "provider": "code-image", "parameters": { "source": "tool-tags", "args": { "id": "param:id" }, "code": "tag", "symbology": "kind", "format": "svg" } }</c>.
 /// The text is the column <c>code</c> of the first row of the grid source, its symbology the column <c>symbology</c> (<see cref="CodeSymbols.Default"/> when left out); <c>format</c> is svg
 /// (when left out) or png. The source is read as the signed-in user, with its own permission, gate and row access; no row is a 404, a refused source a 403.

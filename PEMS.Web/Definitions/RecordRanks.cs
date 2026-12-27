@@ -7,7 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1295 (E2 IB3a, umbrella SCRUM-1250): the rank of a model's rows, the generic form of a backlog's order (a move, a reorder and a regroup; the
+// the rank of a model's rows, the generic form of a backlog's order (a move, a reorder and a regroup; the
 // lead-only gate). A decimal field declares
 //   { "slug": "rank", "type": "decimal",
 //     "rank": { "scope": ["work-space", "sprint"], "active": "is-active",
@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 // - scope: the fields whose values split the rows into separate lists (no scope: the whole model is one list). Only the active rows of a list are ranked against each other.
 // - gate: A10's exists membership (with the optional where of the A10 hook), asked for the row's scope; the edit permission is always checked first, and without a gate it alone decides.
 // - scopeTargets: a scope field whose value may be changed (set-scope) names what the target row must be: match "where" and have the same "same" value as the ranked row.
-// RecordRanks is the pure core (decisions over rows the caller loaded). SCRUM-1294 (IB3b): the handlers rank.up, rank.down, rank.reorder and rank.set-scope below load the rows, ask
+// RecordRanks is the pure core (decisions over rows the caller loaded). The handlers rank.up, rank.down, rank.reorder and rank.set-scope below load the rows, ask
 // the gate (A10's exists through RecordRowAccess.ExistsCondition) and write; they are registered in EngineRegistrations.Components.cs. The field property's parse is A13's.
 
 /// <summary>One row of a ranked list: its id, rank, whether it is active, and its scope key (<see cref="RecordRanks.ScopeOf(object?[])"/>).</summary>
@@ -43,7 +43,7 @@ public sealed record RankTarget(JsonObject? Where, string? Same, TranslatableTex
 /// <summary>The parsed <c>rank</c> property of a decimal field.</summary>
 public sealed record RankSpec(IReadOnlyList<string> Scope, string? Active, JsonObject? Gate, IReadOnlyDictionary<string, RankTarget> Targets)
 {
-    /// <summary>SCRUM-1250 (wave 2, P19): the model's named row gate the rank asks (<c>"gate": "rank"</c>) in place of an exists of its own; null = none.</summary>
+    /// <summary>The model's named row gate the rank asks (<c>"gate": "rank"</c>) in place of an exists of its own; null = none.</summary>
     public string? GateName { get; init; }
 }
 
@@ -119,7 +119,7 @@ public static class RecordRanks
         }
         if (o["active"] is { } active && (Str(active) is not { } activeName || !fields.Contains(activeName)))
             errors.UnknownField($"{at}/active", "active is the field of the model that tells whether a row is active.");
-        // SCRUM-1250 (wave 2, P19): or the name of a row gate of the model (access.gates)
+        // or the name of a row gate of the model (access.gates)
         if (o["gate"] is { } gate && Str(gate) is not { Length: > 0 } && (gate is not JsonObject g || g.Count != 1 || g["exists"] is not JsonObject))
             errors.WrongType($"{at}/gate", "gate is { exists: { model, match, user, where } } or the name of a gate of the model.");
 

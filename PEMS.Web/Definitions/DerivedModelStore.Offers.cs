@@ -9,7 +9,7 @@ namespace PEMS.Web.Definitions;
 public sealed partial class DerivedModelStore
 {
     /// <summary>
-    /// SCRUM-1277: what <c>OfferedAsync</c> reads from the written screens, pages and forms, built once per definitions signature (each one's kind, key, hash and size, as
+    /// what <c>OfferedAsync</c> reads from the written screens, pages and forms, built once per definitions signature (each one's kind, key, hash and size, as
     /// <see cref="ActionConventions"/> keys its index), so a publish rebuilds it:
     /// <list type="bullet">
     /// <item><c>Own</c>: the models <c>m.x</c> with a screen <c>m.x.s</c> of their own; <c>Lists</c>: their list screens (purpose <c>list</c>) with the arrangement, in screen order;
@@ -81,7 +81,7 @@ public sealed partial class DerivedModelStore
     }
 
     /// <summary>
-    /// SCRUM-1277: the last <see cref="OfferIndex"/> and its signature. The process shares one (<see cref="Shared"/>); a test may give its own and read <see cref="Builds"/>.
+    /// the last <see cref="OfferIndex"/> and its signature. The process shares one (<see cref="Shared"/>); a test may give its own and read <see cref="Builds"/>.
     /// </summary>
     public sealed class OfferCache
     {

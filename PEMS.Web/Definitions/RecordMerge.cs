@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1066: the action handler <c>record.merge</c>: brings the rows of a model in line with a row set (<see cref="RecordSets"/>), in one transaction under one application lock.
+/// the action handler <c>record.merge</c>: brings the rows of a model in line with a row set (<see cref="RecordSets"/>), in one transaction under one application lock.
 /// <code>
 /// { "recordType": "shop.reorder",                       the model that is written
 ///   "sets": { ... }, "rows": "result",                  the row sets, and the one whose rows are merged (read inside the lock)

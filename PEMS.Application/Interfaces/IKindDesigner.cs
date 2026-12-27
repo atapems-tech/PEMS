@@ -1,7 +1,7 @@
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// SCRUM-1259 (W2-B of SCRUM-1250, design §3.1, §3.1a, §3.4d): the designers of the redesign kinds as operations, so the model designer, the workflow designer and the module page are stored pages,
+/// the designers of the redesign kinds as operations, so the model designer, the workflow designer and the module page are stored pages,
 /// forms and actions over them (no compiled designer). A definition is addressed by <c>reference</c> (<c>appKey:kind:key</c>, the key a slug address such as <c>m.x</c>). Every name is a slug made from
 /// the English name and unique among its siblings only; an edit goes to the open draft (opened when there is none) through the definition service, as the other designers do.
 /// The slug lists of a definition are named by <c>list</c>: <c>fields</c> and <c>choices</c> (of the field <c>item</c>) of a model; <c>statuses</c>, <c>transitions</c> and <c>effects</c> (of the
@@ -28,8 +28,8 @@ public interface IKindDesigner
 
     /// <summary>
     /// Adds a field to a model draft (<paramref name="self"/> empty) or edits the field <paramref name="self"/>. The slug is made from the English name when it is empty and is unique among the model's
-    /// fields; a published field keeps its slug. Every value the form leaves empty is removed from the field. SCRUM-1419: <paramref name="choices"/> are the choices of a choice field in their order,
-    /// one line each (<c>English | Persian | slug</c>); a choice left out is removed, or retired once it is published; null leaves them as they are. SCRUM-1418: another type (or a shorter size) of a
+    /// fields; a published field keeps its slug. Every value the form leaves empty is removed from the field. <paramref name="choices"/> are the choices of a choice field in their order,
+    /// one line each (<c>English | Persian | slug</c>); a choice left out is removed, or retired once it is published; null leaves them as they are. Another type (or a shorter size) of a
     /// published field needs <paramref name="values"/>: <c>convert</c> or <c>empty</c>, what becomes of the values there are (<see cref="IFieldTypeChanges"/> tells how many fit); the draft then declares
     /// it in <c>storage.changed</c>.
     /// </summary>
@@ -41,7 +41,7 @@ public interface IKindDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "SaveModelChoice", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn, string titleFa, string actor, string? value = null);
 
-    // ---- the workflow designer: the status lifecycle of one model (SCRUM-1255)
+    // ---- the workflow designer: the status lifecycle of one model
 
     /// <summary>
     /// Creates the workflow of the model <paramref name="reference"/> (one per model): a workflow definition with the model's key and <c>{ slug, model, statuses: [], transitions: [] }</c>, and the
@@ -51,14 +51,14 @@ public interface IKindDesigner
     Task<(bool Success, string? Error)> CreateWorkflowAsync(string reference, string? slug, string titleEn, string titleFa, string actor);
 
     /// <summary>Adds a status to a workflow draft (<paramref name="self"/> empty) or edits the status <paramref name="self"/>; one status at most is the initial one (setting it clears the others).
-    /// SCRUM-1419: <paramref name="tone"/> is its colour in the picture, <c>auto</c> takes it away, null leaves it.</summary>
+    /// <paramref name="tone"/> is its colour in the picture, <c>auto</c> takes it away, null leaves it.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveWorkflowStatus", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveWorkflowStatusAsync(string reference, string? self, string? slug, string titleEn, string titleFa, string? initial, string? final, string actor, string? tone = null);
 
     /// <summary>
     /// Adds a transition to a workflow draft (<paramref name="self"/> empty) or edits the transition <paramref name="self"/>: the statuses it leaves (comma separated slugs), the status it reaches,
     /// the roles that may run it and its condition (an expression over <c>record</c> and <c>user</c>). Its effects are kept.
-    /// SCRUM-1419: the condition may be given as <paramref name="conditionRows"/> instead (<see cref="PEMS.Application.Expressions.ConditionRows"/>), all of which hold or, with
+    /// the condition may be given as <paramref name="conditionRows"/> instead (<see cref="PEMS.Application.Expressions.ConditionRows"/>), all of which hold or, with
     /// <paramref name="conditionMatch"/> <c>any</c>, one of them.
     /// </summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveWorkflowTransition", "Definitions.Edit")]
@@ -98,11 +98,11 @@ public interface IKindDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "CreateModel", "Definitions.Create")]
     Task<(bool Success, string? Error)> CreateModelAsync(string module, string? slug, string titleEn, string titleFa, string actor);
 
-    /// <summary>SCRUM-81: every right of the models, flows and screens of a module with the roles the module gives it to; <paramref name="permission"/> narrows it to one (the form).</summary>
+    /// <summary>Every right of the models, flows and screens of a module with the roles the module gives it to; <paramref name="permission"/> narrows it to one (the form).</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "ModuleRights", "Definitions.View")]
     Task<List<RightRow>> ModuleRightsAsync(string module, string? permission = null, string? culture = null);
 
-    /// <summary>SCRUM-81: gives a right of the module to the roles of a comma separated list, in the draft of the module; an empty list takes it out of the module.</summary>
+    /// <summary>Gives a right of the module to the roles of a comma separated list, in the draft of the module; an empty list takes it out of the module.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SaveRight", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveRightAsync(string module, string permission, string? roles, string actor);
 }
@@ -113,14 +113,14 @@ public sealed record ModuleRow(string Module, string En, string Fa, bool Enabled
 /// <summary>A model, workflow or screen of a module: its key, the model it belongs to (screens), its own slug and name.</summary>
 public sealed record ModulePartRow(string Kind, string Key, string Model, string Slug, string En, string Fa, bool Published, bool Draft);
 
-/// <summary>SCRUM-81: a right of a module: its permission, the name of the model or screen it is of, what it lets a role do, and the roles that have it (comma separated, empty: nobody).</summary>
+/// <summary>A right of a module: its permission, the name of the model or screen it is of, what it lets a role do, and the roles that have it (comma separated, empty: nobody).</summary>
 public sealed record RightRow(string Module, string Permission, string Part, string Right, string Roles);
 
 /// <summary>The values of the module forms; <see cref="Taken"/> lists every module slug, <see cref="Models"/> the model slugs of the module (comma separated).</summary>
 public sealed record ModuleValues(string Module, string TitleEn, string TitleFa, string Enabled, string Order, string License, string Taken, string Models);
 
 /// <summary>
-/// SCRUM-1259: one item of a slug list as a designer row (the names in camel case are the grid columns). <c>Published</c>: the item is in the published version, so its slug is frozen and it is retired
+/// one item of a slug list as a designer row (the names in camel case are the grid columns). <c>Published</c>: the item is in the published version, so its slug is frozen and it is retired
 /// rather than removed.
 /// </summary>
 public sealed record SlugItemRow(string RowId, int Index, string Slug, string En, string Fa, string Type, string Size, bool Required, string Default, string Target, string Formula,
@@ -128,14 +128,14 @@ public sealed record SlugItemRow(string RowId, int Index, string Slug, string En
     bool Initial = false, bool Final = false);
 
 /// <summary>
-/// SCRUM-1259: the values of one slug item for a designer form (the form's field names are these names in camel case). SCRUM-1265: <c>Published</c> is <c>true</c> when the item is in the
+/// the values of one slug item for a designer form (the form's field names are these names in camel case). <c>Published</c> is <c>true</c> when the item is in the
 /// published version, so the edit form freezes its slug (<c>slugFrozenWhen</c>); an item that is not published keeps following its English name.
-/// SCRUM-1419: <c>Condition</c> is a step's condition as it is written; <c>ConditionRows</c> the same as rows, or else <c>ConditionText</c>; <c>Effects</c> says what the step does, a sentence a line.
+/// <c>Condition</c> is a step's condition as it is written; <c>ConditionRows</c> the same as rows, or else <c>ConditionText</c>; <c>Effects</c> says what the step does, a sentence a line.
 /// </summary>
 public sealed record SlugItemValues(string Ref, string Module, string Model, string Item, string Self, string Slug, string TitleEn, string TitleFa, string Taken,
     string Type, string MaxLength, string Precision, string Scale, string Required, string DefaultValue, string Target, string Formula, string ReadRoles, string WriteRoles, string HelpEn, string HelpFa,
     string From = "", string To = "", string Roles = "", string Condition = "", string Initial = "", string Final = "", string Published = "",
     string Tone = "", string Choices = "", string ConditionText = "", string ConditionMatch = "all", string ConditionRows = "", string Effects = "", string Chosen = "", string Value = "", string Number = "");
 
-/// <summary>SCRUM-1259: a choice of a designer select.</summary>
+/// <summary>A choice of a designer select.</summary>
 public sealed record SlugOption(string Value, string Label);

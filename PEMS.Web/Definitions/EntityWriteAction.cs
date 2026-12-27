@@ -11,7 +11,7 @@ using static PEMS.Web.Definitions.EntityExpressions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: the writes of a table no model writes (the roles, whose audit rows hold the values of the row): <c>entity.create</c> and <c>entity.delete</c>, under the rights of its registration.
+/// the writes of a table no model writes (the roles, whose audit rows hold the values of the row): <c>entity.create</c> and <c>entity.delete</c>, under the rights of its registration.
 /// Every other table is written by the record handlers.
 /// </summary>
 public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : DefinitionHandler(key), IActionHandler, IAccessGate<ActionInvocation>
@@ -28,7 +28,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         return await RunAsync(scope.ServiceProvider.GetRequiredService<PEMSDbContext>(), entity, invocation.Parameters!, invocation, ct);
     }
 
-    /// <summary>SCRUM-1283: the right <see cref="ExecuteAsync"/> asks; an action that is not set up is refused for that, not for the user.</summary>
+    /// <summary>The right <see cref="ExecuteAsync"/> asks; an action that is not set up is refused for that, not for the user.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
@@ -52,7 +52,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         entity.BeforeCreate?.Invoke(row);
         db.Add(row);
         await db.SaveChangesAsync(ct);
-        // SCRUM-594: what the row has now (the new key included), for a following step or the redirect
+        // what the row has now (the new key included), for a following step or the redirect
         var saved = EntityJson.Row(row, entity).ToDictionary(v => v.Key, v => (string?)EntityJson.Show(v.Value), StringComparer.Ordinal);
         var redirect = saved.Aggregate(Str(p["redirect"]), (path, v) => path?.Replace("{" + v.Key + "}", Uri.EscapeDataString(v.Value ?? ""), StringComparison.Ordinal));
         return ActionOutcome.Done(null, redirect, saved);
@@ -69,7 +69,7 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
             if (string.IsNullOrWhiteSpace(posted) && required.Contains(property.Name)) return ActionOutcome.Refused(field, RefusalTexts.Required);
             var value = EntityJson.Convert(property.PropertyType, posted);
             if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(field, RefusalTexts.NotValid);
-            if (EntityConstraints.Check(property, field, posted) is { } invalid) return invalid;   // SCRUM-373: the declared length and range
+            if (EntityConstraints.Check(property, field, posted) is { } invalid) return invalid;   // the declared length and range
             EntityJson.SetValue(property, row, value);
         }
         return null;

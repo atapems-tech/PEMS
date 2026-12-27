@@ -5,11 +5,11 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// The overlap columns of a grid (SCRUM-1250; SCRUM-1398: also of the record grid):
+// The overlap columns of a grid:
 //   "overlaps": [ { "name": "inConflict", "by": "owner", "start": "planned-start", "end": "planned-finish", "except": { "status": ["cancelled"] }, "over": "all" } ]
 // adds a yes/no column: whether the span of the row touches the span of another row with the same "by" value (the rule of ModelViews.Conflicts: a row without a "by" value, a start or an end is never
 // in conflict, and an excepted row neither gets nor causes one). by, start, end and the fields of except are fields of the source.
-// SCRUM-1350, "over": which rows a row of the page is compared with.
+// "over": which rows a row of the page is compared with.
 // "page" (the default): the rows of the page. "all": every row the list holds: the fixed where, the parameters, the filters and the row scope of the request, whatever the page. A page that holds
 // the whole list is compared as it is; else the rows whose span touches the span of the page are read once more, without paging.
 

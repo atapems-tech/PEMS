@@ -7,7 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250: the audit log of the record engine. The EF context writes one audit row for each entity it saves (PEMSDbContext.PrepareAuditEntries); the engine writes its tables by SQL, so it writes the
+// the audit log of the record engine. The EF context writes one audit row for each entity it saves (PEMSDbContext.PrepareAuditEntries); the engine writes its tables by SQL, so it writes the
 // same rows here: entity, key, action (Insert, Update, Delete), "Prop: old -> new | ..." for an update, user and local time, in the transaction of the write. An adopted table keeps the names of its entity
 // and properties, so its old and new history read as one; a model or record type is named by its key and field names. The old and new values come from the UPDATE itself (OUTPUT), so no extra read is made.
 // Never written: the technical and secret properties the EF audit leaves out, and the value of a field with read roles of its own ("[changed]"): the log's readers may not be among them.
@@ -141,7 +141,7 @@ public static class RecordAudit
     internal static Task<int> UpdateAsync(PEMSDbContext db, RecordType type, string set, string where, IReadOnlyList<object?> parameters, IReadOnlyDictionary<string, object?> changes, string? userName, CancellationToken ct)
     {
         var columns = Columns(type, changes);
-        if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split)   // SCRUM-1250 (P1)
+        if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: not null } split)
             return UpdateSplitAsync(db, type, split, set, where, parameters, columns, userName, ct);
         return RunAsync(db, type, columns, $"UPDATE {RecordSql.Quoted(type.Key)} SET {set}{Output(type, columns)} WHERE {where};", parameters, userName, ct);
     }
@@ -150,7 +150,7 @@ public static class RecordAudit
     public sealed record SplitUpdate(string Table, string Sql, IReadOnlyList<int> Columns);
 
     /// <summary>
-    /// SCRUM-1250 (P1): the UPDATEs of a SET list over the two real tables of a table-per-type adoption: the items (<see cref="RecordSql.SplitSet"/>) grouped by the table that owns their
+    /// the UPDATEs of a SET list over the two real tables of a table-per-type adoption: the items (<see cref="RecordSql.SplitSet"/>) grouped by the table that owns their
     /// column, the child first; each statement outputs its key and the old and new value of its own audit columns and ends with <c>WHERE key IN (</c>, where the ids follow. Pure.
     /// </summary>
     public static IReadOnlyList<SplitUpdate> SplitPlan(AdoptedTable table, string set, IReadOnlyList<RecordAuditColumn> columns)
@@ -170,7 +170,7 @@ public static class RecordAudit
     }
 
     /// <summary>
-    /// SCRUM-1250 (P1): an audited UPDATE of a table-per-type adoption. The rows the WHERE meets are read from the view under an update lock, then each real table is updated for those ids
+    /// an audited UPDATE of a table-per-type adoption. The rows the WHERE meets are read from the view under an update lock, then each real table is updated for those ids
     /// (<see cref="SplitPlan"/>); the old and new values of the two statements make ONE audit row per record, under the adopted entity's name. Returns the number of rows met.
     /// </summary>
     private static Task<int> UpdateSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, string set, string where, IReadOnlyList<object?> parameters, IReadOnlyList<RecordAuditColumn> columns,
@@ -200,7 +200,7 @@ public static class RecordAudit
     public sealed record SplitInsert(string BaseSql, string ChildSql, string? NumberFrom);
 
     /// <summary>
-    /// SCRUM-1250 (P1): the INSERT of a new row split over the two real tables: <paramref name="columns"/> and <paramref name="values"/> (pairwise) go to the table that owns each column;
+    /// the INSERT of a new row split over the two real tables: <paramref name="columns"/> and <paramref name="values"/> (pairwise) go to the table that owns each column;
     /// the base row is inserted first and gives the key, which the child row takes from the parameter <paramref name="idParam"/>. <paramref name="numberColumn"/>: the column of a numbered
     /// field, whose value the owning statement outputs after the key. Pure.
     /// </summary>
@@ -218,7 +218,7 @@ public static class RecordAudit
         return new SplitInsert(baseSql, childSql, numberColumn is null ? null : numberInBase ? "base" : "child");
     }
 
-    /// <summary>SCRUM-1250 (P1): runs <see cref="SplitInsertPlan"/> and writes ONE audit row; the output as <see cref="InsertAsync"/> gives it (<c>id</c>, then the number).</summary>
+    /// <summary>Runs <see cref="SplitInsertPlan"/> and writes ONE audit row; the output as <see cref="InsertAsync"/> gives it (<c>id</c>, then the number).</summary>
     internal static Task<Dictionary<string, object?>> InsertSplitAsync(PEMSDbContext db, RecordType type, AdoptedTable table, IReadOnlyList<string> columns, IReadOnlyList<string> values, IReadOnlyList<object?> parameters,
         string? numberColumn, string? numberName, string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
@@ -256,7 +256,7 @@ public static class RecordAudit
         => TogetherAsync(db, async () =>
         {
             int deleted;
-            if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: { } parts })   // SCRUM-1250 (P1): the child row first, then its base row
+            if (type.Adopt is not null && ModelAdoptions.TableOf(type.Key) is { Parts: { } parts })   // the child row first, then its base row
             {
                 deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Child} WHERE {parts.Key} = @p0;", [id], ct);
                 if (deleted > 0) await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Base} WHERE {parts.BaseKey} = @p0;", [id], ct);
@@ -268,7 +268,7 @@ public static class RecordAudit
 }
 
 /// <summary>
-/// SCRUM-1250 (wave 2, P9): the audit history of one record as a grid source:
+/// the audit history of one record as a grid source:
 /// <c>{ "kind": "grid", "provider": "record-audit", "parameters": { "recordType": "help.article", "also": ["HelpArticleTranslation"], "limit": 100, "roles": ["SystemAdmin"] } }</c>, asked as
 /// <c>/d/{key}?f.id={id}</c>. The rows of the audit log whose entity is the record type's (<see cref="RecordAudit.EntityOf"/>) or one of <c>also</c> and whose key is the id, newest first
 /// (then the highest log id): <c>timestamp</c>, <c>entityName</c>, <c>action</c>, <c>changes</c> (the summary as it was written: a masked value stays <c>[changed]</c>), <c>userName</c>, <c>id</c>.
@@ -288,7 +288,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
             errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table).");
         if (parameters?["limit"] is { } limit && !(limit is JsonValue lv && lv.TryGetValue<int>(out var cap) && cap is >= 1 and <= MaxLimit))
             errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
-        // SCRUM-1082: "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else there is no history
+        // "fields": only the changes of these columns (a row without one of them is left out); "gate": a named row gate of the model the reader must pass, else there is no history
         if (parameters?["fields"] is { } only && (only is not JsonArray onlyNames || onlyNames.Count is 0 or > 20 || onlyNames.Any(n => !EntityName.IsMatch(Str(n) ?? ""))))
             errors.WrongType("/fields", "fields is a list of 1 to 20 column names as the audit log writes them.");
         if (parameters?["gate"] is { } gate && Str(gate) is not { Length: > 0 })
@@ -316,7 +316,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         return (node as JsonArray ?? []).Select(Str).OfType<string>().Where(n => EntityName.IsMatch(n)).Take(MaxAlso).Prepend(RecordAudit.EntityOf(type)).Distinct(StringComparer.Ordinal).ToList();
     }
 
-    /// <summary>SCRUM-1082: the parts of a change summary ("Name: old -> new | ...") that are of <paramref name="fields"/>; null when it has none. Pure.</summary>
+    /// <summary>The parts of a change summary ("Name: old -> new | ...") that are of <paramref name="fields"/>; null when it has none. Pure.</summary>
     public static string? Only(string? summary, IReadOnlyCollection<string> fields)
     {
         var parts = (summary ?? "").Split(" | ").Where(p => fields.Any(f => p.StartsWith(f + ": ", StringComparison.OrdinalIgnoreCase))).ToList();
@@ -335,7 +335,7 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         return $"SELECT TOP ({top}) [Timestamp], [EntityName], [Action], [ChangedFieldsSummary], [UserName] FROM [dbo].[AuditLogs] WHERE [EntityName] IN ({names}) AND [EntityKeyValue] = {Param(id.ToString(CultureInfo.InvariantCulture))} ORDER BY [Timestamp] DESC, [AuditLogId] DESC;";
     }
 
-    /// <summary>SCRUM-1283: the read of the record type and the named roles, as the run asks them first.</summary>
+    /// <summary>The read of the record type and the named roles, as the run asks them first.</summary>
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
         => await RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct) && RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles);
 
@@ -351,12 +351,12 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : Definitio
         if (await RecordFields.RowAsync(db, type, id, ct) is null || !await RecordRowAccess.CanSeeAsync(db, type, id, request.Roles, request.UserName, ct))
             return ([], 0);
         if (!RoleAllows(request.Parameters.GetValueOrDefault("roles"), request.Roles)) throw new UnauthorizedAccessException();
-        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id))   // SCRUM-1082
+        if (request.Parameters.GetValueOrDefault("gate") is { Length: > 0 } gateName && !(await RecordGates.AllowedAsync(services, db, type, gateName, [id], request.Roles, request.UserName, ct)).Contains(id))
             return ([], 0);
         var parameters = new List<object?>();
         var sql = Sql(Entities(type, request.Parameters.GetValueOrDefault("also")), id, Limit(request.Parameters.GetValueOrDefault("limit")), parameters);
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["timestamp", "entityName", "action", "changes", "userName"], ct);
-        if (request.Parameters.GetValueOrDefault("fields") is { } onlyJson)   // SCRUM-1082
+        if (request.Parameters.GetValueOrDefault("fields") is { } onlyJson)
         {
             var only = EntityJson.Names(JsonNode.Parse(onlyJson)).ToList();
             foreach (var row in rows) row["changes"] = Only(row["changes"] as string, only);

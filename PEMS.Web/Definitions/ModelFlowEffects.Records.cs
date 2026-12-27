@@ -11,7 +11,7 @@ namespace PEMS.Web.Definitions;
 public static partial class ModelFlows
 {
     /// <summary>
-    /// create-record: a new record of the model <c>m.y</c> the effect names (<see cref="NewRow"/>), written through the create pipeline (SCRUM-1304, E1-B4: compute, required, rules, unique,
+    /// create-record: a new record of the model <c>m.y</c> the effect names (<see cref="NewRow"/>), written through the create pipeline (E1-B4: compute, required, rules, unique,
     /// numbering, its own initial status and start, rollups; <see cref="RecordWrites.CreateAsync"/>) in the step's transaction, so a refusal undoes the whole step.
     /// </summary>
     private static async Task<ActionOutcome?> CreateRecordAsync(FlowRecord on, FlowEffect effect, IReadOnlyDictionary<string, object?> step, IReadOnlyDictionary<string, object?>? matched, CancellationToken ct)
@@ -20,7 +20,7 @@ public static partial class ModelFlows
         IReadOnlyDictionary<string, object?> record = on.Row;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if (await registry.GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
-        if (effect.Each is { } each)   // SCRUM-1080: one new record for each matched row of a model
+        if (effect.Each is { } each)   // one new record for each matched row of a model
         {
             if (await registry.GetAsync(Str(each["model"]), ct) is not { IsModel: true } source) return NotSetUp();
             var found = new List<object?>();
@@ -33,7 +33,7 @@ public static partial class ModelFlows
                     && await CreateRecordAsync(on, effect with { Each = null }, step, sourceRow, ct) is { } refusedRow) return refusedRow;
             return null;
         }
-        if (effect.Lookups is { Count: > 0 } lookups)   // SCRUM-1250 (wave 2d): the labels of the rows this record's lookups point to, readable in values as record.name
+        if (effect.Lookups is { Count: > 0 } lookups)   // the labels of the rows this record's lookups point to, readable in values as record.name
         {
             var labelled = new List<Dictionary<string, object?>> { new(record, StringComparer.Ordinal) };
             await RecordLookups.ApplyAsync(services, db, type, labelled, lookups.ToJsonString(), invocation.Roles, invocation.UserName, invocation.Culture, ct);
@@ -41,17 +41,17 @@ public static partial class ModelFlows
         }
         var (row, problem) = NewRow(type, id, record, target, effect, invocation.UserName, invocation.Roles, await EffectUserAsync(db, effect, invocation, ct), invocation.Values, step, matched);
         if (row is null) return ActionOutcome.Refused(problem ?? NotSetUpText);
-        if (effect.Key.Count > 0 && await KeyedRowAsync(db, target, effect, row, ct) is { } held)   // SCRUM-1069
+        if (effect.Key.Count > 0 && await KeyedRowAsync(db, target, effect, row, ct) is { } held)
         {
             if (effect.KeepExisting) return null;
             var values = row.Where(v => v.Key != "id" && target.Field(v.Key) is not null).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
             return await RecordWrites.UpdateAsync(services, db, target, Convert.ToInt32(held["id"], CultureInfo.InvariantCulture), held, values, invocation.UserName, ct);
         }
         if (await RecordWrites.CreateAsync(services, db, target, row, invocation.UserName, invocation.Roles, null, ct) is { } uncreated) return uncreated;
-        return effect.After is null ? null : await RecordEffects.AfterAsync(services, db, target, effect.After, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct);   // SCRUM-1080
+        return effect.After is null ? null : await RecordEffects.AfterAsync(services, db, target, effect.After, RecordLookups.Id(row.GetValueOrDefault("id")) ?? 0, null, row, invocation, ct);
     }
 
-    /// <summary>SCRUM-1069: the first row of <paramref name="target"/> with the link and the key values of <paramref name="row"/>, or null.</summary>
+    /// <summary>The first row of <paramref name="target"/> with the link and the key values of <paramref name="row"/>, or null.</summary>
     private static async Task<Dictionary<string, object?>?> KeyedRowAsync(PEMSDbContext db, RecordType target, FlowEffect effect, IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var parameters = new List<object?>();
@@ -67,7 +67,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>
-    /// SCRUM-1304 (E1-B9): the values of <paramref name="source"/> a copy keeps: the fields of <paramref name="type"/> only (no id, stamps or other system column), without its numbered fields (a
+    /// the values of <paramref name="source"/> a copy keeps: the fields of <paramref name="type"/> only (no id, stamps or other system column), without its numbered fields (a
     /// copy gets its own number), its status (a copy starts in the initial status) and the fields the engine works out (formula, rollup). Pure.
     /// </summary>
     public static Dictionary<string, object?> Copied(RecordType type, IReadOnlyDictionary<string, object?> source)
@@ -78,7 +78,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>
-    /// SCRUM-1304 (E1-B9): the copy of a clone-record effect: <see cref="Copied"/>, its <c>link</c> to the source, then <c>set</c> worked out over the source and the user. Null with the reason
+    /// the copy of a clone-record effect: <see cref="Copied"/>, its <c>link</c> to the source, then <c>set</c> worked out over the source and the user. Null with the reason
     /// when a value of <c>set</c> cannot be worked out or does not fit. Pure.
     /// </summary>
     public static (Dictionary<string, object?>? Row, TranslatableText? Problem) CloneOf(RecordType type, int id, IReadOnlyDictionary<string, object?> source, FlowEffect effect, string? userName,
@@ -90,7 +90,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>
-    /// SCRUM-1304 (E1-B9): clone-record. The copy (<see cref="CloneOf"/>) is written through the create pipeline (its own number, initial status and start), then each child model's rows of the
+    /// clone-record. The copy (<see cref="CloneOf"/>) is written through the create pipeline (its own number, initial status and start), then each child model's rows of the
     /// source (at most <see cref="MaxUpdatedRecords"/> a model) are copied (<see cref="Copied"/>) under the copy, all in the step's transaction.
     /// </summary>
     private static async Task<ActionOutcome?> CloneRecordAsync(FlowRecord on, FlowEffect effect, CancellationToken ct)
@@ -121,7 +121,7 @@ public static partial class ModelFlows
     }
 
     /// <summary>
-    /// SCRUM-1250 (wave 2d): the <c>TOP (1) </c> prefix and the ORDER BY of an update-records effect: with <c>first: { order, desc }</c> only the first matched row in that order (the id breaks ties the
+    /// the <c>TOP (1) </c> prefix and the ORDER BY of an update-records effect: with <c>first: { order, desc }</c> only the first matched row in that order (the id breaks ties the
     /// same way), without it every matched row by id. Pure.
     /// </summary>
     public static (string Top, string Order) FirstOrder(RecordType target, FlowEffect effect)
@@ -132,14 +132,14 @@ public static partial class ModelFlows
         return ("TOP (1) ", $"{RecordSql.Column(target, field.Name)}{down}, {id}{down}");
     }
 
-    /// <summary>SCRUM-1304 (E1-B8): the most rows one update-records effect changes; more refuses the step.</summary>
+    /// <summary>The most rows one update-records effect changes; more refuses the step.</summary>
     public const int MaxUpdatedRecords = 500;
 
-    /// <summary>SCRUM-1250 (G4): the prefix of a match value that is read from the posted values of the request.</summary>
+    /// <summary>The prefix of a match value that is read from the posted values of the request.</summary>
     public const string PostedPrefix = "param:";
 
     /// <summary>
-    /// SCRUM-1304 (E1-B8): the filter of the rows an update-records effect changes: its <c>where</c>, each <c>match</c> (their field equal to this record's, or empty when this record's is), and
+    /// the filter of the rows an update-records effect changes: its <c>where</c>, each <c>match</c> (their field equal to this record's, or empty when this record's is), and
     /// this record left out (<c>exceptSelf</c>, when the model is this record's own). Pure SQL text over <paramref name="parameters"/>.
     /// </summary>
     public static string UpdateRecordsFilter(RecordType type, int id, IReadOnlyDictionary<string, object?> record, RecordType target, FlowEffect effect, string? userName,
@@ -149,7 +149,7 @@ public static partial class ModelFlows
         filter.Fixed(effect.Where, userName);
         foreach (var (theirs, mine) in effect.Match ?? [])
         {
-            // SCRUM-1250 (G4): "param:name" is the value the step's request posted under that name (the row of the matched model is named by the caller); none, or one that does not fit, matches no row
+            // "param:name" is the value the step's request posted under that name (the row of the matched model is named by the caller); none, or one that does not fit, matches no row
             if (Str(mine) is { } named && named.StartsWith(PostedPrefix, StringComparison.Ordinal))
             {
                 var text = posted?.GetValueOrDefault(named[PostedPrefix.Length..]);
@@ -165,14 +165,14 @@ public static partial class ModelFlows
         return filter.Sql;
     }
 
-    /// <summary>SCRUM-1304 (E1-B8): the refusal when <paramref name="count"/> rows would change, more than <see cref="MaxUpdatedRecords"/>; null otherwise.</summary>
+    /// <summary>The refusal when <paramref name="count"/> rows would change, more than <see cref="MaxUpdatedRecords"/>; null otherwise.</summary>
     public static ActionOutcome? TooManyRecords(int count)
         => count > MaxUpdatedRecords
             ? ActionOutcome.Refused(Msg($"This step would change {count} records, more than {MaxUpdatedRecords}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {MaxUpdatedRecords}؛ پذیرفته نشد."))
             : null;
 
     /// <summary>
-    /// SCRUM-1304 (E1-B8): update-records. Each matched row (at most <see cref="MaxUpdatedRecords"/>) is changed through the update pipeline (<see cref="RecordWrites.UpdateAsync"/>) with
+    /// update-records. Each matched row (at most <see cref="MaxUpdatedRecords"/>) is changed through the update pipeline (<see cref="RecordWrites.UpdateAsync"/>) with
     /// <c>set</c> worked out over this record and the user, or moved by its own flow's <c>transition</c> (<see cref="MoveAsync"/>, with the user's rights), in this step's transaction: a refusal
     /// of any row undoes the whole step.
     /// </summary>
@@ -184,7 +184,7 @@ public static partial class ModelFlows
         var where = UpdateRecordsFilter(type, id, row, target, effect, invocation.UserName, parameters, invocation.Values);
         var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)}{where};", parameters, ct), CultureInfo.InvariantCulture);
         if (TooManyRecords(count) is { } tooMany) return tooMany;
-        var (top, order) = FirstOrder(target, effect);   // SCRUM-1250 (wave 2d): first: { order, desc } keeps one row, the first in that order
+        var (top, order) = FirstOrder(target, effect);   // first: { order, desc } keeps one row, the first in that order
         var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)}{where} ORDER BY {order};", parameters, ["id"], ct))
             .Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         foreach (var matched in ids)

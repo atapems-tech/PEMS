@@ -8,11 +8,11 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374 (batch B10): file-analysis, a data source whose rows are what was read in one stored file:
+// file-analysis, a data source whose rows are what was read in one stored file:
 //   { "kind": "grid", "provider": "file-analysis", "parameters": {
 //       "source": "scan-file", "args": { "id": "param:id" }, "file": "path", "name": "file-name",     the row that names the file: its storage key and its name (the ending says how it is read)
 //       "read": "ask", "readWhen": { "table": "param.mode == 'plain'" }, "hint": "hint",              how it is read; the first condition over param that holds wins
-//       "ask": { ... }, "table": { ... }, "answer": { ... }, "head": { "title": "row.number" },       the words of the reading (SCRUM-1376): FileAsk, FileTable, FileReading
+//       "ask": { ... }, "table": { ... }, "answer": { ... }, "head": { "title": "row.number" }, the words of the reading: FileAsk, FileTable, FileReading
 //       "part": "items" } }
 // read: ask (the AI reads the text by the input ask) or table (a table of a PDF without AI, by the input table). hint names the request parameter whose text helps the AI.
 // part: head (the one row of FileReading.Head), warnings, or the name of a list of answer. Every row has an id from 1 and every column of its part, empty when nothing was read.
@@ -101,7 +101,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         if (await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", setup, "core", ct) is not { } published
             || JsonNode.Parse(published.PayloadJson) is not JsonObject root || Str(root["provider"]) != ProviderKey || root["parameters"] is not JsonObject shared) return null;
         foreach (var (name, value) in shared) if (name != RecordAccess.Permission && !own.ContainsKey(name)) own[name] = value?.DeepClone();
-        return await new ParameterSettings(services).FilledAsync(own, ct) as JsonObject;   // SCRUM-1427: the settings the shared setup names, as those of a source of its own
+        return await new ParameterSettings(services).FilledAsync(own, ct) as JsonObject;   // the settings the shared setup names, as those of a source of its own
     }
 
     /// <summary>A part of a reading as rows with an id from 1: the head, the warnings or a list. Pure.</summary>

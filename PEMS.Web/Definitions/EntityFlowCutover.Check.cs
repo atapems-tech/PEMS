@@ -38,7 +38,7 @@ public static partial class EntityFlowCutover
 
     private static void CheckValues(JsonObject o, IReadOnlyCollection<string> flowStatuses, IReadOnlySet<string> flow, List<DefinitionFieldError> errors)
     {
-        var strict = o["cases"] is JsonArray;   // SCRUM-1250 (E9): cases decide every row strictly, so a status no stored value names is no gap
+        var strict = o["cases"] is JsonArray;   // cases decide every row strictly, so a status no stored value names is no gap
         if (o["values"] is not JsonObject values)
         {
             if (!strict) errors.Required(Root + "/values", "legacy.values maps every stored value of the status column to a flow status.");
@@ -78,7 +78,7 @@ public static partial class EntityFlowCutover
         }
     }
 
-    /// <summary>SCRUM-1250 (E9): each case is an object with a flow <c>status</c>, an optional text (or null) <c>value</c> and <c>stage</c>, and an optional list of role texts <c>open</c>.</summary>
+    /// <summary>Each case is an object with a flow <c>status</c>, an optional text (or null) <c>value</c> and <c>stage</c>, and an optional list of role texts <c>open</c>.</summary>
     private static void CheckCases(JsonNode? node, IReadOnlySet<string> flow, bool hasType, List<DefinitionFieldError> errors)
     {
         errors.Expect(node, n => n is JsonArray, Root + "/cases", "legacy.cases is a list of { value, stage, open, status }.");
@@ -103,7 +103,7 @@ public static partial class EntityFlowCutover
 }
 
 /// <summary>
-/// SCRUM-1300 (E2-IC1b): the keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind <c>workflow</c>. A block
+/// the keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind <c>workflow</c>. A block
 /// without <c>entity</c> is C2's (its four ends), except one with <c>businessObjectType</c>, which needs <c>entity</c> and is refused here. The flow's own statuses are those of its payload.
 /// </summary>
 public sealed class EntityFlowCheck : IDefinitionKeyedCheck

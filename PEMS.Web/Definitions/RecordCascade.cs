@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2, batch B; P12): what a record.delete takes with it. Without the inputs a delete works as before (a row another record points to is refused).
+// what a record.delete takes with it. Without the inputs a delete works as before (a row another record points to is refused).
 //   "cascade": [ { "links": "related" },                             this record's link rows of a link-list field (P4)
 //                { "linksTo": "related" },                           the link rows of that field that point AT this record
 //                { "children": "HelpArticleTranslation" },           the side rows of a child entity of this record (P3)
@@ -82,7 +82,7 @@ public static class RecordCascade
     internal static async Task<bool> InUseAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlySet<(string Type, string Field)> except, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        // SCRUM-1302 (G-LK): a record type may point to a model, and a model to a record type
+        // a record type may point to a model, and a model to a record type
         var pointing = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));
         foreach (var other in pointing)
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name))))

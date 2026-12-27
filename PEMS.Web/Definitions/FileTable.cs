@@ -4,7 +4,7 @@ using PEMS.Application.AI.Parser;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1376: a table of a PDF read without AI (PdfTableReader finds the lines and cells), by the words of the definition:
+// a table of a PDF read without AI (PdfTableReader finds the lines and cells), by the words of the definition:
 //   "table": { "list": "items",                                                     the list of the input answer its lines are rows of
 //     "heading": { "words": ["code", "note"], "least": 2, "counting": ["no"] },     how the heading is known; counting: headings of a column that only counts the lines
 //     "columns": { "code": "code|number", "note": "note" },                         the field of a column: the first whose pattern its heading holds; any other cell goes to rest of the list

@@ -5,24 +5,24 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1289 (E2-IA2, redesign SCRUM-1250; spec reports/e2-slice-specs-2026-12-11.md §3, parity items 8-16): the staged-import classifier v2, pure (no SQL, no services).
+// the staged-import classifier v2, pure (no SQL, no services).
 // It takes its own input record SourceRow (sheet, row number, text by target field), the stage action's parameters (the import profile) and the data the stage loads
 // (context values, lookup candidates, existing target rows by identity key), and decides per row: the converted values, lookups by text, legacy value maps, split rows,
 // the identity key, in-file repeats, the existing-row mode, and the old status text of each pipeline. The rows are worked out in StagedImportClassifierLine.cs.
 // Reused: StagedImportParser.Normalize, BuildIdentityKey and FormatTemplate, RecordFields.Of, RecordValues.Convert and Default, StagedImportStageAction.IdentityField.
 
-/// <summary>The pure staged-import classifier v2 (SCRUM-1289): see <see cref="Classify"/>.</summary>
+/// <summary>The pure staged-import classifier v2: see <see cref="Classify"/>.</summary>
 public static partial class StagedImportClassifier
 {
     /// <summary>One source row: its sheet, its row number in the file, and its cell text by target field name (the reader's columns already mapped to fields).</summary>
     public sealed record SourceRow(string Sheet, int RowNumber, IReadOnlyDictionary<string, string?> Values,
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups = null);
 
-    /// <summary>SCRUM-1250 (wave 2, E1-a): one child row of a group (a repeated column block): its converted values and the lookup texts the commit creates a row for (<c>creates</c>, by field).</summary>
+    /// <summary>One child row of a group (a repeated column block): its converted values and the lookup texts the commit creates a row for (<c>creates</c>, by field).</summary>
     public sealed record ChildRow(IReadOnlyDictionary<string, object?> Values, IReadOnlyDictionary<string, string> Creates);
 
     /// <summary>One row a lookup can resolve to: matched by code, name or alias, active rows only; <paramref name="ParentId"/> for a lookup <c>within</c> a parent field;
-    /// <paramref name="ParentCode"/> (SCRUM-1350) is the code of the parent row, for a lookup with <c>parentCode</c> (the parent is named by its text in another column).</summary>
+    /// <paramref name="ParentCode"/> is the code of the parent row, for a lookup with <c>parentCode</c> (the parent is named by its text in another column).</summary>
     public sealed record LookupCandidate(int Id, string? Code, string? Name, IReadOnlyList<string>? Aliases = null, bool Active = true, int? ParentId = null, string? ParentCode = null,
         IReadOnlyDictionary<string, string>? Compared = null);
 
@@ -72,7 +72,7 @@ public static partial class StagedImportClassifier
     public static class Modes
     {
         public const string Never = "never", Skip = "skip", Update = "update", FillBlanks = "fill-blanks", Confirm = "confirm";
-        /// <summary>SCRUM-1250 (ERP round 1): the existing record is left as it is and the row is committed against it (<see cref="StagedImportUse"/>).</summary>
+        /// <summary>The existing record is left as it is and the row is committed against it (<see cref="StagedImportUse"/>).</summary>
         public const string Use = StagedImportUse.Mode;
         public static readonly IReadOnlyCollection<string> All = [Never, Skip, Update, FillBlanks, Confirm, Use];
     }
@@ -97,7 +97,7 @@ public static partial class StagedImportClassifier
         string? Source = null, bool Synthetic = false, bool Ignore = false, bool WarnBlank = false, string? ParentSource = null,
         IReadOnlyDictionary<string, string>? Agree = null);
 
-    /// <summary>SCRUM-1250 (wave 2, MDR): a group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
+    /// <summary>A group without a record type (<c>Type</c> null) is a bag of texts: its blocks are worked out by its own <c>derive</c> rules and written by the profile's <c>links</c>.</summary>
     private sealed record GroupSpec(string Name, RecordType? Type, string? Link, bool Replace, IReadOnlyList<LookupSpec> Lookups, IReadOnlySet<string> Lenient, IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
     /// <summary>Adds a message in both languages.</summary>
@@ -123,7 +123,7 @@ public static partial class StagedImportClassifier
     }
 
     /// <summary>
-    /// SCRUM-1305 (IA3): the identity key of a row by the profile's <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce }</c>), the key <see cref="Classify"/> gives a staged row, so the stage
+    /// the identity key of a row by the profile's <c>identityKey</c> (field names, <c>{ date }</c>, <c>{ coalesce }</c>), the key <see cref="Classify"/> gives a staged row, so the stage
     /// can key the existing target rows the same way; "" when the profile has none.
     /// </summary>
     public static string IdentityKeyOf(JsonObject parameters, IReadOnlyDictionary<string, object?> row) => KeyOf(KeyParts(parameters["identityKey"]), row);
@@ -139,7 +139,7 @@ public static partial class StagedImportClassifier
     private static string Pascal(string? field)
         => field is null ? "" : string.Concat(field.Split(['-', '_', '.'], StringSplitOptions.RemoveEmptyEntries).Select(s => char.ToUpperInvariant(s[0]) + s[1..]));
 
-    /// <summary>SCRUM-1350: the text of a column of the file as the classifier reads it: after the profile's normalizer and value map of that name.</summary>
+    /// <summary>The text of a column of the file as the classifier reads it: after the profile's normalizer and value map of that name.</summary>
     public static string CellText(JsonObject parameters, string name, string? text)
         => Legacy(parameters["values"] as JsonObject, name, StagedImportParser.Normalize(text ?? "", Str((parameters["normalizers"] as JsonObject)?[name])));
 
@@ -148,7 +148,7 @@ public static partial class StagedImportClassifier
         if (text.Length == 0 || legacy?[field] is not JsonObject map) return text;
         foreach (var (from, to) in map)
             if (string.Equals(from.Trim(), text, StringComparison.OrdinalIgnoreCase) && Str(to) is { } mappedText) return mappedText;
-        return Str(map["*"]) ?? text;   // SCRUM-1250 (wave 2, E1-a): "*" is the new text of every other text
+        return Str(map["*"]) ?? text;   // "*" is the new text of every other text
     }
 
     private static bool Matches(LookupCandidate c, string how, string text) => how switch
@@ -156,7 +156,7 @@ public static partial class StagedImportClassifier
         "code" => SameText(c.Code, text),
         "name" => SameText(c.Name, text),
         "aliases" or "import-aliases" => c.Aliases?.Any(a => SameText(a, text)) == true,
-        // SCRUM-1250 (wave 2, E1-a): the last try of the old discipline match: the text starts with the code, or holds the name, or the name holds it; the first row that does is taken
+        // the last try of the old discipline match: the text starts with the code, or holds the name, or the name holds it; the first row that does is taken
         "loose" => Loose(c, text),
         _ => false,
     };
@@ -171,7 +171,7 @@ public static partial class StagedImportClassifier
 
     /// <summary>
     /// Whether a repeated line says something else than the first line with its key about <paramref name="name"/>: a field by its value, or by its text while the commit still has to find or make its row;
-    /// SCRUM-1111 (ERP finish B3): the name of a group by its child rows, where a line without one says nothing.
+    /// the name of a group by its child rows, where a line without one says nothing.
     /// </summary>
     private static bool Conflicts(string name, ChildRow first, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? firstGroups, ChildRow now, IReadOnlyDictionary<string, IReadOnlyList<ChildRow>>? groups)
     {
@@ -248,7 +248,7 @@ public static partial class StagedImportClassifier
             return new LookupSpec(x.Key, match.Count > 0 ? match : ["code", "name"], missing is "warn" or "ignore", Str(spec["within"]),
                 missing is "create" or StagedImportRelations.File, Str(spec["whenBlank"]), Str(spec["else"]) == "first",
                 Str(spec["source"]), Str(spec["entity"]) is not null, missing == "ignore", On(spec["warnWhenBlank"]),
-                Str((spec["parentCode"] as JsonObject)?["source"]),   // SCRUM-1350: the column that holds the text of the parent row
+                Str((spec["parentCode"] as JsonObject)?["source"]),   // the column that holds the text of the parent row
                 (spec["agree"] as JsonObject)?.Where(a => Str(a.Value) is not null).ToDictionary(a => a.Key, a => Str(a.Value)!, StringComparer.Ordinal));
         }).ToList();
     }

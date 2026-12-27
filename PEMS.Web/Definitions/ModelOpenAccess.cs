@@ -3,11 +3,11 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (E6, E6b, E6c of the MOC pilot): three inputs of a model for a module whose pages any signed-in user opens today, so that converting it neither narrows nor widens access.
+// three inputs of a model for a module whose pages any signed-in user opens today, so that converting it neither narrows nor widens access.
 //   "everyone": ["read", "create", "edit", "steps"]   (section access.everyone)
 //       the listed verbs need no permission: the model's read, create and edit permissions are none (RecordType, ModelInfo), the derived parts name none, and a step of its flow needs no
 //       m.x.{transition} permission. Everything else still decides: the definition grants (a deny wins), field read/write roles, rowAccess, and in the flow the transition's roles, the
-//       responsible candidates, separation of duties, conditions and guards. Delete is opened only when listed (SCRUM-1250, Tasks: the gate of the action then decides).
+//       responsible candidates, separation of duties, conditions and guards. Delete is opened only when listed (Tasks: the gate of the action then decides).
 //   "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"]   (section access.derivedOff)
 //       the derived parts (DerivedModelStore) offer none of the listed verbs: no derived delete, export or toggle action (so DELETE /api/m/x/{id} and GET /api/m/x/export are 404), the derived
 //       save and form offer no listed mode (POST or PUT /api/m/x is refused), and the derived list and detail pages show no button for them. Stored definitions are not touched.
@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 //       target's, so a reader of the model sees the name of a discipline or project without the right of those tables.
 // Nothing here names a module.
 
-/// <summary>SCRUM-1250 (E6): the verbs of a model any signed-in user may use (<c>everyone</c>).</summary>
+/// <summary>The verbs of a model any signed-in user may use (<c>everyone</c>).</summary>
 public static class ModelOpenAccess
 {
     public const string Property = "everyone";
@@ -60,14 +60,14 @@ public static class ModelOpenAccess
     }
 }
 
-/// <summary>SCRUM-1250 (E6c): the derived verbs a model turns off (<c>derivedOff</c>).</summary>
+/// <summary>The derived verbs a model turns off (<c>derivedOff</c>).</summary>
 public static class ModelDerivedOff
 {
     public const string Property = "derivedOff";
     public const string Create = "create", Edit = "edit", Delete = "delete", Export = "export", Toggle = "toggle";
-    /// <summary>SCRUM-1250 (MOC fix round): the derived step action <c>m.x.transition</c> (and its API): the flow then moves only through the model's own actions (their writes and checks).</summary>
+    /// <summary>The derived step action <c>m.x.transition</c> (and its API): the flow then moves only through the model's own actions (their writes and checks).</summary>
     public const string Transition = "transition";
-    /// <summary>SCRUM-1086: the derived reads: no derived list or detail page, no derived rows (<c>GET /api/m/x</c>, <c>/d/m.x</c>) and no derived choices (<c>m.x.options</c>, <c>m.x.f.options</c>), so the
+    /// <summary>The derived reads: no derived list or detail page, no derived rows (<c>GET /api/m/x</c>, <c>/d/m.x</c>) and no derived choices (<c>m.x.options</c>, <c>m.x.f.options</c>), so the
     /// rows are read only through the model's own sources, each with its own right.</summary>
     public const string Read = "read";
     public static readonly IReadOnlyList<string> Verbs = [Create, Edit, Delete, Export, Toggle, Transition, Read];
@@ -94,7 +94,7 @@ public static class ModelDerivedOff
     public static IReadOnlySet<string> Of(JsonObject? root)
     {
         var off = OffIn(root);
-        // SCRUM-1250 (wave 2, P2): a model on a table without an active column ("is-active": null) offers no active switch
+        // a model on a table without an active column ("is-active": null) offers no active switch
         return (root?["adopt"] as JsonObject)?["system"] is JsonObject system && system.ContainsKey("is-active") && system["is-active"] is null && !off.Contains(Toggle)
             ? off.Append(Toggle).ToHashSet(StringComparer.Ordinal) : off;
     }
@@ -143,7 +143,7 @@ public static class ModelDerivedOff
     }
 }
 
-/// <summary>SCRUM-1250 (E6b): a lookup to a platform entity whose label is read with the model's read right (<c>"labelWith": "model"</c>).</summary>
+/// <summary>A lookup to a platform entity whose label is read with the model's read right (<c>"labelWith": "model"</c>).</summary>
 public static class ModelLabelWith
 {
     public const string Property = "labelWith";

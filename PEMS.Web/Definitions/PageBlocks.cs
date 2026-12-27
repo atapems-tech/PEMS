@@ -5,7 +5,7 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1385: one list of blocks where each block stands for itself: a link is shown to who may open it, a line only when the record has it.
+// one list of blocks where each block stands for itself: a link is shown to who may open it, a line only when the record has it.
 //   "blocks": [ { "type": "link", "href": "/f/order-close?id={{params.id}}", "text": { ... }, "permission": "Order.Close", "showWhen": "record.isOpen == true" }, ... ]
 // permission is Module.Action and is asked as on an instance of a page; showWhen is an expression over what a page offers and the bound record (a record that is not there has no values).
 // A block that is left out is not sent to the reader. A part without a block left is not drawn.

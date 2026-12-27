@@ -13,7 +13,7 @@ namespace PEMS.Application.Definitions;
 public sealed record PartInput(string Name, string Type, SchemaProperty Property, JsonNode? Value);
 
 /// <summary>
-/// SCRUM-1268: a part of a definition as a form, with no JSON typed. Any object of any definition is a part; its inputs are the properties the catalog declares and the published definitions use
+/// a part of a definition as a form, with no JSON typed. Any object of any definition is a part; its inputs are the properties the catalog declares and the published definitions use
 /// there (<see cref="SchemaProperty"/>). A value in one line, a text in two languages and a list of plain texts are inputs of the form; an object and a list of objects are parts of their own.
 /// Pure: nothing here names a kind, a section or a module.
 /// </summary>

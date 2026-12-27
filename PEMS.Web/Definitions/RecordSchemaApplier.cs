@@ -9,7 +9,7 @@ using PEMS.Persistence.Initialization;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The schema of the record types (SCRUM-38, ADR-0017 point 4): after the system definitions are shipped, every published record type gets its table in schema <c>mod</c> and every field its column.
+/// The schema of the record types: after the system definitions are shipped, every published record type gets its table in schema <c>mod</c> and every field its column.
 /// Additive only: a missing table is created, a missing column is added; a removed field stays, a changed type or size is reported and waits for the schema-change planner (#13). Nothing is ever dropped
 /// or altered. Then the data sources and actions that name a record type are checked against it, so a misspelled field is reported at start, not when a user opens the page.
 /// </summary>
@@ -23,7 +23,7 @@ public static class RecordSchemaApplier
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
         var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
         var types = await registry.AllAsync(ct);
-        // SCRUM-1260: the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
+        // the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
         var models = await registry.ModelsAsync(ct);
         var catalog = services.GetService<EntityCatalog>();
         problems.AddRange(await ResolveAsync(db, models, catalog, ct));
@@ -31,7 +31,7 @@ public static class RecordSchemaApplier
         var all = types.Concat(models).ToList();
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
         await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
-        // SCRUM-1270 (recovery): the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still published
+        // the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still published
         var takenOver = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var d in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct))
             if (ModelTable.From(d)?.Legacy is { } legacy) takenOver.TryAdd(legacy.RecordType, d.Key);
@@ -42,15 +42,15 @@ public static class RecordSchemaApplier
             try { if (await TableAsync(db, type, takenOver, added, problems, ct)) created++; }
             catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
         }
-        // SCRUM-1258: a data source or action may name a model m.x
+        // a data source or action may name a model m.x
         problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), all, ct, () => HiddenTypesAsync(db, ct)));
-        // SCRUM-1007: the settings and counted record types of the save rules exist and have the names the rules use
-        var typesByKey = all.ToDictionary(t => t.Key, StringComparer.Ordinal);   // SCRUM-1260: a rule or rollup may name a model, a model's a record type
+        // the settings and counted record types of the save rules exist and have the names the rules use
+        var typesByKey = all.ToDictionary(t => t.Key, StringComparer.Ordinal);   // a rule or rollup may name a model, a model's a record type
         problems.AddRange(all.SelectMany(t => RecordRules.Problems(t, typesByKey)));
         problems.AddRange(all.SelectMany(t => LookupTargets.Problems(t, typesByKey)));   // the labels and conditions of the lookups and link lists
-        problems.AddRange(all.SelectMany(t => RecordRowAccess.Problems(t, typesByKey)));   // SCRUM-1302 (E1-A2): the member models of exists
-        problems.AddRange(all.SelectMany(t => RecordTrees.Problems(t)));   // SCRUM-1302 (A11): a tree lookup points to its own model
-        // SCRUM-35: the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
+        problems.AddRange(all.SelectMany(t => RecordRowAccess.Problems(t, typesByKey)));   // the member models of exists
+        problems.AddRange(all.SelectMany(t => RecordTrees.Problems(t)));   // a tree lookup points to its own model
+        // the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
         problems.AddRange(all.SelectMany(t => RecordRollups.Problems(t, typesByKey)));
         foreach (var rollups in added.Where(a => a.Field.Rollup is not null).GroupBy(a => a.Type))
         {
@@ -63,7 +63,7 @@ public static class RecordSchemaApplier
     }
 
     /// <summary>
-    /// SCRUM-1397: what the engines keep in memory of the EF model: every start does this, also one with nothing to install (it writes nothing). Returns how many adopted models it resolved, for the report.
+    /// what the engines keep in memory of the EF model: every start does this, also one with nothing to install (it writes nothing). Returns how many adopted models it resolved, for the report.
     /// </summary>
     public static async Task<string?> StartAsync(IServiceProvider services, ILogger log, CancellationToken ct = default)
     {
@@ -73,13 +73,13 @@ public static class RecordSchemaApplier
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }
 
-    /// <summary>The entities an exists of a where may name (SCRUM-1250, P8), and the dbo table and columns of every adopted model, from the EF metadata of its catalog entity (SCRUM-1302, A7).</summary>
+    /// <summary>The entities an exists of a where may name, and the dbo table and columns of every adopted model, from the EF metadata of its catalog entity .</summary>
     private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, EntityCatalog? catalog, CancellationToken ct)
     {
         RecordWhere.UseModel(db.Model);
         if (catalog is null) return [];
-        var noTable = await AdoptedTables.NoTableAsync(db, models, catalog, ct);   // SCRUM-1398
-        // SCRUM-1418: the models' own columns the old tables have; a field whose column is not there yet waits. Asked only when a model has such a field
+        var noTable = await AdoptedTables.NoTableAsync(db, models, catalog, ct);
+        // the models' own columns the old tables have; a field whose column is not there yet waits. Asked only when a model has such a field
         var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is { } a && m.Fields.Any(f => a.IsOwn(f.Name)))
             ? (await RecordDb.RowsAsync(db, OwnColumns, [], ["column"], ct)).Select(r => (string)r["column"]!).ToHashSet(StringComparer.OrdinalIgnoreCase) : null;
         var problems = new List<string>();
@@ -96,7 +96,7 @@ public static class RecordSchemaApplier
     private const string OwnColumns = "SELECT QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name) + N'.' + QUOTENAME(c.name) FROM sys.columns c INNER JOIN sys.tables t ON t.object_id = c.object_id WHERE c.name LIKE N'x-%';";
 
     /// <summary>
-    /// SCRUM-1418: reads the adopted tables again after the schema of the models changed (an install, a publish or an undo): a new column is read and written at once, a changed column map too, and the
+    /// reads the adopted tables again after the schema of the models changed (an install, a publish or an undo): a new column is read and written at once, a changed column map too, and the
     /// view of a model over two tables is made again where it changed.
     /// </summary>
     public static async Task<IReadOnlyList<string>> AdoptAgainAsync(IServiceProvider services, CancellationToken ct = default)
@@ -111,7 +111,7 @@ public static class RecordSchemaApplier
         return problems;
     }
 
-    /// <summary>SCRUM-1250 (P1): the view a table-per-type adoption reads, made again by every install (CREATE OR ALTER), so a changed column map is followed.</summary>
+    /// <summary>The view a table-per-type adoption reads, made again by every install (CREATE OR ALTER), so a changed column map is followed.</summary>
     private static async Task ViewAsync(PEMSDbContext db, RecordType adopted, List<string> problems, CancellationToken ct)
     {
         if (ModelAdoptions.TableOf(adopted.Key) is not { Parts: not null } split) return;
@@ -152,7 +152,7 @@ public static class RecordSchemaApplier
         return false;
     }
 
-    /// <summary>SCRUM-1420: the old record types of every published model, those of a module that is switched off too, which the definition store does not show.</summary>
+    /// <summary>The old record types of every published model, those of a module that is switched off too, which the definition store does not show.</summary>
     private static async Task<IReadOnlySet<string>> HiddenTypesAsync(PEMSDbContext db, CancellationToken ct)
         => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null).Select(d => d.PublishedVersion!.PayloadJson).ToListAsync(ct))
             .Select(p => Str(JsonNode.Parse(p)?["model"]?["legacy"]?["recordType"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -170,12 +170,12 @@ public static class RecordSchemaApplier
         foreach (var d in await store.ListPublishedAsync("action", "core", ct))
         {
             if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) continue;
-            // SCRUM-1236: an override of a conventional action is checked against the record type its key names
+            // an override of a conventional action is checked against the record type its key names
             if (Str(root["kind"]) == ActionConventions.Kind)
             {
                 if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb)) { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or {{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                // SCRUM-1420: the key of a record type that is a model now
+                // the key of a record type that is a model now
                 var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key ?? typeKey;
                 overrides["recordType"] = named;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
@@ -184,7 +184,7 @@ public static class RecordSchemaApplier
             var steps = new List<JsonObject> { root };
             if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
             foreach (var step in steps)
-                if (Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal) && h != RecordBulkAction.HandlerKey)   // SCRUM-1250: record.bulk names no record type of its own
+                if (Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal) && h != RecordBulkAction.HandlerKey)   // record.bulk names no record type of its own
                 {
                     if (hidden is not null && Str((step["parameters"] as JsonObject)?["recordType"]) is { } named && !byKey.ContainsKey(named) && (closed ??= await hidden()).Contains(named))
                     {
@@ -192,16 +192,16 @@ public static class RecordSchemaApplier
                         continue;
                     }
                     problems.AddRange(Usage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
-                    if (NotApplicable(h, step["parameters"] as JsonObject, byKey) is { } notApplicable)   // SCRUM-1250 (P2)
+                    if (NotApplicable(h, step["parameters"] as JsonObject, byKey) is { } notApplicable)
                         problems.Add($"action {d.Key}: {notApplicable}");
-                    problems.AddRange(SourceUsage($"action {d.Key}", step["parameters"] as JsonObject, byKey));   // SCRUM-1004
+                    problems.AddRange(SourceUsage($"action {d.Key}", step["parameters"] as JsonObject, byKey));
                 }
         }
         return problems;
     }
 
     /// <summary>
-    /// SCRUM-1250 (P2): why the handler <paramref name="handler"/> does not apply to the record type its parameters name (not-applicable): <c>record.toggle</c> of the active switch and
+    /// why the handler <paramref name="handler"/> does not apply to the record type its parameters name (not-applicable): <c>record.toggle</c> of the active switch and
     /// <c>record.delete</c> with <c>deactivate</c> on a model whose adopted table has no active column; null when it applies.
     /// </summary>
     public static string? NotApplicable(string handler, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
@@ -219,18 +219,18 @@ public static class RecordSchemaApplier
         if (!types.TryGetValue(key, out var type)) { yield return $"{where}: the record type '{key}' does not exist."; yield break; }
         var names = new List<string>();
         names.AddRange(EntityJson.Names(parameters!["fields"]));
-        // SCRUM-1250 (G5): lookup.property names the lookup
+        // lookup.property names the lookup
         names.AddRange(EntityJson.Names(parameters["search"]).Select(n => RecordGridProvider.LabelSort(n)?.Lookup ?? n));
         // transient: a column of the file that is no field
         names.AddRange(EntityJson.Names(parameters["required"]).Except(EntityJson.Names(parameters["transient"])));
-        if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));   // SCRUM-1250 (G7)
-        if (Str(parameters[RecordChoicesOf.Model]) is { } asked)   // SCRUM-1398: the field is one of that model
+        if (parameters["rowsFrom"] is JsonObject rowsFrom) names.AddRange(EntityJson.Names(rowsFrom["columns"]));
+        if (Str(parameters[RecordChoicesOf.Model]) is { } asked)   // the field is one of that model
         {
             if (types.TryGetValue(asked, out var chooser) && chooser.Field(Str(parameters[RecordChoicesOf.Field])) is not { Type: "lookup" })
                 yield return $"{where}: '{Str(parameters[RecordChoicesOf.Field])}' is not a lookup of {asked}.";
         }
         else if (Str(parameters["field"]) is { } single) names.Add(single);
-        // SCRUM-1250 (wave 2, P7): a template names its fields
+        // a template names its fields
         if (Str(parameters["value"]) is { } value) names.AddRange(RecordLookups.Names(value));
         if (Str(parameters["label"]) is { } label && !RecordReadColumns.Added(parameters).Contains(label))   // not a column the source adds itself
         {
@@ -239,21 +239,21 @@ public static class RecordSchemaApplier
         }
         names.AddRange(OptionInputs.Order(parameters["order"]).Select(o => o.Field));
         if (parameters["exclude"] is JsonObject excluded) names.AddRange(RecordWhere.FieldNames(new JsonObject { [RecordWhere.NotExists] = excluded.DeepClone() }));
-        names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // SCRUM-1009: one or two group fields
-        names.AddRange(EntityJson.Names(parameters["filterable"]));   // SCRUM-1204
-        if (parameters["tree"] is JsonObject tree) foreach (var k in new[] { "parent", "label" }) if (Str(tree[k]) is { } n) names.Add(n);   // SCRUM-1034
+        names.AddRange(RecordAggregateProvider.GroupNames(parameters["groupBy"]));   // one or two group fields
+        names.AddRange(EntityJson.Names(parameters["filterable"]));
+        if (parameters["tree"] is JsonObject tree) foreach (var k in new[] { "parent", "label" }) if (Str(tree[k]) is { } n) names.Add(n);
         if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => Str(m.Value) ?? ""));
         if (parameters["defaults"] is JsonObject defaults) names.AddRange(defaults.Select(x => x.Key));
-        names.AddRange(RecordWhere.FieldNames(parameters["where"] as JsonObject));   // SCRUM-1250 (P8): the own fields a where reads ($or, exists, a path)
+        names.AddRange(RecordWhere.FieldNames(parameters["where"] as JsonObject));   // the own fields a where reads ($or, exists, a path)
         if (parameters["unique"] is JsonArray unique) foreach (var u in unique.OfType<JsonObject>()) names.AddRange(EntityJson.Names(u["fields"]).Concat(EntityJson.Names(u["against"])));
         if (parameters["measures"] is JsonArray measures) foreach (var m in measures.OfType<JsonObject>()) if (Str(m["field"]) is { } f) names.Add(f);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
             if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the record type {type.Key}.";
-        // SCRUM-1250 (wave 2, P5): the child of each count
+        // the child of each count
         foreach (var problem in RecordReadColumns.Problems(where, parameters, type, types)) yield return problem;
     }
 
-    /// <summary>SCRUM-1004: the names record.createFrom reads from its source record type (the keys of map, where, match, and order).</summary>
+    /// <summary>The names record.createFrom reads from its source record type (the keys of map, where, match, and order).</summary>
     public static IEnumerable<string> SourceUsage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
     {
         if (parameters?["source"] is not JsonObject source) yield break;
@@ -262,7 +262,7 @@ public static class RecordSchemaApplier
         var names = new List<string>();
         if (parameters["map"] is JsonObject map) names.AddRange(map.Select(m => m.Key));
         if (source["match"] is JsonObject matched) names.AddRange(matched.Select(x => x.Key));
-        names.AddRange(RecordWhere.FieldNames(source["where"] as JsonObject));   // SCRUM-1250 (P8)
+        names.AddRange(RecordWhere.FieldNames(source["where"] as JsonObject));
         if (Str(source["order"]) is { } order) names.Add(order);
         foreach (var n in names.Distinct(StringComparer.Ordinal))
             if (RecordFields.Of(type, n) is null) yield return $"{where}: '{n}' is not a field of the source record type {type.Key}.";

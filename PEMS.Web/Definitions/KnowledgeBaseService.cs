@@ -13,7 +13,7 @@ namespace PEMS.Web.Definitions;
 /// The semantic search: the local model turns a text into numbers (an embedding), which are kept with the text in the database, and a search compares them in memory (cosine similarity), so no vector
 /// database is needed. What is kept is said by the models (<see cref="RecordIndex"/>), what is asked by the data source <see cref="SemanticSearchProvider"/>. Without the model nothing is kept and
 /// nothing is found: the work around it is never stopped.
-/// SCRUM-1342: this is the only reader of the entries, and it reads only those of records the asking user may find (<see cref="RecordFindable"/>), with one query for each model. The entry of a type
+/// this is the only reader of the entries, and it reads only those of records the asking user may find (<see cref="RecordFindable"/>), with one query for each model. The entry of a type
 /// that no model keeps is never read, and the texts are read last, only of the entries that are answered.
 /// </summary>
 public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContext context, IOllamaService model, ILogger<KnowledgeBaseService> log) : IKnowledgeBaseService

@@ -5,7 +5,7 @@ using PEMS.Application.Expressions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1419, <c>flow-diagram</c>: a flow as the inputs of the step diagram, ONE row for <c>bindings.fill</c>: <c>boxes</c> (its statuses), <c>steps</c> (its transitions) and <c>joinUrl</c>, with what is
+/// <c>flow-diagram</c>: a flow as the inputs of the step diagram, ONE row for <c>bindings.fill</c>: <c>boxes</c> (its statuses), <c>steps</c> (its transitions) and <c>joinUrl</c>, with what is
 /// wrong at each. Filter <c>ref</c>. Parameters are the templates of the addresses: <c>boxUrl</c>, <c>stepUrl</c>, <c>addUrl</c> (each with <c>{slug}</c>), <c>joinUrl</c> (with <c>{from}</c> and
 /// <c>{to}</c>), and for an empty picture <c>firstUrl</c> (the first status) and <c>missingUrl</c> (the flow itself).
 /// </summary>

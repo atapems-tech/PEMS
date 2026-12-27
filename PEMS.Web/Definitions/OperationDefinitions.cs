@@ -12,7 +12,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-437 (the waves): service operations. A page whose actions go through a service with business rules (status sync, segregation of duties, numbering, notifications) must keep those rules, so it
+// service operations. A page whose actions go through a service with business rules (status sync, segregation of duties, numbering, notifications) must keep those rules, so it
 // cannot be an entity write. Instead the existing service method is exposed to definitions, as it is, by an attribute on its interface method ([PemsOperation("WorkRequest.Submit", "WorkRequest.View")]):
 // the catalog below finds every such method at start-up, and ONE generic handler (operation.invoke) runs it for an action definition. No adapter and no handler per operation: the service stays the only
 // place of its rules, the definition says which operation a button runs and where its arguments come from, and the code checks the operation's permission, not the definition.
@@ -76,7 +76,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 {
     private static readonly CatalogInputs Known = CatalogInputs.Of("action:operation.invoke");
 
-    /// <summary>SCRUM-1283: the gate of the run (<see cref="OperationReader.MayRunAsync"/> for the operation of the parameters); true when they name none.</summary>
+    /// <summary>The gate of the run (<see cref="OperationReader.MayRunAsync"/> for the operation of the parameters); true when they name none.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (catalog.Get(Str(invocation.Parameters?["model"]), Str(invocation.Parameters?["action"])) is not { } op) return true;
@@ -84,7 +84,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct);
     }
 
-    /// <summary>SCRUM-635: the upload profiles an operation file argument may name (the checks of the upload guard: allow-list, size, content, malware hook).</summary>
+    /// <summary>The upload profiles an operation file argument may name (the checks of the upload guard: allow-list, size, content, malware hook).</summary>
     internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
     {
         ["attachment"] = UploadProfile.Attachment, ["image"] = UploadProfile.Image, ["spreadsheet"] = UploadProfile.Spreadsheet, ["csv"] = UploadProfile.Csv,
@@ -110,7 +110,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
 
     private static string CamelCase(string name) => char.ToLowerInvariant(name[0]) + name[1..];
 
-    /// <summary>The text of a simple source: <c>literal:text</c>, <c>context:name</c>, <c>field:name</c>, or SCRUM-1268 <c>fields:prefix</c>: every posted field whose name starts so, as one JSON object of texts.</summary>
+    /// <summary>The text of a simple source: <c>literal:text</c>, <c>context:name</c>, <c>field:name</c>, or <c>fields:prefix</c>: every posted field whose name starts so, as one JSON object of texts.</summary>
     public static string? SourceText(string source, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> context)
     {
         if (source.StartsWith("literal:")) return source[8..];
@@ -124,7 +124,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         && (s.StartsWith("field:") && s.Length > 6 || s.StartsWith("fields:") && s.Length > 7 || s.StartsWith("file:") && s.Length > 5
             || s.StartsWith("literal:") || s.StartsWith("context:") && ContextNames.Contains(s[8..]));
 
-    /// <summary>SCRUM-818: a list of numbers (List&lt;int&gt;, IReadOnlyList&lt;int&gt;, int[]) is bound from the repeated form field of the source field:name (the values arrive as one comma separated text; a checkbox group).</summary>
+    /// <summary>A list of numbers (List&lt;int&gt;, IReadOnlyList&lt;int&gt;, int[]) is bound from the repeated form field of the source field:name (the values arrive as one comma separated text; a checkbox group).</summary>
     private static bool IsIdList(Type t) => t == typeof(int[]) || IsListOf(t, typeof(int), typeof(List<int>));
 
     private static bool IsFileList(Type t) => IsListOf(t, typeof(OperationFile), typeof(List<OperationFile>));
@@ -132,7 +132,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
     /// <summary>A generic type of <paramref name="item"/> that takes the list the engine builds (<paramref name="list"/>).</summary>
     private static bool IsListOf(Type t, Type item, Type list) => t.IsGenericType && t.GetGenericArguments() is [var one] && one == item && t.IsAssignableFrom(list);
 
-    /// <summary>SCRUM-635: a parameter that gets uploaded files: the bytes of one, one with its name, or a list of them.</summary>
+    /// <summary>A parameter that gets uploaded files: the bytes of one, one with its name, or a list of them.</summary>
     private static bool IsFile(Type t) => t == typeof(byte[]) || t == typeof(OperationFile) || IsFileList(t);
 
     private const int MaxTextListItems = 500;
@@ -160,7 +160,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         }
         var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Known, "", "a parameter of operation.invoke");
-        // SCRUM-781: require = { field: message } must be true before the operation runs; precondition = another operation ({ model, action, args }) that must succeed first
+        // require = { field: message } must be true before the operation runs; precondition = another operation ({ model, action, args }) that must succeed first
         if (parameters!["require"] is not null and not JsonObject) errors.Add(new("/require", "wrong-require", "Def_Err_Type", "require is an object: { fieldName: { en, fa } }."));
         if (parameters["precondition"] is JsonObject pre) errors.AddRange(ValidateParameters(pre).Select(e => e with { Pointer = "/precondition" + e.Pointer }));
         else if (parameters["precondition"] is not null) errors.Add(new("/precondition", "wrong-precondition", "Def_Err_Type", "precondition is an operation: { model, action, args }."));
@@ -195,7 +195,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         if (type == typeof(CancellationToken) || OperationReader.IsSimple(type) || IsIdList(type)) return;   // an id list: field:name, a comma separated list of numbers
         if (IsFile(type))
         {
-            // SCRUM-635: the bytes of an uploaded file: args names the form field as file:field and the action names the upload profile
+            // the bytes of an uploaded file: args names the form field as file:field and the action names the upload profile
             if (!source.StartsWith("file:")) WrongSource(errors, at, $"The file parameter '{p.Name}' of {op.Name} takes file:field.");
             if (!UploadProfiles.ContainsKey(Str(upload?["profile"]) ?? ""))
                 errors.Required("/upload", $"upload: {{ profile, maxFileMb }} is required for a file parameter; profile is one of: {string.Join(", ", UploadProfiles.Keys)}.");
@@ -206,7 +206,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         }
         else if (IsTextList(type))
         {
-            // SCRUM-824: a list of text values is the repeated values of one form field (field:name, joined by commas on the wire), each value kept as text
+            // a list of text values is the repeated values of one form field (field:name, joined by commas on the wire), each value kept as text
             if (args.ContainsKey(p.Name!) && !source.StartsWith("field:")) WrongSource(errors, at, $"The list '{p.Name}' of {op.Name} takes field:name (the repeated values of one form field).");
         }
         else if (!IsBag(type) && !IsInput(type) && (type.GetConstructors().Length == 0 || Widest(type).GetParameters().Any(cp => !ContextNames.Contains(cp.Name!))))
@@ -216,7 +216,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
     /// <summary>A named value of an operation's answer; null when the answer has no such property.</summary>
     private static object? Read(object answer, string name) => answer.GetType().GetProperty(name)?.GetValue(answer);
 
-    /// <summary>SCRUM-816: a result object with SecretValue (and SecretLabel, SecretTitle, SecretNote, BackUrl, BackLabel as resource keys) is a value to show once; a result with Success false is a refusal.</summary>
+    /// <summary>A result object with SecretValue (and SecretLabel, SecretTitle, SecretNote, BackUrl, BackLabel as resource keys) is a value to show once; a result with Success false is a refusal.</summary>
     private static ActionSecret? SecretOf(IServiceProvider services, object answer)
     {
         if (Read(answer, "SecretValue") is not string { Length: > 0 } value || Read(answer, "Success") is false) return null;
@@ -227,14 +227,14 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
             [new SecretItem(Text(Key("SecretLabel"), "Secret"), value)], Key("BackUrl"), Text(Key("BackLabel"), "Back"));
     }
 
-    /// <summary>A result object with Bytes (and FileName, ContentType) is a file for the user to download; a result with Success false is a refusal, not a file (SCRUM-635).</summary>
+    /// <summary>A result object with Bytes (and FileName, ContentType) is a file for the user to download; a result with Success false is a refusal, not a file .</summary>
     private static FileResult? FileOf(object answer)
     {
         if (Read(answer, "Bytes") is not byte[] bytes || Read(answer, "Success") is false) return null;
         return new FileResult(bytes, Read(answer, "FileName") as string ?? "download", Read(answer, "ContentType") as string ?? "application/octet-stream");
     }
 
-    /// <summary>SCRUM-817: a result object with a NewId (the id of the row a command created) gives {result} to the redirect, as a plain int answer does.</summary>
+    /// <summary>A result object with a NewId (the id of the row a command created) gives {result} to the redirect, as a plain int answer does.</summary>
     private static IReadOnlyDictionary<string, string?>? ReturnedOf(object answer)
         => Read(answer, "NewId") is { } id ? new Dictionary<string, string?> { ["result"] = Convert.ToString(id, CultureInfo.InvariantCulture) } : null;
 
@@ -254,11 +254,11 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return (ok, error, args);
     }
 
-    /// <summary>SCRUM-767: the text of an <see cref="OperationAnswer"/> in both languages; null when it has none.</summary>
+    /// <summary>The text of an <see cref="OperationAnswer"/> in both languages; null when it has none.</summary>
     private static TranslatableText? AnswerText(OperationAnswer answer)
         => answer.Message is not { } en ? null : answer.MessageFa is { } fa ? Msg(en, fa) : TranslatableText.Literal(en);
 
-    /// <summary>SCRUM-1272: a result object with <c>MessageFa</c> (the migrator center's answers) carries the Persian text of its message itself.</summary>
+    /// <summary>A result object with <c>MessageFa</c> (the migrator center's answers) carries the Persian text of its message itself.</summary>
     private static TranslatableText WithFa(TranslatableText text, object answer) =>
         Read(answer, "MessageFa") is string { Length: > 0 } fa ? text.With("fa", fa) : text;
 
@@ -284,10 +284,10 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         var op = catalog.Get(Str(invocation.Parameters?["model"]), Str(invocation.Parameters?["action"]));
         if (op is null || Known.Unknown(invocation.Parameters!).Any()) return ActionOutcome.NotSetUp;   // a check this version does not have is never skipped
         using var scope = ActionScope.Open(scopes);
-        if (!await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct))      // SCRUM-773: an operation may also name the roles that can run it; SCRUM-1283: the gate MayAsync asks
+        if (!await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct))      // an operation may also name the roles that can run it; The gate MayAsync asks
             return ActionOutcome.NotPermitted;
 
-        // SCRUM-781: fields that must be ticked (a confirmation), then a precondition operation of a service (entitlement, state) that must succeed
+        // fields that must be ticked (a confirmation), then a precondition operation of a service (entitlement, state) that must succeed
         if (Unconfirmed(invocation) is { } unconfirmed) return unconfirmed;
         if (invocation.Parameters?["precondition"] is JsonObject precondition)
         {
@@ -356,7 +356,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told)) : ActionOutcome.Refused(AnswerText(told) ?? Msg("The operation was refused.", "عملیات پذیرفته نشد.")),
         bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(Msg("The operation was refused.", "عملیات پذیرفته نشد.")),
         ITuple t when t.Length >= 2 && t[0] is bool success => success ? ActionOutcome.Done() : ActionOutcome.Refused(TranslatableText.Literal(t[1] as string ?? "The operation was refused.")),
-        int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(CultureInfo.InvariantCulture) }),   // SCRUM-760: the id a command created is {result} in the redirect
+        int created => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["result"] = created.ToString(CultureInfo.InvariantCulture) }),   // the id a command created is {result} in the redirect
         _ when answer is not null && SecretOf(services, answer) is { } secret => ActionOutcome.Revealed(secret),
         _ when answer is not null && FileOf(answer) is { } produced => ActionOutcome.Download(produced),
         _ when answer is not null && ResultOf(answer) is { } result => Told(services, answer, result),

@@ -8,17 +8,17 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1090 (batch B5): rows.read, a step that reads the rows of a grid data source for the steps after it.
+// rows.read, a step that reads the rows of a grid data source for the steps after it.
 //   { "as": "top", "handler": "rows.read", "values": { "classId": "field:classId" }, "parameters": {
 //       "source": "top-items", "args": { "classId": "param:classId?" }, "maxRows": 20,
 //       "first": { "best": "name" },                                              a value of the first row (empty without a row)
 //       "texts": { "summary": { "row": "{name}={count} times", "separator": "; " } } } }     one text over all rows
-// SCRUM-1350: "counts": { "late": "row.days > 30" }     the number of rows an expression over row and values holds for; a text takes the same rows with "where", at most "limit" of them, and
+// "counts": { "late": "row.days > 30" } the number of rows an expression over row and values holds for; a text takes the same rows with "where", at most "limit" of them, and
 // ends with "more" when rows were left out ({more} is their number): { "row": "{tag}", "separator": ", ", "where": "row.state == 'late'", "limit": 20, "more": " (+{more})" }.
-// SCRUM-1119: in place of source, "lines": { of, limit, separator, cells } reads the lines of a step value as the rows (RowsOfLines).
-// SCRUM-1384: "all": true in place of maxRows counts every row, in batches (RowsInBatches.cs); a text then has no limit.
+// in place of source, "lines": { of, limit, separator, cells } reads the lines of a step value as the rows (RowsOfLines).
+// "all": true in place of maxRows counts every row, in batches (RowsInBatches.cs); a text then has no limit.
 // It returns count, the names of first, of counts and of texts. args are the args of rows-pipeline over the values of the step. The source is read as the signed-in user, with its own
-// permission, gate and row access; a refused source refuses the step, or with "optional": true (SCRUM-1374) gives it no rows.
+// permission, gate and row access; a refused source refuses the step, or with "optional": true gives it no rows.
 public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "rows.read";

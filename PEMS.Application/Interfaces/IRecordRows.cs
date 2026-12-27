@@ -3,7 +3,7 @@
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// SCRUM-1250 (wave 2g): the rows of a model read and changed by server code that still runs a step of its own (an old service), by the model's field names. The caller is trusted, as the direct read
+/// the rows of a model read and changed by server code that still runs a step of its own (an old service), by the model's field names. The caller is trusted, as the direct read
 /// or write of the table it replaces was: no permission and no row access of the model are asked (the code decided that the rows are read), the model's own write rules are (<c>IRecordCreator</c> makes new
 /// rows). The caller names no table: the record type is the address of a model (<c>module.model</c>), its fields are the model's field names (slugs), <c>id</c> is always there.
 /// <paramref name="where"/> is the where grammar of a definition (a field to a value, or to <c>in</c>, <c>ne</c>, <c>gt</c>, <c>null</c> ...). Needs SQL Server, as every record read does.
