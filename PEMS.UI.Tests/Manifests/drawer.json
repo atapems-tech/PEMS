@@ -9,12 +9,6 @@
   "options": {
     "type": "object",
     "properties": {
-      "skin": {
-        "enum": [
-          "bootstrap",
-          "pems"
-        ]
-      },
       "id": {
         "type": "string"
       },
@@ -131,7 +125,6 @@
     "side": "end"
   },
   "settings": [
-    "skin",
     "side",
     "frame",
     "css",

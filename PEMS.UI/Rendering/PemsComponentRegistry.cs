@@ -29,7 +29,6 @@ public sealed class PemsComponentRegistry : IPemsComponentRegistry
         Register(UiKeys.FormSection, typeof(PemsFormSection));
         Register(UiKeys.Alert, typeof(PemsAlert));
         Register(UiKeys.Drawer, typeof(PemsDrawer));
-        Register(UiKeys.Tabs, typeof(PemsTabs));
         Register(UiKeys.Breadcrumb, typeof(PemsBreadcrumb));
         Register(UiKeys.Stepper, typeof(PemsStepper));
         Register(UiKeys.Menu, typeof(PemsMenu));

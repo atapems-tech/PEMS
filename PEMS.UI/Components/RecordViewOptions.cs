@@ -26,10 +26,6 @@ public sealed record RecordField
     public string? HrefTemplate { get; init; }
     /// <summary>When true and <see cref="HrefTemplate"/> is set, opens the link inside the shared modal dialog instead of full-page navigation.</summary>
     public bool Modal { get; init; }
-    /// <summary>For <c>type: "chips"</c> (JSON array value): property name used as chip text (e.g. <c>tagNumber</c>).</summary>
-    public string? ItemLabelKey { get; init; }
-    /// <summary>For <c>type: "chips"</c>: optional link template per item (e.g. <c>/p/equipment-passport?id={{equipmentId}}</c>).</summary>
-    public string? ItemHrefTemplate { get; init; }
     /// <summary>SCRUM-889: the heading of the group this field belongs to; consecutive fields with the same Section are drawn together under that
     /// heading. Null on every field keeps the plain list.</summary>
     public TranslatableText? Section { get; init; }

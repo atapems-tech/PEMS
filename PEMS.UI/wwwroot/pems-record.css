@@ -110,10 +110,6 @@
 .pems-ws-link { color: var(--pems-primary); text-decoration: none; font-weight: 600; }
 .pems-ws-link:hover { text-decoration: underline; }
 .pems-ws-chips--standalone { margin-block-start: 0; margin-block-end: 1rem; padding-block-start: 0; border-block-start: 0; }
-.pems-ws-chips--inline { margin-block-start: .2rem; padding-block-start: 0; border-block-start: 0; gap: .4rem; }
-.pems-ws-chip--link { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; font-weight: 600;
-    color: var(--pems-primary); text-decoration: none; padding: .18rem .6rem; }
-.pems-ws-chip--link:hover { text-decoration: none; }
 .pems-ws-preview-img { display: block; max-inline-size: 260px; max-block-size: 160px; inline-size: auto; block-size: auto; padding: .5rem;
     background: var(--pems-surface); border: 1px solid var(--pems-surface-border); border-radius: 6px; }
 /* a message of the record header (frozen note, next step): a tinted strip with its icon, text and actions */

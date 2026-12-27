@@ -9,8 +9,6 @@
 .pems-btn--danger { background: var(--pems-chart-negative-text, var(--pems-primary)); color: var(--pems-surface); }
 .pems-btn--success { background: var(--pems-chart-positive-text, var(--pems-primary)); color: var(--pems-surface); }
 .pems-btn--warning { background: var(--pems-chart-warning-text, var(--pems-primary)); color: var(--pems-surface); }
-.pems-btn--small { padding-block: .2rem; padding-inline: .6rem; font-size: .85rem; }
-.pems-btn--large { padding-block: .6rem; padding-inline: 1.4rem; font-size: 1.1rem; }
 .pems-badge { display: inline-block; padding-block: .1rem; padding-inline: .5rem; border-radius: 999px; font-size: .8rem;
     background: var(--pems-selection); color: var(--pems-text); }
 .pems-field { margin-block-end: 1rem; }

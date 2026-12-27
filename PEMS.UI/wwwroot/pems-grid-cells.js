@@ -152,7 +152,6 @@
     function cellFor(g, c, item, at) {
         var v = item ? item[c.key] : null, cell;
         if (c.type === 'actions') cell = Grid.actionsCell(g, c, item);
-        else if (item && g.detail && c.key === g.detail.column) cell = Grid.detailCell(g, c, item, at);
         else if (c.type === 'icon') cell = iconCell(g, c, item, v);
         else {
             var make = has(v) && { badge: badgeCell, 'due-date': dueCell }[c.type] || textCell;

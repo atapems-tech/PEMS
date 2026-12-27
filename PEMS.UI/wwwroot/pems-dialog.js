@@ -6,7 +6,7 @@
 //   [data-pems-close]           closes the dialog it is in; a click on the backdrop and Escape close it (native <dialog>)
 //   [data-pems-tabs]            tablist/tabpanel with arrow keys, Home and End;  [data-goto-tab="key"] opens that tab
 //   [data-pems-menu]            <details> menu: closes on Escape and on an outside click
-//   [data-pems-copy="text"]     copies text to the clipboard;  [data-pems-dismiss] removes its alert
+//   [data-pems-copy="text"]     copies text to the clipboard
 //
 // Questions (the texts are on <body data-pems-confirm-title / -ok / -cancel / -discard>):
 //   data-pems-confirm="text"          on a button, link, input or form: asks first; OK continues the click or the submit, Cancel does nothing
@@ -111,8 +111,7 @@
             if (dialog) { initDialog(dialog); openDialog(dialog, opener); }
         },
         'data-pems-close': function (closer) { var d = closer.closest('dialog'); if (d) d.close(); },
-        'data-pems-copy': function (copy, text) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text); },
-        'data-pems-dismiss': function (dismiss) { var a = dismiss.closest('.pems-alert'); if (a) a.remove(); }
+        'data-pems-copy': function (copy, text) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text); }
     };
 
     document.addEventListener('click', function (e) {

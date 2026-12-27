@@ -44,14 +44,6 @@ aside .pems-grid--single-row[data-pems-variant="toolbar"] .pems-grid__cell:empty
 @media (max-width: 48rem) {
     .pems-grid__body.has-pane { grid-template-columns: minmax(0, 1fr); }
 }
-/* the count button of a row and the small table of its items under the row */
-.pems-grid__detail-toggle { padding-block: 0; padding-inline: .5rem; line-height: 1.5; }
-.pems-grid__detail-toggle[aria-expanded="true"] { background: color-mix(in srgb, var(--pems-primary) 12%, var(--pems-surface)); }
-.pems-grid__detail { position: sticky; inset-inline-start: 0; border-block-end: 1px solid var(--pems-surface-border); background: color-mix(in srgb,
-    var(--pems-primary) 3%, var(--pems-surface)); }
-.pems-grid__detail-cell { padding-block: .35rem; padding-inline: 1.5rem .5rem; overflow-x: auto; }
-.pems-grid__detail-table { margin: 0; inline-size: auto; min-inline-size: 50%; font-size: .875em; }
-.pems-grid__detail-table th { font-weight: 600; white-space: nowrap; }
 .pems-grid__pin { border: 0; background: transparent; color: var(--pems-text-muted); padding: 0 .35rem; line-height: 1; }
 .pems-grid__pin::before { content: "\00B7"; }
 .pems-grid__pin[data-pin="start"]::before { content: "\21E4"; color: var(--pems-primary); }

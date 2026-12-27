@@ -74,7 +74,7 @@
     /** Forgets the rows and asks again from the first page. */
     function reloadGrid(g, keepSelection) {
         g.generation++;
-        Object.assign(g, { pages: {}, inflight: {}, total: null, failed: false, opened: {}, logicalPage: 1 });
+        Object.assign(g, { pages: {}, inflight: {}, total: null, failed: false, logicalPage: 1 });
         if (g.abort) g.abort.abort();
         g.abort = typeof AbortController !== 'undefined' ? new AbortController() : null;
         if (!keepSelection) Grid.clearSelection(g);

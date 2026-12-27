@@ -16,7 +16,6 @@ public static class UiKeys
     public const string FormSection = "form-section";
     public const string Alert = "alert";
     public const string Drawer = "drawer";
-    public const string Tabs = "tabs";
     public const string Breadcrumb = "breadcrumb";
     public const string Stepper = "stepper";
     public const string Menu = "menu";

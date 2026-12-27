@@ -9,12 +9,6 @@
   "options": {
     "type": "object",
     "properties": {
-      "skin": {
-        "enum": [
-          "bootstrap",
-          "pems"
-        ]
-      },
       "title": {
         "oneOf": [
           {
@@ -154,7 +148,6 @@
     }
   },
   "settings": [
-    "skin",
     "css",
     "tone",
     "variant",
