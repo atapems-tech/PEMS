@@ -39,7 +39,7 @@ public static class StartServices
         services.AddScoped<IDisciplineMasterService, DisciplineMasterService>();
         services.AddScoped<INavigationVisibilityOverrideService, NavigationVisibilityOverrideService>();
         services.AddScoped<IUserAuthorizationSummaryService, UserAuthorizationSummaryService>();
-        services.AddScoped<IRoleModuleActionService, RoleModuleActionService>();
+        services.AddScoped<IRoleModuleActionService, PermissionService>();
         services.AddScoped<IWebAuthnService, WebAuthnService>();
     }
 
@@ -58,7 +58,6 @@ public static class StartServices
         services.AddScoped<NavigationBadgeService>();
     }
 
-    /// <summary>The ways back into an administrator account: another administrator, one-time codes, and the request file on the server.</summary>
     private static void AddRecoveryServices(this IServiceCollection services, IConfiguration configuration, string contentRoot)
     {
         services.AddScoped<IRecoveryEventService, RecoveryEventService>();

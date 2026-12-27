@@ -11,7 +11,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی <see cref="IAdminRecoveryCodeService"/> (SCRUM-355): کدهای بازیابی یکبارمصرف حساب مدیر.</summary>
+/// <summary>پیاده‌سازی <see cref="IAdminRecoveryCodeService"/>: کدهای بازیابی یکبارمصرف حساب مدیر.</summary>
 public class AdminRecoveryCodeService : IAdminRecoveryCodeService
 {
     // برای نام کاربری ناموجود هم یک هش محاسبه می‌شود تا زمان پاسخ وجود حساب را لو ندهد
@@ -41,7 +41,6 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
 
         var now = Now();
 
-        // مجموعه‌ی قبلی (هر کد مصرف‌نشده) باطل می‌شود
         var previous = await ValidCodes(userId).ToListAsync(ct);
         foreach (var old in previous) old.RevokedAtUtc = now;
 
@@ -86,7 +85,6 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
         if (!await _users.IsInRoleAsync(user, SystemRoles.SystemAdmin))
             return await Reject(attempt, RecoveryFailureReasons.TargetNotAdmin, RecoveryCodeRedeemStatus.Rejected, ct);
 
-        // حساب قفل‌شده حتی با کد درست باز نمی‌شود (جلوی حدس زدن کد را می‌گیرد)
         if (await _users.IsLockedOutAsync(user))
             return await Reject(attempt, RecoveryFailureReasons.RateLimited, RecoveryCodeRedeemStatus.LockedOut, ct);
 
@@ -135,7 +133,6 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
         }
         catch (InvalidOperationException ex)
         {
-            // کد مصرف شده ولی بازیابی کامل نشد: با کد بعدی دوباره تلاش می‌شود
             _log.LogError(ex, "Recovery-code redemption for administrator {UserId} did not complete", user.Id);
             return new RecoveryCodeRedeemResult { Status = RecoveryCodeRedeemStatus.Rejected };
         }

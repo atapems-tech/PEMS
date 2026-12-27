@@ -32,7 +32,7 @@ public static class StartPipeline
 
         app.UsePemsLanguages();
         app.UseStatusPage();   // ends here, before anything that reads the database
-        // PageRewriting:Off is only for the comparison of the pages with and without this step (SCRUM-1473); both go together
+        // PageRewriting:Off is only for the comparison of the pages with and without this step; both go together
         if (!app.Configuration.GetValue<bool>("PageRewriting:Off")) app.UseMiddleware<PEMS.Web.Localization.LegacyHtmlLocalizationMiddleware>();
         app.UseAntiforgeryHeaderAlias();
         app.UseModelAddresses();
@@ -56,17 +56,6 @@ public static class StartPipeline
         app.MapPemsHealth();
     }
 
-    /// <summary>
-    /// Behind a proxy that ends HTTPS the application sees HTTP. Without this step it would redirect for ever and refuse its own secure cookie.
-    /// Written by hand, because the middleware of the framework does not compile with the packages of this project.
-    /// </summary>
-    private static void UseForwardedScheme(this WebApplication app) => app.Use(async (context, next) =>
-    {
-        if (context.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto) && proto.Count > 0)
-            context.Request.Scheme = proto[0]!;
-        await next();
-    });
-
     /// <summary>Under /uploads only the routes of the protected picture action answer (they need a sign-in); everything else there is not found.</summary>
     private static void UseOnlyRoutedUploads(this WebApplication app) => app.Use((context, next) =>
     {
@@ -76,7 +65,6 @@ public static class StartPipeline
         return Task.CompletedTask;
     });
 
-    /// <summary>Who saves, for the audit log: the context writes it on every row it changes.</summary>
     private static void UseAuditUser(this WebApplication app) => app.Use(async (context, next) =>
     {
         var db = context.RequestServices.GetRequiredService<PEMSDbContext>();

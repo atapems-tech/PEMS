@@ -42,6 +42,7 @@
     "storage": {
       "adopt": {
         "entity": "MaterialItem",
+        "table": { "name": "MaterialItems", "key": "MaterialItemId" },
         "same": [
           "material-code",
           "material-type",

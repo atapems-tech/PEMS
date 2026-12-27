@@ -12,8 +12,7 @@ using PEMS.Web.Api.V1;
 
 namespace PEMS.Web.Services;
 
-/// <summary>The one service of definition packages (SCRUM-1272); see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database
-/// context.</summary>
+/// <summary>The one service of definition packages; see <see cref="IDefinitionPackages"/>. Scoped: it shares the request's database context.</summary>
 public sealed class DefinitionPackages(IConfiguration configuration, IDefinitionService definitions, PEMSDbContext db, TimeProvider? clock = null)
     : IDefinitionPackages
 {
@@ -40,7 +39,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         var items = new List<DefinitionPackageItem>();
         foreach (var v in versions)
         {
-            // SCRUM-767: a definition a stored container holds leaves as an item of its old kind, as before the containers
+            // A definition a stored container holds leaves as an item of its old kind, as before the containers
             if (await ServedDefinitions.FindAsync(definitions, v.Reference, drafts: false, ct) is not { } served)
                 return new(items, new($"The definition {v.Reference} does not exist.", $"تعریف {v.Reference} وجود ندارد."));
             var exported = served.IsMember ? await definitions.ExportHeldAsync(served.Held!, v.Version, ct)
@@ -86,8 +85,6 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
 
     private static bool IsZip(byte[] b) => b.Length >= 4 && b[0] == 0x50 && b[1] == 0x4B && ((b[2] == 0x03 && b[3] == 0x04) || (b[2] == 0x05 && b[3] == 0x06));
 
-    /// <summary>A migrator package of any kind: verified by <see cref="MigrationPackage.Read"/>; its definitions are the items of <c>definitions/*.json</c>
-    /// in the order of their names.</summary>
     private DefinitionPackageFile ReadPackage(byte[] package)
     {
         try
@@ -117,7 +114,7 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         }
     }
 
-    /// <summary>The older definition package, a <c>pems.definitions/1</c> JSON file (the REST export, and the export of the pages before SCRUM-1272).</summary>
+    /// <summary>The older definition package, a <c>pems.definitions/1</c> JSON file (the REST export, and the export of the pages before).</summary>
     private static DefinitionPackageFile ReadOlderJson(byte[] package)
     {
         ReadOnlySpan<byte> json = package;
@@ -146,7 +143,6 @@ public sealed class DefinitionPackages(IConfiguration configuration, IDefinition
         var result = imported.Value!;
         if (result.DefinitionIds.Count == 0) return new(true, Both(DefaultTexts.Text("package.nothingNew")));
         var set = await OpenChangeSetAsync(items, actor, ct);
-        // SCRUM-1279: the texts are in default-texts.json
         var parts = new List<TranslatableText> { DefaultTexts.Format("package.imported", result.Created, result.Updated) };
         if (result.Unchanged > 0) parts.Add(DefaultTexts.Format("package.unchanged", result.Unchanged));
         if (set is { } id) parts.Add(DefaultTexts.Format("package.checkChangeSet", id));

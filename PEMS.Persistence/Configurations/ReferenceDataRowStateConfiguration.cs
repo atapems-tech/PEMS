@@ -3,7 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>SCRUM-803: one state row per list and row key.</summary>
+/// <summary>One state row per list and row key.</summary>
 public sealed class ReferenceDataRowStateConfiguration() : Mapping<ReferenceDataRowState>(builder =>
 {
     builder.HasIndex(x => new { x.ListKey, x.RowKey }).IsUnique();

@@ -4,7 +4,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>SCRUM-806: the view is created by migration Scrum806DefinitionGrantSummaryView; EF only reads it.</summary>
+/// <summary>The view is created by migration Scrum806DefinitionGrantSummaryView; EF only reads it.</summary>
 public class DefinitionGrantSummaryConfiguration : IEntityTypeConfiguration<DefinitionGrantSummary>
 {
     public const string ViewName = "vw_DefinitionGrantSummary";

@@ -2,10 +2,6 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// تگ تجهیز که توسط هوش مصنوعی از روی یک مدرک مهندسی استخراج شده؛ پیش از تایید کاربر
-/// در جدول اصلی EquipmentTag ثبت نمی‌شود.
-/// </summary>
 public class AIExtractedTag
 {
     [Key]

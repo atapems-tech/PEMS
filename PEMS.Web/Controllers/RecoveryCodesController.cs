@@ -13,10 +13,8 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// SCRUM-355: کدهای بازیابی یکبارمصرف در پروفایل مدیر - تعداد باقی‌مانده و تولید مجموعه‌ی جدید (با رمز فعلی).
-/// کدها فقط در پاسخ همان POST نمایش داده می‌شوند (no-store) و پس از آن قابل دیدن نیستند.
-/// </summary>
+/// <summary>کدهای بازیابی یکبارمصرف در پروفایل مدیر - تعداد باقی‌مانده و تولید مجموعه‌ی جدید (با رمز فعلی). کدها فقط در پاسخ همان POST نمایش داده می‌شوند
+/// (no-store) و پس از آن قابل دیدن نیستند.</summary>
 [Authorize(Roles = SystemRoles.SystemAdmin)]
 public class RecoveryCodesController : Controller
 {

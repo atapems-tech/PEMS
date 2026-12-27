@@ -14,7 +14,8 @@ namespace PEMS.Application.Definitions;
 /// <item><c>{ "each": [ {...}, {...} ], "part": {...} }</c> in a list stands for the part once per entry, filled with the entry;</item>
 /// <item><c>"let": { "due": "expression" }</c> names an expression: <c>let.due</c> in the object that says it, and in all it holds, is that expression. A later
 /// name may use an earlier one.</item>
-/// <item>a name with a point, <c>{ "use": "module.name" }</c>, is a piece of a module, for all its containers (<see cref="ModulePieces"/>).</item>
+/// <item>a name with a point, <c>{ "use": "module.name" }</c>, is a piece of a module, for all its containers (<see cref="ModulePieces"/>);</item>
+/// <item>a model that writes no <c>access</c> has the one its module gives it (<see cref="ModulePieces.AccessOf"/>).</item>
 /// </list>
 /// tools/unify/shared_pieces.py holds the same rules.
 /// </summary>
@@ -28,6 +29,11 @@ public static partial class SharedPieces
     /// <summary>The container with every piece written out; the container itself when it uses none. <paramref name="modules"/>: the modules at hand.</summary>
     public static JsonObject Whole(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
     {
+        if (ModulePieces.AccessOf(payload, modules) is { } access)
+        {
+            payload = (JsonObject)payload.DeepClone();
+            payload[ModulePieces.Access] = access;
+        }
         if (!payload.ContainsKey(Section) && !Holds(payload)) return payload;
         if (payload[Section] is not (null or JsonObject)) problems.Add(Wrong("/" + Section, "shared gives each piece a name: { name: piece }."));
         var reader = new Reader(payload[Section] as JsonObject ?? [], modules, problems);

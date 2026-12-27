@@ -4,11 +4,8 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture (فاز ۱ - مدل داده‌ی هسته): پیکربندی چهار
-/// Entity جدید (Permission, RolePermissionGrant, RoleAssignment, AuthorizationAuditLog) در یک
-/// فایل - هم‌الگو با DocumentCoreConfigurations.cs (یک فایل برای یک خانواده‌ی به‌هم‌مرتبط).
-/// </summary>
+/// <summary>پیکربندی چهار Entity جدید (Permission, RolePermissionGrant, RoleAssignment, AuthorizationAuditLog) در یک فایل - هم‌الگو با
+/// DocumentCoreConfigurations.cs (یک فایل برای یک خانواده‌ی به‌هم‌مرتبط).</summary>
 public sealed class PermissionConfiguration() : Mapping<Permission>(builder =>
 {
     builder.HasIndex(x => x.Name).IsUnique();
@@ -21,8 +18,7 @@ public sealed class RolePermissionGrantConfiguration() : Mapping<RolePermissionG
 {
     builder.HasIndex(x => new { x.RoleId, x.PermissionId }).IsUnique();
 
-    // طبق الگوی WebAuthnCredential/PermitApprovalAuditRecord: Domain نباید به
-    // Persistence.Identity وابسته شود - پیوند FK این‌جا (لایه‌ی Persistence) برقرار می‌شود
+    // Domain نباید به Persistence.Identity وابسته شود - پیوند FK این‌جا (لایه‌ی Persistence) برقرار می‌شود
     builder.HasOne<ApplicationRole>()
         .WithMany()
         .HasForeignKey(x => x.RoleId)
@@ -49,19 +45,15 @@ public sealed class RoleAssignmentConfiguration() : Mapping<RoleAssignment>(buil
         .HasForeignKey(x => x.RoleId)
         .OnDelete(DeleteBehavior.Restrict);
 
-    // طبق درخواست: FK اختیاری به کاربری که تفویض کرده - Restrict تا حذف تفویض‌کننده
-    // زنجیره‌ی تفویض‌های تاریخی را پاک نکند
+    // FK اختیاری به کاربری که تفویض کرده - Restrict تا حذف تفویض‌کننده زنجیره‌ی تفویض‌های تاریخی را پاک نکند
     builder.HasOne<ApplicationUser>()
         .WithMany()
         .HasForeignKey(x => x.DelegatedByUserId)
         .OnDelete(DeleteBehavior.Restrict);
 });
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture بخش ۱۰ (فاز ۲): «PermissionA CONFLICTS WITH
-/// PermissionB» - دو FK مستقل به Permission (نه یک رابطه‌ی خودارجاع)، هرکدام نام محدودیت
-/// جداگانه‌ی خودکار EF Core را می‌گیرند.
-/// </summary>
+/// <summary>«PermissionA CONFLICTS WITH PermissionB» - دو FK مستقل به Permission (نه یک رابطه‌ی خودارجاع)، هرکدام نام محدودیت جداگانه‌ی خودکار EF Core را
+/// می‌گیرند.</summary>
 public sealed class SoDPolicyConfiguration() : Mapping<SoDPolicy>(builder =>
 {
     builder.Length(500, x => x.Description);

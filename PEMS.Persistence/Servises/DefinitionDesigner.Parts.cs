@@ -5,7 +5,7 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1268: one part of a definition written from the inputs of a form.</summary>
+/// <summary>One part of a definition written from the inputs of a form.</summary>
 public sealed partial class DefinitionDesigner
 {
     public async Task<OperationAnswer> SavePartAsync(string reference, string pointer, string valuesJson, string actor)

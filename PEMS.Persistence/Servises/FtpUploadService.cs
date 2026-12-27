@@ -5,11 +5,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// پیاده‌سازی واقعی آپلود روی FTP Server طبق بخش ۵.۲ سند، با تنظیمات از appsettings.json
-/// (کلید "Ftp") - Host/Username/Password باید توسط کاربر برای محیط واقعی پر شوند؛ در این نسخه
-/// خالی هستند (نمی‌توان سرور FTP واقعی حدس زد).
-/// </summary>
+/// <summary>پیاده‌سازی واقعی آپلود روی FTP Server طبق بخش ۵.۲ سند، با تنظیمات از appsettings.json (کلید "Ftp") - Host/Username/Password باید توسط کاربر برای
+/// محیط واقعی پر شوند؛ در این نسخه خالی هستند (نمی‌توان سرور FTP واقعی حدس زد).</summary>
 public class FtpUploadService : IFtpUploadService
 {
     private readonly string _host;

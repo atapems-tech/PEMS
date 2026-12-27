@@ -7,15 +7,11 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// Enterprise Actor Resolver (مشترک بین همه‌ی گردش‌کارها). خط لوله‌ی قطعی:
-///   مسئولیت (پیکربندی) ← کاندیدهای پایه (Position/Role/Manager/فیلد رکورد/منبع اشخاص) ←
-///   حذف درخواست‌دهنده (SoD) ← کارمند فعال ← اعتبار تخصیص ← Scope سازمانی ← نقش ← مجوز ← راهبرد انتخاب.
-/// هیچ‌جا از FirstOrDefault روی مجموعه‌ی نامرتب استفاده نمی‌شود؛ ترتیب انتخاب: Priority سمت، سپس EmployeeId.
-/// این کلاس گردش‌کار را اجرا نمی‌کند و داده‌ی سازمانی را تغییر نمی‌دهد.
-/// SCRUM-1415: a kind or a scope this class does not know itself is a model that says it is a source of persons (<see cref="PersonSources"/>), so no module
-/// is named here.
-/// </summary>
+/// <summary>Enterprise Actor Resolver (مشترک بین همه‌ی گردش‌کارها). خط لوله‌ی قطعی: مسئولیت (پیکربندی) ← کاندیدهای پایه (Position/Role/Manager/فیلد
+/// رکورد/منبع اشخاص) ← حذف درخواست‌دهنده (SoD) ← کارمند فعال ← اعتبار تخصیص ← Scope سازمانی ← نقش ← مجوز ← راهبرد انتخاب. هیچ‌جا از FirstOrDefault روی
+/// مجموعه‌ی نامرتب استفاده نمی‌شود؛ ترتیب انتخاب: Priority سمت، سپس EmployeeId. این کلاس گردش‌کار را اجرا نمی‌کند و داده‌ی سازمانی را تغییر نمی‌دهد. A kind
+/// or a scope this class does not know itself is a model that says it is a source of persons (<see cref="PersonSources"/>), so no module is named
+/// here.</summary>
 public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActionService actions, PersonSources sources, TimeProvider? clock = null)
     : IEnterpriseActorResolver
 {
@@ -43,12 +39,9 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         }
     }
 
-    /// <summary>Why nobody can be looked for: the resolution ends with this state.</summary>
     private sealed record Stop(string State, string? Detail);
 
     private sealed record EmpInfo(int EmployeeId, string Name, bool IsActive, int DepartmentId, int DisciplineId);
-
-    // ------------------------------------------------------------------ Resolve
 
     public async Task<ActorResolutionResult> ResolveAsync(ActorResolutionRequest req, CancellationToken ct = default)
     {
@@ -79,8 +72,6 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         return result;
     }
 
-    // ------------------------------------------------------------------ Where the persons come from
-
     private async Task<Stop?> FromPositionsAsync(WorkflowActorResponsibility cfg, DateTime now, Found found, CancellationToken ct)
     {
         if (cfg.Positions.Count > 0)
@@ -96,8 +87,8 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         return null;
     }
 
-    /// <summary>SCRUM-1019: the record's user field (fact record.{field}, given by the record facts provider) names the user; the user's employee is the
-    /// one candidate.</summary>
+    /// <summary>The record's user field (fact record.{field}, given by the record facts provider) names the user; the user's employee is the one
+    /// candidate.</summary>
     private async Task<Stop?> FromRecordFieldAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, Found found, CancellationToken ct)
     {
         const string prefix = "record-field.";
@@ -142,7 +133,6 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
             if (row.Position is { } position) holders.AddTo(found, position, row.Priority, now, source.Word("position"));
         }
 
-        // اطلاعات تشخیصی: مسئولان گروه‌های دیگر (برای مدیر روشن شود چرا واجد نیستند)
         foreach (var row in all.Where(r => source.Grouped && r.Group != rows[0].Group))
         {
             var named = new List<int>();
@@ -155,11 +145,9 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         return null;
     }
 
-    /// <summary>
-    /// مدیر مستقیم/مافوق فقط از سلسله‌مراتب سازمانی: درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition ← دارنده‌ی معتبر.
-    /// بدون میان‌بر مدیرعامل، بدون Admin/Department/Team Supervisor/اولین مدیر موجود. هر شکستِ ساختاری = ORGANIZATION_RESOLUTION_REQUIRED
-    /// با کد مشکل و مسیر قابل‌توضیح. سطح ۲ (Superior) = ParentPosition ِ ParentPosition.
-    /// </summary>
+    /// <summary>مدیر مستقیم/مافوق فقط از سلسله‌مراتب سازمانی: درخواست‌دهنده ← سمت اصلیِ معتبر ← ParentPosition ← دارنده‌ی معتبر. بدون میان‌بر مدیرعامل، بدون
+    /// Admin/Department/Team Supervisor/اولین مدیر موجود. هر شکستِ ساختاری = ORGANIZATION_RESOLUTION_REQUIRED با کد مشکل و مسیر قابل‌توضیح. سطح ۲ (Superior)
+    /// = ParentPosition ِ ParentPosition.</summary>
     private async Task<Stop?> FromManagersAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, DateTime now, Found found,
         ActorResolutionResult result, CancellationToken ct)
     {
@@ -172,7 +160,6 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
 
         if (chain.NoSuperior)
         {
-            // مافوقِ مستقیم ریشه است ⇒ مافوق بالاتر وجود ندارد (فرض مستند) و مرحله‌ی «Superior» لازم نیست
             result.SkipReason = "NoSuperiorManager";
             return new(ActorResolutionStates.NotApplicable, null);
         }
@@ -184,8 +171,6 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         foreach (var h in chain.HolderEmployeeIds) found.Add(h, level == 1 ? "DirectManager" : "SuperiorManager");
         return null;
     }
-
-    // ------------------------------------------------------------------ Filters + selection
 
     private async Task ApplyFiltersAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, Found found,
         ActorResolutionResult result, CancellationToken ct)
@@ -215,7 +200,6 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         foreach (var s in survivors)
             result.Candidates.Add(new ActorCandidate(s.EmployeeId, Name(s.EmployeeId), string.Join("; ", s.Reasons)));
 
-        // ---- انتخاب قطعی
         var selected = cfg.SelectionStrategy == ActorSelectionStrategies.SingleActor ? survivors.OrderBy(s => s.Priority)
             .ThenBy(s => s.EmployeeId).Take(1) : survivors;
         result.SelectedEmployeeIds.AddRange(selected.Select(s => s.EmployeeId));
@@ -223,7 +207,6 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         foreach (var (emp, code, detail) in excluded.Concat(found.Informational))
             result.Excluded.Add(new ActorExclusion(emp, Name(emp), code, detail));
 
-        // ---- وضعیت تشخیصی
         if (survivors.Count > 0)
         {
             result.State = survivors.Count == 1 ? ActorResolutionStates.Resolved : ActorResolutionStates.MultipleEligibleActors;
@@ -270,11 +253,8 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         return (e => employees.Contains(e.EmployeeId) || disciplines.Contains(e.DisciplineId), null);
     }
 
-    // ------------------------------------------------------------------ Loaders
-
     private sealed record PositionInfo(string Title, bool IsActive);
 
-    /// <summary>The active assignments of some positions, read once.</summary>
     private sealed record Holders(IReadOnlyDictionary<int, PositionInfo> Positions, ILookup<int, EmployeeAssignment> Assignments)
     {
         public IEnumerable<int> Of(int position) => Assignments[position].Select(a => a.EmployeeId);

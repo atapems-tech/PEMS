@@ -8,10 +8,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// سایدبار داده‌محور. منو برای همه‌ی کاربران یکسان است (قاعده‌ی نمایش برای هر کاربر جدا در Web ارزیابی می‌شود)، پس یک کش سراسری
-/// کافی است و با هر تغییر مدیر باطل می‌شود. همگام‌سازی کاتالوگ کد فقط افزایشی است و فیلدهای مدیر را بازنویسی نمی‌کند.
-/// </summary>
+/// <summary>سایدبار داده‌محور. منو برای همه‌ی کاربران یکسان است (قاعده‌ی نمایش برای هر کاربر جدا در Web ارزیابی می‌شود)، پس یک کش سراسری کافی است و با هر
+/// تغییر مدیر باطل می‌شود. همگام‌سازی کاتالوگ کد فقط افزایشی است و فیلدهای مدیر را بازنویسی نمی‌کند.</summary>
 public class NavigationMenuService : INavigationMenuService
 {
     public const string CacheKey = "nav-menu:v1";
@@ -63,8 +61,8 @@ public class NavigationMenuService : INavigationMenuService
     {
         var existing = await _ctx.NavigationMenuItems.ToDictionaryAsync(x => x.Key, StringComparer.OrdinalIgnoreCase, ct);
         var changed = 0;
-        // SCRUM-767: ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its
-        // siblings too.
+        // ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its siblings
+        // too.
         var earlier = (before ?? []).ToDictionary(x => x.Key, StringComparer.OrdinalIgnoreCase);
         var ordered = existing.Values.Where(x => x.ModifiedDate is not null).Select(x => x.ParentKey ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
 
@@ -82,7 +80,7 @@ public class NavigationMenuService : INavigationMenuService
             if (TakeShipped(row, d, earlier.GetValueOrDefault(d.Key), ordered)) changed++;   // no ModifiedDate: the sync is not an administrator
         }
 
-        // SCRUM-1387: a system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
+        // A system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
         var named = definitions.Select(d => d.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var old in existing.Values.Where(x => whole && x.IsSystem && x.VisibilityRule.Length > 0 && !named.Contains(x.Key)))
         {
@@ -113,9 +111,9 @@ public class NavigationMenuService : INavigationMenuService
     /// order an administrator chose.</summary>
     private static bool TakeShipped(NavigationMenuItem row, NavigationMenuItemDefinition d, NavigationMenuItemDefinition? was, HashSet<string> ordered)
     {
-        // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
-        // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the
-        // sidebar of a new one. What a publish changed (was: the item before it) is taken by every row, also IsActive and the badge
+        // only what the code owns; what an administrator set in a row is never written over a row no administrator changed (no ModifiedDate) also takes the
+        // shipped parent, order, icon and titles, so an old database shows the sidebar of a new one. What a publish changed (was: the item before it) is
+        // taken by every row, also IsActive and the badge
         var dirty = false;
         var free = row.ModifiedDate is null;
         bool Edited<T>(Func<NavigationMenuItemDefinition, T> field) => was is not null && !EqualityComparer<T>.Default.Equals(field(was), field(d));
@@ -137,7 +135,6 @@ public class NavigationMenuService : INavigationMenuService
         if (free || Edited(x => x.Icon)) Set(row.Icon, d.Icon, v => row.Icon = v);
         if (Edited(x => x.BadgeKey)) Set(row.BadgeKey, d.BadgeKey, v => row.BadgeKey = v);
         if (Edited(x => x.HiddenByDefault)) Set(row.IsActive, !d.HiddenByDefault, v => row.IsActive = v);
-        // SCRUM-1387: a title an administrator left empty is the definition's
         if (free || row.TitleEn is null || Edited(x => x.TitleEn)) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
         if (free || row.TitleFa is null || Edited(x => x.TitleFa)) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
         return dirty;

@@ -16,10 +16,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// SCRUM-356 / ۳۵۳.۳: بازیابی break-glass روی سرور. صفحه فقط وقتی پاسخ می‌دهد که فایل درخواست (کمتر از ۱۵ دقیقه) در پوشه‌ی
-/// تعریف‌شده باشد - یا مسیر توکن فروشنده صریحاً روشن باشد - و درخواست از localhost یا شبکه‌ی مدیریتی بیاید؛ در غیر این صورت 404.
-/// </summary>
+/// <summary>SCRUM-356 / ۳۵۳.۳: بازیابی break-glass روی سرور. صفحه فقط وقتی پاسخ می‌دهد که فایل درخواست (کمتر از ۱۵ دقیقه) در پوشه‌ی تعریف‌شده باشد - یا مسیر
+/// توکن فروشنده صریحاً روشن باشد - و درخواست از localhost یا شبکه‌ی مدیریتی بیاید؛ در غیر این صورت 404.</summary>
 [AllowAnonymous]
 [EnableRateLimiting(RecoveryRateLimiting.PolicyName)]
 [Route("break-glass")]
@@ -60,7 +58,6 @@ public class BreakGlassController : Controller
         }
         var window = _breakGlass.GetWindow();
         if (!window.IsReachable) return NotFound();
-        // the service decides about the token, this action about the account
         var posted = await _pages.ReadAsync("account-reset", form, new ModelStateDictionary());
         if (!int.TryParse(posted["TargetUserId"], NumberStyles.None, CultureInfo.InvariantCulture, out var targetId))
             return await Page(window, _localizer["Choose the administrator account to reset."], null, ct);
@@ -76,7 +73,6 @@ public class BreakGlassController : Controller
                 new CodePageData { Values = shown, Parts = new Dictionary<string, object> { ["password"] = new { items } } });
         }
 
-        // پنجره ممکن است با همین درخواست بسته شده باشد (مصرف یا انقضا)
         window = _breakGlass.GetWindow();
         if (!window.IsReachable) return NotFound();
         return await Page(window, ErrorText(result.Status), posted["TargetUserId"], ct);

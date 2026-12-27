@@ -58,8 +58,6 @@ public class NotificationService : INotificationService
             _context.Notifications.AddRange(created);
             await _context.SaveChangesAsync();
 
-            // اگر SignalR در دسترس نباشد (کاربر آفلاین)، اعلان در دیتابیس ثبت شده و با باز کردن بعدی
-            // صفحه (شمارنده‌ی مرجع سمت سرور) دیده می‌شود.
             try
             {
                 var unread = await _context.Notifications.Where(x => some.Contains(x.UserId) && x.DismissedDate == null && !x.IsRead)
@@ -231,7 +229,6 @@ public class NotificationService : INotificationService
         }
         catch
         {
-            // همگام‌سازی زنده اختیاری است؛ مرجع، شمارنده‌ی سمت سرور در بارگذاری بعدی است
         }
     }
 }

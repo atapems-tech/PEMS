@@ -5,8 +5,7 @@ using PEMS.Domain.Entities.Definitions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1397: what a customer changed in a definition moves along when the product holds it in another container
-/// (<see cref="MovedMembers"/>).</summary>
+/// <summary>What a customer changed in a definition moves along when the product holds it in another container (<see cref="MovedMembers"/>).</summary>
 public sealed partial class DefinitionService
 {
     private sealed record CustomizedRow(int Id, StoredContainer Stored, string? ShippedJson);

@@ -5,12 +5,10 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// The rows of a grid data source definition (SCRUM-437, ADR-0014): <c>GET /d/{key}</c> with the standard grid query (page, pageSize, sort, q,
-/// f.field=op:value) answers <c>{ items, total }</c> for a component whose options name <c>/d/{key}</c> as its url (data grid, views); SCRUM-1302: and
-/// <c>hasMore</c>, true when rows follow the page (the tree picker). The definition decides which registered provider reads, who may, and the provider
-/// applies the row-level rules; a user without the right gets 403 and no row.
-/// </summary>
+/// <summary>The rows of a grid data source definition (ADR-0014): <c>GET /d/{key}</c> with the standard grid query (page, pageSize, sort, q,
+/// f.field=op:value) answers <c>{ items, total }</c> for a component whose options name <c>/d/{key}</c> as its url (data grid, views); and <c>hasMore</c>,
+/// true when rows follow the page (the tree picker). The definition decides which registered provider reads, who may, and the provider applies the row-level
+/// rules; a user without the right gets 403 and no row.</summary>
 [Route("d/{key}")]
 public sealed class DataHostController(DataSourceExecutor executor, ICurrentUserService currentUser, ActionExecutor? actions = null,
     ILogger<DataHostController>? log = null) : Controller
@@ -26,7 +24,6 @@ public sealed class DataHostController(DataSourceExecutor executor, ICurrentUser
         await OpenedAction.RunAsync(actions, result, culture, roles, currentUser.UserName, log, ct);   // SCRUM-1082
         return result.Status switch
         {
-            // SCRUM-1302 (A13): hasMore, as the tree picker reads it
             DataStatus.Ok => Json(new { items = result.Items, total = result.Total, hasMore = result.HasMore }),
             DataStatus.Forbidden => Forbid(),
             DataStatus.Invalid => BadRequest(new { error = result.Error }),

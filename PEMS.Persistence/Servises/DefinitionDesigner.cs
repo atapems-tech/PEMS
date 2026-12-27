@@ -7,8 +7,7 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The designer operations (SCRUM-439, 604, 606, 607, 608); see <see cref="IDefinitionDesigner"/>. Edits are made on the open draft; nothing is
-/// published here.</summary>
+/// <summary>The designer operations (608); see <see cref="IDefinitionDesigner"/>. Edits are made on the open draft; nothing is published here.</summary>
 public sealed partial class DefinitionDesigner(IDefinitionService definitions, IDefinitionWorkbench workbench) : IDefinitionDesigner
 {
     public Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor)
@@ -142,8 +141,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             "Designer: action", actor);
     }
 
-    // ------------------------------------------------------------------ typed editors
-
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     public Task<(bool Success, string? Error)> MoveMenuItemAsync(string reference, string itemKey, string? parent, int order, string actor)
@@ -174,8 +171,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             return null;
         });
 
-    // ------------------------------------------------------------------ SCRUM-809: component instances by id
-
     private static (JsonArray? List, JsonObject? Instance) FindInstance(JsonNode root, string instanceId)
     {
         if (root["regions"] is not JsonObject regions) return (null, null);
@@ -193,7 +188,7 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             if (instance is null) return T($"صفحه مؤلفه‌ای با شناسه‌ی «{instanceId}» ندارد.", $"The page has no component with the id '{instanceId}'.");
             if (string.IsNullOrWhiteSpace(option) || option.Contains('/'))
                 return T("گزینه باید نام یکی از گزینه‌های مؤلفه باشد.", "The option is the name of one option of the component.");
-            // SCRUM-1217: the option goes into its group, settings or inputs; an empty group is left out
+            // The option goes into its group, settings or inputs; an empty group is left out
             var component = instance["component"] is JsonValue cv && cv.TryGetValue<string>(out var c) ? c : "";
             var group = !component.StartsWith(PEMS.UI.Abstractions.ComponentSettings.DefinitionRefPrefix, StringComparison.Ordinal)
                 && PEMS.UI.Abstractions.ComponentSettings.IsSetting(component, option.Trim())
@@ -227,12 +222,10 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
             return null;
         });
 
-    // ---- SCRUM-1201: the generic definition editor
-
     public async Task<List<DefinitionValueRow>> ValueAsync(string reference, string pointer)
     {
         var at = string.IsNullOrWhiteSpace(pointer) ? "/" : pointer.Trim();
-        // SCRUM-767: the document EditAsync changes, so the form opens with the value it will replace
+        // The document EditAsync changes, so the form opens with the value it will replace
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served
             || await ServedDefinitions.CurrentAsync(definitions, served) is not { Root: { } root } shown) return [];
 
@@ -302,13 +295,9 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         });
     }
 
-    // ------------------------------------------------------------------ the draft edit
-
-    // SCRUM-1315: an old key held by a stored container (model, flow, screen, module) is edited in its container, at its place there
+    // An old key held by a stored container (model, flow, screen, module) is edited in its container, at its place there
     private Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonNode, string?> change)
         => ServedDefinitions.EditAsync(definitions, reference, actor, summary, (root, _) => change(root));
-
-    // ------------------------------------------------------------------ JSON Pointer helpers
 
     private static string Escape(string segment) => segment.Replace("~", "~0").Replace("/", "~1");
     private static string Unescape(string segment) => segment.Replace("~1", "/").Replace("~0", "~");
@@ -322,8 +311,6 @@ public sealed partial class DefinitionDesigner(IDefinitionService definitions, I
         catch (JsonException) { error = T("مقدار JSON معتبری نیست.", "The value is not valid JSON."); return null; }
     }
 
-    /// <summary>The container that holds the last segment of a pointer, and that segment. With <paramref name="createMissing"/> missing objects on the way
-    /// are created.</summary>
     private static (JsonNode? Parent, string? Last) Locate(JsonNode root, string pointer, bool createMissing, out string? error)
     {
         error = null;

@@ -27,19 +27,13 @@ public class Transmittal
     // Draft / Sent / Acknowledged / Cancelled
     public string Status { get; set; } = "Draft";
 
-    // تاریخ ایجاد رکورد (پیش‌نویس) - جدا از SentDate که لحظه‌ی صدور رسمی واقعی است
     public DateTime TransmittalDate { get; set; } = DateTime.Now;
 
-    // لحظه‌ی واقعی صدور رسمی (Status از Draft به Sent تغییر کرد) - قبلاً این لحظه اصلاً ثبت
-    // نمی‌شد و TransmittalDate (زمان ایجاد پیش‌نویس) به‌اشتباه به‌جایش استفاده می‌شد
     public DateTime? SentDate { get; set; }
 
     public int? SentById { get; set; }
     public Employee? SentBy { get; set; }
 
-    // طبق بخش ۵ (Response Required): این‌جا یک فیلد دامنه‌ای واقعی است، نه فقط چک‌باکس UI -
-    // گردش documents.transmittal وقتی true باشد، ResponseDueDate را از روی
-    // تابع addWorkingDays محاسبه و اجباراً ثبت می‌کند (نه Naive Calendar-Day)
     public bool ResponseRequired { get; set; }
 
     public DateTime? ResponseDueDate { get; set; }
@@ -53,9 +47,6 @@ public class Transmittal
     public int? CancelledById { get; set; }
     public Employee? CancelledBy { get; set; }
 
-    // طبق بخش ۸ (Immutability): اصلاح یک ترانسمیتال صادرشده با ویرایش بی‌صدا انجام نمی‌شود -
-    // به‌جایش ترانسمیتال قبلی Cancel و یک رکورد جدید Draft با همین زنجیره ساخته می‌شود (دقیقاً
-    // هم‌الگو با DocumentRevision.SupersededRevisionId)
     public int? SupersedesTransmittalId { get; set; }
     public Transmittal? SupersedesTransmittal { get; set; }
 

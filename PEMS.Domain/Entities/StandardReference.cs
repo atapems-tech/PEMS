@@ -2,13 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Enterprise Maintenance Master Data &amp; Standards Implementation» بند ۲/۱۰: فقط
-/// ابرداده‌ی استانداردهای صنعتی (سازمان/شماره/عنوان/دسته/توضیح کاربردی) - هرگز متن دارای Copyright
-/// خودِ استاندارد ذخیره نمی‌شود. این جدول صرفاً به‌عنوان مرجع طبقه‌بندی/AI-Ready برای
-/// MaintenanceActivity استفاده می‌شود (مثلاً «این فعالیت طبق ISO 14224 دسته‌بندی شده»)، نه یک
-/// کتابخانه‌ی اسناد.
-/// </summary>
+/// <summary>فقط ابرداده‌ی استانداردهای صنعتی (سازمان/شماره/عنوان/دسته/توضیح کاربردی) - هرگز متن دارای Copyright خودِ استاندارد ذخیره نمی‌شود. این جدول صرفاً
+/// به‌عنوان مرجع طبقه‌بندی/AI-Ready برای MaintenanceActivity استفاده می‌شود (مثلاً «این فعالیت طبق ISO 14224 دسته‌بندی شده»)، نه یک کتابخانه‌ی
+/// اسناد.</summary>
 public class StandardReference : BaseEntity
 {
     public int StandardReferenceId { get; set; }
@@ -31,11 +27,9 @@ public class StandardReference : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    // طبق «PEMS — Standards-Based Mechanical Equipment Passport & Condition Monitoring» بند ۱.۳/۲۲:
-    // یک استاندارد (مثلاً ISO 20816-1:2016) هرگز نباید «همیشگی» فرض شود - نسخه/بازه‌ی اعتبار باید
-    // صریح و ردیابی‌پذیر باشد، نه فقط یک متن ثابت در کد. این پنج فیلد Additive روی همین جدول
-    // موجود اضافه شدند (بدون Migration مخرب) - هیچ مصرف‌کننده‌ی موجود (JobPlan/PMTemplate/
-    // MaintenanceMasterDataController) نیازی به تغییر ندارد.
+    // یک استاندارد (مثلاً ISO 20816-1:2016) هرگز نباید «همیشگی» فرض شود - نسخه/بازه‌ی اعتبار باید صریح و ردیابی‌پذیر باشد، نه فقط یک متن ثابت در کد. این پنج
+    // فیلد Additive روی همین جدول موجود اضافه شدند (بدون Migration مخرب) - هیچ مصرف‌کننده‌ی موجود (JobPlan/PMTemplate/ MaintenanceMasterDataController) نیازی
+    // به تغییر ندارد.
     public string? Edition { get; set; }
 
     public DateTime? PublishedDate { get; set; }

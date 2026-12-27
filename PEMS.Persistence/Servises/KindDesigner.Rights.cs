@@ -4,11 +4,9 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// SCRUM-81: who may do what with the parts of a module, on the module page. Every right its models, flows and screens have is a row with the roles the
-/// module gives it to; a right with no role is nobody's, so a new module is closed. A right is given in the draft of the module (a permission set of its
-/// <c>permissions</c> section), and counts once that is published.
-/// </summary>
+/// <summary>Who may do what with the parts of a module, on the module page. Every right its models, flows and screens have is a row with the roles the module
+/// gives it to; a right with no role is nobody's, so a new module is closed. A right is given in the draft of the module (a permission set of its
+/// <c>permissions</c> section), and counts once that is published.</summary>
 public sealed partial class KindDesigner
 {
     private const string PermissionSection = "permissions", Grants = "grants";

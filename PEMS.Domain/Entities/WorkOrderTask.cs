@@ -1,11 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق CMMS Production Baseline v1 بند ۱۰.۴: چک‌لیست اجرای واقعی روی یک WorkOrder - وقتی از
-/// یک MaintenancePlan دارای Job Plan یک WorkOrder ساخته می‌شود، ردیف‌های MaintenanceTask آن
-/// Job Plan این‌جا کپی می‌شوند (هرکدام با IsCompleted=false)؛ تکنسین هنگام اجرا آن‌ها را
-/// تیک می‌زند. جایگزین درست الگوی «همه‌چیز در یک فیلد Description» است.
-/// </summary>
 public class WorkOrderTask
 {
     public int WorkOrderTaskId { get; set; }

@@ -15,6 +15,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkRequest",
+        "table": { "name": "WorkRequests", "key": "WorkRequestId" },
         "same": [
           "request-number",
           "title",

@@ -13,6 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "MechanicalEquipment",
+        "table": { "name": "MechanicalEquipments", "key": "MechanicalEquipmentId" },
         "same": [
           "equipment",
           "tag-number",

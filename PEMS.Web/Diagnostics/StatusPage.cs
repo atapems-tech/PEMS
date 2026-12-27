@@ -6,10 +6,8 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Web.Diagnostics;
 
-/// <summary>
-/// SCRUM-1417: the page of a 4xx or 5xx answer. It is an accepted page (<c>AcceptedPages/status.json</c>, in the frame of the sign-in page) and the request
-/// ends here, before the sign-in, the licence and the routes, so it reads nothing from the database and shows also when the database is the failure.
-/// </summary>
+/// <summary>The page of a 4xx or 5xx answer. It is an accepted page (<c>AcceptedPages/status.json</c>, in the frame of the sign-in page) and the request ends
+/// here, before the sign-in, the licence and the routes, so it reads nothing from the database and shows also when the database is the failure.</summary>
 public static class StatusPage
 {
     public const string Address = "/status-page";

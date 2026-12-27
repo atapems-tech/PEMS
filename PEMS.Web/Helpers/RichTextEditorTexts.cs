@@ -4,11 +4,8 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Helpers;
 
-/// <summary>
-/// The localised texts of the rich-text editor toolbar (SCRUM-59) as the JSON that <c>pems-rte.js</c> reads from
-/// <c>data-pems-rte-texts</c>. One place, used by the layout and by the Letter adapter partial (which can run inside the embed layout).
-/// The keys are the Quill toolbar control names.
-/// </summary>
+/// <summary>The localised texts of the rich-text editor toolbar as the JSON that <c>pems-rte.js</c> reads from <c>data-pems-rte-texts</c>. One place, used by
+/// the layout and by the Letter adapter partial (which can run inside the embed layout). The keys are the Quill toolbar control names.</summary>
 public static class RichTextEditorTexts
 {
     private static readonly (string Key, string Resource)[] Map =

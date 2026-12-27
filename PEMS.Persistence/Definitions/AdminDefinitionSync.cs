@@ -9,11 +9,9 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>
-/// SCRUM-1252: by an install and after a migrator package (after the shipped definitions and the schema): every published module, model, screen and
-/// workflow of the old tables whose key is a slug address is copied into its <c>[admin]</c> table when the table does not have it, or has an older one; a
-/// row whose old definition is no longer published is retired. A row written to the admin tables alone (later, by a change set) is never touched.
-/// </summary>
+/// <summary>By an install and after a migrator package (after the shipped definitions and the schema): every published module, model, screen and workflow of
+/// the old tables whose key is a slug address is copied into its <c>[admin]</c> table when the table does not have it, or has an older one; a row whose old
+/// definition is no longer published is retired. A row written to the admin tables alone (later, by a change set) is never touched.</summary>
 public static class AdminDefinitionSync
 {
     internal static AdminDefinitionTables.Published From(Definition def, DefinitionVersion v, string actor)
@@ -21,8 +19,8 @@ public static class AdminDefinitionSync
             v.ChangeSummary, v.PublishedAtUtc, actor,
             v.References.Select(r => new DefinitionRef(r.ToKind, r.ToKey, r.Role)).ToList());
 
-    /// <summary>SCRUM-1315: an old definition a stored container gives (its head, flat), written under its old kind and key with the container's version,
-    /// origin and references.</summary>
+    /// <summary>An old definition a stored container gives (its head, flat), written under its old kind and key with the container's version, origin and
+    /// references.</summary>
     internal static AdminDefinitionTables.Published FromHeld(HeldDefinition held, Definition container, DefinitionVersion v, string actor)
         => new(held.Definition.Kind, held.Definition.Key, v.VersionNumber, held.Definition.PayloadJson, held.Definition.ContentHash,
             held.Definition.TitleJson ?? container.TitleJson,
@@ -39,8 +37,8 @@ public static class AdminDefinitionSync
         try { if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return problems; }
         catch (DbException ex) { problems.Add("admin tables: " + ex.Message); return problems; }
         var copied = 0;
-        // SCRUM-1315: the four kinds are stored as containers; what each admin table lists is what the store serves under the old kind and key: the
-        // container's head, else the row itself
+        // The four kinds are stored as containers; what each admin table lists is what the store serves under the old kind and key: the container's head,
+        // else the row itself
         var index = await store.SectionsAsync(ct);
         var containerKinds = DefinitionSections.ContainerKinds.ToList();
         var containers = (await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)

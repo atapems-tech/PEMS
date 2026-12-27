@@ -6,12 +6,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۷: تنها نقطه‌ای که تصمیم می‌گیرد کدام
-/// IStorageProviderClient واقعی بر اساس StorageProvider.ProviderType ساخته شود؛ رمزگشایی
-/// EncryptedPassword هم فقط همین‌جا انجام می‌شود - رمز عبور رمزگشایی‌شده هرگز از این کلاس
-/// بیرون نمی‌رود (نه در DTO، نه در لاگ).
-/// </summary>
+/// <summary>تنها نقطه‌ای که تصمیم می‌گیرد کدام IStorageProviderClient واقعی بر اساس StorageProvider.ProviderType ساخته شود؛ رمزگشایی EncryptedPassword هم فقط
+/// همین‌جا انجام می‌شود - رمز عبور رمزگشایی‌شده هرگز از این کلاس بیرون نمی‌رود (نه در DTO، نه در لاگ).</summary>
 public class StorageProviderClientFactory : IStorageProviderClientFactory
 {
     private readonly ICredentialProtector _credentialProtector;

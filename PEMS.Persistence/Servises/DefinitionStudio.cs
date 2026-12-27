@@ -6,8 +6,8 @@ using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1419: see <see cref="IDefinitionStudio"/>. Every change is one save of the open draft (<see cref="ServedDefinitions.EditAsync"/>); the
-/// kinds check it again when it is published.</summary>
+/// <summary>See <see cref="IDefinitionStudio"/>. Every change is one save of the open draft (<see cref="ServedDefinitions.EditAsync"/>); the kinds check it
+/// again when it is published.</summary>
 public sealed partial class DefinitionStudio(IDefinitionService definitions, IFieldTypeChanges changes, DraftSteps? steps = null) : IDefinitionStudio
 {
     private const string Gone = "It is no longer in the draft: read the page again.";
@@ -106,7 +106,6 @@ public sealed partial class DefinitionStudio(IDefinitionService definitions, IFi
             culture);
     }
 
-    /// <summary>The module and the rest of a key <c>module.name</c>.</summary>
     private static (string Module, string Name) Address(string key) => key.Split('.', 2) is [var module, var name] ? (module, name) : (key, "");
 
     private static JsonObject? BySlug(JsonArray items, string slug) => items.OfType<JsonObject>().FirstOrDefault(o => Str(o["slug"]) == slug);

@@ -5,11 +5,9 @@ using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// SCRUM-1419: another type for a published field. The engine counts the values (<see cref="IFieldTypeChanges"/>) and converts the column at publish; here
-/// the draft gets the new type and declares what becomes of the values. The forms ask <c>CheckTypeChange</c>, show <c>TypeChange</c> and save with
-/// <c>SaveTypeChange</c>.
-/// </summary>
+/// <summary>Another type for a published field. The engine counts the values (<see cref="IFieldTypeChanges"/>) and converts the column at publish; here the
+/// draft gets the new type and declares what becomes of the values. The forms ask <c>CheckTypeChange</c>, show <c>TypeChange</c> and save with
+/// <c>SaveTypeChange</c>.</summary>
 public sealed partial class DefinitionStudio
 {
     private const string NotPublished = "The field is not published yet: "

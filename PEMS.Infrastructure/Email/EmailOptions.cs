@@ -1,9 +1,7 @@
 namespace PEMS.Infrastructure.Email;
 
-/// <summary>
-/// SCRUM-429: section <c>Email</c> of the env files. Settings in <c>env/&lt;name&gt;.env</c>; <c>UserName</c> and <c>Password</c> only in
-/// <c>env/&lt;name&gt;.secrets.env</c> (empty = the server accepts mail without login, e.g. an internal relay).
-/// </summary>
+/// <summary>Section <c>Email</c> of the env files. Settings in <c>env/&lt;name&gt;.env</c>; <c>UserName</c> and <c>Password</c> only in
+/// <c>env/&lt;name&gt;.secrets.env</c> (empty = the server accepts mail without login, e.g. an internal relay).</summary>
 public sealed class EmailOptions
 {
     public bool Enabled { get; set; }

@@ -13,6 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "CalibrationHistory",
+        "table": { "name": "CalibrationHistories", "key": "CalibrationHistoryId" },
         "same": [
           "instrument",
           "calibration-date",

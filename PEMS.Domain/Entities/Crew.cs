@@ -2,11 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق PEMS_CMMS_MAINTENANCE_ORGANIZATION_BLUEPRINT.md بخش ۱۴: ترکیب اجرایی نفرات برای
-/// یک فعالیت مشخص - برخلاف Team (واحد سازمانی پایدار)، Crew می‌تواند پایدار یا مخصوص یک
-/// Work Order باشد. WorkOrderId=null یعنی Crew مستقل/پایدار.
-/// </summary>
 public class Crew : BaseEntity
 {
     public int CrewId { get; set; }

@@ -180,6 +180,7 @@
     "storage": {
       "adopt": {
         "entity": "WorkOrder",
+        "table": { "name": "WorkOrders", "key": "WorkOrderId" },
         "same": [
           "work-order-number",
           "equipment",

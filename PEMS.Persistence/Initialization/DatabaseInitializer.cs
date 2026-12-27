@@ -7,18 +7,13 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Initialization;
 
-/// <summary>
-/// Startup half of the code-first database: creates the database when missing and then lets
-/// <see cref="IDatabaseUpdateService"/> install (empty database) or update (pending migrations).
-/// The same service backs the Admin "Database Update" page. Every step is idempotent.
-/// </summary>
+/// <summary>Startup half of the code-first database: creates the database when missing and then lets <see cref="IDatabaseUpdateService"/> install (empty
+/// database) or update (pending migrations). The same service backs the Admin "Database Update" page. Every step is idempotent.</summary>
 public static class DatabaseInitializer
 {
-    /// <summary>
-    /// Creates the target database when it is missing. Must run before anything else opens the connection
-    /// (for example Hangfire's storage, which installs its own schema on configuration).
-    /// A failure is logged and ignored: the database may already exist and the login may lack CREATE DATABASE.
-    /// </summary>
+    /// <summary>Creates the target database when it is missing. Must run before anything else opens the connection (for example Hangfire's storage, which
+    /// installs its own schema on configuration). A failure is logged and ignored: the database may already exist and the login may lack CREATE
+    /// DATABASE.</summary>
     public static async Task EnsureDatabaseExistsAsync(
         string? connectionString, DatabaseInitializationOptions options, ILogger logger, CancellationToken ct = default)
     {
@@ -51,12 +46,10 @@ public static class DatabaseInitializer
         }
     }
 
-    /// <summary>
-    /// Installs (first run) or updates (pending migrations) the schema before the seeders run.
-    /// Throws when an install/update was attempted and failed, or when the database is mixed (<see cref="DatabaseUpdateStatusDto.IsMixed"/>); logs and
-    /// continues when the database is in another state the migrator deliberately does not touch (unmanaged schema, database newer than the app).
-    /// SCRUM-1359: returns what it did, in the words of the update service, for the start report.
-    /// </summary>
+    /// <summary>Installs (first run) or updates (pending migrations) the schema before the seeders run. Throws when an install/update was attempted and
+    /// failed, or when the database is mixed (<see cref="DatabaseUpdateStatusDto.IsMixed"/>); logs and continues when the database is in another state the
+    /// migrator deliberately does not touch (unmanaged schema, database newer than the app). Returns what it did, in the words of the update service, for the
+    /// start report.</summary>
     public static async Task<string?> MigrateAsync(
         IServiceProvider services, DatabaseInitializationOptions options, ILogger logger, CancellationToken ct = default)
     {
@@ -78,10 +71,10 @@ public static class DatabaseInitializer
             return result.Message;
         }
 
-        // the schema was not updated, or it is and what this version ships could not be installed (SCRUM-1397)
+        // the schema was not updated, or it is and what this version ships could not be installed
         if (result.StateBefore is DatabaseSetupState.FirstRun or DatabaseSetupState.UpdateAvailable or DatabaseSetupState.UpToDate)
             throw new InvalidOperationException(result.Message);
-        // SCRUM-767: a mixed database would fail later in some seeder with an unclear SQL error, half updated
+        // A mixed database would fail later in some seeder with an unclear SQL error, half updated
         if (result.StateBefore == DatabaseSetupState.DatabaseNewerThanApplication && (await updater.GetStatusAsync(ct)) is { IsMixed: true } mixed)
             throw new InvalidOperationException(mixed.Summary);
 

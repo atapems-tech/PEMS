@@ -5,12 +5,9 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Localization;
 
-/// <summary>
-/// Safety net for legacy Razor text which was written directly in a view instead of through
-/// <c>IStringLocalizer</c>.  It only replaces a complete text/attribute value when that exact
-/// value is an existing resource key; record data and unknown text are deliberately untouched.
-/// New views must still use the localizer explicitly.
-/// </summary>
+/// <summary>Safety net for legacy Razor text which was written directly in a view instead of through <c>IStringLocalizer</c>.  It only replaces a complete
+/// text/attribute value when that exact value is an existing resource key; record data and unknown text are deliberately untouched. New views must still use
+/// the localizer explicitly.</summary>
 public static partial class HtmlLocalization
 {
     [GeneratedRegex(@">(?<text>[^<]+)<", RegexOptions.CultureInvariant)]

@@ -6,26 +6,19 @@ public class EquipmentCriticality : BaseEntity
 {
     public int EquipmentCriticalityId { get; set; }
 
-    // ارتباط با Equipment
     public int EquipmentId { get; set; }
 
     public Equipment? Equipment { get; set; }
 
-    // کلاس بحرانی بودن
-    // A, B, C
     public string CriticalityClass { get; set; } = string.Empty;
 
-    // سطح ریسک
-    // Low, Medium, High
+    // سطح ریسک Low, Medium, High
     public string? RiskLevel { get; set; }
 
-    // اثر روی ایمنی
     public string? SafetyImpact { get; set; }
 
-    // اثر روی تولید
     public string? ProductionImpact { get; set; }
 
-    // اثر زیست محیطی
     public string? EnvironmentImpact { get; set; }
 
     public string? Description { get; set; }

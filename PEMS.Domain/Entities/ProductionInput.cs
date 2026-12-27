@@ -17,8 +17,6 @@ public class ProductionInput
     public int? UomId { get; set; }
     public MaterialUOM? Uom { get; set; }
 
-    // قلاب ژنالوژی (فاز ۱ فقط رابطه؛ بدون موتور ژنالوژی کامل) - اگر ماده‌ی مصرفی خودش خروجیِ
-    // یک بچ تولید قبلی بوده (مثلاً محصول میانی)
     public int? SourceProductionBatchId { get; set; }
     public ProductionBatch? SourceProductionBatch { get; set; }
 

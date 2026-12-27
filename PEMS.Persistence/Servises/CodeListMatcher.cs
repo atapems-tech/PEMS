@@ -7,14 +7,12 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// SCRUM-1250 (wave 2g): the one matcher of code lists (<see cref="ICodeListMatcher"/>), driven by the <c>codeMatchers</c> of the module settings:
-/// <c>"name": { "entity": "X", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"]
-/// }</c>. The raw text is trimmed and upper-cased; the steps are tried in order and the first row (by key) that fits wins: <c>code</c> (the code, without
-/// case), <c>alias</c> (one of the comma-separated aliases), <c>name</c> (the whole name), <c>near</c> (the text starts with the code, or the name contains
-/// the text, or the text contains the name) and <c>contains</c> (the name contains the text). Only the rows whose <c>active</c> property is true are read,
-/// once per instance. A matcher whose entity or property cannot be found is not defined. Nothing here names a list or a module.
-/// </summary>
+/// <summary>The one matcher of code lists (<see cref="ICodeListMatcher"/>), driven by the <c>codeMatchers</c> of the module settings: <c>"name": { "entity":
+/// "X", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"] }</c>. The raw text is
+/// trimmed and upper-cased; the steps are tried in order and the first row (by key) that fits wins: <c>code</c> (the code, without case), <c>alias</c> (one
+/// of the comma-separated aliases), <c>name</c> (the whole name), <c>near</c> (the text starts with the code, or the name contains the text, or the text
+/// contains the name) and <c>contains</c> (the name contains the text). Only the rows whose <c>active</c> property is true are read, once per instance. A
+/// matcher whose entity or property cannot be found is not defined. Nothing here names a list or a module.</summary>
 public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitions) : ICodeListMatcher
 {
     public static readonly IReadOnlySet<string> Steps = new HashSet<string>(CodeListSteps.All, StringComparer.Ordinal);

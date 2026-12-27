@@ -1,10 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// یک ردیف خام از فایل Excel واقعی MRS، پیش از تایید. طبق ممیزی ۹ فایل واقعی: ستون‌های
-/// خام این‌جا مستقیماً از نام‌گذاری ناهمگون منابع (MRS NO / ITEM CODE / SUPLYER / QTY
-/// RECIVED / UNT ...) می‌آیند - نگاشت به MaterialItem فقط بعد از Review اتفاق می‌افتد.
-/// </summary>
 public class MrsImportRow
 {
     public int MrsImportRowId { get; set; }
@@ -31,7 +26,6 @@ public class MrsImportRow
     public string? RawSize { get; set; }
     public string? RawEquipmentTag { get; set; }
 
-    // ناشناخته‌ها (ستون‌هایی که به هیچ فیلد بالا نگاشت نشدند) - JSON از Dictionary اصلی
     public string? RawExtraJson { get; set; }
 
     // نرمال‌شده: lowercase/trim/collapse-whitespace روی RawDescription، برای تطبیق سه‌سطحی
@@ -63,8 +57,4 @@ public class MrsImportRow
     public InventoryTransaction? ResultInventoryTransaction { get; set; }
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
-
-    // طبق سند Metadata Extraction: هر ستون واقعی این ردیف (شناخته‌شده یا نه)، با متن اصلی
-    // سرستون + مقدار خام - نه فقط آن‌هایی که به فیلدهای Typed بالا نگاشت شدند
-    public ICollection<MrsImportRowMetadata> Metadata { get; set; } = new List<MrsImportRowMetadata>();
 }

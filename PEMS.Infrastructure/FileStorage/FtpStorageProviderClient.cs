@@ -8,12 +8,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Infrastructure.FileStorage;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۸: پیاده‌سازی FTP عمومی و چند-Provider -
-/// از همان کتابخانه‌ی بالغ/نگهداری‌شده FluentFTP استفاده می‌کند که پیش از این فقط برای VDR
-/// (FtpUploadService موجود) به کار رفته بود؛ آن سرویس دست‌نخورده باقی می‌ماند (بند ۳۱) - این
-/// یک Client عمومی جدید برای زیرساخت چند-Provider است، نه جایگزینی مستقیم آن.
-/// </summary>
+/// <summary>پیاده‌سازی FTP عمومی و چند-Provider - از همان کتابخانه‌ی بالغ/نگهداری‌شده FluentFTP استفاده می‌کند که پیش از این فقط برای VDR (FtpUploadService
+/// موجود) به کار رفته بود؛ آن سرویس دست‌نخورده باقی می‌ماند (بند ۳۱) - این یک Client عمومی جدید برای زیرساخت چند-Provider است، نه جایگزینی مستقیم
+/// آن.</summary>
 public class FtpStorageProviderClient : IStorageProviderClient
 {
     private readonly string _host;
@@ -47,7 +44,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
 
     private string ResolveRemotePath(string relativePath)
     {
-        // طبق بند ۱۰/۳۰: همان قاعده‌ی Path Traversal - هرگز به مسیر بیرون از RootPath اجازه نمی‌دهیم
+        // همان قاعده‌ی Path Traversal - هرگز به مسیر بیرون از RootPath اجازه نمی‌دهیم
         var normalized = relativePath.Replace('\\', '/').TrimStart('/');
         if (normalized.Contains(".."))
             throw new StorageException(StorageErrorCodes.StoragePathInvalid, T("مسیر فایل درخواستی نامعتبر است.", "The requested file path is invalid."));
@@ -83,8 +80,7 @@ public class FtpStorageProviderClient : IStorageProviderClient
 
     public async Task<Stream> OpenReadAsync(string relativePath, CancellationToken cancellationToken = default)
     {
-        // طبق بند ۲۷: کل فایل در حافظه بافر نمی‌شود - به یک فایل موقت دانلود می‌شود و یک
-        // FileStream با DeleteOnClose برگردانده می‌شود (بعد از خواندن، خودکار پاک می‌شود)
+        // a temporary file, never the whole file in memory; it goes when the stream is closed
         await using var client = CreateClient();
         var tempPath = Path.Combine(Path.GetTempPath(), $"pems_ftp_{Guid.NewGuid()}.tmp");
 

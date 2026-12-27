@@ -17,19 +17,17 @@ public class SearchApiController : Controller
         _palette = palette;
     }
 
-    // SCRUM-64 command palette: records of every module the user may open (access rule + row scope), max 5 per type.
-    // GET /SearchApi/Palette?q=PI
+    // SCRUM-64 command palette: records of every module the user may open (access rule + row scope), max 5 per type. GET /SearchApi/Palette?q=PI
     [HttpGet]
     public async Task<IActionResult> Palette(string? q, CancellationToken ct) =>
         Json(new { groups = await _palette.SearchAsync(q, 5, ct) });
 
-    // SCRUM-64: the actions the user may run (each checked against the rule of its page), theme and language switches.
-    // GET /SearchApi/PaletteActions?returnUrl=/current/page
+    // The actions the user may run (each checked against the rule of its page), theme and language switches. GET
+    // /SearchApi/PaletteActions?returnUrl=/current/page
     [HttpGet]
     public async Task<IActionResult> PaletteActions(string? returnUrl) =>
         Json(new { items = await _palette.ActionsAsync(Url, returnUrl, CommandPaletteService.ThemeOf(Request)) });
 
-    // GET /SearchApi?type=Equipment&q=PI&page=1&pageSize=20&projectId=
     [HttpGet]
     public async Task<IActionResult> Index(string type, string q, int page = 1, int pageSize = 20, int? projectId = null)
     {
@@ -43,12 +41,10 @@ public class SearchApiController : Controller
         }
         catch (InvalidOperationException ex)
         {
-            // نوع موجودیت ثبت‌نشده - طبق اصل "بدون شکست خاموش"، خطای صریح ۴۰۰ برمی‌گردد
             return BadRequest(new { error = ex.Message });
         }
     }
 
-    // GET /SearchApi/Entities - فهرست تمام موجودیت‌های ثبت‌شده (برای تست/مستندسازی/UI انتخاب دامنه)
     [HttpGet]
     public async Task<IActionResult> Entities(CancellationToken ct) => Json(await _searchService.TypesAsync(ct));
 }

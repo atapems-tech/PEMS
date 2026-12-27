@@ -3,12 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// طبق «PEMS Phase 3 — Equipment Classification Completion» بند ۲۵: Dashboard/Backfill/Review
-/// Queue همه روی (IsActive, EquipmentClassId) فیلتر می‌کنند (چه IS NULL چه IS NOT NULL روی
-/// ۲۱٬۰۰۰+ ردیف) - بدون ایندکس این یک Full Table Scan مکرر می‌شود. کانفیگ افزودنی مجزا (نه
-/// تغییر یک کلاس کانفیگ موجود Equipment) طبق الگوی چندکلاسه‌ی همین پروژه.
-/// </summary>
+/// <summary>Dashboard/Backfill/Review Queue همه روی (IsActive, EquipmentClassId) فیلتر می‌کنند (چه IS NULL چه IS NOT NULL روی ۲۱٬۰۰۰+ ردیف) - بدون ایندکس این
+/// یک Full Table Scan مکرر می‌شود. کانفیگ افزودنی مجزا (نه تغییر یک کلاس کانفیگ موجود Equipment) طبق الگوی چندکلاسه‌ی همین پروژه.</summary>
 public sealed class EquipmentClassificationIndexConfiguration() : Mapping<Equipment>(builder =>
 {
     builder.HasIndex(x => new { x.IsActive, x.EquipmentClassId })

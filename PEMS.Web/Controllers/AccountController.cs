@@ -14,10 +14,7 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-// طبق CMMS Production Baseline v1 بند P0-03: قبلاً [AllowAnonymous] روی کل کلاس بود، که طبق
-// ASP0026 باعث می‌شد [Authorize] روی ChangePassword عملاً بی‌اثر باشه (AllowAnonymous در سطح
-// کلاس همیشه برنده‌ی Authorize در سطح Action است، نه برعکس). حالا [AllowAnonymous] فقط روی
-// اکشن‌هایی است که واقعاً باید بدون ورود در دسترس باشند.
+// [AllowAnonymous] stands on the actions, never on the class: there it would win over the [Authorize] of an action (ASP0026)
 public class AccountController(
     SignInManager<ApplicationUser> signInManager,
     UserManager<ApplicationUser> userManager,
@@ -30,8 +27,6 @@ public class AccountController(
     private readonly IStringLocalizer<SharedResource> _t = localizer;
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
-    // طبق سند PEMS-SEC-PERMIT-AUTH-001 بند ۲: صفحه‌ی ثبت/مدیریت Passkey - پیش‌نیاز Step-up
-    // Authentication روی اقدامات حساس Permit.
     [HttpGet]
     [Authorize]
     public async Task<IActionResult> ManagePasskeys()
@@ -215,7 +210,7 @@ public class AccountController(
     [EnableRateLimiting(RecoveryRateLimiting.PolicyName)]
     public async Task<IActionResult> ForgotPassword(IFormCollection form, [FromServices] IRecoveryEventService recovery)
     {
-        // SCRUM-1417: the administrators are told after the answer is sent: neither its text nor its time says whether the account exists
+        // The administrators are told after the answer is sent: neither its text nor its time says whether the account exists
         string? email = form["Email"], ip = HttpContext.Connection.RemoteIpAddress?.ToString();
         var culture = CultureInfo.CurrentUICulture;   // not known any more when the answer is sent
         Response.OnCompleted(async () =>

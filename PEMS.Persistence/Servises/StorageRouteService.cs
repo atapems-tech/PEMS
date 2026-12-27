@@ -7,13 +7,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۵: مدیریت ادمین روی StorageRoute -
-/// قوانین مسیریابی «کدام ماژول/نوع سند روی کدام Provider ذخیره شود». چون هر Module+DocumentType
-/// فعال باید یکتا باشد (بررسی duplicateExists زیر)، برای هر Module حداکثر همین حالا هم فقط یک
-/// Route با DocumentType=null می‌تواند وجود داشته باشد - پس نیازی به منطق جداگانه‌ی «پاک‌سازی
-/// Default قبلی» نیست؛ همان یکتایی Module+DocumentType این تضمین را به‌طور طبیعی می‌دهد.
-/// </summary>
+/// <summary>مدیریت ادمین روی StorageRoute - قوانین مسیریابی «کدام ماژول/نوع سند روی کدام Provider ذخیره شود». چون هر Module+DocumentType فعال باید یکتا باشد
+/// (بررسی duplicateExists زیر)، برای هر Module حداکثر همین حالا هم فقط یک Route با DocumentType=null می‌تواند وجود داشته باشد - پس نیازی به منطق جداگانه‌ی
+/// «پاک‌سازی Default قبلی» نیست؛ همان یکتایی Module+DocumentType این تضمین را به‌طور طبیعی می‌دهد.</summary>
 public class StorageRouteService : IStorageRouteService
 {
     private readonly PEMSDbContext _context;

@@ -2,13 +2,9 @@ using System.Security.Cryptography;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۲۱: SHA-256 حین Streaming محاسبه
-/// می‌شود - هرگز فایل دوبار خوانده نمی‌شود و هرگز کل آن در حافظه بافر نمی‌شود. این Stream فقط
-/// یک Pass-through با محاسبه‌ی Hash است؛ IStorageProviderClient.SaveAsync معمولاً با
-/// content.CopyToAsync(...) این Stream را می‌خواند، پس Hash به‌طور طبیعی حین همان یک بار
-/// نوشتن محاسبه می‌شود.
-/// </summary>
+/// <summary>SHA-256 حین Streaming محاسبه می‌شود - هرگز فایل دوبار خوانده نمی‌شود و هرگز کل آن در حافظه بافر نمی‌شود. این Stream فقط یک Pass-through با
+/// محاسبه‌ی Hash است؛ IStorageProviderClient.SaveAsync معمولاً با content.CopyToAsync(...) این Stream را می‌خواند، پس Hash به‌طور طبیعی حین همان یک بار نوشتن
+/// محاسبه می‌شود.</summary>
 public sealed class HashingStream : Stream
 {
     private readonly Stream _inner;

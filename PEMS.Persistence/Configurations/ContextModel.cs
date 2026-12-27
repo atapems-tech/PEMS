@@ -6,10 +6,9 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// The relations, unique indexes and precisions of the entities that have no configuration class of their own, or that several areas share. It runs after
-/// the classes, so what stands here wins. A reference refuses the delete of its row (Restrict) unless the row is a part of the one it points at (Cascade).
-/// </summary>
+/// <summary>The relations, unique indexes and precisions of the entities that have no configuration class of their own, or that several areas share. It runs
+/// after the classes, so what stands here wins. A reference refuses the delete of its row (Restrict) unless the row is a part of the one it points at
+/// (Cascade).</summary>
 internal static class ContextModel
 {
     public static void Apply(ModelBuilder model)
@@ -19,7 +18,7 @@ internal static class ContextModel
 
         model.Entity<RolePermission>().HasIndex(x => new { x.RoleName, x.ModuleName }).IsUnique();
 
-        // SCRUM-1398: the authenticator key and the recovery codes of Identity, and the key of a sign-in elsewhere
+        // The authenticator key and the recovery codes of Identity, and the key of a sign-in elsewhere
         model.Entity<IdentityUserToken<int>>().Property(x => x.Value).IsSecret();
         model.Entity<IdentityUserLogin<int>>().Property(x => x.ProviderKey).IsSecret();
 
@@ -40,7 +39,6 @@ internal static class ContextModel
         model.Entity<Transmittal>().Restrict(x => x.Project, x => x.SentBy, x => x.SupersedesTransmittal);
         model.Entity<TransmittalItem>().Restrict(x => x.Document).PartOf(x => x.Transmittal, x => x.Items);
         model.Entity<TransmittalRecipient>().PartOf(x => x.Transmittal, x => x.Recipients);
-        model.Entity<MaterialRequisitionItem>().PartOf(x => x.MR, x => x.Items);
 
         model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
             .PartOf(x => x.Attachment, x => x.ExtractedTags);
@@ -87,7 +85,6 @@ internal static class ContextModel
             .HasIndex(x => x.MechanicalEquipmentId).IsUnique();
 
         model.Entity<Alarm>().Precision(18, 3, x => x.SetPoint);
-        model.Entity<Cable>().Precision(18, 3, x => x.Length);
     }
 
     /// <summary>A request, an order and a plan name other records only where they apply; none of them goes while it is named.</summary>
@@ -102,7 +99,6 @@ internal static class ContextModel
             .Precision(18, 2, x => x.UnitCost, x => x.TotalCost);
         model.Entity<FailureRecord>().Restrict(x => x.WorkOrder).Precision(18, 3, x => x.DowntimeHours);
         model.Entity<InspectionRecord>().Precision(18, 4, x => x.MeasurementValue, x => x.LowerLimit, x => x.UpperLimit);
-        model.Entity<InspectionChecklist>().Restrict(x => x.InspectionRecord);
 
         // The people that are not internal name a vendor. The default of the column gives the rows from before it the value the class gives a new one.
         var employee = model.Entity<Employee>();
@@ -115,21 +111,15 @@ internal static class ContextModel
         model.Entity<Permit>().Restrict(x => x.Equipment, x => x.FunctionalLocation, x => x.WorkOrder,
             x => x.RequestedByEmployee, x => x.PermitIssuerEmployee, x => x.PermitReceiverEmployee);
 
-        // these two belong to the user who signed in, not to an employee
         model.Entity<WebAuthnCredential>().HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 
-    /// <summary>What stands next to a permit: isolation points, gas tests, conflicts of two permits, and the handover of a shift.</summary>
     private static void PermitWork(ModelBuilder model)
     {
         model.Entity<IsolationPoint>().Restrict(x => x.Permit, x => x.Equipment, x => x.Asset, x => x.FunctionalLocation,
             x => x.IsolatedByEmployee, x => x.VerifiedByEmployee, x => x.DeisolatedByEmployee);
 
         model.Entity<GasTest>().Restrict(x => x.Permit, x => x.Equipment, x => x.FunctionalLocation, x => x.TesterEmployee);
-        model.Entity<GasReading>().RowOf(x => x.GasTest, x => x.Readings);
-
-        model.Entity<SimopsConflict>().Restrict(x => x.PermitA, x => x.PermitB,
-            x => x.RaisedByEmployee, x => x.AssessedByEmployee, x => x.ResolvedByEmployee, x => x.AcceptedByEmployee);
 
         model.Entity<ShiftHandover>().Restrict(x => x.OutgoingEmployee, x => x.IncomingEmployee);
         model.Entity<ShiftHandoverItem>().RowOf(x => x.ShiftHandover, x => x.Items);

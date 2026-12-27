@@ -2,14 +2,6 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// ==============================================================================
-/// طبق سند معماری Labor Cost: AssignedEmployee فقط نشان می‌دهد چه کسی مسئول اجرای
-/// WorkOrder است؛ این Entity ثبت واقعی می‌کند که کدام کارمندها، چند ساعت، با چه نرخی واقعاً
-/// روی این WorkOrder کار کرده‌اند. Rate/OvertimeRate/LaborCost این‌جا Snapshot می‌شوند - اگر
-/// نرخ Employee بعداً تغییر کند، هزینه‌ی این رکورد تاریخی تغییر نمی‌کند.
-/// ==============================================================================
-/// </summary>
 public class WorkOrderLabor : BaseEntity
 {
     public int WorkOrderLaborId { get; set; }
@@ -28,8 +20,7 @@ public class WorkOrderLabor : BaseEntity
     public decimal RegularHours { get; set; }
     public decimal OvertimeHours { get; set; }
 
-    // Snapshot - در لحظه‌ی ثبت از EmployeeLaborRate خوانده و این‌جا ذخیره می‌شود، هرگز
-    // بعداً بازخوانی/به‌روزرسانی نمی‌شود
+    // Snapshot - در لحظه‌ی ثبت از EmployeeLaborRate خوانده و این‌جا ذخیره می‌شود، هرگز بعداً بازخوانی/به‌روزرسانی نمی‌شود
     public decimal Rate { get; set; }
     public decimal OvertimeRate { get; set; }
 

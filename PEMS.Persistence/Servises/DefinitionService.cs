@@ -11,11 +11,9 @@ using VersionOutcome = PEMS.Application.Definitions.DefinitionOutcome<PEMS.Appli
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// The write path of the definition store (SCRUM-434, ADR-0010/0011): draft → validated → published → retired, rollback by republishing,
-/// optimistic concurrency by revision numbers, kind validation, references, per-kind cache stamps. The REST API is its only caller.
-/// Its parts: the edits (here), the versions and their saving, the definitions a container holds, the export and import, and the shipping.
-/// </summary>
+/// <summary>The write path of the definition store (ADR-0010/0011): draft → validated → published → retired, rollback by republishing, optimistic concurrency
+/// by revision numbers, kind validation, references, per-kind cache stamps. The REST API is its only caller. Its parts: the edits (here), the versions and
+/// their saving, the definitions a container holds, the export and import, and the shipping.</summary>
 public sealed partial class DefinitionService : IDefinitionService, IDefinitionShipper
 {
     private static readonly Regex KeyPattern = new(@"^[a-z0-9]+([._-][a-z0-9]+)*$", RegexOptions.Compiled);
@@ -32,13 +30,13 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private readonly ILogger<DefinitionService>? _log;
     private readonly TimeProvider _clock;
 
-    /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
-    /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests
+    /// <param name="published">what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
+    /// <param name="drafted">what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests
     /// that do not need it.</param>
-    /// <param name="keyedChecks">SCRUM-1262: the checks that need the key and other definitions (the fields of a screen against its model), run on validate
+    /// <param name="keyedChecks">the checks that need the key and other definitions (the fields of a screen against its model), run on validate
     /// and publish after the kind's own validation, so the REST API, the migrator, the workbench and the change sets refuse the same drafts; none in the
     /// tests that do not need them.</param>
-    /// <param name="changed">SCRUM-767: what follows a publish once, with every definition it changed (the module data); none in the tests that do not need
+    /// <param name="changed">what follows a publish once, with every definition it changed (the module data); none in the tests that do not need
     /// it.</param>
     public DefinitionService(PEMSDbContext db,
         IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
@@ -57,8 +55,6 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         _log = log;
         _clock = clock ?? TimeProvider.System;
     }
-
-    // ------------------------------------------------------------------ reads
 
     public async Task<DefinitionPageResult> ListAsync(DefinitionListQuery q, CancellationToken ct = default)
     {
@@ -121,8 +117,6 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         return draft == null ? VersionOutcome.Fail(DefinitionFailure.NotFound, "no-draft") : VersionOutcome.Ok(Payload(def, draft));
     }
 
-    // ------------------------------------------------------------------ writes
-
     public async Task<DetailOutcome> CreateAsync(CreateDefinition c, string actor, CancellationToken ct = default)
     {
         var errors = new List<DefinitionFieldError>();
@@ -164,7 +158,6 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         Touch(def, expectedRevision);
         def.TitleJson = titleJson;
         def.DescriptionJson = descriptionJson;
-        // SCRUM-1223: the later edit counts, also over an imported draft
         if (OpenDraft(def) is { TitleJson: not null } draft) (draft.TitleJson, draft.DescriptionJson) = (titleJson, descriptionJson);
         return await SaveDetailAsync(def, ct);
     }
@@ -187,8 +180,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (OpenDraft(def) != null) return VersionOutcome.Fail(DefinitionFailure.Conflict, "draft-exists");
         var source = fromVersion is { } n ? def.Versions.FirstOrDefault(v => v.VersionNumber == n
             && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired) : def.PublishedVersion;
-        // SCRUM-1315: an archived old row that a stored container holds opens its draft from what the container holds now (its publish goes back into the
-        // container)
+        // An archived old row that a stored container holds opens its draft from what the container holds now (its publish goes back into the container)
         var held = source == null && fromVersion == null ? await HeldAsync(def, ct) : null;
         if (source == null && held == null)
             return VersionOutcome.Fail(DefinitionFailure.Conflict, fromVersion != null ? "version-not-found" : "no-published-version");
@@ -212,7 +204,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (draft!.Revision != expectedDraftRevision) return VersionOutcome.Stale();
         var canonical = Canonicalize(payloadJson, out var error);
         if (error != null) return VersionOutcome.Invalid(new[] { error with { Pointer = "/payload" } });
-        // SCRUM-1456: what no draft may change is refused when it is saved, whichever editor sends it
+        // What no draft may change is refused when it is saved, whichever editor sends it
         if (DefinitionPublishScope.Current is not { Undoing: true } && ReadOnlyPlaces.Refused(def!, draft.PayloadJson, canonical!) is { Count: > 0 } fixedParts)
             return VersionOutcome.Invalid(fixedParts);
 
@@ -256,8 +248,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         return errors.Count > 0 ? VersionOutcome.Invalid(errors) : VersionOutcome.Ok(Payload(def, draft));
     }
 
-    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), a
-    /// definition another container holds, then the keyed checks (SCRUM-1262).</summary>
+    /// <summary>What validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), a definition
+    /// another container holds, then the keyed checks.</summary>
     private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, DefinitionVersion draft, IReadOnlyCollection<int>? together,
         CancellationToken ct)
     {
@@ -266,7 +258,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
         var errors = Check(def.Kind, payloadJson).ToList();
         if (!undoing && def.PublishedVersion is { } served) errors.AddRange(ReadOnlyParts.Changed(def.Kind, def.Key, served.PayloadJson, payloadJson));
-        // SCRUM-1250 (N5): only what this draft brings in
+        // Only what this draft brings in
         if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));
         if (!undoing && errors.Count == 0) errors.AddRange(await LostErrorsAsync(def, payloadJson, together is { Count: > 1 }, ct));
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
@@ -305,8 +297,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (target.DefinitionVersionId == def.PublishedVersionId) return DetailOutcome.Fail(DefinitionFailure.Conflict, "already-published");
         var errors = Check(def.Kind, target.PayloadJson);
         if (errors.Count > 0) return DetailOutcome.Invalid(errors);
-        // SCRUM-767: a version of before the move has no place in a container the product ships without a document of its own; a container of the
-        // customer's own goes back to what it was
+        // A version of before the move has no place in a container the product ships without a document of its own; a container of the customer's own goes
+        // back to what it was
         if (DefinitionPublishScope.Current is not { Undoing: true } && ShippedOf(def) is { } product
             && DefinitionSections.IsStoredContainer(def.Kind, product.PayloadJson) && FlatOverContainer(def, target.PayloadJson) is { } flat)
             return DetailOutcome.Invalid([flat]);

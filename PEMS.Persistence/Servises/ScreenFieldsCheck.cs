@@ -11,14 +11,14 @@ namespace PEMS.Persistence.Services;
 /// SCRUM-1259 (design §3.1a): the fields a screen names are fields of its model (key <c>m.x.s</c>, the model <c>m.x</c>), each lookup followed to its
 /// target; see <see cref="ScreenFields.UnknownAsync"/>. A model is read as it will be published: its open draft, else its published version (so a model
 /// draft of the same change set counts).
-/// SCRUM-1262: a module screen (<c>m.s</c>) has no model; it holds a whole page or form and arranges no field, and its slug is not one of a model of its
-/// module (both live at <c>/m/&lt;slug&gt;</c>); see <see cref="ScreenFields.ModuleScreen"/>. SCRUM-1270: a whole form lists no options of a choice field
+/// A module screen (<c>m.s</c>) has no model; it holds a whole page or form and arranges no field, and its slug is not one of a model of its
+/// module (both live at <c>/m/&lt;slug&gt;</c>); see <see cref="ScreenFields.ModuleScreen"/>. A whole form lists no options of a choice field
 /// of the model (<see cref="ScreenFields.RepeatedChoices"/>).
-/// SCRUM-1294: the fields of a screen's view are checked with the others; its date, end and parent against their types, and its slug against the model's
+/// The fields of a screen's view are checked with the others; its date, end and parent against their types, and its slug against the model's
 /// derived keys (<see cref="ScreenFields.ViewOnModel"/>).
 /// </summary>
 /// <remarks>
-/// SCRUM-1262: the models are read from the definition tables, not through <see cref="IDefinitionService"/>, so the definition service itself can run this
+/// The models are read from the definition tables, not through <see cref="IDefinitionService"/>, so the definition service itself can run this
 /// check on validate and publish
 /// (the REST API, the migrator, the workbench and the change sets) without a circular dependency.
 /// </remarks>
@@ -43,7 +43,6 @@ public sealed class ScreenFieldsCheck(PEMSDbContext db) : IDefinitionKeyedCheck
         if (await ModelAsync(app, Slug.Address(module, model), ct) is { } own)
         {
             problems.AddRange(ScreenFields.RepeatedChoices(screen, own));   // SCRUM-1270: the choices are the model's
-            // SCRUM-1294: the view's field types, a self lookup, the screen's slug
             problems.AddRange(ScreenFields.ViewOnModel(screen, slug, Slug.Address(module, model), own));
         }
         // SCRUM-1294 IB6b: the fields a preview names on its file and pin models, each against its own model

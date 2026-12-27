@@ -3,12 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// طبق «PEMS — Enterprise Maintenance Master Data &amp; Standards Implementation»: پیکربندی EF
-/// Core برای ۵ Master Data جدید + ۳ جدول الحاقی کاربردپذیری. طبق بند ۱۹ (Data Quality Rules):
-/// Code هرکدام Unique است (نه Count()+1)، و جدول‌های الحاقی با کلید ترکیبی (بدون Id مجزا) رابطه‌ی
-/// چند-به-چند را داده‌محور نگه می‌دارند.
-/// </summary>
+/// <summary>پیکربندی EF Core برای ۵ Master Data جدید + ۳ جدول الحاقی کاربردپذیری. طبق بند ۱۹ (Data Quality Rules): Code هرکدام Unique است (نه Count()+1)، و
+/// جدول‌های الحاقی با کلید ترکیبی (بدون Id مجزا) رابطه‌ی چند-به-چند را داده‌محور نگه می‌دارند.</summary>
 public sealed class MaintenanceTypeConfiguration() : Mapping<MaintenanceType>(builder =>
 {
     builder.Length(30, x => x.Code);
@@ -40,29 +36,22 @@ public sealed class StandardReferenceConfiguration() : Mapping<StandardReference
     builder.Length(300, x => x.Title, x => x.TitleFa);
     builder.Length(100, x => x.Category);
 
-    // طبق فاز ۱ سند CM: HasDefaultValue صریح، چون فقط CLR-Default (initializer) روی
-    // رکوردهای امروز که این ستون تازه را می‌گیرند اعمال نمی‌شود - Migration بدون این خط
-    // مقدار خالی "" را برای استانداردهای موجود می‌نشاند، نه "Current" (الگوی دقیقاً همان
-    // NodeKind در MaintenanceWorkforceConfigurations).
+    // HasDefaultValue صریح، چون فقط CLR-Default (initializer) روی رکوردهای امروز که این ستون تازه را می‌گیرند اعمال نمی‌شود - Migration بدون این خط مقدار
+    // خالی "" را برای استانداردهای موجود می‌نشاند، نه "Current" (الگوی دقیقاً همان NodeKind در MaintenanceWorkforceConfigurations).
     builder.Property(x => x.Status).HasMaxLength(30).IsRequired().HasDefaultValue("Current");
 
-    // طبق بند ۱۹: «duplicate standard references are prohibited»
     builder.HasIndex(x => x.Code).IsUnique();
     builder.HasIndex(x => new { x.Organization, x.StandardNumber }).IsUnique();
 });
 
 public sealed class MaintenanceActivityConfiguration() : Mapping<MaintenanceActivity>(builder =>
 {
-    // طبق ممیزی این پاس: برخلاف بقیه‌ی Master Data (که کدهای کوتاهی مثل "CONDITION_BASED"
-    // دارند)، کد فعالیت‌ها می‌تواند توصیفی و طولانی باشد (مثلاً "ACT_DAMAGE_MECHANISM_
-    // ASSESSMENT" = ۳۲ کاراکتر) - با ۳۰ کاراکتر Insert واقعی روی SQL Server با خطای
-    // Truncation شکست می‌خورد (که کل Batch Seed را می‌شکند، نه فقط همون یک ردیف).
     builder.Length(50, x => x.Code);
     builder.Length(200, x => x.Name, x => x.NameFa);
 
     builder.HasIndex(x => x.Code).IsUnique();
 
-    // طبق بند ۱۹: «orphan Maintenance Activities are prohibited» - Group همیشه اجباری است
+    // an activity never stands without a group
     builder.Restrict(x => x.MaintenanceGroup, x => x.MaintenanceType);
 });
 
@@ -93,14 +82,11 @@ public sealed class MaintenanceActivityStandardReferenceConfiguration() : Mappin
     builder.Restrict(x => x.StandardReference);
 });
 
-// طبق بند ۱۷: ارتباط افزودنی/اختیاری Equipment → EquipmentClass (Nullable، بدون شکستن هیچ
-// کد/Import موجودی که فقط EquipmentType رشته‌ای را می‌نویسد)
 public sealed class EquipmentClassLinkConfiguration() : Mapping<Equipment>(builder =>
 {
     builder.RestrictBy(x => x.EquipmentClassRef, x => x.EquipmentClassId);
 });
 
-// طبق بند ۹: ارتباط افزودنی/اختیاری MaintenanceStrategy (رکورد تراکنشی RCM) → MaintenanceStrategyType
 public sealed class MaintenanceStrategyTypeLinkConfiguration() : Mapping<MaintenanceStrategy>(builder =>
 {
     builder.RestrictBy(x => x.MaintenanceStrategyTypeRef, x => x.MaintenanceStrategyTypeId);

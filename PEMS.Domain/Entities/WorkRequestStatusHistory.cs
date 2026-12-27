@@ -1,8 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق الگوی WorkOrderStatusHistory: Append-only، هیچ Update/Delete روی رکورد قبلی.
-/// </summary>
 public class WorkRequestStatusHistory
 {
     public int WorkRequestStatusHistoryId { get; set; }

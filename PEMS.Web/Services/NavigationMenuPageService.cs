@@ -32,7 +32,6 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
                         + TitleOf(i, culture), Kind = i.Kind, IsActive = i.IsActive, IsSystem = i.IsSystem, VisibilityRule = i.VisibilityRule,
                         Badge = BadgeTitle(i.BadgeKey), IsFirst = n == 0, IsLast = n == siblings.Count - 1,
                     Route = i.ExternalPath ?? (i.Controller == null ? null : $"{(string.IsNullOrEmpty(i.Area) ? "" : i.Area + "/")}{i.Controller}/{i.Action}"),
-                    // a link of a definition follows the rights of its page
                     NoPermissionSignal = i.Kind == NavigationMenuItemKinds.Link && i.ExternalPath is null
                         && i.VisibilityRule == NavigationVisibilityRules.Always
                 });
@@ -80,7 +79,6 @@ public sealed class NavigationMenuPageService(INavigationMenuService menu, IActi
         if (input.BadgeKey != null && NavigationBadges.Find(input.BadgeKey) == null) return NavigationMenuResult.Fail("Nav_Err_Badge");
         var result = await menu.UpdateAsync(input);
         if (!result.Success) return result;
-        // an emptied title is the one of the definition again
         if (string.IsNullOrWhiteSpace(input.TitleEn) || string.IsNullOrWhiteSpace(input.TitleFa)) await SidebarMenuSync.ApplyAsync(services);
         return NavigationMenuResult.Ok() with { Error = "Nav_Saved" };
     }

@@ -14,13 +14,12 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
-// SCRUM-1252 (W1-A of SCRUM-1250, design §3.4c, §3.4d "Transition"): the four definition kinds (module, model, screen, workflow) live in
-// [admin].[module|model|screen|workflow], one row per slug with the published definition, and their history in [admin].[definition-version] and
-// [admin].[definition-reference]. The tables are made by the general schema applier from the admin module's shipped models. The store reads these tables
-// first and the old Definition tables as the fallback, so nothing that exists breaks. A publish of one of the four kinds is written to them (the writer
-// below), and by an install (after the shipped definitions and the schema) every published definition of the four kinds that the tables do not have yet, or
-// have older, is copied in. Only keys that are slug addresses are kept here (a module "m", a model "m.x", a screen "m.x.s" or "m.s", a workflow "m.x"); an
-// old key such as the workflow "erm-approval" stays in the old tables.
+// The four definition kinds (module, model, screen, workflow) live in [admin].[module|model|screen|workflow], one row per slug with the published definition,
+// and their history in [admin].[definition-version] and [admin].[definition-reference]. The tables are made by the general schema applier from the admin
+// module's shipped models. The store reads these tables first and the old Definition tables as the fallback, so nothing that exists breaks. A publish of one
+// of the four kinds is written to them (the writer below), and by an install (after the shipped definitions and the schema) every published definition of the
+// four kinds that the tables do not have yet, or have older, is copied in. Only keys that are slug addresses are kept here (a module "m", a model "m.x", a
+// screen "m.x.s" or "m.s", a workflow "m.x"); an old key such as the workflow "erm-approval" stays in the old tables.
 
 /// <summary>A row of one of the four definition tables, as the store reads it.</summary>
 public sealed record AdminDefinitionRow(string Kind, string Module, string? Model, string Slug, string PayloadJson, int Version,
@@ -144,11 +143,9 @@ public static class AdminDefinitionTables
         bool IsCustomized, string? Summary,
         DateTime? PublishedAtUtc, string Actor, IReadOnlyList<DefinitionRef> References);
 
-    /// <summary>
-    /// Writes one published definition: the row of its slug (updated, or inserted), its version in <c>[admin].[definition-version]</c> (the version before
-    /// it retired) and its references in <c>[admin].[definition-reference]</c>, in one transaction. False when the key is not a slug address (it stays in
-    /// the old tables only).
-    /// </summary>
+    /// <summary>Writes one published definition: the row of its slug (updated, or inserted), its version in <c>[admin].[definition-version]</c> (the version
+    /// before it retired) and its references in <c>[admin].[definition-reference]</c>, in one transaction. False when the key is not a slug address (it stays
+    /// in the old tables only).</summary>
     public static async Task<bool> WriteAsync(PEMSDbContext db, Published d, CancellationToken ct)
     {
         if (WriteCommand(d) is not { } command) return false;
@@ -156,12 +153,10 @@ public static class AdminDefinitionTables
         return true;
     }
 
-    /// <summary>
-    /// SCRUM-767: writes only the history of one published definition: its version in <c>[admin].[definition-version]</c> and its references. For a stored
-    /// container that is not served as itself (a screen headed by a page, a model headed by a record type, a module without settings): its kind's table
-    /// must not get a row (it would be served, and the start would retire it), but its change set is undone and exported by its version. False when the key
-    /// is not a slug address.
-    /// </summary>
+    /// <summary>Writes only the history of one published definition: its version in <c>[admin].[definition-version]</c> and its references. For a stored
+    /// container that is not served as itself (a screen headed by a page, a model headed by a record type, a module without settings): its kind's table must
+    /// not get a row (it would be served, and the start would retire it), but its change set is undone and exported by its version. False when the key is not
+    /// a slug address.</summary>
     public static async Task<bool> WriteVersionAsync(PEMSDbContext db, Published d, CancellationToken ct)
     {
         if (VersionCommand(d) is not { } command) return false;
@@ -173,8 +168,7 @@ public static class AdminDefinitionTables
     /// slug address. Pure.</summary>
     public static (string Sql, IReadOnlyList<object?> Parameters)? WriteCommand(Published d) => Command(d, withRow: true);
 
-    /// <summary>SCRUM-767: the batch <see cref="WriteVersionAsync"/> runs: the version and reference statements of <see cref="WriteCommand"/> alone.
-    /// Pure.</summary>
+    /// <summary>The batch <see cref="WriteVersionAsync"/> runs: the version and reference statements of <see cref="WriteCommand"/> alone. Pure.</summary>
     public static (string Sql, IReadOnlyList<object?> Parameters)? VersionCommand(Published d) => Command(d, withRow: false);
 
     private static (string Sql, IReadOnlyList<object?> Parameters)? Command(Published d, bool withRow)
@@ -248,11 +242,9 @@ public static class AdminDefinitionTables
             + $"IF @@ROWCOUNT = 0 INSERT INTO {table} ({string.Join(", ", insertColumns)}, [created-by]) VALUES ({string.Join(", ", insertValues)}, {by}); ";
     }
 
-    /// <summary>
-    /// The slugs of the row of one item as <see cref="WriteCommand"/> writes it (module, model, slug): from the key, and for a workflow its own slug from
-    /// the payload when it has one. False when the kind is not kept here or the key is not a slug address. SCRUM-1257: the change set tracker writes a
-    /// draft's version row under the same slugs, so the publish finds it.
-    /// </summary>
+    /// <summary>The slugs of the row of one item as <see cref="WriteCommand"/> writes it (module, model, slug): from the key, and for a workflow its own slug
+    /// from the payload when it has one. False when the kind is not kept here or the key is not a slug address. The change set tracker writes a draft's
+    /// version row under the same slugs, so the publish finds it.</summary>
     public static bool TryAddress(string kind, string key, string? payloadJson, out string module, out string? model, out string slug)
     {
         if (!Holds(kind) || !Slug.TryParseKey(kind, key, out module, out model, out slug)) { module = ""; model = null; slug = ""; return false; }
@@ -288,11 +280,9 @@ public static class AdminDefinitionTables
     private static string? Cut(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
 }
 
-/// <summary>
-/// SCRUM-1252: a publish or a rollback of a module, model, screen or workflow is written to its <c>[admin]</c> table (the four kinds' writes go to the new
+/// <summary>A publish or a rollback of a module, model, screen or workflow is written to its <c>[admin]</c> table (the four kinds' writes go to the new
 /// tables). Runs before the schema hook, so the schema applier reads the new model. A definition whose key is not a slug address, or a database without the
-/// admin tables yet, is left to the old tables.
-/// </summary>
+/// admin tables yet, is left to the old tables.</summary>
 public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore store) : IDefinitionPublished
 {
     public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)
@@ -300,13 +290,13 @@ public sealed class AdminDefinitionWriter(PEMSDbContext db, DefinitionStore stor
         if (appKey != "core" || !AdminDefinitionTables.Holds(kind) || !Slug.TryParseKey(kind, key, out _, out _, out _) || !db.Database.IsSqlServer())
             return [];
         if (!await AdminDefinitionTables.ReadyAsync(db, ct)) return [];
-        // SCRUM-1315: what the store serves under (kind, key): the container that holds it (its head), else its own row (never a container as itself)
+        // What the store serves under (kind, key): the container that holds it (its head), else its own row (never a container as itself)
         var held = (await store.SectionsAsync(ct)).Find(kind, key, appKey);
         var (rowKind, rowKey) = held is null ? (kind, key) : (held.ContainerKind, held.ContainerKey);
         var def = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
             .FirstOrDefaultAsync(d => d.AppKey == appKey && d.Kind == rowKind && d.Key == rowKey, ct);
         if (def?.PublishedVersion is not { } v) return [];
-        // SCRUM-767: a container that is not served as itself: only its version, so its change set can be undone and exported; its kind's table gets no row
+        // A container that is not served as itself: only its version, so its change set can be undone and exported; its kind's table gets no row
         if (held is null && DefinitionSections.IsStoredContainer(kind, v.PayloadJson))
             await AdminDefinitionTables.WriteVersionAsync(db, AdminDefinitionSync.From(def, v, actor), ct);
         else await AdminDefinitionTables.WriteAsync(db, held is null ? AdminDefinitionSync.From(def, v, actor)

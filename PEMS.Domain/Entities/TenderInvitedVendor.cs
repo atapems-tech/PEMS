@@ -2,11 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// فروشنده‌ی دعوت‌شده به یک Tender - QualificationConfirmed یک عکس‌فوری (snapshot) از وضعیت
-/// صلاحیت فروشنده در لحظه‌ی دعوت است (نه یک ارجاع زنده)، تا تغییر بعدی وضعیت Vendor سابقه‌ی
-/// تاریخی را تحریف نکند.
-/// </summary>
 public class TenderInvitedVendor : BaseEntity
 {
     public int TenderInvitedVendorId { get; set; }

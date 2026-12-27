@@ -2,11 +2,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// تاریخچه‌ی غیرقابل‌حذف تغییرات استراتژی/تخصیص (چه کسی، چه زمانی، قبل/بعد). Append-only:
-/// هیچ مسیر کدی نباید این ردیف‌ها را ویرایش یا حذف کند. (AuditLog سراسری هم تغییرات خام را ثبت
-/// می‌کند؛ این جدول رویدادهای چرخه‌عمر را با معنای کسب‌وکاری برای نمایش در UI نگه می‌دارد.)
-/// </summary>
+/// <summary>تاریخچه‌ی غیرقابل‌حذف تغییرات استراتژی/تخصیص (چه کسی، چه زمانی، قبل/بعد). Append-only: هیچ مسیر کدی نباید این ردیف‌ها را ویرایش یا حذف کند.
+/// (AuditLog سراسری هم تغییرات خام را ثبت می‌کند؛ این جدول رویدادهای چرخه‌عمر را با معنای کسب‌وکاری برای نمایش در UI نگه می‌دارد.)</summary>
 public class MaintenanceStrategyHistory
 {
     public int MaintenanceStrategyHistoryId { get; set; }
@@ -29,7 +26,6 @@ public class MaintenanceStrategyHistory
     [MaxLength(20)]
     public string? ToStatus { get; set; }
 
-    // هر خط: "Field: old -> new"
     public string? ChangesSummary { get; set; }
 
     [MaxLength(1000)]

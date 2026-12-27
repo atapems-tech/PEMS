@@ -11,14 +11,12 @@ public sealed record StartLockOptions(TimeSpan Wait)
     public static readonly StartLockOptions Default = new(TimeSpan.FromMinutes(10));
 }
 
-/// <summary>
-/// SCRUM-1359: one start at a time per database. The steps of a start (migrations, system definitions, module data, seeders, the cut-overs) are each
-/// idempotent, but most of them read first and write after, so two instances that start together on one database could both find a row missing and both
-/// write it (a duplicate definition stops the second start; a cut-over could carry a history twice). The lock is a SQL Server application lock owned by a
-/// session of its own (<c>sp_getapplock</c>, resource <see cref="Resource"/>): the second instance waits until the first has finished, then runs the same
-/// steps and finds everything applied. EF Core's own migration lock covers the migrations only. Not SQL Server, no connection string, or a server that
-/// cannot be reached: no lock, the start goes on as before (the steps report the database themselves).
-/// </summary>
+/// <summary>One start at a time per database. The steps of a start (migrations, system definitions, module data, seeders, the cut-overs) are each idempotent,
+/// but most of them read first and write after, so two instances that start together on one database could both find a row missing and both write it (a
+/// duplicate definition stops the second start; a cut-over could carry a history twice). The lock is a SQL Server application lock owned by a session of its
+/// own (<c>sp_getapplock</c>, resource <see cref="Resource"/>): the second instance waits until the first has finished, then runs the same steps and finds
+/// everything applied. EF Core's own migration lock covers the migrations only. Not SQL Server, no connection string, or a server that cannot be reached: no
+/// lock, the start goes on as before (the steps report the database themselves).</summary>
 public sealed class StartLock : IAsyncDisposable
 {
     /// <summary>The lock resource; one name for every step of a start, so the steps of two instances never interleave.</summary>
@@ -41,9 +39,8 @@ public sealed class StartLock : IAsyncDisposable
     /// <summary>True while this instance holds the lock; false for the no-lock cases above.</summary>
     public bool Held => _connection is not null;
 
-    /// <summary>
-    /// What a return code of <c>sp_getapplock</c> means for the start: null when the lock is held (0: at once, 1: after waiting), else why it is not. Pure.
-    /// </summary>
+    /// <summary>What a return code of <c>sp_getapplock</c> means for the start: null when the lock is held (0: at once, 1: after waiting), else why it is
+    /// not. Pure.</summary>
     public static string? Refusal(int code, TimeSpan wait) => code switch
     {
         0 or 1 => null,
@@ -58,10 +55,8 @@ public sealed class StartLock : IAsyncDisposable
     public static Task<StartLock> AcquireAsync(DbContext db, StartLockOptions? options, ILogger? logger, CancellationToken ct = default)
         => AcquireAsync(db.Database.IsSqlServer() ? db.Database.GetConnectionString() : null, options, logger, ct);
 
-    /// <summary>
-    /// Waits for the lock and holds it until the result is disposed. Throws when another instance still holds it after the wait (<see cref="Refusal"/>): a
-    /// start that went on without the lock would run its steps between the other one's.
-    /// </summary>
+    /// <summary>Waits for the lock and holds it until the result is disposed. Throws when another instance still holds it after the wait (<see
+    /// cref="Refusal"/>): a start that went on without the lock would run its steps between the other one's.</summary>
     public static async Task<StartLock> AcquireAsync(string? connectionString, StartLockOptions? options, ILogger? logger, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(connectionString)) return new StartLock(null, logger);
@@ -110,7 +105,6 @@ public sealed class StartLock : IAsyncDisposable
         }
         catch (Exception ex) when (ex is SqlException or InvalidOperationException)
         {
-            // the session ends with the connection below, and the lock with it
             _logger?.LogDebug(ex, "The start lock was not released by name; closing its connection releases it.");
         }
         finally

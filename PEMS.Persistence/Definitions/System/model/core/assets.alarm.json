@@ -10,6 +10,7 @@
     "storage": {
       "adopt": {
         "entity": "Alarm",
+        "table": { "name": "Alarms", "key": "AlarmId" },
         "same": ["instrument", "alarm-tag", "alarm-type", "priority", "set-point", "unit", "description", "action"],
         "write": true,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }

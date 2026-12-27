@@ -41,7 +41,7 @@ SECTION_ORDER = {
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
-    "module": ["module", "shared", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions", "components"],
+    "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions", "components"],
 }
 
 # Old payload property -> (section, property in the section; None = the whole section). Extensible: an unknown property stops the run, so a
@@ -136,10 +136,15 @@ def origin_is_spare(container: dict) -> bool:
     return said["kind"] != "workflow" or all((prop in said["props"]) == (prop in left["props"]) for prop in ("stages", "legacy"))
 
 
+def written_out(container: dict) -> dict:
+    """The container with every short shape written out."""
+    return model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(shared_pieces.whole(container))))))
+
+
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
-    container = model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(shared_pieces.whole(container))))))
+    container = written_out(container)
     kind, payload = container["kind"], model_sections.whole(container["payload"])
     origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")

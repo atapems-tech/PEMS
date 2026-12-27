@@ -43,7 +43,7 @@ public sealed record RollbackInput(int? ToVersion);
 /// <summary>One finding of an impact check: severity safe, warning or blocked, the pointer (into the payload or the missing target) and the message.</summary>
 public sealed record ImpactItemResource(string Severity, string Path, string Message);
 
-/// <summary>The verdict of a precheck (SCRUM-785, 789): allowed, warnings or blocked, with the findings.</summary>
+/// <summary>The verdict of a precheck (789): allowed, warnings or blocked, with the findings.</summary>
 public sealed record ImpactReportResource(string Verdict, IReadOnlyList<ImpactItemResource> Items)
 {
     public static ImpactReportResource From(ImpactReport r)
@@ -113,7 +113,7 @@ public sealed record DefinitionVersionPayloadResource(DefinitionVersionResource 
 /// <summary>One difference between the customer's published payload and the shipped one (JSON Pointer, what happened, both values as JSON text).</summary>
 public sealed record DefinitionDiffEntryResource(string Pointer, string Change, string? Published, string? Shipped);
 
-/// <summary>What a product update did to a customised definition (SCRUM-448).</summary>
+/// <summary>What a product update did to a customised definition.</summary>
 public sealed record DefinitionUpstreamResource(bool Customized, bool UpstreamChanged, int? ShippedVersion, int? BasedOnShippedVersion, int? PublishedVersion,
     IReadOnlyList<DefinitionDiffEntryResource> Diff, bool Truncated)
 {

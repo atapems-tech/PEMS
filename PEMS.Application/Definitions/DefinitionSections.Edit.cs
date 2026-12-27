@@ -98,8 +98,9 @@ public static partial class DefinitionSections
             {
                 var (section, property) = place.Key;
                 var name = place.Select(r => r.Key).FirstOrDefault(flat.ContainsKey);
-                if (name is not null && property is not null && payload[section] is JsonObject written && !written.ContainsKey(property)
-                    && JsonNode.DeepEquals(before[name], flat[name])) continue;   // the section says it in its short form
+                if (name is not null && property is not null && JsonNode.DeepEquals(before[name], flat[name])
+                    && (payload[section] is JsonObject written ? !written.ContainsKey(property) : !payload.ContainsKey(section)))
+                    continue;   // the section says it in its short form, or the module does
                 if (name is null)
                 {
                     // a record workflow's legacy is the converter's stage map, not a property of the old document: it stays
@@ -133,14 +134,15 @@ public static partial class DefinitionSections
         return null;
     }
 
-    /// <summary>A section that is one shared piece and is edited no longer is that piece: it is written out, property by property, before the edit goes
-    /// in.</summary>
+    /// <summary>A section that is one shared piece, or that the module gives, and is edited no longer is that piece: it is written out, property by property,
+    /// before the edit goes in.</summary>
     private static void WriteOutPieces(JsonObject payload, IReadOnlyDictionary<string, (string Section, string? Property)> rows, JsonObject before,
         JsonObject flat)
     {
         foreach (var section in rows.Where(r => r.Value.Property is not null).GroupBy(r => r.Value.Section, StringComparer.Ordinal))
         {
-            if (payload[section.Key] is not JsonObject written || !written.ContainsKey(SharedPieces.Use)) continue;
+            var given = !payload.ContainsKey(section.Key) && section.Any(r => before[r.Key] is not null);
+            if (!given && (payload[section.Key] is not JsonObject written || !written.ContainsKey(SharedPieces.Use))) continue;
             if (section.All(r => JsonNode.DeepEquals(before[r.Key], flat[r.Key]))) continue;
             payload[section.Key] = new JsonObject(section.Where(r => before[r.Key] is not null).DistinctBy(r => r.Value.Property)
                 .Select(r => KeyValuePair.Create(r.Value.Property!, before[r.Key]?.DeepClone())));
@@ -211,6 +213,7 @@ public static partial class DefinitionSections
                         Unknown(items[i], name, [list, i.ToString(System.Globalization.CultureInfo.InvariantCulture)], inside, $"{at}/{list}/{i}");
                 continue;
             }
+            if (kind == Module && name == ModulePieces.Access) continue;   // read whole by ModulePieces
             if (kind == Module && name == "contents") { Unknown(value, name, [], ModuleContents.Lists.Keys.ToHashSet(StringComparer.Ordinal), at); continue; }
             if (name == kind)
             {

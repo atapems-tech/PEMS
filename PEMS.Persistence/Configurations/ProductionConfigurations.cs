@@ -27,8 +27,7 @@ public sealed class ProductionOrderConfiguration() : Mapping<ProductionOrder>(bu
     builder.Length(20, x => x.Status);
     builder.Stored("decimal(18,3)", x => x.PlannedQuantity);
 
-    // طبق بند ۲۵ سند فاز (Concurrency): جلوگیری از شماره‌ی سفارش تکراری در سطح دیتابیس،
-    // نه فقط بررسی سمت اپلیکیشن.
+    // a check in the program alone cannot stop two requests at the same time
     builder.HasIndex(x => x.OrderNumber).IsUnique();
     builder.HasIndex(x => x.Status);
 

@@ -7,12 +7,9 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق CMMS Production Baseline v1 بند P0-04: افزایش شماره با یک UPDATE...OUTPUT اتمیک روی
-/// دیتابیس انجام می‌شود - نه با خواندن Count() در حافظه و نوشتن دوباره (که چون EnableRetryOnFailure
-/// روشن است، مثل الگوی موجود در MDRImportService.CommitBatchAsync داخل یک تراکنش صریح با
-/// CreateExecutionStrategy اجرا می‌شود تا در صورت Retry، عملیات غیر-Idempotent دوبار اجرا نشود).
-/// </summary>
+/// <summary>افزایش شماره با یک UPDATE...OUTPUT اتمیک روی دیتابیس انجام می‌شود - نه با خواندن Count() در حافظه و نوشتن دوباره (که چون EnableRetryOnFailure
+/// روشن است، مثل الگوی موجود در MDRImportService.CommitBatchAsync داخل یک تراکنش صریح با CreateExecutionStrategy اجرا می‌شود تا در صورت Retry، عملیات
+/// غیر-Idempotent دوبار اجرا نشود).</summary>
 public class NumberingService : INumberingService
 {
     private readonly PEMSDbContext _context;
@@ -43,7 +40,6 @@ public class NumberingService : INumberingService
         _clock = clock ?? TimeProvider.System;
     }
 
-    /// <summary>The column holds 20 letters.</summary>
     private static string Prefix(string documentType) => documentType.Length <= 20 ? documentType : documentType[..20];
 
     public async Task<string> ResolveNumberAsync(string documentType, string? enteredNumber, int? projectId = null, int? disciplineId = null)
@@ -129,7 +125,6 @@ public class NumberingService : INumberingService
             if (updated.Count > 0)
                 return updated[0];
 
-            // ردیف هنوز برای این (DocumentType, ScopeKey) ساخته نشده - اولین استفاده.
             try
             {
                 _context.NumberingSequences.Add(new NumberingSequence
@@ -147,8 +142,6 @@ public class NumberingService : INumberingService
             }
             catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex) && attempt < maxAttempts && !ambient)
             {
-                // هم‌زمان یک درخواست دیگر همین ردیف را ساخت؛ دور بعد UPDATE موفق می‌شود.
-                // (در تراکنش مشترک فراخوان، Clear() موجودیت‌های فراخوان را هم می‌پراند؛ آنجا خطا بالا می‌رود و فراخوان کل تراکنش را دوباره اجرا می‌کند.)
                 _context.ChangeTracker.Clear();
             }
         }

@@ -7,10 +7,8 @@ using PEMS.Web.Resources;
 
 namespace PEMS.Web.Security.Uploads;
 
-/// <summary>
-/// Declares what an upload action accepts (SCRUM-202). Every action that receives a file must carry it (method or
-/// controller); <see cref="UploadGuardFilter"/> refuses files sent to an action without it.
-/// </summary>
+/// <summary>Declares what an upload action accepts. Every action that receives a file must carry it (method or controller); <see cref="UploadGuardFilter"/>
+/// refuses files sent to an action without it.</summary>
 [AttributeUsage(AttributeTargets.Method | AttributeTargets.Class, Inherited = true)]
 public sealed class UploadPolicyAttribute : Attribute
 {
@@ -18,21 +16,16 @@ public sealed class UploadPolicyAttribute : Attribute
     public UploadProfile Profile { get; }
 }
 
-/// <summary>
-/// SCRUM-596: on the generic hosts (<c>/f</c>, <c>/a</c>) the profile of an upload is not fixed in code: the action definition names it
-/// (<c>file.upload</c>, parameter <c>profile</c>) and the handler runs the same <see cref="IUploadGuard"/> before anything is stored. A file that no
-/// <c>file.upload</c> step reads is never saved, so the filter lets the request through.
-/// </summary>
+/// <summary>On the generic hosts (<c>/f</c>, <c>/a</c>) the profile of an upload is not fixed in code: the action definition names it (<c>file.upload</c>,
+/// parameter <c>profile</c>) and the handler runs the same <see cref="IUploadGuard"/> before anything is stored. A file that no <c>file.upload</c> step reads
+/// is never saved, so the filter lets the request through.</summary>
 [AttributeUsage(AttributeTargets.Method)]
 public sealed class DefinitionUploadPolicyAttribute : Attribute;
 
-/// <summary>
-/// Global MVC filter (registered in StartMvc.cs): every file of every multipart request goes through
-/// <see cref="IUploadGuard"/> before model binding, so no controller can skip the allowlist, size limit, content check
-/// and malware-scan hook. It runs after authentication and antiforgery (resource filters follow authorization filters).
-/// A rejected request never reaches the action: a page post gets the message as TempData["Error"] and goes back to the
-/// page it came from; a fetch/AJAX or /api call gets 400 with the message.
-/// </summary>
+/// <summary>Global MVC filter (registered in StartMvc.cs): every file of every multipart request goes through <see cref="IUploadGuard"/> before model
+/// binding, so no controller can skip the allowlist, size limit, content check and malware-scan hook. It runs after authentication and antiforgery (resource
+/// filters follow authorization filters). A rejected request never reaches the action: a page post gets the message as TempData["Error"] and goes back to the
+/// page it came from; a fetch/AJAX or /api call gets 400 with the message.</summary>
 public sealed class UploadGuardFilter : IAsyncResourceFilter
 {
     public async Task OnResourceExecutionAsync(ResourceExecutingContext context, ResourceExecutionDelegate next)

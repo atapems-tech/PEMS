@@ -461,6 +461,7 @@
     "storage": {
       "adopt": {
         "entity": "Letter",
+        "table": { "name": "Letters", "key": "LetterId" },
         "same": [
           "letter-number",
           "letter-type",
