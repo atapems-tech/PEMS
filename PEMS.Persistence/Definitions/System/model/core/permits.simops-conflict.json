@@ -58,7 +58,9 @@
         "optional": true,
         "permission": "Simops.Create",
         "values": { "a": "step:first.permit-type", "b": "step:second.permit-type" }
-      }
+      },
+      "conflict-id": { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
+      "permit-id": { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }
     },
     "storage": {
       "adopt": {
@@ -162,12 +164,11 @@
         "submitLabel": { "en": "Accept the risk", "fa": "پذیرش ریسک" },
         "warnOnLeave": true,
         "step": { "take": "accept-risk", "permission": "Simops.AcceptRisk", "values": { "reason": "field:justification" } },
+        "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
         "save": {
-          "title": { "en": "Accept the risk", "fa": "پذیرش ریسک" },
-          "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.AcceptRisk",
-          "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
           "steps": [
             { "use": "ask-the-permit-rules", "values": { "case": "literal:accept" } },
             { "use": "permits.allowed-by-the-permit-rules" },
@@ -190,31 +191,22 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }
-        ]
+        "fields": [{ "use": "conflict-id" }, { "use": "permit-id" }, { "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }]
       },
       "simops-confirm": {
         "title": { "en": "Confirm the SIMOPS conflict", "fa": "تأیید تعارض SIMOPS" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "warnOnLeave": true,
         "step": { "take": "confirm", "permission": "Simops.Confirm", "values": { "reason": "field:reason" } },
+        "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "Simops", "action": "Confirm" },
         "save": {
-          "title": { "en": "Confirm a conflict", "fa": "تأیید تعارض" },
-          "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Confirm",
-          "stepUp": { "resource": "Simops", "action": "Confirm" },
           "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }, { "use": "the-conflict" }, { "use": "conflict-of-this-permit" }]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "reason", "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "conflict-id" }, { "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "simops-create": {
         "title": { "en": "Raise a SIMOPS conflict", "fa": "ثبت تعارض SIMOPS" },
@@ -299,22 +291,18 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "otherPermitId", "kind": "number", "label": { "en": "The other permit id", "fa": "شناسه‌ی مجوز دیگر" }, "required": true }
-        ]
+        "fields": [{ "use": "permit-id" }, { "name": "otherPermitId", "kind": "number", "label": { "en": "The other permit id", "fa": "شناسه‌ی مجوز دیگر" }, "required": true }]
       },
       "simops-resolve": {
         "title": { "en": "Resolve the SIMOPS conflict", "fa": "رفع تعارض SIMOPS" },
         "submitLabel": { "en": "Resolve", "fa": "رفع" },
         "warnOnLeave": true,
         "step": { "take": "resolve", "permission": "Simops.Resolve", "values": { "reason": "field:resolutionNotes" } },
+        "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "Simops", "action": "Resolve" },
         "save": {
-          "title": { "en": "Resolve a conflict", "fa": "رفع تعارض" },
-          "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Resolve",
-          "stepUp": { "resource": "Simops", "action": "Resolve" },
           "steps": [
             { "use": "ask-the-permit-rules", "values": { "case": "literal:resolve" } },
             { "use": "permits.allowed-by-the-permit-rules" },
@@ -333,8 +321,8 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
+          { "use": "conflict-id" },
+          { "use": "permit-id" },
           { "field": "resolution-notes", "label": { "en": "Resolution notes", "fa": "شرح رفع" }, "kind": "textArea", "maxLength": 2000, "required": true, "span": null }
         ]
       }

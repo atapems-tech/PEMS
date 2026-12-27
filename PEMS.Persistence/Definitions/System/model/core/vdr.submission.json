@@ -10,6 +10,11 @@
   },
   "payload": {
     "model": { "module": "vdr", "slug": "submission", "titleField": "vendor-transmittal-no" },
+    "shared": {
+      "submission-id": { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
+      "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
+      "of-this-item": { "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }
+    },
     "storage": {
       "adopt": {
         "entity": "VDRSubmission",
@@ -344,11 +349,7 @@
             }
           ]
         },
-        "fields": [
-          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
-          { "name": "file", "kind": "file", "required": true }
-        ]
+        "fields": [{ "use": "item-id" }, { "use": "submission-id" }, { "name": "file", "kind": "file", "required": true }]
       },
       "vdr-reply-sheet": {
         "title": { "en": "Upload the reply sheet", "fa": "بارگذاری برگه پاسخ" },
@@ -385,11 +386,7 @@
             }
           ]
         },
-        "fields": [
-          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
-          { "name": "file", "kind": "file", "required": true }
-        ]
+        "fields": [{ "use": "item-id" }, { "use": "submission-id" }, { "name": "file", "kind": "file", "required": true }]
       },
       "vdr-submission-file": {
         "title": { "en": "Upload a file to a submission", "fa": "بارگذاری فایل برای ارسال" },
@@ -430,11 +427,7 @@
             {
               "handler": "record.update",
               "when": "values.kind == 'Main' && !isEmpty(steps.Mainatt.id)",
-              "parameters": {
-                "gate": "edit",
-                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }],
-                "map": { "file": "main-file" }
-              },
+              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "file": "main-file" } },
               "values": { "id": "field:submissionId", "file": "step:Mainatt.id", "vdrItemId": "field:vdrItemId" }
             },
             {
@@ -468,11 +461,7 @@
             {
               "handler": "record.update",
               "when": "values.kind == 'CommentSheet' && !isEmpty(steps.CommentSheetatt.id)",
-              "parameters": {
-                "gate": "edit",
-                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }],
-                "map": { "file": "comment-sheet-file" }
-              },
+              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "file": "comment-sheet-file" } },
               "values": { "id": "field:submissionId", "file": "step:CommentSheetatt.id", "vdrItemId": "field:vdrItemId" }
             },
             {
@@ -506,17 +495,13 @@
             {
               "handler": "record.update",
               "when": "values.kind == 'ReplySheet' && !isEmpty(steps.ReplySheetatt.id)",
-              "parameters": {
-                "gate": "edit",
-                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }],
-                "map": { "file": "reply-sheet-file" }
-              },
+              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "file": "reply-sheet-file" } },
               "values": { "id": "field:submissionId", "file": "step:ReplySheetatt.id", "vdrItemId": "field:vdrItemId" }
             }
           ]
         },
         "fields": [
-          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
+          { "use": "item-id" },
           { "field": "revision-no", "name": "submissionId", "kind": "select", "optionsFrom": "vdr-submission-options-opts", "optionsArgs": { "id": "vdrItemId" } },
           {
             "name": "kind",
@@ -543,11 +528,7 @@
             {
               "as": "check",
               "handler": "record.update",
-              "parameters": {
-                "gate": "edit",
-                "deny": [{ "when": "number(values.vdrItemId) != row['vdr-item']", "message": { "fa": "ارسال پیدا نشد.", "en": "The submission was not found." } }],
-                "map": { "vdrItem": "vdr-item" }
-              },
+              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "vdrItem": "vdr-item" } },
               "values": { "id": "field:submissionId", "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" }
             },
             {
@@ -577,8 +558,8 @@
         },
         "columns": 1,
         "fields": [
-          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          { "name": "submissionId", "kind": "number", "label": { "en": "Submission", "fa": "ارسال" }, "required": true, "hidden": true },
+          { "use": "item-id" },
+          { "use": "submission-id" },
           {
             "name": "file",
             "kind": "file",

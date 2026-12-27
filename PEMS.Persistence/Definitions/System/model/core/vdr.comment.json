@@ -10,6 +10,10 @@
   },
   "payload": {
     "model": { "module": "vdr", "slug": "comment", "titleField": "comment-no" },
+    "shared": {
+      "comment-id": { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
+      "item-id": { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null }
+    },
     "storage": {
       "adopt": {
         "entity": "DocumentComment",
@@ -306,11 +310,7 @@
           "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [{ "handler": "record.update", "id": "field:commentId", "writes": ["action-status"] }]
         },
-        "fields": [
-          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
-          { "field": "action-status", "required": true, "maxLength": null }
-        ]
+        "fields": [{ "use": "item-id" }, { "use": "comment-id" }, { "field": "action-status", "required": true, "maxLength": null }]
       },
       "vdr-comment-add": {
         "title": { "en": "Add a comment", "fa": "افزودن نظر" },
@@ -350,7 +350,7 @@
           ]
         },
         "fields": [
-          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
+          { "use": "item-id" },
           { "field": "page-number", "hidden": true },
           { "field": "pin-x", "kind": "text", "hidden": true },
           { "field": "pin-y", "kind": "text", "hidden": true },
@@ -395,8 +395,8 @@
           ]
         },
         "fields": [
-          { "field": "vdr-item", "label": { "en": "Item", "fa": "مدرک" }, "kind": "number", "hidden": true, "optionsFrom": null },
-          { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
+          { "use": "item-id" },
+          { "use": "comment-id" },
           {
             "name": "responseText",
             "label": { "en": "Vendor reply (optional if a file is attached)", "fa": "پاسخ فروشنده (اختیاری اگر فایل پیوست شود)" },
@@ -417,7 +417,7 @@
         },
         "fields": [
           { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
-          { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
+          { "use": "comment-id" },
           { "field": "action-status", "required": true }
         ]
       },
@@ -441,7 +441,7 @@
         },
         "fields": [
           { "field": "vdr-item", "name": "documentId", "kind": "number", "hidden": true, "optionsFrom": null },
-          { "field": "comment-text", "name": "commentId", "kind": "number", "hidden": true, "maxLength": null },
+          { "use": "comment-id" },
           { "field": "response-text", "required": true, "maxLength": null }
         ]
       },

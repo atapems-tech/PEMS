@@ -491,10 +491,9 @@
         "title": { "en": "Cancel the transmittal", "fa": "لغو ترنسمیتال" },
         "submitLabel": { "en": "Cancel the transmittal", "fa": "لغو ترنسمیتال" },
         "step": "cancel",
+        "success": { "fa": "ترانسمیتال لغو شد.", "en": "Transmittal cancelled" },
+        "redirect": "/p/transmittal-details?id={id}",
         "save": {
-          "title": { "fa": "لغو ترنسمیتال", "en": "Cancel a transmittal" },
-          "success": { "fa": "ترانسمیتال لغو شد.", "en": "Transmittal cancelled" },
-          "redirect": "/p/transmittal-details?id={id}",
           "steps": [
             {
               "as": "reason",
@@ -508,22 +507,14 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Transmittal", "fa": "ترنسمیتال" }, "required": true, "hidden": true },
-          { "name": "reason", "required": true }
-        ]
+        "fields": [{ "name": "reason", "required": true }]
       },
       "transmittal-mark-sent": {
         "title": { "en": "Mark as sent", "fa": "ثبت ارسال" },
-        "submitLabel": { "en": "Mark as sent", "fa": "ثبت ارسال" },
         "step": { "take": "send", "values": { "responseDueWorkingDays": "field:responseDueWorkingDays" } },
-        "save": {
-          "title": { "fa": "علامت ارسال", "en": "Mark as sent" },
-          "success": { "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.", "en": "Transmittal marked as Sent" },
-          "redirect": "/p/transmittal-details?id={id}"
-        },
+        "success": { "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.", "en": "Transmittal marked as Sent" },
+        "redirect": "/p/transmittal-details?id={id}",
         "fields": [
-          { "name": "id", "label": { "en": "Transmittal", "fa": "ترنسمیتال" }, "kind": "number", "required": true, "hidden": true },
           {
             "name": "responseDueWorkingDays",
             "label": { "en": "Response due (working days)", "fa": "مهلت پاسخ (روز کاری)" },
@@ -549,10 +540,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Transmittal", "fa": "ترنسمیتال" }, "required": true, "hidden": true },
-          { "field": "response-note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "text", "span": null }
-        ]
+        "fields": ["id", { "field": "response-note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "text", "span": null }]
       }
     },
     "detail": {

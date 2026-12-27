@@ -306,10 +306,9 @@
         "submitLabel": { "en": "Invalidate", "fa": "ابطال" },
         "warnOnLeave": true,
         "step": { "take": "invalidate", "permission": "GasTest.Invalidate", "values": { "reason": "field:reason" } },
+        "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
+        "redirect": "/p/permit-details?id={permitId}",
         "save": {
-          "title": { "en": "Invalidate a gas test", "fa": "ابطال تست گاز" },
-          "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "GasTest.Invalidate",
           "steps": [
             {

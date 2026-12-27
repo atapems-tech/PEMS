@@ -18,7 +18,8 @@
         },
         { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
         { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-      ]
+      ],
+      "query-id": { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true }
     },
     "menu": {
       "in": "sec.correspondence",
@@ -309,7 +310,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true }]
+        "fields": [{ "use": "query-id" }]
       },
       "technical-query-reopen": {
         "title": { "en": "Reopen", "fa": "بازگشایی" },
@@ -329,10 +330,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "query-id" }, { "name": "reason", "required": true, "maxLength": 1000 }]
       },
       "technical-query-respond": {
         "title": { "en": "Respond", "fa": "پاسخ" },
@@ -372,7 +370,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true },
+          { "use": "query-id" },
           { "field": "response-text", "label": { "en": "Response", "fa": "متن پاسخ" }, "kind": "text", "required": true, "maxLength": 4000, "span": null }
         ]
       },
@@ -389,7 +387,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "technicalQueryId", "kind": "number", "label": { "en": "TQ id", "fa": "شناسه‌ی TQ" }, "required": true },
+          { "use": "query-id" },
           { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
         ]

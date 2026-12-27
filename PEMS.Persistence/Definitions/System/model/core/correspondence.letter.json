@@ -91,7 +91,7 @@
         "recordType": "correspondence.letter-user-state",
         "match": { "letter": "letterId" },
         "where": { "user": "$userId", "trashed": true, "purged": false },
-        "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
+        "missing": { "use": "nothing-to-change" },
         "values": { "letterId": "field:id" }
       },
       "chosen-tag": {
@@ -434,7 +434,9 @@
         "senderName": "sender",
         "senderTitle": "sender-title"
       },
-      "number-and-subject": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" }
+      "number-and-subject": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
+      "letter-not-found": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." },
+      "nothing-to-change": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." }
     },
     "menu": {
       "links": [
@@ -1786,11 +1788,7 @@
             "redirect": "/p/letters",
             "redirectBack": true,
             "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               { "use": "my-star" },
               { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "recordType": "correspondence.letter-star", "id": "step:star.id" },
               {
@@ -1812,11 +1810,7 @@
             "redirect": "/p/letters",
             "redirectBack": true,
             "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               { "use": "my-state-of-the-letter" },
               {
                 "as": "put",
@@ -1835,11 +1829,7 @@
             "redirect": "/p/letters",
             "redirectBack": true,
             "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               { "use": "my-state-of-the-letter" },
               {
                 "as": "put",
@@ -1862,11 +1852,7 @@
             "redirect": "/p/letters",
             "redirectBack": true,
             "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               {
                 "as": "mine",
                 "handler": "record.read",
@@ -1877,7 +1863,7 @@
                   "is-read": false,
                   "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
                 },
-                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
+                "missing": { "use": "nothing-to-change" },
                 "values": { "letterId": "field:id" }
               },
               {
@@ -2257,11 +2243,7 @@
             "permission": "Correspondence.View",
             "success": { "fa": "انجام شد.", "en": "Done." },
             "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               {
                 "as": "on",
                 "handler": "record.save",
@@ -2278,11 +2260,7 @@
             "permission": "Correspondence.View",
             "success": { "fa": "انجام شد.", "en": "Done." },
             "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               { "use": "my-star" },
               { "as": "off", "handler": "record.delete", "when": "steps.star.found == 'true'", "recordType": "correspondence.letter-star", "id": "step:star.id" }
             ]
@@ -2355,7 +2333,7 @@
                 "recordType": "correspondence.letter-user-state",
                 "match": { "letter": "letterId" },
                 "where": { "user": "$userId", "archived": true },
-                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
+                "missing": { "use": "nothing-to-change" },
                 "values": { "letterId": "field:id" }
               },
               {
@@ -2373,11 +2351,7 @@
             "permission": "Correspondence.View",
             "success": { "fa": "انجام شد.", "en": "Done." },
             "steps": [
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               {
                 "as": "mine",
                 "handler": "record.read",
@@ -2388,7 +2362,7 @@
                   "is-read": true,
                   "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
                 },
-                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
+                "missing": { "use": "nothing-to-change" },
                 "values": { "letterId": "field:id" }
               },
               {
@@ -2407,11 +2381,7 @@
             "success": { "fa": "انجام شد.", "en": "Done." },
             "steps": [
               { "use": "chosen-tag" },
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               {
                 "as": "link",
                 "handler": "record.save",
@@ -2429,17 +2399,13 @@
             "success": { "fa": "انجام شد.", "en": "Done." },
             "steps": [
               { "use": "chosen-tag" },
-              {
-                "as": "letter",
-                "handler": "record.read",
-                "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-              },
+              { "as": "letter", "handler": "record.read", "missing": { "use": "letter-not-found" } },
               {
                 "as": "link",
                 "handler": "record.read",
                 "recordType": "correspondence.letter-tag",
                 "match": { "letter": "letterId", "tag": "tagId" },
-                "missing": { "fa": "برای نامه‌های انتخاب‌شده چیزی برای تغییر نیست.", "en": "Nothing to change for the selected letters." },
+                "missing": { "use": "nothing-to-change" },
                 "values": { "letterId": "field:id", "tagId": "field:tagId" }
               },
               { "as": "off", "handler": "record.delete", "recordType": "correspondence.letter-tag", "id": "step:link.id" }
@@ -2580,11 +2546,10 @@
           { "label": { "en": "Previous versions", "fa": "نسخه‌های قبلی" }, "href": "/p/letter-history?id={letterId}" }
         ],
         "step": { "take": "resubmit", "id": "letterId" },
+        "success": { "en": "Letter revised and resubmitted for review.", "fa": "نامه اصلاح و دوباره برای بازبینی ارسال شد." },
+        "redirect": "/p/letter-details?id={letterId}",
         "save": {
-          "title": { "en": "Revise and resubmit the letter", "fa": "اصلاح و ارسال مجدد نامه" },
           "permission": "Correspondence.View",
-          "success": { "en": "Letter revised and resubmitted for review.", "fa": "نامه اصلاح و دوباره برای بازبینی ارسال شد." },
-          "redirect": "/p/letter-details?id={letterId}",
           "steps": [
             {
               "as": "text",
@@ -2624,7 +2589,6 @@
           }
         },
         "fields": [
-          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true },
           {
             "name": "returnReason",
@@ -2646,12 +2610,7 @@
           "success": { "en": "Recipient added.", "fa": "گیرنده افزوده شد." },
           "redirect": "/p/letter-details?id={letterId}",
           "steps": [
-            {
-              "as": "letter",
-              "handler": "record.read",
-              "id": "field:letterId",
-              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-            },
+            { "as": "letter", "handler": "record.read", "id": "field:letterId", "missing": { "use": "letter-not-found" } },
             {
               "as": "who",
               "handler": "record.create",
@@ -2696,12 +2655,7 @@
           "success": { "en": "Tag attached.", "fa": "برچسب افزوده شد." },
           "redirect": "/p/letter-details?id={letterId}",
           "steps": [
-            {
-              "as": "letter",
-              "handler": "record.read",
-              "id": "field:letterId",
-              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-            },
+            { "as": "letter", "handler": "record.read", "id": "field:letterId", "missing": { "use": "letter-not-found" } },
             {
               "as": "chosen",
               "handler": "record.read",
@@ -2849,12 +2803,7 @@
           "success": { "en": "Tag removed.", "fa": "برچسب حذف شد." },
           "redirect": "/p/letter-details?id={letterId}",
           "steps": [
-            {
-              "as": "letter",
-              "handler": "record.read",
-              "id": "field:letterId",
-              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-            },
+            { "as": "letter", "handler": "record.read", "id": "field:letterId", "missing": { "use": "letter-not-found" } },
             {
               "as": "link",
               "handler": "record.read",
@@ -2956,13 +2905,11 @@
       "letter-reject": {
         "title": { "en": "Reject the letter", "fa": "رد نامه" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Reject the letter", "fa": "رد نامه" },
         "step": { "take": "reject", "id": "letterId", "comment": "reason" },
-        "save": { "permission": "Correspondence.View", "success": { "en": "Letter rejected.", "fa": "نامه رد شد." }, "redirect": "/p/letter-details?id={letterId}" },
-        "fields": [
-          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
-          { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }
-        ]
+        "success": { "en": "Letter rejected.", "fa": "نامه رد شد." },
+        "redirect": "/p/letter-details?id={letterId}",
+        "save": { "permission": "Correspondence.View" },
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
       },
       "letter-response-due": {
         "title": { "en": "Response requirement", "fa": "نیاز به پاسخ" },
@@ -3032,18 +2979,11 @@
       "letter-return-revision": {
         "title": { "en": "Return for revision", "fa": "بازگشت برای اصلاح" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Return for revision", "fa": "بازگشت برای اصلاح" },
         "step": { "take": "return", "id": "letterId", "comment": "reason" },
-        "save": {
-          "title": { "en": "Return the letter for revision", "fa": "بازگرداندن نامه برای اصلاح" },
-          "permission": "Correspondence.View",
-          "success": { "en": "Letter returned for revision.", "fa": "نامه برای اصلاح بازگردانده شد." },
-          "redirect": "/p/letter-details?id={letterId}"
-        },
-        "fields": [
-          { "name": "letterId", "kind": "number", "required": true, "hidden": true },
-          { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }
-        ]
+        "success": { "en": "Letter returned for revision.", "fa": "نامه برای اصلاح بازگردانده شد." },
+        "redirect": "/p/letter-details?id={letterId}",
+        "save": { "permission": "Correspondence.View" },
+        "fields": [{ "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }]
       },
       "letter-sign": {
         "title": { "en": "Sign / acknowledge", "fa": "امضا / تأیید دریافت" },
@@ -3078,12 +3018,7 @@
           "success": { "en": "Attachment uploaded", "fa": "پیوست بارگذاری شد." },
           "redirect": "/p/letter-details?id={letterId}",
           "steps": [
-            {
-              "as": "letter",
-              "handler": "record.read",
-              "id": "field:letterId",
-              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-            },
+            { "as": "letter", "handler": "record.read", "id": "field:letterId", "missing": { "use": "letter-not-found" } },
             { "as": "up", "handler": "file.upload", "field": "file", "profile": "attachment", "folder": "letters", "maxFileMb": 50 },
             {
               "as": "file",
@@ -3124,12 +3059,7 @@
           "success": { "en": "Letter referred.", "fa": "نامه ارجاع شد." },
           "redirect": "/p/letter-details?id={letterId}",
           "steps": [
-            {
-              "as": "letter",
-              "handler": "record.read",
-              "id": "field:letterId",
-              "missing": { "fa": "نامه یافت نشد یا دسترسی مشاهده‌ی آن را ندارید.", "en": "The letter was not found, or you may not see it." }
-            },
+            { "as": "letter", "handler": "record.read", "id": "field:letterId", "missing": { "use": "letter-not-found" } },
             {
               "as": "ref",
               "handler": "record.create",

@@ -34,7 +34,9 @@
         "parent": "work-space",
         "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "everyRow": true
-      }
+      },
+      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+      "task-ids": { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 }
     },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
     "storage": {
@@ -473,8 +475,8 @@
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "archive", "action": "tm-archive", "input": "archived" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
         ]
       },
@@ -487,8 +489,8 @@
           "redirect": "/p/task-backlog?key={key}"
         },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Assignee", "fa": "مسئول" },
@@ -503,8 +505,8 @@
         "submitLabel": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Sprint", "fa": "اسپرینت" },
@@ -520,8 +522,8 @@
         "submitLabel": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "status", "action": "tm-bulk-move", "input": "status" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Status", "fa": "وضعیت" },
@@ -544,7 +546,7 @@
         },
         "fields": [
           { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "space-key" },
           {
             "name": "sprintId",
             "label": { "en": "Sprint", "fa": "اسپرینت" },

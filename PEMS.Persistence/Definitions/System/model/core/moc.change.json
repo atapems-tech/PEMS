@@ -263,7 +263,8 @@
         "title": { "en": "Approve", "fa": "تأیید" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": ["approve", "approve-high", "senior-approve"], "id": "mocId" },
-        "save": { "title": { "en": "Approve MOC", "fa": "تأیید MOC" }, "success": { "en": "Approved.", "fa": "تایید شد." }, "redirect": "/moc/change/{mocId}" },
+        "success": { "en": "Approved.", "fa": "تایید شد." },
+        "redirect": "/moc/change/{mocId}",
         "fields": [{ "use": "chosen-change" }],
         "columns": 1
       },
@@ -271,10 +272,9 @@
         "title": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": "assess", "id": "mocId", "comment": "riskAssessmentText" },
+        "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
+        "redirect": "/moc/change/{mocId}",
         "save": {
-          "title": { "en": "Assess MOC risk", "fa": "ارزیابی ریسک MOC" },
-          "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
           "steps": [
             {
               "as": "text",
@@ -291,7 +291,8 @@
         "title": { "en": "Close the MOC", "fa": "بستن MOC" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": ["close", "close-high"], "id": "mocId" },
-        "save": { "title": { "en": "Close MOC", "fa": "بستن MOC" }, "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." }, "redirect": "/moc/change/{mocId}" },
+        "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." },
+        "redirect": "/moc/change/{mocId}",
         "fields": [{ "use": "chosen-change" }],
         "columns": 1
       },
@@ -343,10 +344,9 @@
         "title": { "en": "Record the implementation", "fa": "ثبت اجرا" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": "implement", "id": "mocId" },
+        "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
+        "redirect": "/moc/change/{mocId}",
         "save": {
-          "title": { "en": "Record MOC implementation", "fa": "ثبت اجرای MOC" },
-          "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
-          "redirect": "/moc/change/{mocId}",
           "steps": [
             {
               "as": "plan",

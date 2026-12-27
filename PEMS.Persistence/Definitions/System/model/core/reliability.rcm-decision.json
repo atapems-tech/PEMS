@@ -19,7 +19,8 @@
         "interval": "step:t.interval-days",
         "meterType": "step:t.meter-type",
         "meterInterval": "step:t.meter-interval"
-      }
+      },
+      "class-id": { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true }
     },
     "storage": {
       "adopt": {
@@ -138,7 +139,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "use": "class-id" },
           {
             "name": "rcmAnalysisId",
             "kind": "select",
@@ -171,23 +172,16 @@
       },
       "rcm-decision-approve": {
         "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
-        "submitLabel": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
         "step": {
           "take": "approve",
           "id": "rcmDecisionId",
           "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." } }],
           "permission": "RCMFMEA.Approve"
         },
-        "save": {
-          "title": { "en": "Approve RCM decision", "fa": "تأیید تصمیم RCM" },
-          "permission": "RCMFMEA.Approve",
-          "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
-        },
-        "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
-          { "name": "rcmDecisionId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }
-        ]
+        "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
+        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+        "save": { "permission": "RCMFMEA.Approve" },
+        "fields": [{ "use": "class-id" }, { "name": "rcmDecisionId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }]
       },
       "rcm-decision-apply": {
         "title": { "en": "Apply the RCM decision to equipment", "fa": "اعمال تصمیم RCM روی تجهیز" },
@@ -476,7 +470,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "use": "class-id" },
           { "name": "rcmDecisionId", "kind": "number", "label": { "en": "RCM decision id", "fa": "شناسه تصمیم RCM" }, "required": true },
           {
             "name": "equipmentId",

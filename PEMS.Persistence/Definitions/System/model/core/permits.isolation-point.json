@@ -7,6 +7,10 @@
   "description": { "fa": "نقطه‌ای که انرژی آن پیش از کار ایزوله، قفل و تأیید می‌شود.", "en": "A point whose energy is isolated, locked and verified before the work." },
   "payload": {
     "model": { "module": "permits", "slug": "isolation-point", "titleField": "location", "workflow": "isolation-point" },
+    "shared": {
+      "point-id": { "name": "id", "kind": "number", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "required": true },
+      "its-permit": { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null }
+    },
     "storage": {
       "adopt": {
         "entity": "IsolationPoint",
@@ -218,18 +222,11 @@
         "submitLabel": { "en": "Cancel the point", "fa": "لغو نقطه" },
         "warnOnLeave": true,
         "step": { "take": "cancel", "permission": "LOTO.Cancel", "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "en": "Cancel isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
-          "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
-          "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Cancel"
-        },
+        "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "save": { "permission": "LOTO.Cancel" },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "required": true },
-          { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
-          { "name": "reason", "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "point-id" }, { "use": "its-permit" }, { "name": "reason", "maxLength": 1000 }]
       },
       "isolation-create": {
         "title": { "en": "New isolation point", "fa": "نقطه‌ی ایزوله‌سازی جدید" },
@@ -290,34 +287,24 @@
         "submitLabel": { "en": "De-isolate", "fa": "برداشتن" },
         "warnOnLeave": true,
         "step": { "take": "deisolate", "permission": "LOTO.Deisolate", "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "en": "De-isolate", "fa": "برداشتن ایزوله‌سازی" },
-          "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
-          "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Deisolate"
-        },
+        "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "save": { "permission": "LOTO.Deisolate" },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "required": true },
-          { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
-          { "name": "reason", "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "point-id" }, { "use": "its-permit" }, { "name": "reason", "maxLength": 1000 }]
       },
       "isolation-mark-isolated": {
         "title": { "en": "Isolate the point", "fa": "ایزوله کردن نقطه" },
         "submitLabel": { "en": "Isolate", "fa": "ایزوله" },
         "warnOnLeave": true,
         "step": { "take": "isolate", "permission": "LOTO.Isolate", "values": { "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" } },
-        "save": {
-          "title": { "en": "Mark isolation point isolated", "fa": "ایزوله شدن نقطه" },
-          "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
-          "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Isolate"
-        },
+        "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "save": { "permission": "LOTO.Isolate" },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "required": true },
-          { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
+          { "use": "point-id" },
+          { "use": "its-permit" },
           { "field": "lock-number", "label": { "en": "Lock number", "fa": "شماره‌ی قفل" }, "maxLength": 100 },
           { "field": "tag-number", "label": { "en": "Tag number", "fa": "شماره‌ی تگ" }, "maxLength": 100 },
           { "name": "reason", "maxLength": 1000 }
@@ -328,11 +315,11 @@
         "submitLabel": { "en": "Verify", "fa": "تأیید" },
         "warnOnLeave": true,
         "step": { "take": "verify", "permission": "LOTO.Verify", "values": { "reason": "field:reason" } },
+        "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "LOTO", "action": "Verify" },
         "save": {
-          "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "LOTO.Verify",
-          "stepUp": { "resource": "LOTO", "action": "Verify" },
           "steps": [
             {
               "as": "authority",
@@ -347,11 +334,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Isolation point id", "fa": "شناسه‌ی نقطه" }, "required": true },
-          { "field": "permit", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "optionsFrom": null },
-          { "name": "reason", "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "point-id" }, { "use": "its-permit" }, { "name": "reason", "maxLength": 1000 }]
       }
     }
   }

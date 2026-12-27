@@ -2139,7 +2139,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true }]
+        "fields": ["id"]
       },
       "eng-doc-client-response": {
         "title": { "en": "Record the client response", "fa": "ثبت پاسخ کارفرما" },
@@ -2242,7 +2242,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          "id",
           {
             "name": "incomingLetterId",
             "kind": "select",
@@ -2403,7 +2403,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true }, { "name": "reason", "required": true }]
+        "fields": ["id", { "name": "reason", "required": true }]
       },
       "eng-doc-hold": {
         "title": { "en": "Put the document on hold", "fa": "نگه‌داشتن مدرک" },
@@ -2468,7 +2468,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          "id",
           { "name": "reason", "required": true },
           {
             "name": "responsibleDisciplineId",
@@ -2532,11 +2532,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "decision", "required": true, "hidden": true, "default": "Approve" },
-          { "name": "comment", "kind": "textArea" }
-        ]
+        "fields": ["id", { "name": "decision", "required": true, "hidden": true, "default": "Approve" }, { "name": "comment", "kind": "textArea" }]
       },
       "eng-doc-idc-comment": {
         "title": { "en": "Approve with comments", "fa": "تأیید با نظر" },
@@ -2544,11 +2540,7 @@
         "submitLabel": { "en": "Approve with comments", "fa": "تأیید با نظر" },
         "actionKey": "eng-doc-idc-respond",
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "decision", "required": true, "hidden": true, "default": "Comment" },
-          { "name": "comment", "kind": "textArea", "required": true }
-        ]
+        "fields": ["id", { "name": "decision", "required": true, "hidden": true, "default": "Comment" }, { "name": "comment", "kind": "textArea", "required": true }]
       },
       "eng-doc-idc-reject": {
         "title": { "en": "Revision required", "fa": "نیاز به ویرایش" },
@@ -2556,11 +2548,7 @@
         "submitLabel": { "en": "Revision required", "fa": "نیاز به ویرایش" },
         "actionKey": "eng-doc-idc-respond",
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "decision", "required": true, "hidden": true, "default": "Reject" },
-          { "name": "comment", "kind": "textArea", "required": true }
-        ]
+        "fields": ["id", { "name": "decision", "required": true, "hidden": true, "default": "Reject" }, { "name": "comment", "kind": "textArea", "required": true }]
       },
       "eng-doc-issue": {
         "title": { "en": "Issue the document", "fa": "صدور مدرک" },
@@ -2683,7 +2671,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          "id",
           "issuePurpose",
           {
             "name": "deliveryUnitType",
@@ -2756,15 +2744,11 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "reason", "label": { "en": "Release reason (required)", "fa": "دلیل رفع (الزامی)" }, "required": true }
-        ]
+        "fields": ["id", { "name": "reason", "label": { "en": "Release reason (required)", "fa": "دلیل رفع (الزامی)" }, "required": true }]
       },
       "eng-doc-revise-resubmit": {
         "title": { "en": "Revise and resubmit", "fa": "اصلاح و ارسال مجدد" },
         "openIn": "dialog",
-        "submitLabel": { "en": "Revise and resubmit", "fa": "اصلاح و ارسال مجدد" },
         "step": {
           "take": ["revise-check", "revise-final"],
           "deny": [
@@ -2777,15 +2761,9 @@
             }
           ]
         },
-        "save": {
-          "title": { "fa": "بازگرداندن مدرک برای اصلاح", "en": "Return the document for revision" },
-          "success": { "fa": "مدرک برای اصلاح بازگردانده شد.", "en": "Document returned for revision." },
-          "redirect": "/p/eng-doc-details?id={id}"
-        },
-        "fields": [
-          { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "required": true }
-        ],
+        "success": { "fa": "مدرک برای اصلاح بازگردانده شد.", "en": "Document returned for revision." },
+        "redirect": "/p/eng-doc-details?id={id}",
+        "fields": [{ "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "kind": "textArea", "required": true }],
         "columns": 1
       },
       "eng-doc-submit": {
@@ -2804,10 +2782,9 @@
             }
           ]
         },
+        "success": { "fa": "مدرک برای بازبینی ارسال شد.", "en": "The document was submitted for review." },
+        "redirect": "/p/eng-doc-details?id={id}",
         "save": {
-          "title": { "fa": "ارسال مدرک برای بازبینی", "en": "Submit the document for review" },
-          "success": { "fa": "مدرک برای بازبینی ارسال شد.", "en": "The document was submitted for review." },
-          "redirect": "/p/eng-doc-details?id={id}",
           "steps": [
             {
               "as": "d",
@@ -2835,7 +2812,6 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
           {
             "name": "idcDisciplineIds",
             "kind": "multiSelect",
@@ -2880,10 +2856,7 @@
             { "handler": "record.update-where", "id": "field:id", "where": { "id": "param:id" }, "set": { "unfrozen-date": "now()" } }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "reason", "label": { "en": "Unfreeze reason (required)", "fa": "دلیل رفع انجماد (الزامی)" }, "required": true }
-        ]
+        "fields": ["id", { "name": "reason", "label": { "en": "Unfreeze reason (required)", "fa": "دلیل رفع انجماد (الزامی)" }, "required": true }]
       },
       "eng-doc-upload-attachment": {
         "title": { "en": "Upload a document attachment", "fa": "بارگذاری پیوست مدرک" },
@@ -3387,7 +3360,7 @@
           }
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
+          "id",
           { "field": "document-no", "label": { "en": "Document no.", "fa": "شماره مدرک" }, "maxLength": null },
           { "field": "document-type", "label": { "en": "Type", "fa": "نوع" }, "kind": "text", "required": true, "optionsFrom": null, "maxLength": null },
           { "field": "title", "required": true, "span": 2, "maxLength": null },

@@ -437,10 +437,10 @@
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
         "step": { "take": "reject", "permission": "CriticalityAssessment.Approve" },
+        "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
+        "redirect": "/p/criticality-assessment-details?id={id}",
         "save": {
           "permission": "CriticalityAssessment.Approve",
-          "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
-          "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
             {
               "as": "a",
@@ -539,10 +539,10 @@
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "submitLabel": { "en": "Submit", "fa": "ارسال" },
         "step": { "take": "submit", "permission": "CriticalityAssessment.Edit" },
+        "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
+        "redirect": "/p/criticality-assessment-details?id={id}",
         "save": {
           "permission": "CriticalityAssessment.Edit",
-          "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
-          "redirect": "/p/criticality-assessment-details?id={id}",
           "steps": [
             {
               "as": "a",

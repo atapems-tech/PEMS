@@ -37,7 +37,8 @@
           "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
           "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
         }
-      }
+      },
+      "item-id": { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true }
     },
     "menu": {
       "in": "sec.eng",
@@ -1169,7 +1170,7 @@
             }
           ]
         },
-        "fields": [{ "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true }, { "name": "reason", "required": true }]
+        "fields": [{ "use": "item-id" }, { "name": "reason", "required": true }]
       },
       "vdr-discipline-approve": {
         "title": { "en": "Approve", "fa": "تأیید" },
@@ -1188,39 +1189,27 @@
             }
           ]
         },
-        "fields": [{ "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true }]
+        "fields": [{ "use": "item-id" }]
       },
       "vdr-discipline-comment": {
         "title": { "en": "Record a comment", "fa": "ثبت نظر" },
         "openIn": "dialog",
         "submitLabel": { "en": "Record a comment", "fa": "ثبت نظر" },
         "step": { "take": "discipline-approve", "id": "vdrItemId", "values": { "decision": "literal:comment" } },
-        "save": {
-          "title": { "fa": "توضیح", "en": "Comment" },
-          "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded." },
-          "redirect": "/p/vdr-details?id={vdrItemId}",
-          "steps": [{ "use": "item-is-open" }]
-        },
-        "fields": [
-          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "comment", "kind": "textArea", "required": true }
-        ]
+        "success": { "fa": "نظر ثبت شد.", "en": "Comment recorded." },
+        "redirect": "/p/vdr-details?id={vdrItemId}",
+        "save": { "steps": [{ "use": "item-is-open" }] },
+        "fields": [{ "name": "comment", "kind": "textArea", "required": true }]
       },
       "vdr-discipline-reject": {
         "title": { "en": "Reject", "fa": "رد" },
         "openIn": "dialog",
         "submitLabel": { "en": "Reject", "fa": "رد" },
         "step": { "take": "discipline-reject", "id": "vdrItemId", "values": { "decision": "literal:reject" } },
-        "save": {
-          "title": { "fa": "رد", "en": "Reject" },
-          "success": { "fa": "رد شد.", "en": "Rejected." },
-          "redirect": "/p/vdr-details?id={vdrItemId}",
-          "steps": [{ "use": "item-is-open" }]
-        },
-        "fields": [
-          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "textArea", "required": true }
-        ]
+        "success": { "fa": "رد شد.", "en": "Rejected." },
+        "redirect": "/p/vdr-details?id={vdrItemId}",
+        "save": { "steps": [{ "use": "item-is-open" }] },
+        "fields": [{ "name": "comment", "label": { "en": "Reason", "fa": "دلیل" }, "kind": "textArea", "required": true }]
       },
       "vdr-hold": {
         "title": { "en": "Put on hold", "fa": "نگه‌داشتن" },
@@ -1269,7 +1258,7 @@
             }
           ]
         },
-        "fields": [{ "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true }, { "name": "reason", "required": true }]
+        "fields": [{ "use": "item-id" }, { "name": "reason", "required": true }]
       },
       "vdr-lead-review": {
         "title": { "en": "Record the final decision", "fa": "ثبت تصمیم نهایی" },
@@ -1289,7 +1278,7 @@
           ]
         },
         "fields": [
-          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "use": "item-id" },
           {
             "name": "reviewCategory",
             "kind": "select",
@@ -1350,7 +1339,7 @@
             }
           ]
         },
-        "fields": [{ "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true }, { "name": "reason", "required": true }]
+        "fields": [{ "use": "item-id" }, { "name": "reason", "required": true }]
       },
       "vdr-return-to-vendor": {
         "title": { "en": "Return to the vendor", "fa": "ارجاع به فروشنده" },
@@ -1370,7 +1359,7 @@
           ]
         },
         "fields": [
-          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "use": "item-id" },
           { "name": "replySheetNo", "label": { "en": "Reply sheet no.", "fa": "شماره برگه پاسخ" } },
           { "name": "clientTransmittalNo", "label": { "en": "Client transmittal no.", "fa": "شماره ترنسمیتال کارفرما" } }
         ]
@@ -1388,9 +1377,9 @@
             "purposeOfIssueCode": "field:purposeOfIssueCode"
           }
         },
+        "success": { "fa": "چرخه‌ی بازبینی شروع شد.", "en": "The review cycle started." },
+        "redirect": "/p/vdr-details?id={vdrItemId}",
         "save": {
-          "success": { "fa": "چرخه‌ی بازبینی شروع شد.", "en": "The review cycle started." },
-          "redirect": "/p/vdr-details?id={vdrItemId}",
           "steps": [
             {
               "as": "disciplines",
@@ -1411,7 +1400,6 @@
           }
         },
         "fields": [
-          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
           { "name": "revisionNo", "kind": "number", "label": { "en": "Revision (set by the system)", "fa": "ویرایش (توسط سیستم)" }, "required": true, "hidden": true },
           { "name": "vendorTransmittalNo", "label": { "en": "Vendor transmittal no.", "fa": "شماره ترنسمیتال فروشنده" }, "required": true },
           { "name": "vendorActualIssuedDate", "kind": "date", "label": { "en": "Vendor issued date", "fa": "تاریخ صدور فروشنده" } },
@@ -1474,7 +1462,7 @@
           ]
         },
         "fields": [
-          { "name": "vdrItemId", "kind": "number", "label": { "en": "Item", "fa": "مدرک" }, "required": true, "hidden": true },
+          { "use": "item-id" },
           { "field": "document-description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "span": 2, "maxLength": null },
           { "field": "document-class", "label": { "en": "Class", "fa": "کلاس" }, "min": 1 },
           { "field": "planned-first-issue-date", "label": { "en": "Planned first issue", "fa": "اولین صدور برنامه‌ریزی‌شده" }, "kind": "date" },

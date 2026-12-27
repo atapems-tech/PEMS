@@ -159,7 +159,11 @@
         "assignee": "assigneeText",
         "dueDate": "due-date",
         "points": "story-points"
-      }
+      },
+      "row-version": { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
+      "task-ids": { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
+      "task-id": { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
+      "changed-by-someone-else": { "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.", "en": "Someone else changed this task. Reload and try again." }
     },
     "menu": {
       "in": "sec.projctrl",
@@ -930,10 +934,7 @@
               "handler": "workflow.transition",
               "id": "field:taskItemId",
               "version": "rowVersion",
-              "stale": {
-                "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
-                "en": "Someone else changed this task. Reload and try again."
-              },
+              "stale": { "use": "changed-by-someone-else" },
               "values": { "transition": "field:status", "comment": "field:completionNote" }
             }
           ]
@@ -1014,17 +1015,14 @@
             {
               "handler": "workflow.transition",
               "version": "rowVersion",
-              "stale": {
-                "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
-                "en": "Someone else changed this task. Reload and try again."
-              },
+              "stale": { "use": "changed-by-someone-else" },
               "values": { "to": "field:statusId", "transition": "field:legacyStatus", "comment": "field:note" }
             }
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
+          { "use": "task-id" },
+          { "use": "row-version" },
           {
             "name": "statusId",
             "label": { "en": "Move to", "fa": "انتقال به" },
@@ -1041,8 +1039,8 @@
         "submitLabel": { "en": "Change the status", "fa": "تغییر وضعیت" },
         "actionKey": "tm-transition",
         "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
+          { "use": "task-id" },
+          { "use": "row-version" },
           {
             "name": "legacyStatus",
             "label": { "en": "Move to", "fa": "انتقال به" },
@@ -1063,7 +1061,7 @@
           "redirect": "/p/task-all-work?spaceKey={spaceKey}"
         },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
+          { "use": "task-ids" },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
           { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
         ]
@@ -1077,7 +1075,7 @@
           "redirect": "/p/task-all-work?spaceKey={spaceKey}"
         },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
+          { "use": "task-ids" },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
           { "field": "assigned-to", "name": "value", "optionsFrom": "tm-assignee-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
@@ -1091,7 +1089,7 @@
           "redirect": "/p/task-all-work?spaceKey={spaceKey}"
         },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
+          { "use": "task-ids" },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
           { "field": "sprint", "name": "value", "required": true, "optionsFrom": "tm-sprint-key-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
@@ -1105,7 +1103,7 @@
           "redirect": "/p/task-all-work?spaceKey={spaceKey}"
         },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
+          { "use": "task-ids" },
           { "name": "spaceKey", "label": { "en": "Space key (needed for status, assignee and sprint)", "fa": "کلید فضا (برای وضعیت، مسئول و اسپرینت لازم است)" } },
           { "field": "work-item-status", "name": "value", "required": true, "optionsFrom": "tm-status-options-opts", "optionsArgs": { "key": "spaceKey" } }
         ]
@@ -1181,7 +1179,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
+          { "use": "task-id" },
           { "name": "archived", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "required": true }
         ]
       },
@@ -1201,10 +1199,7 @@
               "parameters": {
                 "gate": "assign",
                 "version": "rowVersion",
-                "stale": {
-                  "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
-                  "en": "Someone else changed this task. Reload and try again."
-                },
+                "stale": { "use": "changed-by-someone-else" },
                 "after": [
                   {
                     "kind": "notify",
@@ -1239,7 +1234,7 @@
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
-          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
+          { "use": "row-version" },
           { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
           { "field": "assigned-to", "name": "assigneeEmployeeId", "optionsFrom": "tm-item-assignee-options-opts", "optionsArgs": { "id": "workSpaceId", "taskId": "id" } }
         ]
@@ -1274,10 +1269,7 @@
               "parameters": {
                 "gate": "edit",
                 "version": "rowVersion",
-                "stale": {
-                  "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
-                  "en": "Someone else changed this task. Reload and try again."
-                },
+                "stale": { "use": "changed-by-someone-else" },
                 "map": {
                   "title": "title",
                   "description": "description",
@@ -1307,7 +1299,7 @@
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },
-          { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "maxLength": 200 },
+          { "use": "row-version" },
           { "field": "parent", "label": { "en": "Parent id", "fa": "شناسه والد" }, "kind": "number", "optionsFrom": null },
           { "field": "title", "span": 2 },
           { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "maxLength": 8000 },
