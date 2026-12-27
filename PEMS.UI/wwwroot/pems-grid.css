@@ -404,6 +404,9 @@
 }
 
 /* Auto-height for small sub-tables (<= 8 rows) */
+.pems-grid--auto-height {
+    block-size: auto;
+}
 .pems-grid--auto-height .pems-grid__scroller {
     block-size: auto !important;
     max-block-size: none;
