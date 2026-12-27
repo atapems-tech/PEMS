@@ -6,7 +6,7 @@ namespace PEMS.Application.Definitions;
 /// <summary>What a container writes once and uses in several places.</summary>
 public static partial class SharedPieces
 {
-    public const string Section = "shared", Use = "use", With = "with", Each = "each", Part = "part", Let = "let";
+    public const string Section = "shared", Use = "use", With = "with", Each = "each", Part = "part", Let = "let", More = "more";
 
     [GeneratedRegex(@"\blet\.([A-Za-z][A-Za-z0-9-]*)")]
     private static partial Regex LetName();
@@ -46,6 +46,9 @@ public static partial class SharedPieces
     }
 
     private static bool IsUse(JsonNode? node) => node is JsonObject o && Str(o[Use]) is not null;
+
+    // the text of a button called more is no list that goes on
+    private static bool IsMore(JsonNode? node) => node is JsonObject { Count: > 0 } o && o.All(p => p.Value is JsonArray or JsonObject);
 
     private static bool IsRepeat(JsonNode? node) => node is JsonObject { Count: 2 } o && o[Each] is JsonArray && o[Part] is JsonObject;
 
@@ -107,14 +110,31 @@ public static partial class SharedPieces
             try
             {
                 var said = use[With] is JsonObject words ? Filled(piece, words) : piece.DeepClone();
-                var differs = new JsonObject(use.Where(p => p.Key is not (Use or With)).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
-                if (differs.Count == 0) return Read(said, at);
+                var more = IsMore(use[More]) ? (JsonObject)use[More]! : [];
+                var differs = new JsonObject(use.Where(p => p.Key is not (Use or With) && (p.Key != More || more.Count == 0))
+                    .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+                if (differs.Count + more.Count == 0) return Read(said, at);
                 if (said is not JsonObject whole) return Refused(at, $"The piece '{name}' is no object, so nothing can differ from it.");
                 if (IsUse(whole)) whole = Read(whole, at) as JsonObject ?? [];
                 var let = Over(whole[Let] as JsonObject ?? [], differs[Let] as JsonObject ?? []);
-                return Named(Over(ReadObject(whole, at), ReadObject(differs, at)), let, at);
+                var made = Over(ReadObject(whole, at), ReadObject(differs, at));
+                GoOn(made, ReadObject(more, at), $"{at}/{More}");
+                return Named(made, let, at);
             }
             finally { _open.Pop(); }
+        }
+
+        // the lists of the piece go on with what "more" says
+        private void GoOn(JsonObject made, JsonObject more, string at)
+        {
+            foreach (var (name, value) in more)
+            {
+                var place = $"{at}/{DefinitionSections.Escape(name)}";
+                if (made[name] is null) made[name] = value?.DeepClone();
+                else if ((made[name], value) is (JsonArray list, JsonArray entries)) foreach (var entry in entries) list.Add(entry?.DeepClone());
+                else if ((made[name], value) is (JsonObject held, JsonObject inner)) GoOn(held, inner, place);
+                else problems.Add(Wrong(place, $"more goes on with a list, and '{name}' of the piece is none."));
+            }
         }
 
         private JsonNode? Refused(string at, string message)

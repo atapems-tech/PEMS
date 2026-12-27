@@ -221,6 +221,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
   - the section `shared` gives a piece a name, `"shared": { "columns": [ ... ] }`, and `{ "use": "columns" }` stands for it. A piece that is a list goes into the list it is used in;
   - what stands beside `use` is what differs: an object goes into the object of the piece, any other value takes its place, `null` takes a line away;
+  - `"more": { "fields": ["note"] }` beside `use` lets that list of the piece go on with these entries, also deeper in it: `"more": { "save": { "steps": [ ... ] } }`;
   - `"with": { "word": value }` fills `{word}` in the piece;
   - `{ "each": [ { "id": "ncrs", "title": {...} } ], "part": { ... } }` in a list is the part once per entry, with `{id}` and `{title}` of the entry;
   - `"let": { "due": "expression" }` names an expression, read as `let.due` in the object that says it and in all it holds. A later name may use an earlier one.
