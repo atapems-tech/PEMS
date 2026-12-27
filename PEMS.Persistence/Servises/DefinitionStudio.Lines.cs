@@ -19,6 +19,7 @@ public sealed partial class DefinitionStudio
             if (BySlug(root["fields"] as JsonArray ?? [], field) is null) return $"The model has no field '{field}'.";
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return $"'{field}' is already shown.";
             var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
+            new ModelFieldLines(root).WriteMaps(owner);
             // SCRUM-1429: a form whose steps list the fields they write gets the field in each list, filled under a name of its own
             var written = Ways(owner, entry).Select(way => Written(way.Block).ToList()).ToList();
             var listed = section == "form" && written.All(way => way.Count == 1);
@@ -42,6 +43,7 @@ public sealed partial class DefinitionStudio
             var name = Str((lines[row.Index] as JsonObject)?[ModelFieldLines.Fills]) ?? NameOf(lines[row.Index]);
             lines.RemoveAt(row.Index);
             if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is not JsonObject owner) return null;
+            new ModelFieldLines(root).WriteMaps(owner);
             var ways = Ways(owner, JsonPointer.Segments(row.Pointer)[1]).Select(way => way.Block).ToList();
             foreach (var map in ways.SelectMany(Writes).Select(write => (JsonObject)write["map"]!))   // what the form no longer asks is not saved as empty
                 foreach (var saved in map.Where(m => Str(m.Value) == name).Select(m => m.Key).ToList()) map.Remove(saved);
