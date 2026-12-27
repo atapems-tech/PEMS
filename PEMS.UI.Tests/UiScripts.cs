@@ -6,7 +6,7 @@ namespace PEMS.UI.Tests;
 internal static class UiScripts
 {
     private static string Here([CallerFilePath] string path = "") => path;
-    private static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, ".."));
+    public static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, ".."));
     private static readonly string Folder = Path.Combine(Root, "PEMS.UI", "wwwroot");
 
     /// <summary>The files of a component: <c>pems-grid</c> gives pems-grid.js and every pems-grid-*.js.</summary>
