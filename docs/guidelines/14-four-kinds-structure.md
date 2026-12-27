@@ -89,7 +89,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46. Done with SCRUM-1399: 0 | `ShippedApprovalFlowsTests` refuses a new one |
 | Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
-| Kinds kept in C#: shipped data (`RegisteredDefinitions.Data.cs`), components and layouts registered in code | about 2,800 lines | move into module definitions (seed; the menu is there since SCRUM-1387) and component definitions read by the engine |
+| Component templates and layouts the product brings along | 15 files (`PEMS.Application/Definitions/Registered/{kind}/{key}.json`, embedded) | nothing: data since SCRUM-1454; a stored definition of the same key wins |
 | Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |
 
 The order is the module order of the plan. A module is not "partly fixed": all its rows above go to zero in one train.

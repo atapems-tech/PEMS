@@ -31,10 +31,9 @@ DEFAULTS = {"data-grid": GRID, "button": {"tone": "primary"}, "action-button": {
 
 
 def templates() -> dict[str, dict]:
-    """The defaults the registered components declare for their parameters (RegisteredDefinitions.Data.cs; ComponentDefinitions.Bind takes one for a parameter left out)."""
-    text = (cv.ROOT / "PEMS.Application/Definitions/RegisteredDefinitions.Data.cs").read_text(encoding="utf-8-sig")
-    found = re.findall(r'new\("component", "([\w-]+)", """.*?""", """.*?""",\s*"""\s*\n(.*?)\n\s*"""', text, re.S)
-    return {key: {n: p["default"] for n, p in json.loads(body)["parameters"].items() if "default" in p} for key, body in found}
+    """The defaults the registered components declare for their parameters (Registered/component; ComponentDefinitions.Bind takes one for a parameter left out)."""
+    files = (cv.ROOT / "PEMS.Application/Definitions/Registered/component").glob("*.json")
+    return {f.stem: {n: p["default"] for n, p in json.loads(f.read_text(encoding="utf-8-sig"))["payload"]["parameters"].items() if "default" in p} for f in files}
 
 
 TEMPLATES = templates()
