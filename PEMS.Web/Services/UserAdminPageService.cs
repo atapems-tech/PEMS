@@ -6,6 +6,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
+using PEMS.Web.Definitions;
 using PEMS.Web.Helpers;
 using static PEMS.Shared.Localization.CurrentText;
 
@@ -20,10 +21,10 @@ public sealed class UserAdminPageService(
     IUserRoleAssignmentSynchronizer roleSync,
     IRecoveryEventService recoveryEvents,
     IAdminAccountService adminAccounts,
+    IConfiguration configuration,
     TimeProvider? clock = null) : IUserAdminPageService
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
-    private const int MaxExportRows = 20000;
     private const int RecentAuditLogCount = 20;
     private const string LastAdminKey = "This is the last active administrator. It cannot be deactivated or removed from the SystemAdmin role. Create or activate another administrator first.";
     private const string CouldNotSaveKey = "The user could not be saved: {0}";
@@ -42,7 +43,8 @@ public sealed class UserAdminPageService(
 
     public async Task<List<UserRowDto>> RowsAsync()
     {
-        var list = await users.Users.OrderBy(u => u.UserName).ThenBy(u => u.Id).ToListAsync();
+        var list = await users.Users.OrderBy(u => u.UserName).ThenBy(u => u.Id)
+            .Select(u => new { u.Id, u.UserName, u.FullName, u.Email, u.IsActive, u.LockoutEnd, u.LastLoginDate }).ToListAsync();
         var byUser = await RolesByUserAsync();
         return list.Select(u =>
         {
@@ -172,20 +174,6 @@ public sealed class UserAdminPageService(
         return employee.EmployeeId;
     }
 
-    private async Task RollbackEmployeeAsync(int? employeeId)
-    {
-        if (!employeeId.HasValue) return;
-        try
-        {
-            db.ChangeTracker.Clear();
-            db.EmployeeAssignments.RemoveRange(await db.EmployeeAssignments.Where(a => a.EmployeeId == employeeId.Value).ToListAsync());
-            var employee = await db.Employees.FirstOrDefaultAsync(e => e.EmployeeId == employeeId.Value);
-            if (employee != null) db.Employees.Remove(employee);
-            await db.SaveChangesAsync();
-        }
-        catch (Exception) { db.ChangeTracker.Clear(); }
-    }
-
     // ---- writes
 
     public async Task<UserSaveResult> CreateAsync(UserSaveInput input)
@@ -196,31 +184,24 @@ public sealed class UserAdminPageService(
         var refusal = await ValidateEmployeeLinkAsync(input, null) ?? await ValidateIdentityUpFrontAsync(input, wanted);
         if (refusal != null) return refusal;
 
-        int? employeeId = input.ExistingEmployeeId, createdEmployeeId = null;
-        if (!employeeId.HasValue && input.DepartmentId.HasValue) employeeId = createdEmployeeId = await CreateEmployeeAsync(input);
+        // the employee, the account, its roles and their mirror are kept together or not at all
+        var saved = await RecordTransaction.RunAsync(db, () => WriteNewAsync(input, wanted), r => r.Success, CancellationToken.None);
+        if (!saved.Success) db.ChangeTracker.Clear();
+        return saved;
+    }
 
+    private async Task<UserSaveResult> WriteNewAsync(UserSaveInput input, List<string> wanted)
+    {
         var user = new ApplicationUser
         {
-            UserName = input.UserName, Email = input.Email, EmailConfirmed = true, FullName = input.FullName, IsActive = input.IsActive, EmployeeId = employeeId
+            UserName = input.UserName, Email = input.Email, EmailConfirmed = true, FullName = input.FullName, IsActive = input.IsActive,
+            EmployeeId = input.ExistingEmployeeId ?? await CreateEmployeeAsync(input)
         };
         IdentityResult result;
         try { result = await users.CreateAsync(user, input.Password!); }
         catch (Exception ex) { result = IdentityResult.Failed(new IdentityError { Description = ex.GetBaseException().Message }); }
-        if (!result.Succeeded)
-        {
-            await RollbackEmployeeAsync(createdEmployeeId);
-            return Refuse(CouldNotSaveKey, string.Join(" ", result.Errors.Select(e => e.Description)));
-        }
-        if (wanted.Count > 0)
-        {
-            var roleResult = await users.AddToRolesAsync(user, wanted);
-            if (!roleResult.Succeeded)
-            {
-                await users.DeleteAsync(user);          // never leave the account without the chosen roles
-                await RollbackEmployeeAsync(createdEmployeeId);
-                return Refuse(CouldNotSaveKey, string.Join(" ", roleResult.Errors.Select(e => e.Description)));
-            }
-        }
+        if (result.Succeeded && wanted.Count > 0) result = await users.AddToRolesAsync(user, wanted);
+        if (!result.Succeeded) return Refuse(CouldNotSaveKey, string.Join(" ", result.Errors.Select(e => e.Description)));
         await roleSync.SyncAsync(user.Id);
         return new UserSaveResult(true, null);
     }
@@ -306,8 +287,8 @@ public sealed class UserAdminPageService(
     {
         var query = onlyActive ? users.Users.Where(u => u.IsActive) : users.Users;
         var total = await query.CountAsync();
-        if (total > MaxExportRows) return new UserExportResult(false, "There are more users than the safe export limit allows.", null, null, null);
-        var list = await query.ToListAsync();
+        if (total > configuration.GetValue("Users:MaxExportRows", 20000)) return new UserExportResult(false, "There are more users than the safe export limit allows.", null, null, null);
+        var list = await query.Select(u => new { u.Id, u.UserName, u.FullName, u.Email, u.IsActive, u.LastLoginDate }).ToListAsync();
         var byUser = await RolesByUserAsync();
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Users");
