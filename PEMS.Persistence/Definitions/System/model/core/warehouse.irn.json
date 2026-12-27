@@ -247,24 +247,18 @@
         ]
       },
       "irn-cancel": {
-        "columns": 1,
         "title": { "en": "Cancel the IRN", "fa": "لغو IRN" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "cancel", "comment": "reason", "values": { "reason": "field:reason" } },
-        "save": { "permission": "IRN.View", "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." }, "redirect": "/p/irn-details?id={id}" },
+        "save": { "permission": "IRN.View", "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." } },
         "fields": { "use": "id-and-reason" }
       },
       "irn-disposition": {
-        "columns": 1,
         "title": { "en": "Record the disposition of every line", "fa": "ثبت Disposition همه‌ی اقلام" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
         "step": { "take": "disposition", "comment": "notes", "values": { "mode": "field:mode", "notes": "field:notes" } },
-        "save": {
-          "permission": "IRN.View",
-          "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
-          "redirect": "/p/irn-details?id={id}"
-        },
+        "save": { "permission": "IRN.View", "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." } },
         "fields": [
           { "use": "warehouse.irn-id" },
           {
@@ -282,7 +276,6 @@
         ]
       },
       "irn-disposition-lines": {
-        "columns": 1,
         "title": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
@@ -290,7 +283,6 @@
         "save": {
           "permission": "IRN.View",
           "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
-          "redirect": "/p/irn-details?id={id}",
           "steps": [
             {
               "handler": "values.compute",
@@ -324,15 +316,10 @@
         ]
       },
       "irn-submit": {
-        "columns": 1,
         "title": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "submit", "comment": "reason", "values": { "reason": "field:reason" } },
-        "save": {
-          "permission": "IRN.View",
-          "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." },
-          "redirect": "/p/irn-details?id={id}"
-        },
+        "save": { "permission": "IRN.View", "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." } },
         "fields": { "use": "id-and-reason" }
       }
     },

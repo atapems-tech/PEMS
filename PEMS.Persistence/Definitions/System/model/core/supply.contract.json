@@ -395,7 +395,6 @@
         "save": {
           "title": { "en": "Approve contract", "fa": "تأیید قرارداد" },
           "success": { "en": "The contract was approved.", "fa": "قرارداد تأیید شد." },
-          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "as": "access",
@@ -422,8 +421,7 @@
             }
           ]
         },
-        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }],
-        "columns": 1
+        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "maxLength": 2000 }]
       },
       "contract-reject": {
         "title": { "en": "Reject", "fa": "رد" },
@@ -432,7 +430,6 @@
         "save": {
           "title": { "en": "Reject contract", "fa": "رد قرارداد" },
           "success": { "en": "The contract was rejected and returned to Draft.", "fa": "قرارداد رد شد و به پیش‌نویس برگشت." },
-          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             {
               "handler": "workflow.transition",
@@ -443,20 +440,14 @@
             { "handler": "workflow.cancel", "flow": "supply.contract-finalization", "transition": "cancel", "values": { "recordId": "field:contractId" } }
           ]
         },
-        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "required": true, "maxLength": 2000 }],
-        "columns": 1
+        "fields": [{ "use": "contract" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" }, "required": true, "maxLength": 2000 }]
       },
       "contract-sign": {
         "title": { "en": "Sign", "fa": "امضا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "sign", "id": "contractId" },
-        "save": {
-          "title": { "en": "Sign contract", "fa": "امضای قرارداد" },
-          "success": { "en": "The contract was signed.", "fa": "قرارداد امضا شد." },
-          "redirect": "/p/contract-details?id={contractId}"
-        },
-        "fields": [{ "use": "contract" }],
-        "columns": 1
+        "save": { "title": { "en": "Sign contract", "fa": "امضای قرارداد" }, "success": { "en": "The contract was signed.", "fa": "قرارداد امضا شد." } },
+        "fields": [{ "use": "contract" }]
       },
       "contract-mark-effective": {
         "title": { "en": "Mark effective", "fa": "اجراپذیر کردن" },
@@ -464,34 +455,22 @@
         "step": { "take": "mark-effective", "id": "contractId" },
         "save": {
           "title": { "en": "Mark contract effective", "fa": "اثربخش‌کردن قرارداد" },
-          "success": { "en": "The contract is now Effective.", "fa": "قرارداد اکنون اثربخش است." },
-          "redirect": "/p/contract-details?id={contractId}"
+          "success": { "en": "The contract is now Effective.", "fa": "قرارداد اکنون اثربخش است." }
         },
-        "fields": [{ "use": "contract" }],
-        "columns": 1
+        "fields": [{ "use": "contract" }]
       },
       "contract-complete": {
         "title": { "en": "Complete", "fa": "تکمیل" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "complete", "id": "contractId" },
-        "save": {
-          "title": { "en": "Complete contract", "fa": "تکمیل قرارداد" },
-          "success": { "en": "The contract was completed.", "fa": "قرارداد تکمیل شد." },
-          "redirect": "/p/contract-details?id={contractId}"
-        },
-        "fields": [{ "use": "contract" }],
-        "columns": 1
+        "save": { "title": { "en": "Complete contract", "fa": "تکمیل قرارداد" }, "success": { "en": "The contract was completed.", "fa": "قرارداد تکمیل شد." } },
+        "fields": [{ "use": "contract" }]
       },
       "contract-terminate": {
         "title": { "en": "Terminate", "fa": "فسخ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "step": { "take": "terminate", "id": "contractId", "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "en": "Terminate contract", "fa": "فسخ قرارداد" },
-          "success": { "en": "The contract was terminated.", "fa": "قرارداد فسخ شد." },
-          "redirect": "/p/contract-details?id={contractId}"
-        },
-        "columns": 1,
+        "step": { "take": "terminate", "id": "contractId" },
+        "save": { "title": { "en": "Terminate contract", "fa": "فسخ قرارداد" }, "success": { "en": "The contract was terminated.", "fa": "قرارداد فسخ شد." } },
         "fields": [{ "use": "contract" }, { "name": "reason", "maxLength": 2000 }]
       },
       "contract-approve-revision": {
@@ -556,15 +535,10 @@
       "contract-schedule-kickoff": {
         "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه Kick-off" },
         "submitLabel": { "en": "Schedule", "fa": "برنامه‌ریزی" },
-        "step": {
-          "take": ["kickoff-signed", "kickoff-effective"],
-          "id": "contractId",
-          "values": { "meetingDate": "field:meetingDate", "location": "field:location", "agenda": "field:agenda" }
-        },
+        "step": { "take": ["kickoff-signed", "kickoff-effective"], "id": "contractId" },
         "save": {
           "title": { "en": "Schedule the kick-off meeting", "fa": "برنامه‌ریزی جلسه‌ی Kick-off" },
-          "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد." },
-          "redirect": "/p/contract-details?id={contractId}"
+          "success": { "en": "The kick-off meeting was scheduled.", "fa": "جلسه‌ی Kick-off برنامه‌ریزی شد." }
         },
         "fields": [
           { "use": "contract" },
@@ -578,8 +552,7 @@
           },
           { "name": "location", "label": { "en": "Location", "fa": "محل" }, "maxLength": 200 },
           { "name": "agenda", "label": { "en": "Agenda", "fa": "دستور جلسه" }, "maxLength": 2000 }
-        ],
-        "columns": 1
+        ]
       }
     },
     "detail": {

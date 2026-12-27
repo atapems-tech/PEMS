@@ -470,14 +470,12 @@
         "fields": [{ "use": "order" }]
       },
       "po-issue": {
-        "columns": 1,
         "title": { "en": "Issue the order", "fa": "صدور سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "issue",
         "save": {
           "permission": "PurchaseOrder.Approve",
           "success": { "en": "The purchase order was issued.", "fa": "سفارش خرید صادر شد." },
-          "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
             { "as": "may", "handler": "access.check", "resource": "PurchaseOrder", "action": "Approve", "mode": "strict", "values": { "resourceId": "field:id" } },
             {

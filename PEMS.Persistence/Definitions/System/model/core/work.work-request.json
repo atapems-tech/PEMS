@@ -476,16 +476,11 @@
         ]
       },
       "work-request-cancel": {
-        "columns": 1,
         "title": { "en": "Cancel the work request", "fa": "لغو درخواست کار" },
         "submitLabel": { "en": "Cancel the request", "fa": "لغو درخواست" },
         "warnOnLeave": true,
         "step": { "take": "cancel", "comment": "reason" },
-        "save": {
-          "title": { "en": "Cancel the request", "fa": "لغو درخواست" },
-          "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." },
-          "redirect": "/p/work-request-details?id={id}"
-        },
+        "save": { "title": { "en": "Cancel the request", "fa": "لغو درخواست" }, "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." } },
         "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-convert": {
@@ -663,16 +658,11 @@
         ]
       },
       "work-request-reject": {
-        "columns": 1,
         "title": { "en": "Reject the work request", "fa": "رد درخواست کار" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
         "warnOnLeave": true,
         "step": { "take": "reject", "comment": "reason" },
-        "save": {
-          "title": { "en": "Reject the request", "fa": "رد درخواست" },
-          "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." },
-          "redirect": "/p/work-request-details?id={id}"
-        },
+        "save": { "title": { "en": "Reject the request", "fa": "رد درخواست" }, "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." } },
         "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-workflow-action": {

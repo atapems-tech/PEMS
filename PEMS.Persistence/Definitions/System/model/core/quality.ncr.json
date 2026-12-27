@@ -327,7 +327,6 @@
         "save": {
           "permission": "Inspection.Create|Inspection.Approve",
           "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
-          "redirect": "/p/qc-ncr-details?id={id}",
           "steps": [
             {
               "as": "approved",
@@ -337,7 +336,6 @@
             }
           ]
         },
-        "columns": 1,
         "fields": [
           { "use": "quality.record-id" },
           {
@@ -355,19 +353,18 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "close",
-        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." }, "redirect": "/p/qc-ncr-details?id={id}" },
-        "fields": [{ "use": "quality.record-id" }],
-        "columns": 1
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." } },
+        "fields": [{ "use": "quality.record-id" }]
       },
       "qc-ncr-disposition": {
         "title": { "en": "Record the NCR disposition", "fa": "ثبت Disposition" },
+        "submitLabel": null,
         "permission": "Inspection.Create",
         "warnOnLeave": true,
         "step": ["disposition", "disposition-critical"],
         "save": {
           "permission": "Inspection.Create",
           "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
-          "redirect": "/p/qc-ncr-details?id={id}",
           "steps": [
             {
               "as": "texts",
@@ -376,7 +373,6 @@
             }
           ]
         },
-        "columns": 1,
         "fields": [
           { "use": "quality.record-id" },
           { "field": "disposition", "required": true },

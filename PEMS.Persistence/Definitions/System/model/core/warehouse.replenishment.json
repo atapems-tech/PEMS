@@ -259,7 +259,6 @@
         "save": {
           "permission": "ReplenishmentRecommendation.Edit",
           "success": { "en": "The recommendation was dismissed.", "fa": "توصیه رد شد." },
-          "redirect": "/p/replenishment-details?id={id}",
           "steps": [
             {
               "as": "sources",
@@ -292,7 +291,6 @@
             }
           ]
         },
-        "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "required": true },
           { "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }
@@ -302,16 +300,11 @@
         "title": { "en": "Reopen a recommendation", "fa": "بازگشایی توصیه" },
         "submitLabel": { "en": "Reopen", "fa": "بازگشایی" },
         "step": { "take": "reopen", "comment": "note", "values": { "note": "field:note" } },
-        "save": {
-          "permission": "ReplenishmentRecommendation.Edit",
-          "success": { "en": "The recommendation was reopened.", "fa": "توصیه دوباره باز شد." },
-          "redirect": "/p/replenishment-details?id={id}"
-        },
+        "save": { "permission": "ReplenishmentRecommendation.Edit", "success": { "en": "The recommendation was reopened.", "fa": "توصیه دوباره باز شد." } },
         "fields": [
           { "name": "id", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "kind": "number", "required": true },
           { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "kind": "textArea", "maxLength": 500 }
-        ],
-        "columns": 1
+        ]
       },
       "pre-procurement-send-recommendation": {
         "title": { "en": "Send a shortage to procurement", "fa": "ارسال کمبود به خرید" },
@@ -746,7 +739,6 @@
         },
         "reads": {
           "replenishment-list": {
-            "title": { "fa": "توصیه‌های تأمین", "en": "Replenishment recommendations" },
             "permission": "ReplenishmentRecommendation.View",
             "provider": "record-sets",
             "sets": {

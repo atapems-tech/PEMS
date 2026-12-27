@@ -301,60 +301,44 @@
         "title": { "en": "Start the run", "fa": "شروع اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "start",
-        "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "permission": "Production.Create" },
+        "fields": { "use": "id" }
       },
       "production-run-pause": {
         "title": { "en": "Pause the run", "fa": "توقف موقت اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "pause",
-        "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "permission": "Production.Create" },
+        "fields": { "use": "id" }
       },
       "production-run-resume": {
         "title": { "en": "Resume the run", "fa": "ازسرگیری اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "resume",
-        "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.ReleaseHold" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "permission": "Production.ReleaseHold" },
+        "fields": { "use": "id" }
       },
       "production-run-hold": {
         "title": { "en": "Hold the run", "fa": "تعلیق اجرا" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "hold",
-        "save": {
-          "success": { "en": "The run was held.", "fa": "اجرا معلق شد." },
-          "redirect": "/p/production-run-details?id={id}",
-          "permission": "Production.Hold",
-          "steps": { "use": "production.hold-with-reason" }
-        },
-        "columns": 1,
+        "save": { "success": { "en": "The run was held.", "fa": "اجرا معلق شد." }, "permission": "Production.Hold", "steps": { "use": "production.hold-with-reason" } },
         "fields": { "use": "id-and-reason" }
       },
       "production-run-complete": {
         "title": { "en": "Complete the run", "fa": "تکمیل اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "complete",
-        "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": { "use": "id" },
-        "columns": 1
+        "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "permission": "Production.Create" },
+        "fields": { "use": "id" }
       },
       "production-run-cancel": {
         "title": { "en": "Cancel the run", "fa": "لغو اجرا" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "cancel",
-        "save": {
-          "success": { "en": "The run was cancelled.", "fa": "اجرا لغو شد." },
-          "redirect": "/p/production-run-details?id={id}",
-          "permission": "Production.Delete",
-          "steps": { "use": "production.cancel-with-reason" }
-        },
-        "columns": 1,
+        "save": { "success": { "en": "The run was cancelled.", "fa": "اجرا لغو شد." }, "permission": "Production.Delete", "steps": { "use": "production.cancel-with-reason" } },
         "fields": { "use": "id-and-reason" }
       }
     },

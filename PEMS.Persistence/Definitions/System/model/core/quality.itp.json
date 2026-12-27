@@ -231,13 +231,8 @@
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
         "step": "approve",
-        "save": {
-          "permission": "Inspection.Create|Inspection.Approve",
-          "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." },
-          "redirect": "/p/qc-itp-details?id={id}"
-        },
-        "fields": [{ "use": "quality.record-id" }],
-        "columns": 1
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "ITP تایید و فعال شد.", "en": "ITP approved and activated." } },
+        "fields": [{ "use": "quality.record-id" }]
       }
     },
     "detail": {

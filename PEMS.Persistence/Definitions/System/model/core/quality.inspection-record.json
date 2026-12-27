@@ -46,7 +46,6 @@
     },
     "form": {
       "qc-itp-perform-inspection": {
-        "columns": 1,
         "title": { "en": "Record an inspection", "fa": "ثبت بازرسی" },
         "openIn": "dialog",
         "submitLabel": { "en": "Record", "fa": "ثبت" },

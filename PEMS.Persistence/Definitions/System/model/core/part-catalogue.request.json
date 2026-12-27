@@ -1558,15 +1558,13 @@
         "fields": [{ "use": "request" }, { "name": "rowVersion", "label": { "en": "Version", "fa": "نسخه" }, "hidden": true }]
       },
       "pc-request-retry-routing": {
-        "columns": 1,
         "title": { "en": "Retry the routing", "fa": "تلاش مجدد مسیریابی" },
         "submitLabel": { "en": "Retry", "fa": "تلاش مجدد" },
         "openIn": "dialog",
         "step": "retry-routing",
         "save": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "success": { "en": "The routing was retried.", "fa": "مسیریابی دوباره انجام شد." },
-          "redirect": "/p/pc-request-details?id={id}"
+          "success": { "en": "The routing was retried.", "fa": "مسیریابی دوباره انجام شد." }
         },
         "fields": [{ "use": "part-catalogue.request-id" }]
       }

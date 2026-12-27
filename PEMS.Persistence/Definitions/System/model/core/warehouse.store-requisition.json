@@ -506,55 +506,39 @@
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-cancel": {
-        "columns": 1,
         "title": { "en": "Cancel a requisition", "fa": "لغو درخواست" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason" },
         "save": {
           "title": { "fa": "لغو", "en": "Cancel" },
           "permission": "StoreRequisition.View",
-          "success": { "fa": "درخواست لغو شد.", "en": "The requisition was cancelled." },
-          "redirect": "/p/store-requisition-details?id={id}"
+          "success": { "fa": "درخواست لغو شد.", "en": "The requisition was cancelled." }
         },
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-close-short": {
-        "columns": 1,
         "title": { "en": "Close with a shortage", "fa": "بستن با کسری" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason", "take": "close-short" },
         "save": {
           "title": { "fa": "بستن با کسری", "en": "CloseShort" },
           "permission": "StoreRequisition.View",
-          "success": { "fa": "درخواست با کسری بسته شد.", "en": "The requisition was closed with a shortage." },
-          "redirect": "/p/store-requisition-details?id={id}"
+          "success": { "fa": "درخواست با کسری بسته شد.", "en": "The requisition was closed with a shortage." }
         },
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-issue-all": {
-        "columns": 1,
         "title": { "en": "Issue everything reserved", "fa": "تحویل همه‌ی رزرو" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "take": "issue", "comment": "reason", "deny": { "use": "only-employees" }, "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "fa": "تحویل همه", "en": "IssueAll" },
-          "permission": "StoreRequisition.View",
-          "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." },
-          "redirect": "/p/store-requisition-details?id={id}"
-        },
+        "save": { "title": { "fa": "تحویل همه", "en": "IssueAll" }, "permission": "StoreRequisition.View", "success": { "fa": "تحویل ثبت شد.", "en": "The issue was recorded." } },
         "fields": { "use": "id-and-reason" }
       },
       "store-requisition-reject": {
-        "columns": 1,
         "title": { "en": "Reject a requisition", "fa": "رد درخواست" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": { "use": "refuse-with-reason", "take": "reject" },
-        "save": {
-          "title": { "fa": "رد", "en": "Reject" },
-          "permission": "StoreRequisition.View",
-          "success": { "fa": "درخواست رد شد.", "en": "The requisition was rejected." },
-          "redirect": "/p/store-requisition-details?id={id}"
-        },
+        "save": { "title": { "fa": "رد", "en": "Reject" }, "permission": "StoreRequisition.View", "success": { "fa": "درخواست رد شد.", "en": "The requisition was rejected." } },
         "fields": { "use": "id-and-reason" }
       }
     },
