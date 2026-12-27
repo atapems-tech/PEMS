@@ -108,6 +108,7 @@ public static class ShippedDefinitions
         Write(payload, DefinitionSections.Expand(kind, key, payload).Definitions.Where(d => d.Made && DefinitionSections.Contained.ContainsKey(d.Pointer.Split('/')[1])).ToList());
         if (kind == DefinitionSections.Model) StandardTexts.WriteOut(payload["fields"]);
         AdoptedColumns.WriteOut(payload["storage"]?["adopt"] as JsonObject, payload["fields"]);
+        if (kind == DefinitionSections.Model) AdoptedColumns.WriteOldNames(payload["model"]?["legacy"] as JsonObject, payload["fields"]);
         return payload;
     }
 

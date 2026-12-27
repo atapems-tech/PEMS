@@ -7,7 +7,8 @@
 - `"fields": ["issueDate"]` of a source reads the field `issue-date` as `issueDate`, without a line in `as`; a source that lists
   no fields names them in `"as": ["issueDate"]`;
 - `"map": ["issueDate", "title"]` of a write fills `issue-date` and `title`; an object in the list holds the names that say something else;
-- `"columns": ["code", { "itemName": "name" }]` of a join or a union takes the column `code` under its own name.
+- `"columns": ["code", { "itemName": "name" }]` of a join or a union takes the column `code` under its own name;
+- `legacy.columns` of a converted model names only the old names that are not the camel case of the field (`adopted_columns.py`).
 
 Each container is kept short only when it gives the same documents. Standard library only.
 """
@@ -16,6 +17,7 @@ from __future__ import annotations
 import sys
 
 import model_sections as ms
+from adopted_columns import short_legacy
 
 FEW = 2   # one name beside an object is no shorter than the object
 
@@ -80,7 +82,7 @@ def written(doc: dict, shared: bool) -> dict:
             names = short_names(write["map"], lambda n: m.slug_of(n, write.get("recordType", m.record)))
             out = {**out, "parameters": {**out["parameters"], "map": names}} if write is not node else {**out, "map": names}
         return out
-    return {**doc, "payload": go(doc["payload"], "")}
+    return {**doc, "payload": short_legacy(go(doc["payload"], ""))}
 
 
 if __name__ == "__main__":
