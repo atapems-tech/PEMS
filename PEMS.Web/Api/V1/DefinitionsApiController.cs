@@ -75,7 +75,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     public async Task<IActionResult> Export(int id, [FromQuery] int? version, CancellationToken ct)
     {
         var r = await service.ExportAsync(id, version, ct);
-        if (!r.Success) return Problem(r);
+        if (!r.Success) return DefinitionProblems.Of(r);
         return Ok(DefinitionPackageResource.From(r.Value!));
     }
 
@@ -89,7 +89,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     public async Task<IActionResult> GetUpstream(int id, CancellationToken ct)
     {
         var r = await service.GetUpstreamAsync(id, ct);
-        return r.Success ? Ok(DefinitionUpstreamResource.From(r.Value!)) : Problem(r);
+        return r.Success ? Ok(DefinitionUpstreamResource.From(r.Value!)) : DefinitionProblems.Of(r);
     }
 
     [HttpGet("{id:int}/used-by")]
@@ -102,7 +102,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     public async Task<IActionResult> UsedBy(int id, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
-        if (!d.Success) return Problem(d);
+        if (!d.Success) return DefinitionProblems.Of(d);
         var users = await impact.UsedByAsync(d.Value!.Summary.Kind, d.Value.Summary.Key, ct);
         return Ok(new DefinitionUsedByResource(users.Select(u => new DefinitionUsageResource(u.Kind, u.Key, u.Role)).ToList()));
     }
@@ -117,7 +117,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     public async Task<IActionResult> References(int id, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
-        if (!d.Success) return Problem(d);
+        if (!d.Success) return DefinitionProblems.Of(d);
         var targets = await impact.ReferencesAsync(id, ct);
         return Ok(new DefinitionReferencesResource(targets.Select(t => new DefinitionTargetResource(t.Kind, t.Key, t.Role, t.Exists)).ToList()));
     }
@@ -132,7 +132,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     public async Task<IActionResult> PrecheckPublish(int id, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
-        return d.Success ? Ok(ImpactReportResource.From(await impact.PrecheckPublishAsync(id, ct))) : Problem(d);
+        return d.Success ? Ok(ImpactReportResource.From(await impact.PrecheckPublishAsync(id, ct))) : DefinitionProblems.Of(d);
     }
 
     [HttpPost("{id:int}/actions/precheck-rollback")]
@@ -145,9 +145,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     public async Task<IActionResult> PrecheckRollback(int id, [FromBody] RollbackInput input, CancellationToken ct)
     {
         var d = await service.GetAsync(id, ct);
-        if (!d.Success) return Problem(d);
-        if (input.ToVersion is null or < 1)
-            return ApiProblem.Validation(new[] { new ApiFieldError("/toVersion", "required", "Def_Err_Required", "Say which version to check.") });
+        if (!d.Success) return DefinitionProblems.Of(d);
+        if (input.ToVersion is null or < 1) return NoVersion("Say which version to check.");
         return Ok(ImpactReportResource.From(await impact.PrecheckRollbackAsync(id, input.ToVersion.Value, ct)));
     }
 
@@ -164,8 +163,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         var missing = Missing(("title", input.Title), ("payload", input.Payload));
         if (missing.Count > 0) return ApiProblem.Validation(missing);
         var r = await service.CreateAsync(new CreateDefinition(input.Kind ?? "", input.Key ?? "", input.AppKey ?? "core", input.Title.GetRawText(),
-            input.Description is { ValueKind: not JsonValueKind.Null } d ? d.GetRawText() : null, input.Payload.GetRawText(), input.ChangeSummary), Actor, ct);
-        if (!r.Success) return Problem(r);
+            Raw(input.Description), input.Payload.GetRawText(), input.ChangeSummary), Actor, ct);
+        if (!r.Success) return DefinitionProblems.Of(r);
         SetRevisionETag(r.Value!.Summary.Revision);
         return Created($"/{Prefix}/definitions/{r.Value.Summary.Id}", await ResourceAsync(r.Value));
     }
@@ -176,16 +175,13 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status412PreconditionFailed, ApiProblem.ContentType)]
     [EndpointSummary("Change title and description")]
     [EndpointDescription("Changes the title and description of the envelope. Needs If-Match with the envelope ETag.")]
-    public async Task<IActionResult> UpdateEnvelope(int id, [FromBody] DefinitionEnvelopeInput input, CancellationToken ct)
-    {
-        var (gate, revision) = await EnvelopeGateAsync(id, ct);          // 404 and the precondition come before the body is judged
-        if (gate != null) return gate;
-        var missing = Missing(("title", input.Title));
-        if (missing.Count > 0) return ApiProblem.Validation(missing);
-        var r = await service.UpdateEnvelopeAsync(id, input.Title.GetRawText(),
-            input.Description is { ValueKind: not JsonValueKind.Null } d ? d.GetRawText() : null, revision, Actor, ct);
-        return await DetailResultAsync(r);
-    }
+    public Task<IActionResult> UpdateEnvelope(int id, [FromBody] DefinitionEnvelopeInput input, CancellationToken ct)
+        => AtEnvelopeAsync(id, async revision =>
+        {
+            var missing = Missing(("title", input.Title));
+            if (missing.Count > 0) return ApiProblem.Validation(missing);
+            return await DetailResultAsync(await service.UpdateEnvelopeAsync(id, input.Title.GetRawText(), Raw(input.Description), revision, Actor, ct));
+        }, ct);
 
     [HttpPut("{id:int}/draft")]
     [ApiPermission(Module, "Edit")]
@@ -193,14 +189,13 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status412PreconditionFailed, ApiProblem.ContentType)]
     [EndpointSummary("Edit the draft")]
     [EndpointDescription("Replaces the payload of the open draft and sets it back to Draft status. Needs If-Match with the draft ETag.")]
-    public async Task<IActionResult> SaveDraft(int id, [FromBody] DefinitionDraftInput input, CancellationToken ct)
-    {
-        var (gate, revision) = await DraftGateAsync(id, ct);
-        if (gate != null) return gate;
-        var missing = Missing(("payload", input.Payload));
-        if (missing.Count > 0) return ApiProblem.Validation(missing);
-        return VersionResult(await service.SaveDraftAsync(id, input.Payload.GetRawText(), input.ChangeSummary, revision, Actor, ct));
-    }
+    public Task<IActionResult> SaveDraft(int id, [FromBody] DefinitionDraftInput input, CancellationToken ct)
+        => AtDraftAsync(id, async revision =>
+        {
+            var missing = Missing(("payload", input.Payload));
+            if (missing.Count > 0) return ApiProblem.Validation(missing);
+            return VersionResult(await service.SaveDraftAsync(id, input.Payload.GetRawText(), input.ChangeSummary, revision, Actor, ct));
+        }, ct);
 
     [HttpDelete("{id:int}/draft")]
     [ApiPermission(Module, "Edit")]
@@ -208,13 +203,12 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status412PreconditionFailed, ApiProblem.ContentType)]
     [EndpointSummary("Discard the draft")]
     [EndpointDescription("Deletes the open draft; the only version of a definition cannot be discarded. Needs If-Match.")]
-    public async Task<IActionResult> DiscardDraft(int id, CancellationToken ct)
-    {
-        var (gate, revision) = await DraftGateAsync(id, ct);
-        if (gate != null) return gate;
-        var r = await service.DiscardDraftAsync(id, revision, Actor, ct);
-        return r.Success ? NoContent() : Problem(r);
-    }
+    public Task<IActionResult> DiscardDraft(int id, CancellationToken ct)
+        => AtDraftAsync(id, async revision =>
+        {
+            var r = await service.DiscardDraftAsync(id, revision, Actor, ct);
+            return r.Success ? NoContent() : DefinitionProblems.Of(r);
+        }, ct);
 
     [HttpPost("{id:int}/actions/create-draft")]
     [ApiPermission(Module, "Edit")]
@@ -222,15 +216,14 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [ProducesResponseType<ApiProblemDetails>(StatusCodes.Status409Conflict, ApiProblem.ContentType)]
     [EndpointSummary("Open a new draft")]
     [EndpointDescription("Clones the published version (or the given version) into a new draft. Needs If-Match with the envelope ETag.")]
-    public async Task<IActionResult> CreateDraft(int id, [FromBody] CreateDraftInput? input, CancellationToken ct)
-    {
-        var (gate, revision) = await EnvelopeGateAsync(id, ct);
-        if (gate != null) return gate;
-        var r = await service.CreateDraftAsync(id, input?.FromVersion, revision, Actor, ct);
-        if (!r.Success) return Problem(r);
-        SetRevisionETag(r.Value!.Info.Revision);
-        return Created($"/{Prefix}/definitions/{id}/draft", DefinitionVersionPayloadResource.From(r.Value));
-    }
+    public Task<IActionResult> CreateDraft(int id, [FromBody] CreateDraftInput? input, CancellationToken ct)
+        => AtEnvelopeAsync(id, async revision =>
+        {
+            var r = await service.CreateDraftAsync(id, input?.FromVersion, revision, Actor, ct);
+            if (!r.Success) return DefinitionProblems.Of(r);
+            SetRevisionETag(r.Value!.Info.Revision);
+            return Created($"/{Prefix}/definitions/{id}/draft", DefinitionVersionPayloadResource.From(r.Value));
+        }, ct);
 
     [HttpPost("{id:int}/actions/validate")]
     [ApiPermission(Module, "Edit")]
@@ -239,12 +232,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Validate the draft")]
     [EndpointDescription("Checks the draft against its kind (components, options, limits) and records its references; "
         + "answers 422 with pointers when invalid. Needs If-Match with the draft ETag.")]
-    public async Task<IActionResult> Validate(int id, CancellationToken ct)
-    {
-        var (gate, revision) = await DraftGateAsync(id, ct);
-        if (gate != null) return gate;
-        return VersionResult(await service.ValidateAsync(id, revision, Actor, ct));
-    }
+    public Task<IActionResult> Validate(int id, CancellationToken ct)
+        => AtDraftAsync(id, async revision => VersionResult(await service.ValidateAsync(id, revision, Actor, ct)), ct);
 
     [HttpPost("{id:int}/actions/publish")]
     [ApiPermission(Module, "Approve")]
@@ -255,26 +244,12 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         + "draft as the current version; the previous version is retired. A change that only warns (a field changes type, a field becomes required) needs "
         + "?acknowledge=true and answers 409 without it. After the publish a smoke check runs; when it fails the previous version is published again "
         + "automatically (409 auto-rolled-back, change summary 'auto-rollback: reason'). Needs permission Approve and If-Match with the draft ETag.")]
-    public async Task<IActionResult> Publish(int id, [FromQuery] bool acknowledge, CancellationToken ct)
-    {
-        var (gate, revision) = await DraftGateAsync(id, ct);
-        if (gate != null) return gate;
-        var result = await guard.PublishAsync(id, revision, Actor, acknowledge, ct);
-        return result.Stage switch
+    public Task<IActionResult> Publish(int id, [FromQuery] bool acknowledge, CancellationToken ct)
+        => AtDraftAsync(id, async revision =>
         {
-            PublishStages.Blocked => ApiProblem.Validation(result.Report.Items.Where(i => i.Severity == "blocked")
-                .Select(i => new ApiFieldError(i.Path, "impact-blocked", "Def_Err_Impact", i.Message)).ToList()),
-            PublishStages.NeedsSecondApprover => ApiProblem.Build(409, "second-approver-required", "A second approver is required.", detail: result.Reason),
-            PublishStages.NeedsAcknowledgement => ApiProblem.Build(409, "breaking-changes-not-acknowledged", "The change has warnings.",
-                detail: result.Reason + " Publish again with acknowledge=true to go on."),
-            PublishStages.Failed => Problem(result.Outcome!),
-            PublishStages.RolledBack => ApiProblem.Build(409, "auto-rolled-back",
-                "The published version failed the smoke check and the previous version was published again.", detail: result.Reason),
-            PublishStages.RollbackStopped => ApiProblem.Build(409, "smoke-check-failed",
-                "The published version failed the smoke check and could not be rolled back automatically.", detail: result.Reason),
-            _ => await DetailResultAsync(result.Outcome!)
-        };
-    }
+            var result = await guard.PublishAsync(id, revision, Actor, acknowledge, ct);
+            return DefinitionProblems.Of(result) ?? await DetailResultAsync(result.Outcome!);
+        }, ct);
 
     [HttpPost("{id:int}/actions/rollback")]
     [ApiPermission(Module, "Approve")]
@@ -283,14 +258,9 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Roll back to an older version")]
     [EndpointDescription("Publishes an older version again as a new version number; history is never rewritten. "
         + "Needs permission Approve and If-Match with the envelope ETag.")]
-    public async Task<IActionResult> Rollback(int id, [FromBody] RollbackInput input, CancellationToken ct)
-    {
-        var (gate, revision) = await EnvelopeGateAsync(id, ct);
-        if (gate != null) return gate;
-        if (input.ToVersion is null or < 1)
-            return ApiProblem.Validation(new[] { new ApiFieldError("/toVersion", "required", "Def_Err_Required", "Say which version to publish again.") });
-        return await DetailResultAsync(await service.RollbackAsync(id, input.ToVersion.Value, revision, Actor, ct));
-    }
+    public Task<IActionResult> Rollback(int id, [FromBody] RollbackInput input, CancellationToken ct)
+        => AtEnvelopeAsync(id, async revision => input.ToVersion is null or < 1 ? NoVersion("Say which version to publish again.")
+            : await DetailResultAsync(await service.RollbackAsync(id, input.ToVersion.Value, revision, Actor, ct)), ct);
 
     [HttpPost("{id:int}/actions/reset-to-shipped")]
     [ApiPermission(Module, "Approve")]
@@ -299,12 +269,8 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Reset a definition to the shipped version")]
     [EndpointDescription("Publishes the shipped payload again as a new version; the customer's versions stay in the history. "
         + "Needs permission Approve and If-Match with the envelope ETag.")]
-    public async Task<IActionResult> ResetToShipped(int id, CancellationToken ct)
-    {
-        var (gate, revision) = await EnvelopeGateAsync(id, ct);
-        if (gate != null) return gate;
-        return await DetailResultAsync(await service.ResetToShippedAsync(id, revision, Actor, ct));
-    }
+    public Task<IActionResult> ResetToShipped(int id, CancellationToken ct)
+        => AtEnvelopeAsync(id, async revision => await DetailResultAsync(await service.ResetToShippedAsync(id, revision, Actor, ct)), ct);
 
     [HttpPost("import")]
     [ApiPermission(Module, "Create")]
@@ -315,7 +281,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     public async Task<IActionResult> Import([FromBody] DefinitionPackageResource package, CancellationToken ct)
     {
         var r = await service.ImportAsync(package.ToPackage(), Actor, ct: ct);
-        if (!r.Success) return Problem(r);
+        if (!r.Success) return DefinitionProblems.Of(r);
         return StatusCode(StatusCodes.Status201Created, new DefinitionImportResource(r.Value!.Created, r.Value.Updated, r.Value.DefinitionIds));
     }
 
@@ -325,41 +291,40 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
         required.Where(r => r.Value.ValueKind is JsonValueKind.Undefined or JsonValueKind.Null)
             .Select(r => new ApiFieldError("/" + r.Name, "required", "Def_Err_Required", $"{r.Name} is required.")).ToList();
 
+    private static ObjectResult NoVersion(string message) => ApiProblem.Validation([new ApiFieldError("/toVersion", "required", "Def_Err_Required", message)]);
+
+    private static string? Raw(JsonElement? text) => text is { ValueKind: not JsonValueKind.Null } given ? given.GetRawText() : null;
+
     private void SetRevisionETag(long revision) => Response.Headers.ETag = ApiETag.Format(BitConverter.GetBytes(revision));
 
-    /// <summary>404, then 428 without If-Match, then 412 when stale; otherwise the envelope revision the write must still match.</summary>
-    private async Task<(IActionResult? Gate, long Revision)> EnvelopeGateAsync(int id, CancellationToken ct)
+    /// <summary>A write on the envelope: 404, then 428 without If-Match, then 412 when stale, all before the body is judged; else
+    /// <paramref name="write"/> with the revision it must still match.</summary>
+    private async Task<IActionResult> AtEnvelopeAsync(int id, Func<long, Task<IActionResult>> write, CancellationToken ct)
     {
         var r = await service.GetAsync(id, ct);
-        if (!r.Success) return (Problem(r), 0);
-        return (Precondition(r.Value!.Summary.Revision), r.Value.Summary.Revision);
+        return r.Success ? await AtRevisionAsync(r.Value!.Summary.Revision, write) : DefinitionProblems.Of(r);
     }
 
-    private async Task<(IActionResult? Gate, long Revision)> DraftGateAsync(int id, CancellationToken ct)
+    /// <summary>The same for a write on the open draft.</summary>
+    private async Task<IActionResult> AtDraftAsync(int id, Func<long, Task<IActionResult>> write, CancellationToken ct)
     {
         var r = await service.GetDraftAsync(id, ct);
-        if (!r.Success) return (Problem(r), 0);
-        return (Precondition(r.Value!.Info.Revision), r.Value.Info.Revision);
+        return r.Success ? await AtRevisionAsync(r.Value!.Info.Revision, write) : DefinitionProblems.Of(r);
     }
 
-    private IActionResult? Precondition(long currentRevision) =>
-        ApiETag.Evaluate(Request, BitConverter.GetBytes(currentRevision)) switch
-        {
-            ApiETag.Check.Missing => ApiProblem.PreconditionRequired(),
-            ApiETag.Check.Stale => ApiProblem.PreconditionFailed(),
-            _ => null,
-        };
+    private async Task<IActionResult> AtRevisionAsync(long revision, Func<long, Task<IActionResult>> write)
+        => ApiProblem.Precondition(Request, BitConverter.GetBytes(revision)) ?? await write(revision);
 
     private IActionResult VersionResult(DefinitionOutcome<DefinitionVersionPayload> r)
     {
-        if (!r.Success) return Problem(r);
+        if (!r.Success) return DefinitionProblems.Of(r);
         SetRevisionETag(r.Value!.Info.Revision);
         return Ok(DefinitionVersionPayloadResource.From(r.Value));
     }
 
     private async Task<IActionResult> DetailResultAsync(DefinitionOutcome<DefinitionDetail> r)
     {
-        if (!r.Success) return Problem(r);
+        if (!r.Success) return DefinitionProblems.Of(r);
         SetRevisionETag(r.Value!.Summary.Revision);
         return Ok(await ResourceAsync(r.Value));
     }
@@ -370,14 +335,4 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
             => (await authorization.AuthorizeAsync(User, null, ApiPermissionAttribute.Prefix + Module + "." + action)).Succeeded;
         return DefinitionResource.From(d.Summary, d.Versions, DefinitionResource.Allowed(d, await May("Edit"), await May("Approve")));
     }
-
-    private IActionResult Problem<T>(DefinitionOutcome<T> r) => r.Failure switch
-    {
-        DefinitionFailure.NotFound => ApiProblem.Build(404, r.Code ?? "not-found", "The resource was not found."),
-        DefinitionFailure.Concurrency => ApiProblem.PreconditionFailed(),
-        DefinitionFailure.Conflict => ApiProblem.Conflict(r.Code ?? "conflict"),
-        DefinitionFailure.Invalid => ApiProblem.Validation((r.Errors ?? Array.Empty<DefinitionFieldError>())
-            .Select(e => new ApiFieldError(e.Pointer, e.Code, e.MessageKey, e.Message)).ToList()),
-        _ => ApiProblem.Server(),
-    };
 }

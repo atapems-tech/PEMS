@@ -161,13 +161,7 @@ public sealed class DisciplinesApiController : ApiControllerBase
     private async Task<(IActionResult? Gate, byte[]? Expected)> CheckPreconditionAsync(int id, CancellationToken ct)
     {
         var current = await _service.GetAsync(id, ct);
-        if (current == null) return (ApiProblem.NotFound(), null);
-        return ApiETag.Evaluate(Request, current.RowVersion) switch
-        {
-            ApiETag.Check.Missing => (ApiProblem.PreconditionRequired(), null),
-            ApiETag.Check.Stale => (ApiProblem.PreconditionFailed(), null),
-            _ => (null, current.RowVersion),
-        };
+        return current == null ? (ApiProblem.NotFound(), null) : (ApiProblem.Precondition(Request, current.RowVersion), current.RowVersion);
     }
 
     private async Task<IActionResult> WriteAsync(DisciplineOpResult result)

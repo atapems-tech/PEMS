@@ -71,6 +71,14 @@ public static class ApiProblem
     public static ObjectResult PreconditionRequired() =>
         Build(428, "precondition-required", "Send the ETag you read in the If-Match header.");
 
+    /// <summary>428 without If-Match, 412 when it names an older version of the row; null when the write may go on.</summary>
+    public static IActionResult? Precondition(HttpRequest request, byte[]? rowVersion) => ApiETag.Evaluate(request, rowVersion) switch
+    {
+        ApiETag.Check.Missing => PreconditionRequired(),
+        ApiETag.Check.Stale => PreconditionFailed(),
+        _ => null,
+    };
+
     public static ObjectResult Unauthorized() => Build(401, "unauthorized", "Sign in is required.");
 
     public static ObjectResult Forbidden() => Build(403, "forbidden", "You are not allowed to do this.");
