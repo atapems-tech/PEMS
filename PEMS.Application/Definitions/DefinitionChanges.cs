@@ -37,7 +37,7 @@ public static class DefinitionChanges
         var what = Named(list, fa);
         foreach (var item in after)
         {
-            var name = $"{what} {Say(fa, "definitionChange.quoted", TitleOf(item, fa))}";
+            var name = $"{what} {Quoted(TitleOf(item, fa), fa)}";
             if (!old.Remove(Slug(item), out var was)) yield return new(list, Slug(item), "added", Say(fa, "definitionChange.added", name));
             else if (!JsonNode.DeepEquals(was, item))
                 yield return new(list, Slug(item), "changed", Say(fa, "definitionChange.changedIn", name,
@@ -45,7 +45,7 @@ public static class DefinitionChanges
         }
         foreach (var gone in old.Values)
             yield return new(list, Slug(gone), "removed",
-                Say(fa, "definitionChange.removed", $"{what} {Say(fa, "definitionChange.quoted", TitleOf(gone, fa))}"));
+                Say(fa, "definitionChange.removed", $"{what} {Quoted(TitleOf(gone, fa), fa)}"));
         var kept = before.Select(Slug).Where(s => !old.ContainsKey(s)).ToList();
         if (!kept.SequenceEqual(after.Select(Slug).Where(kept.Contains), StringComparer.Ordinal))
             yield return new(list, "", "moved", Say(fa, "definitionChange.moved", what));
@@ -64,6 +64,8 @@ public static class DefinitionChanges
 
     private static string Slug(JsonObject item) => Word(item["slug"]) ?? "";
 
-    private static string Named(string name, bool fa) 
+    internal static string Quoted(string name, bool fa) => fa ? $"«{name}»" : $"\"{name}\"";
+
+    private static string Named(string name, bool fa)
         => DefaultTexts.Find("definitionWord." + name) is { } word ? DefaultTexts.In(word, fa ? "fa" : "en") : name;
 }

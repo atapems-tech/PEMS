@@ -1360,7 +1360,6 @@
     "definitionWord.responsible": { "en": "who is responsible", "fa": "مسئول" },
     "definitionWord.columns": { "en": "columns", "fa": "ستون‌ها" },
     "definitionChange.changed": { "en": "{0} changed.", "fa": "{0} تغییر کرد." },
-    "definitionChange.quoted": { "en": "\"{0}\"", "fa": "«{0}»" },
     "definitionChange.added": { "en": "{0} is new.", "fa": "{0} تازه است." },
     "definitionChange.changedIn": { "en": "{0} changed: {1}.", "fa": "{0} تغییر کرد: {1}." },
     "definitionChange.removed": { "en": "{0} is removed.", "fa": "{0} حذف می‌شود." },

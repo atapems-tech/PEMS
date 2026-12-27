@@ -24,7 +24,7 @@ public sealed class EffectWords(JsonObject? model, string? culture)
     }
 
     private string Field(JsonObject effect)
-        => Word(effect["field"]) is { } slug ? Say(_fa, "definitionChange.quoted", _fields.GetValueOrDefault(slug, slug)) : "";
+        => Word(effect["field"]) is { } slug ? DefinitionChanges.Quoted(_fields.GetValueOrDefault(slug, slug), _fa) : "";
 
     private string Value(JsonObject effect) => effect["value"] switch
     {
