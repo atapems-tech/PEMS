@@ -20,20 +20,6 @@
         "required": [
           "equipment",
           "asset-number"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "equipment"
-            ],
-            "message": {
-              "en": "This equipment already has an asset.",
-              "fa": "این تجهیز از قبل یک Asset دارد."
-            },
-            "where": {
-              "is-active": true
-            }
-          }
         ]
       },
       "redirect": "/p/assets",

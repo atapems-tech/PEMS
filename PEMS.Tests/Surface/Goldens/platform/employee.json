@@ -188,19 +188,7 @@
                 "shift": "shift",
                 "vendorId": "vendor"
               },
-              "recordType": "organization.employee",
-              "unique": [
-                {
-                  "fields": [
-                    "personnel-code"
-                  ],
-                  "ignoreEmpty": true,
-                  "message": {
-                    "en": "This personnel code is already used by another employee.",
-                    "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
-                  }
-                }
-              ]
+              "recordType": "organization.employee"
             },
             "values": {
               "id": "literal:",
@@ -348,19 +336,7 @@
           "shift": "shift",
           "vendorId": "vendor"
         },
-        "recordType": "organization.employee",
-        "unique": [
-          {
-            "fields": [
-              "personnel-code"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "This personnel code is already used by another employee.",
-              "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
-            }
-          }
-        ]
+        "recordType": "organization.employee"
       },
       "redirect": "/p/employees",
       "success": {

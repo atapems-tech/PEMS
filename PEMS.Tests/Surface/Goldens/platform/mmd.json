@@ -80,17 +80,6 @@
         "required": [
           "condition",
           "priority"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "condition"
-            ],
-            "message": {
-              "en": "A mapping for this condition already exists.",
-              "fa": "نگاشتی برای این وضعیت از قبل وجود دارد."
-            }
-          }
         ]
       },
       "redirect": "/p/maintenance-master-data",
@@ -177,26 +166,7 @@
           "name",
           "discipline"
         ],
-        "unique": [
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "rules": "mmd"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
@@ -392,26 +362,7 @@
           "discipline",
           "parent-group"
         ],
-        "unique": [
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "code"
-            ],
-            "message": {
-              "en": "A maintenance group with the same code or name already exists.",
-              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
-            }
-          }
-        ]
+        "rules": "mmd"
       },
       "redirect": "/p/maintenance-master-data",
       "success": {
