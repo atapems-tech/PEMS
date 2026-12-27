@@ -1,0 +1,22 @@
+using System.Runtime.CompilerServices;
+
+namespace PEMS.UI.Tests;
+
+/// <summary>The browser scripts of PEMS.UI as text, for the tests that hold a rule of a component's script whichever of its files keeps it.</summary>
+internal static class UiScripts
+{
+    private static string Here([CallerFilePath] string path = "") => path;
+    private static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, ".."));
+    private static readonly string Folder = Path.Combine(Root, "PEMS.UI", "wwwroot");
+
+    /// <summary>The files of a component: <c>pems-grid</c> gives pems-grid.js and every pems-grid-*.js.</summary>
+    public static IReadOnlyList<string> Files(string component)
+        => Directory.EnumerateFiles(Folder, component + "*.js").Where(f => Path.GetFileName(f) == component + ".js" || Path.GetFileName(f).StartsWith(component + "-", StringComparison.Ordinal))
+            .Order(StringComparer.Ordinal).ToList();
+
+    /// <summary>The scripts of a component as one text.</summary>
+    public static string Read(string component) => string.Join('\n', Files(component).Select(File.ReadAllText));
+
+    /// <summary>The main frame of the pages.</summary>
+    public static string Layout() => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", "_Layout.cshtml"));
+}

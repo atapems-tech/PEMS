@@ -42,32 +42,25 @@ public static class FixedAccess
             .Select(t => $"{t.Table} ({t.Owner})").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 }
 
-/// <summary>What a draft of a model is refused for: another content than the package for a fixed model, a <c>fixed</c> of its own, or a table a fixed model
-/// owns.</summary>
+/// <summary>SCRUM-1398: what a draft of a model is refused for: a read-only part (<see cref="ReadOnlyParts"/>) of a model of the platform that is not the package's, a <c>fixed</c> of its own, or a table a fixed model owns.</summary>
 public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) : IDefinitionKeyedCheck
 {
     public string Kind => FixedModels.Kind;
 
     public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
-        => Task.FromResult<IReadOnlyList<DefinitionFieldError>>(Problem(key, payloadJson) is { } problem ? [problem] : []);
+        => Task.FromResult<IReadOnlyList<DefinitionFieldError>>(Problems(key, payloadJson).ToList());
 
-    private DefinitionFieldError? Problem(string key, string payloadJson)
+    private IEnumerable<DefinitionFieldError> Problems(string key, string payloadJson)
     {
         JsonObject? root;
-        try { root = JsonNode.Parse(payloadJson) as JsonObject; } catch (JsonException) { return null; }   // the kind's own check says it
-        if (root is null) return null;
-        if (package.PayloadOf(key) is { } shipped)
-            return JsonNode.DeepEquals(root, JsonNode.Parse(shipped)) ? null : new("", "fixed-access", "Def_Err_Type",
-                "The access of this model is fixed: "
-                    + "it comes with the product and cannot be changed here.", "دسترسیِ این مدل ثابت است: همراه محصول می‌آید و اینجا تغییر نمی‌کند.");
+        try { root = JsonNode.Parse(payloadJson) as JsonObject; } catch (JsonException) { return []; }   // the kind's own check says it
+        if (root is null) return [];
+        if (package.PlatformOf(key) is { } shipped) return ReadOnlyParts.Changed(Kind, shipped, root, platform: true);
         if (root[FixedModels.Property] is not null)
-            return new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type",
-                "Only a model that comes with the product has a fixed access.", "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.");
-        if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt
-            || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return null;
+            return [new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.", "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.")];
+        if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return [];
         var names = string.Join(", ", foreign);
-        return new("/adopt", "owned-table", "Def_Err_Type",
-            $"These tables belong to a model with fixed access: {names}.", $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.");
+        return [new("/adopt", "owned-table", "Def_Err_Type", $"These tables belong to a model with fixed access: {names}.", $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.")];
     }
 }
 
@@ -85,8 +78,7 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
     public Task<IReadOnlyList<DefinitionFieldError>> CheckAsync(string appKey, string key, string payloadJson, CancellationToken ct = default)
     {
         var errors = new List<DefinitionFieldError>();
-        // the kind's own check says it
-        try { if (package.PayloadOf(key) is null || kind != FixedModels.Kind) Walk(JsonNode.Parse(payloadJson), "", errors); } catch (JsonException) { }
+        try { if (package.Of(key) is null || kind != FixedModels.Kind) Walk(JsonNode.Parse(payloadJson), "", errors); } catch (JsonException) { }   // the kind's own check says it
         return Task.FromResult<IReadOnlyList<DefinitionFieldError>>(errors);
     }
 
@@ -94,7 +86,7 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
     {
         if (node is JsonArray list) for (var i = 0; i < list.Count; i++) Walk(list[i], $"{at}/{i}", errors);
         if (node is not JsonObject part) return;
-        if (part.Select(p => Str(p.Value)).OfType<string>().FirstOrDefault(v => package.PayloadOf(v) is not null) is { } model)
+        if (part.Select(p => Str(p.Value)).OfType<string>().FirstOrDefault(v => package.Of(v) is not null) is { } model)
             foreach (var name in Lifts.Where(part.ContainsKey))
                 errors.Add(new($"{at}/{name}", "fixed-access", "Def_Err_Type",
                     $"The access of {model} is fixed: '{name}' cannot be given here.", $"دسترسیِ {model} ثابت است: «{name}» را نمی‌توان اینجا داد."));

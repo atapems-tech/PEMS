@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "key", "maxLength": 10, "normalize": ["trim", "upper"] },
-      { "slug": "name", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa", "required": true },
       { "slug": "name-fa", "maxLength": 150, "normalize": ["trim", "emptyNull"] },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "normalize": ["trim", "emptyNull"] },
       {
@@ -325,9 +325,10 @@
           "computed": [
             { "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } },
             { "name": "canCreate", "gate": "createIn" },
+            { "name": "sprintDates", "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')" },
             {
               "name": "sprintLine",
-              "expression": "row.sprintName == null ? '@none' : row.sprintName + ' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '') + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
+              "expression": "row.sprintName == null ? '@none' : row.sprintName + row.sprintDates + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
               "texts": {
                 "@none": {
                   "fa": "اسپرینت فعالی وجود ندارد: بورد همه‌ی وظایف فعال این فضا را نشان می‌دهد.",
@@ -361,11 +362,6 @@
           "handler": "record.create",
           "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active", "key": "key" },
           "deny": [
-            { "when": "isEmpty(values.name) or len(trim(values.name)) > 150", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            {
-              "when": "len(values.nameFa) > 150 or len(values.description) > 1000",
-              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-            },
             {
               "when": "not matches(upper(trim(coalesce(values.key, ''))), '^[A-Z][A-Z0-9]{1,9}$')",
               "message": { "fa": "کلید باید ۲ تا ۱۰ حرف یا رقم و با حرف شروع شود.", "en": "Key must be 2–10 letters/digits starting with a letter." }
@@ -432,7 +428,7 @@
             "pattern": "^[A-Za-z][A-Za-z0-9]{1,9}$",
             "helpText": { "en": "2–10 letters/digits, starting with a letter. Cannot be changed later.", "fa": "۲ تا ۱۰ حرف یا رقم، با حرف شروع شود. بعداً قابل تغییر نیست." }
           },
-          { "field": "name", "required": true },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           {
             "field": "owner-department",
@@ -464,14 +460,7 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={id}",
           "handler": "record.update",
-          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active" },
-          "deny": [
-            { "when": "isEmpty(values.name) or len(trim(values.name)) > 150", "message": { "fa": "نام الزامی است (حداکثر ۱۵۰).", "en": "Name is required (max 150)." } },
-            {
-              "when": "len(values.nameFa) > 150 or len(values.description) > 1000",
-              "message": { "fa": "یکی از مقادیر بیش از حد طولانی است.", "en": "A value is too long." }
-            }
-          ]
+          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active" }
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true },
@@ -481,7 +470,7 @@
             "helpText": { "en": "The key is fixed because existing task keys depend on it.", "fa": "کلید ثابت است چون کلید وظایف موجود به آن وابسته است." },
             "maxLength": null
           },
-          { "field": "name", "required": true },
+          "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           {
             "field": "owner-department",
@@ -515,16 +504,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "archive": "tm-archive" },
+              "pass": { "archived": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:archive", "value": "field:value" }
             }
           ]
@@ -546,16 +533,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "assign": "tm-assign" },
+              "pass": { "assigneeEmployeeId": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:assign", "value": "field:value" }
             }
           ]
@@ -583,16 +568,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "sprint": "tm-set-sprint" },
+              "pass": { "sprintId": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:sprint", "value": "field:value" }
             }
           ]
@@ -621,16 +604,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "status": "tm-bulk-move" },
+              "pass": { "status": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:status", "value": "field:value" }
             }
           ]
@@ -887,9 +868,10 @@
               { "name": "late", "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.statusCategory != 'Done'" },
               { "name": "lateWord", "expression": "row.late == true ? '@overdue' : ''", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
-                "name": "cardSubtitle",
-                "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + (row['due-date'] != null ? ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '') : '')"
+                "name": "cardDue",
+                "expression": "row['due-date'] == null ? '' : ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '')"
               },
+              { "name": "cardSubtitle", "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + row.cardDue" },
               { "name": "badgeText", "expression": "row.priority", "texts": "tasks.item.priority" },
               { "name": "canTransition", "gate": "transition" },
               { "name": "allowedTargets", "expression": "row.canTransition == true ? coalesce(row.targets, '') : ''" }

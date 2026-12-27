@@ -78,7 +78,7 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes,
                 // a module switched on or off changes which menus are hidden: the switch is read again first
                 if (changed.Any(c => c.Kind == PEMS.Application.Definitions.ModuleSwitch.Kind))
                     services.GetService<PEMS.Application.Definitions.ModuleSwitch>()?.Changed();
-                var items = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct);
+                var items = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct, changed);
                 log?.LogInformation("{Definitions} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
                 return [];
             });

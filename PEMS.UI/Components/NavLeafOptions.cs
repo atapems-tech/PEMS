@@ -147,17 +147,6 @@ public sealed record ColOptions : FrameOptions
 
 // SCRUM-508: the check / switch row and the page-number pager.
 
-/// <summary>Inputs of <see cref="PemsPager"/>: page-number links (<c>pagination</c>); <c>Href</c> holds <c>{page}</c> where the page number goes.</summary>
-public sealed record PagerOptions : FrameOptions
-{
-    public int Current { get; init; } = 1;
-    public int Total { get; init; } = 1;
-    public string Href { get; init; } = "?page={page}";
-    /// <summary>The shared size setting: sm, md (default) or lg.</summary>
-    public Size Size { get; init; } = Size.Medium;
-    public string? Css { get; init; }
-}
-
 // SCRUM-339 (slice 1): the page-level wrappers.
 
 /// <summary>Inputs of <see cref="PemsContentCard"/>: the white content panel of a page (<c>content-card</c>); the page's blocks are the child content.</summary>

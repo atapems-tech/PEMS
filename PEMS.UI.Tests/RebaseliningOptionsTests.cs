@@ -149,7 +149,7 @@ public sealed class RebaseliningOptionsTests
                      "aside .pems-grid--single-row[data-pems-variant=\"toolbar\"]", ".pems-file-preview[data-pems-variant=\"minimal\"]" })
             Assert.Contains(typed, css);
         Assert.Contains("\n.pems-tabs__tab[data-count]::after", css);   // the counter badge itself styles every look; the counter is opt-in
-        var grid = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-grid.js"));
+        var grid = UiScripts.Read("pems-grid");
         Assert.Contains("getAttribute('data-show-count') === '1'", grid);
         Assert.DoesNotContain("data-hide-count", grid);
     }

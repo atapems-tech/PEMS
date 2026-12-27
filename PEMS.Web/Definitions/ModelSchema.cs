@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
 using PEMS.Persistence.Context;
+using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
@@ -62,12 +63,11 @@ public static partial class ModelSchemaApplier
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Models: skipped, the database is not SQL Server."); return new SchemaRun([], [], []); }
         if (onlyModules is { Count: 0 }) return new SchemaRun([], [], []);
 
-        // the bootstrap first: the admin module's own models from the shipped files win over a stored copy of the same key, so the ledger exists before
-        // anything else is written; a draft model (the plan of a change set) stands in for the published model of its key
-        var bootstrap = Bootstrap(services);
-        var draftModels = drafts.Where(d => d.Kind == SlugKinds.Model && bootstrap.All(b => b.Key != d.Key)).ToList();
+        // the admin module first, so the ledger exists before anything else is written; a model of it the store does not hold yet is read from the shipped files (the bootstrap)
+        // SCRUM-1257: a draft model (the plan of a change set) stands in for the published model of its key; SCRUM-1455: each with the read-only parts of the package, so a table of the platform keeps its columns
+        var draftModels = drafts.Where(d => d.Kind == SlugKinds.Model).Select(FixedModels.Shipped.Over);
         var stored = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct);
-        var models = bootstrap.Concat(draftModels).Concat(stored.Where(s => bootstrap.All(b => b.Key != s.Key) && draftModels.All(d => d.Key != s.Key)))
+        var models = draftModels.Concat(stored.Select(FixedModels.Shipped.Over)).Concat(Bootstrap(services)).DistinctBy(m => m.Key)
             .Select(ModelTable.From).OfType<ModelTable>()
             .Where(m => onlyModules is null || onlyModules.Contains(m.Module))
             .GroupBy(m => m.Module, StringComparer.Ordinal)
