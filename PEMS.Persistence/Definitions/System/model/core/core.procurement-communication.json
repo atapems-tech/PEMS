@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "procurement-communication", "titleField": "subject" },
+    "shared": { "communication": { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true } },
     "storage": {
       "adopt": {
         "entity": "ProcurementCommunication",
@@ -161,7 +162,7 @@
         "title": { "en": "Set the status of a clarification", "fa": "تعیین وضعیت شفاف‌سازی" },
         "fields": [
           { "name": "packageId", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "kind": "number", "required": true },
-          { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true },
+          { "use": "communication" },
           { "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (Open, Responded, Closed)" }, "required": true }
         ],
         "columns": 1
@@ -172,7 +173,7 @@
         "columns": 1,
         "fields": [
           { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "optionsFrom": null },
-          { "name": "communicationId", "kind": "number", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "required": true },
+          { "use": "communication" },
           { "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }
         ]
       },
@@ -183,7 +184,7 @@
         "columns": 1,
         "fields": [
           { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
-          { "name": "communicationId", "kind": "number", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "required": true },
+          { "use": "communication" },
           { "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }
         ]
       }

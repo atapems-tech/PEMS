@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "supply", "slug": "contract-approval-rule", "titleField": "approver-role" },
+    "shared": {
+      "columns": {
+        "minValue": "min-value",
+        "maxValue": "max-value",
+        "criticalityClass": "criticality-class",
+        "requiredApproverRole": "approver-role",
+        "priority": "priority",
+        "description": "description"
+      }
+    },
     "menu": {
       "in": "admin.sub.ai",
       "order": 70,
@@ -125,14 +135,7 @@
             "success": { "en": "Approval rule created.", "fa": "قاعده‌ی تأیید ایجاد شد." },
             "redirect": "/p/contract-approval-authority",
             "handler": "record.create",
-            "map": {
-              "minValue": "min-value",
-              "maxValue": "max-value",
-              "criticalityClass": "criticality-class",
-              "requiredApproverRole": "approver-role",
-              "priority": "priority",
-              "description": "description"
-            }
+            "map": { "use": "columns" }
           }
         },
         "edit": {
@@ -142,14 +145,7 @@
             "success": { "en": "Approval rule saved.", "fa": "قاعده‌ی تأیید ذخیره شد." },
             "redirect": "/p/contract-approval-authority",
             "handler": "record.update",
-            "map": {
-              "minValue": "min-value",
-              "maxValue": "max-value",
-              "criticalityClass": "criticality-class",
-              "requiredApproverRole": "approver-role",
-              "priority": "priority",
-              "description": "description"
-            }
+            "map": { "use": "columns" }
           }
         },
         "reads": {

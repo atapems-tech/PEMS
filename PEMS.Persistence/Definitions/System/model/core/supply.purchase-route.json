@@ -23,6 +23,7 @@
         }
       }
     },
+    "shared": { "count-and-value": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }] },
     "menu": { "in": "sourcing", "order": 2 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "RT-{jyyyy}-{seq:4}" },
@@ -115,12 +116,7 @@
         ],
         "width": 160,
         "args": { "id": "supply-by-level", "idField": "dealLevel" },
-        "rows": {
-          "description": null,
-          "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }],
-          "groupBy": "deal-level",
-          "as": { "dealLevel": "deal-level" }
-        }
+        "rows": { "description": null, "measures": { "use": "count-and-value" }, "groupBy": "deal-level", "as": { "dealLevel": "deal-level" } }
       }
     },
     "form": {
@@ -140,12 +136,6 @@
         ]
       }
     },
-    "sources": {
-      "supply-stats-routes": {
-        "title": { "fa": "درخواست‌های مسیردهی‌شده", "en": "Routed requests" },
-        "description": null,
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "value", "fn": "sum", "field": "estimated-value" }]
-      }
-    }
+    "sources": { "supply-stats-routes": { "title": { "fa": "درخواست‌های مسیردهی‌شده", "en": "Routed requests" }, "description": null, "measures": { "use": "count-and-value" } } }
   }
 }

@@ -91,11 +91,14 @@
         "max": 100
       },
       {
+        "let": {
+          "supply": "values['quality-score'] * settings['quality-weight'] + values['delivery-score'] * settings['delivery-weight'] + values['commercial-score'] * settings['commercial-weight']"
+        },
         "precision": 5,
         "slug": "total-score",
         "type": "decimal",
         "title": { "fa": "امتیاز وزنی", "en": "Weighted score" },
-        "formula": "values['quality-score'] * settings['quality-weight'] + values['delivery-score'] * settings['delivery-weight'] + values['commercial-score'] * settings['commercial-weight'] + values['service-score'] * settings['service-weight'] + values['documentation-score'] * settings['documentation-weight'] + values['hse-score'] * settings['hse-weight']",
+        "formula": "let.supply + values['service-score'] * settings['service-weight'] + values['documentation-score'] * settings['documentation-weight'] + values['hse-score'] * settings['hse-weight']",
         "settings": "supply.settings"
       },
       {

@@ -10,6 +10,62 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "purchase-order", "titleField": "po-number", "workflow": "purchase-order" },
+    "shared": {
+      "order": { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
+      "ask-approver": {
+        "as": "task",
+        "handler": "workflow.start",
+        "when": "steps.rule.found == 'true'",
+        "flow": "supply.purchase-order-approval",
+        "values": { "recordId": "field:id", "participants": "step:rule.approver-role" }
+      },
+      "read-order-of-line": {
+        "as": "po",
+        "handler": "record.read",
+        "match": { "id": "poKey" },
+        "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
+        "values": { "poKey": "step:line.order" }
+      },
+      "read-order": {
+        "as": "po",
+        "handler": "record.read",
+        "match": { "id": "poKey" },
+        "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
+        "values": { "poKey": "field:id" }
+      },
+      "line-of-requisition": {
+        "requisition-item": "source.id",
+        "description": "left(source.description, 500)",
+        "quantity": "coalesce(source.quantity, 0)",
+        "unit-price": "0",
+        "required-date": "values.requiredDate",
+        "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
+        "tender": "values.tenderId",
+        "bid": "values.bidId",
+        "warehouse-id": "source.demandWarehouse"
+      },
+      "read-line": {
+        "as": "line",
+        "handler": "record.read",
+        "recordType": "core.po-line",
+        "match": { "id": "lineKey" },
+        "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
+        "values": { "lineKey": "field:lineId" }
+      },
+      "authority-level": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
+      "open-requisitions": {
+        "is-active": true,
+        "state": { "notIn": ["closed", "cancelled"] },
+        "$or": [
+          { "state": "issued" },
+          {
+            "exists": { "model": "supply.mr-item", "match": { "requisition": "id" } },
+            "notExists": { "model": "supply.mr-item", "match": { "requisition": "id" }, "where": { "demand": null } }
+          }
+        ],
+        "notExists": { "model": "supply.demand", "match": { "source-requisition": "id" }, "where": { "source-type": "MaterialRequisition", "status": "Open" } }
+      }
+    },
     "menu": {
       "in": "proc.sub.purchasing",
       "order": 40,
@@ -234,18 +290,7 @@
               "handler": "record.read",
               "recordType": "supply.material-requisition",
               "match": { "id": "mrId" },
-              "where": {
-                "is-active": true,
-                "state": { "notIn": ["closed", "cancelled"] },
-                "$or": [
-                  { "state": "issued" },
-                  {
-                    "exists": { "model": "supply.mr-item", "match": { "requisition": "id" } },
-                    "notExists": { "model": "supply.mr-item", "match": { "requisition": "id" }, "where": { "demand": null } }
-                  }
-                ],
-                "notExists": { "model": "supply.demand", "match": { "source-requisition": "id" }, "where": { "source-type": "MaterialRequisition", "status": "Open" } }
-              },
+              "where": { "use": "open-requisitions" },
               "optional": true,
               "permission": "PurchaseOrder.Create",
               "values": { "mrId": "field:mrId" }
@@ -320,17 +365,7 @@
                   "permission": "PurchaseOrder.Create"
                 },
                 "map": { "unit": "unit", "part-number": "part-number", "material-item": "material-item", "catalogue-request": "catalogue-request" },
-                "values": {
-                  "requisition-item": "source.id",
-                  "description": "left(source.description, 500)",
-                  "quantity": "coalesce(source.quantity, 0)",
-                  "unit-price": "0",
-                  "required-date": "values.requiredDate",
-                  "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
-                  "tender": "values.tenderId",
-                  "bid": "values.bidId",
-                  "warehouse-id": "source.demandWarehouse"
-                },
+                "values": { "use": "line-of-requisition" },
                 "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
               },
               "values": { "parentId": "step:po.id", "requiredDate": "step:mr.required-date", "tenderId": "step:award.id", "bidId": "step:award.awarded-bid" }
@@ -362,30 +397,13 @@
           "success": { "en": "The lines were added.", "fa": "اقلام افزوده شد." },
           "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
-            {
-              "as": "po",
-              "handler": "record.read",
-              "match": { "id": "poKey" },
-              "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-              "values": { "poKey": "field:id" }
-            },
+            { "use": "read-order" },
             {
               "as": "mr",
               "handler": "record.read",
               "recordType": "supply.material-requisition",
               "match": { "id": "mrId" },
-              "where": {
-                "is-active": true,
-                "state": { "notIn": ["closed", "cancelled"] },
-                "$or": [
-                  { "state": "issued" },
-                  {
-                    "exists": { "model": "supply.mr-item", "match": { "requisition": "id" } },
-                    "notExists": { "model": "supply.mr-item", "match": { "requisition": "id" }, "where": { "demand": null } }
-                  }
-                ],
-                "notExists": { "model": "supply.demand", "match": { "source-requisition": "id" }, "where": { "source-type": "MaterialRequisition", "status": "Open" } }
-              },
+              "where": { "use": "open-requisitions" },
               "optional": true,
               "permission": "PurchaseOrder.Edit",
               "values": { "mrId": "field:mrId" }
@@ -451,17 +469,7 @@
                   "permission": "PurchaseOrder.Edit"
                 },
                 "map": { "unit": "unit", "part-number": "part-number", "material-item": "material-item", "catalogue-request": "catalogue-request" },
-                "values": {
-                  "requisition-item": "source.id",
-                  "description": "left(source.description, 500)",
-                  "quantity": "coalesce(source.quantity, 0)",
-                  "unit-price": "0",
-                  "required-date": "values.requiredDate",
-                  "is-stock-line": "source['material-item'] != null || source['catalogue-request'] != null",
-                  "tender": "values.tenderId",
-                  "bid": "values.bidId",
-                  "warehouse-id": "source.demandWarehouse"
-                },
+                "values": { "use": "line-of-requisition" },
                 "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
               },
               "values": { "parentId": "field:id", "requiredDate": "step:mr.required-date", "tenderId": "step:award.id", "bidId": "step:award.awarded-bid" }
@@ -469,10 +477,7 @@
             { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "parameters": { "gate": "edit", "map": { "mrId": "requisition-id" } } }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "field": "requisition-id", "name": "mrId", "optionsFrom": "po-requisitions", "required": true }
-        ]
+        "fields": [{ "use": "order" }, { "field": "requisition-id", "name": "mrId", "optionsFrom": "po-requisitions", "required": true }]
       },
       "po-approve": {
         "columns": 1,
@@ -483,13 +488,7 @@
           "success": { "en": "The order was approved.", "fa": "سفارش تأیید شد." },
           "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
-            {
-              "as": "po",
-              "handler": "record.read",
-              "match": { "id": "poKey" },
-              "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-              "values": { "poKey": "field:id" }
-            },
+            { "use": "read-order" },
             {
               "as": "c",
               "handler": "values.compute",
@@ -514,7 +513,11 @@
                     }
                   },
                   {
-                    "when": "(!isEmpty(trim(coalesce(values.createdBy, ''))) && !isEmpty(user.name) && lower(trim(values.createdBy)) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(values.submittedBy, ''))) && !isEmpty(user.name) && lower(trim(values.submittedBy)) == lower(trim(user.name)))",
+                    "let": {
+                      "created": "!isEmpty(trim(coalesce(values.createdBy, ''))) && !isEmpty(user.name) && lower(trim(values.createdBy)) == lower(trim(user.name))",
+                      "submitted": "!isEmpty(trim(coalesce(values.submittedBy, ''))) && !isEmpty(user.name) && lower(trim(values.submittedBy)) == lower(trim(user.name))"
+                    },
+                    "when": "let.created || let.submitted",
                     "message": {
                       "en": "The person who created or submitted the PO cannot approve it (segregation of duties).",
                       "fa": "کسی که سفارش را ساخته یا ارسال کرده نمی‌تواند آن را تأیید کند (تفکیک وظایف)."
@@ -535,7 +538,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
+        "fields": [{ "use": "order" }]
       },
       "po-issue": {
         "columns": 1,
@@ -574,7 +577,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
+        "fields": [{ "use": "order" }]
       },
       "po-reject": {
         "columns": 1,
@@ -592,13 +595,7 @@
               "refuse": [{ "when": "isEmpty(trim(coalesce(values.reason, '')))", "message": { "en": "A reason is required.", "fa": "ذکر دلیل الزامی است." } }],
               "compute": { "reason": "left(trim(values.reason), 1000)" }
             },
-            {
-              "as": "po",
-              "handler": "record.read",
-              "match": { "id": "poKey" },
-              "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-              "values": { "poKey": "field:id" }
-            },
+            { "use": "read-order" },
             {
               "as": "cur",
               "handler": "record.read",
@@ -618,7 +615,8 @@
                   "message": { "en": "The PO is not waiting for approval (current status: {state}).", "fa": "این سفارش در انتظار تأیید نیست (وضعیت فعلی: {state})." }
                 },
                 {
-                  "when": "!isEmpty(values.role) && !(!isEmpty(values.role) && !(values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role))) && !hasRole(values.role)",
+                  "let": { "role-valid": "values.curFound == 'true' && lower(text(values.curActive)) == 'true' && lower(coalesce(values.curRole, '')) == lower(values.role)" },
+                  "when": "!isEmpty(values.role) && let.role-valid && !hasRole(values.role)",
                   "message": {
                     "en": "Only the approver role of this PO's authority level can decide it.",
                     "fa": "فقط نقش تأییدکننده‌ی سطح حد اختیار این سفارش می‌تواند درباره‌ی آن تصمیم بگیرد."
@@ -653,10 +651,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }
-        ]
+        "fields": [{ "use": "order" }, { "name": "reason", "kind": "textArea", "required": true, "maxLength": 500 }]
       },
       "po-route": {
         "columns": 1,
@@ -668,13 +663,7 @@
           "success": { "en": "The order was routed again.", "fa": "سفارش دوباره مسیریابی شد." },
           "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
-            {
-              "as": "po",
-              "handler": "record.read",
-              "match": { "id": "poKey" },
-              "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-              "values": { "poKey": "field:id" }
-            },
+            { "use": "read-order" },
             {
               "as": "cur",
               "handler": "record.read",
@@ -725,7 +714,7 @@
               "match": { "currency": "currency" },
               "optional": true,
               "order": "level",
-              "where": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
+              "where": { "use": "authority-level" },
               "permission": "PurchaseOrder.Edit",
               "values": { "currency": "step:c.currency", "total": "step:c.total" }
             },
@@ -735,16 +724,10 @@
               "parameters": { "gate": "edit", "map": { "ruleId": "authority-rule", "role": "approver-role" } },
               "values": { "ruleId": "step:rule.id", "role": "step:rule.approver-role" }
             },
-            {
-              "as": "task",
-              "handler": "workflow.start",
-              "when": "steps.rule.found == 'true'",
-              "flow": "supply.purchase-order-approval",
-              "values": { "recordId": "field:id", "participants": "step:rule.approver-role" }
-            }
+            { "use": "ask-approver" }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
+        "fields": [{ "use": "order" }]
       },
       "po-submit": {
         "columns": 1,
@@ -755,13 +738,7 @@
           "success": { "en": "The order was submitted.", "fa": "سفارش ارسال شد." },
           "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
-            {
-              "as": "po",
-              "handler": "record.read",
-              "match": { "id": "poKey" },
-              "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-              "values": { "poKey": "field:id" }
-            },
+            { "use": "read-order" },
             { "as": "n", "handler": "record.measure", "measures": [{ "name": "lines", "recordType": "core.po-line", "where": { "order": "param:id" } }] },
             {
               "as": "c",
@@ -812,7 +789,7 @@
               "match": { "currency": "currency" },
               "optional": true,
               "order": "level",
-              "where": { "is-active": true, "min-amount": { "lte": "param:total" }, "$or": [{ "max-amount": { "null": true } }, { "max-amount": { "gte": "param:total" } }] },
+              "where": { "use": "authority-level" },
               "permission": "PurchaseOrder.Edit",
               "values": { "currency": "step:c.currency", "total": "step:sum.total" }
             },
@@ -821,16 +798,10 @@
               "handler": "workflow.transition",
               "values": { "transition": "literal:submit", "total": "step:sum.total", "rule": "step:rule.id", "role": "step:rule.approver-role" }
             },
-            {
-              "as": "task",
-              "handler": "workflow.start",
-              "when": "steps.rule.found == 'true'",
-              "flow": "supply.purchase-order-approval",
-              "values": { "recordId": "field:id", "participants": "step:rule.approver-role" }
-            }
+            { "use": "ask-approver" }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
+        "fields": [{ "use": "order" }]
       }
     },
     "detail": {
@@ -963,6 +934,12 @@
         },
         "reads": {
           "purchase-order-detail": {
+            "let": {
+              "approver": "!isEmpty(row['approver-role']) && hasRole(row['approver-role'])",
+              "created": "!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))",
+              "submitted": "!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))",
+              "own": "let.created || let.submitted"
+            },
             "permission": "PurchaseOrder.View",
             "fields": [
               "id",
@@ -1015,19 +992,13 @@
               { "name": "canAddFromMr", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit')" },
               { "name": "canSubmit", "expression": "row.state == 'draft' && hasPermission('PurchaseOrder.Edit') && coalesce(row.lineCount, 0) > 0" },
               { "name": "canRoute", "expression": "(row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')" },
-              {
-                "name": "canApprove",
-                "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && !((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
-              },
+              { "name": "canApprove", "expression": "row.state == 'submitted' && let.approver && !let.own" },
               {
                 "name": "canReject",
-                "expression": "row.state == 'submitted' && ((!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) || ((row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')))"
+                "expression": "row.state == 'submitted' && (let.approver || ((row.responsibleNotSet == true || row.routeInvalid == true) && hasPermission('PurchaseOrder.Edit')))"
               },
               { "name": "canIssue", "expression": "row.state == 'approved' && hasPermission('PurchaseOrder.Approve')" },
-              {
-                "name": "ownOrderNote",
-                "expression": "row.state == 'submitted' && (!isEmpty(row['approver-role']) && hasRole(row['approver-role'])) && ((!isEmpty(trim(coalesce(row['created-by'], ''))) && !isEmpty(user.name) && lower(trim(row['created-by'])) == lower(trim(user.name))) || (!isEmpty(trim(coalesce(row['submitted-by'], ''))) && !isEmpty(user.name) && lower(trim(row['submitted-by'])) == lower(trim(user.name))))"
-              }
+              { "name": "ownOrderNote", "expression": "row.state == 'submitted' && let.approver && let.own" }
             ],
             "as": {
               "poId": "id",
@@ -1111,18 +1082,7 @@
           "recordType": "supply.material-requisition",
           "value": "id",
           "label": "{mr-number} - {description}",
-          "where": {
-            "is-active": true,
-            "state": { "notIn": ["closed", "cancelled"] },
-            "$or": [
-              { "state": "issued" },
-              {
-                "exists": { "model": "supply.mr-item", "match": { "requisition": "id" } },
-                "notExists": { "model": "supply.mr-item", "match": { "requisition": "id" }, "where": { "demand": null } }
-              }
-            ],
-            "notExists": { "model": "supply.demand", "match": { "source-requisition": "id" }, "where": { "source-type": "MaterialRequisition", "status": "Open" } }
-          },
+          "where": { "use": "open-requisitions" },
           "permission": "PurchaseOrder.View"
         }
       }
@@ -1134,21 +1094,8 @@
         "success": { "en": "The line was saved.", "fa": "قلم ذخیره شد." },
         "redirect": "/p/purchase-order-details?id={id}",
         "steps": [
-          {
-            "as": "line",
-            "handler": "record.read",
-            "recordType": "core.po-line",
-            "match": { "id": "lineKey" },
-            "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-            "values": { "lineKey": "field:lineId" }
-          },
-          {
-            "as": "po",
-            "handler": "record.read",
-            "match": { "id": "poKey" },
-            "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-            "values": { "poKey": "step:line.order" }
-          },
+          { "use": "read-line" },
+          { "use": "read-order-of-line" },
           {
             "as": "c",
             "handler": "values.compute",
@@ -1213,21 +1160,8 @@
         "success": { "en": "The line was removed.", "fa": "قلم حذف شد." },
         "redirect": "/p/purchase-order-details?id={id}",
         "steps": [
-          {
-            "as": "line",
-            "handler": "record.read",
-            "recordType": "core.po-line",
-            "match": { "id": "lineKey" },
-            "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-            "values": { "lineKey": "field:lineId" }
-          },
-          {
-            "as": "po",
-            "handler": "record.read",
-            "match": { "id": "poKey" },
-            "missing": { "en": "Purchase order or line not found.", "fa": "سفارش خرید یا ردیف پیدا نشد." },
-            "values": { "poKey": "step:line.order" }
-          },
+          { "use": "read-line" },
+          { "use": "read-order-of-line" },
           {
             "as": "c",
             "handler": "values.compute",
