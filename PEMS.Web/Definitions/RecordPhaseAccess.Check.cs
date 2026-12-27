@@ -70,7 +70,7 @@ public sealed partial record RecordPhaseAccess
             Flag(p["final"], here + "/final");
             Flag(p["default"], here + "/default");
             var rules = 0;
-            foreach (var name in new[] { "status", "stage", "stageStartsWith" })
+            foreach (var name in new[] { "status", "stage" })
             {
                 if (p[name] is null) continue;
                 rules++;

@@ -1307,7 +1307,7 @@ File `PEMS.Web/Definitions/RecordPhaseAccess.cs`. A record goes through phases; 
   "log": { "entity": "OrderChangeLog", "map": { "OrderId": "recordId", "Part": "part", "Action": "action", "Outcome": "outcome", "Code": "code" } },
   "denial": { "resource": "Order", "action": "Change:{part}.{action}", "reason": "A {phase} order ({code})." } } }
 ```
-- **Phase**: a final phase by its status, else the stage by its exact name, else `stageStartsWith` (case ignored), else the status, else the one `default` phase. The stage is the open step of the record in the flow of the model.
+- **Phase**: a final phase by its status, else the stage by its exact name, else the status, else the one `default` phase. The stage is the open step of the record in the flow of the model.
 - **Access** `hidden`, `read`, `edit` (the permission of the part), `correct` (also `correct.permission` and a reason); `default` is every phase that is not listed. All eight `messages` are required; a text takes `{part}`, `{phase}` (titles) and `{permission}`.
 - **`log`**: one row per refused and per saved change in an entity of the context. Values: `recordId`, `part`, `action`, `recordRef`, `outcome`, `code`, `status`, `stage`, `employeeId`, `userId`, `userName`, `now`, `reason`, `before`, `after`, `security`, `ip`. A refusal for a permission or in a final phase is a security event; one in a final phase is also an access denial (`denial`).
 - **Steps `phase.check` and `phase.record`** of `action.steps`: parameters `recordType`, `part`, `action`, `optional` (a row that belongs to no record passes), for `phase.record` also `audit` and `before`; values `recordId`, `recordRef`, `reason`.
@@ -1472,7 +1472,7 @@ A column may also be a list of texts with `when`; the ones that stand are joined
 - `codes`: fields whose separators do not count (`FT 6001` finds `80-FT-6001`). `near`: close spellings are found too. `meaning`: the type name of the knowledge base, whose hits are added. `texts`: the text of a stored value of a sub-label field.
 - `where`: a record `where` that always holds, without parameters. Who finds a row is the row access of the model; put a rule there first.
 
-The data source `global-search` gives the hits of `q` as rows for a grid (`perType`: rows of one type). The actions of the palette are `settings.paletteActions` of a module or `palette` of a model, each with the `permission` of its page.
+The data source `global-search` gives the hits of `q` as rows for a grid, at most 15 of one type. The actions of the palette are `settings.paletteActions` of a module or `palette` of a model, each with the `permission` of its page.
 
 ## An object as the answer, conditions on a missing right, empty months (SCRUM-1103)
 

@@ -148,7 +148,7 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     /// <summary>A text of the binding; null when it is missing, blank or no text.</summary>
     private static string? Text(JsonObject binding, string name) => Str(binding[name]) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
 
-    private static string Shown(JsonNode? node) => node is null ? "" : Str(node) ?? node.ToJsonString().Trim('"');
+    private static string Shown(JsonNode? node) => node is null ? "" : AsText(node)!.Trim('"');
 
     /// <summary>The value of a row as text; "" for no field and for an object or a list.</summary>
     private static string Cell(JsonObject row, string? field) => field is not null && row[field] is JsonValue v ? Shown(v) : "";

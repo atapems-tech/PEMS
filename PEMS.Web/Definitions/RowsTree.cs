@@ -96,5 +96,5 @@ public sealed class RowsTreeProvider() : DefinitionHandler(ProviderKey), IDataSo
         return roots.ToLookup(r => on is null ? "" : Text(r, on), r => (JsonNode?)Finish(r), StringComparer.Ordinal);
     }
 
-    private static string Text(JsonObject row, string column) => row[column] is JsonValue value ? Convert.ToString(Str(value) ?? value.ToJsonString(), CultureInfo.InvariantCulture) ?? "" : "";
+    private static string Text(JsonObject row, string column) => row[column] is JsonValue value ? Convert.ToString(AsText(value)!, CultureInfo.InvariantCulture) ?? "" : "";
 }

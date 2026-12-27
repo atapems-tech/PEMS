@@ -30,7 +30,7 @@ public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<st
     public static ReferenceTable? Of(string payloadJson)
         => JsonNode.Parse(payloadJson) is not JsonObject root || root["table"] is not JsonObject table ? null : new ReferenceTable(
             Str(table["entity"]) ?? "", Str(table["key"]), (table["matchBy"] as JsonArray)?.Select(Str).OfType<string>().ToList(), Flag(table["addOnly"]), Str(table["whenNone"]),
-            (table["defaults"] as JsonObject ?? []).ToDictionary(d => d.Key, d => Str(d.Value) ?? d.Value!.ToJsonString()), Targets(table["lookups"]), Targets(table["links"]))
+            (table["defaults"] as JsonObject ?? []).ToDictionary(d => d.Key, d => AsText(d.Value)!), Targets(table["lookups"]), Targets(table["links"]))
         {
             OnlyEmpty = Flag(table["onlyEmpty"]), FillEmpty = (table["fillEmpty"] as JsonArray)?.Select(Str).OfType<string>().ToList() ?? [], Name = Str(table["name"]), Aliases = Str(table["aliases"]),
         };

@@ -207,7 +207,6 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
         var tag = (string?)node["tag"] ?? "div";
         html.Append('<').Append(tag);
         if (node["css"] is JsonValue css && !string.IsNullOrWhiteSpace((string)css!)) html.Append(" class=\"").Append(WebUtility.HtmlEncode((string)css!)).Append('"');
-        foreach (var a in node["attrs"] as JsonObject ?? []) html.Append(' ').Append(a.Key).Append("=\"").Append(WebUtility.HtmlEncode((string?)a.Value ?? "")).Append('"');
         html.Append('>');
         foreach (var child in Objects(node["children"])) await WriteNodeAsync(child, regions, render, html);
         html.Append("</").Append(tag).Append('>');
@@ -333,7 +332,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             if (Str(instance["row"]) == "new") await FlushRowAsync();
             var widths = new JsonObject();
             foreach (var name in ColWidths)
-                if (col[name] is JsonValue width) widths[name == "xs" ? "span" : name] = Str(width) ?? width.ToJsonString();
+                if (col[name] is JsonValue width) widths[name == "xs" ? "span" : name] = AsText(width)!;
             if ((instance["bindings"] as JsonObject)?["each"] is JsonObject)
             {
                 // R6 (D-944-09): a part repeated per row with a col is a grid of tiles: every row in its own column

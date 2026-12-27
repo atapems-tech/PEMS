@@ -137,7 +137,6 @@ public static class StagedImportProfile
         CheckSheets(p["sheets"], errors);
         CheckHeader(p["header"], errors);
         CheckSkipRow(p["skipRowWhen"], errors);
-        errors.ExpectOptionalField(p["sheetField"], "/sheetField");
         CheckLookups(p["lookups"], errors);
         errors.Expect(p["values"], v => v is JsonObject o && o.All(x => IsTextMap(x.Value)), "/values", "values maps a field to { old text: new text }; the old text * stands for every other text.");
         StagedImportGroups.Validate(p["groups"], errors);
@@ -304,7 +303,6 @@ public static class StagedImportProfile
         errors.ExpectOptionalField(commit["groupBy"], "/commit/groupBy");
         errors.ExpectOptionalField(commit["parentKey"], "/commit/parentKey");
         errors.Expect(commit["partial"], IsYesNo, "/commit/partial", "partial is true or false.");
-        errors.Expect(commit["auto"], IsYesNo, "/commit/auto", "auto is true or false.");
         errors.ExpectOnly(commit, CatalogInputs.Of("import.profile.commit"), "/commit", "a property of commit");
     }
 

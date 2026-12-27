@@ -56,7 +56,6 @@ public static class StagedImportReader
         /// <summary>SCRUM-1350 (ERP round 1): <c>skipRowWhen: { "allBlank": [fields] }</c>: a row whose listed fields are all blank is skipped without a word.</summary>
         public IReadOnlyList<string> SkipRowWhenAllBlank { get; init; } = [];
         /// <summary>A field that takes the sheet name.</summary>
-        public string? SheetField { get; init; }
         /// <summary>Fields read as dates: a typed date cell, else a text date parsed invariant first, then in the current culture.</summary>
         public IReadOnlyCollection<string> DateFields { get; init; } = [];
         public int MaxRows { get; init; } = StagedImportStageAction.DefaultMaxRows;
@@ -65,7 +64,7 @@ public static class StagedImportReader
 
         /// <summary>
         /// Reads the options from the stage action's parameters: <c>sheets</c>, <c>header</c> (<c>row</c>, <c>detect</c>, <c>missing</c>, <c>required</c>),
-        /// <c>columns</c> (the old form source to field, or field to aliases or to a 1-based number), <c>skipRowWhen</c>, <c>sheetField</c>,
+        /// <c>columns</c> (the old form source to field, or field to aliases or to a 1-based number), <c>skipRowWhen</c>,
         /// <c>skipRows</c> and <c>maxRows</c>. The date fields come from the target record type (IA3 passes them). Validation is the stage action's.
         /// </summary>
         public static Options From(JsonObject? parameters, IEnumerable<string>? dateFields = null)
@@ -93,7 +92,6 @@ public static class StagedImportReader
                 Columns = ColumnsOf(p["columns"] as JsonObject),
                 SkipRowWhenBlank = Str((p["skipRowWhen"] as JsonObject)?["blank"]),
                 SkipRowWhenAllBlank = EntityJson.Names((p["skipRowWhen"] as JsonObject)?["allBlank"]),
-                SheetField = Str(p["sheetField"]),
                 DateFields = (dateFields ?? []).ToHashSet(StringComparer.Ordinal),
                 MaxRows = WholeNumber(p["maxRows"]) ?? StagedImportStageAction.DefaultMaxRows,
             };
@@ -300,7 +298,6 @@ public static class StagedImportReader
         string Text(string field, int c) => o.DateFields.Contains(field) ? DateText(grid, r, c) : grid.Text(r, c);
         // the first source with a value wins (Equipment GetByHeader)
         var values = layout.Columns.ToDictionary(x => x.Key, x => x.Value.Select(c => Text(x.Key, c)).FirstOrDefault(v => v.Length > 0) ?? "", StringComparer.Ordinal);
-        if (o.SheetField is { Length: > 0 } sheetField) values[sheetField] = grid.Name;
         // a group's lead column is the one just before its first block (the plan date that sits in front of the first revision), read as a field of the row
         foreach (var g in o.Groups)
             if (g.Lead is { Length: > 0 } lead && layout.Blocks[g.Name] is [{ Start: > 1 } first, ..]) values[lead] = Text(lead, first.Start - 1);

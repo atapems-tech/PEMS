@@ -171,9 +171,8 @@ public static class RecordSeeds
     /// <summary>The rows the create seeds, in their order: the <c>seed</c> rows, then every ordered pair of <c>seedPairs</c>.</summary>
     public static IReadOnlyList<SeedRow> Rows(JsonObject? parameters)
     {
-        static string? Text(JsonNode? node) => node is null ? null : Str(node) ?? node.ToJsonString();
         var rows = (parameters?["seed"] as JsonArray ?? []).OfType<JsonObject>().Select(r => new SeedRow(Str(r["recordType"]) ?? "", Str(r["parent"]) ?? "", Str(r["as"]),
-            (r["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => Text(v.Value), StringComparer.Ordinal))).ToList();
+            (r["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => AsText(v.Value), StringComparer.Ordinal))).ToList();
         if (parameters?["seedPairs"] is JsonObject pairs)
         {
             var of = EntityJson.Names(pairs["of"]);

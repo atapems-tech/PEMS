@@ -10,7 +10,7 @@ namespace PEMS.Web.Definitions;
 /// <para><c>"$all": [ { ... }, { ... } ]</c>: every group holds, so two <c>exists</c> may stand in one where.</para>
 /// <para>On an <c>exists</c>: <c>"department": "DepartmentId"</c> (the member names the reader's department); <c>"onBehalf": { "model": "m.delegation", "giver": "from", "taker": "to", "expr": "..." }</c>
 /// (the user columns name somebody who handed their work to the reader, by a row of the model that holds <c>expr</c>); <c>"under": { "member": "tag", "model": "m.tag", "parent": "parent", "id": "param:tagId" }</c>
-/// (the member is that row or a row below it in its tree, <c>levels</c> levels in all; <c>owner</c>: only shared rows and the reader's own).</para>
+/// (the member is that row or a row below it in its tree, four levels in all; <c>owner</c>: only shared rows and the reader's own).</para>
 /// <para>SCRUM-1082: a value of the <c>where</c> of an <c>exists</c> may be operators: <c>"status": { "ne": "Completed" }</c>, <c>"due-date": { "lt": "$now" }</c> (eq, ne, gt, gte, lt, lte, in, notIn, null).</para>
 /// A part that is not set up keeps no row: it never widens the read.
 /// </summary>
@@ -18,7 +18,10 @@ public static class RecordWhereGroups
 {
     public const string AllKey = "$all";
     public const string Department = "department", OnBehalf = "onBehalf", Under = "under";
-    public const int MaxAll = 20, MaxLevels = 10;
+    public const int MaxAll = 20;
+
+    /// <summary>How many levels of a tree <c>under</c> reads, the row itself included.</summary>
+    private const int Levels = 4;
 
     public static bool AllShape(JsonNode? node) => node is JsonArray { Count: >= 1 and <= MaxAll } groups && groups.All(g => g is JsonObject o && !o.ContainsKey(RecordWhereWhen.Key) && !o.ContainsKey(AllKey)
         && !o.Any(p => p.Value is JsonObject v && v.ContainsKey(RecordWhere.ByParam)) && RecordWhere.IsWhere(o, requireEntry: true) && !HasOptional(o));
@@ -39,8 +42,7 @@ public static class RecordWhereGroups
             && Slug.IsValid(Str(b["giver"])) && Slug.IsValid(Str(b["taker"])) && (b["expr"] is null || RecordWhere.ExprNames(Str(b["expr"])) is not null)
             && new[] { "userId", "employee", Department }.Any(k => exists[k] is not null))) return false;
         return exists[Under] is not { } under || under is JsonObject u && u.All(p => CatalogInputs.Of("where.under").Contains(p.Key)) && Str(u["member"]) is { Length: > 0 } && (u["owner"] is null || Slug.IsValid(Str(u["owner"])))
-            && IsModelName(u["model"]) && Slug.IsValid(Str(u["parent"])) && u["id"] is JsonValue
-            && (u["levels"] is null || u["levels"] is JsonValue l && l.TryGetValue<int>(out var n) && n is >= 1 and <= MaxLevels);
+            && IsModelName(u["model"]) && Slug.IsValid(Str(u["parent"])) && u["id"] is JsonValue;
     }
 
     /// <summary>The condition on the users <c>w_u</c> a user column may name: the reader, or with <c>onBehalf</c> those who handed their work to the reader. Null when it is not set up.</summary>
@@ -67,7 +69,7 @@ public static class RecordWhereGroups
     {
         if (Str(under["model"]) is not { } model || !RecordSql.IsModel(model) || LookupTargets.Column(model, Str(under["parent"])) is not { } parent || LookupTargets.IdColumn(model) is not { } id)
             return "1 = 0";
-        if (RecordLookups.Id(Str(under["id"]) ?? under["id"]?.ToJsonString()) is not { } root) return "1 = 0";
+        if (RecordLookups.Id(AsText(under["id"])) is not { } root) return "1 = 0";
         string? owner = null, me = null;
         if (under["owner"] is not null)
         {
@@ -76,7 +78,6 @@ public static class RecordWhereGroups
             me = userName is null ? null : param(userName);
         }
         var active = LookupTargets.Column(model, "is-active");
-        var levels = under["levels"] is JsonValue l && l.TryGetValue<int>(out var n) ? Math.Clamp(n, 1, MaxLevels) : 4;
         var table = RecordSql.Quoted(model);
         var node = param(root);
         string Seen(string alias) => (active is null ? "" : $" AND {(active.StartsWith('[') ? alias + "." : "")}{active} = 1")
@@ -84,7 +85,7 @@ public static class RecordWhereGroups
         // one more level each time: the node, the rows whose parent is the node, whose parent's parent is the node, ... (a recursive query may not stand inside an EXISTS)
         var level = $"SELECT w_t0.{id} FROM {table} w_t0 WHERE w_t0.{id} = {node}{Seen("w_t0")}";
         var branches = new List<string>();
-        for (var i = 1; i <= levels; i++)
+        for (var i = 1; i <= Levels; i++)
         {
             branches.Add($"{member} IN ({level})");
             level = $"SELECT w_t{i}.{id} FROM {table} w_t{i} WHERE w_t{i}.{parent} IN ({level}){Seen("w_t" + i.ToString(CultureInfo.InvariantCulture))}";

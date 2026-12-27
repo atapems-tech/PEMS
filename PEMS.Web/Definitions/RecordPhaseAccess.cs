@@ -16,7 +16,7 @@ namespace PEMS.Web.Definitions;
 //   "access": { "phaseAccess": {
 //     "status":   "status",                                           the field of the model that holds the status
 //     "phases":   [ { "key": "Draft", "title": { "fa": "..", "en": ".." }, "status": "New", "default": true }, { "key": "Active", "title": {}, "stage": "In work", "status": "Open" },
-//                   { "key": "Ready", "title": {}, "stageStartsWith": "Ready" }, { "key": "Done", "title": {}, "status": "Done", "final": true } ],
+//                   { "key": "Ready", "title": {}, "stage": "Ready" }, { "key": "Done", "title": {}, "status": "Done", "final": true } ],
 //     "parts":    { "Lines": { "title": {}, "permission": "Example.Edit", "default": "read", "access": { "Draft": "edit", "Active": "correct" } } },
 //     "correct":  { "permission": "Example.Correct" },
 //     "flags":    { "canReopen": { "phases": ["Done"], "permission": "Example.Reopen" } },
@@ -62,7 +62,7 @@ public sealed record PhaseText(string En, string Fa)
     public string In(bool persian) => persian ? Fa : En;
 }
 
-public sealed record RecordPhase(string Key, PhaseText Title, string? Status, string? Stage, string? StageStartsWith, bool Final, bool Default);
+public sealed record RecordPhase(string Key, PhaseText Title, string? Status, string? Stage, bool Final, bool Default);
 
 public sealed record PhasePart(string Key, PhaseText Title, string Permission, IReadOnlyDictionary<string, PhaseLevel> Access, PhaseLevel Default)
 {
@@ -141,7 +141,7 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     {
         if (node is not JsonObject o || Str(o["status"]) is not { } status) return null;
         RecordPhase PhaseOf(JsonObject p) => new(Str(p["key"])!, PhaseText.Parse(p["title"]),
-            Str(p["status"]), Str(p["stage"]), Str(p["stageStartsWith"]), On(p["final"]), On(p["default"]));
+            Str(p["status"]), Str(p["stage"]), On(p["final"]), On(p["default"]));
         var phases = (o["phases"] as JsonArray ?? []).OfType<JsonObject>().Where(p => IsName(Str(p["key"]))).Select(PhaseOf).ToList();
         if (phases.Count(p => p.Default) != 1) return null;
         var parts = new Dictionary<string, PhasePart>(StringComparer.Ordinal);
@@ -180,7 +180,6 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     public RecordPhase Resolve(string? status, string? stage)
         => Phases.FirstOrDefault(p => p.Final && p.Status is not null && p.Status == status)
            ?? Phases.FirstOrDefault(p => p.Stage is not null && p.Stage == stage)
-           ?? Phases.FirstOrDefault(p => p.StageStartsWith is not null && !string.IsNullOrEmpty(stage) && stage.StartsWith(p.StageStartsWith, StringComparison.OrdinalIgnoreCase))
            ?? Phases.FirstOrDefault(p => !p.Final && p.Status is not null && p.Status == status)
            ?? Phases.First(p => p.Default);
 

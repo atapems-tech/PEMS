@@ -27,7 +27,7 @@ public static class WhereWords
     {
         "in" => [new(name, "in", string.Join(',', Values(value)))],
         "notIn" => Values(value).Select(v => new GridFilter(name, "ne", v)),
-        _ => [new(name, op, Text(value) is var text && text == "$now" ? (utc ? DateTime.SpecifyKind(Clock.UtcNow, DateTimeKind.Unspecified) : Clock.Now).ToString("o", CultureInfo.InvariantCulture) : text)],
+        _ => [new(name, op, (AsText(value) ?? "") is var text && text == "$now" ? (utc ? DateTime.SpecifyKind(Clock.UtcNow, DateTimeKind.Unspecified) : Clock.Now).ToString("o", CultureInfo.InvariantCulture) : text)],
     };
 
     /// <summary>SCRUM-1191: true for a parameter value <c>"param:&lt;name&gt;"</c>; SCRUM-1105: or an optional one, <c>"param:&lt;name&gt;?"</c>.</summary>
@@ -122,12 +122,5 @@ public static class WhereWords
         return missing ? null : bound;
     }
 
-    private static IEnumerable<string> Values(JsonNode? node) => node is JsonArray a ? a.Select(Text) : [];
-
-    private static string Text(JsonNode? node) => node switch
-    {
-        null => "",
-        JsonValue v when v.GetValueKind() == JsonValueKind.String => (string)v!,
-        _ => node.ToJsonString(),
-    };
+    private static IEnumerable<string> Values(JsonNode? node) => node is JsonArray a ? a.Select(v => AsText(v) ?? "") : [];
 }

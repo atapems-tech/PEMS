@@ -133,7 +133,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
 
     private static Dictionary<string, object?> FixedValues(RecordType type, JsonNode? values, string? userName)
         => (values as JsonObject ?? []).ToDictionary(v => v.Key,
-            v => RecordValues.Convert(RecordFields.Of(type, v.Key)!, Str(v.Value) ?? v.Value?.ToJsonString(), userName), StringComparer.Ordinal);
+            v => RecordValues.Convert(RecordFields.Of(type, v.Key)!, AsText(v.Value), userName), StringComparer.Ordinal);
 
     private static async Task ReadHeldAsync(Import import, CancellationToken ct)
     {

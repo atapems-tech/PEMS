@@ -182,7 +182,7 @@ public static class RecordCreateManySources
         return kind switch
         {
             "from" => row.GetValueOrDefault(Str(node)!) is { } own ? EntityJson.Show(own) : null,
-            "value" => node is null ? null : Str(node) ?? node.ToJsonString(),
+            "value" => AsText(node),
             "input" => values.GetValueOrDefault(Str(node)!),
             _ => Place.Replace(Str(node) ?? "", place =>
             {

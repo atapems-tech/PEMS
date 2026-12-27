@@ -77,8 +77,6 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordType, RowRecordType)) return ActionOutcome.Refused(NoTypes);
         if (!await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Stage, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotImport);   // SCRUM-1283: the gate MayAsync asks
-        // SCRUM-1305: a profile that commits at once (commit.auto) needs the commit right as well
-        if (StagedImportCommit.Options.From(p).Auto && !await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Commit, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotCommit);
         var (groupTypes, groupRefusal) = await GroupTypesAsync(registry, p, ct);   // SCRUM-1250 (wave 2, E1-a): the record types of the repeated column blocks
         if (groupRefusal is not null) return ActionOutcome.Refused(groupRefusal);
         var reading = StagedImportReader.Options.From(p, target.Fields.Where(f => f.Type is "date" or "datetime").Select(f => f.Name).Concat(StagedImportRelations.DateCells(p, groupTypes)));

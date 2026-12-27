@@ -91,7 +91,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         {
             if (entry is JsonObject o && o["first"] is JsonObject first && first.FirstOrDefault() is { Key: { } field } pair && RecordFields.Of(type, field) is { } preferred)
             {
-                var value = RecordValues.ConvertHeld(preferred, pair.Value is null ? null : Str(pair.Value) ?? pair.Value.ToJsonString(), null);
+                var value = RecordValues.ConvertHeld(preferred, AsText(pair.Value), null);
                 if (value is not (null or EntityJson.NotConvertible)) order.Add($"CASE WHEN {RecordSql.Column(type, field)} = {filter.Param(value)} THEN 0 ELSE 1 END");
             }
             else if (Str(entry) is { } name && RecordFields.Of(type, name.TrimStart('-')) is not null)

@@ -429,7 +429,7 @@ public static class ScreenViews
             if (node is not JsonObject condition || condition.Count != 1) return false;
             var (op, operand) = condition.Single();
             var value = Cell(row.GetValueOrDefault(field));
-            var wanted = operand is null ? null : Str(operand) ?? operand.ToJsonString();
+            var wanted = AsText(operand);
             var ok = op switch
             {
                 "eq" => string.Equals(value, wanted, StringComparison.Ordinal),

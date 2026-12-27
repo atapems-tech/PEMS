@@ -18,7 +18,6 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
 {
     private readonly PEMSDbContext _db = services.GetRequiredService<PEMSDbContext>();
     private readonly RecordTypeRegistry _registry = services.GetRequiredService<RecordTypeRegistry>();
-    private readonly StagedImportCommit.Options _options = StagedImportCommit.Options.From(p);
     private readonly Dictionary<string, object?> _context = new(StringComparer.Ordinal);   // the fields the form gives to every row
     private StagedImportReader.Result _read = new([], [], [], null, null);
     private List<StagedImportClassifier.SourceRow> _source = [];
@@ -124,7 +123,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             ["committedRows"] = 0,
             ["sheetName"] = Cut(string.Join(", ", _read.Sheets.Select(s => s.Name)), 200),
             ["headerWarnings"] = unknown.Count > 0 ? string.Join("\n", unknown) : null,
-            ["notes"] = invocation.Values.GetValueOrDefault(Str(p["notesField"]) ?? "notes"),
+            ["notes"] = invocation.Values.GetValueOrDefault("notes"),
         };
         await RecordWrites.InsertAsync(_db, (await _registry.GetAsync(StagedImportStageAction.BatchRecordType, ct))!, batch, invocation.UserName, ct);
         var batchId = Convert.ToInt32(batch["id"], CultureInfo.InvariantCulture);
@@ -137,10 +136,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         };
         var redirect = Str(p["redirect"]);
         foreach (var (name, value) in returned) redirect = redirect?.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
-        if (!_options.Auto) return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);   // SCRUM-1279: the texts are in default-texts.json
-        // SCRUM-1305: a direct import (Import Center): the staged rows are committed at once, and the answer counts them (ImportCenterOperations)
-        var result = await new StagedImportCommitRun(services, target, batchId, p, invocation, ct).RunAsync(null);
-        return result.Refusal is { } refused ? ActionOutcome.Refused(refused) : ActionOutcome.Done(StagedImportCommit.DirectMessage(_rows, counts, result), redirect, returned);
+        return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);   // SCRUM-1279: the texts are in default-texts.json
     }
 
     private static string? Cut(string? text, int max) => text is null || text.Length <= max ? text : text[..max];
@@ -163,7 +159,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
                 ["rowNumber"] = row.SourceRowNumber,
                 ["identityKey"] = row.IdentityKey,
                 ["classification"] = Cut(row.Status, 30),
-                ["decision"] = row.Include && textRows is not { Include: false } ? StagedImportCommit.Include : "Exclude",
+                ["decision"] = row.Include ? StagedImportCommit.Include : "Exclude",
                 ["validationErrors"] = row.ErrorText(english),
                 ["validationErrorsFa"] = row.ErrorText(persian),
                 ["payloadJson"] = JsonSerializer.Serialize(payload, PemsJson.Options),
@@ -177,7 +173,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
                 ["sheetName"] = Cut(row.Sheet, 100),
                 ["targetRecordId"] = row.TargetRecordId,
                 ["replaceExisting"] = false,
-                ["groupKey"] = _options.GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } group ? Cut(EntityJson.Show(RecordValues.Shown(group)), 200)
+                ["groupKey"] = StagedImportCommit.Options.From(p).GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } group ? Cut(EntityJson.Show(RecordValues.Shown(group)), 200)
                     : tally is not null && row.Level != StagedImportClassifier.Levels.Error ? _children?.Effects.GetValueOrDefault((index, tally)) : null,
                 ["resolvedJson"] = StagedImportCommit.ResolvedJson(row, splitField),
             };

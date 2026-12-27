@@ -22,12 +22,12 @@ public static class StagedImportCommit
     }
 
     /// <summary>The <c>commit</c> object of the profile.</summary>
-    public sealed record Options(string Mode = Rows, string? GroupBy = null, string? ParentKey = null, bool Partial = false, bool Auto = false)
+    public sealed record Options(string Mode = Rows, string? GroupBy = null, string? ParentKey = null, bool Partial = false)
     {
         public static Options From(JsonObject? p)
         {
             var c = p?["commit"] as JsonObject;
-            return new Options(Str(c?["mode"]) ?? Rows, Str(c?["groupBy"]), Str(c?["parentKey"]), On(c?["partial"]), On(c?["auto"]));
+            return new Options(Str(c?["mode"]) ?? Rows, Str(c?["groupBy"]), Str(c?["parentKey"]), On(c?["partial"]));
         }
     }
 
@@ -205,24 +205,6 @@ public static class StagedImportCommit
     {
         var n = Convert.ToString(stagedRow.GetValueOrDefault("sourceRowNumber") ?? stagedRow.GetValueOrDefault("rowNumber"), CultureInfo.InvariantCulture);
         return Msg($"Row {n}: " + reason.Resolve(CultureInfo.GetCultureInfo("en")), $"ردیف {n}: " + reason.Resolve(CultureInfo.GetCultureInfo("fa")));
-    }
-
-    /// <summary>
-    /// The answer of a direct import (<c>commit.auto</c>, Import Center), word for word as before: "N added, N duplicates skipped, N invalid skipped", then the first 10 reasons.
-    /// </summary>
-    public static TranslatableText DirectMessage(IReadOnlyList<StagedImportClassifier.ClassifiedRow> staged, Counts counts, Result result)
-    {
-        var added = result.Committed;
-        var duplicates = counts.Duplicate + result.SkippedRows;
-        var invalid = counts.Invalid + result.RefusedRows;
-        string Reasons(CultureInfo c)
-        {
-            var reasons = staged.Where(r => r.Level == StagedImportClassifier.Levels.Error).Select(r => (c.TwoLetterISOLanguageName == "fa" ? "ردیف " : "Row ") + r.SourceRowNumber.ToString(CultureInfo.InvariantCulture) + ": " + r.ErrorText(c))
-                .Concat(result.Reasons.Select(t => t.Resolve(c))).Take(10).ToList();
-            return reasons.Count > 0 ? " | " + string.Join(" ; ", reasons) : "";
-        }
-        return Msg($"Import finished: {added} added, {duplicates} duplicates skipped, {invalid} invalid skipped." + Reasons(CultureInfo.GetCultureInfo("en")),
-            $"ایمپورت تمام شد: {added} اضافه شد، {duplicates} تکراری رد شد، {invalid} نامعتبر رد شد." + Reasons(CultureInfo.GetCultureInfo("fa")));
     }
 
     /// <summary>

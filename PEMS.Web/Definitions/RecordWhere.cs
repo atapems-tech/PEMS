@@ -339,12 +339,12 @@ public static class RecordWhere
             foreach (var (field, value) in by["match"] as JsonObject ?? [])
             {
                 if (source.Columns.GetValueOrDefault(field) is not { } matched || value is not JsonValue) return "1 = 0";
-                conditions.Add($"{matched} = {param(Str(value) ?? value.ToJsonString())}");
+                conditions.Add($"{matched} = {param(AsText(value)!)}");
             }
             if (conditions.Count == 0 || !source.Columns.TryGetValue("id", out var sourceId)) return "1 = 0";
             id = $"(SELECT TOP (1) {sourceId} FROM {source.Table} WHERE {string.Join(" AND ", conditions)})";
         }
-        else if (RecordLookups.Id(Str(link["id"]) ?? link["id"]?.ToJsonString()) is { } given) id = param(given);
+        else if (RecordLookups.Id(AsText(link["id"])) is { } given) id = param(given);
         else return "1 = 0";
         return from ? $"{column} IN (SELECT l.{links.Value} FROM {links.Links} l WHERE l.{links.Key} = {id}{links.Only("AND", "l.")})" : $"{column} IN (SELECT l.{links.Key} FROM {links.Links} l WHERE l.{links.Value} = {id}{links.Only("AND", "l.")})";
     }

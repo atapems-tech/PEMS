@@ -91,7 +91,7 @@ public static class RecordThreads
         foreach (var (name, value) in where)
         {
             if (value is not JsonObject { Count: 1 } entry || entry[Key] is not JsonObject thread) { resolved[name] = value?.DeepClone(); continue; }
-            var of = Str(thread["of"]) ?? thread["of"]?.ToJsonString();
+            var of = AsText(thread["of"]);
             if (of is not null && of.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal)) of = parameter?.Invoke(of[WhereWords.ParamPrefix.Length..].TrimEnd('?'))?.Trim();
             IReadOnlyCollection<int> ids = [-1];   // no row has this id
             if (IsShape(thread) && Str(thread["parent"]) is { } parent && RecordFields.Of(type, parent) is not null && RecordLookups.Id(of) is { } row)

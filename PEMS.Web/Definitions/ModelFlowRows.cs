@@ -92,7 +92,7 @@ public static class ModelFlowRows
         => flow.Rows is { } rows && RecordValues.Shown(row.GetValueOrDefault(Str(rows["scope"]) ?? "")) is not (null or "") ? rows : null;
 
     private static bool Matches(JsonObject? pick, IReadOnlyDictionary<string, object?> values)
-        => pick is { Count: > 0 } && pick.All(e => string.Equals(EntityJson.Show(RecordValues.Shown(values.GetValueOrDefault(e.Key))), Str(e.Value) ?? e.Value?.ToJsonString(), StringComparison.OrdinalIgnoreCase));
+        => pick is { Count: > 0 } && pick.All(e => string.Equals(EntityJson.Show(RecordValues.Shown(values.GetValueOrDefault(e.Key))), AsText(e.Value), StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// The flow of one scope from its rows (given in order): one status per row (<c>s&lt;id&gt;</c>; initial = the first active row that matches <c>initial</c>; final = matches
@@ -133,7 +133,7 @@ public static class ModelFlowRows
         foreach (var effect in Objects(effects))
         {
             if (type.Field(Str(effect["field"])) is not { } target || target.Name == field.Name || target.Rollup is not null) return null;
-            var text = effect["value"] is null ? null : Str(effect["value"]) ?? effect["value"]!.ToJsonString();
+            var text = AsText(effect["value"]);
             text = (text, target.Type) switch { ("now", "date" or "datetime") => "$now", ("user", "user" or "text") => "$user", _ => text };
             var value = RecordValues.Convert(target, text, userName);
             if (value is EntityJson.NotConvertible) return null;

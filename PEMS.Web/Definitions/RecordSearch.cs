@@ -141,7 +141,7 @@ public static class RecordSearch
         foreach (var (name, value) in where)
         {
             if (RecordFields.Of(type, name) is not { } field) { errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the record type."); continue; }
-            if (value is JsonObject or JsonArray || (value is not null && Str(value) is not "$user" && RecordValues.Convert(field, Str(value) ?? value.ToJsonString(), null) is EntityJson.NotConvertible))
+            if (value is JsonObject or JsonArray || (value is not null && Str(value) is not "$user" && RecordValues.Convert(field, AsText(value)!, null) is EntityJson.NotConvertible))
                 errors.WrongType($"/search/where/{name}", "A value of search.where is a value of the field, \"$user\" or null.");
         }
     }

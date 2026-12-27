@@ -83,7 +83,7 @@ public static partial class ModelFlows
         var (db, invocation) = (on.Db, on.Invocation);
         // a field of the model (never the status, which is the transition's); "now" for a date, "user" for a user field; no value clears it
         if (on.Type.Field(effect.Field) is not { } field || field.Name == on.StatusField.Name || field.Rollup is not null) return NotSetUp();
-        var text = effect.Value is null ? null : Str(effect.Value) ?? effect.Value.ToJsonString();
+        var text = AsText(effect.Value);
         if (text is { } posted && posted.StartsWith(PostedPrefix, StringComparison.Ordinal))   // SCRUM-1250 (Tasks): the value the step's request posted under that name; blank leaves the field as it is
         {
             text = invocation.Values.GetValueOrDefault(posted[PostedPrefix.Length..]);

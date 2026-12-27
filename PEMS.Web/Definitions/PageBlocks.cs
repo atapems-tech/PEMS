@@ -13,16 +13,14 @@ public static class PageBlocks
 {
     private const string Blocks = "blocks", ShowWhen = "showWhen", Permission = "permission";
 
-    private static string? Text(JsonNode? node) => node is JsonValue v && v.GetValueKind() == JsonValueKind.String && (string?)v is { Length: > 0 } text ? text : null;
-
     /// <summary>Takes the blocks the reader does not see out of <paramref name="options"/>; false when none is left.</summary>
     public static async Task<bool> KeepShownAsync(JsonObject options, ExpressionContext context, Func<string, string?, Task<bool>> granted)
     {
         if (options[Blocks] is not JsonArray blocks || !blocks.OfType<JsonObject>().Any(b => b.ContainsKey(ShowWhen) || b.ContainsKey(Permission))) return true;
         foreach (var block in blocks.OfType<JsonObject>().ToList())
         {
-            var shown = (Text(block[ShowWhen]) is not { } when || ExpressionCompiler.Compile(when, PageRenderer.RecordExpressionRoots).EvaluateCondition(context))
-                && (Text(block[Permission]) is not { } permission || await granted(permission, Text(block["href"])));
+            var shown = (Word(block[ShowWhen]) is not { } when || ExpressionCompiler.Compile(when, PageRenderer.RecordExpressionRoots).EvaluateCondition(context))
+                && (Word(block[Permission]) is not { } permission || await granted(permission, Word(block["href"])));
             if (!shown) { blocks.Remove(block); continue; }
             block.Remove(ShowWhen);
             block.Remove(Permission);
@@ -37,9 +35,9 @@ public static class PageBlocks
         for (var i = 0; i < blocks.Count; i++)
         {
             if (blocks[i] is not JsonObject block) continue;
-            if (block[Permission] is { } permission && Text(permission) is null) errors.WrongType($"{at}/{i}/{Permission}", "The permission of a block is Module.Action.");
+            if (block[Permission] is { } permission && Word(permission) is null) errors.WrongType($"{at}/{i}/{Permission}", "The permission of a block is Module.Action.");
             if (block[ShowWhen] is not { } when) continue;
-            if (Text(when) is not { } expression) errors.WrongType($"{at}/{i}/{ShowWhen}", "showWhen is an expression (text).");
+            if (Word(when) is not { } expression) errors.WrongType($"{at}/{i}/{ShowWhen}", "showWhen is an expression (text).");
             else errors.CheckExpression(expression, PageRenderer.RecordExpressionRoots, $"{at}/{i}/{ShowWhen}");
         }
     }

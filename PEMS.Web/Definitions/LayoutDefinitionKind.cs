@@ -17,7 +17,6 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
     private static readonly CatalogInputs NodeProperties = CatalogInputs.Of("layout.node");
     private static readonly CatalogInputs RegionProperties = CatalogInputs.Of("layout.region");
     private static readonly Regex RegionName = new("^[a-z][a-z0-9-]{0,39}$", RegexOptions.Compiled);
-    private static readonly Regex AttributeName = new("^(role|id|aria-[a-z-]+|data-[a-z0-9-]+)$", RegexOptions.Compiled);
     private static readonly Regex CssClasses = new(@"^[A-Za-z0-9_\- ]{0,200}$", RegexOptions.Compiled);
 
     public string Key => "layout";
@@ -53,15 +52,6 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
         var tag = node["tag"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : "div";
         if (!Tags.Contains(tag!)) errors.Add(new(at + "/tag", "invalid-tag", "Def_Err_LayoutTag", $"\"{tag}\" is not an allowed container (div, section, header, main, aside, footer, nav, article)."));
         if (node["css"] is { } css && !(css is JsonValue cv && cv.GetValueKind() == JsonValueKind.String && CssClasses.IsMatch((string)cv!))) errors.Add(new(at + "/css", "invalid-css", "Def_Err_LayoutCss", "css is a list of class names."));
-        if (node["attrs"] is { } attrs)
-        {
-            if (attrs is not JsonObject ao) errors.WrongType(at + "/attrs", "attrs is an object.");
-            else foreach (var a in ao)
-                {
-                    if (!AttributeName.IsMatch(a.Key)) errors.Add(new(at + "/attrs/" + a.Key, "invalid-attribute", "Def_Err_LayoutAttr", $"\"{a.Key}\" is not allowed (role, id, aria-*, data-*)."));
-                    else if (!(a.Value is JsonValue av && av.GetValueKind() == JsonValueKind.String)) errors.WrongType(at + "/attrs/" + a.Key, "An attribute value is text.");
-                }
-        }
         if (node["children"] is not JsonArray children) { errors.Required(at + "/children", "A container needs children."); return; }
         for (var i = 0; i < children.Count; i++)
         {

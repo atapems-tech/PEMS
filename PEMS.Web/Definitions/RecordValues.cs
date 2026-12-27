@@ -58,7 +58,7 @@ public static class RecordValues
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write
             Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
-            Convert(field, Str(node) ?? node.ToJsonString(), userName);
+            Convert(field, AsText(node)!, userName);
 
     /// <summary>SCRUM-1089: the default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is never read as it.</summary>
     public const string GuidDefault = "$guid";

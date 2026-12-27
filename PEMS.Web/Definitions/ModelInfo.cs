@@ -195,7 +195,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     /// <summary>The default of a field as text; null for none and for a token the engine fills in (SCRUM-1250, E5: the time, the user, the employee, a new id).</summary>
     private static string? DefaultText(JsonNode? value)
         => value is not JsonValue given || given.GetValueKind() is JsonValueKind.Null || Str(given) is "$now" or "$utcnow" or "$user" or RecordValues.EmployeeDefault or RecordValues.GuidDefault
-            ? null : Str(given) ?? given.ToJsonString();
+            ? null : AsText(given)!;
 
     /// <summary>The hash of a text, in small letters.</summary>
     internal static string HashOf(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();

@@ -91,7 +91,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     }
 
     private static Dictionary<string, string?> ParametersOf(JsonObject root)
-        => (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => (string?)Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
+        => (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
 
     /// <summary>
     /// SCRUM-1283: whether the user of <paramref name="request"/> may read the options of the data source <paramref name="key"/>, as <see cref="HydrateAsync"/> decides it: the hydrator's own

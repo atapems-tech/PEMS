@@ -46,9 +46,8 @@ public sealed partial class FileExportAction
         {
             var rows = new List<IReadOnlyList<string>>();
             await foreach (var page in pages) rows.AddRange(page);
-            var landscape = !IsYesNo(p?["landscape"]) || On(p?["landscape"]);
             var title = p?["title"]?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture);
-            content = new MemoryStream(refused is null ? Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft, landscape) : []);
+            content = new MemoryStream(refused is null ? Pdf(title, headers, rows, culture.TextInfo.IsRightToLeft) : []);
         }
         else content = await SheetAsync(format, headers, pages, culture.TextInfo.IsRightToLeft);
         if (refused is not null) { await content.DisposeAsync(); return refused; }

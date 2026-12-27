@@ -139,7 +139,7 @@ public sealed class PermissionSetKind : IDefinitionKind
             {
                 var at = $"/{part}/{i}";
                 if (list[i] is not JsonObject found) { Add(at, "wrong-type", "Def_Err_Type", $"A {item} is an object {{ {shape} }}."); continue; }
-                foreach (var x in found) if (!inputs.Contains(x.Key)) Add($"{at}/{x.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{x.Key}' is not a property of a {item}.");
+                Errors.ExpectOnly(found, inputs, at, $"a property of a {item}");
                 yield return (found, at);
             }
         }

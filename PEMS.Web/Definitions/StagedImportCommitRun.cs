@@ -434,7 +434,7 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
             }
             foreach (var (name, given) in group["onCreate"] as JsonObject ?? [])
                 if (values.GetValueOrDefault(name) is null or "" && type.Field(name) is { } field
-                    && RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(StagedImportTemplates.Expand(Str(given) ?? given?.ToJsonString() ?? "", Outer))), _user) is var value and not EntityJson.NotConvertible)
+                    && RecordValues.Convert(field, EntityJson.Show(RecordValues.Shown(StagedImportTemplates.Expand(AsText(given) ?? "", Outer))), _user) is var value and not EntityJson.NotConvertible)
                     values[field.Name] = value;
             if (await RecordWrites.CreateRowAsync(services, _db, type, values, _user, invocation.Roles, null, flow, rules, rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused);
             foreach (var made in Objects(group["links"]))

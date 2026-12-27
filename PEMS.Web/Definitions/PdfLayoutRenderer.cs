@@ -72,7 +72,7 @@ public static class PdfLayoutRenderer
             if (node is null) return "";
             if (node is JsonObject o && (o["en"] is not null || o["fa"] is not null))
                 return Fill(o.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(Culture) ?? "");
-            return Fill(Str(node) ?? "");
+            return Fill(node is JsonValue ? AsText(node) : "");
         }
 
         public string Fill(string text) => Merge.Replace(text, m => Value(m.Groups[1].Value));
@@ -114,7 +114,6 @@ public static class PdfLayoutRenderer
     /// <summary>SCRUM-1069: a text with <c>{{dataset.field}}</c> slots filled from the first row of each dataset, as the blocks of a layout fill theirs.</summary>
     public static string FillText(string text, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture) => new Context(data, culture).Fill(text);
 
-    private static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : n is JsonValue v2 ? v2.ToString() : null;
     private static float Num(JsonNode? n, float fallback) => n is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
 
     /// <summary>The datasets are the answers of the read operations as JSON (an object is one row); <paramref name="culture"/> picks the texts and the direction of a layout whose direction is <c>auto</c>.</summary>

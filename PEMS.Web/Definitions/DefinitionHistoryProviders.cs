@@ -25,7 +25,7 @@ public static class PayloadDiff
 
     private static JsonNode? Parse(string json) { try { return JsonNode.Parse(json); } catch (JsonException) { return null; } }
 
-    private static string Show(JsonNode? node) => node is null ? "" : node is JsonValue v && v.TryGetValue<string>(out var s) ? s : node.ToJsonString();
+    private static string Show(JsonNode? node) => AsText(node) ?? "";
 
     private static void Walk(JsonNode? from, JsonNode? to, string pointer, List<PayloadDifference> rows)
     {

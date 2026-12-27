@@ -379,7 +379,7 @@ public static class ModelViews
             if (steps.Length != 2 || !Slug.IsValid(steps[0]) || !Slug.IsValid(steps[1]) || !named.Add(path)) continue;
             lookups.Add(new JsonObject { ["name"] = path, ["field"] = steps[0], ["label"] = steps[1] });
         }
-        return copy.ToDictionary(p => p.Key, p => Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
+        return copy.ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal);
     }
 
     /// <summary>

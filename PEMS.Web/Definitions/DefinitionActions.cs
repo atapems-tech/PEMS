@@ -418,7 +418,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
     /// </summary>
     internal static Dictionary<string, string?> ParametersOf(JsonNode? given, IGridDataProvider? provider = null, string? under = null)
     {
-        var parameters = (given as JsonObject ?? []).ToDictionary(p => p.Key, p => Str(p.Value) ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
+        var parameters = (given as JsonObject ?? []).ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal);
         if (!string.IsNullOrEmpty(under) && provider is IReadsUnderPermission) parameters.TryAdd(RecordAccess.Permission, under);
         return parameters;
     }

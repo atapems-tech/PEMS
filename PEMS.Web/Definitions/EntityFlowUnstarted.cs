@@ -35,7 +35,7 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         if (node is null) return;
         void Wrong(string at, string code, string key, string text) => errors.Add(new(Root + at, code, key, text));
         if (node is not JsonObject o) { Wrong("", "wrong-type", "Def_Err_Type", "legacy.unstarted is { initiator, otherwise, set, assigned }."); return; }
-        foreach (var name in o.Select(p => p.Key).Except(Inputs)) Wrong("/" + JsonPointer.Escape(name), "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of legacy.unstarted.");
+        foreach (var name in o.Select(p => p.Key).Except(Inputs)) errors.Unknown(Root + "/" + JsonPointer.Escape(name), $"'{name}' is not a property of legacy.unstarted.");
         if (Str(o["otherwise"]) is not { } otherwise || !flow.Contains(otherwise)) Wrong("/otherwise", "unknown-status", "Def_Err_UnknownStatus", "otherwise is the flow status of a row whose step nobody can take.");
         if (o["initiator"] is { } initiator && !RecordSql.IsName(Str(initiator))) Wrong("/initiator", "invalid-name", "Def_Err_Key", "initiator is the field that holds the employee who started the record.");
         if (o["set"] is { } set && !(set is JsonObject map && map.All(p => RecordSql.IsName(p.Key) && (p.Value is null || Str(p.Value) is not null)))) Wrong("/set", "wrong-type", "Def_Err_Type", "set maps fields of the record to a text or null.");

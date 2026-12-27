@@ -241,7 +241,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
                 Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
                 continue;
             }
-            var value = RecordValues.Convert(field, Str(v) ?? v.ToJsonString(), userName);
+            var value = RecordValues.Convert(field, AsText(v)!, userName);
             if (value is EntityJson.NotConvertible) throw new GridQueryException($"The value of '{name}' does not fit its type.");
             Equal(name, value);
         }

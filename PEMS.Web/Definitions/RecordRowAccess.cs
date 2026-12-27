@@ -255,7 +255,7 @@ public static class RecordRowAccess
                 }
                 if (IsEmptyTest(value) is not null) continue;
                 bool Fits(JsonNode? v) => v is null || Str(v) is User
-                    || v is JsonValue && RecordValues.Convert(field, Str(v) ?? v.ToJsonString(), null) is not EntityJson.NotConvertible;
+                    || v is JsonValue && RecordValues.Convert(field, AsText(v)!, null) is not EntityJson.NotConvertible;
                 foreach (var v in Values(value))
                     if (!Fits(v))
                         errors.WrongType($"{at}/where/{name}", "A value is a value of the field, \"$user\", \"$userId\", \"$userEmployee\", \"$userDepartment\", \"$userDisciplines\", null, { \"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }.");
