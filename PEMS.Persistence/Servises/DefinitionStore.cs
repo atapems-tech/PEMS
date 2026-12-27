@@ -161,13 +161,20 @@ public sealed class DefinitionStore : IDefinitionStore
         var stamp = 0L;
         foreach (var container in DefinitionSections.ContainerKinds) stamp += await OwnStampAsync(container, ct);
         stamp += await OwnStampAsync(MenuSection.Kind, ct);   // SCRUM-1250: a menu row of its own may win over a module's menu section
-        if (_cache.TryGetValue(SectionsKey, out SectionsEntry? hit) && hit!.Stamp == stamp) return hit.Value;
+        if (_cache.TryGetValue(SectionsKey, out SectionsEntry? hit) && hit!.Stamp == stamp) return Served(hit.Value);
         var index = await BuildSectionsAsync(_db, ct);
         Keep(SectionsKey, new SectionsEntry(stamp, index), TimeSpan.FromHours(1), generation);
-        return index;
+        return Served(index);
     }
 
     private const string SectionsKey = "defsections";
+
+    /// <summary>Only the index that is served says which module pieces are published, also after a change that was rolled back.</summary>
+    private static DefinitionSectionIndex Served(DefinitionSectionIndex index)
+    {
+        index.Pieces.Publish();
+        return index;
+    }
 
     /// <summary>SCRUM-1315: the index built from the published container rows of the database (no cache; the start-up archive and the impact check read it
     /// once).</summary>
@@ -184,9 +191,7 @@ public sealed class DefinitionStore : IDefinitionStore
         var own = await db.Definitions.AsNoTracking()
             .Where(d => d.Kind == MenuSection.Kind && d.PublishedVersionId != null && (d.IsCustomized || d.Origin == DefinitionOrigin.Customer))
             .Select(d => new { d.AppKey, d.Kind, d.Key }).ToListAsync(ct);
-        var index = DefinitionSectionIndex.Build(rows, own.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet());
-        index.Pieces.Publish();
-        return index;
+        return DefinitionSectionIndex.Build(rows, own.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet());
     }
 
     /// <summary>

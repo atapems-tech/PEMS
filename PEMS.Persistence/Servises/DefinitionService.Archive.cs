@@ -67,7 +67,8 @@ public sealed partial class DefinitionService
         }
         // a container that holds no definition is left alone: that nothing is served from it says nothing about it
         return await ArchiveRowsAsync(ids, (def, version) => !def.IsCustomized && def.Origin == DefinitionOrigin.System
-            && JsonNode.Parse(version.PayloadJson) is JsonObject payload && DefinitionSections.Expand(def.Kind, def.Key, payload).Definitions.Count > 0, ct);
+            && JsonNode.Parse(version.PayloadJson) is JsonObject payload
+            && DefinitionSections.Expand(def.Kind, def.Key, payload, index.Pieces).Definitions.Count > 0, ct);
     }
 
     /// <summary>SCRUM-1250: the "replaces" rule of the screens of the package (<see cref="DefinitionSections.Replaced"/>); see
