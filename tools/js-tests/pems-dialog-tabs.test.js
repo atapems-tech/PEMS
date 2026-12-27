@@ -1,12 +1,8 @@
-// SCRUM-907: the tab strip's arrow keys, Home and End move only among the tabs that are shown; a tab hidden after load (an empty dataset)
-// is never selected. Runs pems-overlay.js against a fake page; Node 18+, no packages.
+// The tab strip's arrow keys, Home and End move only among the tabs that are shown; a tab hidden after load (an empty dataset)
+// is never selected. Runs pems-dialog.js against a fake page.
 'use strict';
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
 const assert = require('assert');
-
-const source = fs.readFileSync(path.join(__dirname, '..', '..', 'PEMS.UI', 'wwwroot', 'pems-overlay.js'), 'utf8');
+const page = require('./page.js');
 
 function makeTab(name, hidden) {
     const handlers = {};
@@ -37,8 +33,7 @@ const context = {
     },
     CustomEvent: function () {},
 };
-vm.createContext(context);
-vm.runInContext(source, context);
+page.run(context, 'pems-dialog.js');
 
 const selected = () => tabs.filter((t) => t.attrs['aria-selected'] === 'true').map((t) => t.name);
 
@@ -67,4 +62,4 @@ tabs[0].key('ArrowRight');
 assert.deepStrictEqual(selected(), ['instrument']);
 assert.strictEqual(panels['panel-instrument'].hidden, false, 'its panel is shown');
 
-console.log('pems-overlay-tabs: ok');
+console.log('pems-dialog tabs: ok');

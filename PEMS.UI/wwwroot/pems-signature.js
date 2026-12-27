@@ -3,7 +3,7 @@
 (function () {
     'use strict';
 
-    function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
+    var Dom = window.PemsDom;
 
     function init(host) {
         var canvas = host.querySelector('[data-pems-signature-canvas]');
@@ -44,13 +44,12 @@
         host.querySelector('[data-pems-signature-save]').addEventListener('click', function () {
             if (!drawn) { say(host.getAttribute('data-empty'), true); return; }
             var body = {}; body[host.getAttribute('data-field') || 'signatureDataUrl'] = canvas.toDataURL('image/png');
-            fetch(host.getAttribute('data-action'), { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'RequestVerificationToken': token() }, body: JSON.stringify(body) })
-                .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+            Dom.postJson(host.getAttribute('data-action'), body)
+                .then(function (r) { return r.json(); })
                 .then(function (answer) { say(answer && answer.message ? answer.message : host.getAttribute('data-saved'), false); })
                 .catch(function () { say(host.getAttribute('data-error'), true); });
         });
     }
 
-    function boot() { document.querySelectorAll('[data-pems-signature]').forEach(init); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    Dom.ready(function () { document.querySelectorAll('[data-pems-signature]').forEach(init); });
 })();

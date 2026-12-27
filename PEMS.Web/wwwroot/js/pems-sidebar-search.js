@@ -2,35 +2,20 @@
 // sidebar share that id and the .nav-section-title / .collapse / .nav-link structure) and filters the existing items
 // client-side: sections with a match are expanded, everything else is hidden, and clearing the box restores exactly the
 // expanded/collapsed state the user had. The markup of the sidebar partials is not touched.
-// Pure helpers (normalize/matches) are exported for Node tests; the DOM part only runs in a browser.
 (function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.PemsSidebarSearch = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+    root.PemsSidebarSearch = factory(root.PemsDom);
+})(window, function (Dom) {
     "use strict";
 
-    var HIDDEN = "pems-sb-hidden";
+    var normalize = Dom.normalize;
 
-    // Persian text is typed with Arabic or Persian letter forms and sometimes with ZWNJ; compare on a normalised form
-    function normalize(text) {
-        return String(text == null ? "" : text)
-            .replace(/ي|ى/g, "ی")
-            .replace(/ك/g, "ک")
-            .replace(/[‌​‍ـ]/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-    }
+    var HIDDEN = "pems-sb-hidden";
 
     // q must already be normalised. Spaces are ignored on both sides: Persian compounds are written both as
     // "ابزار دقیق" and "ابزاردقیق", and a user should find the item either way.
     function matches(label, q) {
         var needle = q.replace(/ /g, "");
         return needle !== "" && normalize(label).replace(/ /g, "").indexOf(needle) !== -1;
-    }
-
-    function format(template, n) {
-        return String(template || "").split("{0}").join(String(n));
     }
 
     function init(doc, cfg) {
@@ -131,7 +116,7 @@
                 if (show) expand(u, true);
             });
 
-            status.textContent = total > 0 ? format(cfg.results, total) : (cfg.empty || "");
+            status.textContent = total > 0 ? Dom.fmt(cfg.results, total) : (cfg.empty || "");
             return total;
         }
 

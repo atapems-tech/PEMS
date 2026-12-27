@@ -185,7 +185,7 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
     [Fact]
     public void The_overlay_script_and_stylesheet_are_offline_and_idempotent()
     {
-        var js = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-overlay.js"));
+        var js = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-dialog.js"));
         Assert.DoesNotContain("http", js); Assert.DoesNotContain("onclick", js); Assert.DoesNotContain("alert(", js);
         Assert.Contains("dataset.pemsInit", js);
         var css = File.ReadAllText(Find("PEMS.UI/wwwroot/pems-ui.css"));

@@ -18,18 +18,14 @@
 
     if (window.PemsAnnotate) return;
 
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
-    function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
-    function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
+
+    // a stored action may answer with nothing: then the answer is empty, not an error
     function post(url, body) {
-        return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() }, body: JSON.stringify(body) })
-            .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
-            .then(function (t) { try { return t ? JSON.parse(t) : {}; } catch (e) { return {}; } });
+        return Dom.postJson(url, body).then(function (r) { return r.json().catch(function () { return {}; }); });
     }
     function load(url) {
-        return fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
-            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-            .then(function (data) { var list = data && data.items ? data.items : data; return Array.isArray(list) ? list : []; });
+        return Dom.getJson(url).then(function (data) { var list = data && data.items ? data.items : data; return Array.isArray(list) ? list : []; });
     }
 
     function init(root) {
@@ -183,15 +179,7 @@
         });
     }
 
-    function scan(scope) {
-        var ctx = scope || document;
-        ctx.querySelectorAll('[data-pems-annotate]').forEach(init);
-        ctx.querySelectorAll('.pems-file-preview[data-pems-variant="modal"]').forEach(initModal);
-    }
-    function boot() {
-        scan(document);
-        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-annotate]')) init(n); if (n.matches && n.matches('.pems-file-preview[data-pems-variant="modal"]')) initModal(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
-    }
-    window.PemsAnnotate = { init: init, scan: scan };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    var scanPages = Dom.mount('[data-pems-annotate]', init);
+    var scanModals = Dom.mount('.pems-file-preview[data-pems-variant="modal"]', initModal);
+    window.PemsAnnotate = { init: init, scan: function (scope) { scanPages(scope); scanModals(scope); } };
 })();

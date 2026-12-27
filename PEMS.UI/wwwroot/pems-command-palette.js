@@ -4,25 +4,14 @@
 //   - records: GET data-search-url?q=, only modules whose access rule the user passes, each with its row scope.
 // Nothing here decides access: the browser only shows what the server returned or rendered for this user.
 // Texts come from data-* attributes of the <script> tag (both resx files). Offline: no library, no external call.
-// Pure helpers (normalize, matches, filterLocal) are exported for Node tests; the DOM part only runs in a browser.
 (function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.PemsCommandPalette = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+    root.PemsCommandPalette = factory(root.PemsDom);
+})(window, function (Dom) {
     "use strict";
 
-    var MAX_MENUS = 8, MAX_ACTIONS = 6, MIN_RECORD_CHARS = 2, DEBOUNCE_MS = 220;
+    var normalize = Dom.normalize;
 
-    // Same normalisation as the sidebar search: Arabic/Persian letter forms, ZWNJ and tatweel, case, spaces.
-    function normalize(text) {
-        return String(text == null ? "" : text)
-            .replace(/ي|ى/g, "ی")
-            .replace(/ك/g, "ک")
-            .replace(/[‌​‍ـ]/g, "")
-            .replace(/\s+/g, " ")
-            .trim()
-            .toLowerCase();
-    }
+    var MAX_MENUS = 8, MAX_ACTIONS = 6, MIN_RECORD_CHARS = 2, DEBOUNCE_MS = 220;
 
     // Every word of the query must appear in the text (spaces inside Persian compounds are ignored).
     function matches(text, query) {
@@ -42,11 +31,6 @@
         });
         return hits.slice(0, max);
     }
-
-    function format(template, value) { return String(template || "").split("{0}").join(String(value)); }
-
-    // the markup is the page's registered template (script-templates, set shell); this file only fills it
-    function tpl(doc, name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name, doc), values || {}); }
 
     // Menu links of the sidebar the server rendered for this user (hidden-by-filter items included, real links only).
     function readMenus(doc) {
@@ -77,7 +61,7 @@
         var uid = "pems-cp-" + Math.random().toString(36).slice(2, 8);
 
         // ---- markup (built once, hidden until opened) ----
-        var backdrop = tpl(doc, "cp-palette", { esc: "Esc", keys: t.keys || "" });
+        var backdrop = Dom.tpl("cp-palette", { esc: "Esc", keys: t.keys || "" }, doc);
         var dialog = backdrop.querySelector(".pems-cp");
         dialog.setAttribute("aria-label", t.title || "Command palette");
         var input = backdrop.querySelector(".pems-cp-input");
@@ -130,17 +114,17 @@
         function addGroup(title, items, kind) {
             if (!items.length) return;
             var gid = uid + "-g" + list.children.length;
-            var group = tpl(doc, "cp-group", { title: title ? title : null });
+            var group = Dom.tpl("cp-group", { title: title ? title : null }, doc);
             if (title) {
                 var h = group.querySelector(".pems-cp-group-title");
                 h.id = gid;
                 group.setAttribute("aria-labelledby", gid);
             }
             items.forEach(function (it) {
-                var a = tpl(doc, "cp-option", {
+                var a = Dom.tpl("cp-option", {
                     root: { addClass: "pems-cp-" + kind, attrs: { href: it.url } },
                     icon: { addClass: it.icon || "bi-arrow-right-short" }, label: it.label, sub: it.sub ? it.sub : null
-                });
+                }, doc);
                 a.id = uid + "-o" + options.length;
                 a.addEventListener("mousemove", function () { moved = true; setActive(options.indexOf(a), false); });
                 options.push(a);
@@ -164,7 +148,7 @@
                 addGroup(g.title, g.items.map(function (x) { return { label: x.label, sub: x.sub, url: x.url, icon: x.icon }; }), "record");
             });
             if (normalize(q).length >= MIN_RECORD_CHARS && cfg.allUrl) {
-                addGroup("", [{ label: format(t.showAll, q.trim()), url: cfg.allUrl + "?q=" + encodeURIComponent(q.trim()), icon: "bi-search" }], "all");
+                addGroup("", [{ label: Dom.fmt(t.showAll, q.trim()), url: cfg.allUrl + "?q=" + encodeURIComponent(q.trim()), icon: "bi-search" }], "all");
             }
 
             var msg = "";
@@ -172,7 +156,7 @@
             else if (records.state === "error") msg = t.error || "";
             else if (normalize(q) && normalize(q).length < MIN_RECORD_CHARS) msg = t.minChars || "";
             else if (normalize(q) && options.length <= 1) msg = t.empty || "";
-            else if (records.state === "done") msg = format(t.count, records.groups.reduce(function (n, g) { return n + g.items.length; }, 0));
+            else if (records.state === "done") msg = Dom.fmt(t.count, records.groups.reduce(function (n, g) { return n + g.items.length; }, 0));
             status.textContent = msg;
             dialog.setAttribute("aria-busy", records.state === "loading" ? "true" : "false");
 

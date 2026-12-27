@@ -25,10 +25,10 @@ public sealed record ButtonOptions
     public string? Name { get; init; }
     public string? Value { get; init; }
     public string? Href { get; init; }
-    /// <summary>Id of a modal, drawer or confirm dialog this button opens (pems-overlay.js). The row key is copied into the dialog.</summary>
+    /// <summary>Id of a modal, drawer or confirm dialog this button opens (pems-dialog.js). The row key is copied into the dialog.</summary>
     public string? Opens { get; init; }
     public string? RowKey { get; init; }
-    /// <summary>SCRUM-845: asks this question first (pems-confirm.js); OK continues the click or the submit. Null asks nothing.</summary>
+    /// <summary>Asks this question first (pems-dialog.js); OK continues the click or the submit. Null asks nothing.</summary>
     public TranslatableText? Confirm { get; init; }
     /// <summary>Bootstrap skin only: the outlined form (<c>btn-outline-*</c>) instead of the solid one.</summary>
     public bool Outline { get; init; }

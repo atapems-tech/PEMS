@@ -13,6 +13,7 @@
 (function () {
     'use strict';
 
+    var Dom = window.PemsDom;
     var MIN_OPTIONS = 2;   // SCRUM-1249: every form/page dropdown is searchable by default (opt out via data-pems-select="off")
     var PAGE_SIZE = 20;
     var body = document.body;
@@ -33,8 +34,7 @@
     function inlineHost(select) { return select.closest('.modal, .dropdown-menu, [data-pems-select-inline]'); }
 
     function messageDiv(kind, msg) {
-        var t = window.PemsTemplate;
-        return t.fill(t.clone(kind === 'no-results' ? 'sel-no-results' : 'sel-loading'), { text: msg });
+        return Dom.tpl(kind === 'no-results' ? 'sel-no-results' : 'sel-loading', { text: msg });
     }
 
     function isRemote(select) {
@@ -45,7 +45,7 @@
     // the option (tomselect.options[value]) for the page script, e.g. the description and unit of a part
     function urlOptions(select) {
         var url = select.getAttribute('data-pems-select-url');
-        function pageUrl(q, page) { return url + (url.indexOf('?') < 0 ? '?' : '&') + 'q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : ''); }
+        function pageUrl(q, page) { return Dom.withQuery(url, 'q=' + encodeURIComponent(q) + (page > 1 ? '&page=' + page : '')); }
         return pagedOptions(1, pageUrl, function (data) { return (data.items || []); }, function () { return true; }, 'focus');
     }
 
@@ -65,8 +65,7 @@
             load: function (q, callback) {
                 var self = this;
                 var current = self.getUrl(q);
-                fetch(current, { headers: { 'Accept': 'application/json' } })
-                    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+                Dom.getJson(current)
                     .then(function (data) {
                         var page = Number(new URL(current, location.href).searchParams.get('page') || startPage);
                         if (data.hasMore) self.setNextUrl(q, pageUrl(q, page + 1));
@@ -166,23 +165,8 @@
         select.addEventListener('pems:select-refresh', refresh);
     }
 
-    function scan(root) {
-        if (root.matches && root.matches('select')) init(root);
-        if (root.querySelectorAll) root.querySelectorAll('select').forEach(init);
-    }
-
-    function boot() {
-        scan(document);
-        // selects that arrive later: modals filled by fetch, partial reloads, rows added by a page script
-        new MutationObserver(function (mutations) {
-            mutations.forEach(function (m) {
-                m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && !n.closest('.ts-wrapper, .ts-dropdown')) scan(n); });
-            });
-        }).observe(document.body, { childList: true, subtree: true });
-    }
+    // selects that arrive later too: a dialog, a part read again, rows added by a script; never the ones Tom Select makes itself
+    Dom.mount('select', init, '.ts-wrapper, .ts-dropdown');
 
     window.PemsSelect = { init: init, refresh: function (select) { select.dispatchEvent(new Event('pems:select-refresh')); } };
-
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
 })();

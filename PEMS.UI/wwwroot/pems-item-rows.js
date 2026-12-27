@@ -11,27 +11,13 @@
 (function () {
     'use strict';
 
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, text = Dom.text, valueOf = Dom.valueOf, isLocal = Dom.isLocal;
+
     var DEBOUNCE_MS = 250;
     var seq = 0;
 
-    function isLocal(href) { return typeof href === 'string' && href.charAt(0) === '/' && href.charAt(1) !== '/' && href.charAt(1) !== '\\'; }
-
-    function valueOf(item, name) {
-        if (!item || !name) return '';
-        if (Object.prototype.hasOwnProperty.call(item, name)) return item[name];
-        var lower = name.toLowerCase();
-        for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k) && k.toLowerCase() === lower) return item[k];
-        return '';
-    }
-
-    function text(v) { return v === null || v === undefined ? '' : String(v); }
-
     // a value may not break the line format: no line break, no column separator
     function clean(v) { return text(v).replace(/[\r\n|]+/g, ' ').trim(); }
-
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
-
-    function slot(root, name) { return root.querySelector('[data-slot="' + name + '"]'); }
 
     function parse(value, count) {
         return text(value).split(/\r?\n/).filter(function (line) { return line.trim() !== ''; }).map(function (line) {
@@ -107,8 +93,7 @@
                 if (!q || !isLocal(column.source)) return;
                 timer = setTimeout(function () {
                     var current = ++mine;
-                    fetch(column.source.split('{q}').join(encodeURIComponent(q)), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-                        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+                    Dom.getJson(column.source.split('{q}').join(encodeURIComponent(q)))
                         .then(function (data) {
                             if (current !== mine) return;
                             list.textContent = '';
@@ -138,8 +123,7 @@
                 return field ? encodeURIComponent(field.value) : all;
             });
             if (!isLocal(source)) return Promise.resolve([]);
-            offered[column.key] = fetch(source, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-                .then(function (r) { return r.ok ? r.json() : {}; })
+            offered[column.key] = Dom.getJson(source)
                 .then(function (data) {
                     return (Array.isArray(data.items) ? data.items : []).map(function (item) { return { value: text(valueOf(item, column.valueField)), label: text(valueOf(item, column.labelField)) }; });
                 })
@@ -208,20 +192,6 @@
         });
     }
 
-    function scan(root) {
-        root = root || document;
-        if (root.matches && root.matches('textarea[data-pems-item-rows]')) attach(root);
-        if (root.querySelectorAll) Array.prototype.forEach.call(root.querySelectorAll('textarea[data-pems-item-rows]'), attach);
-    }
-
-    function start() {
-        scan();
-        // a form opened later (the shared form dialog) gets its rows too
-        new MutationObserver(function (mutations) {
-            mutations.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) scan(n); }); });
-        }).observe(document.body, { childList: true, subtree: true });
-    }
-
-    window.PemsItemRows = { init: scan };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    // a form opened later (the shared form dialog) gets its rows too
+    window.PemsItemRows = { init: Dom.mount('textarea[data-pems-item-rows]', attach) };
 })();

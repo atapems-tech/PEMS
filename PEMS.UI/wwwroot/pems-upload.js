@@ -3,12 +3,9 @@
 (function () {
     'use strict';
 
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
-    function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
-    function fmt(text) { var a = arguments, s = String(text || ''); for (var i = 1; i < a.length; i++) s = s.split('{' + (i - 1) + '}').join(String(a[i])); return s; }
-    function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
-    function isFa() { return (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('fa') === 0; }
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, fmt = Dom.fmt, isFa = Dom.isFa;
 
+    function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
     function fileIcon(name, type) {
         var n = (name || '').toLowerCase(), t = (type || '').toLowerCase();
         if (t.indexOf('image/') === 0 || /\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n)) return 'bi-file-earmark-image';
@@ -157,12 +154,5 @@
         render();
     }
 
-    function scan(scope) { (scope || document).querySelectorAll('[data-pems-upload]').forEach(init); }
-    function boot() {
-        scan(document);
-        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-upload]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
-    }
-    window.PemsUpload = { init: init, scan: scan, allowed: allowed, openPreview: openPreview };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
+    window.PemsUpload = { init: init, scan: Dom.mount('[data-pems-upload]', init), allowed: allowed, openPreview: openPreview };
 })();

@@ -1,10 +1,11 @@
-// SCRUM-1419: the scripts behind the graphical definition editor: which links a side panel takes and what it does after a save, where a dropped card goes, the zoom and the join address of a step diagram,
-// and the select column of item rows. Node 18+, no packages.
+// The scripts behind the graphical definition editor: which links a side panel takes and what it does after a save, where a dropped card goes,
+// the zoom and the join address of a step diagram, and the select column of item rows.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
+const page = require('./page.js');
 
 const folder = path.join(__dirname, '..', '..', 'PEMS.UI', 'wwwroot');
 const panel = require(path.join(folder, 'pems-side-panel.js'));
@@ -51,6 +52,7 @@ assert.ok(helper, 'optionsOf and choices are in pems-item-rows.js');
 const asked = [];
 function Option(text, value) { this.text = text; this.value = value; }
 const context = {
+    window: {},
     Option,
     area: { form: { elements: { ref: { value: 'core:workflow:a.b' } } } },
     isLocal: (url) => url.startsWith('/d/'),
@@ -60,7 +62,8 @@ const context = {
     slot: () => { const select = { options: [] }; select.add = (o) => select.options.push(o); return select; },
     fetch: (url) => { asked.push(url); return Promise.resolve({ ok: true, json: () => ({ items: [{ value: 'amount', label: 'Amount' }] }) }); },
 };
-vm.createContext(context);
+page.run(context);
+context.Dom = context.window.PemsDom;
 vm.runInContext(helper[0], context);
 const input = { parentNode: { replaceChild: () => {} } };
 const shown = (select) => select.options.map((o) => [o.value, o.text]);

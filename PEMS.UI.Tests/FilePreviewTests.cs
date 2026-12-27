@@ -39,7 +39,7 @@ public sealed class FilePreviewTests
         var js = Read("PEMS.UI", "wwwroot", "pems-annotate.js");
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
-        Assert.Contains("RequestVerificationToken", js);
+        Assert.Contains("Dom.postJson(", js);
         var razor = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         foreach (var name in new[] { "fp-bar", "fp-stage", "fp-layer", "fp-pin", "fp-note", "fp-trigger", "fp-modal" })
         {

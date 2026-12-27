@@ -4,6 +4,8 @@
 (function () {
     'use strict';
 
+    var Dom = window.PemsDom;
+
     function rowsUrl(source, arg, value) {
         return '/d/' + encodeURIComponent(source) + '?pageSize=500&f.' + encodeURIComponent(arg) + '=' + encodeURIComponent(value);
     }
@@ -37,8 +39,7 @@
             var value = parent.value;
             var mine = ++token;
             if (!value) { setOptions(select, full, chosen); return; }
-            fetch(rowsUrl(source, arg, value), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
-                .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            Dom.getJson(rowsUrl(source, arg, value))
                 .then(function (data) { if (mine === token) setOptions(select, (data && data.items) || [], chosen); })
                 .catch(function () { if (mine === token) setOptions(select, full, chosen); });
         }
@@ -48,5 +49,5 @@
 
     function scan(scope) { (scope || document).querySelectorAll('select[data-pems-depends-on]').forEach(attach); }
     window.PemsFormDepends = { scan: scan };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { scan(); }); else scan();
+    Dom.ready(scan);
 })();

@@ -8,6 +8,8 @@
 (function () {
     'use strict';
 
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, fmt = Dom.fmt, token = Dom.token;
+
     var OVERSCAN = 6;
     var FILTER_DELAY = 350;
     var CELL_OPS = { '>=': 'gte', '<=': 'lte', '>': 'gt', '<': 'lt', '!=': 'ne', '=': 'eq' };
@@ -23,7 +25,6 @@
     var PERSIAN_DATE_FMT = null;
     try { PERSIAN_DATE_FMT = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'UTC', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { }
 
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
     // SCRUM-1385: a saved layout or view with the present keys of the columns: a column names the key it had before (formerKey)
     function presentKeys(view, columns) {
         var now = {};
@@ -34,12 +35,6 @@
         Object.keys(view.filters || {}).forEach(function (k) { filters[now[k] || k] = view.filters[k]; });
         return Object.assign({}, view, { cols: (view.cols || []).map(renamed), sort: (view.sort || []).map(renamed), filters: filters });
     }
-    // SCRUM-904: a docked toolbar link keeps no text (only its icon); its label is in aria-label / title
-    function linkLabel(a) { return a ? ((a.textContent || '').trim() || a.getAttribute('aria-label') || a.getAttribute('title') || '') : ''; }
-    // the dialog is named by its heading, so assistive technology announces what it opens
-    function formDialog(title) { var m = tpl('dg-modal', { title: title || '' }); if (title) m.setAttribute('aria-label', title); return m; }
-    function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
-    function fmt(text, n) { return String(text || '').split('{0}').join(String(n)); }
     function store(key, value) {
         try {
             if (value === undefined) { var raw = window.localStorage.getItem(key); return raw ? JSON.parse(raw) : null; }
@@ -47,32 +42,6 @@
         } catch (e) { /* storage blocked: nothing is remembered */ }
         return null;
     }
-    // a page of this site shown in a frame (the form dialog, the reading pane) without its own header, side bar and footer
-    function plainFrame(frame, isFormModal) {
-        try {
-            var doc = frame.contentDocument;
-            if (!doc) return;
-            doc.querySelectorAll('header, .pems-topbar, .pems-sidebar, aside.pems-sidebar, footer').forEach(function (el) { el.style.display = 'none'; });
-            if (isFormModal) {
-                doc.querySelectorAll('main > h1, main > h2, main > .pems-form__title, .pems-form-page > h1, .pems-form-page > h2, #pemsMainContent > h1, #pemsMainContent > h2, .pems-form__title').forEach(function (el) { el.style.display = 'none'; });
-            }
-            var mainEl = doc.querySelector('main');
-            if (mainEl) { mainEl.style.margin = '0'; mainEl.style.padding = '1rem 1.25rem'; mainEl.style.maxWidth = '100%'; }
-            if (doc.body) { doc.body.style.paddingTop = '0'; }
-            if (isFormModal) {
-                var card = frame.closest('.pems-grid__modal-card');
-                if (card) {
-                    var fit = function () {
-                        var h = (mainEl ? mainEl.scrollHeight : (doc.body ? doc.body.scrollHeight : 0)) + 68;
-                        if (h > 180) card.style.blockSize = Math.min(Math.max(h, 240), Math.floor(window.innerHeight * 0.88)) + 'px';
-                    };
-                    setTimeout(fit, 80);
-                    setTimeout(fit, 320);
-                }
-            }
-        } catch (e) { }
-    }
-    function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
     /** A form post to an action of the site (the answer is JSON); used for the saved views kept on the server (SCRUM-793). */
     function postForm(url, fields) {
         return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'RequestVerificationToken': token() },
@@ -303,7 +272,7 @@
             pane.setAttribute('aria-label', S.texts.readingPane);
             paneFrame = slot(pane, 'frame'); paneOpen = slot(pane, 'open'); paneTitle = slot(pane, 'title'); paneActionsBox = slot(pane, 'actions');
             paneFrame.setAttribute('title', S.texts.readingPane);
-            paneFrame.addEventListener('load', function () { plainFrame(paneFrame); });
+            paneFrame.addEventListener('load', function () { window.PemsDialog.plain(paneFrame); });
             slot(pane, 'close').addEventListener('click', function () { closePane(); scroller.focus(); });
             paneBox.appendChild(pane);
         }
@@ -629,7 +598,7 @@
                 if (links.length === 0) return;
                 actionsBar.setAttribute('data-pems-docked', '1');
                 links.forEach(function (a) {
-                    var label = linkLabel(a);
+                    var label = Dom.linkLabel(a);
                     var icon = icons[iconCursor++];
                     a.classList.add('btn', 'btn-sm', 'btn-outline-secondary');
                     if (icon) {
@@ -1199,7 +1168,7 @@
                     node.setAttribute('href', url);
                     node.addEventListener('click', function (ev) {
                         ev.preventDefault();
-                        openFormModal(url, (item && (item.file || item.fileName)) ? String(item.file || item.fileName) : a.label, node);
+                        window.PemsDialog.openPage(url, (item && (item.file || item.fileName)) ? String(item.file || item.fileName) : a.label, node);
                     });
                 } else node.setAttribute('href', url);
                 container.appendChild(el);
@@ -1754,110 +1723,5 @@
         root.pemsGrid = { reload: function () { reload(); }, selected: function () { return Object.keys(selection); }, state: snapshot };
     }
 
-    // SCRUM-895: closing the dialog (button, backdrop, Escape) asks first when the embedded form has unsaved changes
-    function askDiscard(frame) {
-        var dirty = false;
-        try { var w = frame.contentWindow; dirty = !!(w && w.PemsForm && w.PemsForm.isDirty && w.PemsForm.isDirty()); } catch (e) { }
-        if (!dirty) return Promise.resolve(true);
-        var text = document.body.getAttribute('data-pems-confirm-discard') || '';
-        if (window.PemsDialog && window.PemsDialog.confirm) return window.PemsDialog.confirm(text, { tone: 'danger' });
-        return Promise.resolve(true);   // without the PEMS confirm dialog the form closes, as an action without it runs (no browser pop-up)
-    }
-    // SCRUM-896: a form that answers with another page (a new record, an import review of the new batch) takes the whole window
-    // there; an answer on the page that opened the dialog only closes it and refreshes
-    function followRedirect(frame) {
-        try {
-            var target = frame.contentWindow.location;
-            if (target.origin !== window.location.origin) return false;
-            if (target.pathname === window.location.pathname) return false;
-            window.location.assign(target.pathname + target.search + target.hash);
-            return true;
-        } catch (e) { return false; }
-    }
-    function openFormModal(href, title, opener, onDone) {
-        var isFormModal = href && href.indexOf('/f/') === 0;
-        var modal = formDialog(title);
-        var frame = slot(modal, 'frame');
-        var closeBtn = slot(modal, 'close');
-        frame.setAttribute('src', href);
-        var onKey = function (ke) { if (ke.key === 'Escape' && !ke.defaultPrevented && !document.querySelector('dialog[open]')) dismiss(); };
-        var closeModal = function () { document.removeEventListener('keydown', onKey); modal.remove(); if (opener && opener.focus) opener.focus(); if (onDone) onDone(); };
-        var asking = false; var dismiss = function () { if (asking) return; asking = true; askDiscard(frame).then(function (ok) { asking = false; if (ok) closeModal(); }); };
-        document.addEventListener('keydown', onKey);
-        closeBtn.addEventListener('click', dismiss);
-        modal.addEventListener('click', function (me) { if (me.target === modal) dismiss(); });
-        frame.addEventListener('load', function () {
-            try {
-                var loc = frame.contentWindow.location.pathname;
-                if (isFormModal && loc && loc.indexOf('/f/') !== 0) { if (!followRedirect(frame)) closeModal(); return; }
-                plainFrame(frame, isFormModal);
-            } catch (e) { }
-        });
-        document.body.appendChild(modal);
-        if (closeBtn && closeBtn.focus) closeBtn.focus();
-    }
-    function dialogForms() {
-        var list = (document.body.getAttribute('data-pems-dialog-forms') || '').split(' ');
-        var set = {};
-        list.forEach(function (k) { if (k) set[k] = true; });
-        return set;
-    }
-    function opensInDialog(href) {
-        // SCRUM-1225: a form with modes may open in the dialog in one mode only ("key/create", "key/edit"): formMode names it, else a record id means edit
-        var m = /^\/f\/([^\/?#]+)(\/[^?#]+)?(\?[^#]*)?/.exec(href || '');
-        try {
-            if (!m) return false;
-            var key = decodeURIComponent(m[1]), forms = dialogForms();
-            if (forms[key]) return true;
-            var explicit = /[?&]formMode=(create|edit)(&|$)/.exec(m[3] || '');
-            return !!forms[key + '/' + (explicit ? explicit[1] : (m[2] ? 'edit' : 'create'))];
-        } catch (e) { return false; }
-    }
-    function wireGlobalFormModals() {
-        if (document.body.dataset.pemsFormModalWired) return;
-        document.body.dataset.pemsFormModalWired = '1';
-        document.addEventListener('click', function (ev) {
-            var gotoBtn = ev.target.closest('[data-goto-tab]');
-            if (gotoBtn) {
-                var tKey = gotoBtn.getAttribute('data-goto-tab');
-                var tabBtn = tKey && document.querySelector('.pems-tabs__tab[data-tab-key="' + tKey + '"]');
-                if (tabBtn) {
-                    ev.preventDefault();
-                    tabBtn.hidden = false;
-                    tabBtn.click();
-                    tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    return;
-                }
-            }
-            // SCRUM-939, G-12 (owner decision 2026-12-03): a link to a form opens the form's own page, as at the baseline, unless the form says
-            // "openIn": "dialog" (its key is in <body data-pems-dialog-forms>) or the link itself asks for the dialog (data-pems-modal="1")
-            var a = ev.target.closest('a[href^="/f/"], a[data-pems-modal="1"]');
-            if (a && a.getAttribute('data-pems-modal') !== '1' && !opensInDialog(a.getAttribute('href'))) a = null;
-            if (a && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && a.target !== '_blank' && !a.hasAttribute('data-pems-modal-wired')) {
-                ev.preventDefault();
-                var href = a.getAttribute('href');
-                var isForm = href && href.indexOf('/f/') === 0;
-                openFormModal(href, linkLabel(a), a, isForm ? function () { window.location.reload(); } : null);
-                return;
-            }
-            // Inside an embedded modal iframe, navigating to a full /p/ page breaks out to the top window
-            if (window.self !== window.top) {
-                var navLink = ev.target.closest('a[href^="/p/"]');
-                if (navLink && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !navLink.hasAttribute('data-pems-modal')) {
-                    ev.preventDefault();
-                    window.top.location.assign(navLink.getAttribute('href'));
-                    return;
-                }
-            }
-        });
-    }
-    function scan(scope) { (scope || document).querySelectorAll('[data-pems-grid]').forEach(init); }
-    function boot() {
-        scan(document);
-        wireGlobalFormModals();
-        new MutationObserver(function (list) { list.forEach(function (m) { if (m.target && m.target.closest && m.target.closest('[data-pems-grid-ready]')) return; m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-grid]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
-    }
-    window.PemsGrid = { init: init, scan: scan };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
+    window.PemsGrid = { init: init, scan: Dom.mount('[data-pems-grid]', init, '[data-pems-grid-ready]') };
 })();

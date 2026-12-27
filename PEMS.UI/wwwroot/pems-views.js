@@ -7,15 +7,13 @@
 (function () {
     'use strict';
 
+    var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, fmt = Dom.fmt, token = Dom.token;
+
     var DAY = 86400000;
     var MAX_PER_DAY = 3;
     var BOARD_LIMIT = 500;
     var MAX_DAYS = 366;
 
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
-    function slot(el, name) { return el.matches('[data-slot="' + name + '"]') ? el : el.querySelector('[data-slot="' + name + '"]'); }
-    function fmt(text, n) { return String(text || '').split('{0}').join(String(n)); }
-    function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
     function iso(d) { return d.toISOString().slice(0, 10); }
     function addDays(d, n) { return new Date(d.getTime() + n * DAY); }
     function utc(y, m, d) { return new Date(Date.UTC(y, m, d)); }
@@ -617,12 +615,5 @@
         root.pemsView = { reload: function () { if (cfg.view === 'calendar') showCalendar(); else if (cfg.view === 'kanban') showBoard(); else if (cfg.view === 'timeline') showTimeline(); else if (cfg.view === 'gantt') showGantt(); else if (cfg.view === 'tree') showTree(); else showCards(); } };
     }
 
-    function scan(scope) { (scope || document).querySelectorAll('[data-pems-view]').forEach(init); }
-    function boot() {
-        scan(document);
-        new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches && n.matches('[data-pems-view]')) init(n); scan(n); } }); }); }).observe(document.body, { childList: true, subtree: true });
-    }
-    window.PemsViews = { init: init, scan: scan, jparts: function (d) { return jparts(d); }, jFirst: function (y, m) { return jFirst(y, m); } };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-    else boot();
+    window.PemsViews = { init: init, scan: Dom.mount('[data-pems-view]', init), jparts: function (d) { return jparts(d); }, jFirst: function (y, m) { return jFirst(y, m); } };
 })();

@@ -4,7 +4,7 @@
 (function () {
     'use strict';
 
-    function token() { var el = document.querySelector('input[name="__RequestVerificationToken"]'); return el ? el.value : ''; }
+    var Dom = window.PemsDom;
 
     // SCRUM-932: the tools of a checkbox matrix field (<table data-pems-matrix data-pems-matrix-tools>): a toggle per row and per column that ticks or clears it
     // (a column only for the rows shown), and a text filter over the row labels. The toggles have no name, so only the cells are posted; a changed cell fires
@@ -56,13 +56,12 @@
             if (!t.hasAttribute || !t.hasAttribute('data-row')) return;
             var before = t.getAttribute('data-before') || '';
             say('saving');
-            fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() },
-                body: JSON.stringify({ row: t.getAttribute('data-row'), column: t.getAttribute('data-column'), value: t.value, id: t.getAttribute('data-id') || '' }) })
-                .then(function (r) { if (!r.ok) throw new Error(String(r.status)); t.setAttribute('data-before', t.value); say('saved'); })
+            Dom.postJson(url, { row: t.getAttribute('data-row'), column: t.getAttribute('data-column'), value: t.value, id: t.getAttribute('data-id') || '' })
+                .then(function () { t.setAttribute('data-before', t.value); say('saved'); })
                 .catch(function () { t.value = before; say('error'); });
         });
     }
     function scan(scope) { (scope || document).querySelectorAll('[data-pems-matrix]').forEach(attach); }
     window.PemsMatrix = { scan: scan };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { scan(); }); else scan();
+    Dom.ready(scan);
 })();
