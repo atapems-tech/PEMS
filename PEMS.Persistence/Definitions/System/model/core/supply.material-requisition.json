@@ -697,26 +697,10 @@
       },
       "mr-quotations": {
         "title": { "en": "MR quotations", "fa": "استعلام‌های MR" },
-        "permission": "MaterialRequisition.View",
         "recordType": "supply.mr-quotation",
-        "fields": [
-          "id",
-          "mrq-number",
-          "requisition",
-          "vendor-name",
-          "inquiry-date",
-          "quoted-amount",
-          "currency",
-          "quotation-status",
-          "technical",
-          "commercial",
-          "approval",
-          "notes"
-        ],
         "sort": ["id"],
-        "lookups": { "mrNumber": "requisition.mr-number" },
         "where": { "requisition": "param:id" },
-        "as": { "use": "supply.quotation-names" }
+        "use": "supply.quotation-rows"
       }
     }
   }

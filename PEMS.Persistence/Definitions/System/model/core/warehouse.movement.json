@@ -14,7 +14,9 @@
       "movements": {
         "lookups": { "material": "material-item.{material-code} - {description}", "warehouseText": "warehouse.code" },
         "as": { "warehouse": "warehouseText", "inventoryTransactionId": "id" }
-      }
+      },
+      "reference": { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" },
+      "what-moved": ["transactionDate", "materialItemId", "transactionType", "warehouseId", "quantity", "referenceType", "referenceId"]
     },
     "menu": { "in": "proc.sub.warehouse", "order": 40, "key": "proc.wh.ledger", "title": { "en": "Transaction Ledger", "fa": "دفتر تراکنش‌ها" }, "icon": "bi-list-ul" },
     "storage": {
@@ -155,13 +157,10 @@
           "key": "inventory-ledger",
           "title": { "en": "Inventory transaction ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
           "use": "movements",
-          "fields": ["transactionDate", "materialItemId", "transactionType", "warehouseId", "quantity", "referenceType", "referenceId", "employeeId", "reason"],
+          "fields": [{ "use": "what-moved" }, "employeeId", "reason"],
           "sort": ["-transaction-date", "-id"],
           "lookups": { "by": "employee.{first-name} {last-name}" },
-          "computed": [
-            { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" },
-            { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }
-          ]
+          "computed": [{ "use": "reference" }, { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }]
         },
         "reads": {
           "inventory-warehouses-filter": {
@@ -192,13 +191,7 @@
         ],
         "width": 160,
         "args": { "id": "recent", "idField": "inventoryTransactionId" },
-        "rows": {
-          "use": "movements",
-          "fields": ["transactionDate", "materialItemId", "transactionType", "warehouseId", "quantity", "referenceType", "referenceId"],
-          "sort": ["-transaction-date"],
-          "computed": [{ "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" }],
-          "limit": 50
-        }
+        "rows": { "use": "movements", "fields": [{ "use": "what-moved" }], "sort": ["-transaction-date"], "computed": [{ "use": "reference" }], "limit": 50 }
       },
       "material-item-transactions": {
         "title": { "en": "Recent transactions", "fa": "تراکنش‌های اخیر" },

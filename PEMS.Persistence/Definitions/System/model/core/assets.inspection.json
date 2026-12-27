@@ -29,7 +29,29 @@
         "upperLimit": "upper-limit",
         "nextInspectionDate": "next-inspection-date",
         "inspectionRecordId": "id"
-      }
+      },
+      "condition-status": {
+        "let": {
+          "outside": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']",
+          "no-limits": "isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])"
+        },
+        "name": "conditionStatus",
+        "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
+      },
+      "rows": { "sort": ["-inspection-date"], "lookups": { "tagNumber": "equipment.tag-number" }, "as": { "use": "names" } },
+      "fields": [
+        "equipment",
+        "inspection-type",
+        "inspection-date",
+        "inspector",
+        "measurement-value",
+        "measurement-unit",
+        "lower-limit",
+        "upper-limit",
+        "next-inspection-date",
+        "recommendation",
+        "description"
+      ]
     },
     "menu": { "in": "sec.cmms", "order": 200, "key": "cmms.inspection", "icon": "bi-clipboard-pulse" },
     "storage": {
@@ -148,44 +170,23 @@
         "args": { "idField": "inspectionRecordId" },
         "parts": { "content": [{ "id": "inspections", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }] },
         "rows": {
+          "use": "rows",
           "key": "inspection-fleet",
           "byGrant": true,
-          "fields": [
-            "equipment",
-            "inspection-type",
-            "inspection-date",
-            "inspector",
-            "measurement-value",
-            "measurement-unit",
-            "lower-limit",
-            "upper-limit",
-            "next-inspection-date",
-            "recommendation",
-            "description"
-          ],
+          "fields": [{ "use": "fields" }],
           "orderBy": [
             { "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']", "desc": true },
             { "expression": "row['next-inspection-date'] < today()", "desc": true },
             { "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])", "desc": true }
           ],
-          "sort": ["-inspection-date"],
           "where": { "is-active": true },
-          "lookups": { "tagNumber": "equipment.tag-number" },
           "computed": [
             { "name": "isAlert", "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']" },
             { "name": "isOverdue", "expression": "row['next-inspection-date'] < today()" },
             { "name": "isDueSoon", "expression": "row['next-inspection-date'] <= addDays(today(), settings['assets.settings']['inspection-soon-days'])" },
-            {
-              "let": {
-                "outside": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']",
-                "no-limits": "isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])"
-              },
-              "name": "conditionStatus",
-              "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
-            },
+            { "use": "condition-status" },
             { "use": "due-status" }
-          ],
-          "as": { "use": "names" }
+          ]
         }
       },
       "asset-inspections": {
@@ -232,37 +233,11 @@
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {
-          "sort": ["-inspection-date"],
-          "lookups": { "tagNumber": "equipment.tag-number" },
+          "use": "rows",
           "title": { "en": "equipment inspections", "fa": "بازرسی‌های تجهیز" },
-          "fields": [
-            "id",
-            "equipment",
-            "inspection-type",
-            "inspection-date",
-            "inspector",
-            "measurement-value",
-            "measurement-unit",
-            "lower-limit",
-            "upper-limit",
-            "next-inspection-date",
-            "recommendation",
-            "description"
-          ],
+          "fields": ["id", { "use": "fields" }],
           "where": { "equipment": "param:id", "is-active": true },
-          "computed": [
-            {
-              "let": {
-                "below": "(not isEmpty(row['lower-limit'])) and row['measurement-value'] < row['lower-limit']",
-                "above": "(not isEmpty(row['upper-limit'])) and row['measurement-value'] > row['upper-limit']",
-                "no-limits": "isEmpty(row['lower-limit']) and isEmpty(row['upper-limit'])"
-              },
-              "name": "conditionStatus",
-              "expression": "(isEmpty(row['measurement-value']) or let.no-limits) ? 'Unknown' : (let.below or let.above ? 'Alert' : 'Normal')"
-            },
-            { "use": "due-status", "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK'))" }
-          ],
-          "as": { "use": "names" }
+          "computed": [{ "use": "condition-status" }, { "use": "due-status" }]
         }
       }
     },
