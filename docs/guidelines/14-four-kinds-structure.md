@@ -214,6 +214,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - `{ "each": [ { "id": "ncrs", "title": {...} } ], "part": { ... } }` in a list is the part once per entry, with `{id}` and `{title}` of the entry;
   - `"let": { "due": "expression" }` names an expression, read as `let.due` in the object that says it and in all it holds. A later name may use an earlier one.
   - `shared_pieces.py --blocks 20` lists what stands in several places, `--share <file> <name> <pointer> <pointer>` writes it once and keeps what the container says.
+  - `{ "use": "module.name" }` is a piece of the section `shared` of that module, for every model, flow and screen (`ModulePieces.cs`). Inside such a piece another one is named with its module too. A change of the piece
+    reaches all of them at publish; a piece that is still used cannot be taken away. `shared_pieces.py --module <module> <name> <file>:<pointer> [...]` writes it. Use it for what means the same, not for what is equal by chance.
 - **What a model takes from another of its module** (`BorrowedModelParts.cs`, `tools/unify/borrowed_parts.py`): `"access": { "of": "shop.order" }` is the rows, rights, gates and conditions of that model, and what stands
   beside `of` comes before them; the grants, phases and fixed access stay with each model. `"choices": "shop.order.priority"` is the choices of that field. Use it only where a change of one must change the other.
   A model that is not there gives no access, and a change that breaks a model which takes the part is refused before it is published.

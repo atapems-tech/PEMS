@@ -32,6 +32,13 @@ class SharedPieces(unittest.TestCase):
             with self.assertRaises(ValueError):
                 whole(payload)
 
+    def test_a_piece_of_a_module_stands_in_every_container_that_names_it(self):
+        pieces = sp.of_modules([{"kind": "module", "key": "m", "payload": {"shared": {"side": [{"href": "/p/{page}"}],
+                                 "deep": {"in": {"use": "m.side", "with": {"page": "b"}}}}}}])
+        payload = {"a": [{"use": "m.side", "with": {"page": "a"}}], "b": {"use": "m.deep"}}
+        self.assertEqual({"a": [{"href": "/p/a"}], "b": {"in": [{"href": "/p/b"}]}},
+                         sp.whole({"kind": "model", "key": "m.x", "payload": payload}, pieces)["payload"])
+
     def test_sharing_a_block_keeps_what_the_container_says(self):
         before = {"kind": "model", "key": "m.x", "payload": {"model": {}, "a": {"x": 1, "y": [1, 2]}, "b": {"x": 2, "y": [1, 2]}}}
         made = sp.share(before, "one", ["/a", "/b"])

@@ -247,7 +247,9 @@ def lengthened(doc: dict) -> dict:
 
 def load(ref: str | None = None) -> dict[str, dict]:
     """The containers on disk, or at a git revision, each member written out."""
-    docs = borrowed_parts.whole({path: shared_pieces.whole(doc) for path, doc in files(ref).items()})
+    found = files(ref)
+    modules = shared_pieces.of_modules(found.values())
+    docs = borrowed_parts.whole({path: shared_pieces.whole(doc, modules) for path, doc in found.items()})
     targets = model_targets.Targets(docs)
     return {path: lengthened(model_targets.whole(derived_words.whole(grant_shapes.whole(step_shapes.whole(doc))), targets)) for path, doc in docs.items()}
 
