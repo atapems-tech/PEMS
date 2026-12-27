@@ -281,9 +281,7 @@ public sealed class ContractOnDefinitionsShippedTests
     public void The_contract_pages_read_the_tables_through_the_grids_and_call_no_operation()
     {
         Assert.DoesNotContain("\"provider\":\"operation\"", ShippedDefinitions.Members("model", "supply.contract").ToJsonString());
-        Assert.DoesNotContain("\"provider\":\"operation\"", Container("screen", "core.contract-details").ToJsonString());
-        var details = Container("screen", "core.contract-details");
-        var head = details["sources"]!["contract-head"]!["payload"]!["parameters"]!;
+        var head = ShippedDefinitions.Payload("data-source", "contract-head")["parameters"]!;
         Assert.Equal("supply.contract", head["recordType"]!.GetValue<string>());
         // the flags the page shows its commands by, the purchase order count and the tender the contract came from
         Assert.Equal(new[] { "canSubmit", "canDecide", "canSign", "canMarkEffective", "canComplete", "canTerminate", "canExecute" }, head["computed"]!.AsArray().Select(c => c!["name"]!.GetValue<string>()).Skip(1).ToArray());

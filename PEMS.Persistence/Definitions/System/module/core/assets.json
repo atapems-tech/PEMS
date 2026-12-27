@@ -31,7 +31,7 @@
         "assets.settings",
         "assets.static-equipment"
       ],
-      "screens": ["core.asset-details", "core.efla", "core.equipment-passport", "core.instrument-passport", "core.mechanical-equipment-passport"]
+      "screens": []
     },
     "permissions": {
       "assets-defaults": {
@@ -346,15 +346,6 @@
       }
     },
     "sources": {
-      "equipment-discipline-options": {
-        "title": { "en": "Equipment DisciplineOptions", "fa": "تجهیز DisciplineOptions" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.discipline",
-        "label": "name",
-        "model": "assets.equipment",
-        "field": "discipline"
-      },
       "equipment-options": {
         "title": { "en": "Equipment options", "fa": "گزینه‌های تجهیز" },
         "kind": "provider",
@@ -363,15 +354,6 @@
         "byGrant": true,
         "label": "tag-number",
         "activeOnly": false
-      },
-      "equipment-project-options": {
-        "title": { "en": "Equipment ProjectOptions", "fa": "تجهیز ProjectOptions" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "core.project",
-        "label": "project-name",
-        "model": "assets.equipment",
-        "field": "project"
       }
     },
     "settings": { "paletteActions": [{ "url": "/Equipment/Create", "icon": "bi-gear", "title": { "en": "New equipment", "fa": "تجهیز جدید" }, "permission": "Equipment.Create" }] }

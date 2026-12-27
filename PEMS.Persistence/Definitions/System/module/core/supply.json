@@ -52,16 +52,7 @@
         "supply.pre-procurement",
         "supply.purchase-order-approval"
       ],
-      "screens": [
-        "core.contract-details",
-        "core.mr-details",
-        "core.mrs-import",
-        "core.procurement-package-details",
-        "core.purchase-order-details",
-        "core.report-procurement",
-        "core.tender-details",
-        "core.vendor-details"
-      ]
+      "screens": ["core.report-procurement"]
     },
     "permissions": {
       "supply-defaults": {

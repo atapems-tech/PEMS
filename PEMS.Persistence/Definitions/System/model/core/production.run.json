@@ -594,78 +594,151 @@
             ]
           }
         }
+      },
+      "production-run-details": {
+        "description": {
+          "en": "One run: inputs, outputs, losses, events and reconciliation, with the run commands (page definition)",
+          "fa": "یک اجرا: ورودی، خروجی، افت، رویدادها و تطبیق، با دستورهای اجرا (تعریف صفحه)"
+        },
+        "permission": "Production.View",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/production-run-head",
+              "inputId": "production-run-record",
+              "fields": [
+                { "key": "runNumber", "label": { "en": "Run", "fa": "اجرا" } },
+                { "key": "orderNumber", "hrefTemplate": "/p/production-order-details?id={{productionOrderId}}", "label": { "en": "Order", "fa": "سفارش" } },
+                "status",
+                { "key": "startDate", "label": { "en": "Start", "fa": "شروع" }, "type": "date" },
+                { "key": "endDate", "label": { "en": "End", "fa": "پایان" }, "type": "date" },
+                "workCenter",
+                "equipment",
+                "operator",
+                "shift",
+                { "key": "holdReason", "label": { "en": "Hold reason", "fa": "دلیل تعلیق" } },
+                { "key": "notes", "wide": null },
+                { "key": "reconciliationNote", "label": { "en": "Reconciliation", "fa": "تطبیق" } },
+                { "key": "totalInput", "label": { "en": "Total input", "fa": "جمع ورودی" } },
+                { "key": "totalOutput", "label": { "en": "Total output", "fa": "جمع خروجی" } },
+                { "key": "totalLoss", "label": { "en": "Total loss", "fa": "جمع افت" } },
+                { "key": "difference", "label": { "en": "Difference", "fa": "اختلاف" } }
+              ]
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "href": "/f/production-run-start?id={{params.id}}", "text": { "en": "Start", "fa": "شروع" } },
+                { "href": "/f/production-run-pause?id={{params.id}}", "text": { "en": "Pause", "fa": "توقف موقت" } },
+                { "href": "/f/production-run-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
+                { "href": "/f/production-run-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
+                { "href": "/f/production-run-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },
+                { "href": "/f/production-run-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                { "href": "/f/production-run-record-input?productionRunId={{params.id}}", "text": { "en": "Record an input", "fa": "ثبت ورودی" } },
+                { "href": "/f/production-run-record-output?productionRunId={{params.id}}", "text": { "en": "Record an output", "fa": "ثبت خروجی" } },
+                { "href": "/f/production-run-record-loss?productionRunId={{params.id}}", "text": { "en": "Record a loss", "fa": "ثبت افت" } }
+              ]
+            },
+            { "id": "inputs", "component": "def:production-run-inputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "outputs", "component": "def:production-run-outputs", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "losses", "component": "def:production-run-losses", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "events", "component": "def:production-run-events", "inputs": { "asked": "?f.productionRunId=eq:{{params.id|url}}" } },
+            { "id": "h-variance", "blocks": [{ "text": { "en": "Planned vs. actual variance", "fa": "واریانس مصرف برنامه در برابر واقعی" }, "level": 3 }] },
+            { "id": "variance", "component": "def:production-run-variance", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "production-run-head": {
+            "title": { "fa": "سرصفحه اجرای تولید", "en": "Production run head" },
+            "description": {
+              "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
+              "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
+            },
+            "permission": "Production.View",
+            "fields": ["order", "run-number", "status", "start-date", "end-date", "work-center", "equipment", "operator", "shift", "notes", "hold-reason"],
+            "lookups": [
+              { "name": "orderNumber", "field": "order", "label": "order-number" },
+              { "name": "statusName", "field": "status" },
+              { "name": "workCenterCode", "field": "work-center", "label": "Code" },
+              { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
+              { "name": "operatorName", "field": "operator", "label": "{FirstName} {LastName}" },
+              { "name": "shiftName", "field": "shift", "label": "Name" }
+            ],
+            "counts": [
+              { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
+              { "name": "totalOutput", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
+              { "name": "totalLoss", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" },
+              { "name": "inRows", "recordType": "production.input", "parent": "run" },
+              { "name": "inNoUnit", "recordType": "production.input", "parent": "run", "where": { "uom": null } },
+              { "name": "inLow", "recordType": "production.input", "parent": "run", "measure": "min", "field": "uom" },
+              { "name": "inHigh", "recordType": "production.input", "parent": "run", "measure": "max", "field": "uom" },
+              { "name": "outRows", "recordType": "production.output", "parent": "run" },
+              { "name": "outNoUnit", "recordType": "production.output", "parent": "run", "where": { "uom": null } },
+              { "name": "outLow", "recordType": "production.output", "parent": "run", "measure": "min", "field": "uom" },
+              { "name": "outHigh", "recordType": "production.output", "parent": "run", "measure": "max", "field": "uom" },
+              { "name": "lossRows", "recordType": "production.loss", "parent": "run" },
+              { "name": "lossNoUnit", "recordType": "production.loss", "parent": "run", "where": { "uom": null } },
+              { "name": "lossLow", "recordType": "production.loss", "parent": "run", "measure": "min", "field": "uom" },
+              { "name": "lossHigh", "recordType": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
+            ],
+            "computed": [
+              {
+                "name": "isComparable",
+                "expression": "(row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))",
+                "sortable": false
+              },
+              {
+                "name": "reconciliationNote",
+                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
+                "sortable": false
+              },
+              {
+                "name": "difference",
+                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
+                "sortable": false
+              }
+            ],
+            "as": {
+              "productionRunId": "id",
+              "productionOrderId": "order",
+              "runNumber": "run-number",
+              "status": "statusName",
+              "startDate": "start-date",
+              "endDate": "end-date",
+              "workCenter": "workCenterCode",
+              "equipment": "equipmentName",
+              "operator": "operatorName",
+              "shift": "shiftName",
+              "holdReason": "hold-reason"
+            }
+          }
+        }
       }
     },
     "sources": {
-      "production-run-head": {
-        "title": { "fa": "سرصفحه اجرای تولید", "en": "Production run head" },
-        "description": {
-          "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
-          "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
-        },
-        "permission": "Production.View",
-        "fields": ["order", "run-number", "status", "start-date", "end-date", "work-center", "equipment", "operator", "shift", "notes", "hold-reason"],
-        "lookups": [
-          { "name": "orderNumber", "field": "order", "label": "order-number" },
-          { "name": "statusName", "field": "status" },
-          { "name": "workCenterCode", "field": "work-center", "label": "Code" },
-          { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
-          { "name": "operatorName", "field": "operator", "label": "{FirstName} {LastName}" },
-          { "name": "shiftName", "field": "shift", "label": "Name" }
-        ],
-        "counts": [
-          { "name": "totalInput", "recordType": "production.input", "parent": "run", "measure": "sum", "field": "quantity" },
-          { "name": "totalOutput", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
-          { "name": "totalLoss", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" },
-          { "name": "inRows", "recordType": "production.input", "parent": "run" },
-          { "name": "inNoUnit", "recordType": "production.input", "parent": "run", "where": { "uom": null } },
-          { "name": "inLow", "recordType": "production.input", "parent": "run", "measure": "min", "field": "uom" },
-          { "name": "inHigh", "recordType": "production.input", "parent": "run", "measure": "max", "field": "uom" },
-          { "name": "outRows", "recordType": "production.output", "parent": "run" },
-          { "name": "outNoUnit", "recordType": "production.output", "parent": "run", "where": { "uom": null } },
-          { "name": "outLow", "recordType": "production.output", "parent": "run", "measure": "min", "field": "uom" },
-          { "name": "outHigh", "recordType": "production.output", "parent": "run", "measure": "max", "field": "uom" },
-          { "name": "lossRows", "recordType": "production.loss", "parent": "run" },
-          { "name": "lossNoUnit", "recordType": "production.loss", "parent": "run", "where": { "uom": null } },
-          { "name": "lossLow", "recordType": "production.loss", "parent": "run", "measure": "min", "field": "uom" },
-          { "name": "lossHigh", "recordType": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
-        ],
-        "computed": [
-          {
-            "name": "isComparable",
-            "expression": "(row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))",
-            "sortable": false
-          },
-          {
-            "name": "reconciliationNote",
-            "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
-            "sortable": false
-          },
-          {
-            "name": "difference",
-            "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
-            "sortable": false
-          }
-        ],
-        "as": {
-          "productionRunId": "id",
-          "productionOrderId": "order",
-          "runNumber": "run-number",
-          "status": "statusName",
-          "startDate": "start-date",
-          "endDate": "end-date",
-          "workCenter": "workCenterCode",
-          "equipment": "equipmentName",
-          "operator": "operatorName",
-          "shift": "shiftName",
-          "holdReason": "hold-reason"
-        }
-      },
       "production-shifts": {
         "title": { "en": "Shifts", "fa": "شیفت‌ها" },
         "kind": "provider",
         "provider": "record-options",
         "recordType": "production.shift",
+        "label": "{code} {name}",
+        "order": "code"
+      },
+      "production-materials": {
+        "title": { "en": "Materials", "fa": "مواد" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.material-item",
+        "label": "{material-code} {description}",
+        "order": "material-code"
+      },
+      "production-uoms": { "title": { "en": "Units", "fa": "Units" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
+      "production-warehouses": {
+        "title": { "en": "Warehouses", "fa": "انبارها" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "warehouse.warehouse",
         "label": "{code} {name}",
         "order": "code"
       }

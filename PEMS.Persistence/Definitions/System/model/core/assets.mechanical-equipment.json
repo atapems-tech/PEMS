@@ -288,40 +288,87 @@
         ]
       }
     },
-    "sources": {
-      "mechanical-equipment-head": {
-        "title": { "en": "Mechanical equipment head", "fa": "تجهیز مکانیکی Head" },
-        "fields": [
-          "id",
-          "tag-number",
-          "equipment-type",
-          "equipment",
-          "manufacturer",
-          "model",
-          "material",
-          "design-pressure",
-          "design-temperature",
-          "operating-pressure",
-          "operating-temperature",
-          "description",
-          "is-active"
-        ],
-        "where": { "id": "param:id" },
-        "lookups": { "equipmentTag": "equipment.TagNumber" },
-        "counts": [
-          { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
-          { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
-        ],
-        "computed": [{ "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" }],
-        "as": {
-          "tagNumber": "tag-number",
-          "equipmentType": "equipment-type",
-          "equipmentId": "equipment",
-          "designPressure": "design-pressure",
-          "designTemperature": "design-temperature",
-          "operatingPressure": "operating-pressure",
-          "operatingTemperature": "operating-temperature",
-          "isActive": "is-active"
+    "detail": {
+      "mechanical-equipment-passport": {
+        "title": { "en": "Mechanical equipment passport", "fa": "شناسنامه تجهیز مکانیکی" },
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/mechanical-equipment-head",
+              "inputId": "mechanical-equipment-record",
+              "fields": [
+                "tagNumber",
+                { "key": "equipmentType", "label": { "en": "Type", "fa": "نوع" } },
+                { "key": "subType", "label": { "en": "Sub-class", "fa": "زیررده" } },
+                { "key": "equipmentTag", "label": { "en": "Equipment record", "fa": "رکورد تجهیز" }, "hrefTemplate": "/p/equipment-passport?id={{equipmentId}}" },
+                "isActive",
+                "manufacturer",
+                "model",
+                "material",
+                { "key": "designPressure", "label": { "en": "Design pressure", "fa": "فشار طراحی" } },
+                { "key": "designTemperature", "label": { "en": "Design temperature", "fa": "دمای طراحی" } },
+                { "key": "operatingPressure", "label": { "en": "Operating pressure", "fa": "فشار عملیاتی" } },
+                { "key": "operatingTemperature", "label": { "en": "Operating temperature", "fa": "دمای عملیاتی" } },
+                "description"
+              ]
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "type": "command", "command": "print", "text": { "en": "Print", "fa": "چاپ" } },
+                { "href": "/f/mechanical-equipment/{{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                {
+                  "href": "/f/mechanical-equipment-classify-rotating?mechanicalEquipmentId={{params.id}}",
+                  "text": { "en": "Classify as rotating", "fa": "ثبت زیررده Rotating" }
+                },
+                {
+                  "href": "/f/mechanical-equipment-classify-static?mechanicalEquipmentId={{params.id}}",
+                  "text": { "en": "Classify as static", "fa": "ثبت زیررده Static" }
+                },
+                { "href": "/p/mechanical-equipments", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "rotating", "component": "def:mechanical-equipment-rotating", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "static", "component": "def:mechanical-equipment-static", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "mechanical-equipment-head": {
+            "title": { "en": "Mechanical equipment head", "fa": "تجهیز مکانیکی Head" },
+            "fields": [
+              "id",
+              "tag-number",
+              "equipment-type",
+              "equipment",
+              "manufacturer",
+              "model",
+              "material",
+              "design-pressure",
+              "design-temperature",
+              "operating-pressure",
+              "operating-temperature",
+              "description",
+              "is-active"
+            ],
+            "where": { "id": "param:id" },
+            "lookups": { "equipmentTag": "equipment.TagNumber" },
+            "counts": [
+              { "name": "rotatingCount", "recordType": "assets.rotating-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } },
+              { "name": "staticCount", "recordType": "assets.static-equipment", "parent": "mechanical-equipment", "where": { "is-active": true } }
+            ],
+            "computed": [{ "name": "subType", "expression": "row.rotatingCount > 0 ? 'Rotating' : (row.staticCount > 0 ? 'Static' : 'Unclassified')" }],
+            "as": {
+              "tagNumber": "tag-number",
+              "equipmentType": "equipment-type",
+              "equipmentId": "equipment",
+              "designPressure": "design-pressure",
+              "designTemperature": "design-temperature",
+              "operatingPressure": "operating-pressure",
+              "operatingTemperature": "operating-temperature",
+              "isActive": "is-active"
+            }
+          }
         }
       }
     }
