@@ -86,7 +86,7 @@
       "maxLength": { "type": "integer", "description": { "en": "The longest text.", "fa": "بلندترین متن." } },
       "min": { "type": "number", "description": { "en": "The smallest number.", "fa": "کوچک‌ترین عدد." } },
       "max": { "type": "number", "description": { "en": "The largest number.", "fa": "بزرگ‌ترین عدد." } },
-      "default": { "type": "string", "description": { "en": "The starting value of a new record.", "fa": "مقدار آغازین رکورد تازه." } },
+      "default": { "type": "string", "description": { "en": "The starting value of a new record, or a setting: settings['shop.settings']['answer-days'].", "fa": "مقدار آغازین رکورد تازه، یا یک تنظیم: settings['shop.settings']['answer-days']." } },
       "helpText": { "$ref": "#/definitions/texts", "description": { "en": "The help under the field.", "fa": "راهنمای زیر فیلد." } },
       "placeholder": { "$ref": "#/definitions/texts", "description": { "en": "The hint inside the empty field.", "fa": "نمونه درون فیلد خالی." } },
       "readOnly": { "type": "boolean", "description": { "en": "True: it is shown and not changed.", "fa": "true: دیده می‌شود و تغییر نمی‌کند." } },
@@ -976,6 +976,7 @@
       "key": { "type": "string", "description": { "en": "The key of the source of the rows.", "fa": "کلید منبع ردیف‌ها." } }
     } },
     "model.action": { "type": "object", "include": [ "action" ], "description": { "en": "An action written in an entry; any other property is a parameter of its handler.", "fa": "کنشی که در یک بخش نوشته شده؛ هر ویژگی دیگر پارامتر هندلر آن است." }, "properties": {
+      "step": { "description": { "en": "The step of the flow the action takes on its record, after its steps: its slug, a list of slugs, or { take, id, comment } with what differs. comment names the posted field that is the reason. Not with a handler.", "fa": "گامی از گردش‌کار که کنش پس از steps روی رکورد خود برمی‌دارد: نامک آن، فهرستی از نامک‌ها، یا ‎{ take, id, comment }‎ با آنچه فرق دارد. comment فیلد ارسالیِ دلیل است. همراه handler نمی‌آید." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "Its title in fa and en; left out, the title of the entry.", "fa": "عنوان آن به فارسی و انگلیسی؛ بدون آن، عنوان خود بخش." } },
       "description": { "$ref": "#/definitions/texts", "description": { "en": "Its description; left out, its title; null for none.", "fa": "توضیح آن؛ بدون آن، عنوانش؛ null یعنی بدون توضیح." } },
       "version": { "type": "integer", "description": { "en": "Its version; 1 when left out.", "fa": "نسخه آن؛ بدون آن ۱." } }
