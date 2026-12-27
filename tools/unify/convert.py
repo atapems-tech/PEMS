@@ -41,7 +41,7 @@ SECTION_ORDER = {
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
-    "module": ["module", "shared", "contents", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions", "components"],
+    "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions", "components"],
 }
 
 # Old payload property -> (section, property in the section; None = the whole section). Extensible: an unknown property stops the run, so a
