@@ -326,14 +326,14 @@
           "when": "not isEmpty(values['equipment-class']) and counts.active == 0",
           "message": { "en": "The equipment class was not found or is inactive.", "fa": "کلاس تجهیز یافت نشد یا غیرفعال است." },
           "field": "equipment-class",
-          "counts": { "active": { "entity": "EquipmentClass", "match": { "EquipmentClassId": "equipment-class" }, "where": { "IsActive": true } } }
+          "counts": { "active": { "recordType": "assets.equipment-class", "match": { "id": "equipment-class" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",
           "when": "not isEmpty(values['failure-mode']) and counts.active == 0",
           "message": { "en": "The failure mode was not found in the catalogue or is inactive.", "fa": "حالت خرابی در کاتالوگ یافت نشد یا غیرفعال است." },
           "field": "failure-mode",
-          "counts": { "active": { "entity": "FailureMode", "match": { "FailureModeId": "failure-mode" }, "where": { "IsActive": true } } }
+          "counts": { "active": { "recordType": "maintenance.failure-mode", "match": { "id": "failure-mode" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",
@@ -352,14 +352,14 @@
           "when": "not isEmpty(values['failure-cause']) and counts.active == 0",
           "message": { "en": "The failure cause was not found or is inactive.", "fa": "علت خرابی یافت نشد یا غیرفعال است." },
           "field": "failure-cause",
-          "counts": { "active": { "entity": "FailureCause", "match": { "FailureCauseId": "failure-cause" }, "where": { "IsActive": true } } }
+          "counts": { "active": { "recordType": "maintenance.failure-cause", "match": { "id": "failure-cause" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",
           "when": "not isEmpty(values['owner-discipline']) and counts.active == 0",
           "message": { "en": "The discipline was not found or is inactive.", "fa": "رشته یافت نشد یا غیرفعال است." },
           "field": "owner-discipline",
-          "counts": { "active": { "entity": "Discipline", "match": { "DisciplineId": "owner-discipline" }, "where": { "IsActive": true } } }
+          "counts": { "active": { "recordType": "organization.discipline", "match": { "id": "owner-discipline" }, "where": { "is-active": true } } }
         },
         {
           "set": "content",

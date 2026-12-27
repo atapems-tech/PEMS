@@ -86,7 +86,7 @@
         {
           "when": "not isEmpty(values['role-name']) and counts.role == 0",
           "field": "role-name",
-          "counts": { "role": { "entity": "ApplicationRole", "match": { "Name": "role-name" } } },
+          "counts": { "role": { "recordType": "core.role", "match": { "name": "role-name" } } },
           "message": { "fa": "این نقش وجود ندارد.", "en": "This role does not exist." }
         }
       ]

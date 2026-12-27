@@ -131,7 +131,7 @@
                   "is-active": true,
                   "is-primary": true,
                   "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
                 }
               },
               {
@@ -144,7 +144,7 @@
                   "is-active": true,
                   "is-primary": true,
                   "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
                 }
               },
               {
@@ -158,7 +158,7 @@
                   "is-active": true,
                   "is-primary": true,
                   "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
                 }
               }
             ],
@@ -280,7 +280,7 @@
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             },
             {
@@ -292,7 +292,7 @@
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             },
             {
@@ -304,7 +304,7 @@
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             },
             {
@@ -316,7 +316,7 @@
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             }
           ],
@@ -927,7 +927,7 @@
         "where": {
           "is-active": true,
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
-          "exists": { "entity": "Department", "match": { "DepartmentId": "department" }, "where": { "IsActive": false } }
+          "exists": { "model": "organization.department", "match": { "id": "department" }, "where": { "is-active": false } }
         },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
@@ -1129,7 +1129,7 @@
             "where": {
               "is-active": true,
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
             }
           },
           {
@@ -1141,7 +1141,7 @@
             "where": {
               "is-active": true,
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
             }
           }
         ]

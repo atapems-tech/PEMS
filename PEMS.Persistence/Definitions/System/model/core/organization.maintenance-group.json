@@ -302,7 +302,7 @@
         "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
         "permission": "Team.View",
         "fields": ["discipline"],
-        "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
+        "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
         "sort": ["id"],
         "as": { "value": "discipline" },
         "lookups": { "label": "discipline.name" }

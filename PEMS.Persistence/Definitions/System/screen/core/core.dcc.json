@@ -406,7 +406,7 @@
               "handler": "record.read",
               "recordType": "correspondence.letter",
               "match": { "id": "letterId" },
-              "where": { "exists": { "entity": "Project", "match": { "ProjectId": "project" }, "where": { "IsActive": true } } },
+              "where": { "exists": { "model": "core.project", "match": { "id": "project" }, "where": { "is-active": true } } },
               "missing": { "fa": "پروژه پیدا نشد.", "en": "The project was not found." },
               "values": { "letterId": "step:l.id" }
             },
@@ -416,7 +416,7 @@
               "when": "not isEmpty(values.contractId)",
               "recordType": "correspondence.letter",
               "match": { "id": "letterId" },
-              "where": { "exists": { "entity": "Contract", "match": { "ContractId": "contract", "ProjectId": "project" } } },
+              "where": { "exists": { "model": "supply.contract", "match": { "id": "contract", "project": "project" } } },
               "missing": { "fa": "این قرارداد متعلق به این پروژه نیست.", "en": "The contract does not belong to this project." },
               "values": { "letterId": "step:l.id" }
             },
@@ -426,7 +426,7 @@
               "when": "not isEmpty(values.disciplineId)",
               "recordType": "correspondence.letter",
               "match": { "id": "letterId" },
-              "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
+              "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
               "missing": { "fa": "دیسیپلین پیدا نشد.", "en": "The discipline was not found." },
               "values": { "letterId": "step:l.id" }
             },

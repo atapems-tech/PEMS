@@ -337,26 +337,26 @@
             "order": { "model": "production.order", "fields": { "id": "id", "material": "material", "quantity": "planned-quantity" }, "where": { "id": "param:id" } },
             "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
             "recipe": {
-              "entity": "ProductionRecipe",
-              "fields": { "id": "ProductionRecipeId", "code": "Code", "product": "ProductCode", "version": "VersionNumber", "base": "BaseOutputQuantity" },
-              "where": { "IsActive": true },
+              "model": "production.recipe",
+              "fields": { "id": "id", "code": "code", "product": "product-code", "version": "version-number", "base": "base-output-quantity" },
+              "where": { "is-active": true },
               "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
               "sort": ["-version", "code"],
               "limit": 1
             },
             "items": {
-              "entity": "ProductionRecipeItem",
+              "model": "production.recipe-item",
               "fields": {
-                "id": "ProductionRecipeItemId",
-                "sequence": "SequenceNo",
-                "material": "MaterialCode",
-                "name": "MaterialName",
-                "unit": "Unit",
-                "per": "StandardQuantityPerBase",
-                "scrap": "ScrapAllowancePercent",
-                "critical": "IsCritical"
+                "id": "id",
+                "sequence": "sequence-no",
+                "material": "material-code",
+                "name": "material-name",
+                "unit": "unit",
+                "per": "standard-quantity-per-base",
+                "scrap": "scrap-allowance-percent",
+                "critical": "is-critical"
               },
-              "by": { "field": "ProductionRecipeId", "set": "recipe", "column": "id" },
+              "by": { "field": "production-recipe", "set": "recipe", "column": "id" },
               "add": {
                 "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.order.first.quantity / sets.recipe.first.base), 4) : 0",
                 "gross": "round(row.net * (1 + row.scrap / 100), 4)"
@@ -661,8 +661,8 @@
                 "fields": { "id": "id", "code": "material-code", "description": "description" },
                 "by": { "field": "id", "set": "orders", "column": "material" }
               },
-              "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "code": "Code" } },
-              "centers": { "entity": "ProductionWorkCenter", "fields": { "id": "ProductionWorkCenterId", "code": "Code" } },
+              "units": { "model": "warehouse.unit", "fields": { "id": "id", "code": "code" } },
+              "centers": { "model": "production.work-center", "fields": { "id": "id", "code": "code" } },
               "rows": {
                 "from": "orders",
                 "join": { "item": { "set": "materials", "on": "row.material" }, "unit": { "set": "units", "on": "row.uom" }, "place": { "set": "centers", "on": "row.center" } },
@@ -729,7 +729,7 @@
                   "measures": { "orders": { "fn": "count", "expr": "1" }, "quantity": { "fn": "sum", "expr": "row.quantity" }, "hours": { "fn": "sum", "expr": "row.hours" } }
                 }
               },
-              "centers": { "entity": "ProductionWorkCenter", "fields": { "id": "ProductionWorkCenterId", "code": "Code", "name": "Name" }, "where": { "IsActive": true } },
+              "centers": { "model": "production.work-center", "fields": { "id": "id", "code": "code", "name": "name" }, "where": { "is-active": true } },
               "rows": {
                 "from": "centers",
                 "join": { "found": { "set": "booked", "on": { "center": "row.id" } } },

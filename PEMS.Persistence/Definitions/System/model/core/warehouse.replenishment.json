@@ -487,7 +487,7 @@
                 "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
                 "by": { "field": "id", "set": "heads", "column": "item" }
               },
-              "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
+              "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
               "rows": {
                 "from": "heads",
                 "join": { "item": { "set": "materials", "on": "row.item" }, "site": { "set": "sites", "on": "row.warehouse" } },
@@ -653,28 +653,21 @@
                 "group": { "by": ["requisition", "item"], "measures": { "quantity": { "fn": "sum", "expr": "row.outstanding" } } }
               },
               "workOrders": {
-                "entity": "WorkOrder",
-                "fields": { "id": "WorkOrderId", "status": "Status" },
-                "where": { "IsActive": true, "Status": { "notIn": ["Completed", "Closed", "Cancelled", "Rejected"] } }
+                "model": "work.work-order",
+                "fields": { "id": "id", "status": "status" },
+                "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed", "Cancelled", "Rejected"] } }
               },
               "workOrderLines": {
-                "entity": "WorkOrderMaterial",
-                "fields": {
-                  "id": "WorkOrderMaterialId",
-                  "workOrder": "WorkOrderId",
-                  "item": "MaterialItemId",
-                  "required": "RequiredQuantity",
-                  "uom": "UomId",
-                  "supply": "SupplyCode"
-                },
-                "by": { "field": "WorkOrderId", "set": "workOrders", "column": "id" },
+                "model": "work.work-order-material",
+                "fields": { "id": "id", "workOrder": "work-order", "item": "material-item", "required": "required-quantity", "uom": "uom", "supply": "supply-code" },
+                "by": { "field": "work-order", "set": "workOrders", "column": "id" },
                 "sort": ["workOrder", "id"]
               },
               "usageLines": {
-                "entity": "MaintenanceSpareUsage",
-                "fields": { "workOrder": "WorkOrderId", "item": "MaterialItemId", "quantity": "Quantity", "returned": "ReturnedQuantity" },
-                "where": { "IsActive": true },
-                "by": { "field": "WorkOrderId", "set": "workOrders", "column": "id" },
+                "model": "work.spare-usage",
+                "fields": { "workOrder": "work-order", "item": "material-item", "quantity": "quantity", "returned": "returned-quantity" },
+                "where": { "is-active": true },
+                "by": { "field": "work-order", "set": "workOrders", "column": "id" },
                 "add": { "net": "row.quantity - coalesce(row.returned, 0)", "wrong": "row.quantity < 0 or row.net < 0" }
               },
               "usages": {
@@ -765,7 +758,7 @@
                   }
                 }
               },
-              "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code", "active": "IsActive" } },
+              "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code", "active": "is-active" } },
               "stockRows": {
                 "model": "warehouse.stock",
                 "fields": {
@@ -800,20 +793,20 @@
               },
               "orders": { "entity": "PurchaseOrder", "fields": { "id": "PoId", "status": "Status", "active": "IsActive" }, "where": { "Status": { "in": ["Issued", "Closed"] } } },
               "orderLines": {
-                "entity": "PurchaseOrderLine",
+                "model": "core.po-line",
                 "fields": {
-                  "id": "PurchaseOrderLineId",
-                  "order": "PoId",
-                  "requestItem": "MaterialRequisitionItemId",
-                  "item": "MaterialItemId",
-                  "warehouse": "WarehouseId",
-                  "quantity": "Quantity",
-                  "unit": "Unit",
-                  "stockLine": "IsStockLine"
+                  "id": "id",
+                  "order": "order",
+                  "requestItem": "requisition-item",
+                  "item": "material-item",
+                  "warehouse": "warehouse-id",
+                  "quantity": "quantity",
+                  "unit": "unit",
+                  "stockLine": "is-stock-line"
                 },
-                "by": { "field": "PoId", "set": "orders", "column": "id" }
+                "by": { "field": "order", "set": "orders", "column": "id" }
               },
-              "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "code": "Code", "name": "Name" } },
+              "units": { "model": "warehouse.unit", "fields": { "id": "id", "code": "code", "name": "name" } },
               "supplyLines": {
                 "from": "orderLines",
                 "join": {
@@ -833,18 +826,18 @@
                 "where": { "IsActive": true, "Status": { "in": ["Submitted", "PendingApproval", "Closed"] } }
               },
               "receiptLines": {
-                "entity": "IrnReceiptLine",
+                "model": "warehouse.irn-line",
                 "fields": {
-                  "line": "PurchaseOrderLineId",
-                  "receipt": "IrnReceiptId",
-                  "received": "ReceivedQuantity",
-                  "rejected": "RejectedQuantity",
-                  "holdRejected": "HoldRejectedQuantity",
-                  "resolved": "HoldResolvedAt",
-                  "action": "RejectionAction"
+                  "line": "order-line",
+                  "receipt": "irn",
+                  "received": "received-quantity",
+                  "rejected": "rejected-quantity",
+                  "holdRejected": "hold-rejected-quantity",
+                  "resolved": "hold-resolved-at",
+                  "action": "rejection-action"
                 },
-                "where": { "IsActive": true },
-                "by": { "field": "PurchaseOrderLineId", "set": "supplyLines", "column": "id" },
+                "where": { "is-active": true },
+                "by": { "field": "order-line", "set": "supplyLines", "column": "id" },
                 "join": { "receipt": { "set": "receipts", "on": "row.receipt" }, "ordered": { "set": "supplyLines", "on": "row.line" } },
                 "add": {
                   "inspected": "receipt.status == 'Closed'",
@@ -877,23 +870,12 @@
               },
               "incomingItems": { "from": "outstanding", "when": "isEmpty(row.warehouse)", "group": { "by": ["item"], "measures": { "issues": { "fn": "list", "expr": "row.issues" } } } },
               "demands": {
-                "entity": "ProcurementDemand",
-                "fields": {
-                  "id": "ProcurementDemandId",
-                  "item": "MaterialItemId",
-                  "warehouse": "WarehouseId",
-                  "quantity": "Quantity",
-                  "status": "Status",
-                  "request": "MaterialRequisitionId"
-                },
-                "where": { "SourceType": "Replenishment", "Status": { "in": ["Open", "Converted"] }, "MaterialItemId": { "ne": null }, "WarehouseId": { "ne": null } }
+                "model": "supply.demand",
+                "fields": { "id": "id", "item": "material-item", "warehouse": "warehouse-id", "quantity": "quantity", "status": "status", "request": "requisition" },
+                "where": { "source-type": "Replenishment", "status": { "in": ["Open", "Converted"] }, "material-item": { "ne": null }, "warehouse-id": { "ne": null } }
               },
               "requests": { "entity": "MaterialRequisition", "fields": { "id": "MRId", "status": "Status" }, "by": { "field": "MRId", "set": "demands", "column": "request" } },
-              "requestItems": {
-                "entity": "MaterialRequisitionItem",
-                "fields": { "id": "MRItemId", "demand": "ProcurementDemandId" },
-                "by": { "field": "ProcurementDemandId", "set": "demands", "column": "id" }
-              },
+              "requestItems": { "model": "supply.mr-item", "fields": { "id": "id", "demand": "demand" }, "by": { "field": "demand", "set": "demands", "column": "id" } },
               "ordered": {
                 "from": "orderLines",
                 "join": { "asked": { "set": "requestItems", "on": "row.requestItem" } },
@@ -1472,7 +1454,7 @@
                 "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
                 "by": { "field": "id", "set": "heads", "column": "item" }
               },
-              "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
+              "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
               "runs": {
                 "model": "warehouse.replenishment-run",
                 "fields": { "id": "id", "started": "started-at", "completed": "completed-at" },
@@ -1560,16 +1542,8 @@
                 "fields": { "id": "id", "number": "requisition-number" },
                 "by": { "field": "id", "set": "lines", "column": "requisition" }
               },
-              "orderLines": {
-                "entity": "WorkOrderMaterial",
-                "fields": { "id": "WorkOrderMaterialId", "order": "WorkOrderId" },
-                "by": { "field": "WorkOrderMaterialId", "set": "parts", "column": "orderLine" }
-              },
-              "orders": {
-                "entity": "WorkOrder",
-                "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber" },
-                "by": { "field": "WorkOrderId", "set": "orderLines", "column": "order" }
-              },
+              "orderLines": { "model": "work.work-order-material", "fields": { "id": "id", "order": "work-order" }, "by": { "field": "id", "set": "parts", "column": "orderLine" } },
+              "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number" }, "by": { "field": "id", "set": "orderLines", "column": "order" } },
               "rows": {
                 "from": "parts",
                 "join": {
@@ -1613,9 +1587,9 @@
                 "limit": 200
               },
               "people": {
-                "entity": "Employee",
-                "fields": { "id": "EmployeeId", "first": "FirstName", "last": "LastName" },
-                "by": { "field": "EmployeeId", "set": "events", "column": "actor" }
+                "model": "organization.employee",
+                "fields": { "id": "id", "first": "first-name", "last": "last-name" },
+                "by": { "field": "id", "set": "events", "column": "actor" }
               },
               "rows": {
                 "from": "events",

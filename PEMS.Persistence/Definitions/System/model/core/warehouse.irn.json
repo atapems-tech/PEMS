@@ -57,7 +57,7 @@
         {
           "when": "not isEmpty(values['purchase-order']) and counts.po == 0",
           "field": "purchase-order",
-          "counts": { "po": { "entity": "PurchaseOrder", "match": { "PoId": "purchase-order", "VendorId": "vendor" } } },
+          "counts": { "po": { "recordType": "core.purchase-order", "match": { "id": "purchase-order", "vendor-id": "vendor" } } },
           "message": { "fa": "سفارش خرید متعلق به این فروشنده نیست.", "en": "The purchase order does not belong to this vendor." }
         }
       ]

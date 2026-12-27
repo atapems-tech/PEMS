@@ -59,7 +59,7 @@
                   "$or": [
                     { "document.discipline": "$userDisciplines" },
                     { "document.discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               }

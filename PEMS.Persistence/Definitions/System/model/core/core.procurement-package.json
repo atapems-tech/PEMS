@@ -63,7 +63,7 @@
             "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - Closeout مسدود است.",
             "en": "This package requires inspection but has no ITP - the closeout is blocked."
           },
-          "counts": { "plans": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" } } }
+          "counts": { "plans": { "recordType": "quality.itp", "match": { "package": "id" } } }
         },
         {
           "on": "update",
@@ -73,8 +73,8 @@
             "en": "Not every ITP of this package is Closed - the closeout is blocked until every required inspection is complete."
           },
           "counts": {
-            "plans": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" } },
-            "closed": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" }, "where": { "Status": "Closed" } }
+            "plans": { "recordType": "quality.itp", "match": { "package": "id" } },
+            "closed": { "recordType": "quality.itp", "match": { "package": "id" }, "where": { "status": "closed" } }
           }
         }
       ]

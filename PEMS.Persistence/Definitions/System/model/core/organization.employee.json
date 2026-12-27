@@ -550,7 +550,7 @@
         "fields": ["id", "first-name", "last-name"],
         "where": {
           "is-active": true,
-          "exists": { "entity": "ApplicationUser", "match": { "EmployeeId": "id" }, "where": { "IsActive": true } },
+          "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
           "notExists": {
             "model": "organization.assignment",
             "match": { "employee": "id" },
@@ -589,7 +589,7 @@
             "name": "activeUsersWithoutPrimaryPosition",
             "fn": "count",
             "where": {
-              "exists": { "entity": "ApplicationUser", "match": { "EmployeeId": "id" }, "where": { "IsActive": true } },
+              "exists": { "model": "core.user", "match": { "employee-id": "id" }, "where": { "is-active": true } },
               "notExists": {
                 "model": "organization.assignment",
                 "match": { "employee": "id" },

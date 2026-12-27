@@ -412,7 +412,10 @@
           { "roles": ["SystemAdmin"] },
           { "permission": "Correspondence.Approve" },
           { "everyone": true, "where": { "registered-by": "$userId" } },
-          { "permission": "Correspondence.View", "where": { "exists": { "entity": "LetterApprovalStep", "match": { "LetterId": "id" }, "userId": "ApproverUserId" } } },
+          {
+            "permission": "Correspondence.View",
+            "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" } }
+          },
           {
             "permission": "Correspondence.View",
             "where": { "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }, "confidentiality": { "in": ["Public", "Internal"] } }
@@ -421,14 +424,14 @@
             "permission": "Correspondence.View",
             "where": {
               "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
-              "exists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "employee": "ReferredToEmployeeId" }
+              "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" }
             }
           },
           {
             "permission": "Correspondence.View",
             "where": {
               "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
-              "exists": { "entity": "LetterRecipient", "match": { "LetterId": "id" }, "employee": "EmployeeId" }
+              "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee" }
             }
           }
         ]
@@ -457,7 +460,7 @@
         },
         "author": { "where": { "registered-by": "$userId" } },
         "manage": { "permission": "Correspondence.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approver": { "where": { "exists": { "entity": "LetterApprovalStep", "match": { "LetterId": "id" }, "userId": "ApproverUserId", "where": { "Status": "Pending" } } } },
+        "approver": { "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver", "where": { "status": "Pending" } } } },
         "decide": { "anyOf": ["manage", "approver"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "archive": {
           "anyOf": ["manage", "author"],

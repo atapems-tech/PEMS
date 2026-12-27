@@ -169,7 +169,7 @@
               "is-active": true,
               "$or": [
                 { "exists": { "model": "tasks.member", "match": { "work-space": "id" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true } },
-                { "exists": { "entity": "Employee", "match": { "DepartmentId": "owner-department" }, "employee": "EmployeeId", "where": { "IsActive": true } } }
+                { "exists": { "model": "organization.employee", "match": { "department": "owner-department" }, "employee": "id", "where": { "is-active": true } } }
               ]
             },
             "sort": ["key"],

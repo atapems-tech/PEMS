@@ -41,7 +41,7 @@
           "when": "counts.role == 0",
           "field": "approver-role",
           "message": { "en": "This role is not known in the system.", "fa": "این نقش در سیستم شناخته‌شده نیست." },
-          "counts": { "role": { "entity": "ApplicationRole", "match": { "Name": "approver-role" } } }
+          "counts": { "role": { "recordType": "core.role", "match": { "name": "approver-role" } } }
         },
         {
           "when": "values['min-value'] != null and values['max-value'] != null and values['min-value'] > values['max-value']",

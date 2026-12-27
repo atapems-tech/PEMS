@@ -424,7 +424,7 @@
         "where": {
           "is-active": true,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-          "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": false } }
+          "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
         },
         "computed": [
           { "name": "severity", "expression": "'P1'" },

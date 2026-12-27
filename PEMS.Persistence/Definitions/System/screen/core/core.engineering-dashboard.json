@@ -234,7 +234,7 @@
                   "$or": [
                     { "discipline": "$userDisciplines" },
                     { "discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               }
@@ -305,7 +305,7 @@
                   "$or": [
                     { "discipline": "$userDisciplines" },
                     { "discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               },
@@ -323,7 +323,7 @@
                   "$or": [
                     { "discipline": "param:disciplineId" },
                     { "discipline": null },
-                    { "exists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "exists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               }

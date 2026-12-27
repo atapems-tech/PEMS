@@ -389,7 +389,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -452,7 +452,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -486,7 +486,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -511,7 +511,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -673,7 +673,7 @@
                     "$or": [
                       { "discipline": "$userDisciplines" },
                       { "discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                     ]
                   }
                 }
@@ -2240,7 +2240,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -2448,7 +2448,7 @@
                       "$or": [
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": "$userDisciplines" } } },
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": null } } },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -2526,7 +2526,7 @@
                       "$or": [
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": "$userDisciplines" } } },
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": null } } },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -2622,7 +2622,7 @@
                       "$or": [
                         { "related-document.discipline": "$userDisciplines" },
                         { "related-document.discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -2662,7 +2662,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -3679,7 +3679,7 @@
                   "$or": [
                     { "discipline": "$userDisciplines" },
                     { "discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               },
@@ -3746,7 +3746,7 @@
                   "$or": [
                     { "discipline": "$userDisciplines" },
                     { "discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               },
