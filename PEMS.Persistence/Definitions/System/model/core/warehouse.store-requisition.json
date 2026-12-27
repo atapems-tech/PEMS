@@ -221,23 +221,7 @@
           "where": { "is-active": true, "state": "param:status?" },
           "sort": ["-requested-date", "-id"],
           "lookups": { "warehouseCode": "warehouse.Code", "requestedBy": "requested-by.{FirstName} {LastName}" },
-          "computed": [
-            {
-              "name": "status",
-              "expression": "row.state",
-              "texts": {
-                "draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                "approved": { "fa": "تاییدشده", "en": "Approved" },
-                "reserved": { "fa": "رزروشده", "en": "Reserved" },
-                "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
-                "issued": { "fa": "صادرشده", "en": "Issued" },
-                "closed": { "fa": "بسته‌شده", "en": "Closed" },
-                "rejected": { "fa": "ردشده", "en": "Rejected" },
-                "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
-              }
-            }
-          ],
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }],
           "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
         }
       },
@@ -874,21 +858,7 @@
               "workOrder": "work-order.WorkOrderNumber"
             },
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                  "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                  "approved": { "fa": "تاییدشده", "en": "Approved" },
-                  "reserved": { "fa": "رزروشده", "en": "Reserved" },
-                  "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
-                  "issued": { "fa": "صادرشده", "en": "Issued" },
-                  "closed": { "fa": "بسته‌شده", "en": "Closed" },
-                  "rejected": { "fa": "ردشده", "en": "Rejected" },
-                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" },
               {
                 "name": "nextStatus",
                 "expression": "row.state == 'draft' ? 'Submitted' : (row.state == 'submitted' ? 'Approved' : (row.state == 'approved' ? 'Reserved' : (row.state == 'reserved' or row.state == 'partially-issued' ? 'Issued' : (row.state == 'issued' ? 'Closed' : ''))))"

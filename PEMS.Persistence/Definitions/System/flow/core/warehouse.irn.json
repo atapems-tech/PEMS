@@ -14,7 +14,7 @@
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
       { "slug": "pending-approval", "title": { "fa": "در انتظار تأیید", "en": "PendingApproval" } },
-      { "slug": "closed", "title": { "fa": "بسته", "en": "Closed" } },
+      { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
       { "slug": "cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" }, "final": true }
     ],
     "transitions": [

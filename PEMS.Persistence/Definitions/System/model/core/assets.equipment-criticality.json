@@ -35,7 +35,11 @@
       },
       {
         "slug": "risk-level",
-        "choices": [{ "slug": "low", "value": "Low" }, { "slug": "medium", "value": "Medium" }, { "slug": "high", "value": "High" }],
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
+          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
+          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
+        ],
         "maxLength": 50
       },
       { "slug": "safety-impact", "title": { "en": "Safety impact", "fa": "اثر ایمنی" }, "multiline": true, "maxLength": 4000 },

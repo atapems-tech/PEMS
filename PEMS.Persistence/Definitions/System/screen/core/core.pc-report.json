@@ -397,21 +397,7 @@
           { "unpivot": { "columns": ["Draft", "InApproval", "Returned", "OrgResolution", "Completed", "Cancelled"], "name": "key", "value": "count" } },
           { "where": "row.key != 'OrgResolution' or row.count > 0" },
           { "compute": { "label": "row.key", "labelFa": "''" } },
-          {
-            "texts": {
-              "text": {
-                "of": "key",
-                "texts": {
-                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "InApproval": { "en": "In approval", "fa": "در حال تأیید" },
-                  "Returned": { "en": "Returned", "fa": "بازگشتی" },
-                  "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                  "OrgResolution": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" }
-                }
-              }
-            }
-          }
+          { "texts": { "text": { "of": "key", "texts": "part-catalogue.request.status" } } }
         ]
       },
       "pc-report-by-step": {
@@ -952,18 +938,8 @@
                   "RegisterPartNumber": { "en": "Part number registered", "fa": "ثبت شماره قطعه" }
                 }
               },
-              "typeText": { "of": "requestType", "texts": { "Add": { "en": "Add", "fa": "افزودن" }, "Change": { "en": "Change", "fa": "تغییر" } } },
-              "statusText": {
-                "of": "status",
-                "texts": {
-                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "InApproval": { "en": "In approval", "fa": "در حال تأیید" },
-                  "Returned": { "en": "Returned", "fa": "بازگشتی" },
-                  "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                  "OrgResolution": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" }
-                }
-              }
+              "typeText": { "of": "requestType", "texts": "part-catalogue.request.request-type" },
+              "statusText": { "of": "status", "texts": "part-catalogue.request.status" }
             }
           },
           {
@@ -1078,18 +1054,8 @@
           },
           {
             "texts": {
-              "typeText": { "of": "requestType", "texts": { "Add": { "en": "Add", "fa": "افزودن" }, "Change": { "en": "Change", "fa": "تغییر" } } },
-              "statusText": {
-                "of": "status",
-                "texts": {
-                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "InApproval": { "en": "In approval", "fa": "در حال تأیید" },
-                  "Returned": { "en": "Returned", "fa": "بازگشتی" },
-                  "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                  "OrgResolution": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" }
-                }
-              },
+              "typeText": { "of": "requestType", "texts": "part-catalogue.request.request-type" },
+              "statusText": { "of": "status", "texts": "part-catalogue.request.status" },
               "criticalText": { "of": "isCritical", "texts": { "true": { "en": "Yes", "fa": "بله" } } },
               "capitalText": { "of": "isCapital", "texts": { "true": { "en": "Yes", "fa": "بله" } } }
             }

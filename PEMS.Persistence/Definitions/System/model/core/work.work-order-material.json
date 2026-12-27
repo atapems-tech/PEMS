@@ -38,8 +38,8 @@
         "type": "choice",
         "title": { "fa": "نوع تأمین", "en": "Supply" },
         "choices": [
-          { "slug": "stock", "value": "Stock", "title": { "fa": "انبار", "en": "Stock" } },
-          { "slug": "direct-purchase", "value": "DirectPurchase", "title": { "fa": "خرید مستقیم", "en": "Direct purchase" } }
+          { "slug": "stock", "value": "Stock", "title": { "en": "From stock", "fa": "از انبار" } },
+          { "slug": "direct-purchase", "value": "DirectPurchase", "title": { "en": "Direct purchase", "fa": "خرید مستقیم" } }
         ],
         "default": "Stock"
       }
@@ -416,11 +416,7 @@
             }
           },
           { "compute": { "sourced": "coalesce(row.sourced, '-')", "canSetSupply": "row.canRemove and coalesce(row.requisitions, '') == ''" } },
-          {
-            "texts": {
-              "supplyCode": { "of": "supply-code", "texts": { "Stock": { "en": "From stock", "fa": "از انبار" }, "DirectPurchase": { "en": "Direct purchase", "fa": "خرید مستقیم" } } }
-            }
-          },
+          { "texts": { "supplyCode": { "of": "supply-code", "texts": "work.work-order-material.supply-code" } } },
           {
             "select": {
               "id": "id",

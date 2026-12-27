@@ -30,10 +30,10 @@
       {
         "slug": "kind",
         "choices": [
-          { "slug": "document", "value": "Document" },
-          { "slug": "datasheet", "value": "Datasheet" },
-          { "slug": "drawing", "value": "Drawing" },
-          { "slug": "image", "value": "Image" }
+          { "slug": "document", "value": "Document", "title": { "en": "Document", "fa": "سند" } },
+          { "slug": "datasheet", "value": "Datasheet", "title": { "en": "Datasheet", "fa": "دیتاشیت" } },
+          { "slug": "drawing", "value": "Drawing", "title": { "en": "Drawing", "fa": "نقشه" } },
+          { "slug": "image", "value": "Image", "title": { "en": "Image", "fa": "تصویر" } }
         ],
         "maxLength": 20,
         "default": "Document"

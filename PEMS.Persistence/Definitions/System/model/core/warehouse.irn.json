@@ -141,19 +141,7 @@
         },
         "rows": {
           "permission": "IRN.View",
-          "computed": [
-            {
-              "name": "status",
-              "expression": "row.state",
-              "texts": {
-                "draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                "pending-approval": { "fa": "در انتظار تأیید", "en": "PendingApproval" },
-                "closed": { "fa": "بسته‌شده", "en": "Closed" },
-                "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
-              }
-            }
-          ],
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
           "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" },
           "key": "irn-grid",
           "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
@@ -406,19 +394,7 @@
             ],
             "where": { "id": "param:id" },
             "lookups": { "vendorName": "vendor.Name", "warehouseCode": "warehouse.Code", "poNumber": "purchase-order.PoNumber", "receivedBy": "received-by.{FirstName} {LastName}" },
-            "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
-                  "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                  "pending-approval": { "fa": "در انتظار تأیید", "en": "PendingApproval" },
-                  "closed": { "fa": "بسته‌شده", "en": "Closed" },
-                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
-                }
-              }
-            ],
+            "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
             "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
           }
         }

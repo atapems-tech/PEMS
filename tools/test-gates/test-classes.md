@@ -4,7 +4,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 360 | 2600 |
+| free | 360 | 2602 |
 | source-scan | 98 | 735 |
 | in-memory | 125 | 994 |
 | host | 3 | 8 |
@@ -209,7 +209,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/PageRendererTests.cs | PageRendererTests | 15 |
 | free | Definitions/ParameterSettingsTests.cs | ParameterSettingsTests | 7 |
 | free | Definitions/ParameterStagesTests.cs | ParameterStagesTests | 3 |
-| free | Definitions/ParameterTextsTests.cs |  | 9 |
+| free | Definitions/ParameterTextsTests.cs |  | 10 |
 | free | Definitions/PartCatalogueSettingsShippedTests.cs | PartCatalogueSettingsShippedTests | 5 |
 | free | Definitions/PartShapesTests.cs | PartShapesTests | 3 |
 | free | Definitions/PdfLayoutRendererTests.cs | PdfLayoutRendererTests | 5 |
@@ -240,7 +240,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RecordEntityLookupsTests.cs | RecordEntityLookupsTests | 5 |
 | free | Definitions/RecordFilesTests.cs | RecordFilesTests | 11 |
 | free | Definitions/RecordFindableSqlTests.cs | RecordFindableSqlTests | 1 |
-| free | Definitions/RecordFindableTests.cs | RecordFindableTests | 7 |
+| free | Definitions/RecordFindableTests.cs | RecordFindableTests | 8 |
 | free | Definitions/RecordGatesTests.cs | RecordGatesTests | 10 |
 | free | Definitions/RecordGridTreeTests.cs | RecordGridTreeTests | 3 |
 | free | Definitions/RecordHelpersTests.cs | RecordHelpersTests | 5 |
