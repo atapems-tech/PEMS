@@ -71,6 +71,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
                 errors.Required("/" + name, $"{name} is the slug of the field the move writes.");
         if (parameters?["guards"] is { } guards && RecordRules.Parse(guards) is null)
             errors.WrongType("/guards", "guards is a list of rules { when, message }: one that holds refuses the move with its message.");
+        errors.ExpectOnly(parameters, Known, "", "an input of a move");
         return errors;
     }
 
