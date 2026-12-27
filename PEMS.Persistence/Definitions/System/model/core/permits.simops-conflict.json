@@ -94,7 +94,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
       "gates": {
         "create": { "permission": "Simops.Create" },
@@ -108,6 +108,7 @@
         "title": { "en": "Accept the risk of the SIMOPS conflict", "fa": "پذیرش ریسک تعارض SIMOPS" },
         "submitLabel": { "en": "Accept the risk", "fa": "پذیرش ریسک" },
         "warnOnLeave": true,
+        "step": { "take": "accept-risk", "permission": "Simops.AcceptRisk", "values": { "reason": "field:justification" } },
         "save": {
           "title": { "en": "Accept the risk", "fa": "پذیرش ریسک" },
           "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
@@ -174,12 +175,6 @@
                 "values": { "ok": "true" }
               },
               "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "permission": "Simops.AcceptRisk",
-              "values": { "transition": "literal:accept-risk", "reason": "field:justification" }
             }
           ]
         },
@@ -194,6 +189,7 @@
         "title": { "en": "Confirm the SIMOPS conflict", "fa": "تأیید تعارض SIMOPS" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "warnOnLeave": true,
+        "step": { "take": "confirm", "permission": "Simops.Confirm", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "Confirm a conflict", "fa": "تأیید تعارض" },
           "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
@@ -246,8 +242,7 @@
                 "values": { "ok": "true" }
               },
               "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "Simops.Confirm", "values": { "transition": "literal:confirm", "reason": "field:reason" } }
+            }
           ]
         },
         "columns": 1,
@@ -374,6 +369,7 @@
         "title": { "en": "Resolve the SIMOPS conflict", "fa": "رفع تعارض SIMOPS" },
         "submitLabel": { "en": "Resolve", "fa": "رفع" },
         "warnOnLeave": true,
+        "step": { "take": "resolve", "permission": "Simops.Resolve", "values": { "reason": "field:resolutionNotes" } },
         "save": {
           "title": { "en": "Resolve a conflict", "fa": "رفع تعارض" },
           "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
@@ -435,12 +431,6 @@
                 "values": { "ok": "true" }
               },
               "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "permission": "Simops.Resolve",
-              "values": { "transition": "literal:resolve", "reason": "field:resolutionNotes" }
             }
           ]
         },

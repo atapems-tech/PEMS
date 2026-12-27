@@ -38,7 +38,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
       "gates": { "create": { "permission": "ExecutionGate.StartWork" } }
     }

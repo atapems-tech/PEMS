@@ -64,7 +64,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] },
       "gates": {
         "submit": { "permission": "IRN.Create", "message": { "fa": "مجوز «IRN.Create» را ندارید.", "en": "You do not hold the permission IRN.Create." } },
@@ -245,12 +245,8 @@
         "columns": 1,
         "title": { "en": "Cancel the IRN", "fa": "لغو IRN" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "save": {
-          "permission": "IRN.View",
-          "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." },
-          "redirect": "/p/irn-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel", "reason": "field:reason", "comment": "field:reason" } }]
-        },
+        "step": { "take": "cancel", "comment": "reason", "values": { "reason": "field:reason" } },
+        "save": { "permission": "IRN.View", "success": { "fa": "IRN لغو شد.", "en": "The IRN was cancelled." }, "redirect": "/p/irn-details?id={id}" },
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       },
       "irn-disposition": {
@@ -258,17 +254,11 @@
         "title": { "en": "Record the disposition of every line", "fa": "ثبت Disposition همه‌ی اقلام" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
+        "step": { "take": "disposition", "comment": "notes", "values": { "mode": "field:mode", "notes": "field:notes" } },
         "save": {
           "permission": "IRN.View",
           "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
-          "redirect": "/p/irn-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "values": { "transition": "literal:disposition", "mode": "field:mode", "notes": "field:notes", "comment": "field:notes" }
-            }
-          ]
+          "redirect": "/p/irn-details?id={id}"
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },
@@ -291,6 +281,7 @@
         "title": { "fa": "ارسال Disposition ثبت‌شده‌ی اقلام", "en": "Send the recorded disposition of the lines" },
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "submitConfirm": { "en": "Record this disposition and start QA approval?", "fa": "این تفکیک ثبت و تأیید کنترل کیفیت شروع شود؟" },
+        "step": { "take": "disposition-recorded", "comment": "notes", "values": { "notes": "field:notes" } },
         "save": {
           "permission": "IRN.View",
           "success": { "fa": "Disposition ثبت شد - در انتظار تأیید QA.", "en": "Disposition recorded - awaiting QA approval." },
@@ -310,12 +301,7 @@
               ],
               "values": { "lines": "field:lines" }
             },
-            { "handler": "workflow.transition", "when": "!isEmpty(values.lines)", "values": { "transition": "literal:disposition-given", "lines": "field:lines" } },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "values": { "transition": "literal:disposition-recorded", "notes": "field:notes", "comment": "field:notes" }
-            }
+            { "handler": "workflow.transition", "when": "!isEmpty(values.lines)", "values": { "transition": "literal:disposition-given", "lines": "field:lines" } }
           ]
         },
         "fields": [
@@ -336,11 +322,11 @@
         "columns": 1,
         "title": { "en": "Submit for inspection", "fa": "ارسال برای بازرسی" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": { "take": "submit", "comment": "reason", "values": { "reason": "field:reason" } },
         "save": {
           "permission": "IRN.View",
           "success": { "fa": "IRN برای بازرسی ارسال شد.", "en": "The IRN was submitted for inspection." },
-          "redirect": "/p/irn-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit", "reason": "field:reason", "comment": "field:reason" } }]
+          "redirect": "/p/irn-details?id={id}"
         },
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true }, { "name": "reason", "maxLength": 500 }]
       }

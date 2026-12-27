@@ -63,7 +63,7 @@
       { "slug": "next-due", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
       { "slug": "remarks", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "instrument-calibrations": {
         "title": { "en": "Calibration history", "fa": "تاریخچه کالیبراسیون" },

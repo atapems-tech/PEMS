@@ -29,7 +29,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceStrategy.View" }] },
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [{ "permission": "MaintenanceMasterData.View" }, { "permission": "RCMFMEA.View", "fields": ["name", "is-active"] }]

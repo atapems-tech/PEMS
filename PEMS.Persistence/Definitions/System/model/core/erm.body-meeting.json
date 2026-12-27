@@ -23,10 +23,7 @@
       { "slug": "decisions-fa", "title": { "fa": "تصمیم‌های ریسک (فارسی)", "en": "Risk decisions (Persian)" }, "multiline": true },
       { "slug": "follow-up", "maxLength": 100, "title": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
     ],
-    "access": {
-      "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-body-meeting": {
         "columns": ["bodyName", "meetingTitle", "decisions", "followUp"],

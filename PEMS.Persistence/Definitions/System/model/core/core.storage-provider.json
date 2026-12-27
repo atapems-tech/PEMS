@@ -55,7 +55,7 @@
       { "slug": "last-health-status", "title": { "en": "Last check", "fa": "آخرین بررسی" }, "multiline": true, "required": true },
       { "slug": "last-health-check-at", "type": "datetime", "title": { "en": "Last checked at", "fa": "زمان آخرین بررسی" } }
     ],
-    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } },
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } },
     "form": {
       "storage-providers": {
         "warnOnLeave": true,

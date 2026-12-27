@@ -61,7 +61,12 @@
                 ]
               }
             },
-            { "id": "list", "component": "def:work-order-mine", "inputs": { "asked": "?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}" } }
+            {
+              "id": "list",
+              "component": "def:work-order-mine",
+              "inputs": { "asked": "?f.status={{params.status|url}}&f.equipmentId={{params.equipmentId|url}}" },
+              "filtered": true
+            }
           ]
         },
         "layout": "list-page",

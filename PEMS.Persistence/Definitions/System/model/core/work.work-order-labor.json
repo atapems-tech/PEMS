@@ -32,7 +32,7 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": {
         "create": { "permission": "WorkOrder.Execute", "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این Work Order را ندارید." } }

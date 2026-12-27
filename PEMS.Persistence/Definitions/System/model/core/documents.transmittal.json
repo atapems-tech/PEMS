@@ -78,7 +78,7 @@
     "rules": { "unique": [{ "fields": ["transmittal-no"], "message": { "fa": "این کد ترنسمیتال از قبل وجود دارد.", "en": "This transmittal code already exists." } }] },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Transmittal.View" }] },
       "gates": {
         "send": {
@@ -414,6 +414,7 @@
       "transmittal-cancel": {
         "title": { "en": "Cancel the transmittal", "fa": "لغو ترنسمیتال" },
         "submitLabel": { "en": "Cancel the transmittal", "fa": "لغو ترنسمیتال" },
+        "step": "cancel",
         "save": {
           "title": { "fa": "لغو ترنسمیتال", "en": "Cancel a transmittal" },
           "success": { "fa": "ترانسمیتال لغو شد.", "en": "Transmittal cancelled" },
@@ -428,8 +429,7 @@
                 "map": { "reason": "cancelled-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel" } }
+            }
           ]
         },
         "fields": [
@@ -440,11 +440,11 @@
       "transmittal-mark-sent": {
         "title": { "en": "Mark as sent", "fa": "ثبت ارسال" },
         "submitLabel": { "en": "Mark as sent", "fa": "ثبت ارسال" },
+        "step": { "take": "send", "values": { "responseDueWorkingDays": "field:responseDueWorkingDays" } },
         "save": {
           "title": { "fa": "علامت ارسال", "en": "Mark as sent" },
           "success": { "fa": "ترانسمیتال به‌صورت ارسال‌شده ثبت شد.", "en": "Transmittal marked as Sent" },
-          "redirect": "/p/transmittal-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:send", "responseDueWorkingDays": "field:responseDueWorkingDays" } }]
+          "redirect": "/p/transmittal-details?id={id}"
         },
         "fields": [
           { "name": "id", "label": { "en": "Transmittal", "fa": "ترنسمیتال" }, "kind": "number", "required": true, "hidden": true },

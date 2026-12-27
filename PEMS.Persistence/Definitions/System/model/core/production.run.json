@@ -68,7 +68,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -326,36 +326,24 @@
       "production-run-start": {
         "title": { "en": "Start the run", "fa": "شروع اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "save": {
-          "success": { "en": "The run started.", "fa": "اجرا شروع شد." },
-          "redirect": "/ProductionRun/Details/{id}",
-          "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:start" } }]
-        },
+        "step": "start",
+        "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "redirect": "/ProductionRun/Details/{id}", "permission": "Production.Create" },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
       },
       "production-run-pause": {
         "title": { "en": "Pause the run", "fa": "توقف موقت اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "save": {
-          "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." },
-          "redirect": "/ProductionRun/Details/{id}",
-          "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:pause" } }]
-        },
+        "step": "pause",
+        "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "redirect": "/ProductionRun/Details/{id}", "permission": "Production.Create" },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
       },
       "production-run-resume": {
         "title": { "en": "Resume the run", "fa": "ازسرگیری اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "save": {
-          "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." },
-          "redirect": "/ProductionRun/Details/{id}",
-          "permission": "Production.ReleaseHold",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resume" } }]
-        },
+        "step": "resume",
+        "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "redirect": "/ProductionRun/Details/{id}", "permission": "Production.ReleaseHold" },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
       },
@@ -363,6 +351,7 @@
         "title": { "en": "Hold the run", "fa": "تعلیق اجرا" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "hold",
         "save": {
           "success": { "en": "The run was held.", "fa": "اجرا معلق شد." },
           "redirect": "/ProductionRun/Details/{id}",
@@ -377,8 +366,7 @@
                 "map": { "reason": "hold-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:hold" } }
+            }
           ]
         },
         "columns": 1,
@@ -390,12 +378,8 @@
       "production-run-complete": {
         "title": { "en": "Complete the run", "fa": "تکمیل اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
-        "save": {
-          "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." },
-          "redirect": "/ProductionRun/Details/{id}",
-          "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:complete" } }]
-        },
+        "step": "complete",
+        "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "redirect": "/ProductionRun/Details/{id}", "permission": "Production.Create" },
         "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
         "columns": 1
       },
@@ -403,6 +387,7 @@
         "title": { "en": "Cancel the run", "fa": "لغو اجرا" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "cancel",
         "save": {
           "success": { "en": "The run was cancelled.", "fa": "اجرا لغو شد." },
           "redirect": "/ProductionRun/Details/{id}",
@@ -417,8 +402,7 @@
                 "map": { "reason": "cancellation-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel" } }
+            }
           ]
         },
         "columns": 1,
@@ -463,7 +447,8 @@
             {
               "id": "oee",
               "component": "def:production-oee-oee",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" }
+              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" },
+              "filtered": true
             }
           ]
         },

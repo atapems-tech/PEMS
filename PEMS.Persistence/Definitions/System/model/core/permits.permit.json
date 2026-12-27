@@ -123,7 +123,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
       "gates": {
         "create": { "permission": "Permit.Create" },
@@ -167,7 +167,7 @@
             },
             {
               "id": "permits",
-              "grid": "/d/permit-list?f.status={{params.status|url}}&f.pendingMyApproval={{params.pendingMyApproval|url}}",
+              "grid": "/d/permit-list",
               "settings": { "pageSize": 25, "height": 560 },
               "idField": "permitId",
               "columns": [
@@ -204,7 +204,8 @@
                 { "key": "validTo", "header": { "en": "To", "fa": "تا" }, "width": 130, "type": "date" }
               ],
               "buttons": [{ "key": "open", "url": "/p/permit-details?id={id}" }],
-              "buttonsWidth": 120
+              "buttonsWidth": 120,
+              "filtered": true
             }
           ]
         },
@@ -586,6 +587,12 @@
         "title": { "en": "Emergency override of the execution gate", "fa": "عبور اضطراری از دروازه‌ی اجرا" },
         "submitLabel": { "en": "Override", "fa": "عبور اضطراری" },
         "warnOnLeave": true,
+        "step": {
+          "take": "emergency-override",
+          "id": "permitId",
+          "permission": "ExecutionGate.EmergencyOverride",
+          "values": { "reason": "field:reason", "reasons": "step:passed.reasons" }
+        },
         "save": {
           "title": { "en": "Emergency override", "fa": "Emergency Override" },
           "success": { "en": "Emergency override recorded and work started.", "fa": "Emergency Override ثبت و کار آغاز شد." },
@@ -684,13 +691,6 @@
               "refuse": [{ "when": "isEmpty(values.failed)", "message": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." } }],
               "compute": { "reasons": "values.failed == '0' ? values.none : values.text" },
               "values": { "failed": "step:gate.failed", "text": "step:gate.text", "none": "step:words.none" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:permitId",
-              "permission": "ExecutionGate.EmergencyOverride",
-              "values": { "transition": "literal:emergency-override", "reason": "field:reason", "reasons": "step:passed.reasons" }
             }
           ]
         },
@@ -712,6 +712,7 @@
         "title": { "en": "Start work", "fa": "شروع کار" },
         "submitLabel": { "en": "Start work", "fa": "شروع کار" },
         "warnOnLeave": true,
+        "step": { "take": "start-work", "id": "permitId", "permission": "ExecutionGate.StartWork" },
         "save": {
           "title": { "en": "Start work", "fa": "آغاز کار" },
           "success": { "en": "Work started: the permit is now Active.", "fa": "کار آغاز شد - Permit به Active منتقل شد." },
@@ -780,13 +781,6 @@
                 "values": { "ok": "true" }
               },
               "values": { "failed": "step:gate.failed", "text": "step:gate.text" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:permitId",
-              "permission": "ExecutionGate.StartWork",
-              "values": { "transition": "literal:start-work" }
             }
           ]
         },
@@ -805,12 +799,12 @@
         "title": { "en": "Cancel the permit", "fa": "لغو مجوز" },
         "submitLabel": { "en": "Cancel the permit", "fa": "لغو مجوز" },
         "warnOnLeave": true,
+        "step": { "take": "cancel", "permission": "Permit.Cancel", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
           "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
           "redirect": "/p/permit-details?id={id}",
-          "permission": "Permit.Cancel",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "permission": "Permit.Cancel", "values": { "transition": "literal:cancel", "reason": "field:reason" } }]
+          "permission": "Permit.Cancel"
         },
         "columns": 1,
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
@@ -819,6 +813,7 @@
         "title": { "en": "Close the permit", "fa": "بستن مجوز" },
         "submitLabel": { "en": "Close", "fa": "بستن" },
         "warnOnLeave": true,
+        "step": { "take": "close", "permission": "Permit.Close", "values": { "reason": "field:reason" } },
         "save": {
           "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
           "redirect": "/p/permit-details?id={id}",
@@ -848,8 +843,7 @@
                 "values": { "ok": "true" }
               },
               "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "Permit.Close", "values": { "transition": "literal:close", "reason": "field:reason" } }
+            }
           ]
         },
         "columns": 1,
@@ -859,6 +853,7 @@
         "title": { "en": "Respond to the approval step", "fa": "پاسخ به مرحله‌ی تأیید" },
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
+        "step": { "take": "reject", "as": "reject", "when": "steps.after.status == 'Rejected'" },
         "save": {
           "success": { "en": "Your response was recorded.", "fa": "نظر شما ثبت شد." },
           "redirect": "/p/permit-details?id={id}",
@@ -932,13 +927,7 @@
               "values": { "recordId": "field:id", "actionType": "field:decision", "comment": "step:decision.comment" }
             },
             { "as": "after", "handler": "rows.read", "id": "field:id", "source": "permit-approval", "args": { "id": "param:id" }, "first": { "status": "status" } },
-            { "as": "approve", "handler": "workflow.transition", "when": "steps.after.status == 'Completed'", "values": { "transition": "literal:approve" } },
-            {
-              "as": "reject",
-              "handler": "workflow.transition",
-              "when": "steps.after.status == 'Rejected'",
-              "values": { "transition": "literal:reject", "comment": "field:comment" }
-            }
+            { "as": "approve", "handler": "workflow.transition", "when": "steps.after.status == 'Completed'", "values": { "transition": "literal:approve" } }
           ]
         },
         "columns": 1,
@@ -961,6 +950,7 @@
         "title": { "en": "Return the permit for rework", "fa": "بازگشت مجوز برای اصلاح" },
         "submitLabel": { "en": "Return for rework", "fa": "بازگشت برای اصلاح" },
         "warnOnLeave": true,
+        "step": { "take": "rework", "permission": "Permit.Reject" },
         "save": {
           "title": { "en": "Return permit for rework", "fa": "بازگرداندن مجوز برای اصلاح" },
           "success": { "en": "The permit was returned for rework.", "fa": "Permit برای اصلاح بازگردانده شد." },
@@ -1005,8 +995,7 @@
               "handler": "workflow.transition",
               "flow": "permits.permit-approval",
               "values": { "recordId": "field:id", "actionType": "literal:Reject", "comment": "step:note.comment" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "Permit.Reject", "values": { "transition": "literal:rework", "comment": "field:comment" } }
+            }
           ]
         },
         "columns": 1,
@@ -1019,12 +1008,12 @@
         "title": { "en": "Revoke the permit", "fa": "ابطال مجوز" },
         "submitLabel": { "en": "Revoke", "fa": "ابطال" },
         "warnOnLeave": true,
+        "step": { "take": "revoke", "permission": "Permit.Revoke", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
           "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
           "redirect": "/p/permit-details?id={id}",
-          "permission": "Permit.Revoke",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "permission": "Permit.Revoke", "values": { "transition": "literal:revoke", "reason": "field:reason" } }]
+          "permission": "Permit.Revoke"
         },
         "columns": 1,
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
@@ -1033,12 +1022,12 @@
         "title": { "en": "Suspend the permit", "fa": "تعلیق مجوز" },
         "submitLabel": { "en": "Suspend", "fa": "تعلیق" },
         "warnOnLeave": true,
+        "step": { "take": "suspend", "permission": "Permit.Suspend", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
           "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
           "redirect": "/p/permit-details?id={id}",
-          "permission": "Permit.Suspend",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "permission": "Permit.Suspend", "values": { "transition": "literal:suspend", "reason": "field:reason" } }]
+          "permission": "Permit.Suspend"
         },
         "columns": 1,
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]

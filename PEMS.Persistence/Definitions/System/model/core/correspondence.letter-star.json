@@ -23,10 +23,6 @@
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
       { "slug": "user", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "FullName", "labelWith": "model", "required": true }
     ],
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "user": "$userId" } }] }
-    }
+    "access": { "everyone": ["read", "create", "delete"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "user": "$userId" } }] } }
   }
 }

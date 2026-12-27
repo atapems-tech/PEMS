@@ -105,7 +105,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] },
       "gates": { "create": { "permission": "EngineeringDocuments.Create" } },
       "grants": [{ "permission": "EngineeringDocuments.Edit", "fields": ["document", "revision-no", "status", "is-active"] }]
@@ -125,7 +125,7 @@
             },
             {
               "id": "revisions",
-              "grid": "/d/document-revisions?f.documentId={{params.documentId|url}}",
+              "grid": "/d/document-revisions",
               "settings": { "pageSize": 25, "height": 520 },
               "idField": "documentId",
               "columns": [
@@ -139,7 +139,8 @@
                 { "field": "checkedBy", "width": 150 },
                 { "field": "approvedBy", "width": 150 },
                 { "width": 150, "actions": [{ "key": "open", "label": { "en": "Open the document", "fa": "باز کردن مدرک" }, "url": "/p/eng-doc-details?id={id}" }] }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },

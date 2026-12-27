@@ -101,7 +101,7 @@ public sealed class ModelFieldLines
     }
 
     /// <summary>The line <c>id</c> alone: the record the form works on. It comes with the address of the form, so nobody sees it or fills it in.</summary>
-    private static JsonObject RecordLine() => new() { ["name"] = Record, ["label"] = Text("رکورد", "Record"), ["kind"] = "number", ["required"] = true, ["hidden"] = true };
+    private static JsonObject RecordLine() => new() { ["name"] = Record, ["label"] = new JsonObject { ["en"] = "Record", ["fa"] = "رکورد" }, ["kind"] = "number", ["required"] = true, ["hidden"] = true };
 
     /// <summary>The name of the form field that fills a field of the model: <c>issueDate</c> of <c>issue-date</c>; a lookup is filled by an id (<c>supplierId</c> of <c>supplier</c>).</summary>
     public string Filled(string slug)

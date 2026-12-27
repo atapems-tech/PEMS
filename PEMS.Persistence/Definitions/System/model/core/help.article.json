@@ -229,7 +229,7 @@
     },
     "access": {
       "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "help.article.write" }, { "everyone": true, "where": { "is-published": true } }] }
     },
     "list": {
@@ -969,7 +969,12 @@
               "inputId": "help-filters",
               "resetUrl": "/p/help"
             },
-            { "id": "articles", "component": "def:help-articles-grid", "inputs": { "asked": "?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}" } }
+            {
+              "id": "articles",
+              "component": "def:help-articles-grid",
+              "inputs": { "asked": "?f.categoryId={{params.categoryId|url}}&q={{params.q|url}}" },
+              "filtered": ["categoryId"]
+            }
           ]
         },
         "reads": {

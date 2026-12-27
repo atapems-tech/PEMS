@@ -16,6 +16,6 @@
       }
     },
     "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }],
-    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] }
+    "access": { "everyone": ["read"], "derived": "none" }
   }
 }

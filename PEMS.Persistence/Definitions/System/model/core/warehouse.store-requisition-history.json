@@ -34,11 +34,7 @@
       { "slug": "reason", "multiline": true },
       { "slug": "request-key", "title": { "fa": "کلید درخواست", "en": "Request key" }, "maxLength": 64 }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] } },
     "list": {
       "store-requisition-history": {
         "title": { "en": "Status history", "fa": "تاریخچه‌ی وضعیت" },

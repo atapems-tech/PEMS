@@ -39,7 +39,7 @@
     "rules": { "unique": [{ "fields": ["job-plan-number"], "message": { "fa": "این شماره‌ی طرح کار از قبل ثبت شده است.", "en": "This job plan number is already registered." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }, { "permission": "JobPlan.Edit" }] },
       "gates": { "create": { "permission": "JobPlan.Create" }, "edit": { "permission": "JobPlan.Edit" } },
       "grants": [

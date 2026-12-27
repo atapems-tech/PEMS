@@ -61,7 +61,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "CriticalityAssessment.View" }] },
       "gates": {
         "create": { "permission": "CriticalityAssessment.Create" },
@@ -105,7 +105,7 @@
             },
             {
               "id": "queue",
-              "grid": "/d/criticality-assessment-queue?f.status={{params.status|url}}&f.equipmentClass={{params.equipmentClass|url}}",
+              "grid": "/d/criticality-assessment-queue",
               "settings": { "variant": "minimal", "pageSize": 50, "height": 560, "fit": "viewport" },
               "idField": "id",
               "columns": [
@@ -118,7 +118,8 @@
                 { "field": "approvedBy", "width": 150 },
                 { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" },
                 { "width": 100, "actions": [{ "key": "open", "url": "/p/criticality-assessment-details?id={id}" }] }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },
@@ -438,6 +439,7 @@
       "criticality-assessment-reject": {
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
+        "step": { "take": "reject", "permission": "CriticalityAssessment.Approve" },
         "save": {
           "permission": "CriticalityAssessment.Approve",
           "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
@@ -471,8 +473,7 @@
                 "values": { "ok": "'true'" }
               },
               "values": { "state": "step:a.state", "status": "step:w.status" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "CriticalityAssessment.Approve", "values": { "transition": "literal:reject" } }
+            }
           ]
         },
         "columns": 1,
@@ -578,6 +579,7 @@
       "criticality-assessment-submit": {
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "submitLabel": { "en": "Submit", "fa": "ارسال" },
+        "step": { "take": "submit", "permission": "CriticalityAssessment.Edit" },
         "save": {
           "permission": "CriticalityAssessment.Edit",
           "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
@@ -646,8 +648,7 @@
               "when": "isEmpty(steps.a['assessment-date'])",
               "parameters": { "gate": "submit", "permission": "CriticalityAssessment.Edit", "map": { "date": "assessment-date" } },
               "values": { "date": "step:c.now" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "CriticalityAssessment.Edit", "values": { "transition": "literal:submit" } }
+            }
           ]
         },
         "columns": 1,

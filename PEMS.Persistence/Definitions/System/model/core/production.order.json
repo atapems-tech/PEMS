@@ -119,7 +119,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -467,12 +467,12 @@
       "production-order-plan": {
         "title": { "en": "Plan the order", "fa": "برنامه‌ریزی سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "plan",
         "save": {
           "title": { "en": "Plan production order", "fa": "برنامه‌ریزی سفارش تولید" },
           "success": { "en": "The order was planned.", "fa": "سفارش برنامه‌ریزی شد." },
           "redirect": "/ProductionOrder/Details/{id}",
-          "permission": "Production.Edit",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:plan" } }]
+          "permission": "Production.Edit"
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -480,15 +480,13 @@
       "production-order-release": {
         "title": { "en": "Release the order", "fa": "Release سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "release",
         "save": {
           "title": { "en": "Release production order", "fa": "آزادسازی سفارش تولید" },
           "success": { "en": "The order was released.", "fa": "سفارش Release شد." },
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
-          "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:release" } }
-          ]
+          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -497,6 +495,7 @@
         "title": { "en": "Hold the order", "fa": "تعلیق سفارش" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": ["hold", "hold-running"],
         "save": {
           "title": { "en": "Put production order on hold", "fa": "معلق کردن سفارش تولید" },
           "success": { "en": "The order was put on hold.", "fa": "سفارش معلق شد." },
@@ -512,8 +511,7 @@
                 "map": { "reason": "hold-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:hold,hold-running" } }
+            }
           ]
         },
         "columns": 1,
@@ -525,12 +523,12 @@
       "production-order-resume": {
         "title": { "en": "Resume the order", "fa": "ازسرگیری سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": ["resume", "resume-running"],
         "save": {
           "title": { "en": "Resume production order", "fa": "ازسرگیری سفارش تولید" },
           "success": { "en": "The order was resumed.", "fa": "سفارش ازسرگیری شد." },
           "redirect": "/ProductionOrder/Details/{id}",
-          "permission": "Production.ReleaseHold",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:resume,resume-running" } }]
+          "permission": "Production.ReleaseHold"
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -539,6 +537,7 @@
         "title": { "en": "Cancel the order", "fa": "لغو سفارش" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "cancel",
         "save": {
           "title": { "en": "Cancel production order", "fa": "لغو سفارش تولید" },
           "success": { "en": "The order was cancelled.", "fa": "سفارش لغو شد." },
@@ -554,8 +553,7 @@
                 "map": { "reason": "cancellation-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel" } }
+            }
           ]
         },
         "columns": 1,
@@ -567,15 +565,13 @@
       "production-order-complete": {
         "title": { "en": "Complete the order", "fa": "تکمیل سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "complete",
         "save": {
           "title": { "en": "Complete production order", "fa": "تکمیل سفارش تولید" },
           "success": { "en": "The order was completed.", "fa": "سفارش تکمیل شد." },
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
-          "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:complete" } }
-          ]
+          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -583,15 +579,13 @@
       "production-order-close": {
         "title": { "en": "Close the order", "fa": "بستن سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "close",
         "save": {
           "title": { "en": "Close production order", "fa": "بستن سفارش تولید" },
           "success": { "en": "The order was closed.", "fa": "سفارش بسته شد." },
           "redirect": "/ProductionOrder/Details/{id}",
           "permission": "Production.Approve",
-          "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }
-          ]
+          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
         "columns": 1
@@ -623,12 +617,18 @@
               ]
             },
             { "id": "h-load", "blocks": [{ "text": { "en": "Work-center capacity & load", "fa": "ظرفیت و بار مراکز کار" }, "level": 3 }] },
-            { "id": "load", "component": "def:production-work-center-load", "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}" } },
+            {
+              "id": "load",
+              "component": "def:production-work-center-load",
+              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}" },
+              "filtered": true
+            },
             { "id": "h-mps", "blocks": [{ "text": { "en": "Master production schedule (MPS)", "fa": "برنامه زمان‌بندی اصلی تولید (MPS)" }, "level": 3 }] },
             {
               "id": "schedule",
               "component": "def:production-schedule-schedule",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" }
+              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" },
+              "filtered": true
             }
           ]
         },

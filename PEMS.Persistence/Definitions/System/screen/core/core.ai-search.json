@@ -44,7 +44,7 @@
             },
             {
               "id": "results",
-              "grid": "/d/ai-search-grid?f.q={{params.q|url}}&f.discipline={{params.discipline|url}}&f.documentType={{params.documentType|url}}&f.status={{params.status|url}}",
+              "grid": "/d/ai-search-grid",
               "inputId": "ai-search",
               "settings": { "pageSize": 20 },
               "idField": "documentId",
@@ -55,7 +55,8 @@
                 { "key": "relevance", "header": { "en": "Relevance %", "fa": "ارتباط ٪" }, "width": 120, "type": "number" }
               ],
               "buttons": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }],
-              "buttonsWidth": 110
+              "buttonsWidth": 110,
+              "filtered": true
             }
           ]
         },

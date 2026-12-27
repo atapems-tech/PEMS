@@ -17,10 +17,7 @@
       { "slug": "critical-item", "type": "lookup", "title": { "fa": "دانش حیاتی", "en": "Critical knowledge" }, "required": true, "target": "km.critical-item" },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 300 }
     ],
-    "access": {
-      "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": { "page": "/p/km-key-employees" },
     "form": {
       "km-key-knowledge": {

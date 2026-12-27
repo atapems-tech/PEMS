@@ -30,7 +30,7 @@
             },
             {
               "id": "queue",
-              "grid": "/d/intake-queue?f.stage={{params.stage|url}}",
+              "grid": "/d/intake-queue",
               "settings": { "pageSize": 25, "height": 560 },
               "idField": "attachmentId",
               "columns": [
@@ -44,7 +44,8 @@
                 { "key": "suggestedModuleText", "header": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "width": 150 },
                 { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150, "type": "date" },
                 { "width": 120, "actions": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}" }] }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },

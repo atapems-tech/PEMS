@@ -50,7 +50,7 @@
       { "slug": "model", "maxLength": 200 },
       { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "mechanical-equipments": {
         "title": { "en": "Mechanical equipment", "fa": "تجهیزات مکانیکی" },

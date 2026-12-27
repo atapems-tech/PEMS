@@ -52,7 +52,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [{ "permission": "CMFinding.View", "fields": ["name", "is-active"] }, { "permission": "RCMFMEA.View", "fields": ["name", "is-active", "equipment-class"] }]
@@ -126,10 +126,7 @@
           "search": ["code", "name", "name-fa", "equipment-class.Name"],
           "searchParam": "q",
           "searchWords": true,
-          "where": {
-            "is-active": true,
-            "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } }
-          },
+          "where": { "is-active": true, "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } } },
           "sort": ["name"],
           "lookups": { "equipmentClassName": "equipment-class.Name" },
           "linkTexts": [{ "name": "causeNames", "field": "causes", "entity": "FailureCause", "label": "Name", "second": "NameFa", "active": "IsActive" }],

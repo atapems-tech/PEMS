@@ -49,10 +49,6 @@
         ]
       }
     ],
-    "access": {
-      "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Relationship.View" }] }
-    }
+    "access": { "everyone": ["read", "create"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Relationship.View" }] } }
   }
 }

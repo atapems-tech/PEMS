@@ -67,7 +67,7 @@
           { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
         ]
       },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+      "derived": "read"
     },
     "list": {
       "corp-strategy-corrective-action": {

@@ -36,7 +36,7 @@
       { "slug": "description", "maxLength": 2000, "multiline": true },
       { "slug": "action", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "instrument-alarms": {
         "title": { "en": "Alarms", "fa": "آلارم‌ها" },

@@ -35,7 +35,7 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
       "gates": { "create": { "permission": "Production.Create" } }
     },

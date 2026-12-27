@@ -36,7 +36,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": { "add": { "permission": "WorkOrder.Edit" } }
     },

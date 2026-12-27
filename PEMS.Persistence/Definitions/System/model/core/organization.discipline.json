@@ -26,7 +26,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "DisciplineWorkspace.View" }] },
       "gates": { "create": { "permission": "DisciplineMaster.Create" }, "edit": { "permission": "DisciplineMaster.Edit" } },
       "grants": [

@@ -59,7 +59,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -143,11 +143,11 @@
       "production-batch-submit-qc": {
         "title": { "en": "Submit the batch for QC", "fa": "ارسال بچ برای کنترل کیفیت" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "submit",
         "save": {
           "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." },
           "redirect": "/ProductionRun/BatchDetails/{id}",
-          "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit" } }]
+          "permission": "Production.Create"
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -155,14 +155,12 @@
       "production-batch-release": {
         "title": { "en": "Release the batch", "fa": "Release بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "release",
         "save": {
           "success": { "en": "The batch was released.", "fa": "بچ Release شد." },
           "redirect": "/ProductionRun/BatchDetails/{id}",
           "permission": "Production.Approve",
-          "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:release" } }
-          ]
+          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -171,6 +169,7 @@
         "title": { "en": "Block the batch", "fa": "توقف بچ" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "block",
         "save": {
           "success": { "en": "The batch was blocked.", "fa": "بچ متوقف شد." },
           "redirect": "/ProductionRun/BatchDetails/{id}",
@@ -185,8 +184,7 @@
                 "map": { "reason": "quality-status-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:block" } }
+            }
           ]
         },
         "columns": 1,
@@ -198,11 +196,11 @@
       "production-batch-unblock": {
         "title": { "en": "Unblock the batch", "fa": "رفع توقف بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "unblock",
         "save": {
           "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." },
           "redirect": "/ProductionRun/BatchDetails/{id}",
-          "permission": "Production.ReleaseHold",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:unblock" } }]
+          "permission": "Production.ReleaseHold"
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -211,6 +209,7 @@
         "title": { "en": "Reject the batch", "fa": "رد بچ" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "reject",
         "save": {
           "success": { "en": "The batch was rejected.", "fa": "بچ رد شد." },
           "redirect": "/ProductionRun/BatchDetails/{id}",
@@ -226,8 +225,7 @@
                 "map": { "reason": "quality-status-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:reject" } }
+            }
           ]
         },
         "columns": 1,

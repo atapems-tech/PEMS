@@ -39,7 +39,7 @@
       },
       { "slug": "description", "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "assets": {
         "title": { "en": "Assets", "fa": "دارایی‌ها" },

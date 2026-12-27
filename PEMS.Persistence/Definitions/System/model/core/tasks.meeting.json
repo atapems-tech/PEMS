@@ -68,7 +68,7 @@
         ]
       }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "meetings": {
         "title": { "en": "Meetings", "fa": "جلسات" },

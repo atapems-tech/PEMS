@@ -57,7 +57,7 @@
     ],
     "access": {
       "everyone": ["create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "VDR.View" }, { "permission": "EngineeringDocuments.View" }] },
       "gates": {
         "hold": { "permission": "VDR.Hold" },

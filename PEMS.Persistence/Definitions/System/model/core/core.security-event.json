@@ -26,6 +26,6 @@
       { "slug": "occurred-at-utc", "type": "datetime", "title": { "en": "Time (UTC)", "fa": "زمان (UTC)" } },
       { "slug": "forwarded-to-siem-at", "type": "datetime", "title": { "en": "Forwarded at", "fa": "زمان ارسال به SIEM" } }
     ],
-    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } }
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }
   }
 }

@@ -18,7 +18,7 @@
     "fields": [{ "slug": "code", "maxLength": 30, "required": true }, { "slug": "name", "maxLength": 150, "required": true }, { "slug": "description", "multiline": true }],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
     },
     "list": {

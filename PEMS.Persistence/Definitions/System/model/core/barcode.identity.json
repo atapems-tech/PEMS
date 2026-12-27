@@ -76,7 +76,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [{ "permission": "Barcode.View" }, { "permission": "Barcode.Create" }, { "permission": "Barcode.Approve" }, { "permission": "Barcode.Delete" }]
@@ -459,7 +459,7 @@
             },
             {
               "id": "resolution",
-              "grid": "/d/barcode-resolution?f.code={{params.code|url}}&f.expectedTargetType={{params.expectedTargetType|url}}&f.expectedTargetId={{params.expectedTargetId|url}}",
+              "grid": "/d/barcode-resolution",
               "settings": { "pageSize": 5, "height": 200 },
               "idField": "targetType",
               "columns": [
@@ -470,7 +470,8 @@
                 { "key": "targetId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
                 { "key": "label", "header": { "en": "Record", "fa": "رکورد" }, "width": 240 },
                 { "key": "status", "width": 100 }
-              ]
+              ],
+              "filtered": true
             }
           ]
         }

@@ -65,11 +65,7 @@
       { "scale": 3, "slug": "reorder-quantity", "type": "decimal", "title": { "fa": "مقدار سفارش", "en": "Reorder quantity" } },
       { "slug": "last-updated", "type": "datetime", "title": { "fa": "آخرین به‌روزرسانی", "en": "Last updated" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] }
-    },
+    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] } },
     "list": {
       "inventory-low-stock": {
         "title": { "en": "Low stock lines", "fa": "اقلام کم‌موجودی" },

@@ -32,7 +32,7 @@
             },
             {
               "id": "employees",
-              "grid": "/d/employees-grid?f.search={{params.q|url}}&f.departmentId={{params.departmentId|url}}&f.disciplineId={{params.disciplineId|url}}",
+              "grid": "/d/employees-grid?f.search={{params.q|url}}",
               "settings": { "pageSize": 25, "height": 560 },
               "idField": "employeeId",
               "columns": [
@@ -58,7 +58,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "filtered": ["departmentId", "disciplineId"]
             }
           ]
         },

@@ -48,11 +48,7 @@
       { "slug": "soft-copy-delivered-date", "type": "date", "title": { "fa": "تاریخ تحویل نسخه‌ی نرم", "en": "Soft copy delivered" } },
       { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] } },
     "list": {
       "mdb": {
         "title": { "en": "Manufacturer data books (MDB)", "fa": "کتاب‌های اطلاعات سازنده (MDB)" },
@@ -73,7 +69,7 @@
               "component": "def:entity-list",
               "inputs": {
                 "id": "mdb",
-                "url": "/d/mdb-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}",
+                "url": "/d/mdb-list",
                 "viewsKey": "mdb",
                 "newUrl": "/f/mdb-create",
                 "newLabel": { "en": "New data book", "fa": "کتاب اطلاعات جدید" },
@@ -100,7 +96,8 @@
                 "variant": "minimal",
                 "fit": "viewport",
                 "density": "compact"
-              }
+              },
+              "filtered": true
             }
           ]
         },

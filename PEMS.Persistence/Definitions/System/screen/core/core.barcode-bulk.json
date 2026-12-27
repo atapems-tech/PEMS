@@ -40,7 +40,7 @@
             },
             {
               "id": "candidates",
-              "grid": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
+              "grid": "/d/barcode-candidates",
               "settings": { "pageSize": 50, "selectable": true },
               "idField": "equipmentId",
               "columns": [
@@ -56,7 +56,8 @@
                   "label": { "en": "Generate barcodes for the selected", "fa": "ساخت بارکد برای انتخاب‌شده‌ها" },
                   "formUrl": "/f/barcode-bulk-generate"
                 }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },

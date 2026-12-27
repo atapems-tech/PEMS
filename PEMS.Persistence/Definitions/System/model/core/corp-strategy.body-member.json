@@ -22,10 +22,7 @@
       { "slug": "basis", "title": { "fa": "مبنای عضویت (انگلیسی)", "en": "Basis of membership (English)" }, "multiline": true, "maxLength": 2000, "twin": "basis-fa" },
       { "slug": "basis-fa", "title": { "fa": "مبنای عضویت (فارسی)", "en": "Basis of membership (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-body-member": {
         "description": { "fa": "فهرست عضو نهاد (تعریف صفحه)", "en": "Body member list (page definition)" },

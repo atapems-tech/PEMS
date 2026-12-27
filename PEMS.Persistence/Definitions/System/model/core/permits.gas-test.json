@@ -45,7 +45,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
       "gates": { "create": { "permission": "GasTest.Create" }, "evaluate": { "permission": "GasTest.Create" }, "invalidate": { "permission": "GasTest.Invalidate" } }
     },
@@ -299,6 +299,7 @@
         "title": { "en": "Invalidate the gas test", "fa": "ابطال تست گاز" },
         "submitLabel": { "en": "Invalidate", "fa": "ابطال" },
         "warnOnLeave": true,
+        "step": { "take": "invalidate", "permission": "GasTest.Invalidate", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "Invalidate a gas test", "fa": "ابطال تست گاز" },
           "success": { "en": "The gas test was invalidated.", "fa": "تست گاز باطل شد." },
@@ -340,12 +341,6 @@
                 "values": { "ok": "true" }
               },
               "values": { "permit": "step:test.permit", "posted": "field:permitId" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "permission": "GasTest.Invalidate",
-              "values": { "transition": "literal:invalidate", "reason": "field:reason" }
             }
           ]
         },

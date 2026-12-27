@@ -60,10 +60,7 @@
       },
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
-    "access": {
-      "permissions": { "read": "Avl.View", "create": "Avl.Manage", "edit": "Avl.Manage", "delete": "Avl.Manage" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Avl.View", "create": "Avl.Manage", "edit": "Avl.Manage", "delete": "Avl.Manage" }, "derived": "read" },
     "list": {
       "page": "/p/avl-versions",
       "avl-versions": {

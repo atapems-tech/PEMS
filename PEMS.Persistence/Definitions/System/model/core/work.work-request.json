@@ -218,7 +218,7 @@
     },
     "access": {
       "everyone": ["read", "create", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkRequest.View" }] },
       "gates": {
         "create": {
@@ -441,11 +441,11 @@
         "title": { "en": "Cancel the work request", "fa": "لغو درخواست کار" },
         "submitLabel": { "en": "Cancel the request", "fa": "لغو درخواست" },
         "warnOnLeave": true,
+        "step": { "take": "cancel", "comment": "reason" },
         "save": {
           "title": { "en": "Cancel the request", "fa": "لغو درخواست" },
           "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." },
-          "redirect": "/WorkRequest/Details/{id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:cancel", "comment": "field:reason" } }]
+          "redirect": "/WorkRequest/Details/{id}"
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
@@ -629,11 +629,11 @@
         "title": { "en": "Reject the work request", "fa": "رد درخواست کار" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
         "warnOnLeave": true,
+        "step": { "take": "reject", "comment": "reason" },
         "save": {
           "title": { "en": "Reject the request", "fa": "رد درخواست" },
           "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." },
-          "redirect": "/WorkRequest/Details/{id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:reject", "comment": "field:reason" } }]
+          "redirect": "/WorkRequest/Details/{id}"
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },

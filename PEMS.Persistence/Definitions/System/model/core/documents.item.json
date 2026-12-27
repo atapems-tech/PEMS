@@ -286,7 +286,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] },
       "gates": {
         "hold": { "permission": "EngineeringDocuments.Hold" },
@@ -1467,26 +1467,22 @@
         "title": { "en": "Revise and resubmit", "fa": "اصلاح و ارسال مجدد" },
         "openIn": "dialog",
         "submitLabel": { "en": "Revise and resubmit", "fa": "اصلاح و ارسال مجدد" },
+        "step": {
+          "take": ["revise-check", "revise-final"],
+          "deny": [
+            {
+              "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
+              "message": {
+                "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود (وضعیت فعلی: {row.status}).",
+                "en": "Only submitted or checked documents can be returned for revision (current status: {row.status})"
+              }
+            }
+          ]
+        },
         "save": {
           "title": { "fa": "بازگرداندن مدرک برای اصلاح", "en": "Return the document for revision" },
           "success": { "fa": "مدرک برای اصلاح بازگردانده شد.", "en": "Document returned for revision." },
-          "redirect": "/p/eng-doc-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "deny": [
-                {
-                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
-                  "message": {
-                    "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود (وضعیت فعلی: {row.status}).",
-                    "en": "Only submitted or checked documents can be returned for revision (current status: {row.status})"
-                  }
-                }
-              ],
-              "values": { "transition": "literal:revise-check,revise-final", "comment": "field:comment" }
-            }
-          ]
+          "redirect": "/p/eng-doc-details?id={id}"
         },
         "fields": [
           { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
@@ -1498,6 +1494,18 @@
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "openIn": "dialog",
         "submitLabel": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+        "step": {
+          "take": "submit",
+          "deny": [
+            {
+              "when": "!(coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",
+              "message": {
+                "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست (وضعیت فعلی: {row.status}).",
+                "en": "Document cannot be submitted in current status (current status: {row.status})"
+              }
+            }
+          ]
+        },
         "save": {
           "title": { "fa": "ارسال مدرک برای بازبینی", "en": "Submit the document for review" },
           "success": { "fa": "مدرک برای بازبینی ارسال شد.", "en": "The document was submitted for review." },
@@ -1508,20 +1516,6 @@
               "handler": "record.update",
               "parameters": { "map": { "idcDisciplineIds": "review-disciplines" } },
               "values": { "idcDisciplineIds": "field:idcDisciplineIds" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "deny": [
-                {
-                  "when": "!(coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",
-                  "message": {
-                    "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست (وضعیت فعلی: {row.status}).",
-                    "en": "Document cannot be submitted in current status (current status: {row.status})"
-                  }
-                }
-              ],
-              "values": { "transition": "literal:submit", "comment": "field:comment" }
             }
           ]
         },
@@ -2845,7 +2839,7 @@
             { "id": "queue-heading", "blocks": [{ "text": { "en": "Approval queue", "fa": "صف تأیید" }, "level": 5 }] },
             {
               "id": "pending",
-              "grid": "/d/document-pending?f.status={{params.status|url}}",
+              "grid": "/d/document-pending",
               "settings": { "pageSize": 25, "height": 460 },
               "idField": "documentId",
               "columns": [
@@ -2878,7 +2872,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "filtered": true
             },
             { "id": "history-heading", "blocks": [{ "text": { "en": "Recent workflow history", "fa": "تاریخچه‌ی اخیر گردش‌کار" }, "level": 5 }] },
             {
@@ -3137,7 +3132,7 @@
               "resetUrl": "/p/report-engineering"
             },
             {
-              "source": "/d/report-engineering-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "source": "/d/report-engineering-totals",
               "col": { "sm": 6, "md": 2 },
               "tiles": [
                 {
@@ -3176,28 +3171,23 @@
                   "icon": "bi-exclamation-triangle",
                   "settings": { "iconClass": "bg-icon-purple" }
                 }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "kpi-AvgDaysToApprove",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-teal" },
               "inputs": { "label": { "en": "Avg. Approval Time (days)", "fa": "میانگین زمان تأیید (روز)" }, "icon": "bi-stopwatch" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-engineering-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "AvgDaysToApprove" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-engineering-totals", "first": true, "map": { "value": "AvgDaysToApprove" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "chart-volume-by-month",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-engineering-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-engineering-chart-volume-by-month",
                 "labelField": "created-at",
                 "series": [{ "field": "number", "name": { "en": "Created", "fa": "ایجاد شده" } }, { "field": "number2", "name": { "en": "Issued", "fa": "صادر شده" } }],
                 "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
@@ -3206,13 +3196,14 @@
               },
               "col": { "lg": 8 },
               "row": "new",
-              "card": { "title": { "en": "Document Volume (last 12 months)", "fa": "حجم مدارک (۱۲ ماه اخیر)" } }
+              "card": { "title": { "en": "Document Volume (last 12 months)", "fa": "حجم مدارک (۱۲ ماه اخیر)" } },
+              "filtered": true
             },
             {
               "id": "chart-by-status",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-engineering-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-engineering-chart-by-status",
                 "labelField": "status",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "donut",
@@ -3221,13 +3212,14 @@
                 "centerLabel": { "en": "Total", "fa": "مجموع" }
               },
               "col": { "lg": 4 },
-              "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } }
+              "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } },
+              "filtered": true
             },
             {
               "id": "chart-by-discipline",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-engineering-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-engineering-chart-by-discipline",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "hbar",
@@ -3237,16 +3229,18 @@
                 "top": 10
               },
               "col": { "lg": 6 },
-              "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } }
+              "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } },
+              "filtered": true
             },
             {
               "id": "list-top-projects",
-              "grid": "/d/report-engineering-top-projects?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "grid": "/d/report-engineering-top-projects",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Projects", "fa": "پروژه‌های برتر" } },
               "settings": { "pageSize": 10, "height": 360 },
               "idField": "name",
-              "columns": [{ "field": "name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }]
+              "columns": [{ "field": "name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }],
+              "filtered": true
             }
           ]
         },

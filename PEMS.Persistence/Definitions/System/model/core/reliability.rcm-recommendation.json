@@ -63,7 +63,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
       "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
     },
@@ -102,7 +102,7 @@
             },
             {
               "id": "recommendations",
-              "grid": "/d/rel-recommendations?f.status={{params.status|url}}",
+              "grid": "/d/rel-recommendations",
               "settings": { "pageSize": 50, "height": 520 },
               "idField": "rcmReviewRecommendationId",
               "columns": [
@@ -136,7 +136,8 @@
                   "showWhen": "row.status == 'PENDING'"
                 }
               ],
-              "buttonsWidth": 220
+              "buttonsWidth": 220,
+              "filtered": true
             }
           ]
         },

@@ -33,10 +33,6 @@
       { "slug": "uom", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }
-    }
+    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } }
   }
 }

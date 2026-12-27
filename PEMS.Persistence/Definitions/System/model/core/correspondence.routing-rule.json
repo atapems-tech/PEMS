@@ -103,7 +103,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": "$userId" } }] }
     },
     "form": {

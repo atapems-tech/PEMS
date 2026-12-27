@@ -146,7 +146,7 @@
       },
       { "slug": "closed-date", "type": "datetime", "title": { "fa": "بسته شد", "en": "Closed" } }
     ],
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "none" },
     "list": {
       "moc.change": {
         "description": { "en": "Change requests with their counts and filters (page definition)", "fa": "درخواست‌های تغییر با شمارش و فیلتر (تعریف صفحه)" },
@@ -230,18 +230,15 @@
       "moc-approve": {
         "title": { "en": "Approve", "fa": "تأیید" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Approve MOC", "fa": "تأیید MOC" },
-          "success": { "en": "Approved.", "fa": "تایید شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:mocId", "values": { "transition": "literal:approve,approve-high,senior-approve" } }]
-        },
+        "step": { "take": ["approve", "approve-high", "senior-approve"], "id": "mocId" },
+        "save": { "title": { "en": "Approve MOC", "fa": "تأیید MOC" }, "success": { "en": "Approved.", "fa": "تایید شد." }, "redirect": "/moc/change/{mocId}" },
         "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
         "columns": 1
       },
       "moc-assess-risk": {
         "title": { "en": "Assess the risk", "fa": "ارزیابی ریسک" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "step": { "take": "assess", "id": "mocId", "comment": "riskAssessmentText" },
         "save": {
           "title": { "en": "Assess MOC risk", "fa": "ارزیابی ریسک MOC" },
           "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
@@ -252,8 +249,7 @@
               "handler": "record.update",
               "id": "field:mocId",
               "parameters": { "required": ["risk-assessment-text"], "map": { "riskAssessmentText": "risk-assessment-text" } }
-            },
-            { "as": "move", "handler": "workflow.transition", "id": "field:mocId", "values": { "transition": "literal:assess", "comment": "field:riskAssessmentText" } }
+            }
           ]
         },
         "columns": 1,
@@ -265,12 +261,8 @@
       "moc-close": {
         "title": { "en": "Close the MOC", "fa": "بستن MOC" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "title": { "en": "Close MOC", "fa": "بستن MOC" },
-          "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." },
-          "redirect": "/moc/change/{mocId}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:mocId", "values": { "transition": "literal:close,close-high" } }]
-        },
+        "step": { "take": ["close", "close-high"], "id": "mocId" },
+        "save": { "title": { "en": "Close MOC", "fa": "بستن MOC" }, "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." }, "redirect": "/moc/change/{mocId}" },
         "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
         "columns": 1
       },
@@ -324,6 +316,7 @@
       "moc-record-implementation": {
         "title": { "en": "Record the implementation", "fa": "ثبت اجرا" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "step": { "take": "implement", "id": "mocId" },
         "save": {
           "title": { "en": "Record MOC implementation", "fa": "ثبت اجرای MOC" },
           "success": { "en": "The implementation was recorded.", "fa": "اجرا ثبت شد." },
@@ -343,8 +336,7 @@
                 ],
                 "map": { "implementationPlan": "implementation-plan" }
               }
-            },
-            { "as": "move", "handler": "workflow.transition", "id": "field:mocId", "values": { "transition": "literal:implement" } }
+            }
           ]
         },
         "columns": 1,

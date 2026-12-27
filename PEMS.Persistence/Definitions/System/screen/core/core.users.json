@@ -204,7 +204,7 @@
               },
               {
                 "id": "simulator",
-                "grid": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}&f.resourceName={{params.resourceName|url}}&f.actionName={{params.actionName|url}}&f.resourceId={{params.resourceId|url}}",
+                "grid": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}",
                 "tab": { "key": "access" },
                 "inputId": "user-simulator-result",
                 "settings": { "pageSize": 10, "height": 160 },
@@ -215,7 +215,8 @@
                   { "field": "detail", "width": 320, "filterable": false },
                   { "key": "matchedRoleName", "header": { "en": "Matched role", "fa": "نقش منطبق" }, "width": 180, "filterable": false },
                   { "key": "matchedScopeType", "header": { "en": "Scope", "fa": "دامنه" }, "width": 120, "filterable": false }
-                ]
+                ],
+                "filtered": ["resourceName", "actionName", "resourceId"]
               },
               { "id": "sod-title", "tab": { "key": "access" }, "blocks": [{ "level": 6, "text": { "en": "Separation of duties", "fa": "تفکیک وظایف" } }] },
               {

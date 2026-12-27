@@ -54,7 +54,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "ShiftHandover.View" }] },
       "gates": { "create": { "permission": "ShiftHandover.Create" }, "edit": { "permission": "ShiftHandover.Prepare" } }
     },

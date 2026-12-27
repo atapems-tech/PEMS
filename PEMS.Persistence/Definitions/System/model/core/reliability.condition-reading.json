@@ -88,7 +88,7 @@
       { "slug": "recorded-by", "title": { "en": "Recorded by", "fa": "ثبت‌کننده" }, "maxLength": 200 }
     ],
     "access": {
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "Reliability.View" }] },
       "everyone": ["read", "create", "edit"],
       "gates": { "record": { "permission": "Reliability.Edit" }, "markReview": { "permission": "Reliability.Edit" } }

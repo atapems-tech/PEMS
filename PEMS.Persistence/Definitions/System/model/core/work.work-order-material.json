@@ -72,7 +72,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "WorkOrder.View" }] },
       "gates": { "add": { "permission": "WorkOrder.Edit" } }
     },

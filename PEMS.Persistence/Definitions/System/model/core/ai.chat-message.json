@@ -26,7 +26,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": "$userId" } }] }
     },
     "form": {

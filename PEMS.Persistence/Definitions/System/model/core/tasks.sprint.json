@@ -31,7 +31,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "from": "work-space" }] },
       "gates": {
         "create": {
@@ -164,12 +164,12 @@
       "tm-start-sprint": {
         "title": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
         "submitLabel": { "fa": "شروع اسپرینت", "en": "Start the sprint" },
+        "step": { "take": "start", "id": "sprintId" },
         "save": {
           "title": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
           "success": { "fa": "اسپرینت شروع شد.", "en": "The sprint was started." },
           "redirect": "/p/task-backlog?key={key}",
-          "redirectBack": true,
-          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:sprintId", "values": { "transition": "literal:start" } }]
+          "redirectBack": true
         },
         "fields": [
           { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },
@@ -179,12 +179,12 @@
       "tm-complete-sprint": {
         "title": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
         "submitLabel": { "fa": "اتمام اسپرینت", "en": "Complete the sprint" },
+        "step": { "take": "complete", "id": "sprintId", "values": { "moveTo": "field:moveTo" } },
         "save": {
           "title": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
           "success": { "fa": "اسپرینت پایان یافت.", "en": "The sprint was completed." },
           "redirect": "/p/task-backlog?key={key}",
-          "redirectBack": true,
-          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:sprintId", "values": { "transition": "literal:complete", "moveTo": "field:moveTo" } }]
+          "redirectBack": true
         },
         "fields": [
           { "name": "sprintId", "label": { "fa": "شناسه اسپرینت", "en": "Sprint id" }, "kind": "number", "required": true },

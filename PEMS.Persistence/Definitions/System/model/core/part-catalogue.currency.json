@@ -22,6 +22,6 @@
       { "slug": "name-fa", "maxLength": 60 },
       { "slug": "sort-order", "type": "number", "title": { "fa": "ترتیب", "en": "Sort order" }, "default": 0 }
     ],
-    "access": { "everyone": ["read"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }
+    "access": { "everyone": ["read"], "derived": "none" }
   }
 }

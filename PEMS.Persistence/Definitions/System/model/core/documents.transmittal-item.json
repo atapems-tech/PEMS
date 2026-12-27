@@ -34,11 +34,7 @@
     "rules": {
       "unique": [{ "fields": ["transmittal", "document"], "message": { "fa": "این مدرک از قبل در ترنسمیتال هست.", "en": "This document is already in the transmittal." } }]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Transmittal.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Transmittal.View" }] } },
     "sources": {
       "transmittal-items": {
         "title": { "fa": "مدارک ترنسمیتال", "en": "Transmittal documents" },

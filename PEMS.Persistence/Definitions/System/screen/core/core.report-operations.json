@@ -56,14 +56,9 @@
             },
             {
               "id": "report-operations-notice",
-              "record": "/d/report-operations-period?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}",
+              "record": "/d/report-operations-period",
               "settings": { "variant": "minimal" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-period?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true
-                }
-              },
+              "bindings": { "record": { "source": "/d/report-operations-period", "first": true } },
               "fields": [],
               "notices": [
                 {
@@ -78,98 +73,63 @@
                   "icon": "bi-calendar-x",
                   "text": { "en": "The end date cannot be before the start date.", "fa": "تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد." }
                 }
-              ]
+              ],
+              "filtered": ["periodType", "anchorOrFrom", "toDate"]
             },
             {
               "id": "kpi-TotalOutputQuantity",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
               "inputs": { "label": { "en": "Total Output", "fa": "کل تولید" }, "icon": "bi-box-seam" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "TotalOutputQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalOutputQuantity" }, "numbers": { "value": 1 } } },
               "col": { "sm": 6, "md": 2 },
-              "row": "new"
+              "row": "new",
+              "filtered": true
             },
             {
               "id": "kpi-AcceptedQuantity",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-green" },
               "inputs": { "label": { "en": "Accepted", "fa": "پذیرفته‌شده" }, "icon": "bi-check-circle" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "AcceptedQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "AcceptedQuantity" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-RejectedQuantity",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-red" },
               "inputs": { "label": { "en": "Rejected", "fa": "ردشده" }, "icon": "bi-x-circle" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "RejectedQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "RejectedQuantity" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-PendingQcQuantity",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
               "inputs": { "label": { "en": "Awaiting QC", "fa": "در انتظار QC" }, "icon": "bi-hourglass-split" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "PendingQcQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "PendingQcQuantity" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-BlockedQuantity",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-purple" },
               "inputs": { "label": { "en": "Blocked", "fa": "مسدود" }, "icon": "bi-slash-circle" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "BlockedQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "BlockedQuantity" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-TotalLossQuantity",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-teal" },
               "inputs": { "label": { "en": "Loss", "fa": "تلفات" }, "icon": "bi-dash-circle" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "TotalLossQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalLossQuantity" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             { "id": "h-target-actual", "blocks": [{ "level": 6, "text": { "en": "Target vs. Actual", "fa": "هدف در برابر واقعی" } }] },
             {
@@ -177,46 +137,28 @@
               "component": "kpi-tile",
               "settings": { "compact": true },
               "inputs": { "label": { "en": "Target", "fa": "هدف" } },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "TotalTargetQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalTargetQuantity" }, "numbers": { "value": 1 } } },
               "col": { "sm": 6, "md": 2 },
-              "row": "new"
+              "row": "new",
+              "filtered": true
             },
             {
               "component": "kpi-tile",
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "TotalOutputQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalOutputQuantity" }, "numbers": { "value": 1 } } },
               "col": { "sm": 6, "md": 2 },
               "id": "ta-TotalOutputQuantity",
               "settings": { "compact": true },
-              "inputs": { "label": { "en": "Actual", "fa": "واقعی" } }
+              "inputs": { "label": { "en": "Actual", "fa": "واقعی" } },
+              "filtered": true
             },
             {
               "id": "ta-VarianceQuantity",
               "component": "kpi-tile",
               "settings": { "compact": true },
               "inputs": { "label": { "en": "Variance", "fa": "انحراف" } },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-operations-totals?f.periodType={{params.periodType|url}}&f.anchorOrFrom={{params.anchorOrFrom|url}}&f.toDate={{params.toDate|url}}&f.productionWorkCenterId={{params.productionWorkCenterId|url}}&f.materialItemId={{params.materialItemId|url}}",
-                  "first": true,
-                  "map": { "value": "VarianceQuantity" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "VarianceQuantity" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "target-note",

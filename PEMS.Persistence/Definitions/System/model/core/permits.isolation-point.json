@@ -100,7 +100,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
       "gates": {
         "create": { "permission": "LOTO.Create" },
@@ -115,12 +115,12 @@
         "title": { "en": "Cancel the isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
         "submitLabel": { "en": "Cancel the point", "fa": "لغو نقطه" },
         "warnOnLeave": true,
+        "step": { "take": "cancel", "permission": "LOTO.Cancel", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "Cancel isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
           "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
           "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Cancel",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "permission": "LOTO.Cancel", "values": { "transition": "literal:cancel", "reason": "field:reason" } }]
+          "permission": "LOTO.Cancel"
         },
         "columns": 1,
         "fields": [
@@ -187,14 +187,12 @@
         "title": { "en": "De-isolate the point", "fa": "برداشتن ایزوله‌سازی" },
         "submitLabel": { "en": "De-isolate", "fa": "برداشتن" },
         "warnOnLeave": true,
+        "step": { "take": "deisolate", "permission": "LOTO.Deisolate", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "De-isolate", "fa": "برداشتن ایزوله‌سازی" },
           "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
           "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Deisolate",
-          "steps": [
-            { "as": "move", "handler": "workflow.transition", "permission": "LOTO.Deisolate", "values": { "transition": "literal:deisolate", "reason": "field:reason" } }
-          ]
+          "permission": "LOTO.Deisolate"
         },
         "columns": 1,
         "fields": [
@@ -207,19 +205,12 @@
         "title": { "en": "Isolate the point", "fa": "ایزوله کردن نقطه" },
         "submitLabel": { "en": "Isolate", "fa": "ایزوله" },
         "warnOnLeave": true,
+        "step": { "take": "isolate", "permission": "LOTO.Isolate", "values": { "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" } },
         "save": {
           "title": { "en": "Mark isolation point isolated", "fa": "ایزوله شدن نقطه" },
           "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
           "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Isolate",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "permission": "LOTO.Isolate",
-              "values": { "transition": "literal:isolate", "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" }
-            }
-          ]
+          "permission": "LOTO.Isolate"
         },
         "columns": 1,
         "fields": [
@@ -234,6 +225,7 @@
         "title": { "en": "Verify the isolation", "fa": "تأیید ایزوله‌سازی" },
         "submitLabel": { "en": "Verify", "fa": "تأیید" },
         "warnOnLeave": true,
+        "step": { "take": "verify", "permission": "LOTO.Verify", "values": { "reason": "field:reason" } },
         "save": {
           "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
           "redirect": "/p/permit-details?id={permitId}",
@@ -263,8 +255,7 @@
                 "values": { "ok": "true" }
               },
               "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "LOTO.Verify", "values": { "transition": "literal:verify", "reason": "field:reason" } }
+            }
           ]
         },
         "columns": 1,

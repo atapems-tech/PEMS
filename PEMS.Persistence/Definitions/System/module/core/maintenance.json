@@ -1826,10 +1826,7 @@
           "recordType": "maintenance.failure-mode",
           "fields": ["code", "name", { "name": "equipment-class", "hidden": true }],
           "asStored": true,
-          "where": {
-            "is-active": true,
-            "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } }
-          },
+          "where": { "is-active": true, "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } } },
           "sort": ["name"],
           "labels": [{ "name": "codeName", "template": "{code} {name}" }],
           "value": "id",

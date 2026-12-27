@@ -21,10 +21,6 @@
       { "slug": "permit-type-b", "title": { "fa": "نوع دوم", "en": "Second type" }, "required": true },
       { "slug": "severity", "required": true }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] }
-    }
+    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
   }
 }

@@ -27,7 +27,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }, { "permission": "Reliability.Edit" }] },
       "gates": { "create": { "permission": "Reliability.Edit" }, "edit": { "permission": "Reliability.Edit" } }
     }

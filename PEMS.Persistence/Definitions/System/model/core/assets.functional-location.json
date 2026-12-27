@@ -48,7 +48,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "grants": [{ "permission": "FunctionalLocation.View" }, { "permission": "Production.View", "fields": ["code", "name"] }]
     },
     "list": {

@@ -35,7 +35,7 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
       "gates": {
         "create": { "anyOf": [{ "on": "request", "gate": "note" }], "message": { "fa": "برای این اقدام مجوز ندارید.", "en": "You are not authorized for this action." } }

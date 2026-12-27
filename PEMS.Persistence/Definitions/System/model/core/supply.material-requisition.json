@@ -88,7 +88,7 @@
     "rules": { "unique": [{ "fields": ["mr-number"], "message": { "en": "MR number \"{mr-number}\" is already used.", "fa": "شماره MR «{mr-number}» قبلاً استفاده شده است." } }] },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialRequisition.View" }] },
       "gates": {
         "edit": { "permission": "MaterialRequisition.Edit", "message": { "en": "You do not have permission for this action.", "fa": "شما اجازه‌ی این کار را ندارید." } },

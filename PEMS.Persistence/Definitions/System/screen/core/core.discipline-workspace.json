@@ -13,12 +13,13 @@
           "header": [
             {
               "id": "hero",
-              "record": "/d/dw-summary?f.id={{params.id|url}}",
+              "record": "/d/dw-summary",
               "inputId": "dw-hero",
               "settings": { "variant": "minimal" },
-              "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true } },
+              "bindings": { "record": { "source": "/d/dw-summary", "first": true } },
               "hero": { "titleKey": "title" },
-              "fields": []
+              "fields": [],
+              "filtered": ["id"]
             },
             {
               "id": "filters",
@@ -47,7 +48,7 @@
           ],
           "kpis": [
             {
-              "source": "/d/dw-summary?f.id={{params.id|url}}",
+              "source": "/d/dw-summary",
               "tiles": [
                 { "id": "t-documents", "value": "documents", "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-file-earmark-text" },
                 {
@@ -67,7 +68,8 @@
                   "icon": "bi-exclamation-triangle",
                   "settings": { "tone": "danger" }
                 }
-              ]
+              ],
+              "filtered": ["id"]
             }
           ],
           "footer": [
@@ -80,11 +82,12 @@
               "id": "tasks",
               "component": "def:dw-tasks",
               "tab": { "key": "tasks" },
-              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" },
+              "filtered": ["projectId"]
             },
             {
               "id": "documents",
-              "grid": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}",
+              "grid": "/d/dw-documents?f.disciplineId={{params.id|url}}",
               "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "showCount": true },
               "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
               "idField": "documentId",
@@ -105,17 +108,19 @@
                   }
                 },
                 { "width": 110, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
-              ]
+              ],
+              "filtered": ["projectId"]
             },
             {
               "id": "equipment",
               "component": "def:dw-equipment",
               "tab": { "key": "equipment", "label": { "en": "Equipment", "fa": "تجهیزات" }, "icon": "bi-gear", "showCount": true },
-              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" },
+              "filtered": ["projectId"]
             },
             {
               "id": "vdr",
-              "grid": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+              "grid": "/d/dw-vdr-items",
               "tab": { "key": "vdr", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check", "showCount": true },
               "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
               "idField": "vdrItemId",
@@ -124,13 +129,15 @@
                 { "key": "vendor", "width": 240 },
                 { "key": "status", "type": "badge", "tones": { "UnderReview": "warning", "Submitted": "warning", "PendingResubmission": "warning", "Closed": "success" } },
                 { "width": 110, "actions": [{ "key": "open", "url": "/VDR/Details/{id}" }] }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "mrs",
               "component": "def:dw-mrs",
               "tab": { "key": "mrs", "label": { "en": "MR / MRQ", "fa": "MR / MRQ" }, "icon": "bi-cart-check", "showCount": true },
-              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
+              "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" },
+              "filtered": ["projectId"]
             }
           ]
         },

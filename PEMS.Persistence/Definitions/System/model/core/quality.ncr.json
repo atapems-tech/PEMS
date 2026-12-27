@@ -99,7 +99,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "gates": {
         "approve-right": { "permission": "Inspection.Approve" },
         "quality-manager": { "roles": ["QAManager"] },
@@ -351,6 +351,7 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
+        "step": { "take": "reject", "as": "rejected", "when": "values.decision != 'Approve'" },
         "save": {
           "permission": "Inspection.Create|Inspection.Approve",
           "success": { "fa": "تصمیم ثبت شد.", "en": "The decision was recorded." },
@@ -361,12 +362,6 @@
               "handler": "workflow.transition",
               "when": "values.decision == 'Approve'",
               "values": { "transition": "literal:approve", "comment": "field:comment" }
-            },
-            {
-              "as": "rejected",
-              "handler": "workflow.transition",
-              "when": "values.decision != 'Approve'",
-              "values": { "transition": "literal:reject", "comment": "field:comment" }
             }
           ]
         },
@@ -387,12 +382,8 @@
         "submitLabel": { "en": "Close", "fa": "بستن" },
         "permission": "Inspection.Create|Inspection.Approve",
         "warnOnLeave": true,
-        "save": {
-          "permission": "Inspection.Create|Inspection.Approve",
-          "success": { "fa": "NCR بسته شد.", "en": "NCR closed." },
-          "redirect": "/p/qc-ncr-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:close" } }]
-        },
+        "step": "close",
+        "save": { "permission": "Inspection.Create|Inspection.Approve", "success": { "fa": "NCR بسته شد.", "en": "NCR closed." }, "redirect": "/p/qc-ncr-details?id={id}" },
         "fields": [{ "name": "id", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }],
         "columns": 1
       },
@@ -400,6 +391,7 @@
         "title": { "en": "Record the NCR disposition", "fa": "ثبت Disposition" },
         "permission": "Inspection.Create",
         "warnOnLeave": true,
+        "step": ["disposition", "disposition-critical"],
         "save": {
           "permission": "Inspection.Create",
           "success": { "fa": "تعیین تکلیف ثبت شد؛ NCR بحرانی در انتظار تایید مدیر QA است.", "en": "Disposition recorded; a critical NCR waits for the QA manager approval." },
@@ -412,8 +404,7 @@
                 "required": ["disposition"],
                 "map": { "disposition": "disposition", "rootCause": "root-cause", "correctiveAction": "corrective-action", "preventiveAction": "preventive-action" }
               }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:disposition,disposition-critical" } }
+            }
           ]
         },
         "columns": 1,

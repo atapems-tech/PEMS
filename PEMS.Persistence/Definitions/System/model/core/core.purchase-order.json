@@ -85,7 +85,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -547,6 +547,7 @@
         "columns": 1,
         "title": { "en": "Issue the order", "fa": "صدور سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "issue",
         "save": {
           "permission": "PurchaseOrder.Approve",
           "success": { "en": "The purchase order was issued.", "fa": "سفارش خرید صادر شد." },
@@ -576,8 +577,7 @@
                 "values": { "ok": "'true'" }
               },
               "values": { "state": "step:po.state" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue" } }
+            }
           ]
         },
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
