@@ -10,6 +10,14 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "order", "titleField": "order-number", "workflow": "order" },
+    "shared": {
+      "id": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
+      "duties": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }],
+      "id-and-reason": [
+        { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
+        { "name": "reason", "required": true, "maxLength": 500 }
+      ]
+    },
     "menu": { "in": "sec.operations", "order": 20, "key": "ops.orders", "icon": "bi-clipboard-data", "page": "production-orders" },
     "storage": {
       "adopt": {
@@ -459,7 +467,7 @@
           "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Edit"
         },
-        "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-order-release": {
@@ -471,9 +479,9 @@
           "success": { "en": "The order was released.", "fa": "سفارش Release شد." },
           "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
-          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
+          "steps": { "use": "duties" }
         },
-        "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-order-hold": {
@@ -500,10 +508,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       },
       "production-order-resume": {
         "title": { "en": "Resume the order", "fa": "ازسرگیری سفارش" },
@@ -515,7 +520,7 @@
           "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.ReleaseHold"
         },
-        "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-order-cancel": {
@@ -542,10 +547,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       },
       "production-order-complete": {
         "title": { "en": "Complete the order", "fa": "تکمیل سفارش" },
@@ -556,9 +558,9 @@
           "success": { "en": "The order was completed.", "fa": "سفارش تکمیل شد." },
           "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
-          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
+          "steps": { "use": "duties" }
         },
-        "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-order-close": {
@@ -570,9 +572,9 @@
           "success": { "en": "The order was closed.", "fa": "سفارش بسته شد." },
           "redirect": "/p/production-order-details?id={id}",
           "permission": "Production.Approve",
-          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
+          "steps": { "use": "duties" }
         },
-        "fields": [{ "name": "id", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       }
     },
@@ -737,6 +739,10 @@
             "sets": {
               "window": { "rows": [{}], "add": { "fromDay": "addDays(posted.from, 0)", "toDay": "addDays(posted.to, 0)" } },
               "orders": {
+                "let": {
+                  "ends-later": "isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.fromDay",
+                  "starts-earlier": "isEmpty(sets.window.first.toDay) or isEmpty(row.start) or left(row.start, 10) <= sets.window.first.toDay"
+                },
                 "model": "production.order",
                 "fields": {
                   "id": "id",
@@ -750,7 +756,7 @@
                   "finish": "planned-finish"
                 },
                 "where": { "status": { "in": ["draft", "planned", "released", "in-progress", "on-hold"] }, "work-center": "param:workCenterId?" },
-                "when": "(isEmpty(sets.window.first.fromDay) or isEmpty(row.finish) or left(row.finish, 10) >= sets.window.first.fromDay) and (isEmpty(sets.window.first.toDay) or isEmpty(row.start) or left(row.start, 10) <= sets.window.first.toDay)"
+                "when": "let.ends-later and let.starts-earlier"
               },
               "materials": {
                 "model": "warehouse.material-item",

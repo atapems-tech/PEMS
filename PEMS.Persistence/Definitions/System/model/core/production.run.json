@@ -10,6 +10,13 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "run", "titleField": "run-number", "workflow": "run" },
+    "shared": {
+      "id": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+      "id-and-reason": [
+        { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
+        { "name": "reason", "required": true, "maxLength": 500 }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "ProductionRun",
@@ -328,7 +335,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "start",
         "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-pause": {
@@ -336,7 +343,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "pause",
         "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-resume": {
@@ -344,7 +351,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "resume",
         "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.ReleaseHold" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-hold": {
@@ -370,17 +377,14 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       },
       "production-run-complete": {
         "title": { "en": "Complete the run", "fa": "تکمیل اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "complete",
         "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-cancel": {
@@ -406,10 +410,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       }
     },
     "detail": {
@@ -468,6 +469,12 @@
         },
         "reads": {
           "production-run-head": {
+            "let": {
+              "rows": "row.inRows + row.outRows + row.lossRows",
+              "without-unit": "row.inNoUnit + row.outNoUnit + row.lossNoUnit",
+              "same-unit": "min(row.inLow, row.outLow, row.lossLow) == max(row.inHigh, row.outHigh, row.lossHigh)",
+              "one-unit": "let.rows > 0 and (let.without-unit == let.rows or (let.without-unit == 0 and let.same-unit))"
+            },
             "title": { "fa": "سرصفحه اجرای تولید", "en": "Production run head" },
             "description": {
               "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
@@ -501,19 +508,15 @@
               { "name": "lossHigh", "recordType": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
             ],
             "computed": [
-              {
-                "name": "isComparable",
-                "expression": "(row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))",
-                "sortable": false
-              },
+              { "name": "isComparable", "expression": "let.one-unit", "sortable": false },
               {
                 "name": "reconciliationNote",
-                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
+                "expression": "let.one-unit ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
                 "sortable": false
               },
               {
                 "name": "difference",
-                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
+                "expression": "let.one-unit ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
                 "sortable": false
               }
             ],

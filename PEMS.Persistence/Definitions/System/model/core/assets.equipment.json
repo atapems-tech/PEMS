@@ -10,6 +10,33 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "equipment", "titleField": "tag-number" },
+    "shared": {
+      "batch": { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
+      "documents": { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+      "read-equipment": {
+        "as": "now",
+        "handler": "record.read",
+        "id": "field:equipmentId",
+        "match": { "id": "id" },
+        "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
+      },
+      "criticality": {
+        "name": "criticalityClass",
+        "recordType": "assets.equipment-criticality",
+        "parent": "equipment",
+        "on": "id",
+        "where": { "is-active": true },
+        "everyRow": true,
+        "measure": "latest",
+        "field": "criticality-class"
+      },
+      "parents": {
+        "as": "m",
+        "handler": "record.measure",
+        "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
+        "values": { "parentEquipmentId": "field:parentEquipmentId" }
+      }
+    },
     "menu": {
       "links": [
         {
@@ -237,17 +264,8 @@
             { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
           ],
           "counts": [
-            {
-              "name": "criticalityClass",
-              "recordType": "assets.equipment-criticality",
-              "parent": "equipment",
-              "on": "id",
-              "where": { "is-active": true },
-              "everyRow": true,
-              "measure": "latest",
-              "field": "criticality-class"
-            },
-            { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+            { "use": "criticality" },
+            { "use": "documents" },
             { "name": "vdrItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
             { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
           ],
@@ -408,19 +426,8 @@
             "redirect": "/p/equipment-passport?id={equipmentId}",
             "permission": "Equipment.Edit",
             "steps": [
-              {
-                "as": "now",
-                "handler": "record.read",
-                "id": "field:equipmentId",
-                "match": { "id": "id" },
-                "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
-              },
-              {
-                "as": "m",
-                "handler": "record.measure",
-                "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
-                "values": { "parentEquipmentId": "field:parentEquipmentId" }
-              },
+              { "use": "read-equipment" },
+              { "use": "parents" },
               {
                 "as": "v",
                 "handler": "values.compute",
@@ -528,14 +535,14 @@
         "openIn": "dialog",
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+        "fields": [{ "use": "batch" }]
       },
       "efla-discard": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+        "fields": [{ "use": "batch" }]
       },
       "efla-reject": {
         "columns": 1,
@@ -543,7 +550,7 @@
         "title": { "en": "Reject assignment rows", "fa": "رد ردیف‌های تخصیص" },
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
+          { "use": "batch" },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "optionsFrom": null }
         ]
@@ -558,19 +565,8 @@
           "redirect": "/p/equipment-passport?id={equipmentId}",
           "permission": "Equipment.Edit",
           "steps": [
-            {
-              "as": "now",
-              "handler": "record.read",
-              "id": "field:equipmentId",
-              "match": { "id": "id" },
-              "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
-            },
-            {
-              "as": "m",
-              "handler": "record.measure",
-              "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
-              "values": { "parentEquipmentId": "field:parentEquipmentId" }
-            },
+            { "use": "read-equipment" },
+            { "use": "parents" },
             {
               "as": "v",
               "handler": "values.compute",
@@ -1046,16 +1042,7 @@
                 "where": { "is-active": true },
                 "everyRow": true
               },
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "id",
-                "where": { "is-active": true },
-                "everyRow": true,
-                "measure": "latest",
-                "field": "criticality-class"
-              },
+              { "use": "criticality" },
               { "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
               {
                 "name": "nextCalibrationDue",
@@ -1066,7 +1053,7 @@
                 "measure": "latest",
                 "field": "next-calibration-due"
               },
-              { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+              { "use": "documents" },
               { "name": "vDRItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
               { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
               { "name": "mOCCount", "recordType": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
@@ -1097,8 +1084,12 @@
             ],
             "computed": [
               {
+                "let": {
+                  "overdue": "diffDays(today(), row.nextCalibrationDue) > 0",
+                  "soon": "diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row.nextCalibrationDue) > 0"
+                },
                 "name": "calibrationStatus",
-                "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (diffDays(today(), row.nextCalibrationDue) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row.nextCalibrationDue) > 0 ? 'DueSoon' : 'OK')))"
+                "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK')))"
               }
             ],
             "as": {

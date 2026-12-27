@@ -7,6 +7,7 @@
   "description": { "en": "The classes equipment is grouped in, on the EquipmentClasses table.", "fa": "کلاس‌هایی که تجهیزات در آن‌ها گروه‌بندی می‌شوند، روی جدول EquipmentClasses." },
   "payload": {
     "model": { "module": "assets", "slug": "equipment-class", "titleField": "name" },
+    "shared": { "nearest": { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } } },
     "storage": {
       "adopt": {
         "entity": "EquipmentClass",
@@ -333,7 +334,13 @@
           },
           {
             "compute": {
-              "gapList": "if(row.equipmentCount > 0 and row.activities == 0, 'Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.pmTemplates == 0, 'Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.failureModes == 0, 'Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited). | ', '') + if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'Intentional: no equipment currently assigned to this class and no master data defined yet. | ', '')",
+              "let": {
+                "no-activity": "if(row.equipmentCount > 0 and row.activities == 0, 'Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited). | ', '')",
+                "no-template": "if(row.equipmentCount > 0 and row.pmTemplates == 0, 'Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited). | ', '')",
+                "no-failure-mode": "if(row.equipmentCount > 0 and row.failureModes == 0, 'Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited). | ', '')",
+                "intentional": "if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'Intentional: no equipment currently assigned to this class and no master data defined yet. | ', '')"
+              },
+              "gapList": "let.no-activity + let.no-template + let.no-failure-mode + let.intentional",
               "gaps": "if(len(row.gapList) > 3, left(row.gapList, len(row.gapList) - 3), '')"
             }
           },
@@ -389,7 +396,7 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-activity-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             {
               "join": { "source": "activity-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName" } }
@@ -412,7 +419,7 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-pm-template-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             {
               "join": {
@@ -439,7 +446,7 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-failure-mode-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             { "join": { "source": "failure-mode-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "name" } } },
             { "compute": { "id": "row.itemId", "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName" } },
@@ -458,7 +465,7 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-standard-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             { "join": { "source": "standard-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "title" } } },
             { "compute": { "id": "row.itemId", "source": "'Derived from applicable Activities'" } },
@@ -492,9 +499,15 @@
             },
             {
               "compute": {
+                "let": {
+                  "no-criticality": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '')",
+                  "no-basis": "if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '')",
+                  "no-strategy": "if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '')",
+                  "no-job-plan": "if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')"
+                },
                 "equipmentClassId": "row.id",
                 "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
-                "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')",
+                "missingList": "let.no-criticality + let.no-basis + let.no-strategy + let.no-job-plan",
                 "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
               }
             },

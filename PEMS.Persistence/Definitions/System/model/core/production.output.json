@@ -10,6 +10,21 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "output", "titleField": "quantity" },
+    "shared": {
+      "output": {
+        "gate": "create",
+        "map": {
+          "productionRunId": "run",
+          "materialItemId": "material",
+          "batchId": "batch",
+          "quantity": "quantity",
+          "uomId": "uom",
+          "outputClassification": "classification",
+          "notes": "notes",
+          "employeeId": "employee"
+        }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "ProductionOutput",
@@ -205,38 +220,14 @@
               "as": "added",
               "handler": "record.create",
               "when": "not isEmpty(values.productionBatchId)",
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "productionRunId": "run",
-                  "materialItemId": "material",
-                  "batchId": "batch",
-                  "quantity": "quantity",
-                  "uomId": "uom",
-                  "outputClassification": "classification",
-                  "notes": "notes",
-                  "employeeId": "employee"
-                }
-              },
+              "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "field:productionBatchId" }
             },
             {
               "as": "first",
               "handler": "record.create",
               "when": "isEmpty(values.productionBatchId)",
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "productionRunId": "run",
-                  "materialItemId": "material",
-                  "batchId": "batch",
-                  "quantity": "quantity",
-                  "uomId": "uom",
-                  "outputClassification": "classification",
-                  "notes": "notes",
-                  "employeeId": "employee"
-                }
-              },
+              "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "step:made.id" }
             },
             {

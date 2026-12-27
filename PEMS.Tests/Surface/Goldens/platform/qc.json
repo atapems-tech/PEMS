@@ -4970,8 +4970,8 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Closed within 14 days (%)",
-                "fa": "درصد بسته‌شده در ۱۴ روز"
+                "en": "Closed on time (%)",
+                "fa": "درصد بسته‌شده در مهلت"
               },
               "hidden": false,
               "hideZero": false,

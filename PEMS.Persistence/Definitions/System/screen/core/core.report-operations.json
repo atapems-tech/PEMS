@@ -7,6 +7,18 @@
   "description": { "en": "Production output, quality and losses for a period (page definition)", "fa": "تولید، کیفیت و ضایعات یک دوره (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "report-operations" },
+    "shared": {
+      "totals": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalOutputQuantity" }, "numbers": { "value": 1 } } },
+      "runs": {
+        "byParam": "productionWorkCenterId",
+        "other": {
+          "inRows": {
+            "model": "production.run",
+            "where": { "$or": [{ "work-center": "param:productionWorkCenterId" }, { "work-center": null, "order.work-center": "param:productionWorkCenterId" }] }
+          }
+        }
+      }
+    },
     "pages": {
       "report-operations": {
         "parts": {
@@ -81,7 +93,7 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
               "inputs": { "label": { "en": "Total Output", "fa": "کل تولید" }, "icon": "bi-box-seam" },
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalOutputQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals" },
               "col": { "sm": 6, "md": 2 },
               "row": "new",
               "filtered": true
@@ -144,7 +156,7 @@
             },
             {
               "component": "kpi-tile",
-              "bindings": { "record": { "source": "/d/report-operations-totals", "first": true, "map": { "value": "TotalOutputQuantity" }, "numbers": { "value": 1 } } },
+              "bindings": { "use": "totals" },
               "col": { "sm": 6, "md": 2 },
               "id": "ta-TotalOutputQuantity",
               "settings": { "compact": true },
@@ -186,15 +198,7 @@
         "where": {
           "transaction-date": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } },
           "material": "param:materialItemId?",
-          "run": {
-            "byParam": "productionWorkCenterId",
-            "other": {
-              "inRows": {
-                "model": "production.run",
-                "where": { "$or": [{ "work-center": "param:productionWorkCenterId" }, { "work-center": null, "order.work-center": "param:productionWorkCenterId" }] }
-              }
-            }
-          }
+          "run": { "use": "runs" }
         },
         "measures": [
           { "name": "output", "fn": "sum", "field": "quantity" },
@@ -213,18 +217,7 @@
         },
         "permission": "Production.View",
         "recordType": "production.loss",
-        "where": {
-          "transaction-date": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } },
-          "run": {
-            "byParam": "productionWorkCenterId",
-            "other": {
-              "inRows": {
-                "model": "production.run",
-                "where": { "$or": [{ "work-center": "param:productionWorkCenterId" }, { "work-center": null, "order.work-center": "param:productionWorkCenterId" }] }
-              }
-            }
-          }
-        },
+        "where": { "transaction-date": { "period": { "type": "param:periodType?", "from": "param:anchorOrFrom?", "to": "param:toDate?" } }, "run": { "use": "runs" } },
         "measures": [{ "name": "loss", "fn": "sum", "field": "quantity" }, { "name": "one", "fn": "expr", "expr": "1" }]
       },
       "report-operations-target": {

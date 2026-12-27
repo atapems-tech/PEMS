@@ -10,6 +10,13 @@
   },
   "payload": {
     "flow": { "slug": "order", "model": "order" },
+    "shared": {
+      "hold": [
+        { "kind": "set-field", "field": "pre-hold-status" },
+        { "kind": "set-field", "field": "hold-reason" },
+        { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderResumed'", "employee": "user.employee" } }
+      ]
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "planned", "title": { "en": "Planned", "fa": "زمان‌بندی‌شده" } },
@@ -81,11 +88,7 @@
         "to": "released",
         "gate": "release-hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status" },
-          { "kind": "set-field", "field": "hold-reason" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderResumed'", "employee": "user.employee" } }
-        ],
+        "effects": { "use": "hold" },
         "condition": "record['pre-hold-status'] == 'released'"
       },
       {
@@ -95,11 +98,7 @@
         "to": "in-progress",
         "gate": "release-hold",
         "inbox": false,
-        "effects": [
-          { "kind": "set-field", "field": "pre-hold-status" },
-          { "kind": "set-field", "field": "hold-reason" },
-          { "kind": "create-record", "model": "production.event", "values": { "event-type": "'OrderResumed'", "employee": "user.employee" } }
-        ],
+        "effects": { "use": "hold" },
         "condition": "record['pre-hold-status'] == 'in-progress'"
       },
       {
