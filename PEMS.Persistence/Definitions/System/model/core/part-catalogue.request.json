@@ -116,9 +116,9 @@
         "slug": "status",
         "choices": [
           { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "in-approval", "value": "InApproval", "title": { "fa": "در جریان تأیید", "en": "InApproval" } },
+          { "slug": "in-approval", "value": "InApproval", "title": { "en": "In approval", "fa": "در حال تأیید" } },
           { "slug": "returned", "value": "Returned", "title": { "fa": "بازگشتی", "en": "Returned" } },
-          { "slug": "org-resolution", "value": "OrgResolution", "title": { "fa": "نیازمند اصلاح ساختار", "en": "OrgResolution" } },
+          { "slug": "org-resolution", "value": "OrgResolution", "title": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" } },
           { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
           { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
         ],
