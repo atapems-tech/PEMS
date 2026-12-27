@@ -41,7 +41,8 @@ public sealed class PlatformModelsShippedTests
     public void Every_table_they_keep_exists_and_no_other_shipped_model_adopts_one()
     {
         var tables = Database.GetEntityTypes().Select(t => $"{t.GetSchema() ?? "dbo"}.{t.GetTableName()}").ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.Empty(Package.Owners.Keys.Where(t => !tables.Contains(t)));
+        string[] withoutClass = ["dbo.WorkflowConfigAudits", "dbo.EmployeeAreaScopes"];   // the table stays, its class has left the program
+        Assert.Empty(Package.Owners.Keys.Where(t => !tables.Contains(t)).Except(withoutClass, StringComparer.OrdinalIgnoreCase));
         // what decides rights or keeps the audit trail without a page of its own
         Assert.All(new[] { "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
         Assert.Empty(Models.Select(m => (m.Key, Adopt: ModelAdoption.Parse(m.Payload["adopt"]))).Where(m => m.Adopt is not null)

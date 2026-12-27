@@ -131,7 +131,7 @@ public sealed class StagedImportClassifierTests
         Assert.Equal(7, result.Rows[0].Values["interval"]);
         Assert.Equal(30, result.Rows[1].Values["interval"]);
         Assert.Equal(C.Outcomes.Invalid, result.Rows[2].Outcome);
-        Assert.Equal("interval: invalid value 'Yearly'", result.Rows[2].ErrorText(En));
+        Assert.Equal("Interval: invalid value 'Yearly'", result.Rows[2].ErrorText(En));
     }
 
     [Fact]
@@ -345,8 +345,8 @@ public sealed class StagedImportClassifierTests
         Assert.Equal(StagedImportParser.BuildIdentityKey(valid.Values, identity), valid.IdentityKey);
         Assert.Equal(valid.IdentityKey, valid.Values["identity-key"]);
         Assert.Null(valid.ErrorText(En));
-        Assert.Equal("company-name: required", result.Rows[2].ErrorText(En));
-        Assert.Equal("source-page: invalid value 'abc'", result.Rows[3].ErrorText(En));
+        Assert.Equal("Company / Manufacturer: required", result.Rows[2].ErrorText(En));
+        Assert.Equal("Source page: invalid value 'abc'", result.Rows[3].ErrorText(En));
         Assert.Equal((1, 2, 2), (result.Count(C.Outcomes.New), result.Count(C.Outcomes.Invalid), result.Count(C.Outcomes.DuplicateInFile) + result.Count(C.Outcomes.DuplicateExisting)));
     }
 

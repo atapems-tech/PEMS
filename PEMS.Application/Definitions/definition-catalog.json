@@ -302,7 +302,7 @@
       "reason": { "type": "string", "description": { "en": "The text kept with the access event.", "fa": "متنی که همراه رویداد دسترسی نگه داشته می‌شود." } }
     } },
     "action:values.compute": { "type": "object", "description": { "en": "The parameters of the action handler values.compute.", "fa": "پارامترهای هندلر کنش values.compute." }, "properties": {
-      "values": { "type": "object", "required": true, "description": { "en": "The values worked out: a name to an expression over values and user.", "fa": "مقدارهایی که محاسبه می‌شوند: نام به عبارتی روی values و user." } },
+      "values": { "type": "object", "description": { "en": "The values worked out: a name to an expression over values and user.", "fa": "مقدارهایی که محاسبه می‌شوند: نام به عبارتی روی values و user." } },
       "refuse": { "type": "array", "description": { "en": "Conditions that refuse the action, each with its message.", "fa": "شرط‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } },
       "texts": { "type": "object", "description": { "en": "Names to texts in fa and en, returned in the language of the user.", "fa": "نام به متن فارسی و انگلیسی که به زبان کاربر برگردانده می‌شود." } },
       "message": { "description": { "en": "The success text when this is the last step, with {name} for a value of the step or one it worked out.", "fa": "متن موفقیت هنگامی که این گام آخر است، با {name} برای مقدار گام یا مقداری که حساب کرده." } }
@@ -587,7 +587,8 @@
       "lines": { "type": "string", "description": { "en": "The value whose text lines become rows.", "fa": "مقداری که خط‌های متنش ردیف می‌شوند." } },
       "map": { "type": "object", "description": { "en": "Field of the new row to its value.", "fa": "فیلد ردیف جدید به مقدار آن." } }
     } },
-    "action:record.createMany.source": { "type": "object", "description": { "en": "A source of action:record.createMany that reads the rows of a model.", "fa": "منبعی از action:record.createMany که ردیف‌های یک مدل را می‌خواند." }, "properties": {
+    "action:record.createMany.source": { "type": "object", "description": { "en": "A source of action:record.createMany: the rows of a model, or the lines of a text.", "fa": "منبعی از action:record.createMany: ردیف‌های یک مدل یا خط‌های یک متن." }, "properties": {
+      "lines": { "type": "string", "description": { "en": "In place of recordType: the value of the step whose lines are the rows.", "fa": "به‌جای recordType: مقدار گامی که خط‌هایش ردیف‌ها هستند." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) whose rows are read.", "fa": "مدل یا نوع رکوردی (module.slug) که ردیف‌هایش خوانده می‌شود." } },
       "where": { "type": "object", "description": { "en": "A condition on the rows: field to value or operator; param:name is a value of the step.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر؛ param:name یک مقدار گام است." } },
       "sort": { "type": "string", "description": { "en": "The field the rows are ordered by, with - for descending.", "fa": "فیلدی که ردیف‌ها با آن مرتب می‌شوند، با - برای نزولی." } },
