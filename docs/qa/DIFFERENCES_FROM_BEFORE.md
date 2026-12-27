@@ -719,3 +719,4 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | EB5 | Improvement | A field that takes its choices from another field looked empty, and adding a choice replaced the name with a list | The form shows the name with a link to the other field; the name stays when the field is saved | Field form, choices of a field |
 | EB6 | Improvement | A model that takes its access from another model did not say so in the designer | The access part has a link to that model | Model designer, Access |
 | EB7 | Improvement | The example in the box of a step was the English word "Approve" also for a Persian reader | It is "تایید" | Workflow designer, next status |
+| EB8 | Improvement | The description of twelve definition screens and sources repeated their title; that of the form "Grant a role" was English for a Persian reader | Each says what it shows, in both languages | Lists of definitions in the definition studio |
