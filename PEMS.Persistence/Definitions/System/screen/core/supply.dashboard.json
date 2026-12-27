@@ -10,7 +10,7 @@
     "pages": {
       "supply-dashboard": {
         "parts": {
-          "content": [
+          "kpis": [
             {
               "source": "/d/supply-stats-routes",
               "tiles": [
@@ -43,9 +43,13 @@
                 { "id": "guarantees", "value": "count", "label": { "fa": "ضمانت‌نامه‌ها", "en": "Guarantees" }, "icon": "bi-shield-check" },
                 { "id": "guarantee-amount", "value": "amount", "label": { "fa": "مبلغ ضمانت‌نامه‌ها", "en": "Guarantee amount" }, "icon": "bi-safe" }
               ]
-            },
+            }
+          ],
+          "main": [
             { "id": "h-levels", "blocks": [{ "level": 6, "text": { "fa": "درخواست‌ها به تفکیک سطح معامله", "en": "Requests by deal level" } }] },
-            { "id": "by-level", "component": "def:supply-stats-routes-by-level" },
+            { "id": "by-level", "component": "def:supply-stats-routes-by-level" }
+          ],
+          "middle": [
             { "id": "h-bands", "blocks": [{ "level": 6, "text": { "fa": "ارزیابی‌ها به تفکیک سطح تأمین‌کننده", "en": "Evaluations by supplier level" } }] },
             { "id": "by-band", "component": "def:supply-stats-evaluations-by-level" }
           ]
