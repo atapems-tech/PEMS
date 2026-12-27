@@ -27,8 +27,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
     public const string HandlerKey = "values.ids";
     public const int MaxFrom = 10, MaxIds = 1000, MaxNames = 1000, Shown = 20, MaxFileBytes = 1024 * 1024;
     private const int Chunk = 500;
-    private static readonly TranslatableText Unknown = TranslatableText.Of(("en", "One of the chosen items does not exist or is inactive."),
-        ("fa", "یکی از موردهای انتخاب‌شده وجود ندارد یا غیرفعال است."));
+    private static TranslatableText Unknown => EngineText("engine.oneChosenItemsDoesNot");
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["ids", "count", "first", "names"];
 
@@ -135,8 +134,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         ids.RemoveAll(leftOut.Contains);
         var most = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var max) ? max : MaxIds;
         if (ids.Count > most)
-            return ActionOutcome.Refused(TranslatableText.Of(("en", $"At most {most} items can be chosen."),
-                ("fa", $"حداکثر {most} مورد را می‌توان انتخاب کرد.")));
+            return ActionOutcome.Refused(EngineText("engine.atMostItemsCanChosen", most));
 
         var labels = new Dictionary<int, string?>();
         foreach (var part in ids.Chunk(Chunk))

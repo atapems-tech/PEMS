@@ -46,6 +46,7 @@ public sealed class DefinitionSectionIndex
         var containers = new HashSet<(string, string, string)>();
         var read = new List<(StoredContainer Row, JsonObject Payload)>();
         var (modules, pieces) = (new ModuleContents(), new ModulePieces());
+        var texts = new Dictionary<string, (string?, string?)>(StringComparer.Ordinal);
         foreach (var row in rows.Where(r => DefinitionSections.IsContainerKind(r.Kind))
                      .OrderBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.AppKey, StringComparer.Ordinal).ThenBy(r => r.Key, StringComparer.Ordinal))
         {
@@ -53,7 +54,13 @@ public sealed class DefinitionSectionIndex
             try { payload = JsonNode.Parse(row.PayloadJson) as JsonObject; }
             catch (JsonException) { continue; }
             if (payload is null || !DefinitionSections.IsSectioned(row.Kind, payload)) continue;
-            if (row.Kind == DefinitionSections.Module) { modules.Add(row.Key, payload); pieces.Add(row.Key, payload); }
+            if (row.Kind == DefinitionSections.Module)
+            {
+                modules.Add(row.Key, payload);
+                pieces.Add(row.Key, payload);
+                foreach (var (name, text) in (payload["settings"] as JsonObject)?[ModuleSettings.Texts] as JsonObject ?? [])
+                    if (text is JsonObject both) texts.TryAdd(name, (Str(both["en"]), Str(both["fa"])));
+            }
             read.Add((row, payload));
         }
         foreach (var (row, payload) in read)
@@ -75,11 +82,14 @@ public sealed class DefinitionSectionIndex
                 held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, description);
             }
         }
-        return new DefinitionSectionIndex(held, containers) { Pieces = pieces };
+        return new DefinitionSectionIndex(held, containers) { Pieces = pieces, Texts = texts };
     }
 
     /// <summary>The pieces the modules among the rows share.</summary>
     public ModulePieces Pieces { get; private init; } = new();
+
+    /// <summary>The engine texts the modules change (<c>settings.texts</c>), by key: English and Persian; the first module that names one wins.</summary>
+    public IReadOnlyDictionary<string, (string? En, string? Fa)> Texts { get; private init; } = new Dictionary<string, (string?, string?)>();
 
     /// <summary>How many old definitions the containers give.</summary>
     public int Count => _held.Count;

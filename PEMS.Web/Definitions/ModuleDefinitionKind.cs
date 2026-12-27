@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.Application.Numbering;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -60,7 +61,32 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             errors.WrongType("/settings/permissionMatrix", "permissionMatrix is a list of resource names.");
         ModelLinks.Validate(groups[ModuleSettings.DocumentTargets], "/settings/documentTargets", errors);   // the same shape as a model's link section
         ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // the same shape as a model's palette
+        if (groups[ModuleSettings.Texts] is { } own) CheckTexts(own, "/settings/texts", errors);
         if (groups[ModuleSettings.TopbarLinks] is { } links) CheckTopbarLinks(links, "/settings/topbarLinks", errors);
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex Place = new(@"\{[A-Za-z0-9]+(:[^{}]*)?\}");
+
+    /// <summary>The engine texts a module changes: by the key of the text, <c>{ en, fa }</c>; one language alone, or none, keeps the shipped text. A place
+    /// ({0}, {max}) is one the shipped text has. A key the program does not know any more is left: it changes nothing.</summary>
+    private static void CheckTexts(JsonNode texts, string at, List<DefinitionFieldError> errors)
+    {
+        if (texts is not JsonObject map) { errors.WrongType(at, "texts maps the key of an engine text to { en, fa }."); return; }
+        foreach (var (key, value) in map)
+        {
+            if (value is not JsonObject text || text.Any(t => t.Key is not ("en" or "fa") || t.Value is not null && Str(t.Value) is null))
+            {
+                errors.WrongType($"{at}/{key}", "An engine text is { en, fa }.");
+                continue;
+            }
+            if (DefaultTexts.Shipped(key) is not { } shipped) continue;
+            var places = Places(DefaultTexts.In(shipped, "en"));
+            foreach (var (language, words) in text)
+                if (Places(Str(words) ?? "").Except(places).FirstOrDefault() is { } unknown)
+                    errors.WrongType($"{at}/{key}/{language}", EngineBoth("definition.textPlaceUnknown", unknown, string.Join(" ", places)));
+        }
+
+        static List<string> Places(string text) => Place.Matches(text).Select(m => m.Value).Distinct(StringComparer.Ordinal).ToList();
     }
 
     private static void CheckContext(JsonNode context, string at, List<DefinitionFieldError> errors)

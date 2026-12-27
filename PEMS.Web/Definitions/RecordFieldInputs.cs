@@ -231,7 +231,7 @@ public static class FieldCodecs
             if (!row.TryGetValue(field.Name, out var value) || value is not string { Length: > 0 } text) continue;
             var codec = services.GetServices<IFieldCodec>().FirstOrDefault(c => c.Key == field.Codec);
             var (stored, refusal) = codec is null
-                ? (null, Msg("The field's codec is not set up.", "رمزگذار این فیلد درست تنظیم نشده است."))
+                ? (null, EngineText("record.fieldSCodecNotSet"))
                 : codec.Encode(text);
             if (refusal is not null)
             {
@@ -286,12 +286,10 @@ public sealed class NodeEdgeLinesCodec : IFieldCodec
         }
         // the two refusals, word for word as the old parser gave them
         if (nodes.Count == 0)
-            return (null, TranslatableText.Of(("fa", "حداقل یک خط NODE معتبر لازم است (فرمت: NODE|id|labelEn|labelFa)."),
-                ("en", "At least one valid NODE line is needed (format: NODE|id|labelEn|labelFa).")));
+            return (null, EngineText("record.atLeastOneValidNode"));
         foreach (var (from, to, _) in edges)
             if (!ids.Contains(from) || to is not null && !ids.Contains(to))
-                return (null, TranslatableText.Of(("fa", $"یک خط EDGE به گره‌ی نامعتبری ارجاع می‌دهد: {from} -> {to}"),
-                    ("en", $"An EDGE line refers to an invalid node: {from} -> {to}")));
+                return (null, EngineText("record.edgeLineRefersInvalidNode", from, to));
         return (new JsonObject { ["Nodes"] = nodes, ["Edges"] = new JsonArray(edges.Select(e => (JsonNode?)e.Edge).ToArray()) }.ToJsonString(), null);
     }
 

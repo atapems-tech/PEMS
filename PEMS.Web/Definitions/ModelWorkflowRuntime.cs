@@ -62,7 +62,7 @@ public static partial class ModelFlows
             .ToList();
     }
 
-    internal static readonly TranslatableText NotSetUpText = Msg("The workflow is not set up.", "گردش‌کار درست تنظیم نشده است.");
+    internal static TranslatableText NotSetUpText => EngineText("engine.workflowNotSetUp");
 
     private static ActionOutcome NotSetUp() => ActionOutcome.Refused(NotSetUpText);
     private static FlowCheck NotSetUpCheck() => new(false, true, NotSetUpText);
@@ -98,17 +98,17 @@ public static partial class ModelFlows
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (!transition.Holds(roles))
-            return Msg("Your role may not take this step.", "نقش شما اجازه‌ی این گام را ندارد.");
+            return EngineText("model.yourRoleMayNotTake");
         // on a responsible status only its candidates act (CheckAsync); the permission is checked there only when the step asks for it (the old
         // RequiredPermission)
         if (transition.FromResponsible && !transition.RequirePermission) return null;
         // a record type and a flow beside a record have no right for each step: the roles above decide, and the right the step names
         if (type.StepsByRole)
             return transition.Permission is not { } named || await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(named, roles, ct) ? null
-                : Msg($"Permission \"{named}\" is required.", $"مجوز «{named}» لازم است.");
+                : EngineText("model.permissionRequired", named);
         // none when everyone takes steps
         if (!await RecordAccess.CanWriteAsync(services, type, ModelOpenAccess.StepPermission(type, transition.Slug, transition.RequirePermission), roles, ct))
-            return Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
+            return EngineText("model.youMayNotTakeStep");
         return null;
     }
 
@@ -191,7 +191,7 @@ public static partial class ModelFlows
         var started = await ModelFlowActors.StartedAsync(services.GetRequiredService<PEMSDbContext>(), lifecycleFlow, type, recordId, ct);
         return ModelFlowActors.OfLifecycle(transition.Lifecycle, started)
             ? null
-            : new(false, false, Msg("This step belongs to the other lifecycle of the record.", "این گام به چرخه‌ی دیگرِ این رکورد تعلق دارد."));
+            : new(false, false, EngineText("model.stepBelongsOtherLifecycleRecord"));
     }
 
     /// <summary>The refusal of a transition's condition over record and user, or null when it holds.</summary>
@@ -206,9 +206,9 @@ public static partial class ModelFlows
             }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)
                 ? null
-                : new(false, true, Msg("The condition of this step does not hold yet.", "شرط این گام هنوز برقرار نیست."));
+                : new(false, true, EngineText("model.conditionStepDoesNotHold"));
         }
-        catch (ExpressionException) { return new(false, true, Msg("The condition of this step could not be worked out.", "شرط این گام قابل محاسبه نبود.")); }
+        catch (ExpressionException) { return new(false, true, EngineText("model.conditionStepCouldNotWorked")); }
     }
 
     /// <summary>
@@ -248,7 +248,7 @@ public static partial class ModelFlows
             return ask?.SkipUnavailable == true ? ActionOutcome.Done(StaysOpen) : ActionOutcome.Refused(choice.Reason!);
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
         if (comment is { Length: > MaxComment })
-            return ActionOutcome.Refused("comment", Msg($"The comment has at most {MaxComment} characters.", $"توضیح حداکثر {MaxComment} نویسه است."));
+            return ActionOutcome.Refused("comment", EngineText("model.commentAtMostCharacters", MaxComment));
 
         if (PEMS.Application.Common.WorkflowActionRules.ValidateAction(transition.Action, comment) is { } reason)
             return ActionOutcome.Refused("comment", TranslatableText.Literal(reason));
@@ -296,14 +296,13 @@ public static partial class ModelFlows
             };
             var check = await CheckAsync(services, type, candidate, row, invocation.Roles, invocation.UserName, ct, parties);
             if (check.Allowed) return new(candidate, actor, initiator);
-            if (check.Offered || listed.Count == 1) offered ??= check.Reason ?? Msg("You may not take this step.", "اجازه‌ی این گام را ندارید.");
+            if (check.Offered || listed.Count == 1) offered ??= check.Reason ?? EngineText("model.youMayNotTakeStep");
         }
         return new(null, actor, null, offered ?? ModelFlowActors.NotACandidate);
     }
 
     /// <summary>The message of a write whose step of the flow was left out (<see cref="FlowAsk.SkipUnavailable"/>).</summary>
-    private static readonly TranslatableText StaysOpen = Msg(
-        "Saved. The workflow task stays open: its action is not available to you.", "ثبت شد. کار گردش‌کار باز می‌ماند: اقدام آن در دسترس شما نیست.");
+    private static TranslatableText StaysOpen => EngineText("model.savedWorkflowTaskStaysOpen");
 
     /// <summary>The outcome of a step: the record and the status it is in now.</summary>
     private static ActionOutcome DoneAt(int id, string? status)

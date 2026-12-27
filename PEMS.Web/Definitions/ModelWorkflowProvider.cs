@@ -259,9 +259,9 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
     {
         if (current is not { Final: false }) yield break;
         if (info is { Started: true, WaitingFor.Count: 0 })
-            yield return Msg("The current stage has no pending participant.", "مرحله‌ی جاری هیچ شرکت‌کننده‌ی در انتظاری ندارد.");
+            yield return EngineText("model.currentStageNoPendingParticipant");
         if (ModelFlow.Overdue(ModelFlow.Due(current, openEntries), now))
-            yield return Msg("The current stage is past its time.", "مهلت مرحله‌ی جاری گذشته است.");
+            yield return EngineText("model.currentStagePastItsTime");
     }
 
     /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>

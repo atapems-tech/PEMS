@@ -94,12 +94,12 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 
     internal static TranslatableText Reason(string error, string fileName, int maxMb) => error switch
     {
-        UploadErrors.Empty => Msg("The file is empty.", "فایل خالی است."),
-        UploadErrors.TypeNotAllowed => Msg($"File {fileName}: this file type is not allowed here.", $"فایل {fileName}: این نوع فایل در اینجا مجاز نیست."),
-        UploadErrors.TooLarge => Msg($"File {fileName} is larger than {maxMb} MB.", $"حجم فایل {fileName} بیش از {maxMb} مگابایت است."),
-        UploadErrors.ContentMismatch => Msg($"File {fileName}: the content does not match its type.", $"فایل {fileName}: محتوا با نوع فایل مطابقت ندارد."),
-        UploadErrors.Infected => Msg($"File {fileName} was refused by the virus scan.", $"فایل {fileName} توسط ضدویروس رد شد."),
-        _ => Msg($"File {fileName} could not be checked and was refused.", $"فایل {fileName} بررسی نشد و رد شد."),
+        UploadErrors.Empty => EngineText("file.fileEmpty"),
+        UploadErrors.TypeNotAllowed => EngineText("file.fileFileTypeNotAllowed", fileName),
+        UploadErrors.TooLarge => EngineText("engine.fileLargerThanMb", fileName, maxMb),
+        UploadErrors.ContentMismatch => EngineText("file.fileContentDoesNotMatch", fileName),
+        UploadErrors.Infected => EngineText("file.fileRefusedByVirusScan", fileName),
+        _ => EngineText("file.fileCouldNotCheckedRefused", fileName),
     };
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
@@ -142,7 +142,7 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
     {
         var p = invocation.Parameters;
         if (invocation.Files?.FirstOrDefault(f => f.Field == field) is not { } file)
-            return (null, "", On(p?["required"]) ? ActionOutcome.Refused(field, Msg("Choose a file.", "یک فایل انتخاب کنید."))
+            return (null, "", On(p?["required"]) ? ActionOutcome.Refused(field, EngineText("engine.chooseFile"))
                 : ActionOutcome.Done(returned: none));
         var limitMb = WholeNumber(p?["maxFileMb"]) ?? 0;
         if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
@@ -225,7 +225,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
             target = await OwnRowAsync(db, entity!.ClrType, row, invocation.UserName, ct);
             if (target is null)
                 return ActionOutcome.Refused(p["noRow"]?.Deserialize<TranslatableText>(PemsJson.Options)
-                    ?? Msg("No record of yours was found to save the image on.", "رکوردی از شما برای ذخیره‌ی تصویر یافت نشد."));
+                    ?? EngineText("file.noRecordYoursFoundSave"));
         }
 
         var (bytes, name, refused) = drawn ? Drawn(invocation, field) : await UploadedAsync(p, invocation, field, ct);
@@ -245,7 +245,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     private static (byte[] Bytes, string Name, ActionOutcome? Refused) Drawn(ActionInvocation invocation, string field)
     {
         var value = invocation.Values.GetValueOrDefault(field);
-        var bad = ActionOutcome.Refused(field, Msg("The drawing is empty or not valid; draw it again.", "امضا خالی است یا معتبر نیست؛ دوباره امضا کنید."));
+        var bad = ActionOutcome.Refused(field, EngineText("file.drawingEmptyOrNotValid"));
         if (string.IsNullOrWhiteSpace(value) || !value.StartsWith(PngPrefix, StringComparison.Ordinal)) return ([], "", bad);
         byte[] bytes;
         try { bytes = System.Convert.FromBase64String(value[PngPrefix.Length..]); }
@@ -261,12 +261,12 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     {
         (byte[], string, ActionOutcome?) No(string en, string fa) => ([], "", ActionOutcome.Refused(field, Msg(en, fa)));
         var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
-        if (file is null || file.Length == 0) return No("Choose an image.", "یک تصویر انتخاب کنید.");
+        if (file is null || file.Length == 0) return No(EngineText("file.chooseImage"));
         var limitMb = WholeNumber(p["maxFileMb"]) ?? 10;
-        if (file.Length > limitMb * 1024L * 1024L) return No($"The image is larger than {limitMb} MB.", $"حجم تصویر بیش از {limitMb} مگابایت است.");
+        if (file.Length > limitMb * 1024L * 1024L) return No(EngineText("file.imageLargerThanMb", limitMb));
         var check = await guard.CheckAsync(UploadProfile.Image, file.FileName, file.ContentType, file.Length, file.Open, ct);
         if (!check.Ok)
-            return No("This image type is not supported or its content does not match.", "نوع این تصویر پشتیبانی نمی‌شود یا محتوای آن مطابقت ندارد.");
+            return No(EngineText("file.imageTypeNotSupportedOr"));
         await using var stream = file.Open();
         using var copy = new MemoryStream();
         await stream.CopyToAsync(copy, ct);

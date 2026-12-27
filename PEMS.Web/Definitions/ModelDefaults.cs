@@ -200,7 +200,7 @@ public static partial class ModelDefaults
     public static JsonObject TransitionAction(ModelInfo model)
     {
         var action = Handler(model, "workflow.transition", model.ReadPermission);
-        action["success"] = T("Step done.", "گام انجام شد.");
+        action["success"] = EngineJson("model.stepDone");
         return action;
     }
 }

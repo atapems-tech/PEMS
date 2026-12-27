@@ -61,9 +61,9 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     private static JsonArray Marks(StudioView view, JsonObject item, string list, string slug)
     {
         var marks = new JsonArray();
-        if (DefinitionChecks.On(item["required"])) marks.Add(StudioView.Mark(view.Say("Must be filled", "الزامی"), "primary"));
-        if (item["formula"] is not null) marks.Add(StudioView.Mark(view.Say("Worked out", "محاسبه‌ای"), "neutral"));
-        if (DefinitionChecks.On(item["retired"])) marks.Add(StudioView.Mark(view.Say("No longer used", "دیگر به کار نمی‌رود"), "neutral"));
+        if (DefinitionChecks.On(item["required"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.mustFilled")), "primary"));
+        if (item["formula"] is not null) marks.Add(StudioView.Mark(view.Say(EngineText("definition.workedOut")), "neutral"));
+        if (DefinitionChecks.On(item["retired"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.noLongerUsed")), "neutral"));
         if (view.ChangeMark(list, slug) is { } changed) marks.Add(changed);
         return marks;
     }

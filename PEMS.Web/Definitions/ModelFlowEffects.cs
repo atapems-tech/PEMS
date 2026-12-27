@@ -183,10 +183,10 @@ public static partial class ModelFlows
             else
             {
                 try { text = Written(ExpressionCompiler.Compile(expression, SlugWorkflowShape.ValueRoots).Evaluate(context)); }
-                catch (ExpressionException) { return Msg($"The value of '{slug}' could not be worked out.", $"مقدار «{slug}» قابل محاسبه نبود."); }
+                catch (ExpressionException) { return EngineText("engine.valueCouldNotWorkedOut", slug); }
             }
             var value = RecordValues.Convert(field, text, userName);
-            if (value is EntityJson.NotConvertible) return Msg($"The value of '{slug}' does not fit its field.", $"مقدار «{slug}» با فیلد خود جور نیست.");
+            if (value is EntityJson.NotConvertible) return EngineText("engine.valueDoesNotFitIts", slug);
             into[slug] = value;
         }
         return null;

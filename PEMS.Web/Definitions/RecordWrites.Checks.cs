@@ -18,8 +18,7 @@ public static partial class RecordWrites
         // and the status row of a flow with rows
         var rowMoved = Str(flow.Rows?["field"]) is { } rowField && changes.TryGetValue(rowField, out var newRow)
             && !Equals(RecordLookups.Id(newRow), RecordLookups.Id(current.GetValueOrDefault(rowField)));
-        return moved || rowMoved ? ActionOutcome.Refused(Msg(
-            "The status changes only through the steps of the workflow.", "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند.")) : null;
+        return moved || rowMoved ? ActionOutcome.Refused(EngineText("record.statusChangesOnlyThroughSteps")) : null;
     }
 
     /// <summary>
@@ -33,11 +32,11 @@ public static partial class RecordWrites
         if (!field.RequireActive || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
         if (targetRow is null) return NoSuchRow(field);
         return targetRow.GetValueOrDefault("is-active") is false
-            ? Msg($"The row chosen for '{field.Name}' is not active.", $"ردیف انتخاب‌شده برای «{field.Name}» فعال نیست.") : null;
+            ? EngineText("record.rowChosenNotActive", field.Name) : null;
     }
 
     private static TranslatableText NoSuchRow(RecordField field)
-        => Msg($"The row chosen for '{field.Name}' does not exist.", $"ردیف انتخاب‌شده برای «{field.Name}» وجود ندارد.");
+        => EngineText("record.rowChosenDoesNotExist", field.Name);
 
     /// <summary>
     /// The <see cref="LookupsExist"/> step: each lookup of <paramref name="row"/> that requires an active row and changed from <paramref name="current"/> (null
@@ -105,14 +104,13 @@ public static partial class RecordWrites
             if (onlyMapped && !row.ContainsKey(name) && !named.Contains(name)) continue;
             if (row.GetValueOrDefault(name) is not (null or "")) continue;
             var formField = FormField(parameters, name);
-            missing.Add((formField, formField is null ? Msg($"'{name}' is required.", $"«{name}» الزامی است.") : RefusalTexts.Required));
+            missing.Add((formField, formField is null ? EngineText("engine.required", name) : RefusalTexts.Required));
         }
         return ActionOutcome.RefusedAll(missing);
     }
 
-    private static readonly TranslatableText NoColumnYet =
-        Msg("This field cannot be saved yet: "
-            + "its column is not in the database. Ask the administrator.", "این فیلد هنوز ذخیره نمی‌شود: ستون آن در پایگاه داده نیست. از مدیر سامانه بخواهید.");
+    private static TranslatableText NoColumnYet =>
+        EngineText("record.fieldCannotSavedYetIts");
 
     /// <summary>Works out the computed fields into <paramref name="row"/>; a refusal when one does not fit its field (a definition error, reported on the
     /// form).</summary>
@@ -121,7 +119,7 @@ public static partial class RecordWrites
     {
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);   // computed fields that read settings
         return RecordComputed.Apply(type, row, userName, Clock.Today, settings) is { } field
-            ? ActionOutcome.Refused(Msg($"The computed value '{field}' could not be worked out.", $"مقدار محاسبه‌ای «{field}» به دست نیامد."))
+            ? ActionOutcome.Refused(EngineText("record.computedValueCouldNotWorked", field))
             : null;
     }
 

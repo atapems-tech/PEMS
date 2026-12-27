@@ -18,11 +18,10 @@ public static class FileAsk
         CancellationToken ct)
     {
         if (services.GetRequiredService<IDocumentTextExtractorFactory>().GetExtractor(ending) is not { } extractor)
-            return FileReading.Failed($"A file of the type {ending} cannot be read.", $"فایل از نوع {ending} خوانده نمی‌شود.");
+            return FileReading.Failed(EngineText("file.fileTypeCannotRead", ending));
         var text = await extractor.ExtractAsync(path);
         if (!text.HasContent)
-            return FileReading.Failed("No text was found in the file (a poor scan, "
-                + "or an empty file).", "متنی در فایل پیدا نشد (اسکن کم‌کیفیت یا فایل خالی).") with { UsedOcr = text.UsedOcr };
+            return FileReading.Failed(EngineText("file.noTextFoundFilePoor")) with { UsedOcr = text.UsedOcr };
 
         var pieces = Pieces(text.FullText, (int)ask["chars"]!, (bool?)ask["pieces"] == true);
         var (answers, warnings) = (new List<JsonElement>(), new List<string>());
@@ -30,7 +29,7 @@ public static class FileAsk
         {
             var (found, problem) = await AskAsync(services, Prompt((string)ask["prompt"]!, answer, pieces[i], hint), ct);
             if (found is { } one) answers.Add(one);
-            else warnings.Add(FileReading.Say($"Part {i + 1} of {pieces.Count}: ", $"بخش {i + 1} از {pieces.Count}: ") + problem);
+            else warnings.Add(FileReading.Say(EngineText("file.part", i + 1, pieces.Count)) + problem);
         }
         var read = answers.Count > 0 ? Joined(answers, answer) : new FileReading(false, warnings[0]);
         return read with { UsedOcr = text.UsedOcr, Pieces = pieces.Count, Warnings = [.. warnings, .. read.Warnings] };
@@ -42,13 +41,12 @@ public static class FileAsk
         {
             return Json(await services.GetRequiredService<IOllamaService>().GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer
                 ? (answer, null)
-                : (null, FileReading.Say(
-                    "the answer of the AI could not be read; a larger model may read it.", "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."));
+                : (null, FileReading.Say(EngineText("file.answerAiCouldNotRead")));
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             services.GetService<ILoggerFactory>()?.CreateLogger(typeof(FileAsk)).LogError(ex, "The AI engine gave no answer for the text of a file.");
-            return (null, FileReading.Say("the AI engine gave no answer.", "موتور هوش مصنوعی پاسخ نداد."));
+            return (null, FileReading.Say(EngineText("file.aiEngineGaveNoAnswer")));
         }
     }
 

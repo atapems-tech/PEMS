@@ -194,7 +194,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     internal static void ValidateListPage(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root["listPage"] is { } page && !IsLocalPath(page))
-            errors.Add(new("/listPage", "invalid-redirect", "Def_Err_Redirect", Both("listPage is a path of this site.", "listPage یک مسیر همین سایت است.")));
+            errors.Add(new("/listPage", "invalid-redirect", "Def_Err_Redirect", EngineBoth("record.listpagePathSite")));
     }
 
     /// <summary>
@@ -205,28 +205,27 @@ public sealed class RecordTypeKind : IDefinitionKind
     {
         if (node is null) return;
         var (en, fa) = type.IsModel ? ("model", "مدل") : ("record type", "نوع رکورد");
-        if (node is not JsonArray unique) { errors.WrongType("/unique", Both("unique is a list of rules.", "unique فهرستی از قاعده‌هاست.")); return; }
+        if (node is not JsonArray unique) { errors.WrongType("/unique", EngineBoth("record.uniqueListRules")); return; }
         for (var i = 0; i < unique.Count; i++)
         {
             if (unique[i] is not JsonObject rule || EntityJson.Names(rule["fields"]).Count == 0)
             {
                 errors.WrongType($"/unique/{i}",
-                    Both("A unique rule is { fields, message, ignoreEmpty, whenChanged, "
-                    + "where }, with one field or more.", "قاعده‌ی یکتایی { fields, message, ignoreEmpty, whenChanged, where } است، با یک فیلد یا بیشتر."));
+                    EngineBoth("record.uniqueRuleFieldsMessageIgnoreempty"));
                 continue;
             }
             foreach (var n in EntityJson.Names(rule["fields"]))
                 if (RecordFields.Of(type, n) is null)
-                    errors.UnknownField($"/unique/{i}/fields", Both($"'{n}' is not a field of the {en}.", $"«{n}» فیلدی از این {fa} نیست."));
+                    errors.UnknownField($"/unique/{i}/fields", EngineBoth("record.notField", n, Msg(en, fa)));
             errors.Expect(rule["where"], w => w is JsonObject, $"/unique/{i}/where",
-                Both("where is an object: field to value.", "where یک شیء است: فیلد به مقدار."));
+                EngineBoth("record.whereObjectFieldValue"));
             if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
-            errors.Expect(rule["ignoreEmpty"], IsYesNo, $"/unique/{i}/ignoreEmpty", Both("ignoreEmpty is true or false.", "ignoreEmpty درست یا نادرست است."));
-            errors.Expect(rule["whenChanged"], IsYesNo, $"/unique/{i}/whenChanged", Both("whenChanged is true or false.", "whenChanged درست یا نادرست است."));
+            errors.Expect(rule["ignoreEmpty"], IsYesNo, $"/unique/{i}/ignoreEmpty", EngineBoth("record.ignoreemptyTrueOrFalse"));
+            errors.Expect(rule["whenChanged"], IsYesNo, $"/unique/{i}/whenChanged", EngineBoth("record.whenchangedTrueOrFalse"));
             // (A, B) is the same pair as (B, A)
             if (rule["symmetric"] is { } sym && (!IsYesNo(sym) || EntityJson.Names(rule["fields"]).Count != 2))
                 errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type",
-                    Both("symmetric is true or false, on a rule of exactly two fields.", "symmetric درست یا نادرست است، روی قاعده‌ای با دقیقاً دو فیلد.")));
+                    EngineBoth("record.symmetricTrueOrFalseOn")));
         }
     }
 
@@ -234,7 +233,7 @@ public sealed class RecordTypeKind : IDefinitionKind
     /// alike.</summary>
     internal static void ValidateUniqueField(JsonObject field, string at, List<DefinitionFieldError> errors)
     {
-        errors.Expect(field["unique"], IsYesNo, $"{at}/unique", Both("unique is true or false.", "unique درست یا نادرست است."));
+        errors.Expect(field["unique"], IsYesNo, $"{at}/unique", EngineBoth("record.uniqueTrueOrFalse"));
     }
 
     /// <summary>The unique rules as the engine reads them (<see cref="RecordType.UniqueRules"/>): every rule object, copied. A model's root <c>unique</c>
@@ -256,10 +255,9 @@ public sealed class RecordTypeKind : IDefinitionKind
             && (tokens ? RecordNumbering.ModelPattern.IsMatch(pattern) || RecordNumbers.IsComposed(pattern) : RecordNumbering.Pattern.IsMatch(pattern));
         if (type != "text" || !fits)
             errors.Add(new($"{at}/numbering", "invalid-pattern", "Def_Err_Pattern",
-                Both("numbering is for a text field: fixed letters, digits and - / . _ with {yyyy} {jyyyy} {mm} {jmm}, ending "
-                    + "with {seq:N} (1 to 9).", "numbering برای متن: حرف، رقم و - / . _ با {yyyy} {jyyyy} {mm} {jmm}، و پایان {seq:N} (N از 1 تا 9).")));
+                EngineBoth("record.numberingTextFieldFixedLetters")));
         else if (field[computedBy] is not null)
-            errors.Overlap($"{at}/numbering", Both("A field is computed or numbered, not both.", "یک فیلد یا محاسبه می‌شود یا شماره می‌گیرد، نه هر دو."));
+            errors.Overlap($"{at}/numbering", EngineBoth("record.fieldComputedOrNumberedNot"));
     }
 
     /// <summary>A definition message in en and then fa (every user-visible text is in both).</summary>

@@ -15,9 +15,7 @@ public static class WriteConflicts
     /// <summary>Cannot insert a duplicate key: 2601 a unique index, 2627 a unique or primary key constraint.</summary>
     private static readonly HashSet<int> Duplicate = [2601, 2627];
 
-    public static readonly TranslatableText Lost = TranslatableText.Of(
-        ("en", "The same record was saved by someone else at this moment, or it already exists; reload and try again."),
-        ("fa", "همین رکورد هم‌زمان توسط کاربر دیگری ثبت شد یا از قبل وجود دارد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
+    public static TranslatableText Lost => EngineText("write.sameRecordSavedBySomeone");
 
     /// <summary>Whether <paramref name="exception"/> is a refused duplicate of a unique index, itself or as the reason of a wrapper
     /// (DbUpdateException).</summary>

@@ -199,13 +199,13 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         CancellationToken ct)
     {
         if (OldTargets.TableOf(field.Target) is not { } entityName || catalog.Get(entityName) is not { } entity || spec["create"] is not JsonObject create)
-            return (null, Msg($"The lookup {field.Name} cannot create rows.", $"فیلد {field.Name} نمی‌تواند ردیف بسازد."));
+            return (null, EngineText("stagedImport.lookupCannotCreateRows", field.Name));
         foreach (var required in EntityJson.Names(create["requires"]))
             if (Blank(token(required))) return (null, null);
         var match = EntityJson.Names(spec["match"]);
         var keyProperty = (match.Contains("code") ? Str(spec["code"]) : null) ?? Str(spec["name"]) ?? LabelOf(entity, field);
         if (keyProperty is null || !entity.Readable.Contains(keyProperty))
-            return (null, Msg($"The lookup {field.Name} has no key property.", $"فیلد {field.Name} ویژگی کلید ندارد."));
+            return (null, EngineText("stagedImport.lookupNoKeyProperty", field.Name));
         // a scope field is empty: the field stays empty, as for a blank required field, and no row is searched or made outside the scope
         if (ScopeOf(entity, spec, token) is not { } scope) return (null, null);
         var cacheKey = entity.Name + "|" + string.Join(",", scope.Select(s => s.Key + "=" + EntityJson.Show(s.Value)));
@@ -240,7 +240,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     public async Task<Linked> LinkAsync(JsonObject link, Func<string, object?> token, CancellationToken ct)
     {
         if (catalog.Get(Str(link["entity"])) is not { } entity)
-            return new(Msg("The link names an entity that is not in the catalog.", "پیوند به موجودیتی اشاره دارد که در فهرست نیست."), null, false);
+            return new(EngineText("stagedImport.linkNamesEntityNotCatalog"), null, false);
         var whens = link["when"] is JsonArray ? EntityJson.Names(link["when"]) : Str(link["when"]) is { } single ? [single] : (IReadOnlyList<string>)[];
         if (whens.Count > 0 && whens.All(w => Blank(token(w)))) return new(null, null, false);
         var (row, refusal) = Build(entity, link["values"] as JsonObject ?? [], token);
@@ -259,7 +259,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     public async Task<TranslatableText?> SetAsync(string entityName, int id, string property, object? value, CancellationToken ct)
     {
         if (catalog.Get(entityName) is not { } entity || !entity.Writable.Contains(property) || entity.ClrType.GetProperty(property) is not { } pi)
-            return Msg($"'{property}' is not a writable property of {entityName}.", $"«{property}» ویژگی قابل نوشتن {entityName} نیست.");
+            return EngineText("stagedImport.notWritableProperty", property, entityName);
         var row = await db.FindAsync(entity.ClrType, [id], ct);
         if (row is null) return null;
         EntityJson.SetValue(pi, row, value);
@@ -277,7 +277,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         {
             var pi = entity.ClrType.GetProperty(property);
             if (pi is null || !entity.Writable.Contains(property))
-                return (null, Msg($"'{property}' is not a writable property of {entity.Name}.", $"«{property}» ویژگی قابل نوشتن {entity.Name} نیست."));
+                return (null, EngineText("stagedImport.notWritableProperty", property, entity.Name));
             object? value;
             if (template is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.String)
             {
@@ -285,7 +285,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
                 value = typed is null ? null : pi.PropertyType.IsInstanceOfType(typed) ? typed : EntityJson.Convert(pi.PropertyType, EntityJson.Show(typed));
             }
             else value = EntityJson.Convert(pi.PropertyType, template);
-            if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{property}' does not fit.", $"مقدار «{property}» معتبر نیست."));
+            if (value is EntityJson.NotConvertible) return (null, EngineText("stagedImport.valueDoesNotFit", property));
             EntityJson.SetValue(pi, row, value);
         }
         return (row, null);

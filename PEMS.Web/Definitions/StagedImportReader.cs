@@ -178,7 +178,7 @@ public static partial class StagedImportReader
         }
         catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IOException or FormatException)
         {
-            return Refuse(RefusedUnreadable, Msg("The file could not be read as XLSX or CSV.", "فایل به‌عنوان اکسل یا CSV خوانده نشد."));
+            return Refuse(RefusedUnreadable, EngineText("stagedImport.fileCouldNotReadAs"));
         }
     }
 
@@ -214,7 +214,7 @@ public static partial class StagedImportReader
     {
         var chosen = Chosen(all, o);
         if (chosen is null)
-            return Refuse(RefusedSheetNotFound, Msg($"The sheet '{o.SheetName}' was not found in the file.", $"شیت «{o.SheetName}» در فایل پیدا نشد."));
+            return Refuse(RefusedSheetNotFound, EngineText("stagedImport.sheetNotFoundFile", o.SheetName));
         var dataRows = 0;
         var rows = new List<Row>();
         var sheets = new List<Sheet>();
@@ -243,7 +243,7 @@ public static partial class StagedImportReader
 
             dataRows += grid.LastRow - headerRow;
             if (dataRows > o.MaxRows)
-                return Refuse(RefusedMaxRows, Msg($"The file exceeds the maximum of {o.MaxRows} rows.", $"تعداد ردیف‌های فایل از سقف {o.MaxRows} بیشتر است."));
+                return Refuse(RefusedMaxRows, EngineText("stagedImport.fileExceedsMaximumRows", o.MaxRows));
             for (var r = headerRow + 1; r <= grid.LastRow; r++)
                 if (ReadRow(grid, r, layout, o) is { } row) rows.Add(row);
         }
@@ -292,10 +292,10 @@ public static partial class StagedImportReader
     private static TranslatableText? Missing(IGrid grid, Layout layout, Options o)
     {
         if (o.Detect is not null && layout.HeaderRow == 0)
-            return Msg($"No header row was found in the sheet '{grid.Name}'.", $"ردیف عنوان در شیت «{grid.Name}» پیدا نشد.");
+            return EngineText("stagedImport.noHeaderRowFoundSheet", grid.Name);
         var missing = string.Join(", ", o.RequiredHeaders.Where(f => layout.Columns.GetValueOrDefault(f) is not { Count: > 0 }));
         return missing.Length == 0 ? null
-            : Msg($"The sheet '{grid.Name}' is missing the columns: {missing}.", $"ستون‌های زیر در شیت «{grid.Name}» نیستند: {missing}.");
+            : EngineText("stagedImport.sheetMissingColumns", grid.Name, missing);
     }
 
     /// <summary>One line of a sheet; null for a blank line and one the profile leaves out (<c>skipRowWhen</c>).</summary>

@@ -11,33 +11,13 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class ValidationMessages
 {
-    private static readonly IReadOnlyDictionary<string, (string En, string Fa)> Texts = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
-    {
-        [ConstraintCodes.Required] = ("This field is required.", "این فیلد الزامی است."),
-        [ConstraintCodes.MaxLength] = ("At most {max} characters.", "حداکثر {max} نویسه مجاز است."),
-        [ConstraintCodes.MinLength] = ("At least {min} characters.", "حداقل {min} نویسه لازم است."),
-        [ConstraintCodes.NotANumber] = ("Enter a number.", "یک عدد وارد کنید."),
-        [ConstraintCodes.Min] = ("The smallest allowed value is {min}.", "کمترین مقدار مجاز {min} است."),
-        [ConstraintCodes.Max] = ("The largest allowed value is {max}.", "بیشترین مقدار مجاز {max} است."),
-        [ConstraintCodes.Scale] = ("At most {scale} digits after the decimal point.", "حداکثر {scale} رقم اعشار مجاز است."),
-        [ConstraintCodes.NotADate] = ("Enter a valid date.", "یک تاریخ معتبر وارد کنید."),
-        [ConstraintCodes.NotADateTime] = ("Enter a valid date and time.", "تاریخ و ساعت معتبر وارد کنید."),
-        [ConstraintCodes.DateBefore] = ("The date cannot be before {min}.", "تاریخ نمی‌تواند پیش از {min} باشد."),
-        [ConstraintCodes.DateAfter] = ("The date cannot be after {max}.", "تاریخ نمی‌تواند پس از {max} باشد."),
-        [ConstraintCodes.NotATime] = ("Enter a valid time.", "یک ساعت معتبر وارد کنید."),
-        [ConstraintCodes.NotAllowed] = ("Choose one of the listed values.", "یکی از مقدارهای فهرست را انتخاب کنید."),
-        [ConstraintCodes.Pattern] = ("The value is not in the expected format.", "قالب مقدار درست نیست."),
-        [ConstraintCodes.MinItems] = ("Enter at least {min} items.", "حداقل {min} مورد وارد کنید."),
-        [ConstraintCodes.MaxItems] = ("Enter at most {max} items.", "حداکثر {max} مورد وارد کنید."),
-        [ConstraintCodes.FileTooLarge] = ("The file is larger than {max} MB.", "حجم فایل بیشتر از {max} مگابایت است."),
-        [ConstraintCodes.FileType] = ("This type of file is not allowed.", "این نوع فایل مجاز نیست."),
-        [ConstraintCodes.FileCount] = ("Too many files (at most {max}).", "تعداد فایل‌ها بیش از حد است (حداکثر {max})."),
-    };
+    /// <summary>The texts stand in <c>default-texts.json</c> under this prefix and the code.</summary>
+    public const string Prefix = "validation.";
 
     public static TranslatableText Text(string code, IReadOnlyDictionary<string, object?>? parameters = null)
     {
-        var (en, fa) = Texts[code];
-        return Msg(Fill(en, parameters), Fill(fa, parameters));
+        var text = DefaultTexts.Text(Prefix + code);
+        return Msg(Fill(DefaultTexts.In(text, "en"), parameters), Fill(DefaultTexts.In(text, "fa"), parameters));
     }
 
     private static string Fill(string template, IReadOnlyDictionary<string, object?>? parameters)

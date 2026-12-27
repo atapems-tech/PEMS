@@ -53,10 +53,8 @@ public static class ModelRights
                                        || NamedVerbs.Any(v => Str(names[v]) is not { } name || !RecordSql.Permission.IsMatch(name))))
             errors.Add(new("/" + Named,
                 "wrong-permission", "Def_Err_Type",
-                    Both(
-                    "permissions names a permission Module.Action for each of read, create, edit and delete, and stands "
-                    + "without rights.", "permissions برای هر یک از read، create، edit و delete یک مجوز Module.Action نام می‌برد و بدون rights می‌آید.")));
+                    EngineBoth("model.permissionsNamesPermissionModuleAction")));
         errors.ExpectWords(root[Property], Verbs, "/" + Property,
-            Both("rights lists create and/or edit, once each.", "rights فهرستی از create و/یا edit است، هر کدام یک بار."));
+            EngineBoth("model.rightsListsCreateOrEdit"));
     }
 }

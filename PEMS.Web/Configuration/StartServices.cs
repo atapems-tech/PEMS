@@ -47,7 +47,6 @@ public static class StartServices
     {
         services.AddScoped<IGlobalSearchService, GlobalSearchService>();
         services.AddScoped<CommandPaletteService>();
-        services.AddScoped<ICurrentUserContext, CurrentUserContext>();
         services.AddModelEngineSearch();
     }
 

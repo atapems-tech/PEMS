@@ -165,6 +165,6 @@ public sealed class MaintenanceCalendarShippedTests
         var web = typeof(EntityGridProvider).Assembly;
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CmmsCalendarService"));
         Assert.Null(web.GetType("PEMS.Web.Functions.Work.CalendarFunctions"));
-        Assert.Null(typeof(ICurrentUserContext).Assembly.GetType("PEMS.Application.Interfaces.ICmmsCalendarService"));
+        Assert.Null(typeof(IPermissionService).Assembly.GetType("PEMS.Application.Interfaces.ICmmsCalendarService"));
     }
 }

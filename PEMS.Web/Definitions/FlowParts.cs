@@ -227,7 +227,7 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
         try { return EntityJson.Denied(rules, row.ToDictionary(r => r.Key, r => RecordValues.Shown(r.Value), StringComparer.Ordinal),
             new Dictionary<string, string?>(), user); }
         // fail closed, as a condition
-        catch (ExpressionException) { return Msg("The rule of this step could not be worked out.", "قاعده‌ی این گام قابل محاسبه نبود."); }
+        catch (ExpressionException) { return EngineText("flow.ruleStepCouldNotWorked"); }
     }
 
     /// <summary>The check of the whole route before this step (<see cref="ModelFlowRouting"/>); null for none.</summary>

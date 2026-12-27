@@ -63,7 +63,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
 
     private static readonly CatalogInputs Known = CatalogInputs.Of("action:" + ScreenViews.MoveHandler);
     private static readonly string[] Modes = ["day", "span", "lane"];
-    private static readonly TranslatableText MoveRefused = Msg("The move was refused.", "جابه‌جایی پذیرفته نشد.");
+    private static TranslatableText MoveRefused => EngineText("model.moveRefused");
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {

@@ -14,8 +14,7 @@ public static partial class ModelFlowActors
     /// <summary>The state of a vote status with no participant.</summary>
     public const string NoParticipants = "NO_PARTICIPANTS";
 
-    public static readonly TranslatableText NoVote = Msg(
-        "You have no vote on this step, or you have already voted.", "در این گام رأی ندارید، یا قبلاً رأی داده‌اید.");
+    public static TranslatableText NoVote => EngineText("model.youHaveNoVoteOn");
 
     public const string VoteInsert = """
         INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [created-by])

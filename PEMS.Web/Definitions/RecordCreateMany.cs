@@ -69,7 +69,7 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
                 Math.Min(DefinitionChecks.WholeNumber(source["limit"]) ?? int.MaxValue, room), ct);
             if (unread is not null) return unread;
             rows.AddRange(found);
-            if (rows.Count > cap) return ActionOutcome.Refused(Msg($"More than {cap} rows would be created.", $"بیش از {cap} ردیف ساخته می‌شود."));
+            if (rows.Count > cap) return ActionOutcome.Refused(EngineText("record.moreThanRowsWouldCreated", cap));
         }
         return await RecordTransaction.RunAsync(db, async () =>
         {

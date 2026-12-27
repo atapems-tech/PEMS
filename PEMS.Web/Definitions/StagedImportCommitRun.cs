@@ -81,7 +81,8 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     {
         string Text(ImportStepError e)
             => (e.Field is null ? "" : (RecordFields.Of(target, e.Field)?.Named(language) ?? e.Field) + ": ") + (language == "fa" ? e.Fa : e.En);
-        return StampAsync($"{_staged["level"]} = 'Error', {_staged[field]} = w.[value]", errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
+        return StampAsync($"{_staged["level"]} = 'Error', {_staged[field]} = w.[value]",
+            errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
     }
 
     /// <summary>One statement for many staged rows of the batch: <c>w.[value]</c> is the value of each, by its id.</summary>
@@ -97,8 +98,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         if (await RecordDb.ScalarAsync(_db,
             $"SELECT {_batches["status"]} FROM {_batches.Name} WITH (UPDLOCK) WHERE {_batches["id"]} = @p0;", [batchId],
             ct) is "Committed" or "Discarded")
-            return StagedImportCommit.Result.Refused(Msg("This batch was closed by another request in the meantime; "
-                + "nothing was written.", "این دسته در همین فاصله با درخواست دیگری بسته شد؛ چیزی ثبت نشد."));
+            return StagedImportCommit.Result.Refused(EngineText("stagedImport.batchClosedByAnotherRequest"));
         var staged = await RecordDb.RowsAsync(_db,
             $"SELECT {_staged.Columns(StagedNames)} FROM {_staged.Name} WHERE {_staged["batch"]} = @p0 AND {_staged["committed-record-id"]} IS NULL ORDER BY "
                 + $"{_staged["row-number"]}, {_staged["id"]};",
@@ -126,7 +126,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         // changing existing rows needs the target's edit right, unless the profile names the commit permission (G5)
         if (plan.Steps.Any(s => s.Kind == StagedImportCommit.Steps.Update) && StagedImportProfile.Permission(p, StagedImportGate.Commit) is null
             && !await RecordAccess.CanWriteAsync(services, target, target.EditPermission, invocation.Roles, ct))
-            return Msg("You do not have permission to change the existing rows of this register.", "اجازه‌ی تغییر ردیف‌های موجود این فهرست را ندارید.");
+            return EngineText("stagedImport.youDoNotHavePermissionChange");
 
         // a commit re-checks the live target, never the staging snapshot (parity 17), keyed the way the stage keyed the staged rows: the stored identity field,
         // else the profile's identityKey
@@ -214,7 +214,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         foreach (var (id, field, text) in _total.Lines)
         {
             if (await StagedImportRelations.LineIdAsync(_db, target, _lookups, field, text, ct) is not { } named)
-                return Msg($"{field}: '{text}' was not written, so nothing was committed.", $"{field}: «{text}» ثبت نشد؛ پس چیزی ثبت نهایی نشد.");
+                return EngineText("stagedImport.notWrittenSoNothingCommitted", field, text);
             if (await RecordFields.RowAsync(_db, target, id, ct) is not { } current) continue;
             if (await RecordWrites.UpdateAsync(services, _db, target, id, current, new(StringComparer.Ordinal) { [field] = named }, _user, ct) is { } refused)
                 return StagedImportRuns.Reason(refused);

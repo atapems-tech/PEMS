@@ -36,7 +36,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         {
             var text = await StagedImportTextRows.TextAsync(services.GetServices<PEMS.Application.AI.Parser.ITextExtractor>(), bytes, ct);
             _source = StagedImportTextRows.Rows(textRows, text).Take(reading.MaxRows).ToList();
-            if (_source.Count == 0) return Refused(Msg("Nothing was found in the text of the file.", "چیزی در متن فایل پیدا نشد."));
+            if (_source.Count == 0) return Refused(EngineText("stagedImport.nothingFoundTextFile"));
         }
         else
         {
@@ -46,7 +46,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             _source = _read.Rows.Select(r => new StagedImportClassifier.SourceRow(r.Sheet, r.RowNumber,
                 r.Values.ToDictionary(v => v.Key, v => (string?)v.Value, StringComparer.Ordinal), r.Groups)).ToList();
         }
-        return _source.Count > 0 ? null : Refused(Msg("The uploaded file contains no data rows.", "فایل بارگذاری‌شده هیچ ردیف داده‌ای ندارد."));
+        return _source.Count > 0 ? null : Refused(EngineText("stagedImport.uploadedFileContainsNoData"));
     }
 
     /// <summary>The fields of the upload form that go into every row (e.g. listVersionId).</summary>
@@ -59,7 +59,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             if (RecordFields.Of(target, Str(name)) is not { } field) continue;
             var value = RecordValues.Convert(field, invocation.Values.GetValueOrDefault(posted), invocation.UserName);
             if (value is EntityJson.NotConvertible)
-                return ActionOutcome.Refused(posted, Msg("The selected value is not valid.", "مقدار انتخاب‌شده معتبر نیست."));
+                return ActionOutcome.Refused(posted, EngineText("stagedImport.selectedValueNotValid"));
             if (value is null or "" && required.Contains(field.Name)) return ActionOutcome.Refused(posted, RefusalTexts.Required);
             _context[field.Name] = value;
         }

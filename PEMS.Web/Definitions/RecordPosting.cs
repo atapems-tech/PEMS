@@ -46,7 +46,7 @@ public static partial class RecordPosting
     private static readonly CatalogInputs Properties = CatalogInputs.Of("posting");
     private static readonly CatalogInputs LegProperties = CatalogInputs.Of("posting.leg");
 
-    private static ActionOutcome NotSetUp() => ActionOutcome.Refused(Msg("The posting is not set up.", "ثبت مقدار درست تنظیم نشده است."));
+    private static ActionOutcome NotSetUp() => ActionOutcome.Refused(EngineText("record.postingNotSetUp"));
 
     // ---- the check of the definition
 
@@ -252,7 +252,6 @@ public static partial class RecordPosting
     public static TranslatableText Ambiguous(RecordType type, IEnumerable<int> ids)
     {
         var list = string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture)));
-        return Msg($"Several rows of {type.Key} hold this key (ids {list}); the posting was stopped and nothing was changed. Reconcile the "
-            + "rows first.", $"چند ردیف از {type.Key} همین کلید را دارند (شناسه‌ها: {list})؛ ثبت متوقف شد و هیچ چیزی تغییر نکرد. ابتدا ردیف‌ها را یکی کنید.");
+        return EngineText("record.severalRowsHoldKeyIds", type.Key, list);
     }
 }

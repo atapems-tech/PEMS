@@ -148,7 +148,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     private async Task<FileReading> ReadAsync(IServiceProvider services, string? file, string name, string way, JsonObject p, FileAnswer answer, string? hint,
         string? userName, CancellationToken ct)
     {
-        if (file is null || p[way] is not JsonObject words) return FileReading.Failed("The record has no file.", "این رکورد فایلی ندارد.");
+        if (file is null || p[way] is not JsonObject words) return FileReading.Failed(EngineText("file.recordNoFile"));
         var run = ActionScope.Running ? services.GetRequiredService<PEMSDbContext>().ContextId.ToString() : "";
         var key = (ProviderKey, userName, file, words.ToJsonString() + p["answer"]?.ToJsonString(), hint, run);
         if (cache?.TryGetValue(key, out FileReading? kept) == true && kept is not null) return kept;
@@ -163,11 +163,11 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
     {
         var storage = services.GetRequiredService<IFileStorageService>();
         var ending = Path.GetExtension(name) is { Length: > 0 } own ? own : Path.GetExtension(file);
-        if (!Regex.IsMatch(ending, @"^\.[A-Za-z0-9]{1,10}$")) return FileReading.Failed("The type of the file is not known.", "نوع فایل مشخص نیست.");
+        if (!Regex.IsMatch(ending, @"^\.[A-Za-z0-9]{1,10}$")) return FileReading.Failed(EngineText("file.typeFileNotKnown"));
         var copy = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ending);
         try
         {
-            if (!await storage.ExistsAsync(file)) return FileReading.Failed("The stored file was not found.", "فایل روی دیسک یافت نشد.");
+            if (!await storage.ExistsAsync(file)) return FileReading.Failed(EngineText("file.storedFileNotFound"));
             await using (var content = await storage.OpenReadAsync(file))
             await using (var target = File.Create(copy)) await content.CopyToAsync(target);
             return await read(copy, ending);
@@ -175,8 +175,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             services.GetRequiredService<ILogger<FileAnalysisProvider>>().LogError(ex, "A stored file could not be read.");
-            return FileReading.Failed("The file could not be read; "
-                + "the administrator finds the reason in the log.", "فایل خوانده نشد؛ مدیر سیستم دلیل آن را در گزارش برنامه می‌بیند.");
+            return FileReading.Failed(EngineText("file.fileCouldNotReadAdministrator"));
         }
         finally { File.Delete(copy); }
     }

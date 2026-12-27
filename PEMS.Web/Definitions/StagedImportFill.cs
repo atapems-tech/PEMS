@@ -99,8 +99,7 @@ public static class StagedImportFill
             if (RecordFields.Of(target, name) is not { } field || Str(node) is not { } source) continue;
             object? result;
             try { result = Evaluate(source, Roots(row, read), now); }
-            catch (ExpressionException ex) { return Msg(
-                $"The value of '{name}' could not be worked out: {ex.Message}", $"مقدار «{name}» به دست نیامد: {ex.Message}"); }
+            catch (ExpressionException ex) { return EngineText("stagedImport.valueCouldNotWorkedOut", name, ex.Message); }
             var text = result switch
             {
                 null => null,
@@ -111,7 +110,7 @@ public static class StagedImportFill
             };
             var value = RecordValues.Convert(field, text, userName);
             if (value is EntityJson.NotConvertible)
-                return Msg($"The value worked out for '{name}' does not fit the field.", $"مقدار به‌دست‌آمده برای «{name}» با فیلد جور نیست.");
+                return EngineText("stagedImport.valueWorkedOutDoesNot", name);
             row[field.Name] = value;
         }
         return null;
@@ -157,7 +156,7 @@ public static class StagedImportFill
                     if (!cache.TryGetValue(key, out var rows))
                     {
                         if (await entities.ReadAsync(entity, id, where, ct) is not { } found)
-                            return Msg($"The rows of '{entity}' cannot be read for the import.", $"ردیف‌های «{entity}» برای ایمپورت خوانده نمی‌شوند.");
+                            return EngineText("stagedImport.rowsCannotReadImport", entity);
                         cache[key] = rows = found;
                     }
                     var band = step["band"] as JsonObject;
@@ -166,7 +165,7 @@ public static class StagedImportFill
                 }
                 catch (Exception ex) when (ex is ExpressionException or FormatException or InvalidCastException or OverflowException)
                 {
-                    return Msg($"The row '{name}' could not be read: {ex.Message}", $"ردیف «{name}» خوانده نشد: {ex.Message}");
+                    return EngineText("stagedImport.rowCouldNotRead", name, ex.Message);
                 }
             }
             return Set(target, spec, row, read, userName, now);

@@ -7,6 +7,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -137,7 +138,7 @@ public static partial class RecordRules
     }
 
     public static TranslatableText MessageOf(RecordRule rule)
-        => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This breaks a rule of the record.", "این مقدار با قاعده‌ی رکورد جور نیست.");
+        => rule.Message?.Deserialize<TranslatableText>(PemsJson.Options) ?? EngineText("record.breaksRuleRecord");
 
     /// <summary>Reads the settings rows and counts the rules need and returns every rule the row breaks, in their order, each message filled for the signed-in
     /// user. <paramref name="id"/> is the record's id (null while it is new).</summary>
@@ -259,7 +260,7 @@ public static partial class RecordRules
     private static async Task<IReadOnlyList<object?>> ListedAsync(IServiceProvider services, PEMSDbContext db, RecordType counted, string? field,
         RecordFilter filter, List<object?> parameters, string? userName, CancellationToken ct)
     {
-        var roles = services.GetService<PEMS.Application.Interfaces.ICurrentUserContext>()?.Roles ?? [];
+        var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
         if (counted.Field(field) is not { } of || !of.CanRead(roles) || await RecordAccess.ReaderAsync(services, counted, null, roles, ct) is not { } reader)
             return [];
         RecordRowAccess.Apply(filter, reader, roles, userName);

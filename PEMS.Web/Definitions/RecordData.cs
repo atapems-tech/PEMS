@@ -19,12 +19,12 @@ public static class RecordAccess
 {
     public static async Task<bool> CanReadAsync(IServiceProvider scope, RecordType t, IReadOnlyCollection<string> roles, CancellationToken ct)
         => (t.ReadRoles is null || t.ReadRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
-            && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(t), t.Key, t.ReadPermission, roles, ct);
+            && await OpensAsync(scope, t, t.ReadPermission, roles, ct);
 
     public static async Task<bool> CanWriteAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles,
         CancellationToken ct)
         => (t.WriteRoles is null || t.WriteRoles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase)))
-            && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(t), t.Key, permission, roles, ct);
+            && await OpensAsync(scope, t, permission, roles, ct);
 
     /// <summary>
     /// the gate of a provider that reads the record type (or model) its parameters name: the type (null when unknown; the provider refuses that for another
@@ -64,7 +64,7 @@ public static class RecordAccess
         // a named permission opens nothing of a model with fixed access
         if (type.Fixed && !await CanReadAsync(scope, type, roles, ct)) return null;
         if (string.IsNullOrEmpty(permission) || type.Fixed) return await RecordRowAccess.BindAsync(scope, type, roles, ct);
-        if (!await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(KindOf(type), type.Key, permission, roles, ct)) return null;
+        if (!await OpensAsync(scope, type, permission, roles, ct)) return null;
         return EveryRow(await RecordRowAccess.BindAsync(scope, type, roles, ct));
     }
 
@@ -114,7 +114,14 @@ public static class RecordAccess
     }
 
     /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or <c>model</c> for a model of the redesign.</summary>
-    internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : "record-type";
+    internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : DerivedDataSources.RecordTypeKind;
+
+    /// <summary>The permission with the grants of the type; a deny stored for the record type a model was converted from closes it too.</summary>
+    internal static Task<bool> OpensAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
+    {
+        (string Kind, string Key)? former = t.IsModel && t.KeptKey != t.Key ? (DerivedDataSources.RecordTypeKind, t.KeptKey) : null;
+        return scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync((KindOf(t), t.Key), former, permission, roles, ct);
+    }
 }
 
 /// <summary>Plain ADO.NET on the connection (and the running transaction) of the context, so a record write takes part in an <c>action.steps</c> transaction

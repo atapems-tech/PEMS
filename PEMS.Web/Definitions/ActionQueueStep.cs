@@ -70,8 +70,7 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHan
 [AutomaticRetry(Attempts = 0)]
 public sealed class QueuedActionJob(ActionExecutor actions, IBackgroundJobClient jobs, ILogger<QueuedActionJob> log)
 {
-    private static readonly TranslatableText Broken = TranslatableText.Of(("en", "The program had an error; the administrator finds it in the log."),
-        ("fa", "در برنامه خطایی رخ داد؛ مدیر سیستم آن را در گزارش برنامه می‌بیند."));
+    private static TranslatableText Broken => EngineText("action.programHadErrorAdministratorFinds");
 
     /// <summary>The form of a job that an earlier version queued.</summary>
     public Task RunAsync(string action, string? failed, Dictionary<string, string?> values, string culture, string[] roles, string? userName)

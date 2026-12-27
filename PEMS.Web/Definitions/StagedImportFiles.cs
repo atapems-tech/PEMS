@@ -139,13 +139,13 @@ public static class StagedImportFiles
         var withSheet = reported.Any(r => !string.IsNullOrEmpty(r.Sheet));
 
         using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet(TranslatableText.Of(("en", "Errors"), ("fa", "خطاها")).Resolve(culture));
+        var ws = wb.AddWorksheet(EngineText("stagedImport.errors").Resolve(culture));
         ws.RightToLeft = culture.TextInfo.IsRightToLeft || culture.TwoLetterISOLanguageName is "fa" or "ar";
 
-        var headers = new List<TranslatableText> { Msg("Row", "ردیف") };
-        if (withSheet) headers.Add(TranslatableText.Of(("en", "Sheet"), ("fa", "برگه")));
-        headers.AddRange([TranslatableText.Of(("en", "Reference"), ("fa", "مرجع")), TranslatableText.Of(("en", "Status"), ("fa", "وضعیت")),
-            TranslatableText.Of(("en", "Message"), ("fa", "پیام"))]);
+        var headers = new List<TranslatableText> { EngineText("stagedImport.row") };
+        if (withSheet) headers.Add(EngineText("stagedImport.sheet"));
+        headers.AddRange([EngineText("stagedImport.reference"), EngineText("stagedImport.status"),
+            EngineText("stagedImport.message")]);
         for (var i = 0; i < headers.Count; i++) ws.Cell(1, i + 1).Value = headers[i].Resolve(culture);
         ws.Row(1).Style.Font.Bold = true;
 
@@ -168,13 +168,13 @@ public static class StagedImportFiles
         return Save(wb);
     }
 
-    private static readonly Dictionary<string, TranslatableText> Statuses = new(StringComparer.OrdinalIgnoreCase)
+    private static Dictionary<string, TranslatableText> Statuses => new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Valid"] = TranslatableText.Of(("en", "Valid"), ("fa", "معتبر")),
-        ["Invalid"] = TranslatableText.Of(("en", "Invalid"), ("fa", "نامعتبر")),
-        ["DuplicateInFile"] = Msg("Duplicate in the file", "تکراری در فایل"),
-        ["DuplicateExisting"] = Msg("Already exists", "از قبل موجود"),
-        ["Committed"] = TranslatableText.Of(("en", "Committed"), ("fa", "ثبت‌شده")),
+        ["Valid"] = EngineText("stagedImport.valid"),
+        ["Invalid"] = EngineText("stagedImport.invalid"),
+        ["DuplicateInFile"] = EngineText("stagedImport.duplicateFile"),
+        ["DuplicateExisting"] = EngineText("stagedImport.alreadyExists"),
+        ["Committed"] = EngineText("stagedImport.committed2"),
     };
 
     /// <summary>The fa+en text of a staged row status of the stage action; any other status (a profile's own) is shown as given.</summary>
@@ -251,7 +251,7 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
     private static ActionOutcome Download(JsonObject p, JsonObject profile, string? targetKey, IReadOnlyList<StagedImportRelations.Sheet>? references = null)
     {
         if (StagedImportFiles.Template(profile, references) is not { } bytes)
-            return ActionOutcome.Refused(Msg("The import has no columns for a template.", "ایمپورت ستونی برای قالب ندارد."));
+            return ActionOutcome.Refused(EngineText("stagedImport.importNoColumnsTemplate"));
         var name = Str(p["fileName"]) is { } fileName ? fileName + ".xlsx" : (Str(p["profile"]) ?? targetKey ?? "import") + "-template.xlsx";
         return ActionOutcome.Download(new FileResult(bytes, name, XlsxType));
     }
@@ -288,7 +288,7 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters is not { } p)
-            return ActionOutcome.Refused(Msg("The error report action is not set up.", "کنش گزارش خطا درست تنظیم نشده است."));
+            return ActionOutcome.Refused(EngineText("stagedImport.errorReportActionNotSet"));
         if (BatchId(invocation, p) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
 
         using var scope = ActionScope.Open(Scopes);
@@ -298,7 +298,7 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
         if (!await HasTypesAsync(services.GetRequiredService<RecordTypeRegistry>(), ct, StagedImportStageAction.RowRecordType))
             return ActionOutcome.Refused(NoTypes);
         if (!may || !await MayReadAsync(services, invocation, ct))
-            return ActionOutcome.Refused(Msg("You do not have permission to see this import.", "اجازه‌ی دیدن این ایمپورت را ندارید."));
+            return ActionOutcome.Refused(EngineText("stagedImport.youDoNotHavePermissionSee"));
         if ((await BatchAsync(services, p, target!, profile, batchId, ct)).Refusal is { } notThis) return ActionOutcome.Refused(notThis);
 
         var staged = await StagedImportTable.OfAsync(services.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.RowRecordType, ct);

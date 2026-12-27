@@ -74,10 +74,10 @@ public static class RecordRanks
     private static RankOutcome Refused(string code) => code switch
     {
         StaleOrder => Refused(StaleOrder, "Tm_Err_StaleOrder",
-            Msg("The list changed meanwhile. Reload and try again.", "فهرست در این فاصله تغییر کرده است. بارگذاری مجدد کنید و دوباره تلاش کنید.")),
+            EngineText("record.listChangedMeanwhileReloadTry")),
         InvalidScope => Refused(InvalidScope, "Tm_Err_InvalidSprint",
-            Msg("The chosen target is closed or belongs to another group.", "مقصد انتخاب‌شده بسته است یا به گروه دیگری تعلق دارد.")),
-        _ => Refused(NotAuthorized, "Tm_Err_NotAuthorized", Msg("You are not allowed to do this.", "شما مجاز به انجام این کار نیستید.")),
+            EngineText("record.chosenTargetClosedOrBelongs")),
+        _ => Refused(NotAuthorized, "Tm_Err_NotAuthorized", EngineText("record.youNotAllowedDo")),
     };
 
     private static readonly RankOutcome Unchanged = new(null, []);

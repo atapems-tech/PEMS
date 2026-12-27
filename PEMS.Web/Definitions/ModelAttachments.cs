@@ -276,11 +276,11 @@ public static class ModelAttachments
             : null;
 
     // the refusals of the old upload path (operation.invoke with "upload"), word for word
-    public static readonly TranslatableText ChooseFile = Msg("Choose a file.", "یک فایل انتخاب کنید.");
+    public static TranslatableText ChooseFile => EngineText("engine.chooseFile");
     public static TranslatableText TooLarge(string fileName, int mb)
-        => Msg($"File {fileName} is larger than {mb} MB.", $"حجم فایل {fileName} بیش از {mb} مگابایت است.");
+        => EngineText("engine.fileLargerThanMb", fileName, mb);
     public static TranslatableText Refused(string fileName, string? error)
-        => Msg($"File {fileName} was refused ({error}).", $"فایل {fileName} رد شد ({error}).");
+        => EngineText("engine.fileRefused", fileName, error);
 
     /// <summary>
     /// The stored name of an upload: the name typed in the definition's name field (its last path part), else the name the upload guard gave the chosen file. A

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Interfaces;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -55,7 +56,7 @@ public static class RecordWhereWhen
     {
         var held = new HashSet<string>(StringComparer.Ordinal);
         foreach (var asked in Objects(where?[Key]).SelectMany(e => new[] { Str(e[Without]), Str(e[With]) }).OfType<string>().Distinct(StringComparer.Ordinal))
-            if (services.GetService(typeof(ICurrentUserContext)) is ICurrentUserContext { Roles.Count: > 0 } user
+            if (services.GetService(typeof(ICurrentUserService)) is ICurrentUserService { Roles.Count: > 0 } user
                 && services.GetService(typeof(IPermissionService)) is IPermissionService permissions
                 && asked.Split('.') is [var module, var action] && await permissions.HasPermissionAsync(user.Roles, module, action)) held.Add(asked);
         return held;

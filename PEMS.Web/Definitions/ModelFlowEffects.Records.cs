@@ -180,8 +180,7 @@ public static partial class ModelFlows
     /// <summary>The refusal when <paramref name="count"/> rows would change, more than <see cref="MaxUpdatedRecords"/>; null otherwise.</summary>
     public static ActionOutcome? TooManyRecords(int count)
         => count > MaxUpdatedRecords
-            ? ActionOutcome.Refused(Msg($"This step would change {count} records, "
-                + $"more than {MaxUpdatedRecords}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {MaxUpdatedRecords}؛ پذیرفته نشد."))
+            ? ActionOutcome.Refused(EngineText("engine.stepWouldChangeRecordsMore", count, MaxUpdatedRecords))
             : null;
 
     /// <summary>

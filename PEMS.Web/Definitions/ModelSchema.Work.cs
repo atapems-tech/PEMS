@@ -55,8 +55,7 @@ public static partial class ModelSchemaApplier
             if (await ReadingAsync(where, () => PlacedAsync(services, db, read, ct)) is not { Ok: true, Found: { } model }) return;
             if (model.Adopted && model.Store is null && services.GetService<EntityCatalog>() is not null)
             {
-                _problems.Add(Both($"model {model.Module}.{model.Slug}: its table or an old column it names is not found, "
-                + "so its new fields have no column.", $"مدل {model.Module}.{model.Slug}: جدول یا ستون پیشینش پیدا نشد، پس فیلدهای تازه‌اش ستونی ندارند."));
+                _problems.Add(EngineBoth("model.modelItsTableOrOld", model.Module, model.Slug));
                 return;
             }
             var (found, existing) = schemaExists || model.Adopted ? await ReadingAsync(where, () => ReadAsync(db, model, ct)) : (true, null);

@@ -133,7 +133,7 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
 public sealed class MailCheckStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "mail.check";
-    public static readonly TranslatableText Off = Msg("Email is switched off on this server.", "ایمیل روی این سرور خاموش است.");
+    public static TranslatableText Off => EngineText("record.emailSwitchedOffOnServer");
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
         => (parameters ?? []).Select(p => DefinitionFieldError.Unknown("/" + p.Key, $"'{p.Key}' is not a parameter of mail.check (it has none).")).ToList();
@@ -206,8 +206,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
             $"SELECT TOP ({(MaxRows + 1).ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};",
             parameters, ["id"], ct);
         if (rows.Count > MaxRows)
-            return ActionOutcome.Refused(Msg(
-                $"This step would send more than {MaxRows} messages; it is refused.", $"این گام بیش از {MaxRows} پیام می‌فرستاد؛ پذیرفته نشد."));
+            return ActionOutcome.Refused(EngineText("record.stepWouldSendMoreThan", MaxRows));
 
         var carried = RecordMailSpec.Carried(p);
         var key = type.Key;

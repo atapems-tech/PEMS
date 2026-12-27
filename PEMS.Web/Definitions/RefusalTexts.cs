@@ -6,6 +6,7 @@ using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -110,7 +111,7 @@ public static class RefusalTexts
     /// the model.</summary>
     public static async Task<IReadOnlySet<string>> HiddenAsync(IServiceProvider services, RecordType type, CancellationToken ct)
     {
-        var roles = services.GetService<ICurrentUserContext>()?.Roles ?? [];
+        var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
         return roles.Count == 0 || await RecordAccess.CanReadAsync(services, type, roles, ct) ? type.HiddenFrom(roles) : All(type);
     }
 
@@ -121,7 +122,7 @@ public static class RefusalTexts
     public static async Task<IReadOnlySet<string>> HiddenOfAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int? id, string? userName,
         CancellationToken ct)
     {
-        var roles = services.GetService<ICurrentUserContext>()?.Roles ?? [];
+        var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
         var seen = roles.Count == 0 ? type is { RowAccess: null, RowGrant: null }
             : await RecordAccess.ReaderAsync(services, type, null, roles, ct) is { } reader
                 && (id is { } one ? await RecordRowAccess.CanSeeAsync(db, reader, one, roles, userName, ct) : RecordRowAccess.Reaches(reader, roles));
@@ -142,30 +143,29 @@ public static class RefusalTexts
     public static ActionOutcome NotFound(this RecordType type)
     {
         string Of(string language) => type.Title?.Texts.GetValueOrDefault(language) is { Length: > 0 } title ? title + ": " : "";
-        return ActionOutcome.Refused(Msg(Of("en") + "The record no longer exists.", Of("fa") + "رکورد دیگر وجود ندارد."));
+        return ActionOutcome.Refused(EngineText("refusal.recordNoLongerExists", Msg(Of("en"), Of("fa"))));
     }
 
     /// <summary>The record is not as it was when it was read: another user or a second click came first.</summary>
-    public static readonly TranslatableText Stale = Msg(
-        "The record was changed meanwhile; reload and try again.", "رکورد هم‌زمان تغییر کرد؛ دوباره بارگذاری کنید و دوباره تلاش کنید.");
+    public static TranslatableText Stale => EngineText("refusal.recordChangedMeanwhileReloadTry");
 
-    public static readonly TranslatableText NotSetUp = Msg("The action is not set up.", "کنش درست تنظیم نشده است.");
-    public static readonly TranslatableText NotPermitted = Msg("You may not do this.", "اجازه‌ی انجام این کار را ندارید.");
-    public static readonly TranslatableText Gone = Msg("The record no longer exists.", "رکورد دیگر وجود ندارد.");
-    public static readonly TranslatableText Missing = Msg("The record is missing.", "رکورد مشخص نیست.");
-    public static readonly TranslatableText NotValid = Msg("The value is not valid.", "مقدار معتبر نیست.");
-    public static readonly TranslatableText Required = Msg("This field is required.", "این فیلد الزامی است.");
-    public static readonly TranslatableText Exists = Msg("This already exists.", "این مورد از قبل وجود دارد.");
-    public static readonly TranslatableText InUse = Msg("This record is in use and cannot be deleted.", "این رکورد در حال استفاده است و حذف نمی‌شود.");
+    public static TranslatableText NotSetUp => EngineText("refusal.actionNotSetUp");
+    public static TranslatableText NotPermitted => EngineText("refusal.youMayNotDo");
+    public static TranslatableText Gone => EngineText("refusal.recordNoLongerExists2");
+    public static TranslatableText Missing => EngineText("refusal.recordMissing");
+    public static TranslatableText NotValid => EngineText("refusal.valueNotValid");
+    public static TranslatableText Required => EngineText("refusal.fieldRequired");
+    public static TranslatableText Exists => EngineText("refusal.alreadyExists");
+    public static TranslatableText InUse => EngineText("refusal.recordUseCannotDeleted");
 
     /// <summary>The refusal under the separation of duties: the reason the decision gives, else the standard one.</summary>
     public static TranslatableText Sod(AccessDecision decision) => string.IsNullOrWhiteSpace(decision.Detail)
-        ? Msg("Under the separation-of-duties policy you may not do this.", "طبق سیاست تفکیک وظایف، این اقدام برای شما مجاز نیست.")
+        ? EngineText("refusal.underSeparationDutiesPolicyYou")
         : TranslatableText.Literal(decision.Detail);
 
     /// <summary>The refusal of a step that does not leave the record's status, for a caller that has no record.</summary>
     public static TranslatableText NotAvailable { get;
-        } = Msg("This step is not available at the record's current status.", "این گام در وضعیت فعلی رکورد در دسترس نیست.");
+        } = EngineText("refusal.stepNotAvailableAtRecord");
 
     /// <summary>
     /// The refusal of <paramref name="steps"/> for a record in <paramref name="current"/>: it names the status and the statuses a step leaves, by their titles.
@@ -181,8 +181,7 @@ public static class RefusalTexts
             return NotAvailable;
         string Titles(string culture, string comma) => string.Join(comma, from.Select(s => $"«{s.Title(culture)}»"));
         string Now(string culture) => flow.Status(current)?.Title(culture) ?? current ?? "";
-        return Msg($"This step is not available at the status «{Now("en")}» of the record; it is taken from {Titles("en", ", ")}.",
-            $"این گام در وضعیت فعلی رکورد، «{Now("fa")}»، در دسترس نیست؛ از وضعیت {Titles("fa", "، ")} انجام می‌شود.");
+        return EngineText("refusal.stepNotAvailableAtStatus", Msg(Now("en"), Now("fa")), Msg(Titles("en", ", "), Titles("fa", "، ")));
     }
 
     /// <summary>Several refusals as one text, each once, in their order (a joined one counts by its parts); null for none.</summary>

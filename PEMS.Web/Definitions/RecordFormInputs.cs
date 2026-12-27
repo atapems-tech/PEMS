@@ -61,7 +61,7 @@ public static class RecordFormInputs
             if (row.GetValueOrDefault(field.Name) is not string text || Equals(text, current?.GetValueOrDefault(field.Name))
                 || ModelReferences.Parse(text) is not { } owner) continue;
             if (await MayEditAsync(services, db, owner, roles, userName, ct)) continue;
-            var refusal = Msg("You may not attach this to that record.", "اجازه‌ی پیوست کردن به آن رکورد را ندارید.");
+            var refusal = EngineText("record.youMayNotAttachRecord");
             var formField = (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => Str(m.Value) == field.Name).Key;
             return formField is null ? ActionOutcome.Refused(refusal) : ActionOutcome.Refused(formField, refusal);
         }

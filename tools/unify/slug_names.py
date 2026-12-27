@@ -23,7 +23,7 @@ def slugs_of(fields: list[dict]) -> dict[str, str]:
     out, taken = {}, {kebab(f["name"]) for f in fields} | set(SYSTEM.values())
     for f in fields:
         slug = kebab(f["name"])
-        short = slug[:-3] if f["type"] == "lookup" and slug.endswith("-id") else slug
+        short = slug[:-3] if f.get("type") == "lookup" and slug.endswith("-id") else slug
         out[f["name"]] = short if short == slug or short not in taken else slug
         taken.add(out[f["name"]])
     return out
@@ -122,8 +122,9 @@ def signed(n: Names, record: str, name: str) -> str:
 
 
 def measure(n: Names, record: str, m: dict, at: str) -> dict:
-    only(m, {"name", "fn", "field", "of", "by", "expr", "settings"}, at + ": a measure")
-    return {k: n.field(record, v) if k == "field" else n.expression(v, record, m.get("settings")) if k == "expr" else n.key(v) if k == "settings" else v
+    only(m, {"name", "fn", "field", "of", "by", "expr", "settings", "where"}, at + ": a measure")
+    return {k: n.field(record, v) if k == "field" else n.where(v, record) if k == "where"
+        else n.expression(v, record, m.get("settings")) if k == "expr" else n.key(v) if k == "settings" else v
         for k, v in m.items()}
 
 
@@ -151,5 +152,11 @@ def row_access(n: Names, own: str, given):
         return {**r, **({"where": n.where(r["where"], own)} if "where" in r else {})}
     if isinstance(given, list):
         return [one(r) for r in given]
-    only(given, {"default", "rules"}, own + ".rowAccess")
-    return {**given, "rules": [one(r) for r in given["rules"]]}
+    only(given, {"default", "rules", "grant"}, own + ".rowAccess")
+    return {**given, "rules": [one(r) for r in given["rules"]], **({"grant": grant(n, own, given["grant"])} if "grant" in given else {})}
+
+
+def grant(n: Names, own: str, g: dict) -> dict:
+    """The grant of a row: its field, or the field `through` of the row a lookup points to."""
+    only(g, {"field", "through", "source"}, own + ".rowAccess.grant")
+    return {**g, "field": n.field(own, g["field"]), **({"through": n.field(n.target(own, g["field"]), g["through"])} if "through" in g else {})}

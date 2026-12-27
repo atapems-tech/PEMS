@@ -38,6 +38,9 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     /// <summary>Whether a definition names a setting.</summary>
     public static bool Asks(string? json) => json is not null && Setting().IsMatch(json);
 
+    /// <summary>Whether <paramref name="text"/> is one setting and nothing else.</summary>
+    public static bool IsSetting(string? text) => text is not null && Setting().Match(text) is { Success: true } found && found.Length == text.Length;
+
     /// <summary>A copy of <paramref name="node"/> with every setting replaced by its <paramref name="value"/>; one that has none is empty. Pure.
     /// (<see cref="PemsJson.Options"/> writes an apostrophe as it is.)</summary>
     public static JsonNode Filled(JsonNode node, Func<string, string, object?> value)

@@ -67,7 +67,7 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
         if (Str(p?["prefix"]) is not { } prefix) return ActionOutcome.NotSetUp;
         var field = Str(p?["field"]) ?? "key";
         var key = invocation.Values.GetValueOrDefault(field);
-        if (!KeyAllowed(prefix, key)) return ActionOutcome.Refused(field, Msg("This file cannot be downloaded here.", "این فایل از اینجا قابل دریافت نیست."));
+        if (!KeyAllowed(prefix, key)) return ActionOutcome.Refused(field, EngineText("file.fileCannotDownloadedHere"));
 
         using var scope = ActionScope.Open(scopes);
         if (p?["authorizeBy"] is JsonObject authorize)
@@ -80,17 +80,17 @@ public sealed class FileDownloadAction(IServiceScopeFactory scopes) : Definition
             var owner = await data.QueryAsync(Str(authorize["dataSource"])!, query, invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
             // not found, not allowed or no record of this user's view owns the file: the same answer, so nothing is revealed
             if (owner.Status != DataStatus.Ok || (owner.Items?.Count ?? 0) == 0)   
-                return ActionOutcome.Refused(field, Msg("This file cannot be downloaded here.", "این فایل از اینجا قابل دریافت نیست."));
+                return ActionOutcome.Refused(field, EngineText("file.fileCannotDownloadedHere"));
         }
         var storage = scope.ServiceProvider.GetRequiredService<IFileStorageService>();
-        if (!await storage.ExistsAsync(key!)) return ActionOutcome.Refused(field, Msg("The file was not found.", "فایل پیدا نشد."));
+        if (!await storage.ExistsAsync(key!)) return ActionOutcome.Refused(field, EngineText("file.fileNotFound"));
 
         var limit = (WholeNumber(p?["maxMb"]) ?? DefaultMaxMb) * 1024L * 1024L;
         await using var stream = await storage.OpenReadAsync(key!);
         using var buffer = new MemoryStream();
         await stream.CopyToAsync(buffer, ct);
         if (buffer.Length > limit)
-            return ActionOutcome.Refused(field, Msg("The file is too large to download here.", "حجم فایل برای دریافت از اینجا بیش از حد است."));
+            return ActionOutcome.Refused(field, EngineText("file.fileTooLargeDownloadHere"));
 
         var name = UploadPolicy.SafeFileName(Str(p?["fileName"]) ?? invocation.Values.GetValueOrDefault("fileName") ?? Path.GetFileName(key!));
         return ActionOutcome.Download(new FileResult(buffer.ToArray(), name, UploadPolicy.ContentTypeFor(name), IsInline(p)));

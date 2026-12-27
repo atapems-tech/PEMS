@@ -34,7 +34,7 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
             ["boxes"] = new JsonArray(statuses.Select(s => (JsonNode?)Box(view, s.Item, s.At, first, addresses)).ToArray()),
             ["steps"] = new JsonArray(Items(view, "transitions").Select(t => (JsonNode?)Step(view, t.Item, t.At, addresses)).ToArray()),
             ["joinUrl"] = view.Address(addresses.GetValueOrDefault("joinUrl")),
-            ["start"] = view.Address(addresses.GetValueOrDefault("firstUrl")) is { } url ? Start(url, view.Say("Add the first status", "افزودن نخستین وضعیت"))
+            ["start"] = view.Address(addresses.GetValueOrDefault("firstUrl")) is { } url ? Start(url, view.Say(EngineText("flow.addFirstStatus")))
                 : null,
         };
     }
@@ -51,8 +51,8 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
         {
             ["key"] = slug, ["label"] = view.TextOf(status["title"])
                 ?? slug, ["tone"] = FlowPicture.ToneOf(status, begins), ["first"] = begins, ["final"] = ends, ["muted"] = retired,
-            ["note"] = retired ? view.Say("no longer used", "دیگر به کار نمی‌رود") : begins
-                ? view.Say("records start here", "رکوردها از اینجا آغاز می‌شوند") : ends ? view.Say("end", "پایان") : null,
+            ["note"] = retired ? view.Say(EngineText("flow.noLongerUsed")) : begins
+                ? view.Say(EngineText("flow.recordsStartHere")) : ends ? view.Say(EngineText("flow.end")) : null,
             ["url"] = view.Address(addresses.GetValueOrDefault("boxUrl"), ("slug", slug)), ["addUrl"] = retired ? null
                 : view.Address(addresses.GetValueOrDefault("addUrl"), ("slug", slug)),
             ["problem"] = view.ProblemAt("/statuses/" + at),
@@ -77,8 +77,8 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
     {
         var parts = new List<string>();
         if ((step["roles"] as JsonArray ?? []).Select(Str).OfType<string>().ToList() is { Count: > 0 } roles) parts.Add(view.Join(roles));
-        if (ConditionRows.Read(Str(step["condition"])) is not { Rows.Count: 0 }) parts.Add(view.Say("with its condition", "با شرط"));
-        if (step["effects"] is JsonArray { Count: > 0 } effects) parts.Add(view.Say("effects after it", "اثر پس از آن") + ": " + effects.Count);
+        if (ConditionRows.Read(Str(step["condition"])) is not { Rows.Count: 0 }) parts.Add(view.Say(EngineText("flow.itsCondition")));
+        if (step["effects"] is JsonArray { Count: > 0 } effects) parts.Add(view.Say(EngineText("flow.effectsAfter")) + ": " + effects.Count);
         return parts.Count == 0 ? null : view.Join(parts);
     }
 }

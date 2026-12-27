@@ -53,8 +53,8 @@ public static class RecordImportLookups
             var found = list.Where(c => c.Active
                 && (StagedImportClassifier.SameText(c.Code, text) || StagedImportClassifier.SameText(c.Name, text)
                 || c.Aliases?.Any(a => StagedImportClassifier.SameText(a, text)) == true)).Take(2).ToList();
-            if (found.Count == 0) return (cells, Msg($"\"{text}\" was not found or is inactive", $"«{text}» یافت نشد یا غیرفعال است"));
-            if (found.Count > 1) return (cells, Msg($"\"{text}\" fits several rows", $"«{text}» با چند ردیف جور است"));
+            if (found.Count == 0) return (cells, EngineText("record.notFoundOrInactive", text));
+            if (found.Count > 1) return (cells, EngineText("record.fitsSeveralRows", text));
             resolved[i] = found[0].Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
         return (resolved, null);

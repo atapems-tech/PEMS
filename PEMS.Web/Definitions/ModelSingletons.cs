@@ -16,8 +16,7 @@ public static class ModelSingletons
     public const string Property = "singleton";
     private const string Count = "active";
 
-    private static readonly TranslatableText Second = Msg("These settings have one active row; "
-        + "edit it instead of adding another.", "این تنظیمات یک ردیف فعال دارد؛ به‌جای افزودن ردیف دیگر، همان را ویرایش کنید.");
+    private static TranslatableText Second => EngineText("model.theseSettingsHaveOneActive");
 
     /// <summary>Whether a model payload is a singleton.</summary>
     public static bool IsSingleton(JsonObject root) => On(root[Property]);
@@ -25,9 +24,9 @@ public static class ModelSingletons
     /// <summary>The definition check: <c>singleton</c> is true or false, and a singleton has no workflow.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
-        var on = errors.ExpectFlag(root[Property], "/" + Property, Both("singleton is true or false.", "singleton مقدار true یا false است."));
+        var on = errors.ExpectFlag(root[Property], "/" + Property, EngineBoth("model.singletonTrueOrFalse"));
         if (on && root["workflow"] is not null)
-            errors.Overlap("/" + Property, Both("A singleton settings model has no workflow.", "مدل تنظیماتِ تک‌ردیفی گردش کار ندارد."));
+            errors.Overlap("/" + Property, EngineBoth("model.singletonSettingsModelNoWorkflow"));
     }
 
     /// <summary>The counts rule the engine adds to a singleton <paramref name="key"/>: a save refused while another active row exists.</summary>

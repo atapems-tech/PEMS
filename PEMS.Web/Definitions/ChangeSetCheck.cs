@@ -58,15 +58,15 @@ public sealed record DraftsCheck(IReadOnlyList<ChangeSetFinding> Findings, IRead
 /// <summary>What an action on a set did, in both languages.</summary>
 public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
 {
-    public static ChangeSetOutcome Done(string en, string fa) => new(true, new(en, fa));
-
-    public static ChangeSetOutcome Refused(string en, string fa) => new(false, new(en, fa));
-
     /// <summary>Done, with an engine text of default-texts.json.</summary>
     public static ChangeSetOutcome Done(ChangeSetText message) => new(true, message);
 
+    public static ChangeSetOutcome Done(TranslatableText message) => new(true, ChangeSetText.From(message));
+
     /// <summary>Refused, with an engine text of default-texts.json.</summary>
     public static ChangeSetOutcome Refused(ChangeSetText message) => new(false, message);
+
+    public static ChangeSetOutcome Refused(TranslatableText message) => new(false, ChangeSetText.From(message));
 }
 
 /// <summary>The check of a change set (see the note at the top of ChangeSets.cs): validation, impact, preview and the planned SQL.</summary>

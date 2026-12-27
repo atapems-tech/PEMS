@@ -84,8 +84,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
             var parts = path.Split('.');
             var lookup = Named(fields, parts[0]);
             if (Str(lookup?["type"]) != "lookup")   // {field:x.id} on any lookup
-                errors.UnknownField(at, Both($"The token {{field:{path}}} starts with a lookup of the model to a model ({{field:x.id}}: "
-                    + "any lookup).", $"توکن {{field:{path}}} با فیلد ارجاعیِ مدل به یک مدل آغاز می‌شود."));
+                errors.UnknownField(at, EngineBoth("model.tokenFieldStartsLookupModel", path));
         }
     }
 
@@ -173,23 +172,22 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         var toModel = Str(field["type"]) == "lookup";
         if (!toModel || node is not JsonObject { Count: > 0 } filter)
         {
-            errors.WrongType(at, Both("filter is for a lookup field to a model: "
-                + "{ target field: own field }, 1 to 3 entries.", "filter برای فیلد ارجاعی به یک مدل است: { فیلد مقصد: فیلد خود }، 1 تا 3 مورد."));
+            errors.WrongType(at, EngineBoth("model.filterLookupFieldModelTarget"));
             return;
         }
         if (filter.Count > MaxFilters)
-            errors.Add(new(at, "too-many", "Def_Err_Range", Both($"A filter has at most {MaxFilters} entries.", $"filter حداکثر {MaxFilters} مورد دارد.")));
+            errors.Add(new(at, "too-many", "Def_Err_Range", EngineBoth("model.filterAtMostEntries", MaxFilters)));
         var own = Str(field["slug"]);
         foreach (var (targetField, value) in filter)
         {
             var here = $"{at}/{targetField}";
             if (!Slug.IsValid(targetField))
                 errors.Add(new(here, "slug", "Def_Err_Type",
-                    Both("A filter names a field slug of the target model.", "filter نام فیلدی از مدل مقصد را می‌آورد.")));
+                    EngineBoth("model.filterNamesFieldSlugTarget")));
             var by = Str(value);
-            if (by is null || !slugs.Contains(by)) errors.UnknownField(here, Both($"'{by}' is not a field of the model.", $"«{by}» فیلدی از این مدل نیست."));
+            if (by is null || !slugs.Contains(by)) errors.UnknownField(here, EngineBoth("model.notFieldModel2", by));
             else if (by == own)
-                errors.Add(new(here, "self-reference", "Def_Err_Type", Both("A lookup is not filtered by itself.", "یک فیلد ارجاعی با خودش پالایش نمی‌شود.")));
+                errors.Add(new(here, "self-reference", "Def_Err_Type", EngineBoth("model.lookupNotFilteredByItself")));
         }
     }
 

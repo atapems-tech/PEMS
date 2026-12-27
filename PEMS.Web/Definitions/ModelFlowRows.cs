@@ -30,7 +30,7 @@ public static class ModelFlowRows
     private static readonly CatalogInputs Properties = CatalogInputs.Of("flow.rows");
     private static readonly CatalogInputs StatusProperties = CatalogInputs.Of("flow.rows.statuses");
     private static readonly CatalogInputs TransitionProperties = CatalogInputs.Of("flow.rows.transitions");
-    public static readonly TranslatableText NoInitial = Msg("The scope has no active initial status.", "این دامنه وضعیت آغازین فعال ندارد.");
+    public static TranslatableText NoInitial => EngineText("model.scopeNoActiveInitialStatus");
 
     public static string StatusSlug(int id) => "s" + id.ToString(CultureInfo.InvariantCulture);
     public static string TransitionSlug(int from, int to) => StatusSlug(from) + "-" + StatusSlug(to);
@@ -247,7 +247,7 @@ public static class ModelFlowRows
         comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
         if (comment is { Length: > ModelFlows.MaxComment })
             return ActionOutcome.Refused("comment",
-                Msg($"The comment has at most {ModelFlows.MaxComment} characters.", $"توضیح حداکثر {ModelFlows.MaxComment} نویسه است."));
+                EngineText("model.commentAtMostCharacters", ModelFlows.MaxComment));
         var stored = RecordLookups.Id(row.GetValueOrDefault(field.Name));
         if (Changes(type, rows, resolved.Flow, StatusId(current) is { } fromId ? resolved.Statuses.GetValueOrDefault(fromId)
             : null, resolved.Statuses[toId.Value], invocation.UserName) is not { } changes) return notSetUp;

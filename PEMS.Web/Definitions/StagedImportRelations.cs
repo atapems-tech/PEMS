@@ -199,7 +199,7 @@ public static class StagedImportRelations
             var (status, items) = await GridRows.EveryAsync(executor, Str(spec["source"])!, invocation.Culture, invocation.Roles, invocation.UserName, "core",
                 ct, ExportFiles.SheetRows);
             if (status is not (DataStatus.Ok or DataStatus.Forbidden))
-                return ([], Msg($"The sheet \"{name}\" of the template cannot be written whole.", $"برگه «{name}» قالب را نمی‌توان کامل نوشت."));
+                return ([], EngineText("stagedImport.sheetTemplateCannotWrittenWhole", name));
             var rows = items.Select(GridRows.Of)
                 .Select(r => (IReadOnlyList<string>)columns.Select(c => r.GetValueOrDefault(c.Field) switch { true => "Yes", false => "No",
                 var v => EntityJson.Show(v) }).ToList()).ToList();

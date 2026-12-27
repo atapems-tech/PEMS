@@ -84,7 +84,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             .Take(MaxReasons)) + (failedLabels.Count > MaxReasons ? " ..." : "");
         var text = ((choice is null ? null : (parameters?["results"] as JsonObject)?[choice])
             ?? parameters?["result"])?.Deserialize<TranslatableText>(PemsJson.Options)
-            ?? Msg("{done} done, {failed} failed: {failedLabels}", "{done} انجام شد، {failed} ناموفق: {failedLabels}");
+            ?? EngineText("record.doneDoneFailedFailedFailedlabels");
         string Fill(string t) => t.Replace("{done}", done.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{failed}", failedLabels.Count.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{failedLabels}", string.Join(", ", failedLabels), StringComparison.Ordinal);
@@ -99,12 +99,12 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         if (p is null || p["actions"] is not JsonObject actions) return ActionOutcome.NotSetUp;
         var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax ? m : DefaultMax;
         var ids = Ids(invocation.Values.GetValueOrDefault(Str(p["ids"]) ?? ""));
-        if (ids is null || ids.Count == 0) return ActionOutcome.Refused(Msg("Select at least one row.", "دست‌کم یک ردیف را انتخاب کنید."));
-        if (ids.Count > max) return ActionOutcome.Refused(Msg($"At most {max} rows can be changed at once.", $"حداکثر {max} ردیف را می‌توان یک‌جا تغییر داد."));
+        if (ids is null || ids.Count == 0) return ActionOutcome.Refused(EngineText("record.selectAtLeastOneRow"));
+        if (ids.Count > max) return ActionOutcome.Refused(EngineText("record.atMostRowsCanChanged", max));
         var choice = invocation.Values.GetValueOrDefault(Str(p["choose"]) ?? "") ?? "";
         if (Str(actions[choice]) is not { } actionKey)
             return ActionOutcome.Refused(p["unknown"]?.Deserialize<TranslatableText>(PemsJson.Options)
-                ?? Msg("This action is not known.", "این کنش شناخته‌شده نیست."));
+                ?? EngineText("record.actionNotKnown"));
 
         var passed = Passed(p, invocation);
         var failed = new List<int>();

@@ -324,16 +324,16 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         return null;
     }
 
-    private static ActionOutcome NotValid(string? name) => ActionOutcome.Refused(Msg($"The value of '{name}' is not valid.", $"مقدار «{name}» معتبر نیست."));
+    private static ActionOutcome NotValid(string? name) => ActionOutcome.Refused(EngineText("operation.valueNotValid", name));
 
-    private static ActionOutcome Missing(string? name) => ActionOutcome.Refused(Msg($"'{name}' is required.", $"«{name}» الزامی است."));
+    private static ActionOutcome Missing(string? name) => ActionOutcome.Refused(EngineText("engine.required", name));
 
     /// <summary>What the operation answered: (bool Success, string? Error), an <see cref="OperationAnswer"/> or a bool; anything else is a success.</summary>
     private static ActionOutcome OutcomeOf(IServiceProvider services, object? answer) => answer switch
     {
         OperationAnswer told => told.Success ? ActionOutcome.Done(AnswerText(told))
-            : ActionOutcome.Refused(AnswerText(told) ?? Msg("The operation was refused.", "عملیات پذیرفته نشد.")),
-        bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(Msg("The operation was refused.", "عملیات پذیرفته نشد.")),
+            : ActionOutcome.Refused(AnswerText(told) ?? EngineText("operation.operationRefused")),
+        bool ok => ok ? ActionOutcome.Done() : ActionOutcome.Refused(EngineText("operation.operationRefused")),
         ITuple t when t.Length >= 2 && t[0] is bool success => success ? ActionOutcome.Done()
             : ActionOutcome.Refused(TranslatableText.Literal(t[1] as string ?? "The operation was refused.")),
         // the id a command created is {result} in the redirect

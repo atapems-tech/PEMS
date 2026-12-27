@@ -64,9 +64,9 @@ public sealed record FileReading(bool Success, string? Error = null)
     public Dictionary<string, List<Dictionary<string, object?>>> Lists { get; init; } = [];
     public List<string> Warnings { get; init; } = [];
 
-    public static FileReading Failed(string en, string fa) => new(false, Say(en, fa));
+    public static FileReading Failed(TranslatableText why) => new(false, Say(why));
 
-    public static string Say(string en, string fa) => Msg(en, fa).Resolve(CultureInfo.CurrentUICulture) ?? en;
+    public static string Say(TranslatableText text) => text.Resolve(CultureInfo.CurrentUICulture);
 
     public static string? Text(IReadOnlyDictionary<string, object?> row, string? column)
         => column is not null && Convert.ToString(row.GetValueOrDefault(column), CultureInfo.InvariantCulture) is { } text && !string.IsNullOrWhiteSpace(text)

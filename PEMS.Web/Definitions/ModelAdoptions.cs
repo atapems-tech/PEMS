@@ -45,8 +45,7 @@ public static partial class ModelAdoptions
     public static bool LacksActive(RecordType type) => type.Adopt?.Absent.Contains("is-active") == true;
 
     /// <summary>The refusal of switching off a record whose table has no active column.</summary>
-    public static readonly TranslatableText NoActive = Msg(
-        "These records cannot be switched off: their table has no active column.", "این رکوردها غیرفعال نمی‌شوند: جدول آن‌ها ستون فعال ندارد.");
+    public static TranslatableText NoActive => EngineText("model.theseRecordsCannotSwitchedOff");
 
     /// <summary>
     /// the expression that reads a field of a side row. The inner select renames the side table's columns, so the unqualified <paramref name="parentKey"/>

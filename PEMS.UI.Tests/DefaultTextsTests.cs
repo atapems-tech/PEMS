@@ -66,6 +66,25 @@ public sealed class DefaultTextsTests
         Assert.Throws<KeyNotFoundException>(() => DefaultTexts.Text("no.such.text"));
     }
 
+    /// <summary>SCRUM-1445: a changed text stands before the shipped one, a language left out keeps its words, and one that cannot be filled is not
+    /// used.</summary>
+    [Fact]
+    public void An_administrator_changes_an_engine_text_by_its_key()
+    {
+        const string Key = "package.refused";
+        try
+        {
+            DefaultTexts.Change(new Dictionary<string, TranslatableText> { [Key] = TranslatableText.Of(("en", "No: {0}")), ["no.such.text"] = "x" });
+            var text = DefaultTexts.Format(Key, "why");
+            Assert.Equal("No: why", text.Texts["en"]);
+            Assert.Equal(DefaultTexts.In(DefaultTexts.Shipped(Key)!, "fa").Replace("{0}", "why"), text.Texts["fa"]);
+            Assert.Null(DefaultTexts.Find("no.such.text"));
+            DefaultTexts.Change(new Dictionary<string, TranslatableText> { [Key] = TranslatableText.Of(("en", "No: {7}")) });
+            Assert.Equal(DefaultTexts.In(DefaultTexts.Shipped(Key)!, "en").Replace("{0}", "why"), DefaultTexts.Format(Key, "why").Texts["en"]);
+        }
+        finally { DefaultTexts.Change(new Dictionary<string, TranslatableText>()); }
+    }
+
     /// <summary>SCRUM-1279: every key the engines ask for (<c>DefaultTexts.Text/Format/Find</c>, <c>ChangeSetText.Of</c>, the action conventions' <c>Std</c>) is in the resource.
     /// A key built from a prefix and a value (<c>changeSet.status.*</c>, <c>migrator.action.*</c>, ...) is checked for every value of its constants
     /// or enum by <c>PEMS.Tests.Definitions.DefaultTextPrefixKeysTests</c>, which sees the types of PEMS.Web.</summary>
@@ -75,7 +94,7 @@ public sealed class DefaultTextsTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Web", "Views"))) dir = dir.Parent;
         Assert.NotNull(dir);
-        var call = new Regex(@"(?:DefaultTexts\.(?:Text|Format)|ChangeSetText\.Of|\bStd)\(""([A-Za-z0-9.]+)""");
+        var call = new Regex(@"(?:DefaultTexts\.(?:Text|Format)|ChangeSetText\.Of|\bStd|\bEngine(?:Text|Json|Both))\(""([A-Za-z0-9.]+)""");
         var asked = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var project in new[] { "PEMS.Web", "PEMS.UI", "PEMS.UI.Abstractions" })
             foreach (var file in Directory.EnumerateFiles(Path.Combine(dir!.FullName, project), "*.cs", SearchOption.AllDirectories))

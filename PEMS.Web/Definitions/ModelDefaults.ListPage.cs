@@ -86,7 +86,7 @@ public static partial class ModelDefaults
             rowActions.Add(new JsonObject
             {
                 ["key"] = "delete", ["url"] = "/a/" + model.Key + ".delete", ["method"] = "post", ["tone"] = "danger",
-                ["confirm"] = T($"Delete this {Lang(model.Title, "en")} row?", $"این ردیف «{Lang(model.Title, "fa")}» حذف شود؟"),
+                ["confirm"] = EngineJson("model.deleteRow", Msg(Lang(model.Title, "en"), Lang(model.Title, "fa"))),
                 ["permission"] = model.DeletePermission,
             });
         return rowActions;

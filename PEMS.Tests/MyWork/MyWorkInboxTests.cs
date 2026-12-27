@@ -179,13 +179,6 @@ public class MyWorkInboxTests
 
     // ---------------------------------------------------------------- controller: identity comes from the server principal
 
-    private sealed class Ctxt : ICurrentUserContext
-    {
-        public int? UserId { get; init; }
-        public int? EmployeeId { get; init; }
-        public IReadOnlyList<string> Roles { get; init; } = Array.Empty<string>();
-    }
-
     private sealed class SpyMyWork : IMyWorkService
     {
         public (int Emp, string[] Roles, string? Module, bool Overdue, bool Personal, int Page, int Size)? Last;

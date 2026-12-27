@@ -118,8 +118,8 @@ public static partial class StagedImportClassifier
         IReadOnlyList<JsonObject> Derive, bool Keyed, bool FromRepeat, JsonObject Spec);
 
     /// <summary>Adds a message in both languages.</summary>
-    private static void Say(this List<Message> messages, string? field, string code, string level, string en, string fa)
-        => messages.Add(new(field, code, level, Msg(en, fa)));
+    private static void Say(this List<Message> messages, string? field, string code, string level, TranslatableText text)
+        => messages.Add(new(field, code, level, text));
 
     private sealed record KeyPart(string? Field, string? Date, IReadOnlyList<string>? Coalesce);
 

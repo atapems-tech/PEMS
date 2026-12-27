@@ -28,7 +28,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
 
     private static readonly Regex FolderRegex = new("^[a-z0-9][a-z0-9/_-]{0,60}$", RegexOptions.Compiled);
 
-    internal static TranslatableText LockedFields => Msg("You may not fill some of the imported fields.", "اجازه‌ی پر کردن برخی از فیلدهای ایمپورت را ندارید.");
+    internal static TranslatableText LockedFields => EngineText("stagedImport.youMayNotFillSome");
 
     /// <summary><c>permissions.stage</c>. The parameters of this action are the profile itself.</summary>
     public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -65,16 +65,15 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         ActionOutcome Refused(string en, string fa) => ActionOutcome.Refused(fileField, Msg(en, fa));
 
         var file = invocation.Files?.FirstOrDefault(f => f.Field == fileField);
-        if (file is null || file.Length == 0) return Refused("Choose an .xlsx or .csv file.", "یک فایل اکسل (.xlsx) یا CSV انتخاب کنید.");
+        if (file is null || file.Length == 0) return Refused(EngineText("stagedImport.chooseXlsxOrCsvFile"));
         var ext = UploadPolicy.ExtensionOf(file.FileName);
         var textRows = StagedImportTextRows.Spec.From(p);   // a profile that finds its rows in the text of a PDF
-        if (textRows is not null && ext != StagedImportTextRows.Extension) return Refused("Choose a PDF file.", "یک فایل PDF انتخاب کنید.");
+        if (textRows is not null && ext != StagedImportTextRows.Extension) return Refused(EngineText("stagedImport.choosePdfFile"));
         if (textRows is null && ext is not (".xlsx" or ".xlsm" or ".csv"))
-            return Refused(
-                "Only .xlsx, .xlsm or .csv files are accepted for staged import.", "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند.");
+            return Refused(EngineText("stagedImport.onlyXlsxXlsmOrCsv"));
         var kind = textRows is not null ? UploadProfile.Pdf : ext == ".csv" ? UploadProfile.Csv : UploadProfile.Spreadsheet;
         var check = await guard.CheckAsync(kind, file.FileName, file.ContentType, file.Length, file.Open, ct);
-        if (!check.Ok) return Refused("The uploaded file failed security validation.", "فایل بارگذاری‌شده در بررسی امنیتی رد شد.");
+        if (!check.Ok) return Refused(EngineText("stagedImport.uploadedFileFailedSecurityValidation"));
 
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;
@@ -134,7 +133,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         if (specs.Count == 0) return (null, null);
 
         static TranslatableText Unreadable(string name)
-            => Msg($"The list of the field {name} cannot be read for the import.", $"فهرست فیلد {name} برای ایمپورت خوانده نمی‌شود.");
+            => EngineText("stagedImport.listFieldCannotReadImport", name);
         var result = new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>(StringComparer.Ordinal);
         var entities = new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>());
         foreach (var (key, type, name, spec) in specs)
@@ -151,7 +150,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             }
             if (await registry.GetAsync(listKey, ct) is not { } list) return (null, Unreadable(name));
             if (!await RecordAccess.CanReadAsync(services, list, roles, ct))
-                return (null, Msg($"You may not read the list of the field {name}.", $"اجازه‌ی خواندن فهرست فیلد {name} را ندارید."));
+                return (null, EngineText("stagedImport.youMayNotReadList", name));
             if (StagedImportConfirm.AgreeNames(spec).Any(n => list.Field(n) is null)) return (null, Unreadable(name));
             result[key] = StagedImportUse.Normalised(await ListAsync(db, list, spec, ct), spec);
         }
@@ -192,7 +191,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         {
             if (node is not JsonObject g || g["recordType"] is null) continue;   // a group without a record type has no type to read
             if (await registry.GetAsync(Str(g["recordType"]), ct) is not { } type)
-                return (types, Msg($"The record type of the group {name} is not available.", $"نوع رکورد گروه {name} در دسترس نیست."));
+                return (types, EngineText("stagedImport.recordTypeGroupNotAvailable", name));
             types[name] = type;
         }
         return (types, null);

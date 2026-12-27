@@ -148,7 +148,7 @@ public static class EntityJson
         var ctx = RuleContext(row, values, user);
         foreach (var r in rules.OfType<JsonObject>())
             if (ExpressionCompiler.Compile(Str(r["when"])!, RuleRoots).EvaluateCondition(ctx))
-                return r["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This is not allowed.", "این کار مجاز نیست.");
+                return r["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? EngineText("entity.notAllowed");
         return null;
     }
 }

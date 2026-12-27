@@ -48,9 +48,8 @@ public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
         if (Holds(flow, place)) return null;
         string At(string culture) => flow.Status(place)?.Title(culture) ?? place ?? "";
         return place is null
-            ? Msg("The approval this step belongs to was not started for this record.", "تأییدی که این گام به آن تعلق دارد برای این رکورد شروع نشده است.")
-            : Msg($"This step comes after the approval of the record, which stands at «{At("en")}».",
-                $"این گام پس از تأییدِ رکورد انجام می‌شود که اکنون در «{At("fa")}» است.");
+            ? EngineText("flow.approvalStepBelongsNotStarted")
+            : EngineText("flow.stepComesAfterApprovalRecord", Msg(At("en"), At("fa")));
     }
 }
 

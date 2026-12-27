@@ -17,14 +17,13 @@ public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : Studi
         var row = new JsonObject { ["title"] = view.TextOf(DefinitionEditorPayload.Parse(view.Served.Row.TitleJson))
             ?? view.Served.Row.Key, ["marks"] = Marks(view, request) };
         if (view.Older)
-            row["notice"] = Notice(view.Say("This model is written in the older form. You can read it "
-                + "here and change it in the general editor.", "این مدل به شکل قدیمی نوشته شده است. اینجا آن را می‌بینید و در ویرایشگر عمومی تغییرش می‌دهید."),
+            row["notice"] = Notice(view.Say(EngineText("definition.modelWrittenOlderFormYou")),
                 "info", view.Fill(request.Parameters.GetValueOrDefault("olderUrl") ?? "", Uri.EscapeDataString),
-                    view.Say("Open the general editor", "باز کردن ویرایشگر عمومی"));
+                    view.Say(EngineText("definition.openGeneralEditor")));
         else if (WorkbenchRows.FilterValue(request, "done") == "published")
-            row["notice"] = Notice(view.Say("Published. The users see it from now on.", "منتشر شد. کاربران از این پس همین را می‌بینند."), "success",
+            row["notice"] = Notice(view.Say(EngineText("definition.publishedUsersSeeFromNow")), "success",
                 await PageAsync(services, view, request.Parameters.GetValueOrDefault("page"), ct),
-                    view.Say("Open the page of the users", "باز کردن صفحه‌ی کاربران"));
+                    view.Say(EngineText("definition.openPageUsers2")));
         return [row];
     }
 
@@ -32,7 +31,7 @@ public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : Studi
     {
         var marks = new JsonArray();
         var (state, tone) = view.Served.Row.PublishedVersion is null
-            ? (view.Say("Not published yet", "هنوز منتشر نشده"), "neutral") : (view.Say("Published", "منتشرشده"), "success");
+            ? (view.Say(EngineText("definition.notPublishedYet")), "neutral") : (view.Say(EngineText("changeSet.status.published")), "success");
         marks.Add(StudioView.Mark(state, tone));
         if (view.Changes.Count is > 0 and var changes)
             marks.Add(StudioView.Mark(view.Say(changes == 1 ? "Draft: 1 change" : $"Draft: {changes} changes", $"پیش‌نویس: {changes} تغییر"), "warning"));

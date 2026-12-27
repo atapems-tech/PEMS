@@ -35,7 +35,7 @@ public static partial class ScreenViews
                 toolbar.Add(new JsonObject
                 {
                     ["id"] = "export", ["component"] = "button", ["settings"] = new JsonObject { ["tone"] = "neutral" },
-                    ["inputs"] = new JsonObject { ["label"] = new JsonObject { ["en"] = "Export", ["fa"] = "خروجی" }, ["href"] = exportUrl },
+                    ["inputs"] = new JsonObject { ["label"] = EngineJson("screen.export"), ["href"] = exportUrl },
                 });
             if (toolbar.Count > 0) regions["toolbar"] = toolbar;
             var list = new JsonObject { ["layout"] = page["layout"]?.DeepClone() ?? JsonValue.Create("list-page") };
@@ -54,11 +54,10 @@ public static partial class ScreenViews
     // ---- the preview of a record's file with its comment pins
 
     /// <summary>A pin posted for a file that is not the previewed file of its record (a pin on another file than the previewed one is refused).</summary>
-    public static readonly TranslatableText PinOffPreview = Msg(
-        "A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
+    public static TranslatableText PinOffPreview => EngineText("screen.pinPlacedOnlyOnPreviewed");
 
     /// <summary>A pin save by a user without the write right of the record the file belongs to (<c>save.permission: owner-edit</c>).</summary>
-    public static readonly TranslatableText PinNotAllowed = Msg("You may not change this record.", "اجازه‌ی تغییر این رکورد را ندارید.");
+    public static TranslatableText PinNotAllowed => EngineText("screen.youMayNotChangeRecord");
 
     /// <summary>The component template a preview expands to (reused as it is: no new template).</summary>
     public const string PreviewTemplate = "def:entity-file-preview";
@@ -222,7 +221,7 @@ public static partial class ScreenViews
             ["permission"] = model.EditPermission,
             ["inputs"] = new JsonObject
             {
-                ["label"] = new JsonObject { ["en"] = "Upload a file", ["fa"] = "بارگذاری فایل" },
+                ["label"] = EngineJson("screen.uploadFile"),
                 ["href"] = "/" + module + "/" + slug + "/new?" + Uri.EscapeDataString(owner) + "=" + Uri.EscapeDataString(model.Key + "/")
                     + "{{params.id|url}}",
             },
@@ -236,15 +235,15 @@ public static partial class ScreenViews
         ["inputs"] = new JsonObject
         {
             ["id"] = screenKey.Replace('.', '-') + "-files",
-            ["title"] = new JsonObject { ["en"] = "Files", ["fa"] = "فایل‌ها" },
+            ["title"] = EngineJson("screen.files"),
             ["url"] = "/d/" + screenKey + "?f.id={{params.id|url}}",
             ["idField"] = "id",
             ["columns"] = new JsonArray(
-                new JsonObject { ["key"] = "name", ["header"] = new JsonObject { ["en"] = "File", ["fa"] = "فایل" }, ["width"] = 300,
+                new JsonObject { ["key"] = "name", ["header"] = EngineJson("screen.file"), ["width"] = 300,
                     ["href"] = "{raw.preview}" },
-                new JsonObject { ["key"] = "created-at", ["header"] = new JsonObject { ["en"] = "Uploaded", ["fa"] = "بارگذاری" }, ["type"] = "datetime",
+                new JsonObject { ["key"] = "created-at", ["header"] = EngineJson("screen.uploaded"), ["type"] = "datetime",
                     ["width"] = 160 },
-                new JsonObject { ["key"] = "created-by", ["header"] = new JsonObject { ["en"] = "By", ["fa"] = "توسط" }, ["width"] = 160 }),
+                new JsonObject { ["key"] = "created-by", ["header"] = EngineJson("screen.by"), ["width"] = 160 }),
         },
     };
 

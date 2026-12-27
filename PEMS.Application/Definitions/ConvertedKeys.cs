@@ -42,6 +42,19 @@ public static class ConvertedKeys
         return null;
     }
 
+    /// <summary>The old key of the options <paramref name="key"/> of a model or of one of its fields, the reverse of <see cref="OptionsNowAsync"/>; null when
+    /// they had none. A deny stored for it still counts.</summary>
+    public static async Task<string?> OptionsBeforeAsync(IDefinitionStore store, string key, CancellationToken ct = default)
+    {
+        const string suffix = ".options";
+        if (!key.EndsWith(suffix, StringComparison.Ordinal) || key[..^suffix.Length].Split('.') is not { Length: 2 or 3 } parts) return null;
+        if (await store.GetPublishedAsync(SlugKinds.Model, parts[0] + "." + parts[1], "core", ct) is not { } model) return null;
+        if (parts.Length == 2) return RecordTypeOf(model.PayloadJson) is { } type ? type + DerivedDataSources.OptionsSuffix : null;
+        if (!model.PayloadJson.Contains("\"" + FormerOptions + "\"", StringComparison.Ordinal)) return null;
+        var fields = JsonNode.Parse(model.PayloadJson)?["fields"] as JsonArray ?? [];
+        return (string?)fields.OfType<JsonObject>().FirstOrDefault(f => (string?)f["slug"] == parts[2])?[FormerOptions];
+    }
+
     /// <summary>The input of a field that names the choice list its choices replaced.</summary>
     public const string FormerOptions = "formerOptions";
 

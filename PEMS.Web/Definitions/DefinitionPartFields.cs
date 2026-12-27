@@ -22,6 +22,9 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         var schema = await PartSchema.ReadAsync(scope.ServiceProvider, catalog, request.Parameters?.GetValueOrDefault("ref")
             ?? "", pointer, request.Culture, ct);
         if (schema is null) return [];
+        // an engine text nobody changed yet opens with the words the program ships
+        if (schema.Node is null && JsonPointer.Segments(pointer) is ["settings", ModuleSettings.Texts, var key] && DefaultTexts.Shipped(key) is { } shipped)
+            schema = schema with { Node = DefaultTexts.Json(shipped) };
         var (shape, inputs) = Shape(schema, request.Parameters?.GetValueOrDefault("add") == "yes");
         var fields = new List<FieldDescriptor> { new() { Name = DefinitionParts.ShapeField, Label = TranslatableText.Literal("shape"), Hidden = true,
             Default = shape } };
@@ -105,7 +108,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         if (input.Type == DefinitionParts.Lines)
             return Msg(string.Join(" ", parts.Append("One in each line.")), string.Join(" ", parts.Append("هر کدام در یک خط.")));
         if (parts.Count == 0 && input.Property.Examples.Count > 0)
-            return Msg("For example: " + string.Join(" | ", input.Property.Examples), "نمونه: " + string.Join(" | ", input.Property.Examples));
+            return EngineText("definition.example", string.Join(" | ", input.Property.Examples));
         return parts.Count == 0 ? null : TranslatableText.Literal(parts[0]);
     }
 
@@ -114,14 +117,13 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         => choices.Concat(value.Length > 0 && !choices.Contains(value) ? new[] { value } : [])
             .Select(c => new FieldOption { Value = c, Label = TranslatableText.Literal(c) }).ToList();
 
-    private static readonly IReadOnlyList<FieldOption> YesNo =
+    private static IReadOnlyList<FieldOption> YesNo =>
     [
-        new() { Value = "true", Label = TranslatableText.Of(("en", "Yes"), ("fa", "بله")) },
-        new() { Value = "false", Label = TranslatableText.Of(("en", "No"), ("fa", "خیر")) },
+        new() { Value = "true", Label = EngineText("engine.yes") },
+        new() { Value = "false", Label = EngineText("engine.no") },
     ];
 
-    private static readonly TranslatableText EntryName = Msg("Name of the new part", "نام بخش تازه");
-    private static readonly TranslatableText EntryHelp = Msg(
-        "The name it is known by here, for example a field, an address or a key.", "نامی که اینجا با آن شناخته می‌شود، مانند یک فیلد، نشانی یا کلید.");
-    private static readonly TranslatableText OwnValue = Msg("Value", "مقدار");
+    private static TranslatableText EntryName => EngineText("definition.nameNewPart");
+    private static TranslatableText EntryHelp => EngineText("definition.nameKnownByHereExample");
+    private static TranslatableText OwnValue => EngineText("definition.value");
 }

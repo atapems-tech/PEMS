@@ -42,8 +42,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         if (Str(root["permission"]) is not { } permission || permission.LastIndexOf('.') is not (> 0 and var dot)
             || await access.CanOpenAsync("action", key, permission, roles, ct)) return ActionOutcome.NotPermitted;
         var (module, right) = (permission[..dot], permission[(dot + 1)..]);
-        return ActionOutcome.Refused(Msg(
-            $"Your role does not have the right «{right}» of the module «{module}».", $"نقش کاربر اجازه‌ی «{right}» روی ماژول «{module}» را ندارد."));
+        return ActionOutcome.Refused(EngineText("definition.yourRoleDoesNotHave", right, module));
     }
 
     /// <summary>
@@ -90,7 +89,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
     /// <summary>The answer to a caller who has not confirmed with a security key; null when they have.</summary>
     private async Task<ActionResult?> UnconfirmedAsync(JsonObject confirmation, ActionInvocation invocation, CancellationToken ct)
     {
-        var refused = ActionOutcome.Refused(Msg("Confirm with your security key to continue.", "برای ادامه با کلید امنیتی خود تأیید کنید."));
+        var refused = ActionOutcome.Refused(EngineText("definition.confirmYourSecurityKeyContinue"));
         // a definition that needs a confirmation never runs without a verifier
         if (stepUp is null) return new ActionResult(ActionStatus.Refused, refused, null, null);
         var asked = new StepUpRequest(invocation.UserName, Str(confirmation["resource"]) ?? "", Str(confirmation["action"]) ?? "",
@@ -100,7 +99,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         {
             StepUpStatus.Challenge => new ActionResult(ActionStatus.StepUpRequired, refused, null, null, check.OptionsJson),
             StepUpStatus.Denied => new ActionResult(ActionStatus.Refused,
-                ActionOutcome.Refused(Msg("The security key confirmation was refused.", "تأیید با کلید امنیتی پذیرفته نشد.")), null, null),
+                ActionOutcome.Refused(EngineText("definition.securityKeyConfirmationRefused")), null, null),
             _ => null
         };
     }

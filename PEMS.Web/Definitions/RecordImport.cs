@@ -197,23 +197,23 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     {
         (List<(int Row, string[] Cells)>, ActionOutcome?) No(string en, string fa) => ([], ActionOutcome.Refused(posted, Msg(en, fa)));
         var file = invocation.Files?.FirstOrDefault(f => f.Field == posted);
-        if (file is null || file.Length == 0) return No("Choose a file to import.", "یک فایل انتخاب کنید.");
+        if (file is null || file.Length == 0) return No(EngineText("record.chooseFileImport"));
         var maxMb = Number(p, "maxFileMb", 0);
-        if (maxMb > 0 && file.Length > maxMb * 1024L * 1024L) return No($"The file is larger than {maxMb} MB.", $"حجم فایل بیش از {maxMb} مگابایت است.");
+        if (maxMb > 0 && file.Length > maxMb * 1024L * 1024L) return No(EngineText("record.fileLargerThanMb", maxMb));
         if (!(await guard.CheckAsync(UploadProfile.Spreadsheet, file.FileName, file.ContentType, file.Length, file.Open, ct)).Ok)
-            return No("This file is not accepted: choose an .xlsx spreadsheet.", "این فایل پذیرفته نشد؛ یک فایل اکسل (xlsx) انتخاب کنید.");
+            return No(EngineText("record.fileNotAcceptedChooseXlsx"));
         var maxRows = Number(p, "maxRows", DefaultMaxRows);
         try
         {
             await using var stream = file.Open();
             var lines = StagedImportReader.Lines(stream, columns, Number(p, "skipRows", 1),
                 (p["header"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(), maxRows);
-            if (lines is null) return No($"The sheet has more than {maxRows} rows.", $"فایل بیش از {maxRows} ردیف دارد.");
+            if (lines is null) return No(EngineText("record.sheetMoreThanRows", maxRows));
             return (lines, null);
         }
         catch (Exception e) when (e is InvalidDataException or ArgumentException or IOException or FormatException)
         {
-            return No("The file could not be read as a spreadsheet.", "فایل به‌عنوان صفحه‌گسترده خوانده نشد.");
+            return No(EngineText("record.fileCouldNotReadAs"));
         }
     }
 
@@ -245,11 +245,10 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         var shown = string.Join(" | ", errors.Take(ShownErrors));
         if (errors.Count > 0 && added + updated == 0)
             return ActionOutcome.Refused(posted,
-                Msg($"No row could be imported. Rows with a problem: {shown}", $"هیچ ردیفی وارد نشد. ردیف‌های دارای اشکال: {shown}"));
+                EngineText("record.noRowCouldImportedRows", shown));
         string Count(int n) => n.ToString(CultureInfo.InvariantCulture);
         var (problems, problemsFa) = errors.Count == 0 ? ("", "") : ($" Rows with a problem: {shown}", $" ردیف‌های دارای اشکال: {shown}");
-        return ActionOutcome.Done(Msg($"Import finished: {added} added, {updated} updated, {unchanged} unchanged, "
-            + $"{skipped} skipped.{problems}", $"ایمپورت تمام شد: {added} اضافه، {updated} به‌روز، {unchanged} بدون تغییر، {skipped} رد شد.{problemsFa}"),
+        return ActionOutcome.Done(EngineText("record.importFinishedAddedUpdatedUnchanged", added, updated, unchanged, skipped, Msg(problems, problemsFa)),
             null,
             new Dictionary<string, string?> { ["added"] = Count(added), ["updated"] = Count(updated), ["unchanged"] = Count(unchanged),
                 ["skipped"] = Count(skipped) });

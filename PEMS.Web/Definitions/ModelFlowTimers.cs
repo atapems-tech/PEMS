@@ -93,8 +93,7 @@ public static class ModelFlowTimers
                 .Select(n => new { n.RelatedId, n.RelatedType }).Distinct().ToListAsync(ct)).Select(n => (n.RelatedId!.Value, n.RelatedType)).ToHashSet();
             sent += await ScheduledRuns.EachAsync(services, prefix, ids.Where(id => !told.Contains((id, due[id]))), async id =>
             {
-                var message = text ?? Msg($"{type.Key} record {id} has been in '{timer.Status}' for more than "
-                    + $"{timer.AfterHours} hours.", $"رکورد {id} از {type.Key} بیش از {timer.AfterHours} ساعت در مرحله‌ی «{timer.Status}» مانده است.")
+                var message = text ?? EngineText("model.recordBeenMoreThanHours", type.Key, id, timer.Status, timer.AfterHours)
                     .Resolve(culture)!;
                 await notifications.CreateManyAsync(users, title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}", due[id], id);
                 return users.Count;

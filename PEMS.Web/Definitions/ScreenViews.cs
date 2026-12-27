@@ -149,19 +149,19 @@ public static partial class ScreenViews
     {
         var texts = new JsonObject
         {
-            ["loading"] = new JsonObject { ["en"] = "Loading", ["fa"] = "در حال بارگذاری" },
-            ["empty"] = new JsonObject { ["en"] = "Nothing here", ["fa"] = "موردی نیست" },
-            ["error"] = new JsonObject { ["en"] = "Could not load", ["fa"] = "بارگذاری نشد" },
-            ["more"] = new JsonObject { ["en"] = "More", ["fa"] = "بیشتر" },
-            ["today"] = new JsonObject { ["en"] = "Today", ["fa"] = "امروز" },
-            ["previous"] = new JsonObject { ["en"] = "Previous", ["fa"] = "قبلی" },
-            ["next"] = new JsonObject { ["en"] = "Next", ["fa"] = "بعدی" },
-            ["jalali"] = new JsonObject { ["en"] = "Jalali", ["fa"] = "شمسی" },
-            ["gregorian"] = new JsonObject { ["en"] = "Gregorian", ["fa"] = "میلادی" },
-            ["uncategorized"] = new JsonObject { ["en"] = "Other", ["fa"] = "سایر" },
-            ["moreItems"] = new JsonObject { ["en"] = "+{0} more", ["fa"] = "{0}+ مورد دیگر" },
+            ["loading"] = EngineJson("screen.loading"),
+            ["empty"] = EngineJson("screen.nothingHere"),
+            ["error"] = EngineJson("screen.couldNotLoad"),
+            ["more"] = EngineJson("screen.more"),
+            ["today"] = EngineJson("screen.today"),
+            ["previous"] = EngineJson("screen.previous"),
+            ["next"] = EngineJson("screen.next"),
+            ["jalali"] = EngineJson("screen.jalali"),
+            ["gregorian"] = EngineJson("screen.gregorian"),
+            ["uncategorized"] = EngineJson("screen.other"),
+            ["moreItems"] = EngineJson("screen.more2"),
         };
-        if (flowBoard) texts["invalidMove"] = new JsonObject { ["en"] = "Only allowed transitions are accepted.", ["fa"] = "فقط گذارهای مجاز پذیرفته می‌شود." };
+        if (flowBoard) texts["invalidMove"] = EngineJson("engine.onlyAllowedTransitionsAccepted");
         return texts;
     }
 
@@ -174,14 +174,14 @@ public static partial class ScreenViews
             if (name == "overdue")
                 list.Add(new JsonObject
                 {
-                    ["value"] = "overdue", ["label"] = new JsonObject { ["en"] = "Overdue", ["fa"] = "عقب‌افتاده" }, ["tone"] = "danger",
-                    ["dayCount"] = new JsonObject { ["en"] = "{0} Overdue", ["fa"] = "{0} عقب‌افتاده" },
+                    ["value"] = "overdue", ["label"] = EngineJson("screen.overdue"), ["tone"] = "danger",
+                    ["dayCount"] = EngineJson("screen.overdue2"),
                 });
             else if (name == "conflict")
                 list.Add(new JsonObject
                 {
-                    ["value"] = "conflict", ["label"] = new JsonObject { ["en"] = "Conflict", ["fa"] = "تداخل" }, ["tone"] = "warning",
-                    ["dayCount"] = new JsonObject { ["en"] = "{0} Conflict", ["fa"] = "{0} تداخل" },
+                    ["value"] = "conflict", ["label"] = EngineJson("screen.conflict"), ["tone"] = "warning",
+                    ["dayCount"] = EngineJson("screen.conflict2"),
                 });
         return list;
     }
@@ -234,10 +234,10 @@ public static partial class ScreenViews
             ["texts"] = new JsonObject
             {
                 ["chartLabel"] = model.Title.DeepClone(),
-                ["back"] = new JsonObject { ["en"] = "Back to the list", ["fa"] = "بازگشت به فهرست" },
-                ["empty"] = new JsonObject { ["en"] = "Nothing here", ["fa"] = "موردی نیست" },
-                ["error"] = new JsonObject { ["en"] = "Could not load", ["fa"] = "بارگذاری نشد" },
-                ["loading"] = new JsonObject { ["en"] = "Loading", ["fa"] = "در حال بارگذاری" },
+                ["back"] = EngineJson("screen.backList"),
+                ["empty"] = EngineJson("screen.nothingHere"),
+                ["error"] = EngineJson("screen.couldNotLoad"),
+                ["loading"] = EngineJson("screen.loading"),
             },
         };
     }
@@ -318,8 +318,8 @@ public static partial class ScreenViews
                 "choice" => Groups(field, null),
                 "status" => Groups(field, flow),
                 "bool" => new JsonArray(
-                    new JsonObject { ["value"] = "true", ["label"] = new JsonObject { ["en"] = "Yes", ["fa"] = "بله" } },
-                    new JsonObject { ["value"] = "false", ["label"] = new JsonObject { ["en"] = "No", ["fa"] = "خیر" } }),
+                    new JsonObject { ["value"] = "true", ["label"] = EngineJson("engine.yes") },
+                    new JsonObject { ["value"] = "false", ["label"] = EngineJson("engine.no") }),
                 _ => new JsonArray(),
             };
             if (choices.Count > 0) item["options"] = choices;

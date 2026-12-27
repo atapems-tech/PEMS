@@ -24,10 +24,10 @@ public sealed partial class ChangeSetService
         var set = await ChangeSetTables.GetAsync(db, id, ct);
         if (set is null) return Missing;
         if (set.Status != ChangeSetStatus.Published)
-            return ChangeSetOutcome.Refused("Only a published change set can be undone.", "فقط بستهٔ منتشرشده را می‌توان برگرداند.");
+            return ChangeSetOutcome.Refused(EngineText("changeSet.onlyPublishedChangeSetCanUndone"));
         var items = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status is ChangeSetItemStatus.Published or ChangeSetItemStatus.Retired)
             .OrderByDescending(i => ChangeSetTables.Order(i.Kind)).ToList();
-        if (items.Count == 0) return ChangeSetOutcome.Refused("The change set published nothing to undo.", "این بسته چیزی منتشر نکرده که برگردانده شود.");
+        if (items.Count == 0) return ChangeSetOutcome.Refused(EngineText("changeSet.changeSetPublishedNothingUndo"));
 
         var steps = new List<UndoStep>();
         var refusals = new List<ChangeSetText>();
@@ -85,8 +85,7 @@ public sealed partial class ChangeSetService
         var (item, defId, revision, previous) = step;
         if (previous is not { } back)
             return await ChangeSetTables.UnpublishAsync(db, cache, item.Kind, item.Key, actor, ct) ? null
-                : ChangeSetOutcome.Refused(
-                    $"{item.Reference} could not be taken out of the published set.", $"{item.Reference} از تعریف‌های منتشرشده بیرون برده نشد.");
+                : ChangeSetOutcome.Refused(EngineText("changeSet.couldNotTakenOutPublished", item.Reference));
         if (item.Kind == SlugKinds.Model) return await UndoModelAsync(item, defId, revision, back, actor, note, ct);
         return Refusal(item, await definitions.RollbackAsync(defId, back, revision, actor, ct, note));
     }
@@ -99,7 +98,7 @@ public sealed partial class ChangeSetService
         var before = await definitions.GetVersionAsync(defId, previous, ct);
         var mine = await definitions.GetVersionAsync(defId, item.Version, ct);
         if (!before.Success || !mine.Success)
-            return ChangeSetOutcome.Refused($"{item.Reference}: a version is missing.", $"{item.Reference}: نسخه‌ای پیدا نشد.");
+            return ChangeSetOutcome.Refused(EngineText("changeSet.versionMissing", item.Reference));
         var merged = RetireNewFields(before.Value!.PayloadJson, mine.Value!.PayloadJson);
         if (merged is null) return Refusal(item, await definitions.RollbackAsync(defId, previous, revision, actor, ct, note));
         var draft = await definitions.CreateDraftAsync(defId, previous, revision, actor, ct);

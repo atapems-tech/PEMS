@@ -10,9 +10,7 @@ namespace PEMS.Web.Definitions;
 /// </summary>
 public static class BrokenConditions
 {
-    public static readonly TranslatableText Text = TranslatableText.Of(
-        ("en", "A condition or a value of this step could not be worked out, so nothing was saved. Tell the administrator."),
-        ("fa", "یکی از شرط‌ها یا مقدارهای این گام قابل محاسبه نبود و چیزی ذخیره نشد. به مدیر سیستم اطلاع دهید."));
+    public static TranslatableText Text => EngineText("broken.conditionOrValueStepCould");
 
     /// <summary>Logs the broken expression of <paramref name="place"/> for the record <paramref name="record"/>.</summary>
     public static void Log(IServiceProvider services, ExpressionException fault, string place, object? record)

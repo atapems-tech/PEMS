@@ -113,7 +113,7 @@ public static partial class RecordWrites
         {
             var (composed, refusal) = await RecordNumbers.ComposeAsync(services, db, type, row, numbered.Numbering!, null, ct, userName, numbered.Name);
             if (refusal is not null || composed is null)
-                return (ActionOutcome.Refused(refusal ?? Msg("The number is not set up.", "شماره‌گذاری درست تنظیم نشده است.")), null);
+                return (ActionOutcome.Refused(refusal ?? EngineText("record.numberNotSetUp")), null);
             row[numbered.Name] = composed;
             return (null, null);
         }
@@ -125,7 +125,7 @@ public static partial class RecordWrites
             var parts = path.Split('.');
             values[path] = await TokenAsync(services, db, type, row, parts[0], parts[1], ct);
             if (values[path].Length > 0) continue;
-            var text = Msg($"The number needs a value of '{path}', which is empty.", $"شماره به مقدارِ «{path}» نیاز دارد که خالی است.");
+            var text = EngineText("record.numberNeedsValueWhichEmpty", path);
             return (Refusal(parameters, parts[0], text), null);
         }
         return (null, values);
@@ -149,7 +149,7 @@ public static partial class RecordWrites
     /// pass; null for every other type.</summary>
     public static ActionOutcome? ReadOnly(RecordType type)
         => type.Adopt is { Write: false } || type is { Fixed: true, Admitted: false }
-            ? ActionOutcome.Refused(Msg("These records are read only here.", "این رکوردها در اینجا فقط‌خواندنی هستند.")) : null;
+            ? ActionOutcome.Refused(EngineText("record.theseRecordsReadOnlyHere")) : null;
 
     /// <summary>The bytes of a row version sent as hex text; null when it is not one.</summary>
     public static byte[]? Version(string? hex)

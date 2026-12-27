@@ -69,14 +69,11 @@ public static class FieldRetype
             foreach (var left in existing.Required.Where(r => r.Field == field.Slug))
             {
                 if (left.Keyed || Zero(left.Declared) is not { } zero)
-                    return Refused($"the type of '{field.Slug}' cannot change: its old column {left.Table}.{left.Column} must have a value of its own "
-                + "in every new row. Add "
-                + "a new field instead.", $"نوع «{field.Slug}» تغییر نمی‌کند: ستون {left.Table}.{left.Column} در هر ردیف مقدار می‌خواهد. فیلد تازه بیفزایید.");
+                    return Refused(EngineText("field.typeCannotChangeItsOld", field.Slug, left.Table, left.Column));
                 changes.Add(Step("add-default", $"{left.Table}.{left.Column}", $"ALTER TABLE {left.Table} ADD DEFAULT ({zero}) FOR {left.Column};"));
             }
         if (leaves && !existing.OldTypes.ContainsKey(field.Slug))
-            return Refused($"the type of '{field.Slug}' cannot change: its old column cannot be read as "
-                + "storage.changed names it.", $"نوع «{field.Slug}» نمی‌تواند تغییر کند: ستون پیشین آن به شکلی که storage.changed نام می‌برد خوانده نمی‌شود.");
+            return Refused(EngineText("field.typeCannotChangeItsOldColumn", field.Slug));
         changes.Add(Step("add-column", $"{model.Table}.[{column}]", ModelSql.AddColumn(model, field)));
         if (change.Convert && Values(model, existing, field, archive) is { } values)
             changes.Add(Step("fill-column", $"{model.Table}.[{column}]", values.Fill(column)) with { Count = values.Counts });

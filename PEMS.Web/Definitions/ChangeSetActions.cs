@@ -35,7 +35,7 @@ internal static class ChangeSetRows
     public static ActionOutcome Outcome(ChangeSetOutcome outcome, string? redirect = null)
         => outcome.Ok ? ActionOutcome.Done(outcome.Message.Text, redirect) : ActionOutcome.Refused(outcome.Message.Text);
 
-    public static readonly ActionOutcome NoSet = ActionOutcome.Refused("id", Msg("Choose a change set.", "یک بستهٔ تغییر انتخاب کنید."));
+    public static ActionOutcome NoSet => ActionOutcome.Refused("id", EngineText("changeSet.chooseChangeSet"));
 }
 
 /// <summary>
@@ -167,14 +167,13 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : D
         var services = scope.ServiceProvider;
         var db = services.GetRequiredService<PEMSDbContext>();
         var set = await ChangeSetTables.ReadyAsync(db, ct) ? await ChangeSetTables.GetAsync(db, id, ct) : null;
-        if (set is null) return ActionOutcome.Refused("id", Msg("The change set does not exist.", "بستهٔ تغییر وجود ندارد."));
+        if (set is null) return ActionOutcome.Refused("id", EngineText("changeSet.changeSetDoesNotExist"));
         var change = services.GetRequiredService<ChangeSetService>();
         var detail = $"/p/change-set?id={id}";
 
         if (Key is Ready or SendBack or Rename && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
             && !await services.GetRequiredService<IPermissionService>().HasPermissionAsync(invocation.Roles, "Definitions", "Approve"))
-            return ActionOutcome.Refused(Msg($"Only {set.Owner}, "
-                + "who owns the change set, or an administrator may do this.", $"این کار را فقط {set.Owner}، صاحب بسته، یا مدیر می‌تواند انجام دهد."));
+            return ActionOutcome.Refused(EngineText("changeSet.onlyWhoOwnsChangeSet", set.Owner));
 
         switch (Key)
         {
@@ -185,11 +184,11 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : D
             case Rename:
                 var name = invocation.Values.GetValueOrDefault("name")?.Trim();
                 if (string.IsNullOrEmpty(name) || name.Length > 200)
-                    return ActionOutcome.Refused("name", Msg("Write a name of up to 200 characters.", "نامی تا ۲۰۰ نویسه بنویسید."));
+                    return ActionOutcome.Refused("name", EngineText("changeSet.writeNameUpCharacters"));
                 var description = invocation.Values.GetValueOrDefault("description")?.Trim();
                 return await ChangeSetTables.RenameAsync(db, id, name, string.IsNullOrEmpty(description) ? null : description, actor, ct)
-                    ? ActionOutcome.Done(Msg("The change set was renamed.", "نام بسته تغییر کرد."), detail)
-                    : ActionOutcome.Refused(Msg("Only an open or ready change set can be renamed.", "فقط بستهٔ باز یا آماده را می‌توان دوباره نام‌گذاری کرد."));
+                    ? ActionOutcome.Done(EngineText("changeSet.changeSetRenamed"), detail)
+                    : ActionOutcome.Refused(EngineText("changeSet.onlyOpenOrReadyChange"));
             default: return ChangeSetRows.NoSet;
         }
     }
@@ -212,10 +211,10 @@ public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : Definit
         var set = await ChangeSetTables.ReadyAsync(db, ct) ? await ChangeSetTables.GetAsync(db, id, ct) : null;
         if (set is null) return ChangeSetRows.NoSet;
         if (set.Status is not (ChangeSetStatus.Published or ChangeSetStatus.Undone))
-            return ActionOutcome.Refused("id", Msg("Only a published change set can be exported.", "فقط بستهٔ منتشرشده خروجی می‌گیرد."));
+            return ActionOutcome.Refused("id", EngineText("changeSet.onlyPublishedChangeSetCan"));
         var versions = (await ChangeSetTables.ItemsAsync(db, id, ct)).Where(i => i.Status != ChangeSetItemStatus.Draft)
             .Select(i => new DefinitionVersionRef(i.Reference, i.Version)).ToList();
-        if (versions.Count == 0) return ActionOutcome.Refused("id", Msg("The change set published nothing.", "این بسته چیزی منتشر نکرده است."));
+        if (versions.Count == 0) return ActionOutcome.Refused("id", EngineText("changeSet.changeSetPublishedNothing"));
         var package = await scope.ServiceProvider.GetRequiredService<IDefinitionPackages>().ExportAsync(versions, $"change-set-{id}", ct);
         return package.Ok ? ActionOutcome.Download(new FileResult(package.Bytes!, package.FileName, package.ContentType))
             : ActionOutcome.Refused("id", PEMS.Web.Services.DefinitionPackages.Text(package.Problem!));

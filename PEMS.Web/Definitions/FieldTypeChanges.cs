@@ -7,13 +7,14 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
 /// <summary><c>Designer.TypeChange</c>; see <see cref="IFieldTypeChanges"/>. It counts with the very SQL the change fills the new column with
 /// (<see cref="FieldRetype.Values"/>).</summary>
 public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionStore store,
-    IDefinitionImpact impact, ICurrentUserContext user) : IFieldTypeChanges
+    IDefinitionImpact impact, ICurrentUserService user) : IFieldTypeChanges
 {
     private const int MostSamples = 10, MostPlaces = 50;
     private static readonly string[] Languages = ["en", "fa"];

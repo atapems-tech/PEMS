@@ -55,7 +55,7 @@ public class EngineRegistrationsTests
     private static readonly (string Call, string After, string? Before)[] Anchors =
     [
         ("services.AddModelEngines();", "services.AddSingleton<FormLoader>();", "services.AddSingleton(OperationCatalog.Scan("),
-        ("services.AddModelEngineSearch();", "services.AddScoped<ICurrentUserContext, CurrentUserContext>();", null),
+        ("services.AddModelEngineSearch();", "services.AddScoped<CommandPaletteService>();", null),
         ("services.AddModelEngineJobs(builder.Configuration);", "services.AddRecoveryServices(", "services.AddScoped<IOrganizationSubordinateResolver"),
     ];
 

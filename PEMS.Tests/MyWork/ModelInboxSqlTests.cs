@@ -129,7 +129,7 @@ public sealed class ModelInboxSqlTests
     }
 
     private static Task<IReadOnlyList<PEMS.Application.DTOs.MyApprovalItemDto>> InboxAsync(World w, Person who, params string[] roles)
-        => new ModelInboxSource(w.Services, new FakeCurrentUserContext { UserId = who.User, EmployeeId = who.Employee, Roles = roles }).PendingAsync(who.Employee, roles, default);
+        => new ModelInboxSource(w.Services, new FakeCurrentUserService { UserId = who.User, EmployeeId = who.Employee, Roles = roles }).PendingAsync(who.Employee, roles, default);
 
     [Fact]
     public async Task The_line_manager_sees_the_taxi_request_and_the_requester_does_not()

@@ -53,7 +53,7 @@ public static partial class ModelFlows
             var asked = invocation.Values.GetValueOrDefault("decision")?.Trim().ToLowerInvariant();
             if (asked is { Length: > 0 } && (!choices.Contains(asked) || (asked == "reject") != (decision == "Reject")))
                 return ActionOutcome.Refused("decision",
-                    Msg("The decision is not one of the choices of this vote.", "تصمیم یکی از گزینه‌های این رأی‌گیری نیست."));
+                    EngineText("model.decisionNotOneChoicesVote"));
             if (asked == "comment") decision = "Comment";
         }
         if (await RecordDb.ExecuteAsync(db, ModelFlowActors.VoteCast, [slot.Id, decision, move.Comment, invocation.UserName], ct) == 0)
