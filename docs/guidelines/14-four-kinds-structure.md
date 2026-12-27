@@ -207,10 +207,11 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   `supplier` of the model. `"fields": ["issueDate"]` of a source reads the field under that name (a source without `fields` says it in `"as": ["issueDate"]`), and `"map": ["issueDate", "title"]` of a write fills
   both. `"columns": ["code"]` of a join or a union takes the column under its own name. An object in the list holds the names that say something else: `["code", { "itemName": "name" }]`.
 - **Old names of a converted model**: `legacy.columns` names only the old names that are not the camel case of the field (`AdoptedColumns.cs`).
-- **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
-  the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
-  Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "redirect": "/shop/order/{id}", "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
-  `confirm`, `stepUp`, `roles`) stands beside it; without a line for the record there is a hidden one; without `submitLabel` the title is on the button, when the form saves nothing else.
+- **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record,
+  and gets every field of the form under its own name. An object says what differs: `{ "take": "reject", "comment": "reason", "values": { "note": null } }`; `"take": "field:decision"` is the step the user chose in that field.
+  Such a form says only its own words: `"order-close": { "title": …, "step": "close", "success": …, "fields": ["reason"] }`. What follows the step (`success`, `redirect`, `redirectBack`,
+  `confirm`, `stepUp`, `roles`) stands beside it; without a line for the record there is a hidden one. It has
+  one column (`columns`), its title on the button (`submitLabel`), saves under the `permission` of the step and goes back to the page of the record (`redirect`, the first page of `detail`); `null` leaves a default out.
 - **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.

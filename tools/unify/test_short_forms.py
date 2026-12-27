@@ -7,6 +7,8 @@ import form_steps as fs
 import model_sections as ms
 
 OWN = "shop.order"
+ORDER = ms.Model(OWN, {"payload": {"model": {"module": "shop", "slug": "order"}, "fields": [{"slug": "due-date", "type": "date"}],
+    "detail": {"order-details": {"title": {"en": "Order"}}}}})
 
 
 def move(**values) -> dict:
@@ -21,27 +23,37 @@ class ShortForms(unittest.TestCase):
             ({"step": {"take": ["check", "final"], "id": "orderId", "comment": "reason"}, "fields": ["orderId", "reason"]},
              move(id="field:orderId", transition="literal:check,final", comment="field:reason")),
             ({"step": "close", "fields": ["id"]}, move(id="field:id", transition="literal:close")),
+            ({"step": {"take": "field:decision", "values": {"reason": "field:note", "note": None}}, "fields": ["id", "decision", "note", {"field": "due-date"}]},
+             move(id="field:id", transition="field:decision", decision="field:decision", reason="field:note", dueDate="field:dueDate")),
         ]:
             with self.subTest(form=form):
-                whole = fs.whole_form(form, OWN)
-                self.assertEqual({"fields": form["fields"], "save": {"steps": [step]}}, whole)
-                self.assertEqual(form, fs.short_form(whole, OWN))
+                whole = fs.whole_form(form, ORDER)
+                self.assertEqual({"columns": 1, "fields": form["fields"], "save": {"redirect": f"/p/order-details?id={{{fs.record_of(form)}}}", "steps": [step]}}, whole)
+                self.assertEqual(form, fs.short_form(whole, ORDER))
 
     def test_the_steps_of_the_save_run_first(self):
         first = {"as": "a", "handler": "record.update"}
         form = {"step": "close", "redirect": "/p/orders", "save": {"steps": [first]}, "fields": ["id"]}
-        whole = fs.whole_form(form, OWN)
+        whole = fs.whole_form(form, ORDER)
         self.assertEqual({"redirect": "/p/orders", "steps": [first, move(id="field:id", transition="literal:close")]}, whole["save"])
-        self.assertEqual(form, fs.short_form(whole, OWN))
+        self.assertEqual(form, fs.short_form(whole, ORDER))
+
+    def test_what_every_form_of_a_step_says_stands_unless_the_form_says_otherwise(self):
+        title, step = {"title": {"en": "Close"}}, {"step": {"take": "close", "permission": "Order.Close"}, "fields": ["id"]}
+        for said, columns, button, save in (({}, 1, {"en": "Close"}, {"permission": "Order.Close", "redirect": "/p/order-details?id={id}"}),
+                ({"columns": 2, "submitLabel": {"en": "Go"}, "redirect": "/p/orders"}, 2, {"en": "Go"}, {"permission": "Order.Close", "redirect": "/p/orders"}),
+                ({"redirectBack": True, "submitLabel": None}, 1, None, {"permission": "Order.Close", "redirectBack": True})):
+            whole = fs.whole_form({**title, **step, **said}, ORDER)
+            self.assertEqual((columns, button, save), (whole["columns"], whole.get("submitLabel"), {k: v for k, v in whole["save"].items() if k != "steps"}))
 
     def test_a_form_that_only_takes_a_step_says_no_save_no_button_and_no_record(self):
         form = {"title": {"en": "Close"}, "step": {"take": "close", "id": "orderId"}, "success": {"en": "Closed."}, "redirect": "/p/orders"}
-        whole = fs.whole_form(form, OWN)
-        self.assertEqual({"title": {"en": "Close"}, "submitLabel": {"en": "Close"}, "save": {"success": {"en": "Closed."}, "redirect": "/p/orders",
+        whole = fs.whole_form(form, ORDER)
+        self.assertEqual({"columns": 1, "title": {"en": "Close"}, "submitLabel": {"en": "Close"}, "save": {"success": {"en": "Closed."}, "redirect": "/p/orders",
             "steps": [move(id="field:orderId", transition="literal:close")]}}, whole)
-        self.assertEqual(form, fs.short_form(whole, OWN))
+        self.assertEqual(form, fs.short_form(whole, ORDER))
         with self.assertRaises(ValueError):
-            fs.whole_form({"title": {"en": "Close"}, "redirect": "/p/orders"}, OWN)
+            fs.whole_form({"title": {"en": "Close"}, "redirect": "/p/orders"}, ORDER)
         for lines in (None, [{"name": "note", "label": {"en": "Note"}}]):
             entry = form if lines is None else {**form, "fields": lines}
             made = ms.form(ms.Model(OWN, {"payload": {"fields": []}}), "order-close", entry)[0][2]["payload"]["fields"]
@@ -66,7 +78,7 @@ class ShortForms(unittest.TestCase):
         for step in (move(id="field:id", transition="step:chosen.transition"), move(recordId="field:id", actionType="literal:Approve"),
                 {"as": "a", "handler": "record.update"}):
             form = {"fields": ["id"], "save": {"steps": [step]}}
-            self.assertIs(form, fs.short_form(form, OWN))
+            self.assertIs(form, fs.short_form(form, ORDER))
 
     def test_the_line_id_is_the_record_the_form_works_on(self):
         lines = ms.Model(OWN, {"payload": {"fields": []}})
