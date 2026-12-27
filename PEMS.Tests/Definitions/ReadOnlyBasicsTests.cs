@@ -66,9 +66,9 @@ public sealed class ReadOnlyBasicsTests
     {
         var service = await PublishedAsync("model", key);
         var (root, places) = await ShownAsync(service, Stored("model", key));
-        Dictionary<string, JsonObject> Rows(string at) => DefinitionPayloadGridProvider.Rows(Stored("model", key), at, JsonPointer.Resolve(root, at), [], null, places)
-            .Cast<JsonObject>().ToDictionary(r => (string)r["index"]!);
-        void Locked(JsonObject row, bool locked)
+        Dictionary<string, Dictionary<string, object?>> Rows(string at) => DefinitionPayloadGridProvider.Rows(Stored("model", key), at, JsonPointer.Resolve(root, at), [], null, places)
+            .Cast<Dictionary<string, object?>>().ToDictionary(r => (string)r["index"]!);
+        void Locked(Dictionary<string, object?> row, bool locked)
         {
             Assert.Equal(locked, (string)row["readOnly"]! != "");
             Assert.Equal(locked, (string)row["editUrl"]! == "" && (string)row["jsonUrl"]! == "");
