@@ -128,7 +128,7 @@
           "searchWords": true,
           "where": {
             "is-active": true,
-            "equipment-class": { "inTree": { "entity": "EquipmentClass", "parent": "ParentEquipmentClassId", "of": "param:classId?", "side": "up", "orEmpty": true } }
+            "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:classId?", "orEmpty": true } }
           },
           "sort": ["name"],
           "lookups": { "equipmentClassName": "equipment-class.Name" },

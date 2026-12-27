@@ -637,7 +637,7 @@
             "title": { "en": "Equipment hierarchy tree", "fa": "ساختار درختی تجهیزات" },
             "description": { "en": "Returns the full parent-child equipment hierarchy tree containing the given equipment.", "fa": "نمایش درخت کامل والد و فرزندان تجهیز." },
             "fields": ["id", "parent-equipment", "tag-number", "name", "equipment-type", "status"],
-            "where": { "parent-equipment": { "treeOf": { "id": "param:id", "active": true } } },
+            "where": { "id": { "tree": { "of": "param:id", "side": "all", "active": true } } },
             "sort": ["tag-number"],
             "as": { "equipmentId": "id", "parentEquipmentId": "parent-equipment", "equipmentType": "equipment-type" },
             "computed": [{ "name": "label", "expression": "isEmpty(row.name) ? row['tag-number'] : row['tag-number'] + ' — ' + row.name" }]

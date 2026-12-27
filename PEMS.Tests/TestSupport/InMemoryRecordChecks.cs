@@ -10,7 +10,7 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.TestSupport;
 
 /// <summary>
-/// SCRUM-1350: the parts of the record steps that read other rows, over the in-memory rows: a where with operators, <c>$or</c>, <c>$now</c>, <c>param:</c>, <c>exists</c> and <c>inTree</c>; the rule set a write names (the conditions
+/// SCRUM-1350: the parts of the record steps that read other rows, over the in-memory rows: a where with operators, <c>$or</c>, <c>$now</c>, <c>param:</c>, <c>exists</c> and <c>tree</c>; the rule set a write names (the conditions
 /// and the order are the engine's own, <see cref="RecordRules.Asked"/> and <see cref="RecordRules.Broken"/>; only the counts are read here); the unique groups; the rows of a record source for
 /// record.create-rows; and workflow.start and workflow.transition over the book a test gives.
 /// </summary>
@@ -59,7 +59,7 @@ public sealed partial class InMemoryRecordSteps
                     "in" => ((JsonArray)given!).Any(x => Same(held, Plain(x, param))),
                     "notIn" => !((JsonArray)given!).Any(x => Same(held, Plain(x, param))),
                     "null" => (Word(held) is null) == given!.GetValue<bool>(),
-                    "inTree" => InTree(db, held, (JsonObject)given!, param),
+                    "tree" => InTree(db, held, (JsonObject)given!, param),
                     _ => throw new NotSupportedException($"The operator {op} has no stand-in."),
                 };
                 if (!fits) return false;
@@ -75,13 +75,15 @@ public sealed partial class InMemoryRecordSteps
         return ((System.Collections.IEnumerable)typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!.MakeGenericMethod(type).Invoke(db, null)!).Cast<object>().ToList();
     }
 
-    /// <summary>inTree over a mapped entity: the held id is the asked one, one of its ancestors (side up) or one of its descendants (side down).</summary>
+    /// <summary>tree over the model it names: the held id is the asked one, one of its ancestors (side up, the default) or one of its descendants (side down).</summary>
     private static bool InTree(PEMSDbContext db, object? held, JsonObject spec, Func<string, string?> param)
     {
         if (Word(held) is not { } id) return (bool?)spec["orEmpty"] == true;
         if (Word(Plain(spec["of"], param)) is not { } of) return false;
-        var parents = Entities(db, (string)spec["entity"]!, out var type, out var key).ToDictionary(e => Word(type.GetProperty(key)!.GetValue(e))!, e => Word(type.GetProperty((string)spec["parent"]!)!.GetValue(e)));
-        var (from, to) = (string?)spec["side"] == "up" ? (of, id) : (id, of);
+        var owner = new Model(db, (string)spec["model"]!);
+        var parent = owner.Kind.Fields.Single(f => f.Type == "lookup" && f.Target == owner.Kind.Key).Name;
+        var parents = owner.Rows(db).Select(owner.Row).ToDictionary(r => Word(r["id"])!, r => Word(r[parent]));
+        var (from, to) = ((string?)spec["side"] ?? "up") == "up" ? (of, id) : (id, of);
         for (string? at = from; at is not null; at = parents.GetValueOrDefault(at)) if (at == to) return true;
         return false;
     }

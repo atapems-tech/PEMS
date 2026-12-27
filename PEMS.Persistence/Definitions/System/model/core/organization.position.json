@@ -853,7 +853,7 @@
         "lookups": { "parentName": "parent-position.{title} ({position-code})" },
         "as": { "positionId": "id" },
         "title": { "en": "Organization check: cycle", "fa": "Organization check: cycle" },
-        "where": { "parent-position": { "endless": true }, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" },
+        "where": { "id": { "tree": { "side": "loop" } }, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" },
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'HIERARCHY_CYCLE'" },

@@ -75,16 +75,14 @@
           "where": {
             "is-active": true,
             "equipment-class": {
-              "inTree": {
-                "entity": "EquipmentClass",
-                "parent": "ParentEquipmentClassId",
+              "tree": {
+                "model": "assets.equipment-class",
                 "of": {
                   "recordType": "assets.equipment",
                   "field": "equipment-class",
                   "where": { "exists": { "model": "work.work-order", "match": { "equipment": "id" }, "where": { "id": "param:id" } } },
                   "optional": true
                 },
-                "side": "up",
                 "orEmpty": true
               }
             }

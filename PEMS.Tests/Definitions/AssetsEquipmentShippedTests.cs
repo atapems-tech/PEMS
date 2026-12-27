@@ -6,7 +6,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1086, SCRUM-1349: the placement and the details of an equipment are actions of the model <c>assets.equipment</c>, its tree and its counts by discipline are sources, in place of the
-/// deleted methods of the equipment service. Spec tests of the where part <c>treeOf</c> and of the shipped definitions; no database.
+/// deleted methods of the equipment service. Spec tests of the shipped definitions; no database.
 /// </summary>
 public sealed class AssetsEquipmentShippedTests
 {
@@ -15,33 +15,10 @@ public sealed class AssetsEquipmentShippedTests
     private static JsonArray Steps(string action) => Payload("action", action)["parameters"]!["steps"]!.AsArray();
 
     [Fact]
-    public void A_tree_is_everything_under_the_topmost_parent_of_a_row()
-    {
-        // 1 > 2 > 4, 1 > 3; 5 > 6 is another tree; the parent of 7 is not a row; 8 and 9 are a loop
-        var parents = new Dictionary<int, int?> { [1] = null, [2] = 1, [3] = 1, [4] = 2, [5] = null, [6] = 5, [7] = 70, [8] = 9, [9] = 8 };
-
-        Assert.Equal([1, 2, 3, 4], RecordOwnTreeWhere.Find(parents, 4));
-        Assert.Equal([1, 2, 3, 4], RecordOwnTreeWhere.Find(parents, 1));
-        Assert.Equal([5, 6], RecordOwnTreeWhere.Find(parents, 6));
-        Assert.Equal([7], RecordOwnTreeWhere.Find(parents, 7));
-        Assert.Equal([8, 9], RecordOwnTreeWhere.Find(parents, 8).Order());
-        Assert.Empty(RecordOwnTreeWhere.Find(parents, 99));
-    }
-
-    [Theory]
-    [InlineData("""{ "parent": { "treeOf": { "id": "param:id", "active": true } } }""", true)]
-    [InlineData("""{ "parent": { "treeOf": { "id": 5 } } }""", true)]
-    [InlineData("""{ "parent": { "treeOf": "param:id" } }""", false)]
-    [InlineData("""{ "parent": { "treeOf": { "active": true } } }""", false)]
-    [InlineData("""{ "parent": { "treeOf": { "id": 5, "depth": 2 } } }""", false)]
-    [InlineData("""{ "$or": [ { "parent": { "treeOf": { "id": 5 } } } ] }""", false)]
-    public void The_tree_part_has_one_shape(string where, bool fits) => Assert.Equal(fits, RecordFilter.IsWhere(JsonNode.Parse(where)));
-
-    [Fact]
     public void The_hierarchy_reads_the_active_tree_of_the_equipment()
     {
         var p = Payload("data-source", "equipment-hierarchy")["parameters"]!;
-        Assert.Equal("""{"parent-equipment":{"treeOf":{"id":"param:id","active":true}}}""", p["where"]!.ToJsonString());
+        Assert.Equal("""{"id":{"tree":{"of":"param:id","side":"all","active":true}}}""", p["where"]!.ToJsonString());
         Assert.Equal(new[] { "tag-number" }, p["sort"]!.AsArray().Select(s => (string)s!));
         Assert.Equal(("id", "parent-equipment"), ((string?)p["as"]!["equipmentId"], (string?)p["as"]!["parentEquipmentId"]));
     }

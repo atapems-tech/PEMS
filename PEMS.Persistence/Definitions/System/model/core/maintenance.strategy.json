@@ -339,7 +339,7 @@
               "recordType": "maintenance.failure-mode",
               "where": {
                 "id": "param:failure-mode",
-                "equipment-class": { "inTree": { "entity": "EquipmentClass", "parent": "ParentEquipmentClassId", "of": "param:equipment-class", "side": "up", "orEmpty": true } }
+                "equipment-class": { "tree": { "model": "assets.equipment-class", "of": "param:equipment-class", "orEmpty": true } }
               }
             }
           }

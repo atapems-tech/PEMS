@@ -1827,6 +1827,20 @@
       "missing": { "description": { "en": "What happens, or what is said, when the row or value is missing.", "fa": "آنچه هنگام نبودن ردیف یا مقدار رخ می‌دهد یا گفته می‌شود." } },
       "byParam": { "description": { "en": "The request parameter whose value picks the condition.", "fa": "پارامتر درخواستی که مقدارش شرط را انتخاب می‌کند." } }
     } },
+    "where.tree": { "type": "object", "description": { "en": "The rows a tree of a model holds: the word tree of a where.", "fa": "ردیف‌هایی که یک درخت از مدل دارد: واژه tree در شرط." }, "properties": {
+      "of": { "description": { "en": "The node: an id, a parameter, or the field of a row another where finds.", "fa": "گره: یک شناسه، یک پارامتر، یا فیلد ردیفی که شرط دیگری پیدا می‌کند." } },
+      "side": { "type": "string", "enum": ["up", "down", "all", "loop"], "description": { "en": "up: the node and its ancestors (default); down: what is under it; all: its whole tree; loop: the rows whose chain of parents never ends.", "fa": "up: گره و بالادست‌های آن (پیش‌فرض)؛ down: هرچه زیر آن است؛ all: کل درخت آن؛ loop: ردیف‌هایی که زنجیره والدشان پایان ندارد." } },
+      "model": { "type": "string", "description": { "en": "The model of the tree, when it is not the one the field points to.", "fa": "مدل درخت، وقتی همان مدلی نیست که فیلد به آن اشاره می‌کند." } },
+      "parent": { "type": "string", "description": { "en": "The lookup of the model to itself, when it has more than one.", "fa": "فیلد ارجاع مدل به خودش، وقتی بیش از یکی دارد." } },
+      "active": { "type": "boolean", "description": { "en": "Walks active rows only.", "fa": "فقط ردیف‌های فعال را می‌پیماید." } },
+      "orEmpty": { "type": "boolean", "description": { "en": "Keeps the rows with an empty field too.", "fa": "ردیف‌هایی را که این فیلدشان خالی است هم نگه می‌دارد." } }
+    } },
+    "where.tree.of": { "type": "object", "description": { "en": "The node of a tree as the field of a row.", "fa": "گره درخت به صورت فیلد یک ردیف." }, "properties": {
+      "recordType": { "type": "string", "description": { "en": "The model of the row.", "fa": "مدل ردیف." } },
+      "field": { "type": "string", "description": { "en": "The field that holds the node.", "fa": "فیلدی که گره را نگه می‌دارد." } },
+      "where": { "type": "object", "description": { "en": "The condition that finds the row; the first by id counts.", "fa": "شرطی که ردیف را پیدا می‌کند؛ نخستین ردیف بر پایه شناسه به کار می‌رود." } },
+      "optional": { "type": "boolean", "description": { "en": "Without a value the condition is dropped; else no row is read.", "fa": "بدون مقدار، شرط کنار گذاشته می‌شود؛ وگرنه ردیفی خوانده نمی‌شود." } }
+    } },
     "where.exists": { "type": "object", "description": { "en": "The inputs of where.exists.", "fa": "ورودی‌های where.exists." }, "include": ["exists"], "properties": {
       "expr": { "description": { "en": "An expression.", "fa": "یک عبارت." } },
         "department": {"description": {"en": "The member field that holds the department of the reader.", "fa": "فیلد ردیف عضو که دپارتمان خواننده را دارد."}},
