@@ -33,6 +33,7 @@
         "mustExist": { "message": { "en": "The chosen work order was not found.", "fa": "Work Order انتخاب‌شده یافت نشد." } }
       }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -128,8 +129,7 @@
               "parameters": {
                 "deny": [
                   { "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }
-                ],
-                "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }]
+                ]
               }
             },
             {
@@ -197,8 +197,7 @@
             "as": "crew",
             "handler": "record.create",
             "writes": ["code", "name", "work-order"],
-            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }],
-            "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }]
+            "deny": [{ "when": "isEmpty(values.code) or isEmpty(values.name)", "message": { "en": "Crew code and name are required.", "fa": "کد و نام Crew الزامی هستند." } }]
           },
           {
             "handler": "phase.record",

@@ -72,6 +72,7 @@
       { "slug": "is-stock-item", "type": "bool", "title": { "fa": "قلم انباری", "en": "Stock item" }, "default": true },
       { "slug": "is-critical", "type": "bool" }
     ],
+    "rules": { "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
@@ -268,8 +269,7 @@
               "isStockItem": "is-stock-item",
               "isCritical": "is-critical"
             },
-            "required": ["material-code", "description"],
-            "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }]
+            "required": ["material-code", "description"]
           }
         },
         "edit": {
@@ -298,8 +298,7 @@
               "isStockItem": "is-stock-item",
               "isCritical": "is-critical"
             },
-            "required": ["material-code", "description"],
-            "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }]
+            "required": ["material-code", "description"]
           }
         },
         "reads": {

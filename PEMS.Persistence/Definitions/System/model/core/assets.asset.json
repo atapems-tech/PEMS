@@ -40,6 +40,15 @@
       },
       { "slug": "description", "multiline": true }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["asset-number"],
+          "where": { "is-active": true },
+          "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
+        }
+      ]
+    },
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
       "assets": {
@@ -167,11 +176,6 @@
                 "fields": ["equipment"],
                 "where": { "is-active": true },
                 "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
-              },
-              {
-                "fields": ["asset-number"],
-                "where": { "is-active": true },
-                "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
               }
             ]
           }
@@ -193,14 +197,7 @@
               "commissioningDate": "commissioning-date",
               "description": "description"
             },
-            "required": ["asset-number"],
-            "unique": [
-              {
-                "fields": ["asset-number"],
-                "where": { "is-active": true },
-                "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
-              }
-            ]
+            "required": ["asset-number"]
           }
         },
         "fields": [

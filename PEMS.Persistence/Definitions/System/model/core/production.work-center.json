@@ -28,6 +28,7 @@
       { "slug": "equipment", "type": "lookup", "title": { "en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)" }, "target": "assets.equipment" },
       { "slug": "description", "title": { "en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت" }, "multiline": true }
     ],
+    "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -103,8 +104,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "code": "code", "name": "name", "functionalLocationId": "functional-location", "equipmentId": "equipment", "description": "description" },
-          "required": ["code", "name", "functional-location"],
-          "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }]
+          "required": ["code", "name", "functional-location"]
         },
         "reads": {
           "production-functional-locations": {

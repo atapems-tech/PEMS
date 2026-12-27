@@ -54,6 +54,14 @@
       { "slug": "base-output-unit", "title": { "en": "Base unit", "fa": "واحد پایه" }, "maxLength": 32, "default": "EA" },
       { "slug": "notes", "maxLength": 1000 }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["code", "version-number"],
+          "message": { "en": "A production recipe with this code and version already exists.", "fa": "فرمول تولید با این کد و نسخه از قبل وجود دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
@@ -150,12 +158,6 @@
             "notes": "notes"
           },
           "required": ["code", "name", "base-output-quantity"],
-          "unique": [
-            {
-              "fields": ["code", "version-number"],
-              "message": { "en": "A production recipe with this code and version already exists.", "fa": "فرمول تولید با این کد و نسخه از قبل وجود دارد." }
-            }
-          ],
           "deny": [
             {
               "when": "number(values.baseOutputQuantity) != null and number(values.baseOutputQuantity) <= 0",

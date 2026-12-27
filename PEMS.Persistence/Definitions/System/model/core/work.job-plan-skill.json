@@ -30,6 +30,7 @@
       { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "multiline": true },
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
+    "rules": { "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }] },
     "access": {
       "everyone": ["read", "create", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
@@ -93,8 +94,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "jobPlanId": "job-plan", "skillId": "skill", "minimumProficiencyLevel": "minimum-level", "plannedHours": "planned-hours" },
-          "required": ["job-plan", "skill"],
-          "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }]
+          "required": ["job-plan", "skill"]
         },
         "columns": 1,
         "fields": [

@@ -22,6 +22,15 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "estimated-duration-minutes", "type": "number", "title": { "en": "Minutes", "fa": "دقیقه" } }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["job-plan", "task-number"],
+          "where": { "is-active": true },
+          "message": { "en": "This task number is already used in this job plan.", "fa": "این شماره‌ی مرحله در این طرح کار قبلاً استفاده شده است." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "delete"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
@@ -76,14 +85,7 @@
             "description": "description",
             "estimatedDurationMinutes": "estimated-duration-minutes"
           },
-          "required": ["job-plan", "task-number", "title"],
-          "unique": [
-            {
-              "fields": ["job-plan", "task-number"],
-              "where": { "is-active": true },
-              "message": { "en": "This task number is already used in this job plan.", "fa": "این شماره‌ی مرحله در این طرح کار قبلاً استفاده شده است." }
-            }
-          ]
+          "required": ["job-plan", "task-number", "title"]
         },
         "columns": 1,
         "fields": [
