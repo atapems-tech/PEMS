@@ -323,6 +323,8 @@
 .pems-chat__status { font-size: .8125rem; color: var(--pems-text-muted); }
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
 
+.pems-file-preview--empty:empty { display: none; }
+
 /* SCRUM-862: prevent standalone .kpi-card in non-grid regions from stretching to 100% container height. */
 .vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
 /* SCRUM-1249: arrange multiple KPI tiles in any section, main, or div region as a responsive modern minimal horizontal grid, while keeping non-KPI siblings (grids, headings, alerts) full-width. */

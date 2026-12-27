@@ -52,6 +52,11 @@
         "type": "string",
         "default": "sm",
         "description": "Shared Typed Baseline size (sm, md, lg; default sm)"
+      },
+      "showToolbar": {
+        "type": "boolean",
+        "default": true,
+        "description": "Show the top toolbar (search, filter, columns, density); defaults to true"
       }
     },
     "instances": [
@@ -78,7 +83,8 @@
           "height": "${height}",
           "density": "${density}",
           "variant": "${variant}",
-          "size": "${size}"
+          "size": "${size}",
+          "showToolbar": "${showToolbar}"
         },
         "inputs": {
           "id": "${id}",
