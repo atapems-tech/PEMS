@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Application.Definitions;
 using PEMS.Web.Definitions;
@@ -11,18 +10,16 @@ namespace PEMS.Web.Controllers;
 [Route("p/{key}")]
 public sealed class PageHostController(DefinitionPipeline pipeline, PageRenderer renderer, ICurrentUserService currentUser, ILogger<PageHostController> log, PEMS.Application.Definitions.PipelineBudgets? budgets = null) : Controller
 {
-    private static readonly Regex KeyShape = new("^[a-z0-9][a-z0-9._-]{0,80}$", RegexOptions.Compiled);
-
     [AcceptVerbs("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", Route = "")]
     [Microsoft.AspNetCore.Authorization.AllowAnonymous]   // SCRUM-841: only a page that says "public" opens without signing in; every other page challenges below
     public async Task<IActionResult> Index([FromRoute] string key, CancellationToken ct)
     {
-        if (!KeyShape.IsMatch(key)) return NotFound();
+        if (!HostRequests.IsKey(key)) return NotFound();
         if (!string.IsNullOrEmpty(Request.Method) && !HttpMethods.IsGet(Request.Method) && !HttpMethods.IsHead(Request.Method))
             return StatusCode(StatusCodes.Status405MethodNotAllowed);
         var signedIn = User.Identity?.IsAuthenticated == true;
         var culture = CultureInfo.CurrentUICulture;
-        var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
+        var roles = User.Roles();
         // the values a route or the query string gives the page (an id, a filter); a page reads them as params.id in its expressions (SCRUM-768)
         var parameters = Request.Query.Where(q => q.Key.Length <= 64).ToDictionary(q => q.Key, q => q.Value.ToString(), StringComparer.Ordinal);
         var request = new PipelineRequest("page", key, "core", culture.TwoLetterISOLanguageName, roles, currentUser.UserName, parameters);

@@ -96,12 +96,12 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
     public sealed record PreviewLink(string Text, string Href, bool On);
 
     private async Task<bool> MayAsync(CancellationToken ct)
-        => await access.CanOpenAsync(Permission, User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList(), ct);
+        => await access.CanOpenAsync(Permission, User.Roles(), ct);
 
     private static CultureInfo Speak(PreviewOptions options) => CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(options.Culture);
 
     private PipelineRequest RequestOf(string kind, string key, PreviewOptions options, string appKey = "core")
-        => new(kind, key, appKey, options.Culture, User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList(), user.UserName,
+        => new(kind, key, appKey, options.Culture, User.Roles(), user.UserName,
             Request.Query.Where(q => q.Key.Length <= 64 && q.Key is not ("ref" or "version" or "set" or "show" or "culture" or "dir" or "theme")).ToDictionary(q => q.Key, q => q.Value.ToString(), StringComparer.Ordinal));
 
     private IActionResult Page(PreviewOptions options, string baseUrl, string title, RenderedPage page, IReadOnlyList<PreviewLink>? screens = null)

@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +22,7 @@ public sealed class FormOptionsController(DefinitionPipeline pipeline, FormOptio
         var values = Request.Query.ToDictionary(v => v.Key, v => v.Value.ToString(), StringComparer.Ordinal);
         values[OptionSearch.OneField] = field;
         var request = new PipelineRequest("form", key, "core", CultureInfo.CurrentUICulture.TwoLetterISOLanguageName,
-            User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList(), currentUser.UserName, values);
+            User.Roles(), currentUser.UserName, values);
         var form = await pipeline.RunAsync(request, ct);
         if (form.Status == PipelineStatus.Forbidden) return Forbid();
         var asked = (form.Resolved?.Payload["fields"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(f => EntityJson.Str(f["name"]) == field)?.Deserialize<FieldDescriptor>(PemsJson.Options);
@@ -49,7 +48,7 @@ public sealed class PageOptionsController(DefinitionPipeline pipeline, PageRende
     [HttpGet]
     public async Task<IActionResult> Index([FromRoute] string key, [FromRoute] string field, [FromQuery] string? q, [FromQuery] int page = 1, CancellationToken ct = default)
     {
-        var request = new PipelineRequest("page", key, "core", CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList(), currentUser.UserName);
+        var request = new PipelineRequest("page", key, "core", CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, User.Roles(), currentUser.UserName);
         var shown = await pipeline.RunAsync(request, ct);
         if (shown.Status == PipelineStatus.Forbidden) return Forbid();
         if (shown.Resolved is null || await renderer.SearchedFilterAsync(shown.Resolved, field, request.AppKey, ct) is not { } source) return NotFound();

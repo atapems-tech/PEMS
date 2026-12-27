@@ -42,8 +42,6 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     /// <summary>The definition key of <see cref="Runs"/> (the address without its host prefix).</summary>
     private static string KeyRun(string method, string key) => Runs(method, key)[3..];
 
-    private List<string> Roles() => User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
-
     private static string? KeyOf(string module, string model)
         => Slug.IsValid(module) && !Slug.IsReserved(SlugKinds.Module, module) && Slug.IsValid(model) && !Slug.IsReserved(SlugKinds.Model, model) ? Slug.Address(module, model) : null;
 
@@ -52,7 +50,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
-        return Answer(await data.QueryAsync(KeyRun(nameof(List), key), query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: true);
+        return Answer(await data.QueryAsync(KeyRun(nameof(List), key), query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, User.Roles(), currentUser.UserName, "core", ct), all: true);
     }
 
     [HttpGet("{id:int:min(1)}")]
@@ -60,7 +58,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
     {
         if (KeyOf(module, model) is not { } key) return NotFound();
         var query = new[] { new KeyValuePair<string, string?>("f.id", "eq:" + id.ToString(CultureInfo.InvariantCulture)), new KeyValuePair<string, string?>("pageSize", "1") };
-        return Answer(await data.QueryAsync(KeyRun(nameof(One), key), query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, "core", ct), all: false);
+        return Answer(await data.QueryAsync(KeyRun(nameof(One), key), query, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, User.Roles(), currentUser.UserName, "core", ct), all: false);
     }
 
     [HttpGet("export")]
@@ -140,7 +138,7 @@ public sealed class ModelApiController(DataSourceExecutor data, ActionExecutor a
 
     private async Task<IActionResult> RunAsync(string actionKey, Dictionary<string, string?> values, CancellationToken ct)
     {
-        var result = await actions.RunAsync(actionKey, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Roles(), currentUser.UserName, null,
+        var result = await actions.RunAsync(actionKey, new ActionInvocation(values, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, User.Roles(), currentUser.UserName, null,
             HttpContext.Connection.RemoteIpAddress?.ToString(), Request.Headers.UserAgent.ToString()), "core", ct);
         if (result.Status == ActionStatus.Ok && result.Outcome?.File is { } produced) return File(produced.Content, produced.ContentType, produced.FileName);
         var text = (result.Status == ActionStatus.Ok ? result.Message : result.Outcome?.Reason)?.Resolve(CultureInfo.CurrentUICulture);

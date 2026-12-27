@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using PEMS.Web.Definitions;
 using PEMS.Web.Security;
@@ -14,13 +13,11 @@ namespace PEMS.Web.Controllers;
 [Route("d/{key}")]
 public sealed class DataHostController(DataSourceExecutor executor, ICurrentUserService currentUser, ActionExecutor? actions = null, ILogger<DataHostController>? log = null) : Controller
 {
-    private static readonly Regex KeyShape = new("^[a-z0-9][a-z0-9._-]{0,80}$", RegexOptions.Compiled);
-
     [HttpGet("")]
     public async Task<IActionResult> Rows([FromRoute] string key, CancellationToken ct)
     {
-        if (!KeyShape.IsMatch(key)) return NotFound();
-        var roles = User.Claims.Where(c => c.Type == System.Security.Claims.ClaimTypes.Role).Select(c => c.Value).ToList();
+        if (!HostRequests.IsKey(key)) return NotFound();
+        var roles = User.Roles();
         var query = Request.Query.Select(q => new KeyValuePair<string, string?>(q.Key, q.Value.ToString()));
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var result = await executor.QueryAsync(key, query, culture, roles, currentUser.UserName, "core", ct);
