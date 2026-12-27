@@ -6,8 +6,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>The only way to the bytes of an attachment; files have no public URL. In this order: signed in (the global filter of Program.cs), the scope and access of the parent record (here),
-/// the attachment, IFileStorageService (never a physical path) and a stream that does not show the path.</summary>
+/// <summary>The only way to the bytes of an attachment; files have no public URL. In this order: signed in (the global filter of Program.cs), the scope and
+/// access of the parent record (here), the attachment, IFileStorageService (never a physical path) and a stream that does not show the path.</summary>
 public class FilesController : Controller
 {
     private readonly PEMSDbContext _context;
@@ -62,7 +62,8 @@ public class FilesController : Controller
         if (attachment == null)
             return NotFound();
 
-        // ۲/۳. Authorization + Scope/Parent Entity Access Check. SCRUM-1417: the models decide alone (storage.attachments); a file no published model opens is closed
+        // ۲/۳. Authorization + Scope/Parent Entity Access Check. SCRUM-1417: the models decide alone (storage.attachments); a file no published model opens
+        // is closed
         if (!await _modelFiles.MayOpenAsync(attachment, _currentUser.Roles, _currentUser.UserName, HttpContext?.RequestAborted ?? default))
         {
             // طبق بند صریح: کاربر احراز-هویت-شده‌ی بدون مجوز باید ۴۰۳ بگیرد، نه فقط یک NotFound

@@ -148,9 +148,9 @@ public class ShellAccessibilityTests
     [Fact]
     public void ProgramConfiguration_ReExecutesEmptyErrorResponsesToTheStatusPage()
     {
-        var program = Read("PEMS.Web/Program.cs");
+        var program = Read("PEMS.Web/Configuration/StartPipeline.cs");
 
-        Assert.Contains("UseStatusCodePagesWithReExecute(PEMS.Web.Diagnostics.StatusPage.Address, \"?code={0}\")", program);   // inside the non-API branch since SCRUM-435
+        Assert.Contains("UseStatusCodePagesWithReExecute(StatusPage.Address, \"?code={0}\")", program);   // inside the non-API branch since SCRUM-435
         // it must come after the exception handler and before routing/auth so every 4xx/5xx without a body is covered
         Assert.True(program.IndexOf("UseExceptionHandler", StringComparison.Ordinal) < program.IndexOf("UseStatusCodePagesWithReExecute", StringComparison.Ordinal));
         Assert.True(program.IndexOf("UseStatusCodePagesWithReExecute", StringComparison.Ordinal) < program.IndexOf("app.UseRouting()", StringComparison.Ordinal));

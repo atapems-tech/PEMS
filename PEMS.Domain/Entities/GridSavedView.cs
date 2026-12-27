@@ -3,8 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace PEMS.Domain.Entities;
 
 /// <summary>
-/// SCRUM-793: a saved view of a generic list (the grid state: columns, sort, filters, search, density) kept on the server, so it follows its owner to another device. <c>ScopeKind</c> is <c>user</c> (visible to the user in
-/// <c>ScopeKey</c>) or <c>role</c> (visible to every member of the role in <c>ScopeKey</c>). <c>ViewsKey</c> is the key the list declares for its views. Every change is in the audit log.
+/// SCRUM-793: a saved view of a generic list (the grid state: columns, sort, filters, search, density) kept on the server, so it follows its owner to
+/// another device. <c>ScopeKind</c> is <c>user</c> (visible to the user in <c>ScopeKey</c>) or <c>role</c> (visible to every member of the role in
+/// <c>ScopeKey</c>). <c>ViewsKey</c> is the key the list declares for its views. Every change is in the audit log.
 /// </summary>
 public class GridSavedView
 {

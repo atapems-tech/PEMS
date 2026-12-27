@@ -1,7 +1,8 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>One identification layer for the whole program. A barcode carries only a stable token (TargetType and TargetId) that leads to an existing record; no business data is encoded in it.
-/// Code depends on no field that may change (tag, name, location, bin), so a change of those never makes a printed barcode wrong.</summary>
+/// <summary>One identification layer for the whole program. A barcode carries only a stable token (TargetType and TargetId) that leads to an existing
+/// record; no business data is encoded in it. Code depends on no field that may change (tag, name, location, bin), so a change of those never makes a
+/// printed barcode wrong.</summary>
 public class BarcodeIdentity
 {
     public int BarcodeIdentityId { get; set; }

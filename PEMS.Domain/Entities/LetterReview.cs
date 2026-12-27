@@ -3,7 +3,8 @@ using PEMS.Domain.Common;
 namespace PEMS.Domain.Entities;
 
 /// <summary>The decision of a reviewer (approve, return, reject): may the letter go on? LetterReferral is another thing: sent for information or action.
-/// Every decision is a new row, so the table is its own history. Snapshot is filled only for a return: the text the reviewer saw, before the author edits it.</summary>
+/// Every decision is a new row, so the table is its own history. Snapshot is filled only for a return: the text the reviewer saw, before the author edits
+/// it.</summary>
 public class LetterReview : BaseEntity
 {
     public int LetterReviewId { get; set; }

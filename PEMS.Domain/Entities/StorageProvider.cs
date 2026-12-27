@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>A place where files are stored (Local, NetworkShare, Ftp, Sftp), set by the system administrator without a change of code or appsettings.json. It stands beside IFileStorageService, which stays as it is.
-/// EncryptedPassword is protected by ICredentialProtector and is never shown decrypted in a DTO, view or log.</summary>
+/// <summary>A place where files are stored (Local, NetworkShare, Ftp, Sftp), set by the system administrator without a change of code or appsettings.json.
+/// It stands beside IFileStorageService, which stays as it is. EncryptedPassword is protected by ICredentialProtector and is never shown decrypted in a
+/// DTO, view or log.</summary>
 public class StorageProvider : BaseEntity
 {
     public int StorageProviderId { get; set; }

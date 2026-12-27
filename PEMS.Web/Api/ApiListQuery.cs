@@ -19,7 +19,8 @@ public sealed class ApiListQuery
         var page = ReadInt(query, "page", 1, 1, int.MaxValue, errors);
         var size = ReadInt(query, "pageSize", DefaultPageSize, 1, MaxPageSize, errors);
         if (errors.Count == 0 && (long)page * size > MaxOffsetRows)
-            errors.Add(new ApiFieldError("/page", "offset-limit", "Api_Err_OffsetLimit", $"Offset paging stops at {MaxOffsetRows} rows; use a filter or a cursor export."));
+            errors.Add(new ApiFieldError("/page", "offset-limit", "Api_Err_OffsetLimit",
+                $"Offset paging stops at {MaxOffsetRows} rows; use a filter or a cursor export."));
 
         var sort = new List<(string, bool)>();
         foreach (var part in query["sort"].ToString().Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -32,7 +33,8 @@ public sealed class ApiListQuery
                 filters[kv.Key[7..^1]] = kv.Value.ToString();
         }
 
-        result = new ApiListQuery { Page = page, PageSize = size, Q = string.IsNullOrWhiteSpace(query["q"]) ? null : query["q"].ToString().Trim(), Sort = sort, Filters = filters };
+        result = new ApiListQuery { Page = page, PageSize = size, Q = string.IsNullOrWhiteSpace(query["q"]) ? null : query["q"].ToString().Trim(),
+            Sort = sort, Filters = filters };
         return errors.Count == 0;
     }
 

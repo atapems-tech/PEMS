@@ -10,15 +10,17 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Persistence.Definitions;
 
-// SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a, §3.4c): the change sets live in [admin].[change-set] (name, owner, status open, ready, published or undone, who published and when) and their drafts
-// are the rows of [admin].[definition-version] that name the set in [change-set]. Both tables are made by the general schema applier from the admin module's shipped models. Every name below is a
-// fixed slug; every value is a parameter.
+// SCRUM-1257 (W2-A of SCRUM-1250, design §3.4a, §3.4c): the change sets live in [admin].[change-set] (name, owner, status open, ready, published or undone,
+// who published and when) and their drafts are the rows of [admin].[definition-version] that name the set in [change-set]. Both tables are made by the
+// general schema applier from the admin module's shipped models. Every name below is a fixed slug; every value is a parameter.
 
 /// <summary>A change set as the pages show it; <see cref="Items"/> is the number of definition versions it holds.</summary>
-public sealed record ChangeSetRow(int Id, string Name, string? Description, string Owner, string Status, string? PublishedBy, DateTime? PublishedAt, DateTime CreatedAt, int Items);
+public sealed record ChangeSetRow(int Id, string Name, string? Description, string Owner, string Status, string? PublishedBy, DateTime? PublishedAt,
+    DateTime CreatedAt, int Items);
 
 /// <summary>One definition version of a change set: a draft until the set is published, then the published (later retired) version.</summary>
-public sealed record ChangeSetItem(int Id, string Kind, string Module, string? Model, string Slug, int Version, string Status, string PayloadJson, string Hash, string? Summary, string? CreatedBy,
+public sealed record ChangeSetItem(int Id, string Kind, string Module, string? Model, string Slug, int Version, string Status, string PayloadJson, string Hash,
+    string? Summary, string? CreatedBy,
     DateTime CreatedAt, string? PublishedBy, DateTime? PublishedAt)
 {
     /// <summary>The key of the definition in the store (<c>m</c>, <c>m.x</c>, <c>m.x.s</c> or <c>m.s</c>, a workflow <c>m.x</c>).</summary>
@@ -44,14 +46,16 @@ public static class ChangeSetTables
     public static async Task<bool> ReadyAsync(PEMSDbContext db, CancellationToken ct)
     {
         if (!db.Database.IsSqlServer()) return false;
-        var rows = await AdminDb.RowsAsync(db, $"SELECT CASE WHEN OBJECT_ID(N'{SetTable}', N'U') IS NOT NULL AND OBJECT_ID(N'{VersionTable}', N'U') IS NOT NULL THEN 1 ELSE 0 END;", [], ct);
+        var rows = await AdminDb.RowsAsync(db,
+            $"SELECT CASE WHEN OBJECT_ID(N'{SetTable}', N'U') IS NOT NULL AND OBJECT_ID(N'{VersionTable}', N'U') IS NOT NULL THEN 1 ELSE 0 END;", [], ct);
         return rows.Count == 1 && Convert.ToInt32(rows[0][0], CultureInfo.InvariantCulture) == 1;
     }
 
     /// <summary>The name a set gets when it is made for its owner: the owner and the day.</summary>
     public static string DefaultName(string owner, DateTime utcNow) => $"{owner} {utcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
 
-    /// <summary>The batch that finds the owner's open set or makes one (@p0 owner, @p1 name), in one transaction so two saves at once make one set; it answers the id.</summary>
+    /// <summary>The batch that finds the owner's open set or makes one (@p0 owner, @p1 name), in one transaction so two saves at once make one set; it
+    /// answers the id.</summary>
     public const string OpenSetSql = """
         BEGIN TRY BEGIN TRANSACTION;
         DECLARE @id int;
@@ -66,12 +70,13 @@ public static class ChangeSetTables
     public static async Task<int> OpenSetOfAsync(PEMSDbContext db, string owner, CancellationToken ct)
     {
         var rows = await AdminDb.RowsAsync(db, OpenSetSql, [owner, DefaultName(owner, DateTime.UtcNow)], ct);
-        return rows.Count > 0 && rows[0][0] is { } id ? Convert.ToInt32(id, CultureInfo.InvariantCulture) : throw new InvalidOperationException("No change set was found or made.");
+        return rows.Count > 0 && rows[0][0] is { } id ? Convert.ToInt32(id, CultureInfo.InvariantCulture)
+            : throw new InvalidOperationException("No change set was found or made.");
     }
 
     /// <summary>
-    /// The batch that keeps the draft row of one item in step (@p0..@p3 the item, @p4 version, @p5 payload, @p6 hash, @p7 summary, @p8 change set, @p9 actor, @p10 the
-    /// status draft): the draft row is updated or inserted,
+    /// The batch that keeps the draft row of one item in step (@p0..@p3 the item, @p4 version, @p5 payload, @p6 hash, @p7 summary, @p8 change set, @p9
+    /// actor, @p10 the status draft): the draft row is updated or inserted,
     /// and a set that was ready to publish is open again (its content changed, so it is checked again).
     /// </summary>
     public const string TrackSql = """
@@ -84,8 +89,9 @@ public static class ChangeSetTables
         """;
 
     /// <summary>
-    /// Links a saved draft of the four kinds to a change set: the set its draft row already names, else the open set of the author (made when there is none). A discarded draft leaves its set.
-    /// False when the definition is not one of the four kinds with a slug address (an old key stays outside the change sets).
+    /// Links a saved draft of the four kinds to a change set: the set its draft row already names, else the open set of the author (made when there is
+    /// none). A discarded draft leaves its set. False when the definition is not one of the four kinds with a slug address (an old key stays outside the
+    /// change sets).
     /// </summary>
     public static async Task<bool> TrackAsync(PEMSDbContext db, DefinitionDraft d, CancellationToken ct)
     {
@@ -96,14 +102,18 @@ public static class ChangeSetTables
                 [d.Kind, module, model, slug, d.Version, ChangeSetItemStatus.Draft], ct);
             return true;
         }
-        var existing = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set], [status] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4;", [d.Kind, module, model, slug, d.Version], ct);
+        var existing = await AdminDb.RowsAsync(db, $"SELECT TOP (1) [change-set], [status] FROM {VersionTable} WHERE {SameItem} AND [version] = @p4;",
+            [d.Kind, module, model, slug, d.Version], ct);
         if (existing.Count > 0 && existing[0][1] as string != ChangeSetItemStatus.Draft) return true;   // the version was published already; nothing to link
-        var set = existing.Count > 0 && existing[0][0] is { } linked ? Convert.ToInt32(linked, CultureInfo.InvariantCulture) : await OpenSetOfAsync(db, d.Actor, ct);
-        await AdminDb.ExecuteAsync(db, TrackSql, [d.Kind, module, model, slug, d.Version, d.PayloadJson, d.ContentHash, Cut(d.Summary, 500), set, d.Actor, ChangeSetItemStatus.Draft], ct);
+        var set = existing.Count > 0 && existing[0][0] is { } linked ? Convert.ToInt32(linked, CultureInfo.InvariantCulture)
+            : await OpenSetOfAsync(db, d.Actor, ct);
+        await AdminDb.ExecuteAsync(db, TrackSql, [d.Kind, module, model, slug, d.Version, d.PayloadJson, d.ContentHash, Cut(d.Summary, 500), set, d.Actor,
+            ChangeSetItemStatus.Draft], ct);
         return true;
     }
 
-    /// <summary>SCRUM-1261: the change set that holds the draft row of one item (its version <paramref name="version"/>), or null when no set holds it.</summary>
+    /// <summary>SCRUM-1261: the change set that holds the draft row of one item (its version <paramref name="version"/>), or null when no set holds
+    /// it.</summary>
     public static async Task<int?> SetOfDraftAsync(PEMSDbContext db, string kind, string key, string? payloadJson, int version, CancellationToken ct)
     {
         if (!AdminDefinitionTables.TryAddress(kind, key, payloadJson, out var module, out var model, out var slug)) return null;
@@ -113,7 +123,8 @@ public static class ChangeSetTables
     }
 
     /// <summary>
-    /// The batch that gives one draft (@p0 its row) a set of its own (@p1 name, @p2 owner, @p3 the status draft) and answers the id. The set is ready and not open, so a draft saved meanwhile never joins it.
+    /// The batch that gives one draft (@p0 its row) a set of its own (@p1 name, @p2 owner, @p3 the status draft) and answers the id. The set is ready and
+    /// not open, so a draft saved meanwhile never joins it.
     /// </summary>
     public const string TakeOutSql = """
         BEGIN TRY BEGIN TRANSACTION;
@@ -127,16 +138,19 @@ public static class ChangeSetTables
 
     /// <summary>SCRUM-1420: one draft leaves its set for a set of its own, to be published without the others.</summary>
     public static async Task<int> TakeOutAsync(PEMSDbContext db, ChangeSetItem draft, string actor, CancellationToken ct)
-        => Convert.ToInt32((await AdminDb.RowsAsync(db, TakeOutSql, [draft.Id, DefaultName(draft.Reference, DateTime.UtcNow), actor, ChangeSetItemStatus.Draft], ct))[0][0], CultureInfo.InvariantCulture);
+        => Convert.ToInt32((await AdminDb.RowsAsync(db, TakeOutSql, [draft.Id, DefaultName(draft.Reference, DateTime.UtcNow), actor, ChangeSetItemStatus.Draft],
+            ct))[0][0], CultureInfo.InvariantCulture);
 
     /// <summary>The draft goes back to the set it was taken from (it could not be published alone); its own set, empty again, goes.</summary>
     public static Task PutBackAsync(PEMSDbContext db, int own, int back, CancellationToken ct)
-        => AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [change-set] = @p1 WHERE [change-set] = @p0; DELETE FROM {SetTable} WHERE [id] = @p0;", [own, back], ct);
+        => AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [change-set] = @p1 WHERE [change-set] = @p0; DELETE FROM {SetTable} WHERE [id] = @p0;",
+            [own, back], ct);
 
     private const string SetColumns = "s.[id], s.[name], s.[description], s.[owner], s.[status], s.[published-by], s.[published-at], s.[created-at], " +
         "(SELECT COUNT(*) FROM [admin].[definition-version] v WHERE v.[change-set] = s.[id] AND v.[is-active] = 1)";
 
-    private static ChangeSetRow SetRow(object?[] r) => new(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string, r[3] as string ?? "", r[4] as string ?? "",
+    private static ChangeSetRow SetRow(object?[] r) => new(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string,
+        r[3] as string ?? "", r[4] as string ?? "",
         r[5] as string, r[6] as DateTime?, r[7] is DateTime at ? at : DateTime.MinValue, Convert.ToInt32(r[8], CultureInfo.InvariantCulture));
 
     /// <summary>The change sets, newest first; <paramref name="status"/> and <paramref name="owner"/> narrow them when given.</summary>
@@ -150,7 +164,8 @@ public static class ChangeSetTables
     public static async Task<ChangeSetRow?> GetAsync(PEMSDbContext db, int id, CancellationToken ct)
     {
         if (!await ReadyAsync(db, ct)) return null;
-        return (await AdminDb.RowsAsync(db, $"SELECT {SetColumns} FROM {SetTable} s WHERE s.[id] = @p0 AND s.[is-active] = 1;", [id], ct)).Select(SetRow).FirstOrDefault();
+        return (await AdminDb.RowsAsync(db, $"SELECT {SetColumns} FROM {SetTable} s WHERE s.[id] = @p0 AND s.[is-active] = 1;", [id], ct))
+            .Select(SetRow).FirstOrDefault();
     }
 
     /// <summary>The versions of a set in publishing order (modules, models, workflows, screens).</summary>
@@ -159,21 +174,27 @@ public static class ChangeSetTables
         if (!await ReadyAsync(db, ct)) return [];
         var sql = $"SELECT [id], [kind], [module], [model], [slug], [version], [status], [payload], [hash], [summary], [created-by], [created-at], [published-by], [published-at] FROM {VersionTable} " +
                   "WHERE [change-set] = @p0 AND [is-active] = 1 ORDER BY CASE [kind] WHEN N'module' THEN 0 WHEN N'model' THEN 1 WHEN N'workflow' THEN 2 ELSE 3 END, [module], [model], [slug], [version];";
-        return (await AdminDb.RowsAsync(db, sql, [id], ct)).Select(r => new ChangeSetItem(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string ?? "", r[3] as string,
-            r[4] as string ?? "", Convert.ToInt32(r[5], CultureInfo.InvariantCulture), r[6] as string ?? "", r[7] as string ?? "{}", r[8] as string ?? "", r[9] as string, r[10] as string,
+        return (await AdminDb.RowsAsync(db, sql, [id], ct))
+            .Select(r => new ChangeSetItem(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string ?? "", r[3] as string,
+            r[4] as string ?? "", Convert.ToInt32(r[5], CultureInfo.InvariantCulture), r[6] as string ?? "", r[7] as string ?? "{}", r[8] as string
+                ?? "", r[9] as string, r[10] as string,
             r[11] is DateTime at ? at : DateTime.MinValue, r[12] as string, r[13] as DateTime?)).ToList();
     }
 
-    /// <summary>The definition rows the items name (the ones that exist), read at once: what a check, a preview, a publish and an undo of the set work on.</summary>
-    public static async Task<Dictionary<(string Kind, string Key), int>> DefinitionsOfAsync(PEMSDbContext db, IReadOnlyCollection<ChangeSetItem> items, CancellationToken ct)
+    /// <summary>The definition rows the items name (the ones that exist), read at once: what a check, a preview, a publish and an undo of the set work
+    /// on.</summary>
+    public static async Task<Dictionary<(string Kind, string Key), int>> DefinitionsOfAsync(PEMSDbContext db, IReadOnlyCollection<ChangeSetItem> items,
+        CancellationToken ct)
     {
         var named = items.Select(i => (i.Kind, i.Key)).ToHashSet();
         var keys = named.Select(n => n.Key).Distinct().ToList();
-        var rows = await db.Definitions.AsNoTracking().Where(d => d.AppKey == "core" && keys.Contains(d.Key)).Select(d => new { d.Kind, d.Key, d.DefinitionId }).ToListAsync(ct);
+        var rows = await db.Definitions.AsNoTracking().Where(d => d.AppKey == "core" && keys.Contains(d.Key))
+            .Select(d => new { d.Kind, d.Key, d.DefinitionId }).ToListAsync(ct);
         return rows.Where(r => named.Contains((r.Kind, r.Key))).ToDictionary(r => (r.Kind, r.Key), r => r.DefinitionId);
     }
 
-    /// <summary>The update that moves a set from one of <paramref name="from"/> to <paramref name="to"/>; a publish also names who published it and when. Pure.</summary>
+    /// <summary>The update that moves a set from one of <paramref name="from"/> to <paramref name="to"/>; a publish also names who published it and when.
+    /// Pure.</summary>
     public static (string Sql, IReadOnlyList<object?> Parameters) StatusCommand(int id, IReadOnlyList<string> from, string to, string actor)
     {
         var p = new List<object?> { id, to, actor };
@@ -185,7 +206,8 @@ public static class ChangeSetTables
         return (sb.ToString(), p);
     }
 
-    /// <summary>Moves a set to <paramref name="to"/> when it is in one of <paramref name="from"/>; false when it was not (another person moved it first).</summary>
+    /// <summary>Moves a set to <paramref name="to"/> when it is in one of <paramref name="from"/>; false when it was not (another person moved it
+    /// first).</summary>
     public static async Task<bool> SetStatusAsync(PEMSDbContext db, int id, IReadOnlyList<string> from, string to, string actor, CancellationToken ct)
     {
         var (sql, parameters) = StatusCommand(id, from, to, actor);
@@ -193,7 +215,8 @@ public static class ChangeSetTables
     }
 
     /// <summary>
-    /// The undo of a definition a change set published first (it had no published version before): it is published no more, in the old tables and in its <c>[admin]</c> row; its versions stay
+    /// The undo of a definition a change set published first (it had no published version before): it is published no more, in the old tables and in its
+    /// <c>[admin]</c> row; its versions stay
     /// (the history). The table of a model stays with its data. False when it has no published version.
     /// </summary>
     public static async Task<bool> UnpublishAsync(PEMSDbContext db, DefinitionStore store, string kind, string key, string actor, CancellationToken ct)
@@ -208,7 +231,8 @@ public static class ChangeSetTables
         def.Revision++;
         await db.SaveChangesAsync(ct);
         if (AdminDefinitionTables.TryAddress(kind, key, published.PayloadJson, out var module, out var model, out var slug))
-            await AdminDb.ExecuteAsync(db, $"UPDATE {VersionTable} SET [status] = @p5, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4 WHERE {SameItem} AND [status] = @p6;",
+            await AdminDb.ExecuteAsync(db,
+                $"UPDATE {VersionTable} SET [status] = @p5, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p4 WHERE {SameItem} AND [status] = @p6;",
                 [kind, module, model, slug, actor, ChangeSetItemStatus.Retired, ChangeSetItemStatus.Published], ct);
         await AdminDefinitionTables.RetireAsync(db, kind, key, actor, ct);
         await AdminDefinitionTables.BumpStampAsync(db, store, kind, ct);
@@ -217,7 +241,8 @@ public static class ChangeSetTables
 
     /// <summary>A new name and description of an open or ready set.</summary>
     public static async Task<bool> RenameAsync(PEMSDbContext db, int id, string name, string? description, string actor, CancellationToken ct)
-        => await AdminDb.ExecuteAsync(db, $"UPDATE {SetTable} SET [name] = @p1, [description] = @p2, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3 WHERE [id] = @p0 AND [is-active] = 1 AND [status] IN (N'open', N'ready');",
+        => await AdminDb.ExecuteAsync(db,
+            $"UPDATE {SetTable} SET [name] = @p1, [description] = @p2, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3 WHERE [id] = @p0 AND [is-active] = 1 AND [status] IN (N'open', N'ready');",
             [id, Cut(name.Trim(), 200), Cut(Blank(description), 2000), actor], ct) == 1;
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
@@ -226,14 +251,16 @@ public static class ChangeSetTables
 }
 
 /// <summary>
-/// SCRUM-1257: a saved draft of a module, model, screen or workflow goes into a change set (the one its draft row names, else the author's open set, made when there is none); a discarded draft
-/// leaves it. The drafts an undo makes inside <see cref="DefinitionPublishScope"/> are not put into a set. A database without the admin tables yet is left alone.
+/// SCRUM-1257: a saved draft of a module, model, screen or workflow goes into a change set (the one its draft row names, else the author's open set, made
+/// when there is none); a discarded draft leaves it. The drafts an undo makes inside <see cref="DefinitionPublishScope"/> are not put into a set. A
+/// database without the admin tables yet is left alone.
 /// </summary>
 public sealed class ChangeSetDraftTracker(PEMSDbContext db, ILogger<ChangeSetDraftTracker>? log = null) : IDefinitionDrafted
 {
     public async Task DraftedAsync(DefinitionDraft draft, CancellationToken ct = default)
     {
-        if (DefinitionPublishScope.Current is not null || draft.AppKey != "core" || !AdminDefinitionTables.Holds(draft.Kind) || !db.Database.IsSqlServer()) return;
+        if (DefinitionPublishScope.Current is not null || draft.AppKey != "core" || !AdminDefinitionTables.Holds(draft.Kind) || !db.Database.IsSqlServer())
+            return;
         try
         {
             if (!await ChangeSetTables.ReadyAsync(db, ct)) return;

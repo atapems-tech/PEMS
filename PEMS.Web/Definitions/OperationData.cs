@@ -224,19 +224,3 @@ public sealed class OperationOptionsProvider(OperationReader reader) : Definitio
         return rows.Select(r => new FieldOption { Value = Show(r, value), Label = TranslatableText.Literal(Show(r, label)) }).ToList();
     }
 }
-
-/// <summary>
-/// the file source of a definition (a data source of kind provider with the provider <c>operation-file</c>; parameters: model, action, args with param:x from
-/// the query, disposition inline or attachment). It names a read operation whose answer is a file (an object with Bytes, FileName and ContentType: a label
-/// image, a PDF, a workbook) or any object (answered as JSON, for the scripts of a page); it is served by <c>GET /x/{key}</c> (FileHostController). The
-/// operation keeps its permission and roles; the data source may name a permission too. No controller per file.
-/// </summary>
-public sealed class OperationFileProvider(OperationReader reader) : DefinitionHandler("operation-file"), IDataSourceProvider
-{
-    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => reader.Validate(parameters).Concat(Str(parameters?["disposition"]) is null or "inline" or "attachment" ? []
-            : [new DefinitionFieldError("/disposition", "wrong-value", "Def_Err_Type", "disposition is inline or attachment.")]).ToList();
-
-    /// <summary>A file source has no choices; it is read through <c>GET /x/{key}</c>.</summary>
-    public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
-}

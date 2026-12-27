@@ -18,16 +18,20 @@ public sealed class ApiProblemDetails : ProblemDetails
 /// </summary>
 public sealed class ApiProblemDetailsFactory : Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory
 {
-    public override ProblemDetails CreateProblemDetails(HttpContext httpContext, int? statusCode = null, string? title = null, string? type = null, string? detail = null, string? instance = null)
+    public override ProblemDetails CreateProblemDetails(HttpContext httpContext, int? statusCode = null, string? title = null, string? type = null,
+        string? detail = null, string? instance = null)
     {
         var status = statusCode ?? 500;
-        return new ApiProblemDetails { Status = status, Title = title ?? Reason(status), Type = type?.StartsWith("urn:", StringComparison.Ordinal) == true ? type : "urn:pems:problem:" + Slug(status), Detail = detail, Instance = instance };
+        return new ApiProblemDetails { Status = status, Title = title ?? Reason(status), Type = type?.StartsWith("urn:", StringComparison.Ordinal) == true
+            ? type : "urn:pems:problem:" + Slug(status), Detail = detail, Instance = instance };
     }
 
-    public override ValidationProblemDetails CreateValidationProblemDetails(HttpContext httpContext, Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelStateDictionary,
+    public override ValidationProblemDetails CreateValidationProblemDetails(HttpContext httpContext,
+        Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary modelStateDictionary,
         int? statusCode = null, string? title = null, string? type = null, string? detail = null, string? instance = null)
     {
-        var problem = new ValidationProblemDetails(modelStateDictionary) { Status = statusCode ?? 422, Title = title ?? "The request is not valid.", Type = "urn:pems:problem:validation", Detail = detail, Instance = instance };
+        var problem = new ValidationProblemDetails(modelStateDictionary) { Status = statusCode ?? 422, Title = title ?? "The request is not valid.",
+            Type = "urn:pems:problem:validation", Detail = detail, Instance = instance };
         return problem;
     }
 
@@ -40,7 +44,8 @@ public sealed class ApiProblemDetailsFactory : Microsoft.AspNetCore.Mvc.Infrastr
 
     private static string Reason(int status) => status switch
     {
-        400 => "The request could not be understood.", 401 => "Sign in is required.", 403 => "You are not allowed to do this.", 404 => "The resource was not found.",
+        400 => "The request could not be understood.", 401 => "Sign in is required.", 403 => "You are not allowed to do this.", 404
+            => "The resource was not found.",
         405 => "The method is not allowed.", 406 => "The requested format is not available.", 415 => "The content type is not supported.",
         500 => "The server could not complete the request.", _ => "The request failed.",
     };
@@ -57,7 +62,8 @@ public static class ApiProblem
 
     public static ObjectResult NotFound(string? detail = null) => Build(404, "not-found", "The resource was not found.", detail: detail);
 
-    public static ObjectResult Conflict(string code, string? detail = null) => Build(409, code, "The request conflicts with the current state.", detail: detail);
+    public static ObjectResult Conflict(string code, string? detail = null)
+        => Build(409, code, "The request conflicts with the current state.", detail: detail);
 
     public static ObjectResult PreconditionFailed() =>
         Build(412, "precondition-failed", "The resource was changed by someone else; read it again.");

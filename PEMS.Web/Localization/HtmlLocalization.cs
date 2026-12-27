@@ -16,7 +16,8 @@ public static partial class HtmlLocalization
     [GeneratedRegex(@">(?<text>[^<]+)<", RegexOptions.CultureInvariant)]
     private static partial Regex TextNode();
 
-    [GeneratedRegex("""(?<before>\b(?:aria-label|placeholder|title|data-pems-confirm)\s*=\s*\")(?<text>[^\"]*)(?<after>\")""", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    [GeneratedRegex("""(?<before>\b(?:aria-label|placeholder|title|data-pems-confirm)\s*=\s*\")(?<text>[^\"]*)(?<after>\")""",
+        RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
     private static partial Regex LocalizableAttribute();
 
     public static string LocalizeLegacyHtml(string html, IStringLocalizer<SharedResource> localizer)

@@ -17,11 +17,13 @@ public sealed record CommandPaletteItem(string Label, string? Sub, string Url, s
 public sealed record CommandPaletteGroup(string Type, string Title, string Icon, int Total, IReadOnlyList<CommandPaletteItem> Items);
 
 /// <summary>
-/// SCRUM-64: builds what the command palette and the search page show. Records come from <see cref="IGlobalSearchService.SearchEverywhereAsync"/> (only types the user may open, each with its row
-/// scope), with the title and icon of their definition. Actions are data (SCRUM-1087): the <c>palette</c> of the models and the <c>paletteActions</c> and <c>topbarLinks</c> of the module settings,
-/// each shown to a holder of its permission, so the palette never offers a page that would answer "access denied"; the switches of theme and language are the platform's own.
+/// SCRUM-64: builds what the command palette and the search page show. Records come from <see cref="IGlobalSearchService.SearchEverywhereAsync"/> (only
+/// types the user may open, each with its row scope), with the title and icon of their definition. Actions are data (SCRUM-1087): the <c>palette</c> of the
+/// models and the <c>paletteActions</c> and <c>topbarLinks</c> of the module settings, each shown to a holder of its permission, so the palette never
+/// offers a page that would answer "access denied"; the switches of theme and language are the platform's own.
 /// </summary>
-public sealed class CommandPaletteService(IGlobalSearchService search, IStringLocalizer<SharedResource> text, IDefinitionStore? definitions = null, IHttpContextAccessor? http = null)
+public sealed class CommandPaletteService(IGlobalSearchService search, IStringLocalizer<SharedResource> text, IDefinitionStore? definitions = null,
+    IHttpContextAccessor? http = null)
 {
     private const string RecordIcon = "bi-search";
 
@@ -44,16 +46,20 @@ public sealed class CommandPaletteService(IGlobalSearchService search, IStringLo
         if (definitions is not null)
         {
             var language = Persian ? "fa" : "en";
-            CommandPaletteItem Item(System.Text.Json.Nodes.JsonNode of) => new(ModuleSettings.Text(of["title"], language), null, Local(of["url"]!.GetValue<string>()), of["icon"]!.GetValue<string>());
+            CommandPaletteItem Item(System.Text.Json.Nodes.JsonNode of)
+                => new(ModuleSettings.Text(of["title"], language), null, Local(of["url"]!.GetValue<string>()), of["icon"]!.GetValue<string>());
             foreach (var action in await ModelLinks.PaletteAsync(definitions))
                 if (await search.IsAllowedAsync(RuleOf(action["permission"]?.GetValue<string>()))) list.Add(Item(action));
-            foreach (var link in await ModuleSettings.ListAsync(definitions, ModuleSettings.TopbarLinks)) list.Add(Item(link));   // SCRUM-1250 (wave 2f): for every user
+            // SCRUM-1250 (wave 2f): for every user
+            foreach (var link in await ModuleSettings.ListAsync(definitions, ModuleSettings.TopbarLinks)) list.Add(Item(link));
         }
 
         var back = !string.IsNullOrEmpty(returnUrl) && url.IsLocalUrl(returnUrl) ? returnUrl : "/";
-        foreach (var (theme, icon, key) in new[] { ("light", "bi-sun", "Theme_Light"), ("dark", "bi-moon-stars", "Theme_Dark"), ("turquoise", "bi-gem", "Theme_Turquoise") })
+        foreach (var (theme, icon, key) in new[] { ("light", "bi-sun", "Theme_Light"), ("dark", "bi-moon-stars", "Theme_Dark"),
+            ("turquoise", "bi-gem", "Theme_Turquoise") })
             if (theme != currentTheme)
-                list.Add(new CommandPaletteItem(text["Palette_Action_Theme", text[key]], null, url.Action("SetTheme", "Theme", new { area = "", theme, returnUrl = back })!, icon));
+                list.Add(new CommandPaletteItem(text["Palette_Action_Theme", text[key]], null,
+                    url.Action("SetTheme", "Theme", new { area = "", theme, returnUrl = back })!, icon));
         list.Add(new CommandPaletteItem(text["Palette_Action_Language", Persian ? "English" : "فارسی"], null,
             url.Action("SetCulture", "Culture", new { area = "", culture = Persian ? "en" : "fa", returnUrl = back })!, "bi-translate"));
         return list;

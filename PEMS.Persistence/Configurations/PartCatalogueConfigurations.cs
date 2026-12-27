@@ -115,7 +115,8 @@ public sealed class PartCatalogueRequestConfiguration() : Mapping<PartCatalogueR
     b.HasIndex(x => x.ExistingPartNumber);
 
     b.HasOne(x => x.Requester).WithMany().HasForeignKey(x => x.RequesterEmployeeId).OnDelete(DeleteBehavior.Restrict);
-    b.Restrict(x => x.Section, x => x.TechnicalClass, x => x.CommodityGroup1, x => x.CommodityGroup2, x => x.ProductFamily, x => x.UnitOfMeasure, x => x.Manufacturer,
+    b.Restrict(x => x.Section, x => x.TechnicalClass, x => x.CommodityGroup1, x => x.CommodityGroup2, x => x.ProductFamily,
+        x => x.UnitOfMeasure, x => x.Manufacturer,
         x => x.Supplier, x => x.Currency, x => x.TypeDesignation, x => x.PlanningMethod, x => x.StockGrade);
 });
 

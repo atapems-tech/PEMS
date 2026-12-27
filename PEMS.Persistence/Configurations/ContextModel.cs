@@ -7,8 +7,8 @@ using PEMS.Persistence.Identity;
 namespace PEMS.Persistence.Configurations;
 
 /// <summary>
-/// The relations, unique indexes and precisions of the entities that have no configuration class of their own, or that several areas share. It runs after the classes, so what stands here wins.
-/// A reference refuses the delete of its row (Restrict) unless the row is a part of the one it points at (Cascade).
+/// The relations, unique indexes and precisions of the entities that have no configuration class of their own, or that several areas share. It runs after
+/// the classes, so what stands here wins. A reference refuses the delete of its row (Restrict) unless the row is a part of the one it points at (Cascade).
 /// </summary>
 internal static class ContextModel
 {
@@ -33,7 +33,8 @@ internal static class ContextModel
 
     private static void Documents(ModelBuilder model)
     {
-        // The row version of the base class is a concurrency token only here (and in the documents that inherit from it): two approvals at the same time, the second is refused.
+        // The row version of the base class is a concurrency token only here (and in the documents that inherit from it): two approvals at the same time,
+        // the second is refused.
         model.Entity<Document>().Property(x => x.RowVersion).IsRowVersion();
 
         model.Entity<Transmittal>().Restrict(x => x.Project, x => x.SentBy, x => x.SupersedesTransmittal);
@@ -41,9 +42,11 @@ internal static class ContextModel
         model.Entity<TransmittalRecipient>().PartOf(x => x.Transmittal, x => x.Recipients);
         model.Entity<MaterialRequisitionItem>().PartOf(x => x.MR, x => x.Items);
 
-        model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence).PartOf(x => x.Attachment, x => x.ExtractedTags);
+        model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
+            .PartOf(x => x.Attachment, x => x.ExtractedTags);
         model.Entity<AIDocumentClassification>().Restrict(x => x.Attachment).Precision(5, 4, x => x.ConfidenceScore).PartOf(x => x.Document);
-        model.Entity<DocumentAttachment>().Restrict(x => x.IntakeProject, x => x.UploadedBy).Precision(5, 4, x => x.AIConfidence).RowOf(x => x.Document, x => x.Attachments);
+        model.Entity<DocumentAttachment>().Restrict(x => x.IntakeProject, x => x.UploadedBy).Precision(5, 4, x => x.AIConfidence)
+            .RowOf(x => x.Document, x => x.Attachments);
 
         model.Entity<DocumentRevision>().Restrict(x => x.Reviewer, x => x.CreatedBy, x => x.SupersededRevision).RowOf(x => x.Document, x => x.Revisions);
         // no document has the same revision number twice, also when two people make a revision at the same time
@@ -53,7 +56,8 @@ internal static class ContextModel
         model.Entity<DisciplineTask>().Restrict(x => x.Discipline, x => x.Project, x => x.ResponsibleEmployee);
     }
 
-    /// <summary>A code is used once, and a target has one active code at most: the database refuses a second one also in a race. A replaced code stays, so its chain (both ways) refuses a delete.</summary>
+    /// <summary>A code is used once, and a target has one active code at most: the database refuses a second one also in a race. A replaced code stays, so
+    /// its chain (both ways) refuses a delete.</summary>
     private static void Barcodes(ModelBuilder model)
     {
         var barcode = model.Entity<BarcodeIdentity>();
@@ -71,12 +75,16 @@ internal static class ContextModel
         equipment.HasOne(x => x.FunctionalLocationRef).WithMany().HasForeignKey(x => x.FunctionalLocationId).OnDelete(DeleteBehavior.Restrict);
         equipment.RowOf(x => x.ParentEquipment, x => x.ChildEquipments);
 
-        // An equipment has one instrument profile and one mechanical profile at most, and a mechanical profile one rotating and one static part. Rows without an equipment are not limited.
-        model.Entity<Instrument>().Precision(18, 3, x => x.RangeMin, x => x.RangeMax, x => x.AlarmSetpoint, x => x.TripSetpoint).HasIndex(x => x.EquipmentId).IsUnique();
-        model.Entity<MechanicalEquipment>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature, x => x.OperatingPressure, x => x.OperatingTemperature)
+        // An equipment has one instrument profile and one mechanical profile at most, and a mechanical profile one rotating and one static part. Rows
+        // without an equipment are not limited.
+        model.Entity<Instrument>().Precision(18, 3, x => x.RangeMin, x => x.RangeMax, x => x.AlarmSetpoint, x => x.TripSetpoint)
+            .HasIndex(x => x.EquipmentId).IsUnique();
+        model.Entity<MechanicalEquipment>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature, x => x.OperatingPressure,
+            x => x.OperatingTemperature)
             .HasIndex(x => x.EquipmentId).IsUnique();
         model.Entity<RotatingEquipment>().Precision(18, 3, x => x.FlowRate, x => x.Head, x => x.PowerKW).HasIndex(x => x.MechanicalEquipmentId).IsUnique();
-        model.Entity<StaticEquipment>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature, x => x.Volume).HasIndex(x => x.MechanicalEquipmentId).IsUnique();
+        model.Entity<StaticEquipment>().Precision(18, 3, x => x.DesignPressure, x => x.DesignTemperature, x => x.Volume)
+            .HasIndex(x => x.MechanicalEquipmentId).IsUnique();
 
         model.Entity<Alarm>().Precision(18, 3, x => x.SetPoint);
         model.Entity<Cable>().Precision(18, 3, x => x.Length);
@@ -90,7 +98,8 @@ internal static class ContextModel
             x => x.RequestedBy, x => x.ReviewedBy, x => x.ApprovedBy, x => x.LinkedWorkOrder);
         model.Entity<WorkOrder>().Restrict(x => x.SourceWorkRequest).Precision(18, 2, x => x.ContractorCost);
         model.Entity<MaintenanceHistory>().Restrict(x => x.WorkOrder).Precision(18, 2, x => x.Cost).Precision(18, 3, x => x.DurationHours);
-        model.Entity<MaintenanceSpareUsage>().Restrict(x => x.WorkOrder, x => x.MaterialItem).Precision(18, 3, x => x.Quantity).Precision(18, 2, x => x.UnitCost, x => x.TotalCost);
+        model.Entity<MaintenanceSpareUsage>().Restrict(x => x.WorkOrder, x => x.MaterialItem).Precision(18, 3, x => x.Quantity)
+            .Precision(18, 2, x => x.UnitCost, x => x.TotalCost);
         model.Entity<FailureRecord>().Restrict(x => x.WorkOrder).Precision(18, 3, x => x.DowntimeHours);
         model.Entity<InspectionRecord>().Precision(18, 4, x => x.MeasurementValue, x => x.LowerLimit, x => x.UpperLimit);
         model.Entity<InspectionChecklist>().Restrict(x => x.InspectionRecord);

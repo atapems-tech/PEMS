@@ -13,7 +13,8 @@ public class ProductionWorkCenter : BaseEntity
 {
     public int ProductionWorkCenterId { get; set; }
 
-    // SCRUM-901: the sizes of the columns (ProductionWorkCenterConfiguration), declared here too so every entity write refuses a longer value on its field (EntityConstraints)
+    // SCRUM-901: the sizes of the columns (ProductionWorkCenterConfiguration), declared here too so every entity write refuses a longer value on its field
+    // (EntityConstraints)
     [MaxLength(30)]
     public string Code { get; set; } = string.Empty;
 

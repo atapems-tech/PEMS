@@ -2,8 +2,9 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The one identity of every kind of document. EngineeringDocument and VDRItem (vendor document) inherit from it (table per type, shared key), so a search or report over Documents sees both.
-/// The shared, searchable fields stand here; the fields of one kind (IssuePurpose, vendor, purchase order) stay on its own class.</summary>
+/// <summary>The one identity of every kind of document. EngineeringDocument and VDRItem (vendor document) inherit from it (table per type, shared key), so
+/// a search or report over Documents sees both. The shared, searchable fields stand here; the fields of one kind (IssuePurpose, vendor, purchase order)
+/// stay on its own class.</summary>
 public class Document : BaseEntity
 {
     public int DocumentId { get; set; }

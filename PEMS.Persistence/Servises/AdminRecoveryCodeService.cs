@@ -105,7 +105,13 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
             await _events.RecordFailureAsync(attempt, RecoveryFailureReasons.PasswordRejected, ct);
             return new RecoveryCodeRedeemResult { Status = RecoveryCodeRedeemStatus.PasswordRejected, PasswordErrors = passwordErrors };
         }
+        return await SpendAsync(match, user, attempt, request.NewPassword!, ct);
+    }
 
+    /// <summary>Uses up the code, then sets the password its owner chose and closes their sessions.</summary>
+    private async Task<RecoveryCodeRedeemResult> SpendAsync(AdminRecoveryCode match, ApplicationUser user, RecoveryAttempt attempt,
+        string newPassword, CancellationToken ct)
+    {
         // مصرف کد؛ concurrency token تضمین می‌کند دو درخواست هم‌زمان با یک کد فقط یکی موفق شود
         match.UsedAtUtc = Now();
         try { await _ctx.SaveChangesAsync(ct); }
@@ -118,7 +124,7 @@ public class AdminRecoveryCodeService : IAdminRecoveryCodeService
         try
         {
             var token = await _users.GeneratePasswordResetTokenAsync(user);
-            AdminMfaReset.Require(await _users.ResetPasswordAsync(user, token, request.NewPassword!));
+            AdminMfaReset.Require(await _users.ResetPasswordAsync(user, token, newPassword));
 
             // رمز را خودِ صاحب حساب انتخاب کرده است: تغییر اجباری و رمز موقت لازم نیست
             user.MustChangePassword = false;
