@@ -377,9 +377,10 @@ def main() -> int:
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
-        if shared_pieces.uses_pieces(json.loads(text)["payload"]):
+        stands = json.loads(text)
+        if shared_pieces.uses_pieces(stands["payload"]):
             continue   # written from the whole container it would lose the names of its pieces
-        new = rd.written(shapes(shorten(docs[path], used))) + "\n"
+        new = rd.written(shapes(shorten(shared_pieces.without_given(stands, docs[path]), used))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
         before, after = before + text.count("\n"), after + new.count("\n")
