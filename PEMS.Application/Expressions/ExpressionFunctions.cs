@@ -86,6 +86,7 @@ public static partial class ExpressionCompiler
             ["upper"] = OfText(s => s.ToUpperInvariant()),
             ["trim"] = OfText(s => s.Trim()),
             ["normalize"] = OfText(Normalize),
+            ["sameText"] = new(2, 2, a => Plain(a.Text(0)) is { Length: > 0 } one && one == Plain(a.Text(1))),
             ["digits"] = OfText(s => string.Concat(s.Where(char.IsAsciiDigit))),
             // only the letters and digits (two codes compared without their separators)
             ["alphanumeric"] = OfText(s => string.Concat(s.Where(char.IsLetterOrDigit))),
@@ -133,6 +134,7 @@ public static partial class ExpressionCompiler
                 ["jalaliDay"] = OfJalali((calendar, d) => calendar.GetDayOfMonth(d)),
             ["addDays"] = new(2, 2, a => a.Date(0) is { } d && a[1] is double days ? Iso(d.AddDays(days)) : null),
             ["diffDays"] = new(2, 2, a => (a.Date(0) - a.Date(1))?.TotalDays),
+            ["dueState"] = new(2, 2, DueState),
             ["addWorkingDays"] = new(2, 3, AddWorkingDays),
             // a date-time, or a date, plus hours (fractions allowed)
             ["addHours"] = new(2, 2, a => a.Moment(0) is { } d && a[1] is double hours ? IsoTime(d.AddHours(hours)) : null),
@@ -148,6 +150,16 @@ public static partial class ExpressionCompiler
         private static readonly Regex TokenPattern = new(@"\{\{\s*([A-Za-z]+)\s*\}\}", RegexOptions.CultureInvariant);
 
         /// <summary>A function of one text; null gives null.</summary>
+        /// <summary>The state of a due date: its day is past, comes within the days of the second argument, or later.</summary>
+        private static object DueState(FunctionArgs a)
+        {
+            if (a.Date(0) is not { } due) return "Unknown";
+            var today = a.Context.Now.Date;
+            return due < today ? "Overdue" : a[1] is double days && due <= today.AddDays(days) ? "DueSoon" : "OK";
+        }
+
+        private static string Plain(string text) => text.Trim().ToLowerInvariant();
+
         private static Function OfText(Func<string, string> give) => new(1, 1, a => a[0] is null ? null : give(a.Text(0)));
 
         private static Function OfJalali(Func<PersianCalendar, DateTime, double> part)

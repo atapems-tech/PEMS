@@ -45,7 +45,7 @@ public sealed class DefinitionSectionIndex
         var held = new Dictionary<(string, string, string), HeldDefinition>();
         var containers = new HashSet<(string, string, string)>();
         var read = new List<(StoredContainer Row, JsonObject Payload)>();
-        var modules = new ModuleContents();
+        var (modules, pieces) = (new ModuleContents(), new ModulePieces());
         foreach (var row in rows.Where(r => DefinitionSections.IsContainerKind(r.Kind))
                      .OrderBy(r => r.Kind, StringComparer.Ordinal).ThenBy(r => r.AppKey, StringComparer.Ordinal).ThenBy(r => r.Key, StringComparer.Ordinal))
         {
@@ -53,13 +53,13 @@ public sealed class DefinitionSectionIndex
             try { payload = JsonNode.Parse(row.PayloadJson) as JsonObject; }
             catch (JsonException) { continue; }
             if (payload is null || !DefinitionSections.IsSectioned(row.Kind, payload)) continue;
-            if (row.Kind == DefinitionSections.Module) modules.Add(row.Key, payload);
+            if (row.Kind == DefinitionSections.Module) { modules.Add(row.Key, payload); pieces.Add(row.Key, payload); }
             read.Add((row, payload));
         }
         foreach (var (row, payload) in read)
         {
             containers.Add((row.AppKey, row.Kind, row.Key));
-            var given = DefinitionSections.Expand(row.Kind, row.Key, payload).Definitions;
+            var given = DefinitionSections.Expand(row.Kind, row.Key, payload, pieces).Definitions;
             // a stored screen whose pages a model serves now gives no menu place either: the model has it, and the link would stand twice
             var pages = row.Kind == DefinitionSections.Screen ? given.Where(d => d.Kind == "page").ToList() : [];
             var moved = pages.Count > 0 && pages.All(d => held.GetValueOrDefault((d.AppKey
@@ -75,8 +75,11 @@ public sealed class DefinitionSectionIndex
                 held[id] = new HeldDefinition(published, row.Kind, row.Key, row.AppKey, description);
             }
         }
-        return new DefinitionSectionIndex(held, containers);
+        return new DefinitionSectionIndex(held, containers) { Pieces = pieces };
     }
+
+    /// <summary>The pieces the modules among the rows share.</summary>
+    public ModulePieces Pieces { get; private init; } = new();
 
     /// <summary>How many old definitions the containers give.</summary>
     public int Count => _held.Count;
