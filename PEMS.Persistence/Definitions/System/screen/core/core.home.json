@@ -149,20 +149,7 @@
           ],
           "side": [
             { "id": "h-disciplines", "blocks": [{ "level": 6, "text": { "en": "Discipline Performance", "fa": "عملکرد دیسیپلین‌ها" } }] },
-            {
-              "id": "disciplines",
-              "grid": "/d/home-disciplines",
-              "inputId": "home-disciplines",
-              "settings": { "pageSize": 10, "height": 360 },
-              "idField": "name",
-              "columns": [
-                { "key": "name", "width": 240, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
-                { "key": "total", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
-                { "key": "approved", "header": { "en": "Approved", "fa": "تأییدشده" }, "width": 110, "type": "number" },
-                { "key": "pending", "header": { "en": "Pending Approval", "fa": "در انتظار تأیید" }, "type": "number" },
-                { "key": "approvedPercent", "header": { "en": "Approved %", "fa": "درصد تأیید" }, "width": 120, "type": "number" }
-              ]
-            },
+            { "id": "disciplines", "component": "def:home-disciplines" },
             { "id": "h-widgets", "blocks": [{ "level": 6, "text": { "en": "My Dashboard", "fa": "داشبورد من" } }] },
             { "id": "customize", "blocks": [{ "href": "/p/dashboard-settings", "text": { "en": "Customize", "fa": "شخصی‌سازی" } }] },
             {
@@ -345,23 +332,6 @@
           { "compute": { "name": "coalesce(row.label, row.status)" } },
           { "select": { "name": "name", "number": "number" } }
         ]
-      },
-      "home-disciplines": {
-        "title": { "en": "Discipline performance", "fa": "عملکرد دیسیپلین‌ها" },
-        "description": { "en": "The eight disciplines with the most documents: all, approved, waiting", "fa": "هشت دیسیپلین با بیشترین مدرک: همه، تأییدشده، منتظر" },
-        "recordType": "documents.item",
-        "where": { "discipline": { "null": false } },
-        "groupBy": "discipline",
-        "lookups": { "name": "discipline.Name" },
-        "sort": ["-total"],
-        "limit": 8,
-        "measures": [
-          { "name": "total", "fn": "count" },
-          { "name": "approved", "fn": "count", "where": { "status": "Approved" } },
-          { "name": "pending", "fn": "count", "where": { "status": { "in": ["Submitted", "Checked"] } } },
-          { "name": "approvedPercent", "fn": "expr", "expr": "round(measures.approved * 100 / measures.total, 0)" }
-        ],
-        "openCounts": true
       },
       "home-attention": {
         "title": { "en": "What needs my attention", "fa": "موارد نیازمند توجه من" },

@@ -26,6 +26,17 @@
       { "slug": "is-required", "type": "bool", "title": { "fa": "الزامی", "en": "Required" }, "default": true },
       { "slug": "attended", "type": "bool", "title": { "fa": "حاضر", "en": "Attended" }, "default": false }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] }
+    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "list": {
+      "meeting-attendees": {
+        "title": { "en": "Attendees", "fa": "حاضران" },
+        "table": "def:related-table",
+        "columns": [{ "key": "name", "width": 240 }, { "key": "isRequired", "header": { "en": "Required", "fa": "الزامی" }, "type": "bool" }, "attended"],
+        "width": 90,
+        "buttons": [{ "key": "mark", "label": { "en": "Mark attendance", "fa": "ثبت حضور" }, "url": "/f/meeting-mark-attended/{id}?meetingId={{params.id}}&attended=true" }],
+        "buttonsWidth": 160,
+        "args": { "id": "attendees" }
+      }
+    }
   }
 }

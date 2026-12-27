@@ -152,6 +152,17 @@
         "description": { "en": "Change requests with their counts and filters (page definition)", "fa": "درخواست‌های تغییر با شمارش و فیلتر (تعریف صفحه)" },
         "layout": "detail-page",
         "route": null,
+        "columns": [
+          "mocNumber",
+          { "key": "title", "width": 320 },
+          { "key": "discipline", "width": 160 },
+          { "key": "changeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
+          { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 90 },
+          "statusName"
+        ],
+        "buttons": [{ "key": "open", "url": "/moc/change/{id}", "method": null }],
+        "buttonsWidth": 120,
+        "args": { "url": "/d/moc-list?f.risk-level={{params.riskLevel|url}}&f.status={{params.status|url}}&f.project={{params.projectId|url}}", "idField": "mocId" },
         "parts": {
           "content": [
             {
@@ -179,22 +190,24 @@
                 }
               ]
             },
-            {
-              "id": "mocs",
-              "grid": "/d/moc-list?f.risk-level={{params.riskLevel|url}}&f.status={{params.status|url}}&f.project={{params.projectId|url}}",
-              "settings": { "pageSize": 25, "height": 520 },
-              "idField": "mocId",
-              "columns": [
-                "mocNumber",
-                { "key": "title", "width": 320 },
-                { "key": "discipline", "width": 160 },
-                { "key": "changeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
-                { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 90 },
-                "statusName",
-                { "width": 120, "actions": [{ "key": "open", "url": "/moc/change/{id}" }] }
-              ]
-            }
+            { "id": "mocs", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
           ]
+        },
+        "rows": {
+          "key": "moc-list",
+          "title": { "fa": "مدیریت تغییر", "en": "Management of change" },
+          "description": { "fa": "فهرست MOC با فیلترها، جدیدترین اول", "en": "The MOC list with its filters, newest first" },
+          "fields": ["moc-number", "title", "discipline", "change-type", "risk-level", "status", "project", "requested-date"],
+          "search": ["moc-number", "title"],
+          "sort": ["-requested-date", "-moc-number"],
+          "where": { "is-active": true },
+          "lookups": [
+            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "changeTypeName", "field": "change-type" },
+            { "name": "riskLevelName", "field": "risk-level" },
+            { "name": "statusName", "field": "status" }
+          ],
+          "as": { "mocId": "id", "mocNumber": "moc-number", "discipline": "disciplineName", "changeType": "changeTypeName", "riskLevel": "riskLevelName" }
         },
         "reads": {
           "moc-counts": {
@@ -207,22 +220,40 @@
               { "name": "open", "fn": "count", "where": { "status": { "notIn": ["closed", "rejected"] } } },
               { "name": "highRiskOpen", "fn": "count", "where": { "risk-level": "high", "status": { "notIn": ["closed", "rejected"] } } }
             ]
-          },
-          "moc-list": {
-            "title": { "fa": "مدیریت تغییر", "en": "Management of change" },
-            "description": { "fa": "فهرست MOC با فیلترها، جدیدترین اول", "en": "The MOC list with its filters, newest first" },
-            "fields": ["moc-number", "title", "discipline", "change-type", "risk-level", "status", "project", "requested-date"],
-            "search": ["moc-number", "title"],
-            "sort": ["-requested-date", "-moc-number"],
-            "where": { "is-active": true },
-            "lookups": [
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
-              { "name": "changeTypeName", "field": "change-type" },
-              { "name": "riskLevelName", "field": "risk-level" },
-              { "name": "statusName", "field": "status" }
-            ],
-            "as": { "mocId": "id", "mocNumber": "moc-number", "discipline": "disciplineName", "changeType": "changeTypeName", "riskLevel": "riskLevelName" }
           }
+        }
+      },
+      "equipment-mocs": {
+        "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
+          { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
+          { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+          { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
+          { "key": "isConfirmed", "type": "bool" },
+          { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+          "priority"
+        ],
+        "width": 100,
+        "args": { "idField": "nodeId", "id": "mocs" },
+        "rows": {
+          "title": { "fa": "MOCهای یک تجهیز", "en": "MOCs of an equipment" },
+          "description": { "fa": "تغییرهای ثبت‌شده برای یک تجهیز، جدیدترین اول", "en": "The changes recorded for one equipment, newest first" },
+          "fields": ["id", "moc-number", "risk-level", "status", "requested-date"],
+          "where": { "related-equipment": "param:id", "is-active": true },
+          "sort": ["-requested-date"],
+          "computed": [
+            { "name": "nodeType", "expression": "'MOC'" },
+            { "name": "subLabel", "expression": "text(row.riskName) + ' — ' + text(row.statusName)" },
+            { "name": "priority", "expression": "row['risk-level'] == 'high' ? 'Urgent' : null" },
+            { "name": "isAIProposed", "expression": "false" },
+            { "name": "isConfirmed", "expression": "false" }
+          ],
+          "allRows": true,
+          "as": { "nodeId": "id", "label": "moc-number", "plannedOrDueDate": "requested-date" },
+          "lookups": [{ "name": "riskName", "field": "risk-level" }, { "name": "statusName", "field": "status" }]
         }
       }
     },
@@ -459,7 +490,7 @@
                 "title",
                 "statusName",
                 { "key": "workflowStage", "label": { "en": "Workflow stage", "fa": "مرحله‌ی گردش کار" } },
-                { "key": "changeTypeName", "label": { "en": "Change type", "fa": "نوع تغییر" } },
+                "changeTypeName",
                 { "key": "riskLevelName", "label": { "en": "Risk", "fa": "ریسک" } },
                 "description",
                 "reason",
@@ -496,22 +527,10 @@
                 { "href": "/moc/change", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            {
-              "id": "attachments",
-              "table": "/d/moc-attachments?f.id={{params.id|url}}",
-              "idField": "attachmentId",
-              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-              "columns": [
-                { "field": "fileName", "width": 320 },
-                { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
-                { "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }] }
-              ]
-            }
+            { "id": "attachments", "component": "def:moc-attachments", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },
         "reads": {
-          "moc-attachments": { "title": { "fa": "پیوست‌های MOC", "en": "MOC attachments" }, "provider": "record-attachments" },
           "moc-head": {
             "title": { "fa": "جزئیات MOC", "en": "MOC details" },
             "description": { "fa": "یک MOC با نام پروژه، دیسیپلین، سند و تجهیز", "en": "One MOC with the labels of its project, discipline, document and equipment" },
@@ -563,23 +582,39 @@
       "url": "/moc/change/{id}",
       "title": { "fa": "مدیریت تغییر (MOC)", "en": "MOC (Management of Change)" }
     },
-    "sources": {
-      "equipment-mocs": {
-        "title": { "fa": "MOCهای یک تجهیز", "en": "MOCs of an equipment" },
-        "description": { "fa": "تغییرهای ثبت‌شده برای یک تجهیز، جدیدترین اول", "en": "The changes recorded for one equipment, newest first" },
-        "fields": ["id", "moc-number", "risk-level", "status", "requested-date"],
-        "where": { "related-equipment": "param:id", "is-active": true },
-        "sort": ["-requested-date"],
-        "computed": [
-          { "name": "nodeType", "expression": "'MOC'" },
-          { "name": "subLabel", "expression": "text(row.riskName) + ' — ' + text(row.statusName)" },
-          { "name": "priority", "expression": "row['risk-level'] == 'high' ? 'Urgent' : null" },
-          { "name": "isAIProposed", "expression": "false" },
-          { "name": "isConfirmed", "expression": "false" }
-        ],
-        "allRows": true,
-        "as": { "nodeId": "id", "label": "moc-number", "plannedOrDueDate": "requested-date" },
-        "lookups": [{ "name": "riskName", "field": "risk-level" }, { "name": "statusName", "field": "status" }]
+    "sources": { "moc-attachments": { "title": { "fa": "پیوست‌های MOC", "en": "MOC attachments" }, "provider": "record-attachments" } },
+    "components": {
+      "moc-attachments": {
+        "version": 1,
+        "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+        "payload": {
+          "parameters": { "asked": { "type": "string" } },
+          "instances": [
+            {
+              "id": "table",
+              "component": "def:related-table",
+              "inputs": {
+                "url": "/d/moc-attachments${asked}",
+                "idField": "attachmentId",
+                "density": "compact",
+                "id": "attachments",
+                "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+                "columns": [
+                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+                  { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
+                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     }
   }

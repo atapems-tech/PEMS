@@ -68,6 +68,31 @@
         },
         "layout": "detail-page",
         "permission": "CMFinding.View",
+        "columns": [
+          { "key": "equipment", "width": null },
+          { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "type": "date" },
+          { "key": "condition", "width": 110 },
+          { "key": "description", "width": 300 },
+          { "key": "recommendedAction", "width": 240 },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 90 },
+          { "key": "failureMode", "width": 150 },
+          { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
+          { "key": "source" },
+          { "key": "workRequestId", "width": 110, "type": "number" }
+        ],
+        "width": 130,
+        "buttons": [
+          {
+            "key": "wr",
+            "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
+            "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}",
+            "method": null
+          },
+          { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}", "method": null },
+          { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/p/work-request-details?id={raw.workRequestId}", "method": null }
+        ],
+        "buttonsWidth": 320,
+        "args": { "url": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}", "idField": "findingId" },
         "parts": {
           "content": [
             {
@@ -79,80 +104,50 @@
               "inputId": "finding-filters",
               "resetUrl": "/p/findings"
             },
-            {
-              "id": "findings",
-              "grid": "/d/finding-list?f.equipmentId=opt:{{params.equipmentId|url}}&f.status=opt:{{params.status|url}}",
-              "settings": { "pageSize": 25, "height": 520 },
-              "idField": "findingId",
-              "columns": [
-                { "key": "equipment" },
-                { "key": "observedAt", "header": { "en": "Observed", "fa": "مشاهده" }, "width": 130, "type": "date" },
-                { "field": "condition", "width": 110 },
-                { "field": "description", "width": 300 },
-                { "field": "recommendedAction", "width": 240 },
-                { "field": "statusText", "width": 90 },
-                { "field": "failureMode", "width": 150 },
-                { "key": "failureCause", "header": { "en": "Cause", "fa": "علت" }, "width": 150 },
-                { "field": "source", "width": 130 },
-                { "field": "workRequestId", "width": 110, "type": "number" },
-                {
-                  "width": 320,
-                  "actions": [
-                    {
-                      "key": "wr",
-                      "label": { "en": "Raise work request", "fa": "ایجاد درخواست کار" },
-                      "url": "/f/finding-raise-work-request?findingId={id}&equipmentId={raw.equipmentId}"
-                    },
-                    { "key": "close", "label": { "en": "Close", "fa": "بستن" }, "url": "/f/finding-close?id={id}&equipmentId={raw.equipmentId}" },
-                    { "key": "open", "label": { "en": "Work request", "fa": "درخواست کار" }, "url": "/WorkRequest/Details/{raw.workRequestId}" }
-                  ]
-                }
-              ]
-            }
+            { "id": "findings", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
           ]
         },
-        "reads": {
-          "finding-list": {
-            "fields": [
-              "equipment",
-              "observed-at",
-              "condition",
-              "description",
-              "recommended-action",
-              "status",
-              "failure-mode",
-              "failure-cause",
-              "condition-reading",
-              "inspection-record",
-              "work-request"
-            ],
-            "as": {
-              "equipment": "equipmentText",
-              "equipmentId": "equipment",
-              "observedAt": "observed-at",
-              "recommendedAction": "recommended-action",
-              "failureModeId": "failure-mode",
-              "failureCauseId": "failure-cause",
-              "conditionReadingId": "condition-reading",
-              "inspectionRecordId": "inspection-record",
-              "workRequestId": "work-request",
-              "findingId": "id"
+        "rows": {
+          "key": "finding-list",
+          "fields": [
+            "equipment",
+            "observed-at",
+            "condition",
+            "description",
+            "recommended-action",
+            "status",
+            "failure-mode",
+            "failure-cause",
+            "condition-reading",
+            "inspection-record",
+            "work-request"
+          ],
+          "as": {
+            "equipment": "equipmentText",
+            "equipmentId": "equipment",
+            "observedAt": "observed-at",
+            "recommendedAction": "recommended-action",
+            "failureModeId": "failure-mode",
+            "failureCauseId": "failure-cause",
+            "conditionReadingId": "condition-reading",
+            "inspectionRecordId": "inspection-record",
+            "workRequestId": "work-request",
+            "findingId": "id"
+          },
+          "sort": ["-observed-at"],
+          "where": { "is-active": true },
+          "lookups": [
+            { "name": "equipmentText", "field": "equipment", "label": "tag-number", "byGrant": true },
+            { "name": "failureMode", "field": "failure-mode", "label": "name" },
+            { "name": "failureCause", "field": "failure-cause", "label": "name" }
+          ],
+          "computed": [
+            {
+              "name": "source",
+              "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
             },
-            "sort": ["-observed-at"],
-            "where": { "is-active": true },
-            "lookups": [
-              { "name": "equipmentText", "field": "equipment", "label": "tag-number", "byGrant": true },
-              { "name": "failureMode", "field": "failure-mode", "label": "name" },
-              { "name": "failureCause", "field": "failure-cause", "label": "name" }
-            ],
-            "computed": [
-              {
-                "name": "source",
-                "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
-            ]
-          }
+            { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
+          ]
         }
       }
     },

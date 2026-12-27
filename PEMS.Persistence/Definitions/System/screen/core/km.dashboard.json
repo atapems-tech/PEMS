@@ -32,63 +32,9 @@
               ]
             }
           ],
-          "main": [
-            {
-              "id": "by-unit",
-              "table": "/d/km-critical-by-unit",
-              "idField": "unit",
-              "title": { "fa": "دانش حیاتی به تفکیک واحد", "en": "Critical knowledge by unit" },
-              "columns": [
-                { "key": "unit", "width": 160 },
-                { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 90, "type": "number" },
-                { "key": "averageRisk", "header": { "fa": "میانگین ریسک", "en": "Average risk" }, "width": 110, "type": "number" },
-                { "key": "maxRisk", "header": { "fa": "بیشترین ریسک", "en": "Highest risk" }, "width": 110, "type": "number" }
-              ]
-            },
-            {
-              "id": "by-priority",
-              "table": "/d/km-critical-by-priority",
-              "idField": "priority",
-              "title": { "fa": "دانش حیاتی به تفکیک اولویت", "en": "Critical knowledge by priority" },
-              "columns": [{ "key": "priority", "width": 110, "type": "number" }, { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 90, "type": "number" }]
-            }
-          ],
-          "middle": [
-            {
-              "id": "lessons-status",
-              "table": "/d/km-lessons-by-status",
-              "idField": "status",
-              "title": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت", "en": "Lessons by status" },
-              "columns": [
-                { "key": "status", "width": 160 },
-                { "key": "lessons", "header": { "fa": "تعداد", "en": "Lessons" }, "width": 90, "type": "number" },
-                { "key": "averageRank", "header": { "fa": "میانگین رتبه", "en": "Average rank" }, "width": 110, "type": "number" }
-              ]
-            },
-            {
-              "id": "transfer-status",
-              "table": "/d/km-transfer-by-status",
-              "idField": "transferStatus",
-              "title": { "fa": "انتقال دانش", "en": "Knowledge transfer" },
-              "columns": [
-                { "key": "transferStatus", "header": { "fa": "وضعیت انتقال", "en": "Transfer status" }, "width": 160 },
-                { "key": "employees", "header": { "fa": "کارکنان کلیدی", "en": "Key employees" }, "width": 110, "type": "number" }
-              ]
-            }
-          ],
-          "side": [
-            {
-              "id": "suggestions-status",
-              "table": "/d/km-suggestions-by-status",
-              "idField": "status",
-              "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
-              "columns": [
-                { "key": "status", "width": 160 },
-                { "key": "suggestions", "header": { "fa": "تعداد", "en": "Suggestions" }, "width": 90, "type": "number" },
-                { "key": "adjustedSaving", "header": { "fa": "صرفه‌ی تعدیل‌شده", "en": "Adjusted saving" }, "width": 130, "type": "number" }
-              ]
-            }
-          ]
+          "main": [{ "id": "by-unit", "component": "def:km-critical-by-unit" }, { "id": "by-priority", "component": "def:km-critical-by-priority" }],
+          "middle": [{ "id": "lessons-status", "component": "def:km-lessons-by-status" }, { "id": "transfer-status", "component": "def:km-transfer-by-status" }],
+          "side": [{ "id": "suggestions-status", "component": "def:km-suggestions-by-status" }]
         },
         "layout": "dashboard-page"
       }

@@ -27,7 +27,7 @@
         "documents.transmittal-recipient"
       ],
       "flows": ["documents.item", "documents.mdb", "documents.technical-query-response", "documents.transmittal"],
-      "screens": ["core.engineering-dashboard"]
+      "screens": []
     },
     "permissions": {
       "documents-defaults": {
@@ -182,134 +182,6 @@
         }
       }
     },
-    "forms": {
-      "document-upload": {
-        "title": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
-        "submitLabel": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
-        "save": {
-          "title": { "en": "Upload documents into the AI intake queue", "fa": "بارگذاری مدارک در صف ورودی هوشمند" },
-          "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
-          "success": { "en": "Uploaded.", "fa": "بارگذاری شد." },
-          "redirect": "/p/intake",
-          "steps": [
-            {
-              "as": "files",
-              "handler": "file.upload-each",
-              "field": "files",
-              "profile": "attachment",
-              "folder": "intake",
-              "maxFileMb": 50,
-              "required": true,
-              "steps": [
-                {
-                  "as": "row",
-                  "handler": "record.create",
-                  "parameters": {
-                    "recordType": "ai.file",
-                    "map": {
-                      "project": "project",
-                      "key": "file-path",
-                      "fileName": "file-name",
-                      "extension": "file-extension",
-                      "size": "file-size",
-                      "contentType": "mime-type",
-                      "hash": "file-hash"
-                    },
-                    "defaults": { "intake-stage": "Uploaded", "ai-status": "Pending", "official": false, "uploaded-by": "$employee" }
-                  },
-                  "values": { "project": "field:projectId" }
-                },
-                { "handler": "action.queue", "parameters": { "action": "intake-start", "pass": ["id"] }, "values": { "id": "step:row.id" } }
-              ]
-            },
-            {
-              "handler": "values.compute",
-              "compute": { "count": "values.count" },
-              "message": {
-                "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
-                "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
-              },
-              "values": { "count": "step:files.count" }
-            }
-          ]
-        },
-        "fields": [
-          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "report-projects" },
-          {
-            "name": "files",
-            "kind": "file",
-            "label": { "en": "Files", "fa": "فایل‌ها" },
-            "required": true,
-            "multiple": true,
-            "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
-            "helpText": {
-              "en": "Supported: PDF, Word (.docx), Excel (.xlsx), images/scans (OCR). Every file enters the AI intake queue first; the AI classifies it and routes it or leaves it for your review.",
-              "fa": "قالب‌های پشتیبانی‌شده: PDF، Word (.docx)، Excel (.xlsx)، تصویر/اسکن (OCR). هر فایل ابتدا وارد صف ورودی هوشمند می‌شود؛ هوش مصنوعی آن را طبقه‌بندی و مسیریابی می‌کند یا برای بازبینی شما نگه می‌دارد."
-            },
-            "span": 2
-          }
-        ]
-      },
-      "eng-doc-edit": {
-        "title": { "en": "Edit the document", "fa": "ویرایش مدرک" },
-        "submitLabel": { "en": "Save changes", "fa": "ذخیره تغییرات" },
-        "load": { "source": "eng-doc-edit-row", "args": { "id": "param:id" } },
-        "cancelUrl": "/p/eng-docs",
-        "cancelLabel": { "en": "Cancel", "fa": "انصراف" },
-        "sections": [
-          {
-            "key": "basic",
-            "title": { "en": "Basic Information", "fa": "اطلاعات پایه" },
-            "columns": 2,
-            "presentation": "card",
-            "fields": ["documentNo", "title", "description", "documentType", "projectId", "disciplineId", "area"]
-          },
-          {
-            "key": "engineering",
-            "title": { "en": "Engineering Information", "fa": "اطلاعات مهندسی" },
-            "columns": 2,
-            "presentation": "card",
-            "fields": ["issuePurpose", "preparedBy", "checkedBy", "approvedBy"]
-          },
-          {
-            "key": "traceability",
-            "title": { "en": "Traceability", "fa": "ردیابی" },
-            "columns": 2,
-            "presentation": "card",
-            "fields": ["equipmentId", "contractId", "relatedMRId"]
-          }
-        ],
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Document", "fa": "مدرک" }, "required": true, "hidden": true },
-          { "name": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" }, "required": true },
-          { "name": "documentType", "label": { "en": "Type", "fa": "نوع" }, "required": true },
-          { "name": "title", "required": true, "span": 2 },
-          { "name": "description", "label": { "en": "Description", "fa": "شرح" }, "kind": "textArea", "span": 2 },
-          { "name": "projectId", "kind": "select", "required": true, "optionsFrom": "eng-doc-form-projects-opts" },
-          { "name": "disciplineId", "kind": "select", "required": true, "optionsFrom": "eng-doc-form-disciplines-opts" },
-          "area",
-          { "name": "issuePurpose", "kind": "select", "optionsFrom": "documents.item.issue-purpose.options" },
-          "preparedBy",
-          { "name": "checkedBy", "label": { "en": "Checked by", "fa": "بررسی‌کننده" } },
-          "approvedBy",
-          { "name": "equipmentId", "label": { "en": "Related equipment", "fa": "تجهیز مرتبط" }, "kind": "select", "searchSource": "Equipment" },
-          {
-            "name": "contractId",
-            "label": { "en": "Related contract", "fa": "قرارداد مرتبط" },
-            "kind": "select",
-            "optionsFrom": "eng-doc-form-contracts-opts",
-            "searched": true
-          },
-          {
-            "name": "relatedMRId",
-            "kind": "select",
-            "label": { "en": "Related material requisition", "fa": "درخواست خرید مرتبط" },
-            "optionsFrom": "eng-doc-form-requisitions-opts",
-            "searched": true
-          }
-        ]
-      }
-    },
     "sources": {
       "document-open": {
         "title": { "en": "Open a document on its own page", "fa": "باز کردن مدرک در صفحه‌ی خودش" },
@@ -342,19 +214,10 @@
         "where": { "is-active": true }
       }
     },
-    "actions": {
-      "ocr-retry": {
-        "title": { "en": "Analyse again", "fa": "تحلیل مجدد" },
-        "permission": "OCRProcessing.Create",
-        "success": { "en": "Re-analysis started in the background.", "fa": "تحلیل مجدد در پس‌زمینه شروع شد." },
-        "redirect": "/p/ocr-processing",
-        "steps": [{ "handler": "action.run", "id": "field:id", "action": "ai-file-analyse" }]
-      }
-    },
     "settings": {
       "paletteActions": [
         {
-          "url": "/EngineeringDocuments/Create",
+          "url": "/f/eng-doc-create",
           "icon": "bi-file-earmark-plus",
           "title": { "en": "New engineering document", "fa": "مدرک مهندسی جدید" },
           "permission": "EngineeringDocuments.Create"

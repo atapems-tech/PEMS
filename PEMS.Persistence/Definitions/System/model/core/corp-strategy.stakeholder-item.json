@@ -73,6 +73,18 @@
             "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", "priority", "isActive"]
           }
         }
+      },
+      "corp-strategy-stakeholder-item-grid": {
+        "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "itemTypeName", "header": { "fa": "نوع", "en": "Type" } },
+          { "key": "itemOwner", "header": { "fa": "متولی", "en": "Owner" } },
+          { "key": "reviewPeriodName", "header": { "fa": "دوره‌ی بازنگری", "en": "Review period" } },
+          { "key": "priority" }
+        ],
+        "width": 160,
+        "args": { "id": "corp-strategy-stakeholder-stakeholder-item" }
       }
     },
     "form": {

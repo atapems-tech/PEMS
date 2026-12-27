@@ -83,6 +83,24 @@
         "min": 1,
         "max": 100,
         "default": 4
+      },
+      {
+        "slug": "risk-rejected-weight",
+        "type": "number",
+        "title": { "fa": "ریسک دیسیپلین: وزن مدارک ردشده", "en": "Discipline risk: weight of rejected documents" },
+        "required": true,
+        "min": 0,
+        "max": 100,
+        "default": 55
+      },
+      {
+        "slug": "risk-revisions-weight",
+        "type": "number",
+        "title": { "fa": "ریسک دیسیپلین: وزن ویرایش‌ها", "en": "Discipline risk: weight of revisions" },
+        "required": true,
+        "min": 0,
+        "max": 100,
+        "default": 10
       }
     ]
   }

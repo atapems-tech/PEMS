@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
-  "description": { "en": "Relationship gap report", "fa": "گزارش شکاف روابط" },
   "payload": {
     "screen": { "module": "core", "slug": "relationship-gap-report" },
     "pages": {
@@ -18,7 +17,7 @@
           { "key": "area", "width": 110 },
           { "key": "disciplineName", "width": 130, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
           { "key": "hasDocuments", "header": { "en": "Documents", "fa": "مدارک" }, "type": "bool" },
-          { "key": "hasVdrItems", "header": { "en": "VDR", "fa": "VDR" }, "type": "bool" },
+          { "key": "hasVdrItems", "header": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" }, "type": "bool" },
           { "key": "hasMR", "header": { "en": "MR", "fa": "MR" }, "type": "bool" },
           { "key": "hasWorkOrders", "header": { "en": "Work orders", "fa": "دستور کار" }, "type": "bool" }
         ],
@@ -35,7 +34,7 @@
           "args": { "projectId": "param:projectId?" },
           "maxRows": 50000,
           "stages": [
-            { "where": "row.linked < 4" },
+            { "where": "not row.complete" },
             { "sort": ["area", "tagNumber"] },
             {
               "select": {
@@ -103,7 +102,8 @@
               "hasVdrItems": "row.vendorDocuments > 0",
               "hasMR": "not isEmpty(row.relatedMRId) or row.requisitions > 0",
               "hasWorkOrders": "row.workOrders > 0",
-              "linked": "if(row.hasDocuments, 1, 0) + if(row.hasVdrItems, 1, 0) + if(row.hasMR, 1, 0) + if(row.hasWorkOrders, 1, 0)"
+              "complete": "row.hasDocuments and row.hasVdrItems and row.hasMR and row.hasWorkOrders",
+              "none": "not (row.hasDocuments or row.hasVdrItems or row.hasMR or row.hasWorkOrders)"
             }
           }
         ]
@@ -121,9 +121,9 @@
                 "by": [],
                 "measures": {
                   "totalEquipmentCount": { "calc": "count" },
-                  "fullyLinkedCount": { "calc": "count", "when": "row.linked == 4" },
-                  "partiallyLinkedCount": { "calc": "count", "when": "row.linked > 0 and row.linked < 4" },
-                  "unlinkedCount": { "calc": "count", "when": "row.linked == 0" }
+                  "fullyLinkedCount": { "calc": "count", "when": "row.complete" },
+                  "partiallyLinkedCount": { "calc": "count", "when": "not row.none and not row.complete" },
+                  "unlinkedCount": { "calc": "count", "when": "row.none" }
                 }
               }
             }

@@ -149,6 +149,36 @@
             "isActive": "is-active"
           }
         }
+      },
+      "km-critical-by-unit": {
+        "title": { "fa": "دانش حیاتی به تفکیک واحد", "en": "Critical knowledge by unit" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "unit", "width": 160 },
+          { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 90, "type": "number" },
+          { "key": "averageRisk", "header": { "fa": "میانگین ریسک", "en": "Average risk" }, "type": "number" },
+          { "key": "maxRisk", "header": { "fa": "بیشترین ریسک", "en": "Highest risk" }, "type": "number" }
+        ],
+        "width": 110,
+        "args": { "idField": "unit", "id": "by-unit" },
+        "rows": {
+          "description": { "fa": "دانش حیاتی به تفکیک واحد (داشبورد).", "en": "Critical knowledge by unit (dashboard)." },
+          "groupBy": "unit",
+          "measures": [{ "name": "items", "fn": "count" }, { "name": "averageRisk", "fn": "avg", "field": "loss-risk" }, { "name": "maxRisk", "fn": "max", "field": "loss-risk" }],
+          "where": { "is-active": true }
+        }
+      },
+      "km-critical-by-priority": {
+        "title": { "fa": "دانش حیاتی به تفکیک اولویت", "en": "Critical knowledge by priority" },
+        "table": "def:related-table",
+        "columns": [{ "key": "priority", "width": 110, "header": null }, { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 90, "type": "number" }],
+        "args": { "idField": "priority", "id": "by-priority" },
+        "rows": {
+          "description": { "fa": "دانش حیاتی به تفکیک اولویت (داشبورد).", "en": "Critical knowledge by priority (dashboard)." },
+          "groupBy": "priority",
+          "measures": [{ "name": "items", "fn": "count" }],
+          "where": { "is-active": true }
+        }
       }
     },
     "form": {
@@ -178,20 +208,6 @@
       }
     },
     "sources": {
-      "km-critical-by-priority": {
-        "title": { "fa": "دانش حیاتی به تفکیک اولویت", "en": "Critical knowledge by priority" },
-        "description": { "fa": "دانش حیاتی به تفکیک اولویت (داشبورد).", "en": "Critical knowledge by priority (dashboard)." },
-        "groupBy": "priority",
-        "measures": [{ "name": "items", "fn": "count" }],
-        "where": { "is-active": true }
-      },
-      "km-critical-by-unit": {
-        "title": { "fa": "دانش حیاتی به تفکیک واحد", "en": "Critical knowledge by unit" },
-        "description": { "fa": "دانش حیاتی به تفکیک واحد (داشبورد).", "en": "Critical knowledge by unit (dashboard)." },
-        "groupBy": "unit",
-        "measures": [{ "name": "items", "fn": "count" }, { "name": "averageRisk", "fn": "avg", "field": "loss-risk" }, { "name": "maxRisk", "fn": "max", "field": "loss-risk" }],
-        "where": { "is-active": true }
-      },
       "km-total-critical": {
         "title": { "fa": "اقلام دانش حیاتی", "en": "Critical knowledge items" },
         "description": { "fa": "اقلام دانش حیاتی (داشبورد).", "en": "Critical knowledge items (dashboard)." },

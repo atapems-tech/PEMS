@@ -21,7 +21,10 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derivedOff": ["delete", "export", "toggle", "transition"]
+      "derivedOff": ["delete", "export", "transition"]
+    },
+    "list": {
+      "corp-strategy.factor-side.list": { "title": { "fa": "سمت عامل", "en": "Factor side" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "sources": {
       "corp-strategy-factor-side-options": {

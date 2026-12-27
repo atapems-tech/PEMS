@@ -59,7 +59,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Cost", "fa": "Cost" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Cost", "fa": "هزینه" } }]
             },
             {
               "id": "tiles-cost",
@@ -107,7 +107,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Reliability", "fa": "Reliability" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }]
             },
             {
               "id": "tiles-reliability",
@@ -131,7 +131,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "Equipment" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "تجهیزات" } }]
             },
             {
               "id": "tiles-equipment",
@@ -155,7 +155,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Inventory", "fa": "Inventory" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Inventory", "fa": "موجودی انبار" } }]
             },
             {
               "id": "tiles-inventory",
@@ -203,7 +203,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Documents", "fa": "Documents" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Documents", "fa": "مدارک" } }]
             },
             {
               "id": "tiles-documents",
@@ -330,106 +330,6 @@
         },
         "layout": "detail-page",
         "permission": "Reliability.View"
-      }
-    },
-    "forms": {
-      "kpi-target": {
-        "title": { "en": "KPI target", "fa": "هدف شاخص" },
-        "name": { "en": "Change a KPI target", "fa": "تغییر هدف شاخص" },
-        "description": { "en": "Save the target and the near-target threshold of a KPI (empty = none)", "fa": "ذخیره هدف و آستانه هشدار یک شاخص (خالی = بدون هدف)" },
-        "actionKey": "kpi-save-target",
-        "save": {
-          "title": { "en": "Save KPI target", "fa": "ذخیره هدف شاخص" },
-          "permission": "Reliability.Edit",
-          "success": { "en": "Target saved.", "fa": "هدف ذخیره شد." },
-          "redirect": "/p/kpi-executive",
-          "steps": [
-            {
-              "as": "kpi",
-              "handler": "rows.read",
-              "source": "kpi-catalog",
-              "args": { "key": "param:key" },
-              "first": { "found": "key", "unit": "unit", "direction": "direction" },
-              "values": { "key": "field:key" }
-            },
-            {
-              "as": "given",
-              "handler": "values.compute",
-              "compute": {
-                "target": "matches(replace(trim(coalesce(values.target, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.target, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.target, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.target, '')), ',', '')",
-                "warn": "matches(replace(trim(coalesce(values.warn, '')), ',', ''), '[+]?([0-9]+[.]?[0-9]*|[.][0-9]+)') ? '0' + replace(replace(trim(coalesce(values.warn, '')), ',', ''), '+', '') + (contains(replace(trim(coalesce(values.warn, '')), ',', ''), '.') ? '0' : '') : replace(trim(coalesce(values.warn, '')), ',', '')"
-              },
-              "values": { "target": "field:target", "warn": "field:warn" }
-            },
-            {
-              "as": "checked",
-              "handler": "values.compute",
-              "refuse": [
-                {
-                  "when": "(not isEmpty(values.target) and isEmpty(number(values.target))) or (not isEmpty(values.warn) and isEmpty(number(values.warn)))",
-                  "message": { "en": "Enter numbers only.", "fa": "فقط عدد وارد کنید." }
-                },
-                { "when": "isEmpty(values.found) or values.found != values.key", "message": { "en": "Unknown KPI.", "fa": "شاخص ناشناخته." } },
-                {
-                  "when": "not isEmpty(values.target) and (number(values.target) < 0 or number(values.target) > if(values.unit == '%', 100, 1000000000))",
-                  "message": { "en": "Value is out of range (0-100 for percentages).", "fa": "مقدار خارج از محدوده است (برای درصد ۰ تا ۱۰۰)." }
-                },
-                {
-                  "when": "not isEmpty(values.target) and not isEmpty(values.warn) and (number(values.warn) < 0 or number(values.warn) > if(values.unit == '%', 100, 1000000000))",
-                  "message": { "en": "Value is out of range (0-100 for percentages).", "fa": "مقدار خارج از محدوده است (برای درصد ۰ تا ۱۰۰)." }
-                },
-                {
-                  "when": "not isEmpty(values.target) and not isEmpty(values.warn) and values.direction == 'Lower' and number(values.warn) < number(values.target)",
-                  "message": {
-                    "en": "For a lower-is-better KPI the near-target threshold must be at or above the target.",
-                    "fa": "برای شاخصی که کمتر بهتر است، آستانه‌ی نزدیک به هدف باید برابر یا بیشتر از هدف باشد."
-                  }
-                },
-                {
-                  "when": "not isEmpty(values.target) and not isEmpty(values.warn) and values.direction == 'Higher' and number(values.warn) > number(values.target)",
-                  "message": {
-                    "en": "For a higher-is-better KPI the near-target threshold must be at or below the target.",
-                    "fa": "برای شاخصی که بیشتر بهتر است، آستانه‌ی نزدیک به هدف باید برابر یا کمتر از هدف باشد."
-                  }
-                }
-              ],
-              "compute": {
-                "enabled": "if(not isEmpty(values.target), 'true', 'false')",
-                "target": "if(not isEmpty(values.target), text(round(number(values.target), 4)), '0')",
-                "warn": "if(not isEmpty(values.target) and not isEmpty(values.warn), text(round(number(values.warn), 4)), '')"
-              },
-              "values": {
-                "key": "field:key",
-                "found": "step:kpi.found",
-                "unit": "step:kpi.unit",
-                "direction": "step:kpi.direction",
-                "target": "step:given.target",
-                "warn": "step:given.warn"
-              }
-            },
-            {
-              "handler": "record.save",
-              "recordType": "reliability.kpi-target",
-              "key": ["kpi-key"],
-              "onExisting": "update",
-              "map": { "key": "kpi-key", "target": "target-value", "warn": "warn-value", "enabled": "enabled" },
-              "values": { "key": "field:key", "target": "step:checked.target", "warn": "step:checked.warn", "enabled": "step:checked.enabled" }
-            }
-          ]
-        },
-        "fields": [
-          {
-            "name": "key",
-            "label": { "en": "KPI", "fa": "شاخص" },
-            "kind": "select",
-            "required": true,
-            "span": 2,
-            "messages": { "required": { "en": "KPI key is required.", "fa": "کلید شاخص الزامی است." } },
-            "optionsFrom": "kpi-target-options"
-          },
-          { "name": "target", "maxLength": 20 },
-          { "name": "warn", "label": { "en": "Near-target threshold", "fa": "آستانه نزدیک به هدف" }, "maxLength": 20 }
-        ]
       }
     },
     "sources": {
@@ -1223,15 +1123,6 @@
             }
           ]
         }
-      },
-      "kpi-target-options": {
-        "title": { "en": "KPI choices", "fa": "شاخص‌ها" },
-        "permission": "Reliability.View",
-        "kind": "provider",
-        "provider": "rows-options",
-        "source": "kpi-catalog",
-        "value": "key",
-        "label": "{name}"
       },
       "kpi-target-rows": {
         "title": { "en": "The saved KPI targets", "fa": "اهداف ذخیره‌شده شاخص‌ها" },

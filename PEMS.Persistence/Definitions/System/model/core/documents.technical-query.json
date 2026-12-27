@@ -109,6 +109,19 @@
         "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },
         "description": { "en": "Technical queries with their counts and filters (page definition)", "fa": "پرسش‌های فنی با شمارش و فیلتر (تعریف صفحه)" },
         "layout": "detail-page",
+        "columns": [
+          "queryNumber",
+          { "key": "queryType", "width": 80 },
+          { "key": "subject", "width": 320 },
+          { "key": "discipline", "width": 160 },
+          { "key": "priorityText", "header": { "en": "Priority", "fa": "اولویت" }, "width": 100 },
+          { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 120, "type": "date" },
+          { "key": "statusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 130 },
+          { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" }
+        ],
+        "buttons": [{ "key": "open", "url": "/p/technical-query-details?id={id}", "method": null }],
+        "buttonsWidth": 120,
+        "args": { "url": "/d/tq-list?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}", "idField": "technicalQueryId" },
         "parts": {
           "content": [
             {
@@ -130,47 +143,32 @@
                 { "id": "k-overdue", "value": "overdue", "label": { "en": "Overdue", "fa": "دیرکرد" }, "icon": "bi-clock-history", "settings": { "tone": "danger" } }
               ]
             },
-            {
-              "id": "queries",
-              "grid": "/d/tq-list?f.queryType={{params.queryType|url}}&f.status={{params.status|url}}&f.projectId={{params.projectId|url}}",
-              "settings": { "pageSize": 25, "height": 520 },
-              "idField": "technicalQueryId",
-              "columns": [
-                "queryNumber",
-                { "field": "queryType", "width": 80 },
-                { "field": "subject", "width": 320 },
-                { "key": "discipline", "width": 160 },
-                { "field": "priorityText", "width": 100 },
-                { "key": "requiredResponseDate", "header": { "en": "Required by", "fa": "مهلت" }, "width": 120, "type": "date" },
-                { "field": "statusText", "width": 130 },
-                { "key": "isOverdue", "header": { "en": "Overdue", "fa": "دیرکرد" }, "width": 90, "type": "bool" },
-                { "width": 120, "actions": [{ "key": "open", "url": "/p/technical-query-details?id={id}" }] }
-              ]
-            }
+            { "id": "queries", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
           ]
         },
+        "rows": {
+          "key": "tq-list",
+          "fields": ["id", "query-number", "query-type", "subject", "discipline", "priority", "required-response-date", "status", "raised-date"],
+          "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
+          "sort": ["-raised-date", "-id"],
+          "lookups": { "disciplineName": "discipline.Name" },
+          "computed": [
+            {
+              "name": "isOverdue",
+              "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+            },
+            { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+            { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
+          ],
+          "as": {
+            "technicalQueryId": "id",
+            "queryNumber": "query-number",
+            "queryType": "query-type",
+            "discipline": "disciplineName",
+            "requiredResponseDate": "required-response-date"
+          }
+        },
         "reads": {
-          "tq-list": {
-            "fields": ["id", "query-number", "query-type", "subject", "discipline", "priority", "required-response-date", "status", "raised-date"],
-            "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
-            "sort": ["-raised-date", "-id"],
-            "lookups": { "disciplineName": "discipline.Name" },
-            "computed": [
-              {
-                "name": "isOverdue",
-                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-            ],
-            "as": {
-              "technicalQueryId": "id",
-              "queryNumber": "query-number",
-              "queryType": "query-type",
-              "discipline": "disciplineName",
-              "requiredResponseDate": "required-response-date"
-            }
-          },
           "tq-counts": {
             "title": { "en": "TQ counts", "fa": "شمارش TQ" },
             "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
@@ -180,6 +178,44 @@
               { "name": "overdue", "fn": "count", "where": { "status": { "in": ["Open", "Reopened"] }, "required-response-date": { "lt": "$now" } } }
             ]
           }
+        }
+      },
+      "equipment-tqs": {
+        "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
+          { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
+          { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
+          { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
+          { "key": "isConfirmed", "type": "bool" },
+          { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+          { "key": "priority" }
+        ],
+        "width": 100,
+        "args": { "idField": "nodeId", "id": "tqs" },
+        "rows": {
+          "title": { "en": "Technical queries of an equipment", "fa": "استعلام‌های فنی یک تجهیز" },
+          "description": {
+            "en": "The active technical queries of one equipment, newest first; one past its answer date is urgent.",
+            "fa": "استعلام‌های فنی فعال یک تجهیز، جدیدترین اول؛ استعلامی که از مهلت پاسخ گذشته فوری است."
+          },
+          "fields": ["id", "query-number", "query-type", "status", "raised-date", "required-response-date"],
+          "where": { "related-equipment": "param:id", "is-active": true },
+          "sort": ["-raised-date"],
+          "computed": [
+            { "name": "nodeType", "expression": "'TechnicalQuery'" },
+            { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+            { "name": "subLabel", "expression": "text(row['query-type']) + ' — ' + text(row.statusText)" },
+            {
+              "name": "priority",
+              "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null"
+            },
+            { "name": "isAIProposed", "expression": "false" },
+            { "name": "isConfirmed", "expression": "false" }
+          ],
+          "as": { "nodeId": "id", "label": "query-number", "plannedOrDueDate": "required-response-date" }
         }
       }
     },
@@ -395,18 +431,7 @@
                 { "href": "/p/technical-queries", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
-            {
-              "id": "attachments",
-              "table": "/d/tq-attachments?f.id={{params.id|url}}",
-              "idField": "attachmentId",
-              "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-              "columns": [
-                { "field": "fileName", "width": 320 },
-                { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
-                { "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }] }
-              ]
-            }
+            { "id": "attachments", "component": "def:tq-attachments", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },
         "reads": {
@@ -421,16 +446,7 @@
               { "compute": { "workflowStage": "row.run == 'Running' ? row.stage : ''" } }
             ]
           },
-          "tq-attachments": { "title": { "en": "TQ attachments", "fa": "پیوست‌های TQ" }, "provider": "record-attachments" },
           "tq-record": {
-            "computed": [
-              {
-                "name": "isOverdue",
-                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-            ],
             "title": { "en": "One technical query", "fa": "یک پرسش فنی" },
             "fields": [
               "id",
@@ -448,6 +464,14 @@
               "required-response-date",
               "response-text",
               "responded-date"
+            ],
+            "computed": [
+              {
+                "name": "isOverdue",
+                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+              },
+              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
             ],
             "where": { "id": "param:id" },
             "lookups": [
@@ -490,32 +514,43 @@
       "weights": [1, 0.8, 0.5],
       "label": "query-number",
       "subLabel": ["subject", "discipline.Name", "status"],
-      "url": "/TechnicalQuery/Details/{id}",
+      "url": "/p/technical-query-details?id={id}",
       "project": "project",
       "order": ["-raised-date"]
     },
-    "sources": {
-      "equipment-tqs": {
-        "title": { "en": "Technical queries of an equipment", "fa": "استعلام‌های فنی یک تجهیز" },
-        "description": {
-          "en": "The active technical queries of one equipment, newest first; one past its answer date is urgent.",
-          "fa": "استعلام‌های فنی فعال یک تجهیز، جدیدترین اول؛ استعلامی که از مهلت پاسخ گذشته فوری است."
-        },
-        "fields": ["id", "query-number", "query-type", "status", "raised-date", "required-response-date"],
-        "where": { "related-equipment": "param:id", "is-active": true },
-        "sort": ["-raised-date"],
-        "computed": [
-          { "name": "nodeType", "expression": "'TechnicalQuery'" },
-          { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-          { "name": "subLabel", "expression": "text(row['query-type']) + ' — ' + text(row.statusText)" },
-          {
-            "name": "priority",
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null"
-          },
-          { "name": "isAIProposed", "expression": "false" },
-          { "name": "isConfirmed", "expression": "false" }
-        ],
-        "as": { "nodeId": "id", "label": "query-number", "plannedOrDueDate": "required-response-date" }
+    "sources": { "tq-attachments": { "title": { "en": "TQ attachments", "fa": "پیوست‌های TQ" }, "provider": "record-attachments" } },
+    "components": {
+      "tq-attachments": {
+        "version": 1,
+        "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+        "payload": {
+          "parameters": { "asked": { "type": "string" } },
+          "instances": [
+            {
+              "id": "table",
+              "component": "def:related-table",
+              "inputs": {
+                "url": "/d/tq-attachments${asked}",
+                "idField": "attachmentId",
+                "density": "compact",
+                "id": "attachments",
+                "title": { "en": "Attachments", "fa": "پیوست‌ها" },
+                "columns": [
+                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
+                  { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
+                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
+                  {
+                    "key": "_actions",
+                    "type": "actions",
+                    "sortable": false,
+                    "filterable": false,
+                    "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     }
   }
