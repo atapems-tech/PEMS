@@ -118,6 +118,7 @@ internal static class SurfaceDiff
         {
             (JsonObject o, JsonObject n) => n.Any(p => Gains(o.TryGetPropertyValue(p.Key, out var before) ? before : null, p.Value, depth + 1)),
             (JsonArray o, JsonArray n) => n.Select(x => x?.ToJsonString()).Except(o.Select(x => x?.ToJsonString())).Any(),
+            (JsonValue, JsonObject n) => !Gone(n),   // shown before, and now with something to do in it
             (JsonValue o, JsonValue n) => o.TryGetValue<bool>(out var was) && !was && n.TryGetValue<bool>(out var now) && now,
             _ => false,
         };

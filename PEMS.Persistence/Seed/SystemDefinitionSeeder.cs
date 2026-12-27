@@ -136,6 +136,7 @@ public static class SystemDefinitionSeeder
     public static IReadOnlyList<ShippedDefinition> LoadContainers(string folder)
     {
         if (!Directory.Exists(folder)) return [];
+        ShippedDefinitionFiles.Pieces(folder).Ship();   // the containers use the pieces of the modules
         var found = new List<ShippedDefinition>();
         foreach (var file in Directory.EnumerateFiles(folder, "*.json", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
         {

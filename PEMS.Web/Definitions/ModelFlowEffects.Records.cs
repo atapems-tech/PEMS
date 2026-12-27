@@ -140,13 +140,7 @@ public static partial class ModelFlows
     /// the <c>TOP (1) </c> prefix and the ORDER BY of an update-records effect: with <c>first: { order, desc }</c> only the first matched row in that order
     /// (the id breaks ties the same way), without it every matched row by id. Pure.
     /// </summary>
-    public static (string Top, string Order) FirstOrder(RecordType target, FlowEffect effect)
-    {
-        var id = RecordSql.Sys(target, "id");
-        if (effect.First is not { } first || RecordFields.Of(target, Str(first["order"])) is not { } field) return ("", id);
-        var down = On(first["desc"]) ? " DESC" : "";
-        return ("TOP (1) ", $"{RecordSql.Column(target, field.Name)}{down}, {id}{down}");
-    }
+    public static (string Top, string Order) FirstOrder(RecordType target, FlowEffect effect) => RecordUpdateWhereAction.OrderOf(target, effect.First);
 
     /// <summary>The most rows one update-records effect changes; more refuses the step.</summary>
     public const int MaxUpdatedRecords = 500;

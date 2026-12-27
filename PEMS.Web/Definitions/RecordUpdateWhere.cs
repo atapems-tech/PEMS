@@ -71,12 +71,16 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
 
     /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of the read of the rows: with <c>first</c> one row, the first in that order, else every row by id.
     /// Pure.</summary>
-    public static (string Top, string Order) FirstOrder(RecordType type, JsonObject parameters)
+    public static (string Top, string Order) FirstOrder(RecordType type, JsonObject parameters) => OrderOf(type, parameters["first"] as JsonObject);
+
+    /// <summary>The same for the <c>first</c> of a step or an effect; the id breaks ties the same way and stands once, also when it is the order itself (SQL
+    /// Server refuses a column that stands twice).</summary>
+    public static (string Top, string Order) OrderOf(RecordType type, JsonObject? first)
     {
         var id = RecordSql.Sys(type, "id");
-        if (parameters["first"] is not JsonObject first || RecordFields.Of(type, Str(first["order"])) is not { } field) return ("", id);
-        var down = On(first["desc"]) ? " DESC" : "";
-        return ("TOP (1) ", $"{RecordSql.Column(type, field.Name)}{down}, {id}{down}");
+        if (first is null || RecordFields.Of(type, Str(first["order"])) is not { } field) return ("", id);
+        var (column, down) = (RecordSql.Column(type, field.Name), On(first["desc"]) ? " DESC" : "");
+        return ("TOP (1) ", column == id ? id + down : $"{column}{down}, {id}{down}");
     }
 
     /// <summary>

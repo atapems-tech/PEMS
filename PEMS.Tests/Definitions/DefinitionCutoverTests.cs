@@ -117,6 +117,7 @@ public sealed class DefinitionCutoverTests
         await service.ShipAsync(items, "system");
         var before = await db.DefinitionVersions.CountAsync();
         var again = await f.NewService().Service.ShipAsync(items, "system");
+        Assert.True(again.Ok, string.Join("; ", again.Problems));
         Assert.Equal((0, 0, items.Count), (again.Created, again.Upgraded, again.Unchanged));
         Assert.Equal(before, await db.DefinitionVersions.CountAsync());
     }

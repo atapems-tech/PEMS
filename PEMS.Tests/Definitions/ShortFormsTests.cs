@@ -73,6 +73,8 @@ public class ShortFormsTests
     [InlineData("\"options\": [ { \"value\": \"a\" } ]", false)]
     [InlineData("\"searchSource\": \"items\", \"kind\": \"multiSelect\"", true)]
     [InlineData("\"required\": true", true)]
+    [InlineData("\"kind\": \"number\"", false)]
+    [InlineData("\"kind\": \"file\"", false)]
     public void A_line_with_choices_of_its_own_leaves_out_the_list_of_its_field(string said, bool listed)
     {
         var lines = new ModelFieldLines(O("""{ "fields": [ { "slug": "item", "type": "lookup", "target": "shop.item" } ] }"""));

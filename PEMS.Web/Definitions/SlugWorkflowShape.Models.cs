@@ -135,12 +135,18 @@ public static partial class SlugWorkflowShape
             if (!models.TryGetValue(key, out var target))
                 errors.Add(new(at + "/model", "unknown-model", "Def_Err_UnknownField", $"The model {key} does not exist."));
             else if (Str(effect["field"]) is { } link
-                && (target.Field(link) is not { Type: "lookup" } back || (back.Target != source.Key && RecordSql.IsModelKey(back.Target, out _, out _))))
+                && (target.Field(link) is not { Type: "lookup" } back || (back.Target != source.Key && RecordSql.IsModelKey(back.Target, out _, out _)
+                    && !StandsOn(source, models.GetValueOrDefault(back.Target)))))
                 errors.Add(new(at + "/field", "not-a-link", "Def_Err_UnknownField",
                     $"field is a lookup of {key} to {source.Key}: the new record keeps this one there."));
         }
         return errors;
     }
+
+    /// <summary>True when the rows of <paramref name="type"/> are rows of <paramref name="other"/> too: its table stands on the table of the other under the
+    /// same id, so a lookup to the other may keep it.</summary>
+    private static bool StandsOn(RecordType type, RecordType? other)
+        => type.Adopt?.Store?.Base is { } under && other?.Adopt?.Store is { } table && (under.Schema, under.Name, under.Key) == (table.Schema, table.Name, table.Key);
 
     /// <summary>
     /// the <c>values</c> of each create-record effect name fields of its target model (<paramref name="targets"/>: the models by key, as they will be
@@ -249,6 +255,10 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
                      .Concat(effects.SelectMany(e => (e["children"] as JsonArray ?? []).Append(e["each"]).OfType<JsonObject>())).Select(e => Str(e["model"]))
                      .OfType<string>().Distinct(StringComparer.Ordinal))
             if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
+        // the models the new records are linked to
+        foreach (var linked in effects.Where(e => Str(e["kind"]) == "create-record")
+                     .Select(e => targets.GetValueOrDefault(Str(e["model"]) ?? "")?.Field(Str(e["field"]) ?? "")?.Target).OfType<string>().Distinct().ToList())
+            if (!targets.ContainsKey(linked) && await ModelAsync(app, linked, ct) is { } type) targets[linked] = type;
         IEnumerable<DefinitionFieldError> Effects(JsonObject of) =>
         [
             .. SlugWorkflowShape.SetFieldsAgainstModel(of, model), .. SlugWorkflowShape.CreateRecordsAgainstModels(of, model, targets),
