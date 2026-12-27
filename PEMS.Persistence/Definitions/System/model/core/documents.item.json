@@ -426,7 +426,15 @@
       { "slug": "frozen", "type": "bool", "title": { "fa": "منجمد", "en": "Frozen" } },
       { "slug": "frozen-date", "type": "datetime", "title": { "fa": "تاریخ انجماد", "en": "Frozen on" } },
       { "slug": "on-hold", "type": "bool", "title": { "fa": "نگه‌داشته", "en": "On hold" } },
-      { "slug": "document-kind", "title": { "fa": "گونه مدرک", "en": "Document kind" }, "maxLength": 50 },
+      {
+        "slug": "document-kind",
+        "title": { "fa": "گونه مدرک", "en": "Document kind" },
+        "maxLength": 50,
+        "choices": [
+          { "slug": "engineering", "value": "Engineering", "title": { "fa": "مهندسی", "en": "Engineering" } },
+          { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
+        ]
+      },
       { "slug": "ai-stage", "title": { "fa": "مرحله پردازش", "en": "Processing stage" }, "maxLength": 50 },
       {
         "slug": "related-mr",
@@ -3234,40 +3242,19 @@
               "values": { "targetModule": "field:targetModule", "doc": "step:doc.id", "user": "context:userId" }
             },
             {
-              "handler": "record.create-rows",
-              "when": "not isEmpty(steps.m.made)",
-              "recordType": "reliability.engineering-relationship",
-              "id": "field:attachmentId",
-              "source": "intake-named-documents",
-              "args": { "id": "param:id", "project": "param:project" },
-              "maxRows": 2000,
-              "compute": { "use": "document-link" },
-              "where": "not (row.type == 'Document' and text(row.target) == text(values.made))",
-              "values": { "project": "step:c.project", "made": "step:m.made" }
-            },
-            {
-              "handler": "record.create-rows",
-              "when": "not isEmpty(steps.m.made)",
-              "recordType": "reliability.engineering-relationship",
-              "id": "field:attachmentId",
-              "source": "intake-named-vendor-documents",
-              "args": { "id": "param:id", "project": "param:project" },
-              "maxRows": 2000,
-              "compute": { "use": "document-link" },
-              "where": "not (row.type == 'Document' and text(row.target) == text(values.made))",
-              "values": { "project": "step:c.project", "made": "step:m.made" }
-            },
-            {
-              "handler": "record.create-rows",
-              "when": "not isEmpty(steps.m.made)",
-              "recordType": "reliability.engineering-relationship",
-              "id": "field:attachmentId",
-              "source": "intake-named-equipment",
-              "args": { "id": "param:id", "project": "param:project" },
-              "maxRows": 2000,
-              "compute": { "use": "document-link" },
-              "where": "not (row.type == 'Document' and text(row.target) == text(values.made))",
-              "values": { "project": "step:c.project", "made": "step:m.made" }
+              "each": [{ "source": "intake-named-documents" }, { "source": "intake-named-vendor-documents" }, { "source": "intake-named-equipment" }],
+              "part": {
+                "handler": "record.create-rows",
+                "when": "not isEmpty(steps.m.made)",
+                "recordType": "reliability.engineering-relationship",
+                "id": "field:attachmentId",
+                "source": "{source}",
+                "args": { "id": "param:id", "project": "param:project" },
+                "maxRows": 2000,
+                "compute": { "use": "document-link" },
+                "where": "not (row.type == 'Document' and text(row.target) == text(values.made))",
+                "values": { "project": "step:c.project", "made": "step:m.made" }
+              }
             }
           ]
         },

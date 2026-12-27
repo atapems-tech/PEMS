@@ -1731,7 +1731,7 @@
           { "name": "reasonText", "expression": "coalesce(row['is-override'] == true ? row['override-reason'] : row.reasons, '')" },
           { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
           { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" },
-          { "name": "resultText", "expression": "row.result", "texts": { "Eligible": { "fa": "مجاز", "en": "Eligible" }, "Blocked": { "fa": "مسدود", "en": "Blocked" } } }
+          { "name": "resultText", "expression": "row.result", "texts": "permits.gate-decision.result" }
         ],
         "as": {
           "fromStatus": "from-status",

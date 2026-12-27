@@ -40,13 +40,17 @@
           "result": { "texts": "vdr.submission.review-category" }
         },
         "values": {
-          "let": { "number": "coalesce(record['document-no'], record['document-number'])", "result": "coalesce(step.texts.result[record['comment-status']], step.texts.none)" },
+          "let": {
+            "number": "coalesce(record['document-no'], record['document-number'])",
+            "result": "coalesce(step.texts.result[record['comment-status']], step.texts.none)",
+            "sheet": "isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo)"
+          },
           "letter-type": "'Outgoing'",
           "letter-number": "isEmpty(posted.clientTransmittalNo) ? 'OUT-' + let.number + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)) : posted.clientTransmittalNo",
           "letter-date": "now()",
           "receiver": "record.vendorName",
           "subject": "fillTokens(step.texts.subject, 'number', let.number, 'revision', record['revision-no'], 'result', let.result)",
-          "body": "fillTokens(step.texts.body, 'number', let.number, 'revision', record['revision-no'], 'result', let.result) + (isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))",
+          "body": "fillTokens(step.texts.body, 'number', let.number, 'revision', record['revision-no'], 'result', let.result) + let.sheet",
           "priority": "'Normal'",
           "confidentiality": "'Internal'",
           "status": "'Draft'",
