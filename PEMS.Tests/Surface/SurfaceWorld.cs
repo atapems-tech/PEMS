@@ -66,7 +66,7 @@ internal sealed class SurfaceWorld : IDisposable
         _ui = PEMS.UI.ServiceCollectionExtensions.AddPemsUi(new ServiceCollection()).BuildServiceProvider().CreateScope().ServiceProvider;
         var kinds = ShippedKinds.Build(_ui.GetRequiredService<IPemsComponentRegistry>(), _ui.GetRequiredService<ComponentManifestCatalog>());
         var ownership = FilesOwnership.For(kinds);
-        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = Path.Combine(AppContext.BaseDirectory, PEMS.Persistence.Seed.SystemDefinitionSeeder.FolderName), Watch = false }, ownership);
+        _files = new FileDefinitionStore(kinds, new DefinitionLimits(), new DefinitionFileOptions { Folder = PEMS.Tests.TestSupport.ShippedDefinitions.Copy, Watch = false }, ownership);
         // a module switched off by the package is read switched on, as publishing enabled: true does; the surface says whether the package ships it on (ShippedOff). What a module that ships on loses
         // by that is not seen here: ModuleContentsShippedTests asks it (SCRUM-1417)
         IDefinitionStore source = new PatchedStore(_files, d => (patch is null ? d : patch(d)) is { } p ? SwitchedOn(p) : null);

@@ -14,8 +14,11 @@ namespace PEMS.Tests.TestSupport;
 /// </summary>
 public static class ShippedDefinitions
 {
+    /// <summary>Another package to read in place of the shipped one (PEMS_TEST_DEFINITIONS), to compare the pages of two packages on one build.</summary>
+    private static readonly string? Given = Environment.GetEnvironmentVariable("PEMS_TEST_DEFINITIONS") is { Length: > 0 } folder ? folder : null;
+
     /// <summary>The source package (PEMS.Persistence/Definitions/System of the repository); the copy next to the tests (definitions-system) when no repository is found.</summary>
-    public static string Folder { get; } = Locate();
+    public static string Folder { get; } = Given ?? Locate();
 
     /// <summary>As at every start of the program: the pieces the modules share are known before a test reads a container.</summary>
 #pragma warning disable CA2255   // the test run is the application here
@@ -24,7 +27,7 @@ public static class ShippedDefinitions
     internal static void ShipPieces() => ShippedDefinitionFiles.Pieces(Folder).Ship();
 
     /// <summary>The copy of the package the build puts next to the tests (definitions-system), what the seeder reads at start.</summary>
-    public static string Copy => Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
+    public static string Copy => Given ?? Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
 
     private static string Locate()
     {
