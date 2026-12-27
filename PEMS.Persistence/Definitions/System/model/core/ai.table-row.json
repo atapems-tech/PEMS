@@ -96,6 +96,61 @@
       "everyone": ["read", "create", "edit"],
       "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
+    },
+    "list": {
+      "table-extraction-batch-rows": {
+        "title": { "en": "Review rows", "fa": "ردیف‌های بازبینی" },
+        "table": "def:entity-list",
+        "columns": [
+          { "key": "tag", "width": null },
+          { "key": "description", "width": 260 },
+          { "key": "junctionBox", "width": 120, "header": { "en": "Junction Box", "fa": "جانکشن باکس" } },
+          { "key": "cableNo", "header": { "en": "Cable No", "fa": "شماره کابل" } },
+          { "key": "dcsTagNo", "header": { "en": "Dcs Tag", "fa": "تگ DCS" } },
+          { "key": "matchStatusText", "width": 160, "header": { "en": "Status", "fa": "وضعیت" } },
+          { "key": "equipment", "sortable": false, "filterable": false, "width": null },
+          { "key": "instrument", "sortable": false, "filterable": false }
+        ],
+        "width": 110,
+        "buttons": [
+          {
+            "key": "confirm",
+            "url": "/f/table-extraction-confirm-row?rowId={id}&equipmentId={raw.matchedEquipmentId}&batchId={{params.batchId}}",
+            "showWhen": "row.canConfirm == true",
+            "label": { "en": "Confirm", "fa": "تأیید" },
+            "method": null
+          },
+          {
+            "key": "reject",
+            "url": "/f/table-extraction-reject-row?rowId={id}&batchId={{params.batchId}}",
+            "showWhen": "row.canConfirm == true",
+            "tone": "danger",
+            "method": null
+          },
+          {
+            "key": "link",
+            "url": "/f/table-extraction-confirm-row-manual?rowId={id}&batchId={{params.batchId}}",
+            "showWhen": "row.canLink == true",
+            "label": { "en": "Link", "fa": "پیوند" },
+            "method": null
+          }
+        ],
+        "buttonsWidth": 360,
+        "args": {
+          "id": "table-extraction-review",
+          "idField": "tableExtractionRowId",
+          "selectable": true,
+          "bulkActions": [
+            {
+              "key": "confirm-selected",
+              "label": { "en": "Confirm selected", "fa": "تأیید انتخاب‌شده‌ها" },
+              "formUrl": "/f/table-extraction-bulk-confirm?batchId={{params.batchId|url}}"
+            }
+          ],
+          "bulkPosition": "bottom",
+          "viewsKey": null
+        }
+      }
     }
   }
 }

@@ -109,7 +109,7 @@
         "slug": "average",
         "type": "decimal",
         "title": { "en": "Average of attributes (%)", "fa": "میانگین ویژگی‌ها (٪)" },
-        "formula": "round((coalesce(values.s1, 0) + coalesce(values.s2, 0) + coalesce(values.s3, 0) + coalesce(values.s4, 0) + coalesce(values.s5, 0) + coalesce(values.s6, 0)) / 6, 1)"
+        "formula": "round(sum([values.s1, values.s2, values.s3, values.s4, values.s5, values.s6]) / 6, 1)"
       },
       {
         "precision": 5,
@@ -123,7 +123,7 @@
         "slug": "criterion-points",
         "type": "number",
         "title": { "en": "Criterion points", "fa": "امتیاز معیار" },
-        "formula": "if(values.criterion == 'c1', settings['points-c1'], if(values.criterion == 'c2', settings['points-c2'], if(values.criterion == 'c3', settings['points-c3'], if(values.criterion == 'c4', settings['points-c4'], if(values.criterion == 'c5', settings['points-c5'], if(values.criterion == 'c6', settings['points-c6'], if(values.criterion == 'c7', settings['points-c7'], 0)))))))",
+        "formula": "if(isEmpty(values.criterion), 0, settings['points-' + values.criterion])",
         "settings": "productivity.settings"
       },
       {

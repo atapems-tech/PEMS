@@ -103,8 +103,8 @@
               "table": "/d/equipment-suggested-links?f.id={{params.id|url}}",
               "tab": { "key": "overview", "countInTab": false },
               "permission": "Relationship.View",
-              "title": { "en": "Suggested links", "fa": "پیوندهای پیشنهادی" },
               "idField": "nodeId",
+              "title": { "en": "Suggested links", "fa": "پیوندهای پیشنهادی" },
               "columns": [
                 { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
                 { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
@@ -145,8 +145,8 @@
               "id": "cm-points",
               "table": "/d/equipment-condition-points?f.id={{params.id|url}}",
               "tab": { "key": "cm" },
-              "title": { "en": "Condition monitoring points", "fa": "نقاط پایش وضعیت" },
               "idField": "conditionMonitoringPointId",
+              "title": { "en": "Condition monitoring points", "fa": "نقاط پایش وضعیت" },
               "columns": [
                 { "key": "variableType", "header": { "en": "Variable", "fa": "متغیر" }, "width": 120 },
                 { "field": "tag", "width": 130 },
@@ -218,34 +218,11 @@
             },
             {
               "id": "documents",
-              "table": "/d/equipment-documents?f.id={{params.id|url}}",
               "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-file-earmark-text", "showCount": true },
-              "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
-              "idField": "documentId",
-              "columns": [
-                { "key": "documentNo", "header": { "en": "Document", "fa": "سند" }, "width": 150 },
-                { "key": "title", "width": 260 },
-                { "key": "documentType", "header": { "en": "Type", "fa": "نوع" }, "width": 120 },
-                { "key": "revisionNo", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
-                { "key": "status", "width": 110 }
-              ]
+              "component": "def:equipment-documents",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
             },
-            {
-              "id": "vdr",
-              "table": "/d/equipment-vdr?f.id={{params.id|url}}",
-              "tab": { "key": "documents" },
-              "title": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشنده (VDR)" },
-              "idField": "vdrItemId",
-              "columns": [
-                { "key": "sequenceNo", "header": { "en": "#", "fa": "#" }, "width": 60, "type": "number" },
-                { "key": "documentNumber", "header": { "en": "Document", "fa": "سند" }, "width": 160 },
-                { "field": "vendorName", "width": 160 },
-                { "key": "documentTypeCode", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
-                { "key": "workflowStatus", "header": { "en": "Status", "fa": "وضعیت" }, "width": 130 },
-                { "key": "plannedFirstIssueDate", "header": { "en": "Planned", "fa": "برنامه‌ریزی" }, "width": 120, "type": "date" },
-                { "key": "isOverdue", "header": { "en": "Overdue", "fa": "عقب‌افتاده" }, "width": 90, "type": "bool" }
-              ]
-            },
+            { "id": "vdr", "tab": { "key": "documents" }, "component": "def:equipment-vdr", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "mrs",
               "component": "def:equipment-mrs",
@@ -278,8 +255,8 @@
               "id": "plans",
               "table": "/d/equipment-plans?f.id={{params.id|url}}",
               "tab": { "key": "maintenance", "countInTab": false },
-              "title": { "en": "Maintenance plans", "fa": "برنامه‌های نگهداری" },
               "idField": "maintenancePlanId",
+              "title": { "en": "Maintenance plans", "fa": "برنامه‌های نگهداری" },
               "columns": [
                 { "key": "planNumber", "header": { "en": "Plan", "fa": "برنامه" }, "width": 130 },
                 { "key": "title", "width": 240 },
@@ -317,46 +294,14 @@
               "tab": { "key": "quality", "label": { "en": "Quality & Change", "fa": "کیفیت و تغییر" }, "icon": "bi-shield-exclamation" },
               "inputs": { "asked": "?f.id={{params.id|url}}" }
             },
-            {
-              "idField": "nodeId",
-              "columns": [
-                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
-                { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-                { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
-                { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                { "field": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "priority", "width": 100 }
-              ],
-              "id": "mocs",
-              "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
-              "tab": { "key": "quality" },
-              "table": "/d/equipment-mocs?f.id={{params.id|url}}"
-            },
-            {
-              "idField": "nodeId",
-              "columns": [
-                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
-                { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-                { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
-                { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                { "field": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "priority", "width": 100 }
-              ],
-              "id": "tqs",
-              "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" },
-              "tab": { "key": "quality" },
-              "table": "/d/equipment-tqs?f.id={{params.id|url}}"
-            },
+            { "id": "mocs", "tab": { "key": "quality" }, "component": "def:equipment-mocs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "tqs", "tab": { "key": "quality" }, "component": "def:equipment-tqs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "intelligence",
               "table": "/d/equipment-maintenance-intelligence?f.id={{params.id|url}}",
               "tab": { "key": "classification", "label": { "en": "Classification", "fa": "طبقه‌بندی" }, "icon": "bi-diagram-3-fill", "countInTab": false },
-              "title": { "en": "Classification", "fa": "طبقه‌بندی" },
               "idField": "equipmentId",
+              "title": { "en": "Classification", "fa": "طبقه‌بندی" },
               "columns": [
                 { "key": "tagNumber", "width": 120 },
                 { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 120 },
@@ -387,8 +332,8 @@
               "id": "intel-activities",
               "table": "/d/equipment-intel-activities?f.id={{params.id|url}}",
               "tab": { "key": "classification", "countInTab": false },
-              "title": { "en": "Applicable activities", "fa": "فعالیت‌های قابل اعمال" },
               "idField": "maintenanceActivityId",
+              "title": { "en": "Applicable activities", "fa": "فعالیت‌های قابل اعمال" },
               "columns": [
                 { "key": "code", "width": 110 },
                 { "key": "name", "width": 240 },
@@ -400,8 +345,8 @@
               "id": "intel-pm-templates",
               "table": "/d/equipment-intel-pm-templates?f.id={{params.id|url}}",
               "tab": { "key": "classification", "countInTab": false },
-              "title": { "en": "Candidate PM templates", "fa": "قالب‌های PM پیشنهادی" },
               "idField": "pmTemplateId",
+              "title": { "en": "Candidate PM templates", "fa": "قالب‌های PM پیشنهادی" },
               "columns": [
                 { "key": "code", "width": 110 },
                 { "key": "name", "width": 240 },

@@ -112,6 +112,20 @@
       "transmittals": {
         "title": { "en": "Transmittal registry", "fa": "ثبت ترنسمیتال‌ها" },
         "permission": "Transmittal.View",
+        "columns": [
+          { "key": "no", "href": "/p/transmittal-details?id={id}", "header": { "en": "Transmittal No.", "fa": "شماره" } },
+          { "key": "project" },
+          { "key": "from", "width": 110 },
+          "to",
+          { "key": "purpose" },
+          { "key": "items", "width": 80, "type": "number" },
+          { "key": "status", "width": 170 },
+          { "key": "responseOverdue", "hidden": true, "width": 130, "type": "bool", "header": { "en": "Response Overdue", "fa": "پاسخ عقب‌افتاده" } },
+          { "key": "date", "width": 120, "type": "date", "header": null }
+        ],
+        "buttons": [{ "key": "open", "url": "/p/transmittal-details?id={id}", "label": { "en": "View", "fa": "مشاهده" }, "method": null }],
+        "buttonsWidth": 100,
+        "args": { "id": "transmittals", "newUrl": "/f/transmittal-create", "newLabel": { "en": "New transmittal", "fa": "ترنسمیتال جدید" } },
         "parts": {
           "content": [
             {
@@ -124,69 +138,145 @@
                 { "href": "/p/transmittals", "text": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" } }
               ]
             },
-            {
-              "id": "list",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "transmittals",
-                "url": "/d/transmittal-list",
-                "viewsKey": "transmittals",
-                "newUrl": "/f/transmittal-create",
-                "newLabel": { "en": "New transmittal", "fa": "ترنسمیتال جدید" },
-                "columns": [
-                  { "key": "no", "href": "/p/transmittal-details?id={id}", "header": { "en": "Transmittal No.", "fa": "شماره" } },
-                  { "key": "project" },
-                  { "field": "from", "width": 110 },
-                  "to",
-                  "purpose",
-                  { "field": "items", "width": 80, "type": "number" },
-                  { "key": "status", "width": 170 },
-                  { "key": "responseOverdue", "hidden": true, "width": 130, "type": "bool", "header": { "en": "Response Overdue", "fa": "پاسخ عقب‌افتاده" } },
-                  { "key": "date", "width": 120, "type": "date" },
-                  { "width": 100, "actions": [{ "key": "open", "url": "/p/transmittal-details?id={id}", "label": { "en": "View", "fa": "مشاهده" } }] }
-                ],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              }
-            }
+            { "id": "list", "list": "def:entity-list" }
           ]
         },
-        "reads": {
-          "transmittal-list": {
-            "title": { "fa": "ترنسمیتال‌ها", "en": "Transmittals" },
-            "description": {
-              "fa": "ترنسمیتال‌ها از جدید به قدیم، با پروژه، طرف‌ها، هدف، تعداد مدارک، وضعیت و دیرکرد پاسخ.",
-              "en": "The transmittals, newest first, with project, parties, purpose, number of documents, status and whether a response is overdue."
+        "rows": {
+          "key": "transmittal-list",
+          "title": { "fa": "ترنسمیتال‌ها", "en": "Transmittals" },
+          "description": {
+            "fa": "ترنسمیتال‌ها از جدید به قدیم، با پروژه، طرف‌ها، هدف، تعداد مدارک، وضعیت و دیرکرد پاسخ.",
+            "en": "The transmittals, newest first, with project, parties, purpose, number of documents, status and whether a response is overdue."
+          },
+          "permission": "Transmittal.View",
+          "fields": [
+            "id",
+            "transmittal-no",
+            "from-party",
+            "to-party",
+            "purpose-code",
+            "state",
+            "transmittal-date",
+            "response-required",
+            "response-due-date",
+            "response-received-date",
+            { "name": "project-id", "hidden": true },
+            { "name": "created-at", "hidden": true }
+          ],
+          "where": { "is-active": true },
+          "sort": ["-transmittal-date", "-id"],
+          "counts": [{ "name": "items", "recordType": "documents.transmittal-item", "parent": "transmittal" }],
+          "lookups": { "project": "project-id.ProjectName" },
+          "computed": [
+            { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
+            { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
+            {
+              "name": "responseOverdue",
+              "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
+            }
+          ],
+          "as": { "no": "transmittal-no", "from": "from-party", "to": "to-party", "date": "transmittal-date" }
+        }
+      },
+      "transmittal-head": {
+        "title": { "en": "Transmittal", "fa": "ترنسمیتال" },
+        "table": "data-grid",
+        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
+        "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false, "hidden": true }],
+        "buttons": [
+          {
+            "key": "mark-sent",
+            "url": "/f/transmittal-mark-sent?id={id}",
+            "showWhen": "row.canSend == true",
+            "label": { "en": "Mark as sent", "fa": "علامت ارسال" },
+            "method": null
+          },
+          {
+            "key": "cancel",
+            "url": "/f/transmittal-cancel?id={id}",
+            "showWhen": "row.canCancel == true",
+            "tone": "danger",
+            "label": { "en": "Cancel", "fa": "لغو" },
+            "method": null
+          },
+          {
+            "key": "record-response",
+            "url": "/f/transmittal-record-response?id={id}",
+            "showWhen": "row.canRecordResponse == true",
+            "label": { "en": "Record the response", "fa": "ثبت پاسخ" },
+            "method": null
+          },
+          { "key": "reissue", "url": "/a/transmittal-reissue", "showWhen": "row.canReissue == true", "label": { "en": "Reissue", "fa": "صدور مجدد" }, "method": "post" }
+        ],
+        "buttonsWidth": 900,
+        "args": { "id": "transmittal-actions" },
+        "rows": {
+          "description": {
+            "fa": "یک ترنسمیتال با نام‌ها، تاریخ‌ها و کارهایی که کاربر می‌تواند روی آن بکند.",
+            "en": "One transmittal with its labels, dates and what the user may do with it."
+          },
+          "permission": "Transmittal.View",
+          "fields": [
+            "id",
+            "transmittal-no",
+            "from-party",
+            "to-party",
+            "purpose-code",
+            "state",
+            "description",
+            "transmittal-date",
+            "sent-date",
+            "supersedes",
+            "response-required",
+            "response-due-date",
+            "response-received-date",
+            "response-note",
+            "cancelled-date",
+            "cancelled-reason",
+            { "name": "project-id", "hidden": true }
+          ],
+          "where": { "id": "param:id" },
+          "counts": [
+            { "name": "supersededById", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "max", "field": "id" },
+            { "name": "supersededBy", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "latest", "field": "transmittal-no", "order": "id" }
+          ],
+          "lookups": { "project": "project-id.ProjectName", "reissuedFrom": "supersedes.transmittal-no" },
+          "computed": [
+            { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
+            { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
+            {
+              "name": "responseOverdue",
+              "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
             },
-            "permission": "Transmittal.View",
-            "fields": [
-              "id",
-              "transmittal-no",
-              "from-party",
-              "to-party",
-              "purpose-code",
-              "state",
-              "transmittal-date",
-              "response-required",
-              "response-due-date",
-              "response-received-date",
-              { "name": "project-id", "hidden": true },
-              { "name": "created-at", "hidden": true }
-            ],
-            "where": { "is-active": true },
-            "sort": ["-transmittal-date", "-id"],
-            "counts": [{ "name": "items", "recordType": "documents.transmittal-item", "parent": "transmittal" }],
-            "lookups": { "project": "project-id.ProjectName" },
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
-              { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
-              {
-                "name": "responseOverdue",
-                "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
-              }
-            ],
-            "as": { "no": "transmittal-no", "from": "from-party", "to": "to-party", "date": "transmittal-date" }
+            {
+              "name": "cancelled",
+              "expression": "row.state == 'cancelled' ? left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], '') : null"
+            },
+            { "name": "canSend", "gate": "send" },
+            { "name": "canCancel", "gate": "cancel" },
+            { "name": "canRecordResponse", "gate": "respond" },
+            { "name": "canReissue", "gate": "reissue" }
+          ],
+          "as": {
+            "no": "transmittal-no",
+            "from": "from-party",
+            "to": "to-party",
+            "created": "transmittal-date",
+            "sent": "sent-date",
+            "supersedesId": "supersedes",
+            "responseDue": "response-due-date",
+            "responseReceived": "response-received-date"
+          }
+        },
+        "actions": {
+          "transmittal-reissue": {
+            "title": { "fa": "صدور مجدد", "en": "Reissue" },
+            "success": {
+              "fa": "پیش‌نویس جدید از ترنسمیتال لغوشده ساخته شد؛ شماره را اصلاح و دوباره ارسال کنید.",
+              "en": "Draft created from cancelled transmittal - update transmittal number and re-send."
+            },
+            "redirect": "/p/transmittals",
+            "steps": [{ "as": "copy", "handler": "workflow.transition", "values": { "transition": "literal:reissue" } }]
           }
         }
       }
@@ -289,7 +379,7 @@
               "compute": {
                 "transmittal": "number(values.transmittal)",
                 "name": "row.name",
-                "recipient-type": "row.type in ['External', 'Internal', 'Vendor', 'Client'] ? row.type : 'External'",
+                "recipient-type": "row.type in choices['documents.transmittal-recipient.recipient-type'] ? row.type : 'External'",
                 "organization": "isEmpty(row.organization) ? null : row.organization",
                 "response-required": "row.answer in ['yes', 'Yes', 'true', '1']"
               },
@@ -511,47 +601,7 @@
               "settings": { "tone": "neutral" },
               "inputs": { "label": { "en": "Back to the list", "fa": "بازگشت به فهرست" }, "href": "/p/transmittals" }
             },
-            {
-              "id": "actions",
-              "grid": "/d/transmittal-head?f.id={{params.id|url}}",
-              "inputId": "transmittal-actions",
-              "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
-              "idField": "id",
-              "columns": [
-                { "key": "status", "width": 120, "sortable": false, "filterable": false, "hidden": true },
-                {
-                  "width": 900,
-                  "actions": [
-                    {
-                      "key": "mark-sent",
-                      "url": "/f/transmittal-mark-sent?id={id}",
-                      "showWhen": "row.canSend == true",
-                      "label": { "en": "Mark as sent", "fa": "علامت ارسال" }
-                    },
-                    {
-                      "key": "cancel",
-                      "url": "/f/transmittal-cancel?id={id}",
-                      "showWhen": "row.canCancel == true",
-                      "tone": "danger",
-                      "label": { "en": "Cancel", "fa": "لغو" }
-                    },
-                    {
-                      "key": "record-response",
-                      "url": "/f/transmittal-record-response?id={id}",
-                      "showWhen": "row.canRecordResponse == true",
-                      "label": { "en": "Record the response", "fa": "ثبت پاسخ" }
-                    },
-                    {
-                      "key": "reissue",
-                      "url": "/a/transmittal-reissue",
-                      "showWhen": "row.canReissue == true",
-                      "label": { "en": "Reissue", "fa": "صدور مجدد" },
-                      "method": "post"
-                    }
-                  ]
-                }
-              ]
-            },
+            { "id": "actions", "component": "def:transmittal-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "head",
               "record": "/d/transmittal-head",
@@ -574,112 +624,10 @@
               ]
             },
             { "id": "h-recipients", "blocks": [{ "level": 6, "text": { "en": "Recipients", "fa": "گیرندگان" } }] },
-            {
-              "id": "recipients",
-              "table": "/d/transmittal-recipients?f.id={{params.id|url}}",
-              "columns": [
-                { "key": "name", "width": 200 },
-                { "key": "type", "width": 110 },
-                { "key": "organization", "width": 180, "header": { "en": "Organization", "fa": "سازمان" } },
-                { "key": "responseRequired", "width": 130, "header": { "en": "Response required", "fa": "نیازمند پاسخ" } },
-                { "key": "acknowledgement", "width": 280, "header": { "en": "Acknowledgement", "fa": "تأیید دریافت" } },
-                {
-                  "width": 180,
-                  "actions": [
-                    {
-                      "key": "acknowledge",
-                      "url": "/f/transmittal-acknowledge?id={{params.id}}&recipientId={id}",
-                      "showWhen": "row.canAcknowledge == true",
-                      "label": { "en": "Acknowledge", "fa": "تأیید دریافت" }
-                    }
-                  ]
-                }
-              ]
-            },
+            { "id": "recipients", "component": "def:transmittal-recipients", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             { "id": "h-items", "blocks": [{ "level": 6, "text": { "en": "Included documents", "fa": "مدارک شامل" } }] },
-            {
-              "id": "items",
-              "table": "/d/transmittal-items?f.id={{params.id|url}}",
-              "columns": [
-                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                { "key": "title", "width": 300 },
-                { "field": "revision", "width": 90 },
-                { "field": "file", "width": 260 },
-                { "field": "remarks", "width": 240 }
-              ]
-            }
+            { "id": "items", "component": "def:transmittal-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
-        },
-        "reads": {
-          "transmittal-head": {
-            "description": {
-              "fa": "یک ترنسمیتال با نام‌ها، تاریخ‌ها و کارهایی که کاربر می‌تواند روی آن بکند.",
-              "en": "One transmittal with its labels, dates and what the user may do with it."
-            },
-            "permission": "Transmittal.View",
-            "fields": [
-              "id",
-              "transmittal-no",
-              "from-party",
-              "to-party",
-              "purpose-code",
-              "state",
-              "description",
-              "transmittal-date",
-              "sent-date",
-              "supersedes",
-              "response-required",
-              "response-due-date",
-              "response-received-date",
-              "response-note",
-              "cancelled-date",
-              "cancelled-reason",
-              { "name": "project-id", "hidden": true }
-            ],
-            "where": { "id": "param:id" },
-            "counts": [
-              { "name": "supersededById", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "max", "field": "id" },
-              { "name": "supersededBy", "recordType": "documents.transmittal", "parent": "supersedes", "measure": "latest", "field": "transmittal-no", "order": "id" }
-            ],
-            "lookups": { "project": "project-id.ProjectName", "reissuedFrom": "supersedes.transmittal-no" },
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "documents.transmittal.state" },
-              { "name": "purpose", "expression": "row['purpose-code']", "texts": "documents.item.issue-purpose" },
-              {
-                "name": "responseOverdue",
-                "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()"
-              },
-              {
-                "name": "cancelled",
-                "expression": "row.state == 'cancelled' ? left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], '') : null"
-              },
-              { "name": "canSend", "gate": "send" },
-              { "name": "canCancel", "gate": "cancel" },
-              { "name": "canRecordResponse", "gate": "respond" },
-              { "name": "canReissue", "gate": "reissue" }
-            ],
-            "as": {
-              "no": "transmittal-no",
-              "from": "from-party",
-              "to": "to-party",
-              "created": "transmittal-date",
-              "sent": "sent-date",
-              "supersedesId": "supersedes",
-              "responseDue": "response-due-date",
-              "responseReceived": "response-received-date"
-            }
-          }
-        },
-        "actions": {
-          "transmittal-reissue": {
-            "title": { "fa": "صدور مجدد", "en": "Reissue" },
-            "success": {
-              "fa": "پیش‌نویس جدید از ترنسمیتال لغوشده ساخته شد؛ شماره را اصلاح و دوباره ارسال کنید.",
-              "en": "Draft created from cancelled transmittal - update transmittal number and re-send."
-            },
-            "redirect": "/p/transmittals",
-            "steps": [{ "as": "copy", "handler": "workflow.transition", "values": { "transition": "literal:reissue" } }]
-          }
         }
       }
     }

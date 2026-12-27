@@ -74,6 +74,37 @@
         ]
       }
     },
+    "list": {
+      "task-admin-statuses": {
+        "title": { "en": "Statuses of a space", "fa": "وضعیت‌های فضا" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "name" },
+          { "key": "nameFa", "header": { "en": "Name Persian", "fa": "نام فارسی" } },
+          { "key": "category", "width": null },
+          { "key": "sortOrder", "width": 90, "header": { "en": "Sort Order", "fa": "ترتیب نمایش" } },
+          { "key": "active", "width": 90 }
+        ],
+        "width": 200,
+        "buttons": [
+          {
+            "key": "edit",
+            "url": "/f/tm-edit-status?workSpaceId={{params.id}}&statusId={id}&name={raw.name}&nameFa={raw.nameFa}&category={raw.categoryCode}&sortOrder={raw.sortOrder}&isActive={raw.active}"
+          }
+        ],
+        "buttonsWidth": 160,
+        "args": { "id": "task-admin-statuses", "title": null },
+        "rows": {
+          "permission": "tasks.work-space.write",
+          "fields": ["name", "name-fa", "category", "sort-order", "is-active"],
+          "where": { "work-space": "param:id" },
+          "sort": ["sort-order"],
+          "asStored": true,
+          "computed": [{ "name": "categoryLabel", "expression": "row.categoryCode", "texts": "tasks.status.category" }],
+          "as": { "nameFa": "name-fa", "categoryCode": "category", "category": "categoryLabel", "sortOrder": "sort-order", "active": "is-active" }
+        }
+      }
+    },
     "form": {
       "tm-add-status": {
         "title": { "en": "Add a status", "fa": "افزودن وضعیت" },
@@ -139,18 +170,6 @@
           { "field": "sort-order" },
           { "name": "isActive", "kind": "checkbox" }
         ]
-      }
-    },
-    "sources": {
-      "task-admin-statuses": {
-        "title": { "en": "Statuses of a space", "fa": "وضعیت‌های فضا" },
-        "permission": "tasks.work-space.write",
-        "fields": ["name", "name-fa", "category", "sort-order", "is-active"],
-        "where": { "work-space": "param:id" },
-        "sort": ["sort-order"],
-        "asStored": true,
-        "computed": [{ "name": "categoryLabel", "expression": "row.categoryCode", "texts": "tasks.status.category" }],
-        "as": { "nameFa": "name-fa", "categoryCode": "category", "category": "categoryLabel", "sortOrder": "sort-order", "active": "is-active" }
       }
     }
   }

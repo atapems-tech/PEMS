@@ -41,6 +41,30 @@
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
       "gates": { "create": { "permission": "ExecutionGate.StartWork" } }
+    },
+    "list": {
+      "permit-gate-decisions": {
+        "title": { "fa": "تصمیم‌های دروازه‌ی اجرا", "en": "Decisions of the execution gate" },
+        "table": "data-grid",
+        "columns": [
+          { "key": "fromStatusText", "header": { "en": "From", "fa": "از" }, "sortable": false, "filterable": false },
+          { "key": "toStatusText", "header": { "en": "To", "fa": "به" }, "sortable": false, "filterable": false },
+          { "key": "resultText", "header": { "en": "Result", "fa": "نتیجه" }, "sortable": false, "filterable": false },
+          { "key": "actor", "header": { "en": "By", "fa": "توسط" }, "width": 160, "sortable": false, "filterable": false },
+          { "key": "decisionDate", "header": { "en": "Date", "fa": "تاریخ" }, "width": 170, "sortable": false, "filterable": false, "type": "datetime" },
+          {
+            "key": "isEmergencyOverride",
+            "header": { "en": "Emergency override", "fa": "عبور اضطراری" },
+            "sortable": false,
+            "filterable": false,
+            "type": "bool",
+            "width": null
+          },
+          { "key": "reason", "width": 320, "sortable": false, "filterable": false }
+        ],
+        "width": 110,
+        "args": { "id": "gate-decisions" }
+      }
     }
   }
 }
