@@ -30,9 +30,6 @@
         "core.user-role"
       ],
       "screens": [
-        "core.change-set",
-        "core.change-set-queue",
-        "core.change-sets",
         "core.coming-soon",
         "core.component-catalog",
         "core.dashboard-settings",

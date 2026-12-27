@@ -7,27 +7,6 @@
   "description": { "en": "Shared definitions of the platform (platform administration), by their old keys.", "fa": "تعریف‌های مشترک سامانه (مدیریت سامانه)، با کلیدهای قدیمی‌شان." },
   "payload": {
     "screen": { "module": "core", "slug": "shared-platform" },
-    "shared": {
-      "feed-fields": [
-        { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-        { "name": "entity", "required": true, "maxLength": 100 },
-        { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
-        {
-          "name": "keyFields",
-          "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
-          "maxLength": 200
-        },
-        {
-          "name": "rows",
-          "kind": "textArea",
-          "label": { "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)", "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)" },
-          "required": true,
-          "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
-          "maxLength": 2000000,
-          "span": 2
-        }
-      ]
-    },
     "menu": {
       "in": "definition-studio",
       "order": 60,
@@ -298,7 +277,28 @@
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": { "use": "feed-fields" }
+        "fields": [
+          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+          { "name": "entity", "required": true, "maxLength": 100 },
+          { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
+          {
+            "name": "keyFields",
+            "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
+            "maxLength": 200
+          },
+          {
+            "name": "rows",
+            "kind": "textArea",
+            "label": {
+              "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+              "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+            },
+            "required": true,
+            "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
+            "maxLength": 2000000,
+            "span": 2
+          }
+        ]
       },
       "packager-feed-preview": {
         "title": { "en": "Preview what the feed package would contain (nothing is signed)", "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)" },
@@ -317,7 +317,28 @@
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": { "use": "feed-fields" }
+        "fields": [
+          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+          { "name": "entity", "required": true, "maxLength": 100 },
+          { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
+          {
+            "name": "keyFields",
+            "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
+            "maxLength": 200
+          },
+          {
+            "name": "rows",
+            "kind": "textArea",
+            "label": {
+              "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
+              "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
+            },
+            "required": true,
+            "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
+            "maxLength": 2000000,
+            "span": 2
+          }
+        ]
       },
       "packager-install": {
         "title": { "en": "Vendor: build an install package", "fa": "فروشنده: ساخت بسته نصب" },
@@ -372,12 +393,6 @@
       }
     },
     "sources": {
-      "change-sets-grid": {
-        "version": 1,
-        "title": { "en": "Change sets", "fa": "بسته‌های تغییر" },
-        "description": { "en": "One row per change set, with its owner, state and number of definitions", "fa": "یک ردیف برای هر بسته‌ی تغییر، با صاحب، وضعیت و شمار تعریف‌ها" },
-        "payload": { "kind": "grid", "provider": "change-sets", "permission": "Definitions.View", "parameters": {} }
-      },
       "definition-payload-grid": {
         "version": 1,
         "title": { "en": "Parts of a definition", "fa": "اجزای تعریف" },
@@ -484,45 +499,6 @@
       }
     },
     "actions": {
-      "change-set-export": {
-        "version": 1,
-        "title": { "en": "Export a change set", "fa": "خروجی بستهٔ تغییر" },
-        "description": {
-          "en": "A published set as one definitions package (.zip) for the definition import or the migrator center",
-          "fa": "بستهٔ منتشرشده به‌صورت یک بستهٔ تعریف (‎.zip) برای ورود تعریف‌ها یا مرکز مهاجرت"
-        },
-        "payload": { "kind": "handler", "handler": "change-set.export", "permission": "Definitions.Approve", "parameters": {} }
-      },
-      "change-set-publish": {
-        "version": 1,
-        "title": { "en": "Publish a change set", "fa": "انتشار بستهٔ تغییر" },
-        "description": {
-          "en": "Publishes every draft of the set and applies its schema in one transaction",
-          "fa": "همهٔ پیش‌نویس‌های بسته را در یک تراکنش منتشر و شِمای آن را اعمال می‌کند"
-        },
-        "payload": { "kind": "handler", "handler": "change-set.publish", "permission": "Definitions.Approve", "parameters": {} }
-      },
-      "change-set-ready": {
-        "version": 1,
-        "title": { "en": "Send a change set to publish", "fa": "فرستادن بستهٔ تغییر برای انتشار" },
-        "description": { "en": "Checks the set and puts it in the administrators' queue", "fa": "بسته را بررسی می‌کند و در صف مدیران می‌گذارد" },
-        "payload": { "kind": "handler", "handler": "change-set.ready", "permission": "Definitions.Edit", "parameters": {} }
-      },
-      "change-set-send-back": {
-        "version": 1,
-        "title": { "en": "Send a change set back", "fa": "برگرداندن بستهٔ تغییر" },
-        "description": { "en": "A set that is ready to publish is open again", "fa": "بستهٔ آمادهٔ انتشار دوباره باز می‌شود" },
-        "payload": { "kind": "handler", "handler": "change-set.send-back", "permission": "Definitions.Edit", "parameters": {} }
-      },
-      "change-set-undo": {
-        "version": 1,
-        "title": { "en": "Undo a change set", "fa": "برگرداندن انتشار بستهٔ تغییر" },
-        "description": {
-          "en": "Publishes the previous versions again; added columns stay and new fields are retired",
-          "fa": "نسخه‌های پیشین را دوباره منتشر می‌کند؛ ستون‌های افزوده می‌مانند و فیلدهای تازه بازنشسته می‌شوند"
-        },
-        "payload": { "kind": "handler", "handler": "change-set.undo", "permission": "Definitions.Approve", "parameters": {} }
-      },
       "definition-editor-publish": {
         "title": { "en": "Publish the draft (editor)", "fa": "انتشار پیش‌نویس (ویرایشگر)" },
         "success": { "en": "The draft was published.", "fa": "پیش‌نویس منتشر شد." },
