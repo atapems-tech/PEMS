@@ -180,7 +180,17 @@
           { "field": "maintenance-group", "optionsFrom": "team-groups" },
           "shift",
           { "field": "supervisor", "name": "supervisorEmployeeId", "optionsFrom": "team-employees", "searched": true, "span": 2 }
-        ]
+        ],
+        "reads": {
+          "team-groups": {
+            "title": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.maintenance-group",
+            "label": "{name} ({discipline.name})",
+            "order": "name"
+          }
+        }
       },
       "team-node-move": {
         "title": { "en": "Move a team node", "fa": "جابه‌جایی گره تیم" },
@@ -510,14 +520,6 @@
         "kind": "provider",
         "provider": "record-options",
         "parameters": { "label": "{name} ({node-kind})", "order": "name", "permission": "Team.View" }
-      },
-      "team-groups": {
-        "title": { "en": "Maintenance groups", "fa": "گروه‌های نگهداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.maintenance-group",
-        "label": "{name} ({discipline.name})",
-        "order": "name"
       }
     }
   }

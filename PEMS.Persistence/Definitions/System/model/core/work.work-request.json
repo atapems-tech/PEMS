@@ -854,22 +854,22 @@
             ],
             "as": { "status": "statusName", "downtimeHours": "reported-downtime-hours", "equipment": "equipmentTag", "asset": "assetNumber", "failureMode": "failureModeName" }
           }
-        }
-      }
-    },
-    "actions": {
-      "work-request-workflow-action": {
-        "title": { "en": "Work request workflow action", "fa": "اقدام گردش‌کار درخواست کار" },
-        "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
-        "redirect": "/p/work-request-details?id={id}",
-        "handler": "workflow.transition",
-        "recordType": "work.work-request",
-        "deny": [
-          {
-            "when": "values.actionType == 'convert'",
-            "message": { "fa": "این اقدام از مسیر «تبدیل به WorkOrder» انجام می‌شود.", "en": "This action is performed through \"Convert to Work Order\"." }
+        },
+        "actions": {
+          "work-request-workflow-action": {
+            "title": { "en": "Work request workflow action", "fa": "اقدام گردش‌کار درخواست کار" },
+            "success": { "en": "The action was completed.", "fa": "اقدام انجام شد." },
+            "redirect": "/p/work-request-details?id={id}",
+            "handler": "workflow.transition",
+            "recordType": "work.work-request",
+            "deny": [
+              {
+                "when": "values.actionType == 'convert'",
+                "message": { "fa": "این اقدام از مسیر «تبدیل به WorkOrder» انجام می‌شود.", "en": "This action is performed through \"Convert to Work Order\"." }
+              }
+            ]
           }
-        ]
+        }
       }
     }
   }

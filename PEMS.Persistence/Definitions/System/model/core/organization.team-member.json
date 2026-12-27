@@ -140,7 +140,17 @@
           { "field": "team", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" } },
           { "field": "employee", "optionsFrom": "team-employees", "searched": true },
           { "field": "role", "optionsFrom": "team-maintenance-roles" }
-        ]
+        ],
+        "reads": {
+          "team-maintenance-roles": {
+            "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "maintenance.role",
+            "label": "{name} ({discipline.name})",
+            "order": "name"
+          }
+        }
       },
       "team-member-move": {
         "title": { "en": "Move a member", "fa": "انتقال عضو" },
@@ -213,14 +223,6 @@
         "sources": ["employee-team-history-base"],
         "pass": ["id"],
         "sort": ["-joinedDate"]
-      },
-      "team-maintenance-roles": {
-        "title": { "en": "Maintenance roles", "fa": "نقش‌های نگهداری" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "maintenance.role",
-        "label": "{name} ({discipline.name})",
-        "order": "name"
       }
     }
   }

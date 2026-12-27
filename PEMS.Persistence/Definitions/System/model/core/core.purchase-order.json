@@ -361,7 +361,22 @@
           { "name": "vendorId", "kind": "select", "required": true, "optionsFrom": "po-vendors", "searched": true },
           { "field": "currency", "required": true },
           { "field": "po-number", "label": { "en": "PO number (blank = automatic)", "fa": "شماره سفارش (خالی = خودکار)" }, "required": null }
-        ]
+        ],
+        "reads": {
+          "po-requisitions": {
+            "title": { "en": "Requisitions that may feed an order", "fa": "MRهای قابل تبدیل به سفارش" },
+            "permission": "PurchaseOrder.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "parameters": {
+              "recordType": "supply.material-requisition",
+              "value": "id",
+              "label": "{mr-number} - {description}",
+              "where": { "use": "open-requisitions" },
+              "permission": "PurchaseOrder.View"
+            }
+          }
+        }
       },
       "po-add-lines": {
         "columns": 1,
@@ -949,51 +964,36 @@
               { "name": "ownOrderNote", "expression": "row.state == 'submitted' && let.approver && let.own" }
             ],
             "as": { "poId": "id", "materialRequisitionId": "requisition-id" }
+          },
+          "purchase-order-lines": {
+            "title": { "en": "Purchase order lines", "fa": "ردیف‌های سفارش خرید" },
+            "permission": "PurchaseOrder.View",
+            "recordType": "core.po-line",
+            "fields": [
+              "id",
+              "lineNo",
+              "description",
+              "partNumber",
+              "quantity",
+              "unit",
+              "unitPrice",
+              "requiredDate",
+              "isStockLine",
+              "freeTextReason",
+              { "name": "material-item", "hidden": true },
+              { "name": "catalogue-request", "hidden": true },
+              { "name": "commodity-group-id", "hidden": true },
+              { "name": "warehouse-id", "hidden": true }
+            ],
+            "where": { "order": "param:id" },
+            "sort": ["line-no", "id"],
+            "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.code" },
+            "computed": [
+              { "name": "inCatalogue", "expression": "row['material-item'] != null || row['catalogue-request'] != null" },
+              { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }
+            ],
+            "as": { "purchaseOrderLineId": "id" }
           }
-        }
-      }
-    },
-    "sources": {
-      "purchase-order-lines": {
-        "title": { "en": "Purchase order lines", "fa": "ردیف‌های سفارش خرید" },
-        "permission": "PurchaseOrder.View",
-        "recordType": "core.po-line",
-        "fields": [
-          "id",
-          "lineNo",
-          "description",
-          "partNumber",
-          "quantity",
-          "unit",
-          "unitPrice",
-          "requiredDate",
-          "isStockLine",
-          "freeTextReason",
-          { "name": "material-item", "hidden": true },
-          { "name": "catalogue-request", "hidden": true },
-          { "name": "commodity-group-id", "hidden": true },
-          { "name": "warehouse-id", "hidden": true }
-        ],
-        "where": { "order": "param:id" },
-        "sort": ["line-no", "id"],
-        "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.code" },
-        "computed": [
-          { "name": "inCatalogue", "expression": "row['material-item'] != null || row['catalogue-request'] != null" },
-          { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }
-        ],
-        "as": { "purchaseOrderLineId": "id" }
-      },
-      "po-requisitions": {
-        "title": { "en": "Requisitions that may feed an order", "fa": "MRهای قابل تبدیل به سفارش" },
-        "permission": "PurchaseOrder.View",
-        "kind": "provider",
-        "provider": "record-options",
-        "parameters": {
-          "recordType": "supply.material-requisition",
-          "value": "id",
-          "label": "{mr-number} - {description}",
-          "where": { "use": "open-requisitions" },
-          "permission": "PurchaseOrder.View"
         }
       }
     },

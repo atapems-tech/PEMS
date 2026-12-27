@@ -89,6 +89,38 @@
           "limit": 1,
           "lookups": { "tagNumber": "equipment.tag-number", "suggestedEquipmentClassName": "suggested-class.name" },
           "as": { "suggestionId": "id", "equipmentId": "equipment" }
+        },
+        "actions": {
+          "classification-accept": {
+            "title": { "en": "Accept a classification suggestion", "fa": "پذیرش پیشنهاد طبقه‌بندی" },
+            "permission": "MaintenanceMasterData.Edit",
+            "success": { "en": "The classification was accepted and applied.", "fa": "طبقه‌بندی تایید و اعمال شد." },
+            "redirect": "/p/classification-review-queue",
+            "redirectBack": true,
+            "steps": [
+              { "use": "read-suggestion" },
+              {
+                "as": "equipment",
+                "handler": "record.update-where",
+                "recordType": "assets.equipment",
+                "where": { "id": "param:equipment", "equipment-class": null },
+                "set": {
+                  "equipment-class": "values.class",
+                  "classification-confidence": "values.confidence",
+                  "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'"
+                },
+                "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
+              },
+              {
+                "as": "done",
+                "handler": "record.update-where",
+                "id": "field:id",
+                "where": { "id": "param:id", "status": "PENDING" },
+                "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
+                "values": { "comment": "field:comment", "reviewer": "context:userName" }
+              }
+            ]
+          }
         }
       },
       "classification-review-queue-queue": {
@@ -204,34 +236,6 @@
         "groupBy": ["confidence"],
         "where": { "status": "PENDING" },
         "measures": [{ "name": "count", "fn": "count" }]
-      }
-    },
-    "actions": {
-      "classification-accept": {
-        "title": { "en": "Accept a classification suggestion", "fa": "پذیرش پیشنهاد طبقه‌بندی" },
-        "permission": "MaintenanceMasterData.Edit",
-        "success": { "en": "The classification was accepted and applied.", "fa": "طبقه‌بندی تایید و اعمال شد." },
-        "redirect": "/p/classification-review-queue",
-        "redirectBack": true,
-        "steps": [
-          { "use": "read-suggestion" },
-          {
-            "as": "equipment",
-            "handler": "record.update-where",
-            "recordType": "assets.equipment",
-            "where": { "id": "param:equipment", "equipment-class": null },
-            "set": { "equipment-class": "values.class", "classification-confidence": "values.confidence", "classification-source": "values.source == 'AI' ? 'AI' : 'MANUAL'" },
-            "values": { "equipment": "step:s.equipment", "class": "step:s.suggested-class", "confidence": "step:s.confidence", "source": "step:s.source" }
-          },
-          {
-            "as": "done",
-            "handler": "record.update-where",
-            "id": "field:id",
-            "where": { "id": "param:id", "status": "PENDING" },
-            "set": { "status": "'ACCEPTED'", "reviewed-by": "values.reviewer", "reviewed-at": "now()", "review-comment": "values.comment" },
-            "values": { "comment": "field:comment", "reviewer": "context:userName" }
-          }
-        ]
       }
     }
   }

@@ -188,6 +188,19 @@
             { "use": "condition-status" },
             { "use": "due-status" }
           ]
+        },
+        "actions": {
+          "inspection-raise-work-request": {
+            "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
+            "permission": "WorkRequest.Create",
+            "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
+            "redirect": "/p/equipments",
+            "handler": "record.create",
+            "recordType": "work.work-request",
+            "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
+            "required": ["title"],
+            "defaults": { "requested-priority": "High" }
+          }
         }
       },
       "asset-inspections": {
@@ -281,19 +294,6 @@
           { "field": "recommendation", "kind": "textArea", "maxLength": null },
           { "field": "description", "kind": "textArea", "maxLength": null }
         ]
-      }
-    },
-    "actions": {
-      "inspection-raise-work-request": {
-        "title": { "en": "Raise a work request", "fa": "ایجاد درخواست کار" },
-        "permission": "WorkRequest.Create",
-        "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
-        "redirect": "/p/equipments",
-        "handler": "record.create",
-        "recordType": "work.work-request",
-        "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
-        "required": ["title"],
-        "defaults": { "requested-priority": "High" }
       }
     }
   }

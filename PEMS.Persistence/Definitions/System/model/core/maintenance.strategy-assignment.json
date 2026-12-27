@@ -448,6 +448,16 @@
               "where": { "is-active": true, "$expr": "row.unit != null and row.unit != ''" },
               "measures": [{ "name": "rows", "fn": "count" }]
             }
+          },
+          "strategy-strategies-opts": {
+            "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
+            "permission": "MaintenanceStrategy.Approve",
+            "kind": "provider",
+            "provider": "rows-options",
+            "source": "strategy-usable",
+            "value": "id",
+            "label": "{classShown} · {strategyType} · {modeShown} · v{version}",
+            "maxRows": 500
           }
         }
       }
@@ -947,16 +957,6 @@
             }
           ]
         }
-      },
-      "strategy-strategies-opts": {
-        "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
-        "permission": "MaintenanceStrategy.Approve",
-        "kind": "provider",
-        "provider": "rows-options",
-        "source": "strategy-usable",
-        "value": "id",
-        "label": "{classShown} · {strategyType} · {modeShown} · v{version}",
-        "maxRows": 500
       }
     }
   }

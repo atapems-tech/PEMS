@@ -56,7 +56,8 @@
         "width": 100,
         "buttons": [{ "key": "edit", "url": "/f/material-categories/{id}" }, { "key": "toggle", "url": "/a/material-categories-toggle" }],
         "buttonsWidth": 280,
-        "args": { "id": "imd-categories", "idField": "materialCategoryId" }
+        "args": { "id": "imd-categories", "idField": "materialCategoryId" },
+        "actions": { "material-categories-toggle": { "use": "warehouse.toggle", "redirect": "/p/material-categories" } }
       }
     },
     "form": {
@@ -108,7 +109,6 @@
           { "field": "description", "kind": "textArea", "maxLength": 500 }
         ]
       }
-    },
-    "actions": { "material-categories-toggle": { "use": "warehouse.toggle", "redirect": "/p/material-categories" } }
+    }
   }
 }

@@ -667,6 +667,16 @@
               "sort": ["-letter-date"],
               "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
             }
+          },
+          "mr-items": {
+            "title": { "en": "MR items", "fa": "اقلام MR" },
+            "permission": "MaterialRequisition.View",
+            "recordType": "supply.mr-item",
+            "fields": ["id", "description", "partNumber", "quantity", "unit", { "name": "material-item", "hidden": true }, { "name": "catalogue-request", "hidden": true }],
+            "where": { "requisition": "param:id" },
+            "sort": ["id"],
+            "computed": [{ "name": "inCatalogue", "expression": "row['material-item'] != null or row['catalogue-request'] != null" }],
+            "as": { "mrItemId": "id" }
           }
         }
       }
@@ -685,16 +695,6 @@
       "pick": true
     },
     "sources": {
-      "mr-items": {
-        "title": { "en": "MR items", "fa": "اقلام MR" },
-        "permission": "MaterialRequisition.View",
-        "recordType": "supply.mr-item",
-        "fields": ["id", "description", "partNumber", "quantity", "unit", { "name": "material-item", "hidden": true }, { "name": "catalogue-request", "hidden": true }],
-        "where": { "requisition": "param:id" },
-        "sort": ["id"],
-        "computed": [{ "name": "inCatalogue", "expression": "row['material-item'] != null or row['catalogue-request'] != null" }],
-        "as": { "mrItemId": "id" }
-      },
       "mr-quotations": {
         "title": { "en": "MR quotations", "fa": "استعلام‌های MR" },
         "recordType": "supply.mr-quotation",
