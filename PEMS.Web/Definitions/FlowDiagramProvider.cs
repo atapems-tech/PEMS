@@ -28,7 +28,7 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
     public static JsonObject Row(StudioView view, IReadOnlyDictionary<string, string?> addresses)
     {
         var statuses = Items(view, "statuses");
-        var first = (statuses.FirstOrDefault(s => DefinitionChecks.On(s.Item["initial"])).Item ?? statuses.FirstOrDefault().Item)?["slug"]?.ToString();
+        var first = (statuses.FirstOrDefault(s => On(s.Item["initial"])).Item ?? statuses.FirstOrDefault().Item)?["slug"]?.ToString();
         return new JsonObject
         {
             ["boxes"] = new JsonArray(statuses.Select(s => (JsonNode?)Box(view, s.Item, s.At, first, addresses)).ToArray()),
@@ -46,7 +46,7 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
     private static JsonObject Box(StudioView view, JsonObject status, int at, string? first, IReadOnlyDictionary<string, string?> addresses)
     {
         var slug = Str(status["slug"])!;
-        var (begins, ends, retired) = (slug == first, DefinitionChecks.On(status["final"]), DefinitionChecks.On(status["retired"]));
+        var (begins, ends, retired) = (slug == first, On(status["final"]), On(status["retired"]));
         return new JsonObject
         {
             ["key"] = slug, ["label"] = view.TextOf(status["title"])
@@ -67,7 +67,7 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
         {
             ["key"] = slug, ["label"] = view.TextOf(step["title"])
                 ?? slug, ["from"] = new JsonArray(from.Select(f => (JsonNode?)f).ToArray()), ["to"] = Str(step["to"]) ?? "",
-            ["note"] = Note(view, step), ["muted"] = DefinitionChecks.On(step["retired"]),
+            ["note"] = Note(view, step), ["muted"] = On(step["retired"]),
                 ["url"] = view.Address(addresses.GetValueOrDefault("stepUrl"), ("slug", slug)), ["problem"] = view.ProblemAt("/transitions/" + at),
         };
     }

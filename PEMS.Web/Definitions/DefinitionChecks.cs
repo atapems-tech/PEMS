@@ -52,9 +52,6 @@ internal static class DefinitionChecks
     /// <summary>The value names a model: <c>module.model</c>.</summary>
     public static bool IsModelName(JsonNode? node) => RecordSql.IsModel(Str(node));
 
-    /// <summary>True only for the value true; a missing value or another one is off.</summary>
-    public static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
-
     public static int? WholeNumber(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
 
     public static decimal? Number(JsonNode? node) => node is JsonValue v && v.TryGetValue<decimal>(out var number) ? number : null;

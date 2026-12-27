@@ -259,7 +259,7 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     private async Task<(byte[] Bytes, string Name, ActionOutcome? Refused)> UploadedAsync(JsonObject p, ActionInvocation invocation, string field,
         CancellationToken ct)
     {
-        (byte[], string, ActionOutcome?) No(string en, string fa) => ([], "", ActionOutcome.Refused(field, Msg(en, fa)));
+        (byte[], string, ActionOutcome?) No(TranslatableText text) => ([], "", ActionOutcome.Refused(field, text));
         var file = invocation.Files?.FirstOrDefault(f => f.Field == field);
         if (file is null || file.Length == 0) return No(EngineText("file.chooseImage"));
         var limitMb = WholeNumber(p["maxFileMb"]) ?? 10;

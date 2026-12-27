@@ -53,7 +53,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
             ["title"] = view.TextOf((line as JsonObject)?["header"]) ?? view.TextOf((line as JsonObject)?["label"])
                 ?? (actions ? view.Say(EngineText("definition.rowButtons")) : Standard(view, fields, line, pointer) ?? view.TextOf(field?["title"])
                 ?? System(view, name) ?? name),
-            ["muted"] = DefinitionChecks.On((line as JsonObject)?["hidden"]), ["problem"] = view.ProblemAt(pointer),
+            ["muted"] = On((line as JsonObject)?["hidden"]), ["problem"] = view.ProblemAt(pointer),
             ["url"] = actions ? null : view.Address(url, ("pointer", pointer), ("row", row)), ["buttons"] = actions ? new JsonArray()
                 : DefinitionCardsProvider.Buttons(view, buttons, ("field", name)),
         };
@@ -63,7 +63,7 @@ public sealed partial class DefinitionLinesProvider(IServiceScopeFactory scopes)
     private static List<JsonObject> Rest(StudioView view, Dictionary<string, JsonObject> fields, JsonArray lines, string pointer, JsonNode? buttons)
     {
         var shown = lines.Select(l => FieldOf(fields, l)).OfType<JsonObject>().ToHashSet();
-        return fields.Where(f => !shown.Contains(f.Value) && !DefinitionChecks.On(f.Value["retired"])).Select(f => new JsonObject
+        return fields.Where(f => !shown.Contains(f.Value) && !On(f.Value["retired"])).Select(f => new JsonObject
         {
             ["key"] = f.Key, ["title"] = view.TextOf(f.Value["title"])
                 ?? f.Key, ["buttons"] = DefinitionCardsProvider.Buttons(view, buttons, ("field", f.Key), ("lines", pointer)),

@@ -1,4 +1,5 @@
 using System.Globalization;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -79,8 +80,9 @@ public static class FieldRetype
             changes.Add(Step("fill-column", $"{model.Table}.[{column}]", values.Fill(column)) with { Count = values.Counts });
         return changes;
 
-        IReadOnlyList<SchemaChange> Refused(string en, string fa)
-            => [Step("add-column", $"{model.Table}.[{column}]", ModelSql.AddColumn(model, field)) with { Refusal = $"{en} | {fa}" }];
+        IReadOnlyList<SchemaChange> Refused(TranslatableText text)
+            => [Step("add-column", $"{model.Table}.[{column}]", ModelSql.AddColumn(model, field)) with
+                { Refusal = $"{DefaultTexts.In(text, "en")} | {DefaultTexts.In(text, "fa")}" }];
     }
 
     /// <summary>

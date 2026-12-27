@@ -43,7 +43,7 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
             ["title"] = list == "effects" ? words.Of(item) : view.TextOf(item["title"]) ?? view.TextOf(item["message"]) ?? slug,
             ["subtitle"] = Subtitle(view, item, type, models), ["icon"] = Str(type?["icon"]) ?? request.Parameters.GetValueOrDefault("icon"),
             ["url"] = view.Address(request.Parameters.GetValueOrDefault("url"), values), ["marks"] = Marks(view, item, list, slug),
-                ["muted"] = DefinitionChecks.On(item["retired"]),
+                ["muted"] = On(item["retired"]),
             ["problem"] = view.ProblemAt(pointer), ["buttons"] = Buttons(view, Json(request, "buttons"), values),
         };
         return card;
@@ -61,9 +61,9 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     private static JsonArray Marks(StudioView view, JsonObject item, string list, string slug)
     {
         var marks = new JsonArray();
-        if (DefinitionChecks.On(item["required"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.mustFilled")), "primary"));
+        if (On(item["required"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.mustFilled")), "primary"));
         if (item["formula"] is not null) marks.Add(StudioView.Mark(view.Say(EngineText("definition.workedOut")), "neutral"));
-        if (DefinitionChecks.On(item["retired"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.noLongerUsed")), "neutral"));
+        if (On(item["retired"])) marks.Add(StudioView.Mark(view.Say(EngineText("definition.noLongerUsed")), "neutral"));
         if (view.ChangeMark(list, slug) is { } changed) marks.Add(changed);
         return marks;
     }

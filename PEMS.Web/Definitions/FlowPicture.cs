@@ -20,7 +20,7 @@ public static class FlowPicture
             .ToDictionary(s => Str(s["slug"])!, StringComparer.Ordinal);
         var steps = Objects(flow["transitions"]).SelectMany(t => Arrows(t, culture)).Where(a => statuses.ContainsKey(a.From) && statuses.ContainsKey(a.To))
             .ToList();
-        var first = statuses.FirstOrDefault(s => DefinitionChecks.On(s.Value["initial"])).Key ?? statuses.Keys.FirstOrDefault();
+        var first = statuses.FirstOrDefault(s => On(s.Value["initial"])).Key ?? statuses.Keys.FirstOrDefault();
         var depth = Depths(first, steps);
         var last = depth.Count == 0 ? 0 : depth.Values.Max();
         var layers = Enumerable.Range(0, last + 1).Select(n => new DiagramLayer { Key = Layer(n), Title = Numbered(n + 1) }).ToList();
@@ -38,7 +38,7 @@ public static class FlowPicture
 
     /// <summary>The colour a status names; without one the first is primary and an end is success.</summary>
     public static string? ToneOf(JsonObject status, bool first)
-        => Str(status["tone"]) ?? (first ? "primary" : DefinitionChecks.On(status["final"]) ? "success" : null);
+        => Str(status["tone"]) ?? (first ? "primary" : On(status["final"]) ? "success" : null);
 
     private static string Layer(int n) => n.ToString(CultureInfo.InvariantCulture);
 

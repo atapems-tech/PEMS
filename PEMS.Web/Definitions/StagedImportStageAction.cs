@@ -62,7 +62,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     {
         if (invocation.Parameters is not { } p) return ActionOutcome.Refused(NotSetUp);
         var fileField = Str(p["file"]) ?? "file";
-        ActionOutcome Refused(string en, string fa) => ActionOutcome.Refused(fileField, Msg(en, fa));
+        ActionOutcome Refused(TranslatableText text) => ActionOutcome.Refused(fileField, text);
 
         var file = invocation.Files?.FirstOrDefault(f => f.Field == fileField);
         if (file is null || file.Length == 0) return Refused(EngineText("stagedImport.chooseXlsxOrCsvFile"));

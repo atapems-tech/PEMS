@@ -195,7 +195,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     private async Task<(List<(int Row, string[] Cells)> Lines, ActionOutcome? Refused)> SheetAsync(JsonObject p, string posted, int columns,
         ActionInvocation invocation, CancellationToken ct)
     {
-        (List<(int Row, string[] Cells)>, ActionOutcome?) No(string en, string fa) => ([], ActionOutcome.Refused(posted, Msg(en, fa)));
+        (List<(int Row, string[] Cells)>, ActionOutcome?) No(TranslatableText text) => ([], ActionOutcome.Refused(posted, text));
         var file = invocation.Files?.FirstOrDefault(f => f.Field == posted);
         if (file is null || file.Length == 0) return No(EngineText("record.chooseFileImport"));
         var maxMb = Number(p, "maxFileMb", 0);
