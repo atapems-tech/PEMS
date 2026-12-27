@@ -119,22 +119,9 @@
         "fields": [{ "use": "maintenance.name-and-discipline-form" }]
       },
       "mmd-create-skill": {
+        "use": "maintenance.new-name",
         "title": { "en": "Create skill", "fa": "ایجاد مهارت" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Skill created.", "fa": "مهارت ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": ["name", "disciplineId", "description"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Skill created.", "fa": "مهارت ساخته شد." } }
       },
       "mmd-toggle-skill-active": {
         "use": "maintenance.toggle",

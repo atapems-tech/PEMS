@@ -41,6 +41,21 @@
         "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
+      },
+      "workflow-part": {
+        "id": "workflow",
+        "idField": "instanceId",
+        "columns": [
+          { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
+          { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
+          { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
+          { "field": "version", "width": 90, "sortable": false, "filterable": false }
+        ]
+      },
+      "first-status": {
+        "handler": "record.create",
+        "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
+        "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open" }
       }
     },
     "contents": {

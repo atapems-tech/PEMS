@@ -76,28 +76,11 @@
         "buttonsWidth": 180,
         "args": { "id": "inputs", "idField": "productionInputId" },
         "rows": {
+          "use": "production.lines-of-a-run",
           "title": { "en": "Production: Run inputs", "fa": "تولید: Run inputs" },
-          "parameters": {
-            "fields": ["run", "material", "quantity", "uomId", "source-batch", "inventory-transaction", "employeeId", "transactionDate", "notes"],
-            "sort": ["-id"],
-            "lookups": [
-              { "name": "materialText", "field": "material", "label": "material-code" },
-              { "name": "uomText", "field": "uom", "label": "code" },
-              { "name": "sourceBatch", "field": "source-batch", "label": "batch-number", "permission": "Production.View" },
-              { "name": "employeeText", "field": "employee", "label": "{first-name} {last-name}" }
-            ],
-            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
-            "permission": "Production.View",
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "sourceProductionBatchId": "source-batch",
-              "inventoryTransactionId": "inventory-transaction",
-              "productionInputId": "id"
-            }
+          "parameters": { "as": { "sourceProductionBatchId": "source-batch", "productionInputId": "id" } },
+          "more": {
+            "parameters": { "fields": ["source-batch"], "lookups": [{ "name": "sourceBatch", "field": "source-batch", "label": "batch-number", "permission": "Production.View" }] }
           }
         }
       }

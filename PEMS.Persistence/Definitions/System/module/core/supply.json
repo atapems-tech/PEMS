@@ -70,7 +70,45 @@
         "approval",
         "notes"
       ],
-      "mr-id": { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true }
+      "mr-id": { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+      "question-answered": {
+        "as": "answered",
+        "handler": "record.update",
+        "recordType": "core.procurement-communication",
+        "id": "field:communicationId",
+        "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
+        "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
+      },
+      "direct-demand": {
+        "handler": "record.create-rows",
+        "recordType": "supply.demand",
+        "args": { "id": "param:id" },
+        "compute": {
+          "source-row": "row.id",
+          "material-item": "row.item",
+          "description": "row.description",
+          "quantity": "row.quantity",
+          "uom-id": "row.unit",
+          "status": "'Open'",
+          "raised-at": "now()",
+          "raised-by-employee": "values.employee",
+          "raised-by-user": "values.user"
+        },
+        "start": { "flow": "supply.pre-procurement" },
+        "values": { "employee": "context:employeeId", "user": "context:userName" }
+      },
+      "package-answered": {
+        "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')",
+        "handler": "record.update",
+        "parameters": { "map": { "stage": "stage", "status": "package-status" } },
+        "values": { "stage": "literal:Response", "status": "literal:InProgress" }
+      },
+      "package-in-clarification": {
+        "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')",
+        "handler": "record.update",
+        "parameters": { "map": { "stage": "stage", "status": "package-status" } },
+        "values": { "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
+      }
     },
     "contents": {
       "models": [

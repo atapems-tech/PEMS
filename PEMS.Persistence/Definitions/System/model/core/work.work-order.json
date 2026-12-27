@@ -1770,11 +1770,7 @@
                 "requestedBy": "step:creator.employee"
               }
             },
-            {
-              "handler": "record.create",
-              "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
-              "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": "literal:Created" }
-            }
+            { "use": "work.first-status", "values": { "reason": "literal:Created" } }
           ]
         },
         "fields": [
@@ -2301,27 +2297,12 @@
               }
             },
             {
+              "use": "supply.direct-demand",
               "as": "purchase",
-              "handler": "record.create-rows",
-              "recordType": "supply.demand",
               "id": "field:workOrderId",
               "source": "work-order-direct-purchase-lines",
-              "args": { "id": "param:id" },
-              "compute": {
-                "source-type": "'WorkOrderDirectPurchase'",
-                "source-row": "row.id",
-                "material-item": "row.item",
-                "description": "row.description",
-                "quantity": "row.quantity",
-                "uom-id": "row.unit",
-                "work-order": "row.order",
-                "status": "'Open'",
-                "raised-at": "now()",
-                "raised-by-employee": "values.employee",
-                "raised-by-user": "values.user"
-              },
-              "start": { "flow": "supply.pre-procurement", "permission": "WorkOrder.Edit" },
-              "values": { "employee": "context:employeeId", "user": "context:userName" }
+              "compute": { "source-type": "'WorkOrderDirectPurchase'", "work-order": "row.order" },
+              "start": { "permission": "WorkOrder.Edit" }
             },
             {
               "handler": "values.compute",
@@ -2424,16 +2405,11 @@
             },
             { "id": "actions", "component": "def:work-order-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
-              "id": "workflow",
+              "use": "work.workflow-part",
               "grid": "/d/work.work-order.workflow?f.id={{params.id|url}}&f.part=instance",
-              "idField": "instanceId",
-              "columns": [
-                { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
-                { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
-                { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
-                { "field": "version", "width": 90, "sortable": false, "filterable": false },
-                { "key": "warnings", "header": { "en": "Workflow warnings", "fa": "هشدارهای گردش‌کار" }, "width": 320, "sortable": false, "filterable": false }
-              ]
+              "more": {
+                "columns": [{ "key": "warnings", "header": { "en": "Workflow warnings", "fa": "هشدارهای گردش‌کار" }, "width": 320, "sortable": false, "filterable": false }]
+              }
             },
             { "id": "h-actions", "blocks": [{ "level": 6, "text": { "en": "Workflow actions", "fa": "اقدام‌های گردش‌کار" } }] },
             {

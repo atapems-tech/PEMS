@@ -100,23 +100,9 @@
     },
     "form": {
       "mmd-create-equipment-class": {
+        "use": "maintenance.new-code",
         "title": { "en": "Create equipment class", "fa": "ایجاد کلاس تجهیز" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Equipment class created.", "fa": "کلاس تجهیز ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": ["code", "name", "nameFa", "description"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "code", "maxLength": 500 },
-          { "field": "name", "maxLength": 500 },
-          { "field": "name-fa", "maxLength": 500 },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Equipment class created.", "fa": "کلاس تجهیز ساخته شد." } }
       },
       "mmd-toggle-equipment-class-active": {
         "use": "maintenance.toggle",

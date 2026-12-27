@@ -410,26 +410,11 @@
               "values": { "count": "step:line.count", "refusal": "step:line.refusal" }
             },
             {
-              "handler": "record.create-rows",
-              "recordType": "supply.demand",
+              "use": "supply.direct-demand",
               "id": "field:recommendationId",
               "source": "replenishment-demand-line",
-              "args": { "id": "param:id" },
-              "compute": {
-                "source-type": "'Replenishment'",
-                "source-row": "row.id",
-                "material-item": "row.item",
-                "description": "row.description",
-                "quantity": "row.quantity",
-                "uom-id": "row.unit",
-                "warehouse-id": "row.warehouse",
-                "status": "'Open'",
-                "raised-at": "now()",
-                "raised-by-employee": "values.employee",
-                "raised-by-user": "values.user"
-              },
-              "start": { "flow": "supply.pre-procurement", "permission": "ReplenishmentRecommendation.Edit" },
-              "values": { "employee": "context:employeeId", "user": "context:userName" }
+              "compute": { "source-type": "'Replenishment'", "warehouse-id": "row.warehouse" },
+              "start": { "permission": "ReplenishmentRecommendation.Edit" }
             },
             { "handler": "workflow.transition", "id": "field:recommendationId", "values": { "transition": "literal:send" } }
           ]

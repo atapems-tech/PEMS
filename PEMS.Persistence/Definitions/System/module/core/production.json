@@ -142,6 +142,27 @@
           { "permission": "Production.ReleaseHold" },
           { "permission": "Production.Delete" }
         ]
+      },
+      "lines-of-a-run": {
+        "parameters": {
+          "fields": ["run", "material", "quantity", "uomId", "inventory-transaction", "employeeId", "transactionDate", "notes"],
+          "sort": ["-id"],
+          "lookups": [
+            { "name": "materialText", "field": "material", "label": "material-code" },
+            { "name": "uomText", "field": "uom", "label": "code" },
+            { "name": "employeeText", "field": "employee", "label": "{first-name} {last-name}" }
+          ],
+          "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
+          "permission": "Production.View",
+          "as": {
+            "material": "materialText",
+            "uom": "uomText",
+            "employee": "employeeText",
+            "productionRunId": "run",
+            "materialItemId": "material",
+            "inventoryTransactionId": "inventory-transaction"
+          }
+        }
       }
     },
     "permissions": {

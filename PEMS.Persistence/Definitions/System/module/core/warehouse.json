@@ -117,6 +117,12 @@
         "target": "warehouse.storage-location",
         "targetLabel": "code",
         "labelWith": "model"
+      },
+      "history-rows": {
+        "fields": ["id", "changed-date", "from-status", "to-status", "reason", { "name": "changed-by", "hidden": true }],
+        "sort": ["-changed-date"],
+        "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}" }],
+        "as": { "date": "changed-date", "from": "from-status", "to": "to-status" }
       }
     },
     "contents": {

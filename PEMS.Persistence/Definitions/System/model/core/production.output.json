@@ -131,29 +131,11 @@
         ],
         "args": { "id": "outputs", "idField": "productionOutputId" },
         "rows": {
+          "use": "production.lines-of-a-run",
           "title": { "en": "Production: Run outputs", "fa": "تولید: Run outputs" },
-          "parameters": {
-            "fields": ["run", "material", "batch", "quantity", "uomId", "classification", "inventory-transaction", "employeeId", "transactionDate", "notes"],
-            "sort": ["-id"],
-            "lookups": [
-              { "name": "materialText", "field": "material", "label": "material-code" },
-              { "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" },
-              { "name": "uomText", "field": "uom", "label": "code" },
-              { "name": "employeeText", "field": "employee", "label": "{first-name} {last-name}" }
-            ],
-            "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
-            "permission": "Production.View",
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "productionBatchId": "batch",
-              "outputClassification": "classification",
-              "inventoryTransactionId": "inventory-transaction",
-              "productionOutputId": "id"
-            }
+          "parameters": { "as": { "productionBatchId": "batch", "outputClassification": "classification", "productionOutputId": "id" } },
+          "more": {
+            "parameters": { "fields": ["batch", "classification"], "lookups": [{ "name": "batchNumber", "field": "batch", "label": "batch-number", "permission": "Production.View" }] }
           }
         }
       }

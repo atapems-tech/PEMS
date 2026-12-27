@@ -269,18 +269,8 @@
               "parameters": { "gate": "edit", "map": { "stage": "stage", "status": "package-status" } },
               "values": { "id": "field:packageId", "stage": "literal:VendorInquiry", "status": "literal:InProgress" }
             },
-            {
-              "when": "(values.type == 'TechnicalClarification' or values.type == 'EngineeringQuestion') and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry')",
-              "handler": "record.update",
-              "parameters": { "gate": "edit", "map": { "stage": "stage", "status": "package-status" } },
-              "values": { "id": "field:packageId", "stage": "literal:TechnicalClarification", "status": "literal:InProgress" }
-            },
-            {
-              "when": "values.type == 'Response' and (steps.package.stage == 'MR' or steps.package.stage == 'VendorInquiry' or steps.package.stage == 'TechnicalClarification' or steps.package.stage == 'MRQ')",
-              "handler": "record.update",
-              "parameters": { "gate": "edit", "map": { "stage": "stage", "status": "package-status" } },
-              "values": { "id": "field:packageId", "stage": "literal:Response", "status": "literal:InProgress" }
-            }
+            { "use": "supply.package-in-clarification", "parameters": { "gate": "edit" }, "values": { "id": "field:packageId" } },
+            { "use": "supply.package-answered", "parameters": { "gate": "edit" }, "values": { "id": "field:packageId" } }
           ]
         },
         "fields": [
@@ -601,15 +591,7 @@
             "map": { "communicationId": "communication", "responseText": "response-text" },
             "values": { "communicationId": "field:communicationId" }
           },
-          {
-            "as": "answered",
-            "handler": "record.update",
-            "recordType": "core.procurement-communication",
-            "id": "field:communicationId",
-            "gate": "edit",
-            "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
-            "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
-          }
+          { "use": "supply.question-answered", "gate": "edit" }
         ]
       },
       "procurement-package-communication-status": {

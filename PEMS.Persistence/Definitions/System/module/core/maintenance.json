@@ -62,6 +62,29 @@
         "targetLabel": "name",
         "labelWith": "model",
         "required": true
+      },
+      "new-code": {
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": { "redirect": "/p/maintenance-master-data", "handler": "record.create", "gate": "create", "map": ["code", "name", "nameFa", "description"] },
+        "columns": 1,
+        "fields": [
+          { "field": "code", "maxLength": 500 },
+          { "field": "name", "maxLength": 500 },
+          { "field": "name-fa", "maxLength": 500 },
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
+      },
+      "new-name": {
+        "openIn": "dialog",
+        "submitLabel": { "en": "Submit", "fa": "ثبت" },
+        "save": { "redirect": "/p/maintenance-master-data", "handler": "record.create", "gate": "create", "map": ["name", "disciplineId", "description"] },
+        "columns": 1,
+        "fields": [
+          { "field": "name", "maxLength": 500 },
+          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
+          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
+        ]
       }
     },
     "permissions": {

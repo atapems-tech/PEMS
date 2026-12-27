@@ -108,22 +108,9 @@
         "fields": [{ "use": "maintenance.name-and-discipline-form" }]
       },
       "mmd-create-qualification": {
+        "use": "maintenance.new-name",
         "title": { "en": "Create qualification", "fa": "ایجاد صلاحیت" },
-        "openIn": "dialog",
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Qualification created.", "fa": "صلاحیت ساخته شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.create",
-          "gate": "create",
-          "map": ["name", "disciplineId", "description"]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "name", "maxLength": 500 },
-          { "field": "discipline", "optionsFrom": "mmd-disciplines-choices" },
-          { "field": "description", "kind": "text", "maxLength": 500, "span": null }
-        ]
+        "save": { "success": { "en": "Qualification created.", "fa": "صلاحیت ساخته شد." } }
       },
       "mmd-toggle-qualification-active": {
         "use": "maintenance.toggle",

@@ -634,11 +634,7 @@
                 "requestedBy": "step:requester.employee"
               }
             },
-            {
-              "handler": "record.create",
-              "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
-              "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open", "reason": "step:asked.reason" }
-            },
+            { "use": "work.first-status", "values": { "reason": "step:asked.reason" } },
             {
               "as": "move",
               "handler": "workflow.transition",
@@ -718,17 +714,7 @@
                 { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
               ]
             },
-            {
-              "id": "workflow",
-              "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=instance",
-              "idField": "instanceId",
-              "columns": [
-                { "key": "stage", "header": { "en": "Current stage", "fa": "مرحله‌ی جاری" }, "width": 240, "sortable": false, "filterable": false },
-                { "key": "waitingFor", "header": { "en": "Waiting for", "fa": "در انتظار" }, "width": 260, "sortable": false, "filterable": false },
-                { "key": "workflow", "header": { "en": "Workflow", "fa": "گردش‌کار" }, "width": 240, "sortable": false, "filterable": false },
-                { "field": "version", "width": 90, "sortable": false, "filterable": false }
-              ]
-            },
+            { "use": "work.workflow-part", "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=instance" },
             {
               "id": "stages",
               "grid": "/d/work.work-request.workflow?f.id={{params.id|url}}&f.part=stages",
