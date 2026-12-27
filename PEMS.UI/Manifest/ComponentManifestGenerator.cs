@@ -27,12 +27,16 @@ public static class ComponentManifestGenerator
     private static readonly JsonNode TextSchema =
         JsonNode.Parse("""{"oneOf":[{"type":"string"},{"type":"object","minProperties":1,"additionalProperties":{"type":"string"}}]}""")!;
 
+    /// <summary>A value read as its text (<see cref="ValueAsText"/>): written as a text, a number or yes/no.</summary>
+    private static readonly JsonNode ValueSchema = JsonNode.Parse("""{"type":["string","number","boolean","null"]}""")!;
+
     public static string CamelCase(string name) => JsonNamingPolicy.CamelCase.ConvertName(name);
 
     public static JsonNode SchemaOf(Type type) => JsonSchemaExporter.GetJsonSchemaAsNode(SchemaOptions, type, new JsonSchemaExporterOptions
     {
         TreatNullObliviousAsNonNullable = true,
-        TransformSchemaNode = (ctx, node) => ctx.TypeInfo.Type == typeof(TranslatableText) ? TextSchema.DeepClone() : node
+        TransformSchemaNode = (ctx, node) => ctx.TypeInfo.Type == typeof(TranslatableText) ? TextSchema.DeepClone()
+            : ctx.PropertyInfo?.CustomConverter is ValueAsText ? ValueSchema.DeepClone() : node
     });
 
     public static IReadOnlyList<PropertyInfo> ParametersOf(Type component) =>
