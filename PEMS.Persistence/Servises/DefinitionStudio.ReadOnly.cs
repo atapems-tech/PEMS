@@ -7,7 +7,8 @@ using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1456: what the editor shows and nobody changes: the read-only parts of a definition, the fields every record has, and the model an access is taken from.</summary>
+/// <summary>SCRUM-1456: what the editor shows and nobody changes: the read-only parts of a definition, the fields every record has, and the model an access is
+/// taken from.</summary>
 public sealed partial class DefinitionStudio
 {
     public async Task<List<ReadOnlyCard>> ReadOnlyPartsAsync(string reference, string? pointer = null, string? culture = null)
@@ -16,13 +17,15 @@ public sealed partial class DefinitionStudio
             || await ServedDefinitions.CurrentAsync(definitions, served) is not { Root: { } root } shown) return [];
         var persian = DefinitionChanges.IsPersian(culture);
         return ReadOnlyPlaces.Of(served, shown).Under(root, string.IsNullOrEmpty(pointer) ? "/" : pointer)
-            .Select(p => new ReadOnlyCard(p.Pointer, Named(p.Pointer, p.Part, persian) + ValueOf(JsonPointer.Resolve(root, p.Pointer)), p.Part.Reason(persian))).ToList();
+            .Select(p => new ReadOnlyCard(p.Pointer, Named(p.Pointer, p.Part, persian) + ValueOf(JsonPointer.Resolve(root, p.Pointer)),
+                p.Part.Reason(persian))).ToList();
     }
 
     public Task<List<ReadOnlyCard>> BasicFieldsAsync(string? culture = null)
     {
         var persian = DefinitionChanges.IsPersian(culture);
-        return Task.FromResult(Slug.SystemColumns.Select(slug => new ReadOnlyCard(slug, $"{NameOf(slug, persian)} ({slug})", NameOf("always", persian))).ToList());
+        var reason = NameOf("always", persian);
+        return Task.FromResult(Slug.SystemColumns.Select(slug => new ReadOnlyCard(slug, $"{NameOf(slug, persian)} ({slug})", reason)).ToList());
     }
 
     public async Task<List<BorrowedFrom>> AccessSourceAsync(string reference, string? culture = null)

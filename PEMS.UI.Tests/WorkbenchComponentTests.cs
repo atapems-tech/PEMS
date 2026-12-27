@@ -75,6 +75,10 @@ public sealed class WorkbenchComponentTests
         Assert.DoesNotContain("data-card-to", read);
         Assert.DoesNotContain("data-pems-card-list=\"/a/move\"", read);
         Assert.Contains("Add the first one.", Render("card-list", Cards()));
+        Assert.DoesNotContain("<details", read);
+        var closed = Render("card-list", Cards(new CardItem() { Key = "a", Title = T("A", "الف") }) with { Collapsible = true });
+        Assert.Contains("<summary class=\"pems-cards__heading\">Fields</summary>", closed);
+        Assert.DoesNotContain("<details open", closed);
     }
 
     private static StepDiagramOptions Flow() => new()

@@ -8,7 +8,8 @@ namespace PEMS.Application.Definitions;
 public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string En, string Fa)
 {
     /// <summary>What a change of the part is refused with, and what the editor shows beside it.</summary>
-    public string Reason(bool? persian = null) => persian ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? $"این بخش تغییر نمی‌کند: {Fa}" : $"This part cannot be changed: {En}";
+    public string Reason(bool? persian = null)
+        => persian ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? $"این بخش تغییر نمی‌کند: {Fa}" : $"This part cannot be changed: {En}";
 }
 
 /// <summary>
@@ -43,8 +44,9 @@ public static class ReadOnlyParts
            select new DefinitionFieldError(Pointer(draft, place), "read-only", "Def_Err_Type", part.Reason(persian: false), part.Reason(persian: true));
 
     /// <summary>
-    /// Where the read-only parts stand in <paramref name="document"/> (pointers as the editor has them), also those it leaves out. <paramref name="sectioned"/>: the document has the container's sections,
-    /// otherwise it is the old document of the head. <paramref name="platform"/> is the product's document of a platform model, null for any other definition: a field that was added stays free.
+    /// Where the read-only parts stand in <paramref name="document"/> (pointers as the editor has them), also those it leaves out.
+    /// <paramref name="sectioned"/>: it has the container's sections, otherwise it is the old document of the head. <paramref name="platform"/> is the
+    /// product's document of a platform model, null for any other definition: a field that was added stays free.
     /// </summary>
     public static IEnumerable<(string Pointer, ReadOnlyPart Part)> In(string kind, JsonObject document, bool sectioned, JsonObject? platform)
         => from part in All

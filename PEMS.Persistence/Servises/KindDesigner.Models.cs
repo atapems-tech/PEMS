@@ -169,13 +169,16 @@ public sealed partial class KindDesigner
     private static (string Module, string Model, string Field) NamedChoices(JsonObject? field)
         => Str(field?["choices"])?.Split('.') is [var module, var model, var named] ? (module, model, named) : ("", "", "");
 
-    private static string ChoicesElsewhere(string field) => T($"گزینه‌های این فیلد از «{field}» می‌آید؛ آن‌ها را همان‌جا تغییر دهید.",
-        $"The choices of this field come from '{field}': change them there.");
+    private static string ChoicesElsewhere(string field)
+        => T($"گزینه‌ها از فیلد «{field}» می‌آید؛ همان‌جا تغییرشان دهید.", $"The choices come from the field '{field}': change them there.");
 
     /// <summary>Why the type of a field cannot be changed; null when it can.</summary>
     private async Task<string?> FixedReasonAsync(string reference, string pointer, string? culture)
-        => await ServedDefinitions.FindAsync(definitions, reference) is { } served
-            ? ReadOnlyPlaces.Of(served, await ServedDefinitions.CurrentAsync(definitions, served)).At(pointer)?.Reason(culture is null ? null : DefinitionChanges.IsPersian(culture)) : null;
+    {
+        if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return null;
+        var part = ReadOnlyPlaces.Of(served, await ServedDefinitions.CurrentAsync(definitions, served)).At(pointer);
+        return part?.Reason(culture is null ? null : DefinitionChanges.IsPersian(culture));
+    }
 
     /// <summary>Puts the choices of the lines in their order: a line with the slug of a choice is that choice; one that is left out goes, or is retired once it is published.</summary>
     private static string? SetChoices(JsonObject field, string lines, IReadOnlySet<string> published)
