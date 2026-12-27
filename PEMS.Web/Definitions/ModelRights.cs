@@ -28,7 +28,7 @@ public static class ModelRights
 
     /// <summary>The verbs a model payload gives their own permission (none when it declares no <c>rights</c>).</summary>
     public static IReadOnlyList<string> Of(JsonObject? root)
-        => (root?[Property] as JsonArray ?? []).Select(EntityJson.Str).Where(v => v is not null && Verbs.Contains(v)).Distinct(StringComparer.Ordinal).ToList()!;
+        => (root?[Property] as JsonArray ?? []).Select(Str).Where(v => v is not null && Verbs.Contains(v)).Distinct(StringComparer.Ordinal).ToList()!;
 
     /// <summary>The permission of <paramref name="verb"/> (create or edit) of the model <c>module.model</c>: its own when the model lists it, else <c>m.x.write</c>.</summary>
     public static string Permission(string module, string model, string verb, IReadOnlyList<string> rights)

@@ -92,7 +92,7 @@ public sealed record FileReading(bool Success, string? Error = null)
 
     private static object? Worked(string? expression, Dictionary<string, object?> head)
     {
-        try { return expression is null ? null : ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = head }, DateTime.Now)); }
+        try { return expression is null ? null : ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = head }, Clock.Now)); }
         catch (ExpressionException) { return null; }
     }
 

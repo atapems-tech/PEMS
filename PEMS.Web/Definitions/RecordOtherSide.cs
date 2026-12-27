@@ -14,7 +14,7 @@ public static class RecordOtherSide
     public const string Parameter = "other";
     public const string Direction = "direction";
 
-    public static string? Name(JsonObject? parameters) => parameters?[Parameter] is JsonObject o ? EntityJson.Str(o["name"]) : null;
+    public static string? Name(JsonObject? parameters) => parameters?[Parameter] is JsonObject o ? Str(o["name"]) : null;
 
     /// <summary>The columns the input adds to the rows.</summary>
     public static IEnumerable<string> Added(JsonObject? parameters) => Name(parameters) is { } name ? [name, Direction] : [];
@@ -23,8 +23,8 @@ public static class RecordOtherSide
     {
         if (parameters?[Parameter] is not { } node) return;
         var of = node is JsonObject o ? EntityJson.Names(o["of"]) : [];
-        if (node is not JsonObject other || other.Count != 3 || EntityJson.Str(other["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name) || name == Direction
-            || of.Count != 2 || of[0] == of[1] || of.Any(f => !fields.Contains(f)) || EntityJson.Str(other["self"]) is not { } self || !self.StartsWith("param:", StringComparison.Ordinal) || self.Length <= 6)
+        if (node is not JsonObject other || other.Count != 3 || Str(other["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name) || name == Direction
+            || of.Count != 2 || of[0] == of[1] || of.Any(f => !fields.Contains(f)) || Str(other["self"]) is not { } self || !self.StartsWith("param:", StringComparison.Ordinal) || self.Length <= 6)
             errors.WrongType("/" + Parameter, "other is { name (a new column), of (two lookup fields among the fields, to the same model), self (\"param:name\": the id of this side) }.");
     }
 
@@ -38,11 +38,11 @@ public static class RecordOtherSide
     /// </summary>
     public static RecordType Apply(RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? otherJson, Func<string, string?> parameter)
     {
-        if (otherJson is null || JsonNode.Parse(otherJson) is not JsonObject other || EntityJson.Str(other["name"]) is not { } name) return type;
+        if (otherJson is null || JsonNode.Parse(otherJson) is not JsonObject other || Str(other["name"]) is not { } name) return type;
         var of = EntityJson.Names(other["of"]);
         if (of.Count != 2 || type.Field(of[0]) is not { Type: "lookup" } first || type.Field(of[1]) is not { Type: "lookup" } second || first.Target != second.Target)
             return type;
-        var self = RecordLookups.Id(parameter((EntityJson.Str(other["self"]) ?? "")[Math.Min(6, (EntityJson.Str(other["self"]) ?? "").Length)..]));
+        var self = RecordLookups.Id(parameter((Str(other["self"]) ?? "")[Math.Min(6, (Str(other["self"]) ?? "").Length)..]));
         foreach (var row in rows)
         {
             var (otherId, direction) = Of(RecordLookups.Id(row.GetValueOrDefault(of[0])), RecordLookups.Id(row.GetValueOrDefault(of[1])), self);

@@ -26,11 +26,7 @@
       { "slug": "reason", "title": { "en": "Reason", "fa": "علت" } },
       { "slug": "submitted-date", "type": "datetime", "title": { "en": "Submitted", "fa": "ثبت" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }
-    },
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
     "list": {
       "organization-blocked": {
         "title": { "en": "Requests blocked by the organization", "fa": "درخواست‌های متوقف‌شده" },

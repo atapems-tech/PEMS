@@ -46,7 +46,7 @@
     ],
     "access": {
       "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }, { "permission": "IRN.Create" }, { "permission": "PurchaseOrder.View" }] }
     },
     "list": {

@@ -16,7 +16,7 @@ public static class RecordRowsFrom
     {
         if (parameters?[Parameter] is not { } node) return;
         if (node is not JsonObject o || EntityJson.Names(o["columns"]) is not { Count: > 0 and <= 30 } columns || columns.Any(c => !fields.Contains(c))
-            || (o["name"] is { } n && !(EntityJson.Str(n) is { } nn && RecordLookups.Label.IsMatch(nn))) || (o["value"] is { } v && !(EntityJson.Str(v) is { } vn && RecordLookups.Label.IsMatch(vn)))
+            || (o["name"] is { } n && !(Str(n) is { } nn && RecordLookups.Label.IsMatch(nn))) || (o["value"] is { } v && !(Str(v) is { } vn && RecordLookups.Label.IsMatch(vn)))
             || (o["skipEmpty"] is { } s && !IsYesNo(s)))
             errors.WrongType("/" + Parameter, "rowsFrom is { columns: [1 to 30 of the fields], name?, value?, skipEmpty?, with? }: one row per column of each record.");
         else if (node["with"] is { } with && !(with is JsonObject wo && wo.All(w => RecordLookups.Label.IsMatch(w.Key) && EntityJson.Names(w.Value) is { } list && list.Count == EntityJson.Names(node["columns"]).Count && list.All(RecordLookups.Label.IsMatch))))
@@ -27,8 +27,8 @@ public static class RecordRowsFrom
     {
         if (spec is null) return rows;
         var columns = EntityJson.Names(spec["columns"]);
-        var nameKey = EntityJson.Str(spec["name"]) ?? "column";
-        var valueKey = EntityJson.Str(spec["value"]) ?? "value";
+        var nameKey = Str(spec["name"]) ?? "column";
+        var valueKey = Str(spec["value"]) ?? "value";
         var skip = On(spec["skipEmpty"]);
         var result = new List<Dictionary<string, object?>>();
         var with = (spec["with"] as JsonObject)?.Select(w => (Name: w.Key, Sources: EntityJson.Names(w.Value))).ToList() ?? [];

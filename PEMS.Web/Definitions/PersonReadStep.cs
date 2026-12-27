@@ -17,7 +17,7 @@ public sealed class PersonReadStep(IServiceScopeFactory scopes) : DefinitionHand
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => [Employee, Discipline, Domain];
 
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Where(p => !Properties.Contains(p.Key)).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of person.read.")).ToList();
+        => (parameters ?? []).Where(p => !Properties.Contains(p.Key)).Select(p => DefinitionFieldError.Unknown("/" + p.Key, $"'{p.Key}' is not a parameter of person.read.")).ToList();
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

@@ -23,11 +23,7 @@
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
       { "slug": "tag", "type": "lookup", "title": { "fa": "برچسب", "en": "Tag" }, "target": "correspondence.tag", "required": true }
     ],
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] }
-    },
+    "access": { "everyone": ["read", "create", "delete"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] } },
     "sources": {
       "letter-tags": {
         "title": { "fa": "برچسب‌های نامه", "en": "Letter tags" },

@@ -26,10 +26,6 @@
       { "slug": "display-order", "type": "number" },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] }
-    }
+    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] } }
   }
 }

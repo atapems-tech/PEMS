@@ -36,7 +36,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "from": "source" }, { "permission": "Task.View", "from": "target" }] },
       "gates": {
         "add": {

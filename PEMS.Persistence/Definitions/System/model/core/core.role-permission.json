@@ -18,7 +18,7 @@
     "fields": [{ "slug": "role-name", "multiline": true, "required": true }, { "slug": "module-name", "multiline": true, "required": true }],
     "access": {
       "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "grants": [{ "permission": "Setup.View", "fields": ["id"] }],
       "fixed": { "read": ["SystemAdmin"], "owns": ["RoleModuleActions"] }
     }

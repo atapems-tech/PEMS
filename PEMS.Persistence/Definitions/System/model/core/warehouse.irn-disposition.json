@@ -36,11 +36,7 @@
       { "slug": "notes", "multiline": true },
       { "slug": "workflow-outcome", "title": { "fa": "نتیجه‌ی گردش‌کار", "en": "Workflow outcome" }, "maxLength": 30, "required": true }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] } },
     "list": {
       "irn-dispositions": {
         "title": { "en": "Dispositions", "fa": "Dispositionها" },

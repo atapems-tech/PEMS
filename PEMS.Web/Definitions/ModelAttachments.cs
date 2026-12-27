@@ -91,7 +91,7 @@ public static class ModelAttachments
         => RecordSql.IsModelKey(model, out _, out _) && NodeOf(payloadJson) is JsonObject o && (Names(o[FieldsProperty]) is { Count: > 0 } || o[OwnProperty] is JsonArray)
             ? new ModelFileHolder(model, Names(o[FieldsProperty]) ?? [], Names(o[OwnProperty]), o[AccessProperty] as JsonObject) : null;
 
-    private static List<string>? Names(JsonNode? node) => node is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().ToList() : null;
+    private static List<string>? Names(JsonNode? node) => node is JsonArray list ? list.Select(Str).OfType<string>().ToList() : null;
 
     /// <summary>
     /// The start check of a model's <c>attachments</c> (pointers under <c>/attachments</c>): <c>link</c> a nullable whole-number column of the file table that keys an owning record,
@@ -362,7 +362,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
             var row = ModelAttachments.NewFile();
             (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length, "application/octet-stream");
-            (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, DateTime.Now, true, "NotApplicable");
+            (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, Clock.Now, true, "NotApplicable");
             (row.FileRole, row.IsOfficial, row.FileHash) = (Str(p["role"]), On(p["official"]), hash);
             ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
             db.Add(row);

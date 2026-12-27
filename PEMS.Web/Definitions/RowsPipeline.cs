@@ -143,7 +143,7 @@ public sealed class RowsPipelineProvider(IServiceScopeFactory scopes) : Definiti
             using var scope = ActionScope.Open(scopes);
             var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
             var under = request.Parameters.GetValueOrDefault(RecordAccess.Permission);
-            var now = DateTime.Now;
+            var now = Clock.Now;
             Task<(List<Dictionary<string, object?>> Rows, int Total)> Base(int page, int size)
                 => PageAsync(executor, request.Parameters.GetValueOrDefault("source")!, filters, page, size, request.Culture, request.Roles, request.UserName, ct, under);
             Task<List<Dictionary<string, object?>>> Through(JsonArray some, List<Dictionary<string, object?>> over) => RowsPipelineEach.RunAsync(some, over, given, now, maxRows,

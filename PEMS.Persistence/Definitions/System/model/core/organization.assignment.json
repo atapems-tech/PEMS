@@ -38,7 +38,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [

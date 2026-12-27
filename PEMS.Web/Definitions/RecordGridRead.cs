@@ -45,7 +45,7 @@ internal sealed class RecordGridRead
         _hidden = type.HiddenFrom(request.Roles);
         _open = _fields.Where(n => !_hidden.Contains(n)).ToList();
         _shownIn = Yes("asStored") ? null : request.Culture;
-        _aliases = (Json(RecordGridProvider.AliasParameter) as JsonObject ?? []).Where(a => EntityJson.Str(a.Value) is not null).Select(a => (a.Key, EntityJson.Str(a.Value)!)).ToList();
+        _aliases = (Json(RecordGridProvider.AliasParameter) as JsonObject ?? []).Where(a => Str(a.Value) is not null).Select(a => (a.Key, Str(a.Value)!)).ToList();
         _lookups = Json("lookups") as JsonArray;
         _counts = Json("counts") as JsonArray;
         _cap = RecordReadColumns.Limit(Text("limit"));
@@ -120,7 +120,7 @@ internal sealed class RecordGridRead
         return (rows.Cast<object>().ToList(), total);
     }
 
-    private string? Field(JsonNode? name) => EntityJson.Str(name) is { } field && _fields.Contains(field) ? field : null;
+    private string? Field(JsonNode? name) => Str(name) is { } field && _fields.Contains(field) ? field : null;
 
     /// <summary>The label of a tree or of its nodes: the field it names, else the title field, else the id.</summary>
     private string LabelOf(JsonObject spec) => Field(spec["label"]) ?? (_type.TitleField is { } title && _fields.Contains(title) ? title : "id");
@@ -170,7 +170,7 @@ internal sealed class RecordGridRead
     {
         if (!_fields.Contains(name))
             return await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number ? RecordComputedSql.Field(number.Field, number.Sql) : null;
-        if ((_lookups ?? []).Concat(_counts ?? []).Any(o => EntityJson.Str((o as JsonObject)?["name"]) == name)) return null;
+        if ((_lookups ?? []).Concat(_counts ?? []).Any(o => Str((o as JsonObject)?["name"]) == name)) return null;
         return _hidden.Contains(name) ? ("NULL", SqlKind.Nothing) : RecordComputedSql.Field(RecordFields.Of(_type, name)!, Read(name));
     }
 
@@ -299,12 +299,12 @@ internal sealed class RecordGridRead
         }
         // SCRUM-1250: a second name takes the value its source had as read, whatever the order of the names (it may be the name of another field); one of an added column waits for that column
         var added = new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" }.SelectMany(k => (Json(k) as JsonArray ?? []).OfType<JsonObject>())
-            .Select(o => EntityJson.Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            .Select(o => Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var ofFields = _aliases.Where(a => !added.Contains(a.Source)).ToList();
         foreach (var row in rows)
             foreach (var (name, value) in ofFields.Select(a => (a.Name, row.GetValueOrDefault(a.Source))).ToList()) row[name] = value;
         // SCRUM-1350: the phase access of the record a row belongs to, before the computed columns (they may read it)
-        if (Json(PhaseColumns.Property) is JsonObject phase) await PhaseColumns.FillAsync(_services, phase, EntityJson.Str(phase["record"]) ?? "id", rows, _request.Roles, _request.Culture);
+        if (Json(PhaseColumns.Property) is JsonObject phase) await PhaseColumns.FillAsync(_services, phase, Str(phase["record"]) ?? "id", rows, _request.Roles, _request.Culture);
         await RecordReadColumns.ApplyAsync(_services, _db, rows, _request.Parameters, _request.Roles, _request.UserName, Asked, _ct);
         await RecordLinkTexts.ApplyAsync(_services, rows, _request.Parameters, _request.Roles, _ct);   // SCRUM-1250 (ERP round 1)
         foreach (var (name, source) in _aliases.Where(a => added.Contains(a.Source)))

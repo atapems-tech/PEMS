@@ -79,12 +79,12 @@ public sealed class PartCatalogueLookupsShippedTests
 
         var type = Type("commodity-group");
         string Param(object? value) => "@p";
-        var free = RecordWhere.ExistsSql(type, (JsonObject)J("""{ "model": "wq.map", "where": { "owner": 3 } }"""), null, Param);
+        var free = WhereSql.Membership(type, (JsonObject)J("""{ "model": "wq.map", "where": { "owner": 3 } }"""), null, Param);
         Assert.NotEqual("1 = 0", free);
         Assert.Contains("@p", free);
-        Assert.Equal("1 = 0", RecordWhere.ExistsSql(type, (JsonObject)J("""{ "model": "wq.map" }"""), null, Param));
+        Assert.Equal("1 = 0", WhereSql.Membership(type, (JsonObject)J("""{ "model": "wq.map" }"""), null, Param));
         // the asked value is missing (an optional parameter was dropped): no existence, so "notExists" keeps every row
-        Assert.Equal("1 = 0", RecordWhere.ExistsSql(type, (JsonObject)J("""{ "model": "wq.map", "where": { } }"""), null, Param));
+        Assert.Equal("1 = 0", WhereSql.Membership(type, (JsonObject)J("""{ "model": "wq.map", "where": { } }"""), null, Param));
     }
 
     [Fact]

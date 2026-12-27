@@ -58,11 +58,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] } },
     "list": {
       "mdb-documents": {
         "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },

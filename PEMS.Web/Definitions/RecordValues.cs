@@ -21,7 +21,7 @@ public static class RecordValues
     public static object? Convert(RecordField field, string? text, string? userName)
     {
         if (text is "$user") return field.IsText ? userName : new EntityJson.NotConvertible();
-        if (field.Type == "date" && text is "$now" or "$utcnow") return DateTime.Today;
+        if (field.Type == "date" && text is "$now" or "$utcnow") return Clock.Today;
         if (field.Normalize is { } steps) text = FieldNormalize.Apply(steps, text);   // SCRUM-1250 (wave 2, P16): before the size check, so a cut text fits
         var value = EntityJson.Convert(field.ClrType, text);
         if (value is EntityJson.NotConvertible) return value;
@@ -57,8 +57,8 @@ public static class RecordValues
 
     public static object? Default(RecordField field, JsonNode? node, string? userName)
         => node is null or JsonObject ? null :   // SCRUM-1250 (wave 2, P13): an object default ({ next }) is worked out by the write
-            EntityJson.Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
-            Convert(field, EntityJson.Str(node) ?? node.ToJsonString(), userName);
+            Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
+            Convert(field, Str(node) ?? node.ToJsonString(), userName);
 
     /// <summary>SCRUM-1089: the default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is never read as it.</summary>
     public const string GuidDefault = "$guid";
@@ -68,7 +68,7 @@ public static class RecordValues
 
     /// <summary>SCRUM-1250 (E5): <see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the caller) on a number or lookup field.</summary>
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee)
-        => EntityJson.Str(node) == EmployeeDefault
+        => Str(node) == EmployeeDefault
             ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
             : Default(field, node, userName);
 
@@ -76,7 +76,7 @@ public static class RecordValues
     public const string UserIdDefault = "$userId";
 
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee, int? userId)
-        => EntityJson.Str(node) == UserIdDefault
+        => Str(node) == UserIdDefault
             ? field.Type is "number" or "lookup" ? userId : new EntityJson.NotConvertible()
             : Default(field, node, userName, employee);
 

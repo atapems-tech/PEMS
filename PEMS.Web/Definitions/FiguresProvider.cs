@@ -186,7 +186,7 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
     /// <summary>What an expression of the provider reads.</summary>
     public static ExpressionContext Context(IReadOnlyDictionary<string, object?> figures, IReadOnlyDictionary<string, object?> param, IReadOnlyDictionary<string, object?> user, IReadOnlyDictionary<string, object?> site,
         IReadOnlyCollection<string> permissions)
-        => new(new Dictionary<string, object?> { ["figures"] = figures, ["param"] = param, ["user"] = user, ["site"] = site }, DateTime.Now) { Permissions = permissions };
+        => new(new Dictionary<string, object?> { ["figures"] = figures, ["param"] = param, ["user"] = user, ["site"] = site }, Clock.Now) { Permissions = permissions };
 
     /// <summary>The value of an expression; nothing when it cannot be worked out.</summary>
     internal static object? Value(string expression, ExpressionContext context, IReadOnlyCollection<string>? roots = null)

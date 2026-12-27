@@ -25,11 +25,7 @@
       { "slug": "total-rows", "type": "number", "title": { "en": "Rows", "fa": "ردیف‌ها" } },
       { "slug": "import-date", "type": "datetime", "title": { "en": "Imported on", "fa": "تاریخ ورود" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MrsImport.View" }] }
-    },
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "MrsImport.View" }] } },
     "list": {
       "mrs-import-batch": {
         "title": { "en": "MRS import batch", "fa": "دسته‌ی ورود MRS" },

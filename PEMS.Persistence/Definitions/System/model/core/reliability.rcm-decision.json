@@ -73,7 +73,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
       "gates": { "create": { "permission": "RCMFMEA.Edit" }, "approve": { "permission": "RCMFMEA.Approve" } }
     },
@@ -161,21 +161,17 @@
       "rcm-decision-approve": {
         "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
         "submitLabel": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
+        "step": {
+          "take": "approve",
+          "id": "rcmDecisionId",
+          "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." } }],
+          "permission": "RCMFMEA.Approve"
+        },
         "save": {
           "title": { "en": "Approve RCM decision", "fa": "تأیید تصمیم RCM" },
           "permission": "RCMFMEA.Approve",
           "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:rcmDecisionId",
-              "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." } }],
-              "permission": "RCMFMEA.Approve",
-              "values": { "transition": "literal:approve" }
-            }
-          ]
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
         "fields": [
           { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },

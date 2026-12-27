@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
 
@@ -14,18 +15,18 @@ public sealed class OneDataEngineShippedTests
 
     private static JsonObject Parameters(string action) => (JsonObject)ShippedDefinitions.Payload("action", action)["parameters"]!;
 
-    private static bool OnModel(JsonNode? parameters) => EntityJson.Str(parameters?["recordType"])?.Contains('.') == true;
+    private static bool OnModel(JsonNode? parameters) => JsonText.Str(parameters?["recordType"])?.Contains('.') == true;
 
     [Fact]
     public void Every_source_of_records_names_a_shipped_model_and_its_fields()
-        => NoProblems(ShippedDefinitions.All("data-source").Where(d => EntityJson.Str(d.Payload["provider"]) is "record" or "record-options" or "record-aggregate" && OnModel(d.Payload["parameters"]))
+        => NoProblems(ShippedDefinitions.All("data-source").Where(d => JsonText.Str(d.Payload["provider"]) is "record" or "record-options" or "record-aggregate" && OnModel(d.Payload["parameters"]))
             .SelectMany(d => RecordSchemaApplier.Usage(d.Key, (JsonObject)d.Payload["parameters"]!, Models.Value)));
 
     [Fact]
     public void Every_step_on_records_names_a_shipped_model_and_its_fields()
     {
         var steps = ShippedDefinitions.All("action").SelectMany(d => (d.Payload["parameters"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().Prepend(d.Payload).Select(step => (d.Key, Step: step)));
-        NoProblems(steps.Where(s => EntityJson.Str(s.Step["handler"]) is "record.create" or "record.update" or "record.read" or "record.createMany" && OnModel(s.Step["parameters"]))
+        NoProblems(steps.Where(s => JsonText.Str(s.Step["handler"]) is "record.create" or "record.update" or "record.read" or "record.createMany" && OnModel(s.Step["parameters"]))
             .SelectMany(s => RecordSchemaApplier.Usage(s.Key, (JsonObject)s.Step["parameters"]!, Models.Value)));
     }
 

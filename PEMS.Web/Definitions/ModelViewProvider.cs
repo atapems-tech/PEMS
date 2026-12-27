@@ -52,7 +52,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
             }
         }
         if (parameters?["window"] is { } window
-            && (window is not JsonObject w || ViewWindow.Parse(Str(w["from"]), Str(w["to"]), DateTime.Today) is null))
+            && (window is not JsonObject w || ViewWindow.Parse(Str(w["from"]), Str(w["to"]), Clock.Today) is null))
             errors.WrongType("/window", "parameters.window is { from, to }: days from today (-90d, +365d) or dates (2026-01-01), from before to.");
     }
 
@@ -84,7 +84,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
             for (var i = 0; i < rows.Count; i++) rows[i]["allowed"] = allowed[i];
         }
         var flags = ModelViews.Flags(rows, JsonNode.Parse(request.Parameters.GetValueOrDefault("flags") ?? "null") as JsonObject,
-            JsonNode.Parse(request.Parameters.GetValueOrDefault("window") ?? "null") as JsonObject, DateTime.Today);
+            JsonNode.Parse(request.Parameters.GetValueOrDefault("window") ?? "null") as JsonObject, Clock.Today);
         if (flags is not null)
             for (var i = 0; i < rows.Count; i++) rows[i]["flags"] = flags[i];
         return (rows.Cast<object>().ToList(), total);

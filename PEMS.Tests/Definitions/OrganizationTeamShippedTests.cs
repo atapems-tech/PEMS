@@ -83,7 +83,7 @@ public sealed class OrganizationTeamShippedTests
         {
             var access = ShippedDefinitions.Payload("model", model.Key);
             if (access["everyone"] is not JsonArray everyone || !everyone.Any(v => (string?)v == "read")) continue;
-            Assert.Contains("read", access["derivedOff"]!.AsArray().Select(v => (string?)v));
+            Assert.Contains("read", ModelDerivedOff.Of(access.AsObject()));
         }
     }
 

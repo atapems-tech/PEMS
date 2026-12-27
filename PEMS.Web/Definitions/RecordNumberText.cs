@@ -24,8 +24,8 @@ public static class RecordNumberText
     public static JsonObject Apply(JsonObject row, JsonObject binding)
     {
         foreach (var (input, decimals) in binding[Key] as JsonObject ?? [])
-            if (EntityJson.Str((binding["map"] as JsonObject)?[input]) is { } column && row.ContainsKey(column))
-                row[column] = Text(EntityJson.Str(row[column]), decimals!.GetValue<int>());
+            if (Str((binding["map"] as JsonObject)?[input]) is { } column && row.ContainsKey(column))
+                row[column] = Text(Str(row[column]), decimals!.GetValue<int>());
         return row;
     }
 

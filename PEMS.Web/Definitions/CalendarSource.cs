@@ -61,7 +61,7 @@ public sealed class CalendarProvider() : DefinitionHandler(ProviderKey, CatalogI
         DateTime? Date(string name) => DateTime.TryParse(Asked(name), CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
         var period = Asked("period") is { } given && Presets.Contains(given) ? given : request.Parameters.GetValueOrDefault("preset") ?? "ThisMonth";
         var open = int.TryParse(request.Parameters.GetValueOrDefault("openMonths"), NumberStyles.None, CultureInfo.InvariantCulture, out var months) ? months : 12;
-        return Task.FromResult(GridRows.Page(Rows(request.Parameters.GetValueOrDefault("unit") ?? "period", period, Date("from"), Date("to"), DateTime.Now, open), request.Grid,
+        return Task.FromResult(GridRows.Page(Rows(request.Parameters.GetValueOrDefault("unit") ?? "period", period, Date("from"), Date("to"), Clock.Now, open), request.Grid,
             new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "period", "from", "to" }));
     }
 }

@@ -45,7 +45,7 @@ public static class FlowPicture
     private static IEnumerable<DiagramLink> Arrows(JsonObject step, CultureInfo culture)
     {
         if (Str(step["to"]) is not { } to) return [];
-        var from = step["from"] is JsonArray many ? many.Select(EntityJson.Str) : [Str(step["from"])];
+        var from = step["from"] is JsonArray many ? many.Select(Str) : [Str(step["from"])];
         var label = PageRenderer.TextOf(step["title"], culture) ?? Str(step["slug"]);
         return from.OfType<string>().Where(f => f != to).Select(f => new DiagramLink { From = f, To = to, Label = label });
     }

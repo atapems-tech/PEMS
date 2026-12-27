@@ -186,7 +186,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": {
         "create": { "permission": "WorkOrder.Create", "message": { "fa": "شما اختیار ایجاد Work Order را ندارید.", "en": "You do not have Work Order creation authority." } },
@@ -575,7 +575,7 @@
               "settings": { "view": "calendar", "calendar": "gregorian", "weekStart": 1, "span": "{{params.span}}", "height": 720, "lanes": true },
               "inputs": {
                 "id": "maintenance-calendar-month",
-                "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
+                "url": "/d/maintenance-calendar-items",
                 "fields": {
                   "id": "workOrderId",
                   "title": "title",
@@ -606,7 +606,8 @@
                   { "value": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" } },
                   { "value": "conflict", "label": { "en": "Conflict", "fa": "تداخل" }, "tone": "warning", "dayCount": { "en": "{0} Conflict", "fa": "{0} تداخل" } }
                 ]
-              }
+              },
+              "filtered": true
             },
             {
               "id": "timeline",
@@ -615,7 +616,7 @@
               "settings": { "view": "timeline", "height": 720 },
               "inputs": {
                 "id": "maintenance-calendar-timeline",
-                "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
+                "url": "/d/maintenance-calendar-items",
                 "fields": { "id": "workOrderId", "title": "title", "subtitle": "subtitle", "badge": "priority", "date": "plannedStart", "end": "plannedFinish", "flags": "flags" },
                 "texts": {
                   "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
@@ -637,7 +638,8 @@
                   { "value": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" } },
                   { "value": "conflict", "label": { "en": "Conflict", "fa": "تداخل" }, "tone": "warning", "dayCount": { "en": "{0} Conflict", "fa": "{0} تداخل" } }
                 ]
-              }
+              },
+              "filtered": true
             },
             { "id": "h-unscheduled", "blocks": [{ "level": 6, "text": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" } }] },
             { "id": "unscheduled", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact" } }
@@ -2925,16 +2927,14 @@
           "where": {
             "is-active": true,
             "equipment-class": {
-              "inTree": {
-                "entity": "EquipmentClass",
-                "parent": "ParentEquipmentClassId",
+              "tree": {
+                "model": "assets.equipment-class",
                 "of": {
                   "recordType": "assets.equipment",
                   "field": "equipment-class",
                   "where": { "exists": { "model": "work.work-order", "match": { "equipment": "id" }, "where": { "id": "param:id" } } },
                   "optional": true
                 },
-                "side": "up",
                 "orEmpty": true
               }
             }

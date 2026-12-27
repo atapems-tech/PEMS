@@ -45,11 +45,7 @@
       { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
       { "slug": "effective-to", "type": "date", "title": { "fa": "تا تاریخ", "en": "Effective to" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-labor-rates": {
         "title": { "en": "Employee labor rates", "fa": "نرخ دستمزد کارمند" },

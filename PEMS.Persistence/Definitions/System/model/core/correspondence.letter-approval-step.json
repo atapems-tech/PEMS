@@ -72,11 +72,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] }
-    },
+    "access": { "everyone": ["read", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] } },
     "sources": {
       "letter-steps": {
         "title": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },

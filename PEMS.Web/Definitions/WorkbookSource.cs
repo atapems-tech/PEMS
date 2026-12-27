@@ -145,7 +145,7 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
             data[key] = rows;
         }
         var bytes = sheets is not null ? Sheets(sheets, data, culture) : Filled(parameters, data, culture);
-        var file = Regex.Replace(PdfLayoutRenderer.FillText(Str(parameters["fileName"]) ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, DateTime.Now), culture), @"[^\w.\- ]", "_");
+        var file = Regex.Replace(PdfLayoutRenderer.FillText(Str(parameters["fileName"]) ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, Clock.Now), culture), @"[^\w.\- ]", "_");
         return (DataStatus.Ok, bytes, (string.IsNullOrWhiteSpace(file) ? "workbook" : file) + ".xlsx");
     }
 

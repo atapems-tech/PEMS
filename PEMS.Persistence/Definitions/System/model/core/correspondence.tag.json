@@ -84,7 +84,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": null } }, { "everyone": true, "where": { "owner": "$userId" } }] },
       "gates": {
         "own": { "where": { "owner": "$userId" }, "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." } },

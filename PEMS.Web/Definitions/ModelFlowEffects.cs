@@ -108,7 +108,7 @@ public static partial class ModelFlows
 
     /// <summary>SCRUM-1080: whether the condition of an effect holds over the record, the user, the posted values and the step. SCRUM-1417: one that cannot be worked out throws.</summary>
     private static async Task<bool> EffectHoldsAsync(PEMSDbContext db, string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, ActionInvocation invocation, CancellationToken ct)
-        => EffectHolds(when, row, step, await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, [when], ct), invocation.Values, DateTime.Now);
+        => EffectHolds(when, row, step, await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, [when], ct), invocation.Values, Clock.Now);
 
     public static bool EffectHolds(string when, IReadOnlyDictionary<string, object?> row, IReadOnlyDictionary<string, object?> step, FlowUser user, IReadOnlyDictionary<string, string?> posted, DateTime now)
         => ExpressionCompiler.Compile(when, SlugWorkflowShape.WhenRoots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -345,7 +345,7 @@ public static partial class ModelFlows
             // SCRUM-1250 (ERP round 1): the step itself (StepRoot) and, for update-records, the matched row being changed (its own values, a DBNull read as nothing)
             ["step"] = step?.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
             ["row"] = matched?.ToDictionary(p => p.Key, p => p.Value is DBNull ? null : p.Value, StringComparer.Ordinal),
-        }, DateTime.Now);
+        }, Clock.Now);
         foreach (var (slug, node) in values)
         {
             if (target.Field(slug) is not { } field || Str(node) is not { } expression) return NotSetUpText;

@@ -124,7 +124,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
             var roots = new Dictionary<string, object?> { ["param"] = given.ToDictionary(g => g.Key, g => (object?)g.Value, StringComparer.OrdinalIgnoreCase) };
             foreach (var (name, condition) in readWhen)
             {
-                try { if (ExpressionCompiler.Compile(Str(condition) ?? "", Roots).EvaluateCondition(new ExpressionContext(roots, DateTime.Now))) return name; }
+                try { if (ExpressionCompiler.Compile(Str(condition) ?? "", Roots).EvaluateCondition(new ExpressionContext(roots, Clock.Now))) return name; }
                 catch (ExpressionException) { /* a condition that cannot be worked out does not hold */ }
             }
         }
@@ -160,7 +160,7 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             services.GetRequiredService<ILogger<FileAnalysisProvider>>().LogError(ex, "A stored file could not be read.");
-            return new FileReading(false, ex.Message);
+            return FileReading.Failed("The file could not be read; the administrator finds the reason in the log.", "فایل خوانده نشد؛ مدیر سیستم دلیل آن را در گزارش برنامه می‌بیند.");
         }
         finally { File.Delete(copy); }
     }

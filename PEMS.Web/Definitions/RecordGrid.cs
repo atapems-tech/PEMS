@@ -63,12 +63,12 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         var fields = EntityJson.Names(parameters?["fields"]);
         if (fields.Count == 0) errors.Required("/fields", "A grid needs the list of fields it exposes.");
         RecordFields.CheckNames(fields, "/fields", errors);
-        bool IsField(JsonNode? node, bool orId = false) => EntityJson.Str(node) is { } name && (fields.Contains(name) || orId && name == "id");
+        bool IsField(JsonNode? node, bool orId = false) => Str(node) is { } name && (fields.Contains(name) || orId && name == "id");
         // SCRUM-1250 (G5): or lookup.property, a field of the record a lookup among the fields points to
         bool Exposed(string name) => fields.Contains(name) || LabelSort(name) is { } via && fields.Contains(via.Lookup);
         foreach (var s in EntityJson.Names(parameters?["search"]))
             if (!Exposed(s)) errors.NotExposed("/search", $"The searched '{s}' must be one of the fields, or lookup.property of a lookup field among them.");
-        errors.Expect(parameters?["searchParam"], x => EntityJson.Str(x) is { } name && RecordLookups.Label.IsMatch(name), "/searchParam", "searchParam names the request parameter whose text searches the grid (letters and digits).");
+        errors.Expect(parameters?["searchParam"], x => Str(x) is { } name && RecordLookups.Label.IsMatch(name), "/searchParam", "searchParam names the request parameter whose text searches the grid (letters and digits).");
         RecordRowsFrom.Check(parameters, fields, errors);   // SCRUM-1250 (G7)
         RecordSearchWords.Check(parameters, errors);   // SCRUM-1250 (ERP round 1)
         RecordLinkTexts.Check(parameters, fields, errors);   // SCRUM-1250 (ERP round 1): the names of the rows a link-list field links
@@ -78,10 +78,10 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         RecordOrderBy.Check(parameters, errors);   // SCRUM-1069
         // SCRUM-1009: value and label name two of the fields, so the grid can feed a dependent select (items[].value / items[].label)
         foreach (var k in new[] { "value", "label" })
-            if (parameters?[k] is { } node && !IsField(node, orId: true) && !Named(parameters["labels"]).Contains(EntityJson.Str(node)))   // SCRUM-1250 (ERP round 1): or a "labels" column, so a choice may read "name-code"
+            if (parameters?[k] is { } node && !IsField(node, orId: true) && !Named(parameters["labels"]).Contains(Str(node)))   // SCRUM-1250 (ERP round 1): or a "labels" column, so a choice may read "name-code"
                 errors.NotExposed("/" + k, $"{k} names one of the fields, or a labels column.");
         PhaseColumns.Validate(parameters?[PhaseColumns.Property], fields, errors);   // SCRUM-1350
-        static bool IsColumnName(JsonNode node) => EntityJson.Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);   // SCRUM-1250 (wave 2c)
+        static bool IsColumnName(JsonNode node) => Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);   // SCRUM-1250 (wave 2c)
         errors.Expect(parameters?["inactiveParam"], IsColumnName, "/inactiveParam", "inactiveParam names the request parameter that adds the inactive rows when it is true (letters and digits).");
         errors.Expect(parameters?["versionAs"], IsColumnName, "/versionAs", "versionAs names the new column that carries the row version (letters and digits).");
         RecordRootsOnly.Validate(parameters?[RecordRootsOnly.Parameter], fields, errors);   // SCRUM-1082
@@ -94,13 +94,13 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         RecordLookups.Check(parameters, RecordOtherSide.Name(parameters) is { } otherName ? [.. fields, otherName] : fields, "fields", errors);
         // SCRUM-1250 (wave 2, P5): the read-time columns (counts, labels, computed) and the cap; their names are new columns beside the fields, the lookup columns and the second names
         RecordReadColumns.Check(parameters, fields.Concat(RecordOtherSide.Added(parameters)).Concat((parameters?["lookups"] as JsonArray ?? []).OfType<JsonObject>()
-            .SelectMany(l => new[] { EntityJson.Str(l["name"]), EntityJson.Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? [])).OfType<string>())
+            .SelectMany(l => new[] { Str(l["name"]), Str(l["visibleAs"]) }.Concat((l["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? [])).OfType<string>())
             .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []).Concat(PhaseColumns.Names(parameters?[PhaseColumns.Property])), errors);   // SCRUM-1350: and the phase columns
         // SCRUM-1250 (MOC pilot): "as" gives a read column a second name, so a page keeps binding the names it bound before (a model's slugs are kebab case)
         if (parameters?[AliasParameter] is { } aliasNode)
         {
             var sources = Named(parameters["lookups"]).Concat(RecordReadColumns.Added(parameters)).ToList();
-            if (aliasNode is not JsonObject aliases || aliases.Count is 0 or > MaxAliases || aliases.Any(a => !RecordLookups.Label.IsMatch(a.Key) || !IsField(a.Value, orId: true) && !sources.Contains(EntityJson.Str(a.Value))))
+            if (aliasNode is not JsonObject aliases || aliases.Count is 0 or > MaxAliases || aliases.Any(a => !RecordLookups.Label.IsMatch(a.Key) || !IsField(a.Value, orId: true) && !sources.Contains(Str(a.Value))))
                 errors.NotExposed("/" + AliasParameter, $"as maps 1 to {MaxAliases} column names (letters and digits) to a field, id, a lookup name or an added column of the source: the row carries the same value under both.");
         }
         errors.AddRange(GridOverlaps.Validate(parameters, fields, "id"));   // SCRUM-1398
@@ -119,7 +119,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
     }
 
     /// <summary>The <c>name</c> of each entry of a list of columns (<c>lookups</c>, <c>labels</c>).</summary>
-    private static IEnumerable<string?> Named(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().Select(o => EntityJson.Str(o["name"])).OfType<string>();
+    private static IEnumerable<string?> Named(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().Select(o => Str(o["name"])).OfType<string>();
 
     /// <summary>SCRUM-1250 (wave 2): a default sort by a field of a looked-up record, <c>"category.name"</c> (or <c>"-category.name"</c>): the lookup field and the field of its target; null for a plain name.</summary>
     public static (string Lookup, string Field)? LabelSort(string sort)

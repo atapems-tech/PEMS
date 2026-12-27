@@ -148,7 +148,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
     private List<Dictionary<string, object?>> StagedRows(int batchId)
     {
         var splitField = Str((p["split"] as JsonObject)?["field"]);
-        var english = CultureInfo.GetCultureInfo("en");
+        var (english, persian) = (CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("fa"));
         var kept = StagedImportUse.Kept.From(p["cells"] as JsonObject, _read);   // SCRUM-1250 (ERP round 1): the filled cells of each line, when the profile keeps them
         var textsOf = _source.GroupBy(r => (r.Sheet, r.RowNumber)).ToDictionary(g => g.Key, g => g.First().Values);   // SCRUM-1350: the texts of the file for {field:text} of a preview
         var tally = StagedImportChildren.TallyOf(p);
@@ -165,6 +165,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
                 ["classification"] = Cut(row.Status, 30),
                 ["decision"] = row.Include && textRows is not { Include: false } ? StagedImportCommit.Include : "Exclude",
                 ["validationErrors"] = row.ErrorText(english),
+                ["validationErrorsFa"] = row.ErrorText(persian),
                 ["payloadJson"] = JsonSerializer.Serialize(payload, PemsJson.Options),
                 ["previewTitle"] = StagedImportRuns.Preview(Str(p["previewTitle"]), p, row.Values, texts),
                 ["previewSubtitle"] = StagedImportRuns.Preview(Str(p["previewSubtitle"]), p, row.Values, texts),

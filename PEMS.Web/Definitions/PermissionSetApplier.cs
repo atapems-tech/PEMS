@@ -54,7 +54,7 @@ public static class PermissionSetApplier
             var dot = name.IndexOf('.');
             db.Permissions.Add(new Permission
             {
-                Name = name, ResourceName = name[..dot], ActionName = name[(dot + 1)..], IsActive = true, CreatedDate = DateTime.Now,
+                Name = name, ResourceName = name[..dot], ActionName = name[(dot + 1)..], IsActive = true, CreatedDate = Clock.Now,
                 IsDestructive = On(p["destructive"]), Description = Text(p["description"] ?? p["title"], "en"),
             });
         }
@@ -86,7 +86,7 @@ public static class PermissionSetApplier
                         if (On(g["keepActive"]) && !existing.IsActive) { existing.IsActive = true; reactivated++; }
                         continue;
                     }
-                    stored[(role, permission)] = db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = role, PermissionId = permission, IsActive = true, CreatedDate = DateTime.Now }).Entity;
+                    stored[(role, permission)] = db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = role, PermissionId = permission, IsActive = true, CreatedDate = Clock.Now }).Entity;
                     added++;
                 }
             }
@@ -107,7 +107,7 @@ public static class PermissionSetApplier
                 var second = Str(pair["second"]);
                 if (!set.Gives(first) || !set.Gives(second)) { problems.Add($"permission-set {set.Key}: the separation of duties '{first}' / '{second}' names a permission the set does not declare; not added."); continue; }
                 if (!permissions.TryGetValue(first!, out var a) || !permissions.TryGetValue(second!, out var b) || !known.Add(Pair(a, b))) continue;
-                db.SoDPolicies.Add(new SoDPolicy { PermissionAId = a, PermissionBId = b, Description = Text(pair["description"], "fa"), IsActive = true, CreatedDate = DateTime.Now });
+                db.SoDPolicies.Add(new SoDPolicy { PermissionAId = a, PermissionBId = b, Description = Text(pair["description"], "fa"), IsActive = true, CreatedDate = Clock.Now });
                 added++;
             }
         await db.SaveChangesAsync(ct);
@@ -144,7 +144,7 @@ public static class PermissionSetApplier
         foreach (var ((roleId, permissionId), active) in wanted)
         {
             if (await db.RolePermissionGrants.AnyAsync(x => x.RoleId == roleId && x.PermissionId == permissionId, ct)) continue;
-            db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, PermissionId = permissionId, IsActive = active, CreatedDate = DateTime.Now });
+            db.RolePermissionGrants.Add(new RolePermissionGrant { RoleId = roleId, PermissionId = permissionId, IsActive = active, CreatedDate = Clock.Now });
             added++;
         }
         if (added > 0) await db.SaveChangesAsync(ct);

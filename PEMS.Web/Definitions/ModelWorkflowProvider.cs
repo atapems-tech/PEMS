@@ -234,7 +234,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var rows = new List<object>();
         if (part is null or "instance")
             rows.Add(new Dictionary<string, object?> { ["part"] = "instance", ["instanceId"] = id, ["status"] = current, ["stage"] = TitleOf(current), ["workflow"] = info?.Name, ["version"] = info?.Version, ["waitingFor"] = string.Join(", ", info?.WaitingFor ?? []),
-                ["warnings"] = string.Join(" | ", Warnings(flow.Status(current), info, openEntries ?? [], now ?? DateTime.UtcNow).Select(w => w.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")))) });
+                ["warnings"] = string.Join(" | ", Warnings(flow.Status(current), info, openEntries ?? [], now ?? Clock.UtcNow).Select(w => w.Resolve(CultureInfo.GetCultureInfo(fa ? "fa" : "en")))) });
         if (part is null or "stages")
         {
             var visited = history.SelectMany(h => new[] { h.GetValueOrDefault("from-status") as string, h.GetValueOrDefault("to-status") as string }).OfType<string>().ToHashSet(StringComparer.Ordinal);
@@ -252,7 +252,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
                     ["part"] = "stage", ["instanceId"] = id, ["key"] = s.Slug, ["label"] = s.Title(culture), ["state"] = state, ["order"] = order,
                     ["slaHours"] = s.SlaHours, ["escalationRole"] = s.EscalationRole,
                     ["due"] = due is { } d ? DateTime.SpecifyKind(d, DateTimeKind.Utc).ToString("o", CultureInfo.InvariantCulture) : null,
-                    ["overdue"] = ModelFlow.Overdue(due, now ?? DateTime.UtcNow),
+                    ["overdue"] = ModelFlow.Overdue(due, now ?? Clock.UtcNow),
                     ["waitingFor"] = s.Slug == current ? string.Join(", ", info?.WaitingFor ?? []) : "",   // SCRUM-1350
                 });
             }

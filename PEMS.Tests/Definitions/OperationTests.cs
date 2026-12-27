@@ -60,18 +60,11 @@ public sealed class OperationTests
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(allow(permission));
     }
 
-    private sealed class FakeAccess(PEMS.Application.DTOs.AccessDecision decision) : PEMS.Application.Interfaces.IAccessControlService
-    {
-        public PEMS.Application.DTOs.AccessControlRequest? Asked;
-        public Task<PEMS.Application.DTOs.AccessDecision> AuthorizeAsync(PEMS.Application.DTOs.AccessControlRequest request) { Asked = request; return Task.FromResult(decision); }
-        public Task<PEMS.Application.DTOs.AccessDecision> AuthorizeForRolesAsync(IEnumerable<string> roles, string resourceName, string actionName) => Task.FromResult(decision);
-    }
-
-    private static OperationInvokeAction Handler(Func<string?, bool>? allow = null, FakeAccess? access = null)
+    private static OperationInvokeAction Handler(Func<string?, bool>? allow = null)
     {
         var db = "op-" + Guid.NewGuid();
         using (var ctx = PemsDbContextFactory.CreateInMemory(db)) { ctx.Users.Add(new ApplicationUser { UserName = "hamid", NormalizedUserName = "HAMID", EmployeeId = 7 }); ctx.SaveChanges(); }
-        var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(allow ?? (_ => true))).AddScoped<IOpTestService, OpTestService>().AddSingleton<PEMS.Application.Interfaces.IAccessControlService>(access ?? new FakeAccess(PEMS.Application.DTOs.AccessDecision.Allow())).BuildServiceProvider();
+        var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(allow ?? (_ => true))).AddScoped<IOpTestService, OpTestService>().BuildServiceProvider();
         return new OperationInvokeAction(sp.GetRequiredService<IServiceScopeFactory>(), Catalog);
     }
 
@@ -164,86 +157,15 @@ public sealed class OperationTests
         Assert.Contains("wrong-source", handler.ValidateParameters(JsonNode.Parse("""{"model":"Test","action":"Bag","args":{"id":{"A":"field:x"}}}""")!.AsObject()).Select(e => e.Code));
     }
 
-    private const string GuardedFlag = """{"model":"Test","action":"Flag","guard":{"resource":"Production","action":"Approve","resourceId":"field:id","mode":"MODE"},"args":{"id":"field:id","on":"literal:true"}}""";
-
-    [Fact]
-    public async Task A_separation_of_duties_refusal_stops_the_action_before_the_service_and_shows_the_policys_own_message()
+    [Theory]
+    [InlineData("""{"model":"Test","action":"Flag","guard":{"resource":"Production","action":"Approve"},"args":{"id":"field:id","on":"literal:true"}}""")]
+    [InlineData("""{"model":"Test","action":"Flag","args":{"id":"field:id","on":"literal:true"},"precondition":{"model":"Test","action":"Flag","guard":{}}}""")]
+    public async Task An_action_with_a_check_this_version_does_not_have_is_refused(string parameters)
     {
-        var access = new FakeAccess(PEMS.Application.DTOs.AccessDecision.Deny(PEMS.Application.DTOs.AccessDecisionReason.DeniedBySoD, "You created this order."));
-        var handler = Handler(access: access);
         OpTestService.Last = "untouched";
-        var refused = await handler.ExecuteAsync(Invoke(GuardedFlag.Replace("MODE", "sod"), ("id", "5")), CancellationToken.None);
-        Assert.False(refused.Ok);
-        Assert.Equal("You created this order.", refused.FormError!.Resolve(new System.Globalization.CultureInfo("en")));
+        Assert.False((await Handler().ExecuteAsync(Invoke(parameters, ("id", "5"), ("on", "true")), CancellationToken.None)).Ok);
         Assert.Equal("untouched", OpTestService.Last);
-        Assert.Equal(("Production", "Approve", "5"), (access.Asked!.ResourceName, access.Asked.ActionName, access.Asked.ResourceId));
-    }
-
-    [Fact]
-    public async Task In_sod_mode_only_a_separation_of_duties_refusal_stops_the_action_but_strict_mode_stops_everything_but_an_explicit_allow()
-    {
-        var other = PEMS.Application.DTOs.AccessDecision.Deny(PEMS.Application.DTOs.AccessDecisionReason.DeniedByRole, "role");
-        Assert.True((await Handler(access: new FakeAccess(other)).ExecuteAsync(Invoke(GuardedFlag.Replace("MODE", "sod"), ("id", "5")), CancellationToken.None)).Ok);
-        OpTestService.Last = "untouched";
-        Assert.False((await Handler(access: new FakeAccess(other)).ExecuteAsync(Invoke(GuardedFlag.Replace("MODE", "strict"), ("id", "5")), CancellationToken.None)).Ok);
-        Assert.Equal("untouched", OpTestService.Last);
-        Assert.True((await Handler(access: new FakeAccess(PEMS.Application.DTOs.AccessDecision.Allow())).ExecuteAsync(Invoke(GuardedFlag.Replace("MODE", "strict"), ("id", "5")), CancellationToken.None)).Ok);
-    }
-
-    private sealed class FakePhaseAccess(bool allowed) : IRecordPhaseAccess
-    {
-        public List<string> Recorded = [];
-        public Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null)
-            => Task.FromResult(new PhaseDecision(allowed, allowed ? "OK" : "WO_PHASE", new PhaseText("Not allowed in this phase", "فاز مجاز نیست"), null, allowed ? 200 : 400));
-        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null)
-        { Recorded.Add($"{recordType}|{recordId}|{part}|{action}|{caller.EmployeeId}|{after}"); return Task.CompletedTask; }
-        public Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles) => Task.FromResult<PhasePage?>(null);
-    }
-
-    private static OperationInvokeAction HandlerWithPhases(FakePhaseAccess phases)
-    {
-        var db = "op-" + Guid.NewGuid();
-        using (var ctx = PemsDbContextFactory.CreateInMemory(db)) { ctx.Users.Add(new ApplicationUser { UserName = "hamid", NormalizedUserName = "HAMID", EmployeeId = 7 }); ctx.SaveChanges(); }
-        var sp = new ServiceCollection().AddScoped(_ => PemsDbContextFactory.CreateInMemory(db)).AddSingleton<IDefinitionAccess>(new Access(_ => true)).AddScoped<IOpTestService, OpTestService>()
-            .AddSingleton<IRecordPhaseAccess>(phases).BuildServiceProvider();
-        return new OperationInvokeAction(sp.GetRequiredService<IServiceScopeFactory>(), Catalog);
-    }
-
-    private const string PhaseFlagJson = """{"model":"Test","action":"Flag","phaseGuard":{"recordType":"desk.ticket","part":"Schedule","action":"Edit","recordId":"field:id","audit":"On={on}; Id={id}"},"args":{"id":"field:id","on":"literal:true"}}""";
-
-    [Fact]
-    public async Task The_phase_guard_stops_the_action_before_the_service_with_its_own_message_and_records_the_change_after_a_success()
-    {
-        var denied = new FakePhaseAccess(false);
-        OpTestService.Last = "untouched";
-        var refused = await HandlerWithPhases(denied).ExecuteAsync(Invoke(PhaseFlagJson, ("id", "9")), CancellationToken.None);
-        Assert.False(refused.Ok);
-        Assert.Equal("Not allowed in this phase", refused.FormError!.Resolve(new System.Globalization.CultureInfo("en")));
-        Assert.Equal("untouched", OpTestService.Last);
-        Assert.Empty(denied.Recorded);
-
-        var allowed = new FakePhaseAccess(true);
-        Assert.True((await HandlerWithPhases(allowed).ExecuteAsync(Invoke(PhaseFlagJson, ("id", "9")), CancellationToken.None)).Ok);
-        Assert.Equal("flag 9 True", OpTestService.Last);
-        Assert.Equal(["desk.ticket|9|Schedule|Edit|7|On=True; Id=9"], allowed.Recorded);           // the audit text is filled from the service arguments
-
-        var rule = new FakePhaseAccess(true);
-        Assert.False((await HandlerWithPhases(rule).ExecuteAsync(Invoke(PhaseFlagJson.Replace("\"id\":\"field:id\",\"on\"", "\"id\":\"literal:0\",\"on\""), ("id", "9")), CancellationToken.None)).Ok);
-        Assert.Empty(rule.Recorded);                                                    // a service refusal records nothing
-    }
-
-    [Fact]
-    public void A_phase_guard_is_checked_at_load()
-    {
-        var handler = Handler();
-        JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();
-        Assert.Empty(handler.ValidateParameters(P(PhaseFlagJson)));
-        Assert.Contains("wrong-guard", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","phaseGuard":{"recordType":"desk.ticket","part":"No pe","action":"Edit","recordId":"field:id"}}""")).Select(e => e.Code));
-        Assert.Contains("wrong-guard", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","phaseGuard":{"recordType":"desk.ticket","part":"Schedule","action":"Fly","recordId":"field:id"}}""")).Select(e => e.Code));
-        Assert.Contains("wrong-guard", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","phaseGuard":{"part":"Schedule","action":"Edit","recordId":"field:id"}}""")).Select(e => e.Code));   // the model is named
-        Assert.Contains("wrong-guard", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","phaseGuard":"Schedule"}""")).Select(e => e.Code));
-        Assert.Contains("wrong-source", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","phaseGuard":{"recordType":"desk.ticket","part":"Schedule","action":"Edit","recordId":"7"}}""")).Select(e => e.Code));
-        Assert.Contains("unknown-parameter", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","phaseGuard":{"recordType":"desk.ticket","part":"Schedule","action":"Edit","recordId":"field:id","skip":"yes"}}""")).Select(e => e.Code));
+        Assert.Contains("unknown-property", Handler().ValidateParameters(JsonNode.Parse(parameters)!.AsObject()).Select(e => e.Code));
     }
 
     [Fact]
@@ -255,18 +177,6 @@ public sealed class OperationTests
         Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Flag","args":{"id":"field:id","on":"field:attended"}}""", ("id", "3"), ("attended", "False")), CancellationToken.None)).Ok);
         Assert.Equal("flag 3 False", OpTestService.Last);
         Assert.True((await handler.ExecuteAsync(Invoke("""{"model":"Test","action":"Bag","args":{"id":"field:id"}}""", ("id", "3"), ("by", "")), CancellationToken.None)).Ok);
-    }
-
-    [Fact]
-    public void A_guard_is_checked_at_load()
-    {
-        var handler = Handler();
-        JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();
-        Assert.Empty(handler.ValidateParameters(P(GuardedFlag.Replace("MODE", "sod"))));
-        Assert.Contains("wrong-guard", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","guard":{"action":"Approve"}}""")).Select(e => e.Code));
-        Assert.Contains("wrong-guard", handler.ValidateParameters(P(GuardedFlag.Replace("MODE", "maybe"))).Select(e => e.Code));
-        Assert.Contains("unknown-parameter", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","guard":{"resource":"A","action":"B","bypass":"x"}}""")).Select(e => e.Code));
-        Assert.Contains("wrong-source", handler.ValidateParameters(P("""{"model":"Test","action":"Flag","guard":{"resource":"A","action":"B","resourceId":"x"}}""")).Select(e => e.Code));
     }
 
     [Fact]

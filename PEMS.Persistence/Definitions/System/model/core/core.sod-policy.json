@@ -21,11 +21,7 @@
       { "slug": "permission-b", "type": "lookup", "title": { "en": "Permission B", "fa": "مجوز دوم" }, "target": "core.permission", "required": true },
       { "slug": "description", "maxLength": 500 }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] } },
     "form": {
       "sod-policies-create": {
         "title": { "en": "New separation policy", "fa": "سیاست تفکیک وظایف جدید" },

@@ -359,7 +359,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -1607,11 +1607,11 @@
         "title": { "en": "Retry the routing", "fa": "تلاش مجدد مسیریابی" },
         "submitLabel": { "en": "Retry", "fa": "تلاش مجدد" },
         "openIn": "dialog",
+        "step": "retry-routing",
         "save": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "success": { "en": "The routing was retried.", "fa": "مسیریابی دوباره انجام شد." },
-          "redirect": "/p/pc-request-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:retry-routing" } }]
+          "redirect": "/p/pc-request-details?id={id}"
         },
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true }]
       }

@@ -23,7 +23,7 @@
       { "slug": "high", "type": "decimal", "title": { "en": "High threshold", "fa": "آستانه‌ی بالا" }, "required": true, "default": 0.85, "min": 0, "max": 1 },
       { "slug": "medium", "type": "decimal", "title": { "en": "Medium threshold", "fa": "آستانه‌ی متوسط" }, "required": true, "default": 0.5, "min": 0, "max": 1 }
     ],
-    "access": { "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"], "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
+    "access": { "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
     "list": {
       "routing-confidence": {
         "description": { "en": "AI confidence thresholds list (page definition)", "fa": "فهرست آستانه‌های اطمینان هوش مصنوعی (تعریف صفحه)" },

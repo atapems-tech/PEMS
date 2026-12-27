@@ -26,7 +26,7 @@ public sealed class FormOptionsController(DefinitionPipeline pipeline, FormOptio
             User.Claims.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToList(), currentUser.UserName, values);
         var form = await pipeline.RunAsync(request, ct);
         if (form.Status == PipelineStatus.Forbidden) return Forbid();
-        var asked = (form.Resolved?.Payload["fields"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(f => EntityJson.Str(f["name"]) == field)?.Deserialize<FieldDescriptor>(PemsJson.Options);
+        var asked = (form.Resolved?.Payload["fields"] as JsonArray)?.OfType<JsonObject>().FirstOrDefault(f => JsonText.Str(f["name"]) == field)?.Deserialize<FieldDescriptor>(PemsJson.Options);
         if (asked is not { Searched: true }) return NotFound();
         var found = await options.SearchAsync(key, asked, request, new OptionSearch(q, Math.Clamp(page, 1, OptionSearch.MaxPage)), ct);
         return Json(Answer(found, page));

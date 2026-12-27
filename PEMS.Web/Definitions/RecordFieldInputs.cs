@@ -35,11 +35,11 @@ public static class FieldNormalize
         var steps = new List<NormalizeStep>();
         foreach (var item in list)
         {
-            if (EntityJson.Str(item) is { } kind && Kinds.Contains(kind, StringComparer.Ordinal)) steps.Add(new NormalizeStep(kind));
+            if (Str(item) is { } kind && Kinds.Contains(kind, StringComparer.Ordinal)) steps.Add(new NormalizeStep(kind));
             else if (item is JsonObject o && o.Count == 1 && o["cut"] is JsonValue v && v.TryGetValue<int>(out var n) && n is >= 1 and <= MaxCut) steps.Add(new NormalizeStep("cut", n));
-            else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && EntityJson.Str(pair[0]) is { Length: >= 1 and <= 20 } find && pair[1] is JsonValue && EntityJson.Str(pair[1]) is { Length: <= 20 } put)
+            else if (item is JsonObject r && r.Count == 1 && r["replace"] is JsonArray { Count: 2 } pair && Str(pair[0]) is { Length: >= 1 and <= 20 } find && pair[1] is JsonValue && Str(pair[1]) is { Length: <= 20 } put)
                 steps.Add(new NormalizeStep("replace", 0, find, put));   // SCRUM-1250 (ERP round 1): { "replace": [" ", "_"] }: every "from" becomes "to"
-            else if (item is JsonObject l && l.Count == 1 && EntityJson.Str(l["list"]) is { Length: 1 } separator)
+            else if (item is JsonObject l && l.Count == 1 && Str(l["list"]) is { Length: 1 } separator)
                 steps.Add(new NormalizeStep("list", 0, separator, separator + " "));   // SCRUM-1398: { "list": "," }: the entries of a list, trimmed, each once
             else return null;
         }
@@ -53,9 +53,9 @@ public static class FieldNormalize
         var cases = new List<(IReadOnlyDictionary<string, string>, string)>();
         foreach (var item in list)
         {
-            if (item is not JsonObject { Count: 2 } o || o["when"] is not JsonObject { Count: > 0 } when || EntityJson.Str(o["numbering"]) is not { } pattern || !RecordNumbers.IsComposed(pattern) || when.Any(w => EntityJson.Str(w.Value) is null))
+            if (item is not JsonObject { Count: 2 } o || o["when"] is not JsonObject { Count: > 0 } when || Str(o["numbering"]) is not { } pattern || !RecordNumbers.IsComposed(pattern) || when.Any(w => Str(w.Value) is null))
                 return null;
-            cases.Add((when.ToDictionary(w => w.Key, w => EntityJson.Str(w.Value)!, StringComparer.Ordinal), pattern));
+            cases.Add((when.ToDictionary(w => w.Key, w => Str(w.Value)!, StringComparer.Ordinal), pattern));
         }
         return cases;
     }
@@ -65,7 +65,7 @@ public static class FieldNormalize
     {
         if (f["normalize"] is { } normalize && (type != "text" || Parse(normalize) is null))
             errors.WrongType(at + "/normalize", $"normalize is a list of 1 to {MaxSteps} steps on a text field: {string.Join(", ", Kinds)} or {{ \"cut\": 1..{MaxCut} }} or {{ \"replace\": [from, to] }} or {{ \"list\": \",\" }}.");
-        if (f["sanitize"] is { } sanitize && (type != "text" || EntityJson.Str(sanitize) != RichText))
+        if (f["sanitize"] is { } sanitize && (type != "text" || Str(sanitize) != RichText))
             errors.WrongType(at + "/sanitize", $"sanitize is \"{RichText}\", on a text field.");
         if (f["derived"] is { } derived && !IsYesNo(derived))   // SCRUM-1080
             errors.WrongType(at + "/derived", "derived is true or false: false leaves the field out of the model's derived pages, forms and exports.");
@@ -73,15 +73,15 @@ public static class FieldNormalize
             errors.WrongType(at + "/clampInsteadOfRefuse", "clampInsteadOfRefuse is true or false, on a number or decimal field with min or max.");
         if (f["defaultInsteadOfRefuse"] is { } fallback && (fallback is not JsonValue fv || !fv.TryGetValue<bool>(out _) || f["default"] is not JsonValue || f["clampInsteadOfRefuse"] is not null))
             errors.WrongType(at + "/defaultInsteadOfRefuse", "defaultInsteadOfRefuse is true or false, on a field with a default and without clampInsteadOfRefuse.");
-        if (f["numberingWhen"] is { } cases && (type != "text" || f["numbering"] is null || NumberingCases(cases) is not { } read || read.Any(c => c.When.Keys.Any(k => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == k))
-            || RecordNumbers.Problem(c.Numbering, n => EntityJson.Str(fields.OfType<JsonObject>().FirstOrDefault(o => EntityJson.Str(o["slug"]) == n)?["type"]), withId: false) is not null)))   // SCRUM-1130
+        if (f["numberingWhen"] is { } cases && (type != "text" || f["numbering"] is null || NumberingCases(cases) is not { } read || read.Any(c => c.When.Keys.Any(k => !fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == k))
+            || RecordNumbers.Problem(c.Numbering, n => Str(fields.OfType<JsonObject>().FirstOrDefault(o => Str(o["slug"]) == n)?["type"]), withId: false) is not null)))   // SCRUM-1130
             errors.WrongType(at + "/numberingWhen", "numberingWhen is a list of 1 to 5 { when: { field: value }, numbering } on a numbered text field; a numbering there is a composed pattern over fields of the model.");
         if (f["numberingScope"] is { } numberingScope)
         {
-            if (type != "text" || EntityJson.Str(f["numbering"]) is not { } pattern || !RecordNumbering.ModelPattern.IsMatch(pattern) || NumberingScope(numberingScope) is not { } counted)
+            if (type != "text" || Str(f["numbering"]) is not { } pattern || !RecordNumbering.ModelPattern.IsMatch(pattern) || NumberingScope(numberingScope) is not { } counted)
                 errors.WrongType(at + "/numberingScope", "numberingScope is a list of 1 to 4 other fields of the model, on a text field whose numbering ends with {seq:N}.");
             else
-                foreach (var name in counted.Where(s => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == s) || s == EntityJson.Str(f["slug"])))
+                foreach (var name in counted.Where(s => !fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == s) || s == Str(f["slug"])))
                     errors.UnknownField(at + "/numberingScope", $"'{name}' is not another field of the model.");
         }
         if (f["default"] is JsonObject def)
@@ -90,7 +90,7 @@ public static class FieldNormalize
             if (type is not ("number" or "decimal") || scope is null || def.Count != 1)
                 errors.WrongType(at + "/default", "An object default is { \"next\": { \"scope\": [ fields ] } } on a number or decimal field: the next order number in the scope.");
             else
-                foreach (var name in scope.Where(s => !fields.OfType<JsonObject>().Any(o => EntityJson.Str(o["slug"]) == s) || s == EntityJson.Str(f["slug"])))
+                foreach (var name in scope.Where(s => !fields.OfType<JsonObject>().Any(o => Str(o["slug"]) == s) || s == Str(f["slug"])))
                     errors.UnknownField(at + "/default/next/scope", $"'{name}' is not another field of the model.");
         }
     }
@@ -99,7 +99,7 @@ public static class FieldNormalize
     public static IReadOnlyList<string>? NumberingScope(JsonNode? node)
     {
         if (node is not JsonArray list || list.Count is 0 or > 4) return null;
-        var names = list.Select(EntityJson.Str).ToList();
+        var names = list.Select(Str).ToList();
         return names.All(Slug.IsValid) && names.Distinct(StringComparer.Ordinal).Count() == names.Count ? names!.ToList<string>() : null;
     }
 
@@ -109,7 +109,7 @@ public static class FieldNormalize
         if (node is not JsonObject o || o["next"] is not JsonObject next || next.Any(p => p.Key != "scope")) return null;
         if (next["scope"] is null) return [];
         if (next["scope"] is not JsonArray list || list.Count > 4) return null;
-        var names = list.Select(EntityJson.Str).ToList();
+        var names = list.Select(Str).ToList();
         return names.All(Slug.IsValid) ? names!.ToList<string>() : null;
     }
 
@@ -193,7 +193,7 @@ public static class FieldCodecs
 
     public static void Validate(JsonObject f, string? type, string at, List<DefinitionFieldError> errors)
     {
-        if (f["codec"] is { } codec && (type != "text" || !Keys.Contains(EntityJson.Str(codec) ?? "", StringComparer.Ordinal)))
+        if (f["codec"] is { } codec && (type != "text" || !Keys.Contains(Str(codec) ?? "", StringComparer.Ordinal)))
             errors.Add(new(at + "/codec", "unknown-codec", "Def_Err_Type", $"codec is one of {string.Join(", ", Keys)}, on a text field."));
     }
 
@@ -209,7 +209,7 @@ public static class FieldCodecs
                 : codec.Encode(text);
             if (refusal is not null)
             {
-                var formField = (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => EntityJson.Str(m.Value) == field.Name).Key;
+                var formField = (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => Str(m.Value) == field.Name).Key;
                 return formField is null ? ActionOutcome.Refused(refusal) : ActionOutcome.Refused(formField, refusal);
             }
             row[field.Name] = stored;

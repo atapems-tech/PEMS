@@ -27,7 +27,7 @@ public static class RecordRowFind
     {
         if (parameters[Find] is { } findNode)
         {
-            if (CatalogInputs.Of("update-where.find").Fit(findNode) is not { } find || !Slug.IsValid(EntityJson.Str(find["source"]))
+            if (CatalogInputs.Of("update-where.find").Fit(findNode) is not { } find || !Slug.IsValid(Str(find["source"]))
                 || find["params"] is not JsonObject { Count: > 0 and <= MaxParams } asked || asked.Any(p => !RecordSql.IsName(p.Key)))
                 errors.WrongType("/" + Find, $"find is {{ source: a grid data source key, params: 1 to {MaxParams} request parameters, each an expression over values and row }}.");
             else foreach (var (name, node) in asked) errors.ExpectExpression(node, ParamRoots, $"/{Find}/params/{name}", "An expression is expected.");
@@ -55,7 +55,7 @@ public static class RecordRowFind
         foreach (var (name, node) in find["params"] as JsonObject ?? [])
         {
             object? result;
-            try { result = ExpressionCompiler.Compile(EntityJson.Str(node) ?? "", ParamRoots).Evaluate(context); }
+            try { result = ExpressionCompiler.Compile(Str(node) ?? "", ParamRoots).Evaluate(context); }
             catch (ExpressionException) { return null; }
             if (RecordPosting.Text(result) is { Length: > 0 } text) asked.Add(new(name, text));
         }
@@ -74,10 +74,10 @@ public static class RecordRowFind
     {
         IReadOnlyDictionary<string, object?> none = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (parameters[Find] is not JsonObject find) return none;
-        if (Asked(find, values, row, DateTime.Now) is not { } asked) return null;
+        if (Asked(find, values, row, Clock.Now) is not { } asked) return null;
         if (asked.Count == 0) return none;
         asked.Add(new("pageSize", "1"));
-        var result = await services.GetRequiredService<DataSourceExecutor>().QueryAsync(EntityJson.Str(find["source"]) ?? "", asked, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct);
+        var result = await services.GetRequiredService<DataSourceExecutor>().QueryAsync(Str(find["source"]) ?? "", asked, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct);
         return result.Status == DataStatus.Ok && result.Items?.FirstOrDefault() is IReadOnlyDictionary<string, object?> first ? first : none;
     }
 }

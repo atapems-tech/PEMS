@@ -47,10 +47,7 @@
       { "slug": "unit-name", "title": { "fa": "واحد درخواست‌کننده", "en": "Requesting unit" }, "maxLength": 150 },
       { "slug": "state", "type": "lookup", "title": { "fa": "وضعیت", "en": "State" }, "target": "supply.code" }
     ],
-    "access": {
-      "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Plan" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Plan" }, "derived": "read" },
     "list": {
       "page": "/p/supply-plan-packages",
       "supply-plan-packages": {

@@ -23,7 +23,7 @@ public static class GridOverlaps
 
     private static IEnumerable<DefinitionFieldError> Validate(JsonObject overlap, string at)
     {
-        foreach (var name in Known.Unknown(overlap)) yield return new($"{at}/{name}", "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a property of an overlap column.");
+        foreach (var name in Known.Unknown(overlap)) yield return DefinitionFieldError.Unknown($"{at}/{name}", $"'{name}' is not a property of an overlap column.");
         if (overlap[Over] is { } over && Str(over) is not (All or Page)) yield return new($"{at}/{Over}", "wrong-type", "Def_Err_Type", "over is all (every row the list holds) or page (the default).");
     }
 

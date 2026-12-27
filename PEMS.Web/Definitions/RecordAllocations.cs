@@ -90,8 +90,8 @@ public static class RecordAllocations
         var (en, fa) = DefaultTexts[key];
         if (effect["texts"]?[key] is JsonObject own)
         {
-            en = EntityJson.Str(own["en"]) ?? EntityJson.Str(own["fa"]) ?? en;
-            fa = EntityJson.Str(own["fa"]) ?? EntityJson.Str(own["en"]) ?? fa;
+            en = Str(own["en"]) ?? Str(own["fa"]) ?? en;
+            fa = Str(own["fa"]) ?? Str(own["en"]) ?? fa;
         }
         foreach (var (name, value) in fill)
         {
@@ -108,7 +108,7 @@ public static class RecordAllocations
         bool Model(JsonNode? node) => IsModelName(node);
         void Expression(JsonNode? node, string pointer)
         {
-            if (EntityJson.Str(node) is not { Length: > 0 } text) { Required("An expression over " + string.Join(", ", Roots) + ".", pointer); return; }
+            if (Str(node) is not { Length: > 0 } text) { Required("An expression over " + string.Join(", ", Roots) + ".", pointer); return; }
             try { ExpressionCompiler.Compile(text, Roots); }
             catch (ExpressionException e) { errors.Add(new(at + pointer, "expression", "Def_Err_Expression", "Not a valid expression over " + string.Join(", ", Roots) + ": " + e.Message)); }
         }
@@ -125,15 +125,15 @@ public static class RecordAllocations
         void Lines(JsonObject? lines, string pointer, bool quantity)
         {
             if (lines is null || !Model(lines["model"])) Required("The child model as module.model.", pointer + "/model");
-            if (!Slug.IsValid(EntityJson.Str(lines?["parent"]))) Required("The child's lookup to this record (a slug).", pointer + "/parent");
+            if (!Slug.IsValid(Str(lines?["parent"]))) Required("The child's lookup to this record (a slug).", pointer + "/parent");
             if (lines?["where"] is not (null or JsonObject)) errors.WrongType(at + pointer + "/where", "where is an object of fixed values.");
             if (quantity) Expression(lines?["quantity"], pointer + "/quantity");
         }
 
-        var kind = EntityJson.Str(effect["kind"]);
+        var kind = Str(effect["kind"]);
         if (kind == "settle")
         {
-            if (!Slug.IsValid(EntityJson.Str(effect["to"]))) Required("settle names the status the record lands in (a slug).", "/to");
+            if (!Slug.IsValid(Str(effect["to"]))) Required("settle names the status the record lands in (a slug).", "/to");
             var none = effect["none"] as JsonObject;
             Lines(none, "/none", false);
             Expression(none?["when"], "/none/when");
@@ -147,16 +147,16 @@ public static class RecordAllocations
             if (balance["match"] is not JsonObject { Count: > 0 } match) Required("match: a field of the balance row to an expression.", "/balance/match");
             else Values(match, "/balance/match");
             foreach (var name in new[] { "onHand", "reserved" })
-                if (!Slug.IsValid(EntityJson.Str(balance[name]))) Required($"{name} names a number field of the balance model.", "/balance/" + name);
+                if (!Slug.IsValid(Str(balance[name]))) Required($"{name} names a number field of the balance model.", "/balance/" + name);
         }
         if (effect["allocation"] is not JsonObject allocation) Required("allocation names the allocation model and its fields.", "/allocation");
         else
         {
             if (!Model(allocation["model"])) Required("The allocation model as module.model.", "/allocation/model");
             foreach (var name in new[] { "line", "parent", "quantity", "consumed", "status" })
-                if (!Slug.IsValid(EntityJson.Str(allocation[name]))) Required($"{name} names a field of the allocation model.", "/allocation/" + name);
+                if (!Slug.IsValid(Str(allocation[name]))) Required($"{name} names a field of the allocation model.", "/allocation/" + name);
             foreach (var name in new[] { "active", "partial", "full", "released" })
-                if (EntityJson.Str(allocation["statuses"]?[name]) is not { Length: > 0 }) Required($"statuses.{name} is the stored text of that allocation status.", "/allocation/statuses/" + name);
+                if (Str(allocation["statuses"]?[name]) is not { Length: > 0 }) Required($"statuses.{name} is the stored text of that allocation status.", "/allocation/statuses/" + name);
             Values(allocation["values"], "/allocation/values");
         }
         if (effect["ledger"] is JsonObject ledger)
@@ -164,7 +164,7 @@ public static class RecordAllocations
             if (!Model(ledger["model"])) Required("The ledger model as module.model.", "/ledger/model");
             Values(ledger["values"], "/ledger/values");
         }
-        if (kind == "consume" && !Slug.IsValid(EntityJson.Str(effect["lines"]?["issued"]))) Required("lines.issued names the line's field that counts what was taken.", "/lines/issued");
+        if (kind == "consume" && !Slug.IsValid(Str(effect["lines"]?["issued"]))) Required("lines.issued names the line's field that counts what was taken.", "/lines/issued");
     }
 
     // ------------------------------------------------------------------ the run
@@ -197,7 +197,7 @@ public static class RecordAllocations
     private static int? Whole(object? value) => value is null or DBNull ? null : Convert.ToInt32(value, CultureInfo.InvariantCulture);
 
     private static object? Evaluate(string expression, Dictionary<string, object?> roots)
-        => ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(roots, DateTime.Now));
+        => ExpressionCompiler.Compile(expression, Roots).Evaluate(new ExpressionContext(roots, Clock.Now));
 
     /// <summary>One effect of these kinds inside the step's transaction; null when it is done, else the refusal (the step is undone).</summary>
     public static async Task<ActionOutcome?> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, Dictionary<string, object?> row, RecordField statusField, JsonObject effect,
@@ -208,7 +208,7 @@ public static class RecordAllocations
         var run = new Run(services, db, services.GetRequiredService<RecordTypeRegistry>(), effect, type, id, record, invocation, user, ct);
         try
         {
-            return EntityJson.Str(effect["kind"]) switch
+            return Str(effect["kind"]) switch
             {
                 "allocate" => await AllocateAsync(run),
                 "consume" => await ConsumeAsync(run),
@@ -221,12 +221,12 @@ public static class RecordAllocations
         catch (GridQueryException) { return NotSetUp; }
     }
 
-    private static async Task<RecordType?> ModelAsync(Run run, JsonNode? spec) => await run.Registry.GetAsync(EntityJson.Str(spec?["model"]), run.Ct) is { IsModel: true } model ? model : null;
+    private static async Task<RecordType?> ModelAsync(Run run, JsonNode? spec) => await run.Registry.GetAsync(Str(spec?["model"]), run.Ct) is { IsModel: true } model ? model : null;
 
     /// <summary>The child rows of the record (their where, by id), at most <see cref="MaxLines"/>; null when the lines are not set up or too many.</summary>
     private static async Task<(RecordType Model, List<Dictionary<string, object?>> Rows)?> LinesAsync(Run run, JsonObject? spec, bool filtered = true)
     {
-        if (await ModelAsync(run, spec) is not { } model || EntityJson.Str(spec?["parent"]) is not { } parent || model.Field(parent) is null) return null;
+        if (await ModelAsync(run, spec) is not { } model || Str(spec?["parent"]) is not { } parent || model.Field(parent) is null) return null;
         var parameters = new List<object?>();
         var filter = new RecordFilter(model, parameters);
         if (filtered) filter.Fixed(spec?["where"] as JsonObject, run.Invocation.UserName);
@@ -254,9 +254,9 @@ public static class RecordAllocations
     private static async Task<AllocationSpec?> AllocationAsync(Run run)
     {
         if (run.Effect["allocation"] is not JsonObject spec || await ModelAsync(run, spec) is not { } model) return null;
-        var names = new[] { "line", "parent", "quantity", "consumed", "status" }.Select(n => EntityJson.Str(spec[n])).ToArray();
+        var names = new[] { "line", "parent", "quantity", "consumed", "status" }.Select(n => Str(spec[n])).ToArray();
         if (names.Any(n => n is null || model.Field(n) is null)) return null;
-        var statuses = new[] { "active", "partial", "full", "released" }.ToDictionary(s => s, s => EntityJson.Str(spec["statuses"]?[s]) ?? "", StringComparer.Ordinal);
+        var statuses = new[] { "active", "partial", "full", "released" }.ToDictionary(s => s, s => Str(spec["statuses"]?[s]) ?? "", StringComparer.Ordinal);
         return statuses.Values.Any(v => v.Length == 0) ? null : new AllocationSpec(model, names[0]!, names[1]!, names[2]!, names[3]!, names[4]!, statuses, spec["values"] as JsonObject);
     }
 
@@ -283,7 +283,7 @@ public static class RecordAllocations
         filter.Fixed(spec["where"] as JsonObject, run.Invocation.UserName);
         foreach (var (name, expression) in match)
         {
-            if (model.Field(name) is not { } field || EntityJson.Str(expression) is not { } text) return (null, null, NotSetUp);
+            if (model.Field(name) is not { } field || Str(expression) is not { } text) return (null, null, NotSetUp);
             var value = Evaluate(text, context);
             var converted = value is null ? null : RecordValues.Convert(field, Shown(value), run.Invocation.UserName);
             if (converted is EntityJson.NotConvertible) return (null, null, NotSetUp);
@@ -333,9 +333,9 @@ public static class RecordAllocations
                 ? $"{RecordSql.Column(model, onHandName)} - {RecordSql.Column(model, reservedName)} >= {P(reservedDelta)}"
                 : $"{RecordSql.Column(model, reservedName)} + {P(reservedDelta)} >= 0");
         }
-        if (EntityJson.Str(spec["stamp"]) is { } stamp && model.Field(stamp) is not null)
+        if (Str(spec["stamp"]) is { } stamp && model.Field(stamp) is not null)
         {
-            var now = DateTime.Now;
+            var now = Clock.Now;
             set.Add($"{ModelAdoptions.WriteColumn(model, stamp, now).Column} = {P(now)}");
             changes[stamp] = now;
         }
@@ -346,7 +346,7 @@ public static class RecordAllocations
     }
 
     /// <summary>The field of the model that a property of a definition names; null when it names none.</summary>
-    private static string? FieldOf(RecordType model, JsonObject? spec, string property) => EntityJson.Str(spec?[property]) is { } name && model.Field(name) is not null ? name : null;
+    private static string? FieldOf(RecordType model, JsonObject? spec, string property) => Str(spec?[property]) is { } name && model.Field(name) is not null ? name : null;
 
     /// <summary>Changes a row that was read by the step; null when it is written, else the refusal.</summary>
     private static Task<ActionOutcome?> ChangeAsync(Run run, RecordType model, Dictionary<string, object?> row, Dictionary<string, object?> changes)
@@ -363,7 +363,7 @@ public static class RecordAllocations
         }
         foreach (var (slug, node) in values ?? [])
         {
-            if (target.Field(slug) is not { } field || EntityJson.Str(node) is not { } expression) return null;
+            if (target.Field(slug) is not { } field || Str(node) is not { } expression) return null;
             var result = Evaluate(expression, context);
             var text = result switch
             {
@@ -389,7 +389,7 @@ public static class RecordAllocations
     private static async Task<ActionOutcome?> AllocateAsync(Run run)
     {
         var linesSpec = run.Effect["lines"] as JsonObject;
-        if (await LinesAsync(run, linesSpec) is not { } lines || await AllocationAsync(run) is not { } spec || EntityJson.Str(linesSpec?["quantity"]) is not { } quantity)
+        if (await LinesAsync(run, linesSpec) is not { } lines || await AllocationAsync(run) is not { } spec || Str(linesSpec?["quantity"]) is not { } quantity)
             return NotSetUp;
         var lineIds = lines.Rows.Select(l => Whole(l["id"]) ?? 0).ToList();
         var existing = (await AllocationsAsync(run, spec, lineIds, false, [spec.Statuses["released"]], true)).Select(spec.Of).ToList();
@@ -422,7 +422,7 @@ public static class RecordAllocations
     {
         var linesSpec = run.Effect["lines"] as JsonObject;
         if (await LinesAsync(run, linesSpec) is not { } lines || await LinesAsync(run, linesSpec, false) is not { } every || await AllocationAsync(run) is not { } spec) return NotSetUp;
-        if (EntityJson.Str(linesSpec?["quantity"]) is not { } quantity || FieldOf(lines.Model, linesSpec, "issued") is not { } issuedName) return NotSetUp;
+        if (Str(linesSpec?["quantity"]) is not { } quantity || FieldOf(lines.Model, linesSpec, "issued") is not { } issuedName) return NotSetUp;
         var live = await AllocationsAsync(run, spec, every.Rows.Select(l => Whole(l["id"]) ?? 0).ToList(), true, [spec.Statuses["active"], spec.Statuses["partial"]], false);
 
         // an allocation from before the lines were tracked goes to the one line with the same values; none or several: refused, never guessed
@@ -430,7 +430,7 @@ public static class RecordAllocations
             foreach (var orphan in live.Where(a => a.GetValueOrDefault(spec.Line) is null))
             {
                 bool Fits(Dictionary<string, object?> line)
-                    => orphans.All(o => Shown(orphan.GetValueOrDefault(o.Key)) == Shown(line.GetValueOrDefault(EntityJson.Str(o.Value) ?? "")));
+                    => orphans.All(o => Shown(orphan.GetValueOrDefault(o.Key)) == Shown(line.GetValueOrDefault(Str(o.Value) ?? "")));
                 var fits = lines.Rows.Where(Fits).ToList();
                 if (fits.Count != 1) return run.Refuse("orphan", ("item", orphan.GetValueOrDefault(orphans.First().Key)));
                 var changes = new Dictionary<string, object?>(StringComparer.Ordinal) { [spec.Line] = Whole(fits[0]["id"]) };
@@ -487,7 +487,7 @@ public static class RecordAllocations
 
     /// <summary>The posted value an effect names as <c>"only": "param:line"</c> / <c>"amount": "param:quantity"</c>; null when it names none or nothing was posted.</summary>
     private static string? Posted(Run run, string property)
-        => EntityJson.Str(run.Effect[property]) is { } named && named.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)
+        => Str(run.Effect[property]) is { } named && named.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)
             && run.Invocation.Values.GetValueOrDefault(named[ModelFlows.PostedPrefix.Length..]) is { } text && !string.IsNullOrWhiteSpace(text) ? text.Trim() : null;
 
     private static async Task<ActionOutcome?> ReleaseAsync(Run run)
@@ -515,10 +515,10 @@ public static class RecordAllocations
     private static async Task<ActionOutcome?> SettleAsync(Run run, Dictionary<string, object?> row, RecordField statusField)
     {
         var none = run.Effect["none"] as JsonObject;
-        if (EntityJson.Str(run.Effect["to"]) is not { } to || await LinesAsync(run, none) is not { } lines || EntityJson.Str(none?["when"]) is not { } when)
+        if (Str(run.Effect["to"]) is not { } to || await LinesAsync(run, none) is not { } lines || Str(none?["when"]) is not { } when)
             return NotSetUp;
         var condition = ExpressionCompiler.Compile(when, Roots);
-        if (lines.Rows.Any(line => condition.EvaluateCondition(new ExpressionContext(run.Context(line, null, null, null), DateTime.Now)))) return null;
+        if (lines.Rows.Any(line => condition.EvaluateCondition(new ExpressionContext(run.Context(line, null, null, null), Clock.Now)))) return null;
         if (row.GetValueOrDefault(statusField.Name) as string == to) return null;
         var (column, stored) = ModelAdoptions.WriteColumn(run.Type, statusField.Name, to);
         await RecordAudit.UpdateAsync(run.Db, run.Type, $"{column} = @p0", $"{RecordSql.Sys(run.Type, "id")} = @p1", [stored, run.Id],

@@ -77,8 +77,8 @@ public sealed partial class RecordSets
         if (node is not JsonObject set) return [];
         var read = Named(Expressions(set), "sets", out _);
         read.UnionWith(From(set));
-        if (EntityJson.Str((set["by"] as JsonObject)?["set"]) is { } by) read.Add(by);
-        foreach (var (_, join) in set["join"] as JsonObject ?? []) if (EntityJson.Str((join as JsonObject)?["set"]) is { } joined) read.Add(joined);
+        if (Str((set["by"] as JsonObject)?["set"]) is { } by) read.Add(by);
+        foreach (var (_, join) in set["join"] as JsonObject ?? []) if (Str((join as JsonObject)?["set"]) is { } joined) read.Add(joined);
         return read;
     }
 
@@ -96,7 +96,7 @@ public sealed partial class RecordSets
     /// <summary>The expressions of a where: its values <c>expr:...</c>.</summary>
     private static IEnumerable<string> WorkedTexts(JsonNode? where) => Texts(where).Where(t => t.StartsWith(Worked, StringComparison.Ordinal)).Select(t => t[Worked.Length..]);
 
-    private static IEnumerable<string> TextsOf(JsonNode? node) => EntityJson.Str(node) is { } text ? [text] : [];
+    private static IEnumerable<string> TextsOf(JsonNode? node) => Str(node) is { } text ? [text] : [];
 
     private static IEnumerable<string> OnTexts(JsonNode? join) => (OnOf((join as JsonObject)?["on"]) ?? []).SelectMany(o => TextsOf(o.Value));
 
@@ -143,21 +143,21 @@ public sealed partial class RecordSets
             return;
         }
         var model = set["model"] is not null;
-        bool IsField(JsonNode? name) => model ? RecordSql.IsName(EntityJson.Str(name)) : RecordSql.IsProperty(EntityJson.Str(name));
+        bool IsField(JsonNode? name) => model ? RecordSql.IsName(Str(name)) : RecordSql.IsProperty(Str(name));
         bool IsBy(JsonNode? node)
         {
             if (CatalogInputs.Of("sets.by").Fit(node) is not { } by || !IsField(by["field"])) return false;
-            var inWhere = (set["where"] as JsonObject)?.ContainsKey(EntityJson.Str(by["field"])!) == true;
+            var inWhere = (set["where"] as JsonObject)?.ContainsKey(Str(by["field"])!) == true;
             if (by["text"] is { } text && (!IsYesNo(text) || inWhere)) return false;
-            return known.Contains(EntityJson.Str(by["set"]) ?? "") && IsColumn(EntityJson.Str(by["column"]));
+            return known.Contains(Str(by["set"]) ?? "") && IsColumn(Str(by["column"]));
         }
-        if (model && !RecordSql.IsTypeKey(EntityJson.Str(set["model"]))) errors.InvalidName(s + "/model", "model is a model (module.slug).");
-        if (!model && !RecordSql.IsProperty(EntityJson.Str(set["entity"])))
+        if (model && !RecordSql.IsTypeKey(Str(set["model"]))) errors.InvalidName(s + "/model", "model is a model (module.slug).");
+        if (!model && !RecordSql.IsProperty(Str(set["entity"])))
             errors.InvalidName(s + "/entity", "entity is the name of an entity that has no model.");
         if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !IsField(f.Value)))
             errors.Required(s + "/fields", "fields is an object: a column of the set to a field of the model (or a property of the entity).");
         if (set["where"] is { } where && !(model ? RecordFilter.IsWhere(where) : IsEntityWhere(where)))
-            errors.WrongType(s + "/where", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or { in | notIn | ne }.");
+            errors.WrongType(s + "/where", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
         foreach (var expression in WorkedTexts(set["where"])) CheckExpression(expression, s + "/where", WhereRoots, errors);
         if (set["by"] is { } by && !IsBy(by))
             errors.WrongType(s + "/by", "by is { field, set, column, text }: only the rows whose field holds a value of that column of another set; with text: true the values are texts, and the where has no entry of that field.");
@@ -165,7 +165,7 @@ public sealed partial class RecordSets
 
     private static void CheckSteps(JsonObject set, string s, IReadOnlyList<string> known, List<DefinitionFieldError> errors)
     {
-        if (set["split"] is { } split && (CatalogInputs.Of("sets.split").Fit(split) is not { } sp || !IsColumn(EntityJson.Str(sp["field"])) || !IsColumn(EntityJson.Str(sp["as"]))))
+        if (set["split"] is { } split && (CatalogInputs.Of("sets.split").Fit(split) is not { } sp || !IsColumn(Str(sp["field"])) || !IsColumn(Str(sp["as"]))))
             errors.WrongType(s + "/split", "split is { field, by, as }: one row per part of the text (by) or of the list.");
         var roots = BaseRoots.ToList();
         if (set["join"] is { } joinNode)
@@ -181,7 +181,7 @@ public sealed partial class RecordSets
                     var j = $"{s}/join/{alias}";
                     if (!RecordSql.IsProperty(alias) || roots.Contains(alias))
                         errors.InvalidName(j, "A join is named by letters and digits, not as another root.");
-                    if (CatalogInputs.Of("sets.join").Fit(node) is not { } join || !known.Contains(EntityJson.Str(join["set"]) ?? "") || OnOf(join["on"]) is not { } on)
+                    if (CatalogInputs.Of("sets.join").Fit(node) is not { } join || !known.Contains(Str(join["set"]) ?? "") || OnOf(join["on"]) is not { } on)
                         errors.WrongType(j, "A join is { set, on }: another row set, and its columns to expressions over this row.");
                     else foreach (var (column, expression) in on)
                         {
@@ -208,7 +208,7 @@ public sealed partial class RecordSets
                     for (var i = 0; i < entries.Count; i++)
                     {
                         var at = $"{s}/codes/{column}/{i}";
-                        if (CatalogInputs.Of("sets.code").Fit(entries[i]) is not { } entry || EntityJson.Str(entry["code"]) is not { Length: > 0 } == (entry["list"] is null))
+                        if (CatalogInputs.Of("sets.code").Fit(entries[i]) is not { } entry || Str(entry["code"]) is not { Length: > 0 } == (entry["list"] is null))
                         {
                             errors.WrongType(at, "A code is { code, when } or { list, when }: one code, or the codes of a list.");
                             continue;
@@ -230,12 +230,12 @@ public sealed partial class RecordSets
                 foreach (var (column, node) in measures)
                 {
                     var m = $"{s}/group/measures/{column}";
-                    if (!IsColumn(column) || CatalogInputs.Of("sets.measure").Fit(node) is not { } measure || !Functions.Contains(EntityJson.Str(measure["fn"])))
+                    if (!IsColumn(column) || CatalogInputs.Of("sets.measure").Fit(node) is not { } measure || !Functions.Contains(Str(measure["fn"])))
                     {
                         errors.WrongType(m, "A measure is { fn, expr, when, separator }; fn is one of " + string.Join(", ", Functions) + ".");
                         continue;
                     }
-                    if (EntityJson.Str(measure["fn"]) != "count") CheckExpression(measure["expr"], m + "/expr", roots, errors);
+                    if (Str(measure["fn"]) != "count") CheckExpression(measure["expr"], m + "/expr", roots, errors);
                     if (measure["when"] is { } only) CheckExpression(only, m + "/when", roots, errors);
                 }
         }
@@ -243,7 +243,7 @@ public sealed partial class RecordSets
             errors.WrongType(s + "/sort", "sort is a list of columns (-column for the largest first).");
         if (set["limit"] is { } limit && WholeNumber(limit) is not > 0)
             errors.WrongType(s + "/limit", "limit is a whole number above 0.");
-        if (set["number"] is { } number && !IsColumn(EntityJson.Str(number)))
+        if (set["number"] is { } number && !IsColumn(Str(number)))
             errors.InvalidName(s + "/number", "number is the column that takes the running number of the row.");
     }
 
@@ -265,16 +265,13 @@ public sealed partial class RecordSets
     }
 
     private static bool IsEntityWhere(JsonNode node)
-        => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && (w.Value is null or JsonValue || w.Value is JsonObject { Count: 1 } o && IsTest(o.First().Key, o.First().Value)));
-
-    private static bool IsTest(string test, JsonNode? value)
-        => EntityOperators.Contains(test) && (test == "ne" ? value is null or JsonValue : value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue));
+        => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && WhereSql.IsValue(w.Value));
 
     /// <summary>The columns a join matches on; an expression alone is the column <c>id</c>.</summary>
-    private static JsonObject? OnOf(JsonNode? on) => on is JsonObject columns ? columns : EntityJson.Str(on) is { } id ? new JsonObject { ["id"] = id } : null;
+    private static JsonObject? OnOf(JsonNode? on) => on is JsonObject columns ? columns : Str(on) is { } id ? new JsonObject { ["id"] = id } : null;
 
     private static bool IsRows(JsonNode node)
         => node is JsonArray { Count: > 0 and <= MaxRows } rows && rows.All(r => r is JsonObject row && row.All(c => IsColumn(c.Key) && c.Value is null or JsonValue));
 
-    private static IReadOnlyList<string> From(JsonObject set) => EntityJson.Str(set["from"]) is { } one ? [one] : EntityJson.Names(set["from"]);
+    private static IReadOnlyList<string> From(JsonObject set) => Str(set["from"]) is { } one ? [one] : EntityJson.Names(set["from"]);
 }

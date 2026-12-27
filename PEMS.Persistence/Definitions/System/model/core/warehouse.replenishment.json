@@ -102,7 +102,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] },
       "gates": {
         "review": {
@@ -184,6 +184,7 @@
       "replenishment-dismiss": {
         "title": { "en": "Dismiss a recommendation", "fa": "رد توصیه" },
         "submitLabel": { "en": "Dismiss", "fa": "رد کردن" },
+        "step": { "take": "dismiss", "comment": "reason", "values": { "reason": "field:reason" } },
         "save": {
           "permission": "ReplenishmentRecommendation.Edit",
           "success": { "en": "The recommendation was dismissed.", "fa": "توصیه رد شد." },
@@ -233,8 +234,7 @@
               ],
               "cases": [{ "write": "update", "set": { "dismissed-shortage": "current['shortage-quantity']", "dismissed-source-keys": "row.keys" } }],
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:dismiss", "reason": "field:reason", "comment": "field:reason" } }
+            }
           ]
         },
         "columns": 1,
@@ -246,11 +246,11 @@
       "replenishment-reopen": {
         "title": { "en": "Reopen a recommendation", "fa": "بازگشایی توصیه" },
         "submitLabel": { "en": "Reopen", "fa": "بازگشایی" },
+        "step": { "take": "reopen", "comment": "note", "values": { "note": "field:note" } },
         "save": {
           "permission": "ReplenishmentRecommendation.Edit",
           "success": { "en": "The recommendation was reopened.", "fa": "توصیه دوباره باز شد." },
-          "redirect": "/p/replenishment-details?id={id}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:reopen", "note": "field:note", "comment": "field:note" } }]
+          "redirect": "/p/replenishment-details?id={id}"
         },
         "fields": [
           { "name": "id", "label": { "en": "Recommendation id", "fa": "شناسه‌ی توصیه" }, "kind": "number", "required": true },
@@ -713,7 +713,8 @@
             {
               "id": "recommendations",
               "component": "def:replenishment-list",
-              "inputs": { "asked": "?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}" }
+              "inputs": { "asked": "?f.q={{params.q|url}}&f.status={{params.status|url}}&f.definitiveOnly={{params.definitiveOnly|url}}" },
+              "filtered": true
             }
           ]
         },

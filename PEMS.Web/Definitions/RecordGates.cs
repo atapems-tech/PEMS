@@ -50,8 +50,8 @@ public static class RecordGates
         foreach (var (name, node) in g)
         {
             if (!IsName(name) || node is not JsonObject o) continue;
-            var anyOf = (o["anyOf"] as JsonArray ?? []).Select(a => a is JsonObject r ? new GateRef(EntityJson.Str(r["on"]), EntityJson.Str(r["gate"]) ?? "") : new GateRef(null, EntityJson.Str(a) ?? "")).ToList();
-            parsed[name] = new RecordGate(name, EntityJson.Str(o["permission"]), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, EntityJson.Names(o["any"]).ToList(), anyOf,
+            var anyOf = (o["anyOf"] as JsonArray ?? []).Select(a => a is JsonObject r ? new GateRef(Str(r["on"]), Str(r["gate"]) ?? "") : new GateRef(null, Str(a) ?? "")).ToList();
+            parsed[name] = new RecordGate(name, Str(o["permission"]), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, EntityJson.Names(o["any"]).ToList(), anyOf,
                 o["message"]?.DeepClone(), o["values"] is JsonObject v ? (JsonObject)v.DeepClone() : null) { Roles = EntityJson.Names(o["roles"]).ToList() };
         }
         return new RecordGateSet(parsed, named);
@@ -87,16 +87,16 @@ public static class RecordGates
         if (!IsName(name)) errors.InvalidName(at, "A gate name starts with a letter and has letters, digits and dashes (at most 40).");
         if (node is not JsonObject o || o.Count == 0) { errors.WrongType(at, "A gate is { permission, roles, where, any, anyOf, message, values }."); return; }
         errors.ExpectOnly(o, GateProperties, at, "a property of a gate");
-        if (o["permission"] is { } permission && (EntityJson.Str(permission) is not { } pn || !RecordSql.Permission.IsMatch(pn)))
+        if (o["permission"] is { } permission && (Str(permission) is not { } pn || !RecordSql.Permission.IsMatch(pn)))
             errors.WrongType($"{at}/permission", "permission is a permission name (Module.Action).");
-        if (o["roles"] is { } gateRoles && (gateRoles is not JsonArray roleList || roleList.Count is 0 or > MaxGates || roleList.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
+        if (o["roles"] is { } gateRoles && (gateRoles is not JsonArray roleList || roleList.Count is 0 or > MaxGates || roleList.Any(r => string.IsNullOrWhiteSpace(Str(r)))))
             errors.WrongType($"{at}/roles", "roles is a list of role names: the user is in one of them.");
         if (o["where"] is { } where) RecordRowAccess.ValidateWhere(where, type, $"{at}/where", errors);
         if (o["message"] is { } message) DataSourceDefinitionKind.CheckLabel(message, $"{at}/message", errors);
         if (o["any"] is { } any)
         {
             if (any is not JsonArray list || list.Count is 0 or > MaxAny) errors.WrongType($"{at}/any", $"any is a list of 1 to {MaxAny} names of conditions.");
-            else foreach (var n in list.Select(EntityJson.Str).Where(n => n is null || !conditionNames.Contains(n)))
+            else foreach (var n in list.Select(Str).Where(n => n is null || !conditionNames.Contains(n)))
                 errors.Add(new($"{at}/any", "unknown-condition", "Def_Err_UnknownField", $"'{n}' is not a condition of the model."));
         }
         if (o["anyOf"] is { } anyOf) ValidateAnyOf(anyOf, name, g, type, $"{at}/anyOf", errors);
@@ -119,10 +119,10 @@ public static class RecordGates
         {
             if (list[i] is JsonObject r)
             {
-                if (r.Count != 2 || !IsName(EntityJson.Str(r["gate"])) || RecordRowAccess.ModelOf(type, EntityJson.Str(r["on"])) is null)
+                if (r.Count != 2 || !IsName(Str(r["gate"])) || RecordRowAccess.ModelOf(type, Str(r["on"])) is null)
                     errors.WrongType($"{at}/{i}", "An entry is { on, gate }: a lookup of this record to a model, and a gate of that model.");
             }
-            else if (EntityJson.Str(list[i]) is not { } other || other == name || g[other] is not JsonObject)
+            else if (Str(list[i]) is not { } other || other == name || g[other] is not JsonObject)
                 errors.Add(new($"{at}/{i}", "unknown-gate", "Def_Err_UnknownField", "An entry names another gate of the model, or is { on, gate }."));
         }
     }
@@ -131,7 +131,7 @@ public static class RecordGates
     public const string Blank = "blank";
 
     private static IEnumerable<string> BlankNames(JsonObject v)
-        => (EntityJson.Str(v[Blank]) is { } own ? [own] : Enumerable.Empty<string>())
+        => (Str(v[Blank]) is { } own ? [own] : Enumerable.Empty<string>())
             .Concat(v[RecordRowAccess.Or] is JsonArray branches ? branches.OfType<JsonObject>().SelectMany(BlankNames) : []);
 
     /// <summary>The shape without its blank branches, for the row-access check of the rest; null when nothing else is left.</summary>
@@ -210,7 +210,7 @@ public static class RecordGates
             return $"{param(posted)} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {Sql(target, r.Gate, userName, param, 1)})";
         }
         string Of(JsonObject v)
-            => v[Blank] is JsonValue blank ? (values.GetValueOrDefault(EntityJson.Str(blank) ?? "") is null or "" ? "1 = 1" : "1 = 0")
+            => v[Blank] is JsonValue blank ? (values.GetValueOrDefault(Str(blank) ?? "") is null or "" ? "1 = 1" : "1 = 0")
             : v[RecordRowAccess.Exists] is JsonObject exists
                 ? RecordRowAccess.ExistsCondition(type, exists, userName, param, own => values.GetValueOrDefault(own) is { } value and not "" ? param(value) : null)
                 : v[RecordRowAccess.Or] is JsonArray { Count: > 0 } branches ? "(" + string.Join(" OR ", branches.OfType<JsonObject>().Select(Of)) + ")" : "1 = 0";
@@ -281,20 +281,20 @@ public static class RecordGates
     /// <summary>The definition check of an action's <c>gate</c> parameter (a name; the model is checked at the run: an unknown gate lets nothing through).</summary>
     public static void CheckParameter(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?["gate"] is { } gate && !IsName(EntityJson.Str(gate)))
+        if (parameters?["gate"] is { } gate && !IsName(Str(gate)))
             errors.WrongType("/gate", "gate is the name of a gate of the model (access.gates).");
     }
 
     /// <summary>The gate an action names (<c>"gate"</c>) for the row <paramref name="id"/>: null when it names none or the gate lets the row through, else the gate's refusal.</summary>
     internal static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, int id, ActionInvocation invocation, CancellationToken ct)
-        => EntityJson.Str(parameters?["gate"]) is not { } gate || await AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct)
+        => Str(parameters?["gate"]) is not { } gate || await AllowsAsync(services, db, type, gate, id, invocation.Roles, invocation.UserName, ct)
             ? null
             : ActionOutcome.Refused(MessageOf(type, gate));
 
     /// <summary>The gate a create names (<c>"gate"</c>) for the values it is about to write: null when it names none or the gate lets them through, else the gate's refusal.</summary>
     internal static async Task<ActionOutcome?> RefusalAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> values, ActionInvocation invocation,
         CancellationToken ct)
-        => EntityJson.Str(parameters?["gate"]) is not { } gate || await AllowsValuesAsync(services, db, type, gate, values, invocation.Roles, invocation.UserName, ct)
+        => Str(parameters?["gate"]) is not { } gate || await AllowsValuesAsync(services, db, type, gate, values, invocation.Roles, invocation.UserName, ct)
             ? null
             : ActionOutcome.Refused(MessageOf(type, gate));
 }

@@ -25,7 +25,7 @@ public sealed class RoleOptionsProvider(IServiceScopeFactory scopes) : Definitio
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters?["permission"] is { } p && RecordRuleHolds.Split(EntityJson.Str(p)) is null)
+        if (parameters?["permission"] is { } p && RecordRuleHolds.Split(Str(p)) is null)
             errors.WrongType("/permission", "permission is \"Module.Action\": only the roles that hold it are options.");
     }
 
@@ -65,7 +65,7 @@ public static class RecordRuleHolds
 
     public static IReadOnlyList<RecordRuleHold> Parse(JsonNode? node)
         => node is JsonObject holds
-            ? holds.Where(h => h.Value is JsonObject o && EntityJson.Str(o["role"]) is not null).Select(h => new RecordRuleHold(h.Key, EntityJson.Str(h.Value!["role"])!, EntityJson.Str(h.Value!["permission"]))).ToList()
+            ? holds.Where(h => h.Value is JsonObject o && Str(o["role"]) is not null).Select(h => new RecordRuleHold(h.Key, Str(h.Value!["role"])!, Str(h.Value!["permission"]))).ToList()
             : [];
 
     /// <summary>The definition check of a rule's <c>holds</c>; a rule that reads <c>holds.</c> declares it.</summary>
@@ -84,9 +84,9 @@ public static class RecordRuleHolds
             if (!HoldName.IsMatch(name)) errors.InvalidName(hat, "A holds name starts with a small letter and has letters and digits only.");
             if (value is not JsonObject h) { errors.WrongType(hat, "A holds entry is { role, permission }."); continue; }
             errors.ExpectOnly(h, CatalogInputs.Of("rule.holds"), hat, "a property of a holds entry");
-            if (RecordFields.Of(type, EntityJson.Str(h["role"])) is not { Type: "text" })
+            if (RecordFields.Of(type, Str(h["role"])) is not { Type: "text" })
                 errors.UnknownField($"{hat}/role", "role is a text field of the record: it holds a role name.");
-            if (h["permission"] is { } permission && Split(EntityJson.Str(permission)) is null)
+            if (h["permission"] is { } permission && Split(Str(permission)) is null)
                 errors.WrongType($"{hat}/permission", "permission is \"Module.Action\".");
         }
     }

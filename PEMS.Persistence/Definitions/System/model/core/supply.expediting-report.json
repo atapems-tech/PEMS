@@ -81,10 +81,7 @@
       { "slug": "expeditor", "type": "user", "title": { "fa": "کارشناس پیگیری", "en": "Expeditor" }, "default": "$user" },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
-    "access": {
-      "permissions": { "read": "Supply.View", "create": "Supply.Expedite", "edit": "Supply.Expedite", "delete": "Supply.Expedite" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Expedite", "edit": "Supply.Expedite", "delete": "Supply.Expedite" }, "derived": "read" },
     "list": {
       "page": "/p/supply-expediting",
       "supply-expediting": {

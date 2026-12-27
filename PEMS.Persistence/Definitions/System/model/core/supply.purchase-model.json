@@ -20,10 +20,7 @@
       { "slug": "documents-fa", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": {
-      "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-purchase-models",
       "supply-purchase-models": {

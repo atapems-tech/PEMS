@@ -157,7 +157,7 @@ public static class RecordWrites
                 Rank => await PlaceAsync(db, type, merged, current, ct),
                 Compute => await ComputeAsync(services, db, type, merged, userName, ct),   // SCRUM-35: the computed fields follow the changed values
                 Rules => null,
-                Unique => ActionOutcome.Both(broken, await CheckUniqueAsync(services, db, type, parameters, merged, id, userName, ct)),
+                Unique => ActionOutcome.Both(broken, await CheckUniqueAsync(services, db, type, parameters, merged, id, userName, ct, current)),
                 Update => await WriteChangesAsync(db, type, id, current, changes, userName, parameters, expectedVersion, ct),
                 Rollups => await RollupsAsync(services, db, type, [current, merged], userName, ct),   // SCRUM-35: the parent before and after
                 Index => Indexed(services, db, type, new Dictionary<string, object?>(merged, StringComparer.Ordinal) { ["id"] = id }),
@@ -236,8 +236,8 @@ public static class RecordWrites
         bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
         foreach (var (name, v) in DefaultsOf(parameters).Where(d => Empty(d.Key)))
         {
-            if (FieldDefault(EntityJson.Str(v)) is { } others) row[name] = others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""));
-            else if (EntityJson.Str(v) == UserFullName) row[name] = fullName;
+            if (FieldDefault(Str(v)) is { } others) row[name] = others.Select(o => row.GetValueOrDefault(o)).FirstOrDefault(x => x is not (null or ""));
+            else if (Str(v) == UserFullName) row[name] = fullName;
             else row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
         }
         foreach (var (name, v) in (type.Defaults ?? []).Where(d => !ModelAdoptions.Waits(type, d.Key) && Empty(d.Key)))
@@ -261,7 +261,7 @@ public static class RecordWrites
     private static JsonObject DefaultsOf(JsonObject? parameters) => parameters?["defaults"] as JsonObject ?? [];
 
     /// <summary>Whether one of the defaults is this token, so what it stands for is read once, and only then.</summary>
-    private static bool Asks(JsonObject? defaults, string token) => (defaults ?? []).Any(d => EntityJson.Str(d.Value) == token);
+    private static bool Asks(JsonObject? defaults, string token) => (defaults ?? []).Any(d => Str(d.Value) == token);
 
     /// <summary>SCRUM-1250 (wave 2): the field names of an action default <c>"$field:a|b"</c> (the value of another field of the new row: the first that is not empty, in the order of
     /// the action's defaults); null for any other default.</summary>
@@ -273,7 +273,7 @@ public static class RecordWrites
     /// <summary>SCRUM-1250 (E5): whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
     public static bool AsksEmployee(RecordType type, JsonObject? parameters)
         => Asks(DefaultsOf(parameters), RecordValues.EmployeeDefault) || Asks(type.Defaults, RecordValues.EmployeeDefault)
-            || type.Fields.Any(f => EntityJson.Str(f.Default) == RecordValues.EmployeeDefault);
+            || type.Fields.Any(f => Str(f.Default) == RecordValues.EmployeeDefault);
 
     /// <summary>SCRUM-1080: the default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks it.</summary>
     public const string UserFullName = "$userFullName";
@@ -303,7 +303,7 @@ public static class RecordWrites
         if (ModelFlow.StatusField(type) is not { } statusField || await ModelFlows.ForAsync(services, type, ct) is not { } flow) return null;
         var moved = changes.TryGetValue(statusField.Name, out var newStatus) && !Equals(newStatus, current.GetValueOrDefault(statusField.Name));
         // SCRUM-1250 (wave 2, P17): and the status row of a flow with rows
-        var rowMoved = EntityJson.Str(flow.Rows?["field"]) is { } rowField && changes.TryGetValue(rowField, out var newRow)
+        var rowMoved = Str(flow.Rows?["field"]) is { } rowField && changes.TryGetValue(rowField, out var newRow)
             && !Equals(RecordLookups.Id(newRow), RecordLookups.Id(current.GetValueOrDefault(rowField)));
         return moved || rowMoved ? ActionOutcome.Refused(Msg("The status changes only through the steps of the workflow.", "وضعیت فقط با گام‌های گردش‌کار تغییر می‌کند.")) : null;
     }
@@ -364,7 +364,7 @@ public static class RecordWrites
     {
         if (field.MustExist is not { } mustExist || newValue is null or "" || RecordWriteAction.Same(newValue, oldValue)) return null;
         var own = mustExist["message"] as JsonObject;
-        var message = EntityJson.Str(own?["en"]) is { } en && EntityJson.Str(own?["fa"]) is { } fa ? Msg(en, fa) : NoSuchRow(field);
+        var message = Str(own?["en"]) is { } en && Str(own?["fa"]) is { } fa ? Msg(en, fa) : NoSuchRow(field);
         if (RecordLookups.Id(newValue) is not { } id || RecordEntityLookups.EntityName(field.Target) is not { } entityName) return message;
         var parameters = new List<object?>();
         if (EntityLookupSql(RecordWhere.EntityKeyTable(entityName), mustExist, id, parameters) is not { } sql) return message;
@@ -402,7 +402,7 @@ public static class RecordWrites
     internal static async Task<ActionOutcome?> ComputeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);   // SCRUM-1027: computed fields that read settings
-        return RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is { } field
+        return RecordComputed.Apply(type, row, userName, Clock.Today, settings) is { } field
             ? ActionOutcome.Refused(Msg($"The computed value '{field}' could not be worked out.", $"مقدار محاسبه‌ای «{field}» به دست نیامد."))
             : null;
     }
@@ -410,14 +410,14 @@ public static class RecordWrites
     /// <summary>SCRUM-1007, SCRUM-1383: every broken save rule, each refused on the form field that carries the rule's field when the action maps it.</summary>
     private static async Task<ActionOutcome?> RulesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row, int? id, string? userName, CancellationToken ct,
         IReadOnlyDictionary<string, object?>? stored = null)
-        => Refusal(parameters, await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored, set: EntityJson.Str(parameters?[RecordRules.SetParameter])));
+        => Refusal(parameters, await RecordRules.CheckAsync(services, db, type, row, id, userName, ct, stored, set: Str(parameters?[RecordRules.SetParameter])));
 
     /// <summary>SCRUM-1007: the refusal of the broken rules, each on the form field that carries the rule's field when the form maps it, else for the form; null for none.</summary>
     public static ActionOutcome? Refusal(JsonObject? parameters, IReadOnlyList<RecordRule> broken)
         => ActionOutcome.RefusedAll(broken.Select(rule => (rule.Field is null ? null : FormField(parameters, rule.Field), RecordRules.MessageOf(rule))));
 
     /// <summary>The form field an action maps to a field of the record; null when it maps none.</summary>
-    private static string? FormField(JsonObject? parameters, string field) => (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => EntityJson.Str(m.Value) == field).Key;
+    private static string? FormField(JsonObject? parameters, string field) => (parameters?["map"] as JsonObject ?? []).FirstOrDefault(m => Str(m.Value) == field).Key;
 
     /// <summary>A refusal on the form field that carries <paramref name="field"/>, else for the form.</summary>
     private static ActionOutcome Refusal(JsonObject? parameters, string field, TranslatableText text)
@@ -449,7 +449,7 @@ public static class RecordWrites
 
     /// <summary>The unique fields of the record type, its unique rules and the action's: no other row may have the same values (text compared trimmed and without case).</summary>
     internal static async Task<ActionOutcome?> CheckUniqueAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, IReadOnlyDictionary<string, object?> row,
-        int? self, string? userName, CancellationToken ct)
+        int? self, string? userName, CancellationToken ct, IReadOnlyDictionary<string, object?>? before = null)
     {
         var map = parameters?["map"] as JsonObject ?? [];
         var rules = type.Fields.Where(f => f.Unique).Select(f => (Fields: (IReadOnlyList<string>)new[] { f.Name }, Rule: (JsonObject?)null)).ToList();
@@ -459,12 +459,13 @@ public static class RecordWrites
         var taken = new List<(string? Field, TranslatableText Text)>();   // SCRUM-1383: every one of them
         foreach (var (fields, rule) in rules)
         {
+            if (before is not null && On(rule?["whenChanged"]) && fields.All(f => Same(row, before, f))) continue;   // the row had these values already
             var values = fields.Select(f => row.GetValueOrDefault(f)).ToList();
             var ignoreEmpty = rule is null || On(rule["ignoreEmpty"]);
             if (ignoreEmpty && values.Any(v => v is null or "")) continue;
             if (!await TakenAsync(db, type, fields, values, rule, self, userName, ct)) continue;
             var message = rule?["message"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? RefusalTexts.Exists;
-            var formField = map.FirstOrDefault(m => fields.Contains(EntityJson.Str(m.Value) ?? "")).Key;
+            var formField = map.FirstOrDefault(m => fields.Contains(Str(m.Value) ?? "")).Key;
             var roots = new Dictionary<string, object?>(StringComparer.Ordinal) { ["values"] = row };
             taken.Add((formField, await RefusalTexts.FillAsync(services, type, message, roots, "values", ct)));   // SCRUM-1250 (wave 2): {field}
         }
@@ -521,7 +522,7 @@ public static class RecordWrites
         var output = "INSERTED." + RecordSql.Sys(type, "id");
         if (numbered is not null)
         {
-            var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now) : RecordNumbering.Prefix(numbered.Numbering!, DateTime.Now, tokens);   // SCRUM-1302 (A9)
+            var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, Clock.Now) : RecordNumbering.Prefix(numbered.Numbering!, Clock.Now, tokens);   // SCRUM-1302 (A9)
             var prefixParam = RecordDb.Param(parameters, prefix);
             var scope = RecordNumbering.ScopeWhere(type, numbered, row, parameters);   // SCRUM-1250: numberingScope, the sequence per document
             Set(RecordSql.Column(type, numbered.Name), RecordNumbering.NextSql(type, numbered, prefixParam, prefix.Length, scope));
@@ -546,7 +547,7 @@ public static class RecordWrites
     internal static async Task InsertWorkRowsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? userName, CancellationToken ct)
     {
         if (rows.Count == 0) return;
-        var names = rows[0].Keys.ToList();
+        var names = rows[0].Keys.Where(n => RecordFields.Of(type, n) is not null).ToList();   // a customer's own definition of a work table may not have the newest field yet
         var columns = string.Join(", ", names.Select(n => RecordSql.Column(type, n)).Prepend(RecordSql.Sys(type, "createdBy")));
         foreach (var part in rows.Chunk(2000 / names.Count))   // SQL Server takes at most 2100 parameters
         {

@@ -30,11 +30,7 @@
       { "slug": "cost", "type": "decimal" },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true }
     ],
-    "access": {
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] },
-      "everyone": ["read", "create", "edit"]
-    },
+    "access": { "derived": "read", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }, "everyone": ["read", "create", "edit"] },
     "import": {
       "history-import": {
         "label": { "fa": "سوابق نگهداری", "en": "maintenance history" },

@@ -47,11 +47,7 @@
       { "slug": "auto-route", "type": "bool", "title": { "en": "Automatic routing", "fa": "مسیریابی خودکار" }, "default": false },
       { "slug": "description", "maxLength": 500 }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }
-    },
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
     "list": {
       "routing-rules": {
         "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },

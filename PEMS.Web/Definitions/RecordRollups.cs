@@ -28,8 +28,8 @@ public static class RecordRollups
     private const int MaxDepth = 3;
 
     public static RecordRollup? Parse(JsonNode? node)
-        => node is JsonObject r && EntityJson.Str(r["recordType"]) is { } type && EntityJson.Str(r["parent"]) is { } parent && EntityJson.Str(r["measure"]) is { } measure
-            ? new RecordRollup(type, parent, measure, EntityJson.Str(r["field"]), r["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, EntityJson.Str(r["order"]))
+        => node is JsonObject r && Str(r["recordType"]) is { } type && Str(r["parent"]) is { } parent && Str(r["measure"]) is { } measure
+            ? new RecordRollup(type, parent, measure, Str(r["field"]), r["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, Str(r["order"]))
             : null;
 
     /// <summary>The definition check of a field's <c>rollup</c> (the child record type and its fields are checked at start, <see cref="Problems"/>).</summary>
@@ -41,14 +41,14 @@ public static class RecordRollups
         errors.ExpectOnly(r, Properties, at, "a property of a rollup");
         if (type is not ("number" or "decimal")) errors.WrongType(at, "A rollup field is a number or decimal field.");
         // SCRUM-1260: a model totals the rows of a child model (module.model) by slug as a record type totals a child record type
-        if (!RecordSql.IsTypeKey(EntityJson.Str(r["recordType"]))) errors.Required($"{at}/recordType", "A rollup names the child record type (or model, module.model) it totals (recordType).");
-        if (!RecordSql.IsName(EntityJson.Str(r["parent"]))) errors.Required($"{at}/parent", "A rollup names the child's lookup field to this record (parent).");
-        var measure = EntityJson.Str(r["measure"]);
+        if (!RecordSql.IsTypeKey(Str(r["recordType"]))) errors.Required($"{at}/recordType", "A rollup names the child record type (or model, module.model) it totals (recordType).");
+        if (!RecordSql.IsName(Str(r["parent"]))) errors.Required($"{at}/parent", "A rollup names the child's lookup field to this record (parent).");
+        var measure = Str(r["measure"]);
         if (measure is null || !Measures.Contains(measure)) errors.Required($"{at}/measure", $"measure is one of: {string.Join(", ", Measures)}.");
         if (measure == "count" && r["field"] is not null) errors.WrongType($"{at}/field", "A count has no field.");
-        if (measure is not null and not "count" && !RecordSql.IsName(EntityJson.Str(r["field"])))
+        if (measure is not null and not "count" && !RecordSql.IsName(Str(r["field"])))
             errors.Required($"{at}/field", $"A {measure} names the child's number or decimal field (field).");
-        if (r["order"] is { } order && (measure != "latest" || !RecordSql.IsName(EntityJson.Str(order))))
+        if (r["order"] is { } order && (measure != "latest" || !RecordSql.IsName(Str(order))))
             errors.WrongType($"{at}/order", "order names the child field that picks the newest row, and only a latest has it.");
         if (r["where"] is { } w && w is not JsonObject) errors.WrongType($"{at}/where", "where is an object: child field to value.");
         foreach (var other in new[] { "compute", "formula", "numbering", "default", "required", "unique" })
@@ -143,7 +143,7 @@ public static class RecordRollups
         var computed = type.Fields.Where(f => f.Compute is not null && !ModelAdoptions.Waits(type, f.Name)).ToList();
         if (computed.Count == 0) return;
         var settings = await ComputedSettings.ReadAsync(services, db, type, row, ct);
-        if (RecordComputed.Apply(type, row, userName, DateTime.Today, settings) is not null) return;
+        if (RecordComputed.Apply(type, row, userName, Clock.Today, settings) is not null) return;
         var parameters = new List<object?> { id };
         var sets = new List<string>();
         foreach (var f in computed)

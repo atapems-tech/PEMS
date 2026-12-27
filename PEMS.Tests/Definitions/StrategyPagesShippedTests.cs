@@ -240,7 +240,7 @@ public sealed class StrategyPagesShippedTests
         var model = ShippedDefinitions.Payload("model", "maintenance.strategy-history");
         Assert.Equal(("MaintenanceStrategyHistories", "MaintenanceStrategyHistoryId"), ((string?)model["adopt"]!["table"]!["name"], (string?)model["adopt"]!["table"]!["key"]));
         Assert.Equal(new[] { "read", "create" }, model["everyone"]!.AsArray().Select(e => (string)e!));   // the steps of an action add a line; no line changes or goes
-        Assert.Subset(model["derivedOff"]!.AsArray().Select(d => (string)d!).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
+        Assert.Subset(ModelDerivedOff.Of(model.AsObject()).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
         var type = Type("strategy-history");
         Assert.False(type.RowAccessDefaultAll);
         Assert.Equal(new[] { View }, type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));

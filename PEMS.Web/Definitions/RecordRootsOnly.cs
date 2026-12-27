@@ -16,20 +16,20 @@ public static class RecordRootsOnly
         if (node is null) return;
         if (node is not JsonObject roots) { errors.WrongType("/rootsOnly", "rootsOnly is an object: parent, param, equals."); return; }
         errors.ExpectOnly(roots, CatalogInputs.Of("source:record.rootsOnly"), "/rootsOnly", "a property of rootsOnly");
-        if (EntityJson.Str(roots["parent"]) is not { } parent || !fields.Contains(parent))
+        if (Str(roots["parent"]) is not { } parent || !fields.Contains(parent))
             errors.NotExposed("/rootsOnly/parent", "parent is one of the fields: the one that holds the id of the row above.");
-        if (EntityJson.Str(roots["param"]) is not { } param || !RecordLookups.Label.IsMatch(param))
+        if (Str(roots["param"]) is not { } param || !RecordLookups.Label.IsMatch(param))
             errors.Required("/rootsOnly/param", "param names the request parameter that asks for the first rows only.");
-        if (roots["equals"] is { } equals && EntityJson.Str(equals) is not { Length: > 0 })
+        if (roots["equals"] is { } equals && Str(equals) is not { Length: > 0 })
             errors.WrongType("/rootsOnly/equals", "equals is the text the parameter must have (true when left out).");
     }
 
     /// <summary>Adds the condition when the request asks for it; <paramref name="filter"/> holds the row access and the fixed where already.</summary>
     public static void Apply(RecordFilter filter, RecordType type, JsonObject? roots, Func<string, string?> parameter)
     {
-        if (roots is null || EntityJson.Str(roots["param"]) is not { } param) return;
-        if (!string.Equals(parameter(param)?.Trim(), EntityJson.Str(roots["equals"]) ?? "true", StringComparison.OrdinalIgnoreCase)) return;
-        if (EntityJson.Str(roots["parent"]) is not { } parent || RecordFields.Of(type, parent) is null) { filter.Add("1 = 0"); return; }
+        if (roots is null || Str(roots["param"]) is not { } param) return;
+        if (!string.Equals(parameter(param)?.Trim(), Str(roots["equals"]) ?? "true", StringComparison.OrdinalIgnoreCase)) return;
+        if (Str(roots["parent"]) is not { } parent || RecordFields.Of(type, parent) is null) { filter.Add("1 = 0"); return; }
         var column = RecordSql.Column(type, parent);
         filter.Add($"({column} IS NULL OR {column} NOT IN (SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)}{filter.Sql}))");
     }

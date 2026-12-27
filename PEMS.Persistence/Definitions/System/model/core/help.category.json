@@ -26,7 +26,7 @@
       { "slug": "icon", "title": { "fa": "نشانه", "en": "Icon" }, "maxLength": 50 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" } }
     ],
-    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read"], "derived": "none" },
     "sources": {
       "help-categories": {
         "title": { "en": "Help categories", "fa": "دسته‌های راهنما" },

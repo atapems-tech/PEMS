@@ -30,15 +30,15 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
     {
         void Readable(string? label, string at)
         {
-            if (label is null || !RecordLookups.IsLabel(label) || RecordEntityLookups.EntityName(EntityJson.Str(parameters?["target"])) is not { } name || RecordEntityLookups.Problem(catalog, name, label) is not null)
+            if (label is null || !RecordLookups.IsLabel(label) || RecordEntityLookups.EntityName(Str(parameters?["target"])) is not { } name || RecordEntityLookups.Problem(catalog, name, label) is not null)
                 errors.UnknownField(at, "A readable property of the target, or a template of them, is expected.");
         }
-        if (RecordEntityLookups.EntityName(EntityJson.Str(parameters?["target"])) is null) errors.Required("/target", "target is a platform entity (entity:Name).");
-        else Readable(EntityJson.Str(parameters?["targetLabel"]), "/targetLabel");
+        if (RecordEntityLookups.EntityName(Str(parameters?["target"])) is null) errors.Required("/target", "target is a platform entity (entity:Name).");
+        else Readable(Str(parameters?["targetLabel"]), "/targetLabel");
         if (EntityJson.Names(parameters?["from"]).Count is 0 or > MaxFrom) errors.Required("/from", $"from names 1 to {MaxFrom} values that hold ids.");
         if (parameters?["typed"] is { } typedNode)
         {
-            if (typedNode is not JsonObject typed || EntityJson.Str(typed["file"]) is null || EntityJson.Names(typed["by"]).Count is 0 or > 5 || typed["unmatched"] is null || CatalogInputs.Of("values.ids.typed").Unknown(typed).Any())
+            if (typedNode is not JsonObject typed || Str(typed["file"]) is null || EntityJson.Names(typed["by"]).Count is 0 or > 5 || typed["unmatched"] is null || CatalogInputs.Of("values.ids.typed").Unknown(typed).Any())
                 errors.WrongType("/typed", "typed is { file, by: 1 to 5 properties or templates, unmatched: text }.");
             else
             {
@@ -84,9 +84,9 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
         if (ValidateParameters(p).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        var name = RecordEntityLookups.EntityName(EntityJson.Str(p!["target"]))!;
+        var name = RecordEntityLookups.EntityName(Str(p!["target"]))!;
         var entity = catalog.Get(name)!;
-        var label = EntityJson.Str(p["targetLabel"])!;
+        var label = Str(p["targetLabel"])!;
         if (RecordRowAccess.EntityTable(db.Model, name) is not { } table || table.Columns.GetValueOrDefault(entity.KeyProperty) is not { } key) return ActionOutcome.Refused(Unknown);
         var active = table.Columns.GetValueOrDefault("IsActive") is { } flag ? $"{flag} = 1" : "1 = 1";
 
@@ -101,7 +101,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes, EntityCatalog cat
         static int IdOf(Dictionary<string, object?> row) => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
 
         var ids = EntityJson.Names(p["from"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).Distinct().ToList();
-        if (p["typed"] is JsonObject typed && (invocation.Files ?? []).FirstOrDefault(f => f.Field == EntityJson.Str(typed["file"]) && f.Length > 0) is { } file)
+        if (p["typed"] is JsonObject typed && (invocation.Files ?? []).FirstOrDefault(f => f.Field == Str(typed["file"]) && f.Length > 0) is { } file)
         {
             if (file.Length > MaxFileBytes) return ActionOutcome.Refused(file.Field, FileUploadAction.Reason(PEMS.Application.Uploads.UploadErrors.TooLarge, file.FileName, MaxFileBytes / (1024 * 1024)));
             string text;

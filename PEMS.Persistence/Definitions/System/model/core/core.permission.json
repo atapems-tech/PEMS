@@ -16,6 +16,6 @@
       }
     },
     "fields": [{ "slug": "name", "maxLength": 200, "required": true }],
-    "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } }
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }
   }
 }

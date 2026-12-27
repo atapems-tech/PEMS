@@ -40,7 +40,7 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Inspection.View" }] },
       "grants": [{ "permission": "CMFinding.Create", "fields": ["equipment", "inspection-date", "result"] }]
     },
@@ -52,6 +52,7 @@
         "submitLabel": { "en": "Record", "fa": "ثبت" },
         "permission": "Inspection.Create",
         "warnOnLeave": true,
+        "step": { "take": "fail", "id": "lineItemId", "as": "failed", "when": "values.result != 'Acceptable'", "recordType": "quality.itp-line" },
         "save": {
           "permission": "Inspection.Create",
           "success": {
@@ -101,14 +102,6 @@
               "recordType": "quality.itp-line",
               "id": "field:lineItemId",
               "values": { "transition": "literal:pass" }
-            },
-            {
-              "as": "failed",
-              "handler": "workflow.transition",
-              "when": "values.result != 'Acceptable'",
-              "recordType": "quality.itp-line",
-              "id": "field:lineItemId",
-              "values": { "transition": "literal:fail" }
             }
           ]
         },

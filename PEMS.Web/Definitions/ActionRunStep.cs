@@ -22,14 +22,14 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandl
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (EntityJson.Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$")) errors.Required("/action", "action is the key of the action to run.");
+        if (Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$")) errors.Required("/action", "action is the key of the action to run.");
         if (parameters?[AskWhenRun] is { } late && !(late is JsonValue value && value.TryGetValue<bool>(out _))) errors.WrongType("/" + AskWhenRun, "askWhenRun is true or false.");
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         if (invocation.Parameters?[AskWhenRun] is JsonValue late && late.TryGetValue<bool>(out var asksLater) && asksLater) return true;
-        if (Inside.Value || EntityJson.Str(invocation.Parameters?["action"]) is not { } key) return false;
+        if (Inside.Value || Str(invocation.Parameters?["action"]) is not { } key) return false;
         using var scope = ActionScope.Open(scopes);
         Inside.Value = true;
         try { return await scope.ServiceProvider.GetRequiredService<ActionExecutor>().AccessAsync(key, invocation, ct: ct) == ActionAccess.Allowed; }
@@ -41,7 +41,7 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandl
         if (Inside.Value || ValidateParameters(invocation.Parameters).Count > 0) return ActionOutcome.NotSetUp;
         using var scope = ActionScope.Open(scopes);
         var actions = scope.ServiceProvider.GetRequiredService<ActionExecutor>();
-        var key = EntityJson.Str(invocation.Parameters!["action"])!;
+        var key = Str(invocation.Parameters!["action"])!;
         if ((await actions.ResolveAsync(key, ct: ct))?["stepUp"] is not null) return ActionOutcome.NotSetUp;
         Inside.Value = true;
         try

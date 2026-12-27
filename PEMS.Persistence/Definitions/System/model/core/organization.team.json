@@ -58,7 +58,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Team.View" }, { "permission": "Team.Edit" }, { "permission": "Team.Create" }] },
       "gates": {
         "all-disciplines": { "roles": ["SystemAdmin", "EngineeringManager"] },

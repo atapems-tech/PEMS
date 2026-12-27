@@ -62,7 +62,9 @@ public static partial class ModelFlows
     {
         if (ModelFlow.StatusField(type) is null || !RecordSql.IsModelKey(type.FlowKey, out _, out _)) return null;
         var published = await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct);
-        return ModelFlow.Parse(type.FlowKey, published?.PayloadJson);
+        var payload = published?.PayloadJson;
+        if (ParameterSettings.Asks(payload)) payload = (await new ParameterSettings(services).WithSettingsAsync(JsonNode.Parse(payload!), ct))!.ToJsonString(PemsJson.Options);
+        return ModelFlow.Parse(type.FlowKey, payload);
     }
 
     /// <summary>A new record starts in the initial status, whatever was posted for the status field (unless the flow keeps a given start, <see cref="ModelFlow.StartGiven"/>).</summary>
@@ -222,7 +224,7 @@ public static partial class ModelFlows
             {
                 ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
                 ["user"] = user.Root(),
-            }, DateTime.Now);
+            }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context)
                 ? null
                 : new(false, true, Msg("The condition of this step does not hold yet.", "شرط این گام هنوز برقرار نیست."));

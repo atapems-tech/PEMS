@@ -51,7 +51,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         void Text(JsonNode? node, string at)
         {
             DataSourceDefinitionKind.CheckLabel(node, at, errors);
-            foreach (var part in (node as JsonObject ?? []).Select(l => EntityJson.Str(l.Value)).OfType<string>().SelectMany(l => Worked.Matches(l)))
+            foreach (var part in (node as JsonObject ?? []).Select(l => Str(l.Value)).OfType<string>().SelectMany(l => Worked.Matches(l)))
                 Expression(JsonValue.Create(part.Groups[1].Value), at);
         }
         List<(JsonObject Item, string At)> List(string key, CatalogInputs inputs)
@@ -66,7 +66,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         if (parameters is null) return [new("/checks", "required", "Def_Err_Required", "checks is required.")];
         errors.ExpectOnly(parameters, Parameters, "", "an input here");
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
-        if (parameters["list"] is { } listed) { if (!Slug.IsValid(EntityJson.Str(listed))) Wrong("/list", "list is the key of a record-checks data source."); }
+        if (parameters["list"] is { } listed) { if (!Slug.IsValid(Str(listed))) Wrong("/list", "list is the key of a record-checks data source."); }
         else
         {
             RecordFields.CheckKey(parameters, errors);
@@ -76,18 +76,18 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (fact, at) in List("facts", FactInputs))
         {
-            if (EntityJson.Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name)) Wrong(at + "/as", "as is the name of the fact, each once.");
+            if (Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name)) Wrong(at + "/as", "as is the name of the fact, each once.");
             if (fact["count"] is { } count && !IsYesNo(count)) Wrong(at + "/count", "count is true or false.");
             if (fact["source"] is not null) { RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors); if (fact["recordType"] is not null) Wrong(at + "/recordType", "A fact reads a record type or a source, not both."); continue; }
-            if (!RecordSql.IsTypeKey(EntityJson.Str(fact["recordType"])))
+            if (!RecordSql.IsTypeKey(Str(fact["recordType"])))
                 errors.Required(at + "/recordType", "A fact names the record type or model it reads (recordType), or a source.");
             errors.ExpectWhere(fact["where"], at + "/where");
-            if (fact["order"] is { } order && !RecordSql.IsName(EntityJson.Str(order))) Wrong(at + "/order", "order is a field of the record type.");
+            if (fact["order"] is { } order && !RecordSql.IsName(Str(order))) Wrong(at + "/order", "order is a field of the record type.");
         }
         names.Clear();
         foreach (var (one, at) in List("cases", CaseInputs))
         {
-            if (EntityJson.Str(one["key"]) is not { } key || !RecordSql.IsName(key) || !names.Add(key)) Wrong(at + "/key", "key is the name of the case, each once.");
+            if (Str(one["key"]) is not { } key || !RecordSql.IsName(key) || !names.Add(key)) Wrong(at + "/key", "key is the name of the case, each once.");
             if (one["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, at + "/title", errors);
             RecordAccess.CheckPermission(one["permission"], at + "/permission", errors);
             if (one["when"] is { } when) Expression(when, at + "/when");
@@ -116,7 +116,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
 
     private static bool Holds(JsonNode? when, ExpressionContext context, bool otherwise)
     {
-        if (EntityJson.Str(when) is not { } source) return true;
+        if (Str(when) is not { } source) return true;
         try { return ExpressionCompiler.Compile(source, Roots).EvaluateCondition(context); }
         catch (ExpressionException) { return otherwise; }
     }
@@ -131,7 +131,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             if (!Holds(check["when"], context, true)) continue;
             var passed = Holds(check["pass"], context, false);
             var reason = check["failed"] is JsonArray reasons ? reasons.FirstOrDefault(r => Holds(r?["when"], context, true))?["text"] : check["failed"];
-            yield return new Answer(EntityJson.Str(one?["key"]), one?["title"] is null ? null : Text(one["title"]), Text(check["name"]), EntityJson.Str(check["category"]), passed, Text(passed ? check["passed"] : reason),
+            yield return new Answer(Str(one?["key"]), one?["title"] is null ? null : Text(one["title"]), Text(check["name"]), Str(check["category"]), passed, Text(passed ? check["passed"] : reason),
                 On(check["advisory"]));
         }
     }
@@ -140,7 +140,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     public static Dictionary<string, object?> Summary(int id, IReadOnlyList<Answer> answers, JsonObject shape)
     {
         var failed = answers.Where(a => !a.Passed && !a.Advisory).ToList();
-        string Part(string name, string otherwise) => EntityJson.Str(shape[name]) ?? otherwise;
+        string Part(string name, string otherwise) => Str(shape[name]) ?? otherwise;
         var lines = failed.GroupBy(a => a.Case).Select(g => Part("line", "{details}").Replace("{case}", g.First().CaseTitle ?? g.Key, StringComparison.Ordinal)
             .Replace("{details}", string.Join(Part("join", "; "), g.Select(a => Part("check", "{detail}").Replace("{name}", a.Name, StringComparison.Ordinal).Replace("{detail}", a.Detail, StringComparison.Ordinal))), StringComparison.Ordinal));
         return new(StringComparer.Ordinal) { ["id"] = id, ["passed"] = failed.Count == 0, ["failed"] = failed.Count, ["text"] = string.Join(Part("lines", "\n"), lines) };
@@ -151,9 +151,9 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     {
         var own = new JsonObject();
         foreach (var (name, value) in parameters) own[name] = value is null ? null : value.StartsWith('{') || value.StartsWith('[') ? JsonNode.Parse(value) : JsonValue.Create(value);
-        if (EntityJson.Str(own["list"]) is not { } list) return own;
+        if (Str(own["list"]) is not { } list) return own;
         if (await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync("data-source", list, "core", ct) is not { } published
-            || JsonNode.Parse(published.PayloadJson) is not JsonObject root || EntityJson.Str(root["provider"]) != ProviderKey || root["parameters"] is not JsonObject shared) return null;
+            || JsonNode.Parse(published.PayloadJson) is not JsonObject root || Str(root["provider"]) != ProviderKey || root["parameters"] is not JsonObject shared) return null;
         foreach (var (name, value) in shared) if (!own.ContainsKey(name)) own[name] = value?.DeepClone();
         return own;
     }
@@ -163,8 +163,8 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
 
     /// <summary>The permission the record is read under: the one of the source, else the one of the case the request names. Pure.</summary>
     public static string? ReadUnder(JsonObject? shape, string? named)
-        => EntityJson.Str(shape?[RecordAccess.Permission]) ?? (named is null ? null
-            : EntityJson.Str((shape?["cases"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(c => EntityJson.Str(c["key"]) == named)?[RecordAccess.Permission]));
+        => Str(shape?[RecordAccess.Permission]) ?? (named is null ? null
+            : Str((shape?["cases"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(c => Str(c["key"]) == named)?[RecordAccess.Permission]));
 
     /// <summary>The names of the facts something asks for: a check, the condition of the list or of a case, or a fact that is asked for itself. Pure.</summary>
     public static IReadOnlySet<string> Needed(IReadOnlyList<JsonObject> facts, params JsonNode?[] askers)
@@ -173,7 +173,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         var texts = string.Concat(askers.Select(a => a?.ToJsonString(Plain)));
         foreach (var fact in facts.Reverse())   // a fact names only facts before it
         {
-            if (EntityJson.Str(fact["as"]) is not { } name || !Regex.IsMatch(texts, $@"\bfacts\.{name}\b")) continue;
+            if (Str(fact["as"]) is not { } name || !Regex.IsMatch(texts, $@"\bfacts\.{name}\b")) continue;
             needed.Add(name);
             texts += fact.ToJsonString(Plain);
         }
@@ -183,7 +183,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     private static readonly JsonSerializerOptions Plain = new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static async Task<RecordType?> ReaderAsync(IServiceProvider services, JsonObject? shape, GridDataRequest request, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(shape?["recordType"]), ct) is { } type
+        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(shape?["recordType"]), ct) is { } type
             ? await RecordAccess.ReaderAsync(services, type, ReadUnder(shape, Asked(request, "case")), request.Roles, ct) : null;
 
     public async Task<bool> MayAsync(GridDataRequest request, CancellationToken ct)
@@ -211,14 +211,14 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     {
         var count = On(fact["count"]);
         string? Value(string name) => Param(roots, name);
-        if (EntityJson.Str(fact["source"]) is { } source)
+        if (Str(fact["source"]) is { } source)
         {
-            var given = (fact["args"] as JsonObject ?? []).Select(a => EntityJson.Str(a.Value) ?? "").Where(a => a.StartsWith("param:", StringComparison.Ordinal)).Select(a => a[6..].TrimEnd('?')).Distinct(StringComparer.Ordinal).ToDictionary(a => a, Value, StringComparer.Ordinal);
+            var given = (fact["args"] as JsonObject ?? []).Select(a => Str(a.Value) ?? "").Where(a => a.StartsWith("param:", StringComparison.Ordinal)).Select(a => a[6..].TrimEnd('?')).Distinct(StringComparer.Ordinal).ToDictionary(a => a, Value, StringComparer.Ordinal);
             if (RowsPipelineProvider.Filters(fact["args"] as JsonObject, given) is not { } filters) return count ? (object)0 : null;
             var rows = await RowsPipelineProvider.ReadAsync(services.GetRequiredService<DataSourceExecutor>(), source, filters, RowsReadStep.MaxRows, request.Culture, request.Roles, request.UserName, ct);
             return count ? (object)rows.Count : rows.FirstOrDefault();
         }
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(fact["recordType"]), ct) is not { } found)
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(fact["recordType"]), ct) is not { } found)
             throw new GridQueryException("A fact of the checks names an unknown record type.");
         if (found.Fixed && !await RecordAccess.CanReadAsync(services, found, request.Roles, ct)) return count ? 0 : null;   // SCRUM-1398
         var (type, db, parameters) = (RecordAccess.EveryRow(found), services.GetRequiredService<PEMSDbContext>(), new List<object?>());
@@ -227,7 +227,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         if (count) return await RecordDb.CountAsync(db, $"SELECT COUNT(*){from};", parameters, ct);
         var (id, desc) = (RecordSql.Sys(type, "id"), On(fact["desc"]) ? " DESC" : "");
-        var order = EntityJson.Str(fact["order"]) is { } by && RecordFields.Of(type, by) is not null ? $"{RecordSql.Column(type, by)}{desc}, {id}{desc}" : id + desc;
+        var order = Str(fact["order"]) is { } by && RecordFields.Of(type, by) is not null ? $"{RecordSql.Column(type, by)}{desc}, {id}{desc}" : id + desc;
         if (RecordLookups.Id(await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id}{from} ORDER BY {order};", parameters, ct)) is not { } first || await RecordFields.RowAsync(db, type, first, ct) is not { } row)
             return null;
         var shown = Shown(type, row);
@@ -263,28 +263,28 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         // a fact that reads the case is read for every case, the others once
         var (facts, checks, cases) = ((shape["facts"] as JsonArray ?? []).OfType<JsonObject>().ToList(), shape["checks"] as JsonArray, (shape["cases"] as JsonArray ?? []).OfType<JsonObject>().ToList());
         var needed = Needed(facts, checks, named is null ? shape["when"] : null, named is null ? shape["cases"] : null);
-        facts.RemoveAll(f => !needed.Contains(EntityJson.Str(f["as"])!));
+        facts.RemoveAll(f => !needed.Contains(Str(f["as"])!));
         var ofCase = new HashSet<string>(StringComparer.Ordinal);
         foreach (var fact in facts)
-            if (fact.ToJsonString() is var text && (text.Contains("param:case.", StringComparison.Ordinal) || ofCase.Any(f => text.Contains($"param:facts.{f}.", StringComparison.Ordinal)))) ofCase.Add(EntityJson.Str(fact["as"])!);
-        async Task ReadAsync(bool perCase) { foreach (var fact in facts) if (EntityJson.Str(fact["as"]) is { } name && ofCase.Contains(name) == perCase) ((Dictionary<string, object?>)roots["facts"]!)[name] = await FactAsync(services, fact, roots, request, ct); }
+            if (fact.ToJsonString() is var text && (text.Contains("param:case.", StringComparison.Ordinal) || ofCase.Any(f => text.Contains($"param:facts.{f}.", StringComparison.Ordinal)))) ofCase.Add(Str(fact["as"])!);
+        async Task ReadAsync(bool perCase) { foreach (var fact in facts) if (Str(fact["as"]) is { } name && ofCase.Contains(name) == perCase) ((Dictionary<string, object?>)roots["facts"]!)[name] = await FactAsync(services, fact, roots, request, ct); }
 
-        var now = DateTime.Now;
+        var now = Clock.Now;
         ExpressionContext Context() => new(Seen(), now);
         Dictionary<string, object?> Seen() => Roots.ToDictionary(r => r, r => roots[r], StringComparer.Ordinal);
-        if (named is not null && !cases.Any(c => EntityJson.Str(c["key"]) == named)) throw new GridQueryException($"The checks have no case '{named}'.");
+        if (named is not null && !cases.Any(c => Str(c["key"]) == named)) throw new GridQueryException($"The checks have no case '{named}'.");
         await ReadAsync(perCase: false);
         if (named is null && !Holds(shape["when"], Context(), true)) return ([], 0);
 
         var culture = CultureInfo.GetCultureInfo(request.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en");
         var answers = new List<Answer>();
         if (cases.Count == 0) answers.AddRange(Ask(checks, null, Seen(), culture, now));
-        foreach (var one in cases.Where(c => named is null || EntityJson.Str(c["key"]) == named))
+        foreach (var one in cases.Where(c => named is null || Str(c["key"]) == named))
         {
             if (named is null && !Holds(one["when"], Context(), true)) continue;
-            var values = (one["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => (object?)EntityJson.Str(v.Value), StringComparer.Ordinal);
-            values["key"] = EntityJson.Str(one["key"]);
-            values["holds"] = EntityJson.Str(one["permission"]) is not { } permission || await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, request.Roles, ct);
+            var values = (one["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => (object?)Str(v.Value), StringComparer.Ordinal);
+            values["key"] = Str(one["key"]);
+            values["holds"] = Str(one["permission"]) is not { } permission || await services.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, request.Roles, ct);
             roots["case"] = values;
             await ReadAsync(perCase: true);
             answers.AddRange(Ask(checks, one, Seen(), culture, now));

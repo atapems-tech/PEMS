@@ -20,34 +20,6 @@ public static class RecordWhereGroups
     public const string Department = "department", OnBehalf = "onBehalf", Under = "under";
     public const int MaxAll = 20, MaxLevels = 10;
 
-    private static readonly Dictionary<string, string> Compare = new(StringComparer.Ordinal) { ["gt"] = ">", ["gte"] = ">=", ["lt"] = "<", ["lte"] = "<=" };
-
-    /// <summary>A value of the <c>where</c> of an <c>exists</c>: a plain value, or operators on the member's column.</summary>
-    public static bool MemberShape(JsonNode? value) => value is null or JsonValue || value is JsonObject { Count: > 0 } operators && operators.All(p => p.Key switch
-    {
-        "eq" or "ne" => p.Value is null or JsonValue,
-        "gt" or "gte" or "lt" or "lte" => p.Value is JsonValue,
-        "in" or "notIn" => p.Value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue),
-        WhereWords.IsNull => p.Value is JsonValue on && on.TryGetValue<bool>(out _),
-        _ => false,
-    });
-
-    /// <summary>The condition of the operators on <paramref name="column"/>; <c>ne</c> and <c>notIn</c> keep an empty value, as the same operators of a where do.</summary>
-    public static string MemberCondition(string column, JsonObject operators, Func<object?, string> param)
-    {
-        object? Plain(JsonNode? node) => node is not JsonValue v ? null : v.TryGetValue<bool>(out var b) ? b : v.TryGetValue<decimal>(out var d) ? d : EntityJson.Str(v) switch { "$now" => DateTime.Now, var text => RecordWhere.DayOf(text) ?? (object?)text };
-        string List(JsonNode? node) => string.Join(", ", ((JsonArray)node!).Select(v => param(Plain(v))));
-        return string.Join(" AND ", operators.Select(p => p.Key switch
-        {
-            "eq" => p.Value is null ? $"{column} IS NULL" : $"{column} = {param(Plain(p.Value))}",
-            "ne" => p.Value is null ? $"{column} IS NOT NULL" : $"({column} IS NULL OR {column} <> {param(Plain(p.Value))})",
-            "in" => $"{column} IN ({List(p.Value)})",
-            "notIn" => $"({column} IS NULL OR {column} NOT IN ({List(p.Value)}))",
-            WhereWords.IsNull => p.Value!.GetValue<bool>() ? $"{column} IS NULL" : $"{column} IS NOT NULL",
-            _ => $"{column} {Compare[p.Key]} {param(Plain(p.Value))}",
-        }));
-    }
-
     public static bool AllShape(JsonNode? node) => node is JsonArray { Count: >= 1 and <= MaxAll } groups && groups.All(g => g is JsonObject o && !o.ContainsKey(RecordWhereWhen.Key) && !o.ContainsKey(AllKey)
         && !o.Any(p => p.Value is JsonObject v && v.ContainsKey(RecordWhere.ByParam)) && RecordWhere.IsWhere(o, requireEntry: true) && !HasOptional(o));
 
@@ -56,7 +28,7 @@ public static class RecordWhereGroups
     {
         JsonObject o => o.Any(p => HasOptional(p.Value)),
         JsonArray a => a.Any(HasOptional),
-        _ => node is JsonValue && EntityJson.Str(node) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) && text.EndsWith(WhereWords.OptionalParamSuffix, StringComparison.Ordinal),
+        _ => node is JsonValue && Str(node) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) && text.EndsWith(WhereWords.OptionalParamSuffix, StringComparison.Ordinal),
     };
 
 
@@ -64,10 +36,10 @@ public static class RecordWhereGroups
     public static bool ExistsShape(JsonObject exists)
     {
         if (exists[OnBehalf] is { } behalf && !(behalf is JsonObject b && b.All(p => CatalogInputs.Of("where.onBehalf").Contains(p.Key)) && IsModelName(b["model"])
-            && Slug.IsValid(EntityJson.Str(b["giver"])) && Slug.IsValid(EntityJson.Str(b["taker"])) && (b["expr"] is null || RecordWhere.ExprNames(EntityJson.Str(b["expr"])) is not null)
+            && Slug.IsValid(Str(b["giver"])) && Slug.IsValid(Str(b["taker"])) && (b["expr"] is null || RecordWhere.ExprNames(Str(b["expr"])) is not null)
             && new[] { "userId", "employee", Department }.Any(k => exists[k] is not null))) return false;
-        return exists[Under] is not { } under || under is JsonObject u && u.All(p => CatalogInputs.Of("where.under").Contains(p.Key)) && EntityJson.Str(u["member"]) is { Length: > 0 } && (u["owner"] is null || Slug.IsValid(EntityJson.Str(u["owner"])))
-            && IsModelName(u["model"]) && Slug.IsValid(EntityJson.Str(u["parent"])) && u["id"] is JsonValue
+        return exists[Under] is not { } under || under is JsonObject u && u.All(p => CatalogInputs.Of("where.under").Contains(p.Key)) && Str(u["member"]) is { Length: > 0 } && (u["owner"] is null || Slug.IsValid(Str(u["owner"])))
+            && IsModelName(u["model"]) && Slug.IsValid(Str(u["parent"])) && u["id"] is JsonValue
             && (u["levels"] is null || u["levels"] is JsonValue l && l.TryGetValue<int>(out var n) && n is >= 1 and <= MaxLevels);
     }
 
@@ -80,13 +52,13 @@ public static class RecordWhereGroups
     public static string? UserCondition(JsonObject exists, string userName, Func<object?, string> param)
     {
         if (exists[OnBehalf] is not JsonObject behalf) return $"w_u.[UserName] = {param(userName)}";
-        if (EntityJson.Str(behalf["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, EntityJson.Str(behalf["giver"])) is not { } giver || Column(model, EntityJson.Str(behalf["taker"])) is not { } taker)
+        if (Str(behalf["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, Str(behalf["giver"])) is not { } giver || Column(model, Str(behalf["taker"])) is not { } taker)
             return null;
         var held = "";
-        if (EntityJson.Str(behalf["expr"]) is { } text)
+        if (Str(behalf["expr"]) is { } text)
         {
             if (!ExpressionCompiler.TryCompile(text, out var compiled, out _, ["row"])) return null;
-            try { held = " AND (" + compiled.ToSql(n => Column(model, n) is { } c ? ("w_d." + c, false) : null, DateTime.Now).Item1 + ")"; }
+            try { held = " AND (" + compiled.ToSql(n => Column(model, n) is { } c ? ("w_d." + c, false) : null, Clock.Now).Item1 + ")"; }
             catch (ExpressionException) { return null; }
         }
         return $"w_u.[Id] IN (SELECT w_d.{giver} FROM {RecordSql.Quoted(model)} w_d WHERE w_d.{taker} IN (SELECT w_t.[Id] FROM [AspNetUsers] w_t WHERE w_t.[UserName] = {param(userName)}){held})";
@@ -98,13 +70,13 @@ public static class RecordWhereGroups
     /// </summary>
     public static string UnderCondition(JsonObject under, string member, string? userName, Func<object?, string> param)
     {
-        if (EntityJson.Str(under["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, EntityJson.Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id)
+        if (Str(under["model"]) is not { } model || !RecordSql.IsModel(model) || Column(model, Str(under["parent"])) is not { } parent || IdColumn(model) is not { } id)
             return "1 = 0";
-        if (RecordLookups.Id(EntityJson.Str(under["id"]) ?? under["id"]?.ToJsonString()) is not { } root) return "1 = 0";
+        if (RecordLookups.Id(Str(under["id"]) ?? under["id"]?.ToJsonString()) is not { } root) return "1 = 0";
         string? owner = null, me = null;
         if (under["owner"] is not null)
         {
-            if (Column(model, EntityJson.Str(under["owner"])) is not { } ownerColumn) return "1 = 0";
+            if (Column(model, Str(under["owner"])) is not { } ownerColumn) return "1 = 0";
             owner = ownerColumn;
             me = userName is null ? null : param(userName);
         }

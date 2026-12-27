@@ -27,7 +27,7 @@ public static class ModelOpenAccess
 
     /// <summary>The verbs a model payload opens (none when it declares no <c>everyone</c>).</summary>
     public static IReadOnlySet<string> Of(JsonObject? root)
-        => root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
+        => root?[Property] is JsonArray list ? list.Select(Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
 
     /// <summary>The definition check: <c>everyone</c> lists read, create, edit and/or steps, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
@@ -72,20 +72,44 @@ public static class ModelDerivedOff
     public const string Read = "read";
     public static readonly IReadOnlyList<string> Verbs = [Create, Edit, Delete, Export, Toggle, Transition, Read];
 
+    /// <summary>The same said the other way round: <c>none</c>, one verb the model gives (<c>read</c>), or a list of them; every other verb is off.</summary>
+    public const string Given = "derived", Nothing = "none";
+
     private static readonly IReadOnlySet<string> None = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>The verbs a payload names as given; null when it names none (then <c>derivedOff</c> says what is off).</summary>
+    private static IReadOnlyList<string>? GivenOf(JsonObject? root) => root?[Given] switch
+    {
+        JsonArray list => list.Select(Str).OfType<string>().ToList(),
+        JsonValue word when Str(word) is { } one => one == Nothing ? [] : [one],
+        _ => null,
+    };
+
+    private static IReadOnlySet<string> OffIn(JsonObject? root)
+        => GivenOf(root) is { } given ? Verbs.Except(given).ToHashSet(StringComparer.Ordinal)
+            : root?[Property] is JsonArray list ? list.Select(Str).OfType<string>().Where(Verbs.Contains).ToHashSet(StringComparer.Ordinal)
+            : None;
 
     /// <summary>The verbs a model payload turns off (none when it declares no <c>derivedOff</c>).</summary>
     public static IReadOnlySet<string> Of(JsonObject? root)
     {
-        var off = root?[Property] is JsonArray list ? list.Select(EntityJson.Str).OfType<string>().Where(v => Verbs.Contains(v)).ToHashSet(StringComparer.Ordinal) : None;
+        var off = OffIn(root);
         // SCRUM-1250 (wave 2, P2): a model on a table without an active column ("is-active": null) offers no active switch
         return (root?["adopt"] as JsonObject)?["system"] is JsonObject system && system.ContainsKey("is-active") && system["is-active"] is null && !off.Contains(Toggle)
             ? off.Append(Toggle).ToHashSet(StringComparer.Ordinal) : off;
     }
 
-    /// <summary>The definition check: <c>derivedOff</c> lists create, edit, delete, export and/or toggle, once each.</summary>
+    /// <summary>The definition check: <c>derivedOff</c> lists the verbs that are off, or <c>derived</c> says the ones that are given; never both.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
-        => errors.ExpectWords(root[Property], Verbs, "/" + Property, $"derivedOff lists {string.Join(", ", Verbs)}, once each: the verbs the derived pages, form and API do not offer.");
+    {
+        var verbs = string.Join(", ", Verbs);
+        errors.ExpectWords(root[Property], Verbs, "/" + Property, $"derivedOff lists {verbs}, once each: the verbs the derived pages, form and API do not offer.");
+        if (root[Given] is not { } given) return;
+        if (root[Property] is not null) errors.WrongType("/" + Given, "A model says derived or derivedOff, not both.");
+        if (given is JsonArray) errors.ExpectWords(given, Verbs, "/" + Given, $"derived lists {verbs}, once each: the verbs the derived pages, form and API offer.");
+        else if (Str(given) is not { } word || word != Nothing && !Verbs.Contains(word))
+            errors.WrongType("/" + Given, $"derived is {Nothing}, one of {verbs}, or a list of them.");
+    }
 
     /// <summary>The list button of each verb (<see cref="ScreenArrangement.ButtonNames"/>).</summary>
     private static string Button(string verb) => verb == Create ? "new" : verb;

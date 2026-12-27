@@ -187,6 +187,6 @@ public sealed class WorkListsShippedTests
         Assert.Contains(type["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == permission);
         // the flow and the steps write the history, never a page: the derived create, edit and delete are off
         Assert.True((bool)type["adopt"]!["write"]!);
-        Assert.All(new[] { "create", "edit", "delete" }, a => Assert.Contains(a, type["derivedOff"]!.AsArray().Select(d => (string?)d)));
+        Assert.All(new[] { "create", "edit", "delete" }, a => Assert.Contains(a, ModelDerivedOff.Of(type.AsObject())));
     }
 }

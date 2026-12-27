@@ -117,7 +117,7 @@ public sealed class LetterModelShippedTests
         // the action's own permission decides: the model asks no second right for a create (no role would hold it), and every source, step and row rule names the right of its read
         Assert.Null(Type().CreatePermission);
         Assert.Null(Type().ReadPermission);
-        Assert.Subset(Flat()["derivedOff"]!.AsArray().Select(n => n!.GetValue<string>()).ToHashSet(), new HashSet<string> { "create", "read" });   // no address of the model gives rows without that right
+        Assert.Subset(ModelDerivedOff.Of(Flat().AsObject()).ToHashSet(), new HashSet<string> { "create", "read" });   // no address of the model gives rows without that right
         Assert.DoesNotContain("RegisterIncoming", ShippedDefinitions.ContainerPayload("model", "correspondence.letter")["list"]!["letters"]!.ToJsonString());   // the old operation no longer has a caller
     }
 

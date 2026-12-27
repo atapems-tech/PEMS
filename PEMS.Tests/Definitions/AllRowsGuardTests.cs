@@ -24,7 +24,7 @@ public sealed class AllRowsGuardTests
     [InlineData("""{ "id": { "ne": "param:id" } }""")]
     [InlineData("""{ "$or": [ { "project": "param:projectId" }, { "is-active": true } ] }""")]
     [InlineData("""{ "notExists": { "model": "x.y", "match": { "a": "id" }, "where": { "b": "param:id" } } }""")]
-    [InlineData("""{ "class": { "inTree": { "entity": "Node", "parent": "ParentId", "of": "param:classId?" } } }""")]
+    [InlineData("""{ "class": { "tree": { "of": "param:classId?" } } }""")]
     [InlineData("""{ "due-date": { "lt": "$now" } }""")]
     public void A_where_a_request_can_leave_open_is_refused_without_a_permission(string where)
     {

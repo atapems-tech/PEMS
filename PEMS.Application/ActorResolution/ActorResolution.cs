@@ -60,7 +60,7 @@ public sealed class ActorResolutionResult
     /// <summary>The snapshot an open task keeps of this answer: who was found, who was left out and why, over which path. An open task is never resolved again.</summary>
     public string ToJson() => System.Text.Json.JsonSerializer.Serialize(new
     {
-        ResponsibilityKey, State, Strategy, SkipReason, Detail, OrganizationIssue, RequesterPositionId, ResolvedPositionId, ResolutionPath, ResolvedAt = DateTime.Now,
+        ResponsibilityKey, State, Strategy, SkipReason, Detail, OrganizationIssue, RequesterPositionId, ResolvedPositionId, ResolutionPath, ResolvedAt = Clock.Now,
         Candidates = Candidates.Select(c => new { c.EmployeeId, c.EmployeeName, c.Reason }),
         Selected = SelectedEmployeeIds,
         Excluded = Excluded.Select(e => new { e.EmployeeId, e.EmployeeName, e.Code, e.Detail }),

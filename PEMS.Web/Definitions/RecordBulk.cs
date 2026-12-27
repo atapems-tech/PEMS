@@ -38,14 +38,14 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         RecordBulkSource.Check(parameters, errors);   // SCRUM-1350
         var fromSource = RecordBulkSource.Is(parameters);
         if (!fromSource) foreach (var name in new[] { "ids", "choose" })
-            if (!IsValueName(EntityJson.Str(parameters[name]))) errors.Required("/" + name, $"{name} is the name of a posted value.");
+            if (!IsValueName(Str(parameters[name]))) errors.Required("/" + name, $"{name} is the name of a posted value.");
         if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax))
             errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {MaxMax}."));
-        if (!fromSource && (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions || actions.Any(a => !IsValueName(a.Key) || EntityJson.Str(a.Value) is not { Length: > 0 and <= 200 })))
+        if (!fromSource && (parameters["actions"] is not JsonObject actions || actions.Count is 0 or > MaxActions || actions.Any(a => !IsValueName(a.Key) || Str(a.Value) is not { Length: > 0 and <= 200 })))
             errors.Required("/actions", $"actions is an object of 1 to {MaxActions} entries: a choice to the key of an action definition.");
-        if (parameters["pass"] is { } pass && (pass is not JsonObject passed || passed.Any(x => !IsValueName(x.Key) || x.Key == "id" || !IsValueName(EntityJson.Str(x.Value)))))
+        if (parameters["pass"] is { } pass && (pass is not JsonObject passed || passed.Any(x => !IsValueName(x.Key) || x.Key == "id" || !IsValueName(Str(x.Value)))))
             errors.WrongType("/pass", "pass is an object: a value of the inner action to the posted value it takes (the id is always passed).");
-        if (!fromSource && parameters["label"] is { } label && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(EntityJson.Str(l["recordType"])) || !RecordSql.IsName(EntityJson.Str(l["field"]))))
+        if (!fromSource && parameters["label"] is { } label && (label is not JsonObject l || l.Count != 2 || !RecordSql.IsTypeKey(Str(l["recordType"])) || !RecordSql.IsName(Str(l["field"]))))
             errors.WrongType("/label", "label is { recordType, field }: what a failed row is called in the answer.");
         if (parameters["results"] is { } results)   // SCRUM-1080
         {
@@ -84,11 +84,11 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         if (p is not null && RecordBulkSource.Is(p)) return await ExecuteSourceAsync(p, invocation, ct);   // SCRUM-1350
         if (p is null || p["actions"] is not JsonObject actions) return ActionOutcome.NotSetUp;
         var max = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var m) && m is >= 1 and <= MaxMax ? m : DefaultMax;
-        var ids = Ids(invocation.Values.GetValueOrDefault(EntityJson.Str(p["ids"]) ?? ""));
+        var ids = Ids(invocation.Values.GetValueOrDefault(Str(p["ids"]) ?? ""));
         if (ids is null || ids.Count == 0) return ActionOutcome.Refused(Msg("Select at least one row.", "دست‌کم یک ردیف را انتخاب کنید."));
         if (ids.Count > max) return ActionOutcome.Refused(Msg($"At most {max} rows can be changed at once.", $"حداکثر {max} ردیف را می‌توان یک‌جا تغییر داد."));
-        var choice = invocation.Values.GetValueOrDefault(EntityJson.Str(p["choose"]) ?? "") ?? "";
-        if (EntityJson.Str(actions[choice]) is not { } actionKey)
+        var choice = invocation.Values.GetValueOrDefault(Str(p["choose"]) ?? "") ?? "";
+        if (Str(actions[choice]) is not { } actionKey)
             return ActionOutcome.Refused(p["unknown"]?.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("This action is not known.", "این کنش شناخته‌شده نیست."));
 
         var passed = Passed(p, invocation);
@@ -111,7 +111,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     /// <summary>SCRUM-1350: the source shape: the rows are read, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
     private async Task<ActionOutcome> ExecuteSourceAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (EntityJson.Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.NotSetUp;
+        if (Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.NotSetUp;
         var passed = Passed(p, invocation);
         var failed = new List<string>();
         var reasons = new List<TranslatableText?>();
@@ -141,7 +141,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
     private static Dictionary<string, string?> Passed(JsonObject p, ActionInvocation invocation)
     {
         var passed = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var (target, source) in p["pass"] as JsonObject ?? []) passed[target] = invocation.Values.GetValueOrDefault(EntityJson.Str(source) ?? "");
+        foreach (var (target, source) in p["pass"] as JsonObject ?? []) passed[target] = invocation.Values.GetValueOrDefault(Str(source) ?? "");
         return passed;
     }
 
@@ -176,7 +176,7 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         {
             using var scope = scopes.CreateScope();
             var services = scope.ServiceProvider;
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(label["recordType"]), ct) is { } type && type.Field(EntityJson.Str(label["field"])) is { } field
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(label["recordType"]), ct) is { } type && type.Field(Str(label["field"])) is { } field
                 && field.CanRead(invocation.Roles) && await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct))
             {
                 type = await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct);

@@ -40,7 +40,7 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "CriticalityAssessment.View" }] },
       "gates": { "create": { "permission": "CriticalityAssessment.Edit" } }
     },

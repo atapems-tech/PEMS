@@ -91,7 +91,7 @@ public static class DefinitionSections
                 ("adopt", "storage", "adopt"),   // SCRUM-1323: an adopted EF table (storage.adopt, F1 of the fast waves)
                 ("changed", "storage", "changed"),   // SCRUM-1418: the fields whose type changed after they were published (storage.changed, FieldChange)
                 ("singleton", "model", "singleton"), ("reminders", "reminders", null), ("search", "search", null), ("index", "index", null),   // SCRUM-1250 (wave 2f): the knowledge-base entry of a record
-                ("everyone", "access", "everyone"), ("derivedOff", "access", "derivedOff"), ("grants", "access", "grants"), ("fixed", "access", "fixed"),   // SCRUM-1250 (E11, E6, E6c of the MOC pilot)
+                ("everyone", "access", "everyone"), ("accessOf", "access", "of"), ("derivedOff", "access", "derivedOff"), ("derived", "access", "derived"), ("grants", "access", "grants"), ("fixed", "access", "fixed"),   // SCRUM-1250 (E11, E6, E6c of the MOC pilot)
                 ("permissions", "access", "permissions"), ("listPage", "list", "page"),   // SCRUM-1420: the permissions the model names itself, and its list
                 ("gates", "access", "gates"), ("conditions", "access", "conditions"),   // SCRUM-1250 (wave 2, P19): the named row gates
                 ("phaseAccess", "access", "phaseAccess"),   // SCRUM-1250 (ERP round 1): what each phase of a record lets a user do with its parts
@@ -127,7 +127,7 @@ public static class DefinitionSections
     private static readonly HashSet<string> HeadOwn = new(StringComparer.Ordinal) { "module", "slug", "origin", "replaces" };
 
     // today's flat model properties (ModelDefinitionKind): a model payload with anything else, or with rules as an object, is sectioned
-    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "derivedOff", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette", "permissions", "listPage" };
+    private static readonly HashSet<string> FlatModel = new(StringComparer.Ordinal) { "$schema", "fields", "indexes", "changed", "titleField", "workflow", "rules", "search", "reminders", "index", "rowAccess", "legacy", "unique", "adopt", "singleton", "rights", "system", "everyone", "accessOf", "derivedOff", "derived", "grants", "fixed", "detailPage", "attachments", "gates", "conditions", "follows", "persons", "phaseAccess", "link", "palette", "permissions", "listPage" };
 
     private static readonly string[] MemberProperties = ["version", "title", "description", "payload", "appKey"];
 
@@ -159,7 +159,7 @@ public static class DefinitionSections
         var problems = new List<DefinitionFieldError>();
         var found = new List<SectionedDefinition>();
         if (!IsContainerKind(kind)) { problems.Add(new("", "unknown-kind", "Def_Err_Type", $"'{kind}' is not a container kind (model, flow, screen, module).")); return new(kind, key, found, problems); }
-        payload = GrantShapes.Whole(StepShapes.Whole(payload));   // SCRUM-1444, SCRUM-1446: the steps and the grants that are written short
+        payload = GrantShapes.Whole(StepShapes.Whole(OldWords.Read(SharedPieces.Whole(payload, problems))));   // SCRUM-1444, SCRUM-1446: the steps and the grants that are written short
         foreach (var (name, _) in payload)
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));
@@ -179,10 +179,10 @@ public static class DefinitionSections
                 if (value is not JsonObject entry || entry["payload"] is not JsonObject held) { problems.Add(new(at, "wrong-type", "Def_Err_Type", "A held definition is { version, title, description, payload } with its old payload unchanged.")); continue; }
                 if (entry["title"] is not (null or JsonObject)) { problems.Add(new(at + "/title", "required", "Def_Err_Required", "title is a text in fa and en; without it the definition has the title of its container.")); continue; }
                 foreach (var extra in entry.Select(p => p.Key).Where(p => !MemberProperties.Contains(p)))
-                    problems.Add(new(at + "/" + extra, "unknown-property", "Def_Err_UnknownProperty", $"'{extra}' is not a property of a held definition."));
+                    problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of a held definition."));
                 int? version = entry["version"] is null ? null : entry["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : -1;
                 if (version == -1) { problems.Add(new(at + "/version", "wrong-type", "Def_Err_Type", "version is a whole number above 0.")); continue; }
-                var appKey = entry["appKey"] is null ? null : Str(entry["appKey"]);
+                var appKey = entry["appKey"] is null ? null : Word(entry["appKey"]);
                 if (entry["appKey"] is not null && appKey is null) { problems.Add(new(at + "/appKey", "wrong-type", "Def_Err_Type", "appKey is text.")); continue; }
                 found.Add(new(oldKind, oldKey, held.ToJsonString(), entry["title"]?.ToJsonString(), entry["description"]?.ToJsonString(), version, at + "/payload", appKey));
             }
@@ -210,15 +210,15 @@ public static class DefinitionSections
         else
         {
             var origin = head["origin"] as JsonObject;
-            var k = Str(origin?["kind"]);
+            var k = Word(origin?["kind"]);
             if (k == "page") return null;   // a page heads its own screen: the page itself is in pages
-            var ok = Str(origin?["key"]);
-            if (k is null || ok is null || !Heads.ContainsKey(k) || origin!["props"] is not JsonArray list || list.Any(p => Str(p) is null))
+            var ok = Word(origin?["key"]);
+            if (k is null || ok is null || !Heads.ContainsKey(k) || origin!["props"] is not JsonArray list || list.Any(p => Word(p) is null))
             {
                 problems.Add(new("/" + kind + "/origin", "wrong-type", "Def_Err_Type", "origin is { kind, key, props }: the old kind (record-type, model, workflow, screen, module or page), its old key and its payload's property names."));
                 return null;
             }
-            (oldKind, oldKey, props) = (k, ok, list.Select(p => Str(p)!).ToList());
+            (oldKind, oldKey, props) = (k, ok, list.Select(p => Word(p)!).ToList());
         }
 
         var rows = Heads[oldKind];
@@ -243,7 +243,7 @@ public static class DefinitionSections
             return true;
         }
         foreach (var prop in props ?? new List<string>())
-            if (!Take(prop)) problems.Add(new("/" + kind + "/origin/props", "unknown-property", "Def_Err_UnknownProperty", $"'{prop}' has no section for a {oldKind} (the mapping table of chapter 14)."));
+            if (!Take(prop)) problems.Add(DefinitionFieldError.Unknown("/" + kind + "/origin/props", $"'{prop}' has no section for a {oldKind} (the mapping table of chapter 14)."));
         if (rows is null)
             foreach (var (prop, _) in head) Take(prop);
         else
@@ -264,8 +264,8 @@ public static class DefinitionSections
     {
         var found = new List<(string, string)>();
         if (kind != Screen || payload[kind] is not JsonObject head || head["replaces"] is not JsonArray list) return found;
-        var module = Str(head["module"]);
-        foreach (var entry in list.Select(Str).Where(e => e is not null))
+        var module = Word(head["module"]);
+        foreach (var entry in list.Select(Word).Where(e => e is not null))
         {
             var (container, slug) = entry!.Contains('.', StringComparison.Ordinal) ? (entry, entry[(entry.IndexOf('.', StringComparison.Ordinal) + 1)..]) : (module is null ? entry : module + "." + entry, entry);
             if (container == key) continue;   // a screen never replaces itself
@@ -357,7 +357,7 @@ public static class DefinitionSections
         {
             if (flat.Select(p => p.Key).FirstOrDefault(n => !rows.ContainsKey(n)) is { } unknown)
                 return $"'{unknown}' has no section for a {held.Kind} (the mapping table of chapter 14).";
-            var named = (origin?["props"] as JsonArray)?.Select(Str).ToHashSet(StringComparer.Ordinal);
+            var named = (origin?["props"] as JsonArray)?.Select(Word).ToHashSet(StringComparer.Ordinal);
             foreach (var place in rows.GroupBy(r => r.Value))
             {
                 var (section, property) = place.Key;
@@ -383,7 +383,7 @@ public static class DefinitionSections
         if (origin is not null)
         {
             // SCRUM-767: the names keep their order and new ones follow, so a document that comes back with its properties sorted (an import) gives the same container
-            var old = (origin["props"] as JsonArray ?? []).Select(Str).OfType<string>().Where(flat.ContainsKey).ToList();
+            var old = (origin["props"] as JsonArray ?? []).Select(Word).OfType<string>().Where(flat.ContainsKey).ToList();
             origin["props"] = new JsonArray(old.Concat(flat.Select(p => p.Key)).Distinct(StringComparer.Ordinal).Select(p => (JsonNode?)JsonValue.Create(p)).ToArray());
         }
         return null;
@@ -414,7 +414,7 @@ public static class DefinitionSections
         var oldKind = DefaultOrigin[kind];
         if (payload[kind] is JsonObject head && head["origin"] is { } originNode)
         {
-            if (originNode is not JsonObject origin || Str(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;   // a broken origin: Expand tells it
+            if (originNode is not JsonObject origin || Word(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;   // a broken origin: Expand tells it
             oldKind = k;
         }
         var rows = oldKind == "page" ? null : Heads[oldKind];
@@ -485,6 +485,4 @@ public static class DefinitionSections
     private static string Unescape(string key) => key.Replace("~1", "/", StringComparison.Ordinal).Replace("~0", "~", StringComparison.Ordinal);
 
     public static string Escape(string key) => key.Replace("~", "~0", StringComparison.Ordinal).Replace("/", "~1", StringComparison.Ordinal);
-
-    private static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) && !string.IsNullOrWhiteSpace(s) ? s : null;
 }

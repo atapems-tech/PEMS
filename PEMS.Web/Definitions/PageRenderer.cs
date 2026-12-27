@@ -555,7 +555,7 @@ public sealed class PageRenderer(IPemsComponentRenderer renderer, ComponentManif
             ["values"] = new Dictionary<string, object?>(page.Hydrated),
             ["item"] = null
         };
-        return new ExpressionContext(roots, DateTime.Today);
+        return new ExpressionContext(roots, Clock.Today);
     }
 
     /// <summary>The title of the definition in the request's language (the two-letter code), else Persian, else English.</summary>

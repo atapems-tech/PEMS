@@ -21,7 +21,7 @@ public static class RecordFollows
     public const int MaxRows = 5000;
 
     public static RecordFollow? Parse(JsonNode? node)
-        => node is JsonObject o && EntityJson.Str(o["entity"]) is { } entity && EntityJson.Str(o["field"]) is { } field
+        => node is JsonObject o && Str(o["entity"]) is { } entity && Str(o["field"]) is { } field
             ? new(entity, field, (o["values"] as JsonObject ?? []).ToDictionary(v => v.Key, v => v.Value?.DeepClone(), StringComparer.Ordinal)) : null;
 
     public static void Validate(JsonNode? node, RecordType? type, EntityCatalog catalog, List<DefinitionFieldError> errors)
@@ -29,16 +29,16 @@ public static class RecordFollows
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/follows", "follows is { entity, field, values }."); return; }
         errors.ExpectOnly(o, CatalogInputs.Of("model.follows"), "/follows", "an input of follows");
-        var entity = EntityJson.Str(o["entity"]);
+        var entity = Str(o["entity"]);
         if (entity is null || catalog.Get(entity) is null) errors.UnknownField("/follows/entity", "entity is a platform table of the catalog.");
         if (type is null) return;
-        if (EntityJson.Str(o["field"]) is not { } field || type.Fields.FirstOrDefault(f => f.Name == field) is not { } lookup || RecordEntityLookups.EntityName(lookup.Target) != entity)
+        if (Str(o["field"]) is not { } field || type.Fields.FirstOrDefault(f => f.Name == field) is not { } lookup || RecordEntityLookups.EntityName(lookup.Target) != entity)
             errors.UnknownField("/follows/field", "field is a lookup of the model to that table (entity:Name).");
         if (o["values"] is not JsonObject { Count: > 0 } values) { errors.Required("/follows/values", "values gives the other fields of a new row."); return; }
         foreach (var (name, value) in values)
         {
             if (type.Fields.All(f => f.Name != name)) errors.UnknownField("/follows/values/" + name, $"'{name}' is not a field of the model.");
-            if (EntityJson.Str(value) is { } text && EntityLabel.IsTemplate(text) && (entity is null || RecordEntityLookups.Problem(catalog, entity, text) is not null))
+            if (Str(value) is { } text && EntityLabel.IsTemplate(text) && (entity is null || RecordEntityLookups.Problem(catalog, entity, text) is not null))
                 errors.UnknownField("/follows/values/" + name, "A value names readable properties of the table.");
         }
     }
@@ -74,7 +74,7 @@ public static class RecordFollows
             {
                 if (catalog.Get(follow.Entity) is not { } entity || RecordRowAccess.EntityTable(db.Model, follow.Entity) is not { } table || table.Columns.GetValueOrDefault(entity.KeyProperty) is not { } key)
                 { problems.Add($"model {type.Key}: the table '{follow.Entity}' it follows is not known"); continue; }
-                var properties = follow.Values.Values.Select(EntityJson.Str).OfType<string>().Where(EntityLabel.IsTemplate).SelectMany(RecordLookups.Names).Where(table.Columns.ContainsKey).Distinct(StringComparer.Ordinal).ToList();
+                var properties = follow.Values.Values.Select(Str).OfType<string>().Where(EntityLabel.IsTemplate).SelectMany(RecordLookups.Names).Where(table.Columns.ContainsKey).Distinct(StringComparer.Ordinal).ToList();
                 var refused = new List<string>();
                 foreach (var source in await RecordDb.RowsAsync(db, MissingSql(type, follow, table, key, properties), [], ["id", .. properties], ct))
                     if ((await records.CreateAsync(type.Key, RowOf(follow, new Dictionary<string, object?>(source, StringComparer.Ordinal)), "system", ct: ct)).Refusal is { } error) refused.Add($"{source["id"]}: {error}");

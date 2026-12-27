@@ -27,11 +27,7 @@
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000 },
       { "slug": "by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] }
-    },
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] } },
     "sources": {
       "document-history-old": {
         "title": { "fa": "گام‌هایی که ایمپورت MDR ثبت کرده است", "en": "The steps the MDR import registered" },

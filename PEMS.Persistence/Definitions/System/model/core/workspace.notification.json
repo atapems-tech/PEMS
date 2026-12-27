@@ -21,11 +21,7 @@
       }
     },
     "fields": [{ "slug": "user", "type": "number" }, { "slug": "title" }, { "slug": "message" }, { "slug": "link", "title": { "en": "Address", "fa": "نشانی" } }],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "user": "$userId" } }] }
-    },
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "user": "$userId" } }] } },
     "search": {
       "type": "Notification",
       "title": { "en": "Notifications", "fa": "اعلان‌ها" },

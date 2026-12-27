@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
@@ -22,10 +23,7 @@ public static class ActionAfterRollback
     public static async Task ReleaseAsync(PEMSDbContext db)
     {
         foreach (var piece in Take(db))
-        {
-            try { await piece(); }
-            catch (Exception) { /* the refusal stands; only its log is missing */ }
-        }
+            await SideWork.TryAsync(db.GetService<ILoggerFactory>(), "The log of a refused action", piece);
     }
 
     /// <summary>The transaction of <paramref name="db"/> was committed, or the action threw: the held work is dropped.</summary>

@@ -32,7 +32,7 @@
               "id": "chart-cost-split",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/kpi-cost-split?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/kpi-cost-split",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
                 "kind": "donut",
@@ -41,73 +41,50 @@
                 "colors": { "Labor Cost": "primary", "هزینه نیروی کار": "primary", "Material Cost": "warning", "Contractor Cost": "secondary", "هزینه پیمانکار": "secondary" }
               },
               "col": { "lg": 4 },
-              "card": { "title": { "en": "Cost by Cost Type", "fa": "هزینه به تفکیک نوع هزینه" } }
+              "card": { "title": { "en": "Cost by Cost Type", "fa": "هزینه به تفکیک نوع هزینه" } },
+              "filtered": true
             },
             {
               "id": "kpi-TotalCost",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
               "inputs": { "label": { "en": "Total Maintenance Cost", "fa": "کل هزینه نگهداری" }, "icon": "bi-cash-coin" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "TotalCost",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 2 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "TotalCost", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-LaborCost",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-blue" },
               "inputs": { "label": { "en": "Labor Cost", "fa": "هزینه نیروی کار" }, "icon": "bi-person-gear" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "LaborCost",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 2 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "LaborCost", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-MaterialCost",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
               "inputs": { "label": { "en": "Material Cost", "fa": "هزینه مواد" }, "icon": "bi-box-seam" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "MaterialCost",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 2 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "MaterialCost", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-ContractorCost",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-purple" },
               "inputs": { "label": { "en": "Contractor Cost", "fa": "هزینه پیمانکار" }, "icon": "bi-briefcase" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "ContractorCost",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 2 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "ContractorCost", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 2 },
+              "filtered": true
             },
             {
               "id": "chart-top-equipment",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/kpi-dashboard-top-equipment?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/kpi-dashboard-top-equipment",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
                 "kind": "hbar",
@@ -118,13 +95,14 @@
               },
               "col": { "lg": 4 },
               "card": { "title": { "en": "Top Equipment by Cost", "fa": "تجهیزات پرهزینه" } },
-              "row": "new"
+              "row": "new",
+              "filtered": true
             },
             {
               "id": "chart-cost-by-location",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/kpi-cost-by-location?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/kpi-cost-by-location",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
                 "kind": "hbar",
@@ -134,13 +112,14 @@
                 "sort": "-number"
               },
               "col": { "lg": 4 },
-              "card": { "title": { "en": "Cost by Functional Location", "fa": "هزینه به تفکیک محل عملکردی" } }
+              "card": { "title": { "en": "Cost by Functional Location", "fa": "هزینه به تفکیک محل عملکردی" } },
+              "filtered": true
             },
             {
               "id": "chart-cost-by-type",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/kpi-cost-by-type?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/kpi-cost-by-type",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Cost", "fa": "هزینه" } }],
                 "kind": "donut",
@@ -148,7 +127,8 @@
                 "emptyText": { "en": "No data for this period", "fa": "برای این دوره داده‌ای نیست" }
               },
               "col": { "lg": 4 },
-              "card": { "title": { "en": "Cost by Maintenance Type", "fa": "هزینه به تفکیک نوع نگهداری" } }
+              "card": { "title": { "en": "Cost by Maintenance Type", "fa": "هزینه به تفکیک نوع نگهداری" } },
+              "filtered": true
             },
             { "id": "h-maintenance", "blocks": [{ "level": 6, "text": { "en": "Maintenance KPIs", "fa": "شاخص‌های نگهداری" } }] },
             {
@@ -187,7 +167,7 @@
               "id": "chart-work-mix",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/kpi-work-mix?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/kpi-work-mix",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "%", "fa": "%" } }],
                 "kind": "donut",
@@ -197,99 +177,64 @@
                 "centerLabel": "%"
               },
               "col": { "sm": 6, "lg": 3 },
-              "card": { "title": { "en": "Work Mix", "fa": "ترکیب کار" } }
+              "card": { "title": { "en": "Work Mix", "fa": "ترکیب کار" } },
+              "filtered": true
             },
             {
               "id": "kpi-BacklogCount",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-purple" },
               "inputs": { "label": { "en": "Backlog", "fa": "کار عقب‌افتاده" }, "icon": "bi-inboxes" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "BacklogCount",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 3 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "BacklogCount", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 3 },
+              "filtered": true
             },
             {
               "id": "kpi-BacklogHours",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-teal" },
               "inputs": { "label": { "en": "Backlog Hours", "fa": "ساعات کار عقب‌افتاده" }, "icon": "bi-clock-history" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "BacklogHours",
-                  "map": { "value": "value" }
-                }
-              },
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "BacklogHours", "map": { "value": "value" } } },
               "col": { "sm": 6, "lg": 3 },
-              "row": "new"
+              "row": "new",
+              "filtered": true
             },
             {
               "id": "kpi-PmOverdueCount",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-red" },
               "inputs": { "label": { "en": "PM Overdue", "fa": "PM معوق" }, "icon": "bi-exclamation-triangle" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "PmOverdueCount",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 3 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "PmOverdueCount", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 3 },
+              "filtered": true
             },
             {
               "id": "kpi-PmActivePlanCount",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
               "inputs": { "label": { "en": "Active PM plans", "fa": "برنامه‌های PM فعال" }, "icon": "bi-list-check" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "PmActivePlanCount",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 3 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "PmActivePlanCount", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 3 },
+              "filtered": true
             },
             {
               "id": "kpi-WorkOrderAgingDays",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
               "inputs": { "label": { "en": "WO Aging (avg days)", "fa": "عمر دستورکار (میانگین روز)" }, "icon": "bi-hourglass-split" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "WorkOrderAgingDays",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 3 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "WorkOrderAgingDays", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 3 },
+              "filtered": true
             },
             {
               "id": "kpi-TotalWorkOrdersInPeriod",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
               "inputs": { "label": { "en": "Work orders in the period", "fa": "دستورکارهای این بازه" }, "icon": "bi-clipboard-check" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "TotalWorkOrdersInPeriod",
-                  "map": { "value": "value" }
-                }
-              },
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "TotalWorkOrdersInPeriod", "map": { "value": "value" } } },
               "col": { "sm": 6, "lg": 3 },
-              "row": "new"
+              "row": "new",
+              "filtered": true
             },
             { "id": "h-reliability", "blocks": [{ "level": 6, "text": { "en": "Reliability Summary", "fa": "خلاصه قابلیت اطمینان" } }] },
             {
@@ -297,30 +242,18 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-red" },
               "inputs": { "label": { "en": "Equipment with Failures", "fa": "تجهیزات دارای خرابی" }, "icon": "bi-exclamation-octagon" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "EquipmentWithFailuresCount",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 3 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "EquipmentWithFailuresCount", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 3 },
+              "filtered": true
             },
             {
               "id": "kpi-TotalFailureCount",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
               "inputs": { "label": { "en": "Total Failures", "fa": "کل خرابی‌ها" }, "icon": "bi-x-octagon" },
-              "bindings": {
-                "record": {
-                  "source": "/d/kpi-dashboard-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "TotalFailureCount",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "lg": 3 }
+              "bindings": { "record": { "source": "/d/kpi-dashboard-grid", "idField": "field", "id": "TotalFailureCount", "map": { "value": "value" } } },
+              "col": { "sm": 6, "lg": 3 },
+              "filtered": true
             },
             {
               "id": "gauge-availability",

@@ -21,7 +21,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derivedOff": ["delete", "export", "transition"]
+      "derived": ["read", "create", "edit", "toggle"]
     },
     "list": {
       "corp-strategy.swot-type.list": {

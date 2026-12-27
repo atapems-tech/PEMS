@@ -163,7 +163,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             ((Dictionary<string, object?>)of!)[key[(dot + 1)..]] = value;
         }
         return PEMS.Application.Expressions.ExpressionCompiler.Compile(when, WhenRoots).EvaluateCondition(new PEMS.Application.Expressions.ExpressionContext(
-            new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, DateTime.Now));
+            new Dictionary<string, object?> { ["values"] = posted.ToDictionary(v => v.Key, v => (object?)v.Value, StringComparer.Ordinal), ["steps"] = steps }, Clock.Now));
     }
 
     private Dictionary<string, IActionHandler> Handlers()
@@ -190,7 +190,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
             else if (!handlers.TryGetValue(handlerKey, out var handler)) errors.Add(new($"{at}/handler", "unknown-handler", "Def_Err_UnknownHandler", $"'{handlerKey}' is not a registered action handler."));
             else
             {
-                errors.AddRange(handler.ValidateParameters(step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
+                errors.AddRange(CatalogCheck.With(handler.ValidateParameters(step["parameters"] as JsonObject), "action:" + handlerKey, step["parameters"] as JsonObject).Select(e => e with { Pointer = $"{at}/parameters" + e.Pointer }));
                 if (handler is IStepResultKeys keyed) returnedKeys = keyed.ReturnedKeys(step["parameters"] as JsonObject);
             }
 
@@ -335,9 +335,7 @@ public sealed class StepsAction(IServiceProvider services, IActionTransaction tr
         if (result.Ok) return result;
         foreach (var step in kept)
             if (nested) KeepForCaller(step);
-            else
-                try { await step(); }
-                catch (Exception) { /* the refusal stands; only its row is missing */ }
+            else await SideWork.TryAsync(services.GetService<ILoggerFactory>(), "A step after a refusal", step);
         return result;
     }
 }
@@ -380,32 +378,36 @@ public sealed class WebAuthnStepUpVerifier(IServiceScopeFactory scopes) : IStepU
         {
             var (success, error, _) = await webauthn.CompleteAssertionAsync(userId.Value, request.AssertionJson, request.OptionsJson);
             if (!success) return await DenyAsync(scope.ServiceProvider, userId, request, error ?? "The security key answer was not accepted.");
-            await RecordPassAsync(db, userId.Value, request);
+            await RecordPassAsync(scope.ServiceProvider, userId.Value, request);
             return new StepUpResult(StepUpStatus.Passed);
         }
-        catch (Exception) { return await DenyAsync(scope.ServiceProvider, userId, request, "The security key answer could not be verified."); }
+        catch (Exception fault)
+        {
+            SideWork.Failed(scope.ServiceProvider.GetService<ILoggerFactory>(), fault, "The check of a security key");
+            return await DenyAsync(scope.ServiceProvider, userId, request, "The security key answer could not be verified.");
+        }
     }
 
     /// <summary>SCRUM-819: a passed confirmation is audited too (the former sensitive-action check wrote a record for every attempt, allowed or denied). A failure to write is not an allow and not a denial: the confirmation itself stands.</summary>
-    private static async Task RecordPassAsync(PEMSDbContext db, int userId, StepUpRequest request)
+    private static async Task RecordPassAsync(IServiceProvider services, int userId, StepUpRequest request)
     {
-        try
+        var db = services.GetRequiredService<PEMSDbContext>();
+        var written = await SideWork.TryAsync(services.GetService<ILoggerFactory>(), "The audit of a confirmation", async () =>
         {
             db.AuthorizationAuditLogs.Add(new PEMS.Domain.Entities.AuthorizationAuditLog
             {
                 UserId = userId, ResourceName = request.Resource, ActionName = request.Action, Decision = PEMS.Application.DTOs.AccessDecisionReason.Allow.ToString(),
-                Reason = "Step-up: security key confirmation passed", IpAddress = request.IpAddress, Timestamp = DateTime.Now
+                Reason = "Step-up: security key confirmation passed", IpAddress = request.IpAddress, Timestamp = Clock.Now
             });
             await db.SaveChangesAsync();
-        }
-        catch (Exception) { db.ChangeTracker.Clear(); }
+        });
+        if (!written) db.ChangeTracker.Clear();
     }
-
 
     private static async Task<StepUpResult> DenyAsync(IServiceProvider services, int? userId, StepUpRequest request, string reason)
     {
-        try { await services.GetRequiredService<IAccessControlService>().RecordDenialAsync(userId, request.Resource, request.Action, null, request.IpAddress, PEMS.Application.DTOs.AccessDecisionReason.DeniedByPolicy, "Step-up: " + reason); }
-        catch (Exception) { /* an audit failure never becomes an allow */ }
+        await SideWork.TryAsync(services.GetService<ILoggerFactory>(), "The audit of a denied confirmation", () => services.GetRequiredService<IAccessControlService>()
+            .RecordDenialAsync(userId, request.Resource, request.Action, null, request.IpAddress, PEMS.Application.DTOs.AccessDecisionReason.DeniedByPolicy, "Step-up: " + reason));
         return new StepUpResult(StepUpStatus.Denied, Error: reason);
     }
 }

@@ -226,7 +226,7 @@ public static class ModelFlowActors
         {
             ["record"] = row.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
             ["user"] = (user ?? FlowUser.Of(userName, roles)).Root(),   // SCRUM-1250 (E5)
-        }, DateTime.Now);
+        }, Clock.Now);
         foreach (var actor in actors)
         {
             if (actor.When is not { Length: > 0 } when) return actor;

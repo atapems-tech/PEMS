@@ -25,16 +25,16 @@ public static class PartShapes
 
     // what a part says itself; everything else is what its component is given
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
-    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", Source, Filters, Buttons, ButtonsWidth, InputId];
+    private static readonly HashSet<string> Own = [.. PartOwn, "table", "grid", "record", "list", "blocks", "tiles", FilteredParts.Filtered, Source, Filters, Buttons, ButtonsWidth, InputId];
 
     /// <summary>The regions of a page with every part written out; <paramref name="regions"/> itself is not changed.</summary>
     public static JsonNode WholeRegions(JsonNode regions)
-        => regions is not JsonObject named ? regions.DeepClone()
+        => FilteredParts.Whole(regions) is not JsonObject named ? regions.DeepClone()
             : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray()) : r.Value?.DeepClone())));
 
     /// <summary>The component the part at this place has when it is written out; null for a place that holds no part.</summary>
     public static string? ComponentAt(JsonNode regions, string region, int index)
-        => WholeRegions(regions)[region] is JsonArray parts && index >= 0 && index < parts.Count ? Lines.Str((parts[index] as JsonObject)?[Component]) : null;
+        => WholeRegions(regions)[region] is JsonArray parts && index >= 0 && index < parts.Count ? Word((parts[index] as JsonObject)?[Component]) : null;
 
     /// <summary>Whether a property that stands on a short part is given to its component.</summary>
     public static bool IsInput(string name) => !Own.Contains(name);
@@ -61,11 +61,11 @@ public static class PartShapes
     // the component of the part, with the settings, inputs and bindings it has when it says nothing else; null for a part that shows no address
     private static JsonObject? DefaultOf(JsonObject part)
     {
-        if (Lines.Str(part["table"]) is { } table)
+        if (Word(part["table"]) is { } table)
             return new() { [Component] = "def:related-table", [Inputs] = new JsonObject { ["url"] = table, ["idField"] = "id", ["density"] = "compact" } };
-        if (Lines.Str(part["grid"]) is { } grid)
+        if (Word(part["grid"]) is { } grid)
             return new() { [Component] = "data-grid", [Settings] = new JsonObject { ["variant"] = "embedded", ["density"] = "compact" }, [Inputs] = new JsonObject { ["url"] = grid } };
-        if (Lines.Str(part["record"]) is { } record)
+        if (Word(part["record"]) is { } record)
             return new() { [Component] = "record-view", [Bindings] = new JsonObject { ["record"] = new JsonObject { ["source"] = record, ["idField"] = "id", ["id"] = "{{params.id}}" } } };
         if (part[Filters] is JsonArray fields)
         {
@@ -79,7 +79,7 @@ public static class PartShapes
 
     // a field of the filters without its choices, with the value of the page of its name
     private static JsonNode? Filter(JsonNode? written)
-        => written is JsonObject field ? Lines.Over(new JsonObject { ["value"] = $"{{{{params.{Lines.Str(field[Name])}}}}}" }, field.Where(p => !Choice.Contains(p.Key))) : written?.DeepClone();
+        => written is JsonObject field ? Lines.Over(new JsonObject { ["value"] = $"{{{{params.{Word(field[Name])}}}}}" }, field.Where(p => !Choice.Contains(p.Key))) : written?.DeepClone();
 
     private static JsonNode? ChoicesOf(JsonObject field)
         => Lines.Over(new JsonObject { ["field"] = field[Name]?.DeepClone(), [ValueField] = "value" }, field.Where(p => Choice.Contains(p.Key)));
@@ -97,7 +97,7 @@ public static class PartShapes
     private static JsonNode? Button(JsonNode? written)
     {
         var button = written?.DeepClone();
-        if (button is JsonObject named && !named.ContainsKey(Method) && Lines.Str(named["url"]) is { } url)
+        if (button is JsonObject named && !named.ContainsKey(Method) && Word(named["url"]) is { } url)
             named[Method] = url.StartsWith("/a/", StringComparison.Ordinal) ? "post" : "get";
         return button;
     }

@@ -37,7 +37,7 @@
     },
     "access": {
       "permissions": { "read": "Knowledge.SuggestionReview", "create": "Knowledge.SuggestionReview", "edit": "Knowledge.SuggestionReview", "delete": "Knowledge.Admin" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+      "derived": "read"
     },
     "list": { "page": "/p/km-suggestions" },
     "form": {

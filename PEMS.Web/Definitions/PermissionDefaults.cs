@@ -89,7 +89,7 @@ public static class PermissionDefaults
             if (Str(row["role"]) is not { } role || Str(row["module"]) is not { } module) continue;
             var late = Str(row["only"]) switch { NewModule => oldModules.Contains(module), NewRole => oldRoles.Contains(role), _ => false };
             if (late || !known.Add(Key(role, module))) continue;
-            var added = new RolePermission { RoleName = role, ModuleName = module, CanView = true, CreatedDate = DateTime.Now };
+            var added = new RolePermission { RoleName = role, ModuleName = module, CanView = true, CreatedDate = Clock.Now };
             foreach (var (word, flag) in Flags) if (row[word] is not null) flag.SetValue(added, On(row[word]));
             db.RolePermissions.Add(added);
             matrix.Add(added);
@@ -126,7 +126,7 @@ public static class PermissionDefaults
 
     private static void Add(PEMSDbContext db, List<RoleModuleAction> actions, string role, string module, string action)
     {
-        var added = new RoleModuleAction { RoleName = role, Module = module, Action = action, CreatedDate = DateTime.Now };
+        var added = new RoleModuleAction { RoleName = role, Module = module, Action = action, CreatedDate = Clock.Now };
         db.RoleModuleActions.Add(added);
         actions.Add(added);
     }

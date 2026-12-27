@@ -30,7 +30,7 @@ public static class ModelArrangements
     private static bool Is(string? model, string section, string key) => model is not null && Purposes.Contains(section) && key.StartsWith(model + ".", StringComparison.Ordinal);
 
     private static string? KeyOf(JsonObject payload)
-        => payload[DefinitionSections.Model] is JsonObject head && Lines.Str(head["module"]) is { } module && Lines.Str(head["slug"]) is { } slug ? module + "." + slug : null;
+        => payload[DefinitionSections.Model] is JsonObject head && Word(head["module"]) is { } module && Word(head["slug"]) is { } slug ? module + "." + slug : null;
 
     /// <summary>Everything the sections of a model give: the pages, forms, sources and actions of <see cref="ModelSections.Read"/>, and the screens of the entries under its own key.</summary>
     public static IEnumerable<SectionedDefinition> Read(JsonObject payload, ICollection<DefinitionFieldError> problems)
@@ -127,7 +127,7 @@ public static class ModelArrangements
         private JsonNode Regions(JsonNode regions)
         {
             foreach (var part in (regions as JsonObject ?? []).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
-                if (Lines.Str(part["component"]) == "record-view" && part["inputs"] is JsonObject inputs && inputs["fields"] is JsonArray shown)
+                if (Word(part["component"]) == "record-view" && part["inputs"] is JsonObject inputs && inputs["fields"] is JsonArray shown)
                     inputs["fields"] = Lines.Lines(shown, n => new JsonObject { ["key"] = n, ["label"] = fields.DetailField(n, Label(n))["label"]?.DeepClone() }, "key");
             return regions;
         }
@@ -163,8 +163,8 @@ public static class ModelArrangements
             var lines = Lines.Lines(written, n => new JsonObject { [name] = n }, name).OfType<JsonObject>().ToList();
             screen["fields"] = new JsonArray(lines.Select(l => l[name]?.DeepClone()).ToArray());
             if (lines.Any(l => l.Count > 1))
-                screen["lines"] = new JsonObject(lines.Where(l => l.Count > 1).DistinctBy(l => Lines.Str(l[name]))
-                    .Select(l => KeyValuePair.Create(Lines.Str(l[name])!, (JsonNode?)new JsonObject(l.Where(p => p.Key != name).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))))));
+                screen["lines"] = new JsonObject(lines.Where(l => l.Count > 1).DistinctBy(l => Word(l[name]))
+                    .Select(l => KeyValuePair.Create(Word(l[name])!, (JsonNode?)new JsonObject(l.Where(p => p.Key != name).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))))));
         }
 
         private JsonObject Form(JsonObject entry)
@@ -173,7 +173,7 @@ public static class ModelArrangements
             JsonObject Way(IEnumerable<KeyValuePair<string, JsonNode?>> written, string name, JsonNode? save)
             {
                 var way = Lines.Over(new() { ["actionKey"] = save is null ? model + ".save" : name }, written.Where(p => p.Key != "save"));
-                if (save is not null) _actions[Lines.Str(way["actionKey"]) ?? name] = save.DeepClone();
+                if (save is not null) _actions[Word(way["actionKey"]) ?? name] = save.DeepClone();
                 return way;
             }
             if (Modes.Any(entry.ContainsKey))
@@ -189,9 +189,9 @@ public static class ModelArrangements
         private JsonObject Field(string? name)
         {
             var line = fields.FormField(name);
-            var field = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => name is not null && Lines.Str(f["slug"]) == name);
+            var field = (payload["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => name is not null && Word(f["slug"]) == name);
             if (field?["choices"] is not null) line.Remove("optionsFrom");
-            return Lines.Str(field?["type"]) == "user" ? Lines.Over(line, [new("kind", "text"), new("maxLength", 256)]) : line;
+            return Word(field?["type"]) == "user" ? Lines.Over(line, [new("kind", "text"), new("maxLength", 256)]) : line;
         }
     }
 }

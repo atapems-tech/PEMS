@@ -195,7 +195,7 @@ public sealed class DataSourceDefinitionKind(IEnumerable<IDataSourceProvider> pr
         var key = Str(root["provider"]);
         if (string.IsNullOrEmpty(key)) errors.Required("/provider", $"A {source} needs a provider key.");
         else if (!registered.TryGetValue(key, out var provider)) errors.Add(new("/provider", "unknown-provider", "Def_Err_UnknownProvider", $"'{key}' is not a registered {what}."));
-        else errors.AddRange(check(provider).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
+        else errors.AddRange(CatalogCheck.With(check(provider), "source:" + key, root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
     }
 
     internal static void CheckLabel(JsonNode? label, string at, List<DefinitionFieldError> errors)
@@ -233,7 +233,7 @@ public sealed class ActionDefinitionKind(IEnumerable<IActionHandler> handlers) :
         else
         {
             if (root["parameters"] is not null and not JsonObject) errors.WrongType("/parameters", "parameters is an object.");
-            else errors.AddRange(registered.ValidateParameters(root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
+            else errors.AddRange(CatalogCheck.With(registered.ValidateParameters(root["parameters"] as JsonObject), "action:" + handler, root["parameters"] as JsonObject).Select(e => e with { Pointer = "/parameters" + e.Pointer }));
         }
         if (root["stepUp"] is { } stepUp)
         {

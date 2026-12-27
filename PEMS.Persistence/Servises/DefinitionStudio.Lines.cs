@@ -117,9 +117,13 @@ public sealed partial class DefinitionStudio
 
     private static readonly string[] Conventional = ["-create", "-edit", "-update"];
 
-    /// <summary>A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler or a named action of its own.</summary>
+    /// <summary>
+    /// A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler or a named action of its own, or only
+    /// takes a step of the flow (<c>"step": "reject"</c>, <see cref="FormSteps"/>).
+    /// </summary>
     private static bool SavesWhatItShows(JsonObject way, string action)
-        => way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null : Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal));
+        => way[FormSteps.Step] is null && (way["save"] is JsonObject save ? save["steps"] is null && save["handler"] is null
+            : Conventional.Any(end => action.EndsWith(end, StringComparison.Ordinal)));
 
     /// <summary>The ways a form saves, each with its action (its own name when it gives none, as <see cref="ModelSections"/> writes it): its modes, else the form itself.</summary>
     private static IEnumerable<(JsonObject Block, string Action)> Ways(JsonObject owner, string key)

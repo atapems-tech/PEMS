@@ -61,11 +61,7 @@
       }
     ],
     "rules": { "unique": [{ "fields": ["owner"], "message": { "fa": "تنظیمات این کاربر از قبل ثبت شده است.", "en": "The settings of this user are already stored." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": "$userId" } }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": "$userId" } }] } },
     "form": {
       "cartable-settings": {
         "title": { "en": "Cartable display settings", "fa": "تنظیمات نمایش کارتابل" },

@@ -22,7 +22,7 @@ public static class RecordFieldGrants
     private static readonly Regex RowField = new(@"\brow(?:\.([a-zA-Z][\w]*)|\['([^']+)'\])", RegexOptions.CultureInvariant);
 
     public static IReadOnlyList<FieldGrant> Parse(JsonNode? node)
-        => (node as JsonArray ?? []).OfType<JsonObject>().Select(g => new FieldGrant(EntityJson.Str(g["permission"]), EntityJson.Names(g["roles"]), EntityJson.Names(g["fields"]))).ToList();
+        => (node as JsonArray ?? []).OfType<JsonObject>().Select(g => new FieldGrant(Str(g["permission"]), EntityJson.Names(g["roles"]), EntityJson.Names(g["fields"]))).ToList();
 
     /// <summary>The definition check: each grant names a permission or roles, and fields of the model.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
@@ -65,7 +65,7 @@ public static class RecordFieldGrants
     public static async Task<RecordType?> ReaderAsync(IServiceProvider services, RecordType type, JsonObject part, IEnumerable<string> names, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (On(part[ByGrant])) return await CoverAsync(services, type, names, roles, ct) ? await EveryRowAsync(services, type, roles, ct) : null;
-        var permission = EntityJson.Str(part[RecordAccess.Permission]);
+        var permission = Str(part[RecordAccess.Permission]);
         var seen = await RecordAccess.ReaderAsync(services, type, permission, roles, ct);
         if (type.Grants.Count == 0 || !string.IsNullOrEmpty(permission) || seen is not null && Open(seen, roles)) return seen;
         return await CoverAsync(services, type, names, roles, ct) ? await EveryRowAsync(services, type, roles, ct) : seen;
@@ -109,21 +109,21 @@ public static class RecordFieldGrants
         names.AddRange(OptionInputs.Order(parameters.GetValueOrDefault("order")).Select(o => o.Field));
         names.AddRange(WhereNames(parameters.Json("where")));
         foreach (var measure in (parameters.Json("measures") as JsonArray ?? []).OfType<JsonObject>())
-            names.AddRange(WhereNames(measure["where"]).Concat(EntityJson.Str(measure["field"]) is { } field ? [field] : []));
+            names.AddRange(WhereNames(measure["where"]).Concat(Str(measure["field"]) is { } field ? [field] : []));
         foreach (var part in new[] { "lookups", "counts" })
-            names.AddRange((parameters.Json(part) as JsonArray ?? []).OfType<JsonObject>().Select(l => EntityJson.Str(l[part == "lookups" ? "field" : "on"])).OfType<string>());
+            names.AddRange((parameters.Json(part) as JsonArray ?? []).OfType<JsonObject>().Select(l => Str(l[part == "lookups" ? "field" : "on"])).OfType<string>());
         return names;
     }
 
     /// <summary>The fields a count reads of the counted model.</summary>
     public static IEnumerable<string> CountNames(JsonObject count)
-        => new[] { "parent", "field", "order" }.Select(k => EntityJson.Str(count[k])).OfType<string>().Concat(WhereNames(count["where"])).Concat(RecordListTexts.Fields(EntityJson.Str(count["text"])));
+        => new[] { "parent", "field", "order" }.Select(k => Str(count[k])).OfType<string>().Concat(WhereNames(count["where"])).Concat(RecordListTexts.Fields(Str(count["text"])));
 
     /// <summary>The fields a lookup reads of its target: its label (the title when left out) and its columns.</summary>
     public static IEnumerable<string> LookupNames(JsonObject lookup, RecordType target)
     {
-        var labels = lookup["label"] is JsonObject perLanguage ? perLanguage.Select(l => EntityJson.Str(l.Value)) : [EntityJson.Str(lookup["label"]) ?? target.TitleField ?? "id"];
-        return labels.OfType<string>().SelectMany(RecordLookups.Names).Concat((lookup["columns"] as JsonObject ?? []).Select(c => EntityJson.Str(c.Value)).OfType<string>());
+        var labels = lookup["label"] is JsonObject perLanguage ? perLanguage.Select(l => Str(l.Value)) : [Str(lookup["label"]) ?? target.TitleField ?? "id"];
+        return labels.OfType<string>().SelectMany(RecordLookups.Names).Concat((lookup["columns"] as JsonObject ?? []).Select(c => Str(c.Value)).OfType<string>());
     }
 
     /// <summary>The fields a condition names, also inside its groups and its computed comparison; not those it only compares with the rows of another model.</summary>
@@ -131,7 +131,7 @@ public static class RecordFieldGrants
     {
         JsonArray list => list.SelectMany(WhereNames),
         JsonObject entries => entries.Where(e => e.Value is not JsonObject byRows || !byRows.ContainsKey(RecordRowsIn.Key)).SelectMany(e => !e.Key.StartsWith('$') ? [e.Key]
-            : EntityJson.Str(e.Value) is { } expression ? RowField.Matches(expression).Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value) : WhereNames(e.Value)),
+            : Str(e.Value) is { } expression ? RowField.Matches(expression).Select(m => m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value) : WhereNames(e.Value)),
         _ => [],
     };
 }

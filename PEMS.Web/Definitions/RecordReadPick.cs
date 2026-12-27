@@ -27,18 +27,18 @@ public static class RecordReadPick
         {
             if (parameters["match"] is null || parameters["order"] is not null)
                 errors.WrongType("/" + OrderExpr, "orderExpr orders the rows of a match, in place of order.");
-            if (EntityJson.Str(expression) is not { Length: > 0 and <= 500 } source)
+            if (Str(expression) is not { Length: > 0 and <= 500 } source)
                 errors.WrongType("/" + OrderExpr, "orderExpr is an expression over the fields of the row.");
             else if (!ExpressionCompiler.TryCompile(source, out var compiled, out var problem, Roots))
                 errors.Add(new("/" + OrderExpr, problem!.Code, "Def_Err_Expression", problem.Message));
             else
-                try { compiled!.ToSql(_ => ("c", false), DateTime.Now); }
+                try { compiled!.ToSql(_ => ("c", false), Clock.Now); }
                 catch (ExpressionException e) { errors.Add(new("/" + OrderExpr, e.Code, "Def_Err_Expression", e.Message)); }
         }
         if (parameters[Agree] is not { } node) return;
         if (parameters["match"] is null) errors.Required("/" + Agree, "agree compares the rows of a match.");
         var names = CatalogInputs.Of("action:record.read.agree");
-        if (names.Fit(node) is not { } agree || agree["fields"] is not JsonArray { Count: > 0 and <= MaxFields } fields || fields.Any(f => !RecordSql.IsName(EntityJson.Str(f))) || agree["message"] is null)
+        if (names.Fit(node) is not { } agree || agree["fields"] is not JsonArray { Count: > 0 and <= MaxFields } fields || fields.Any(f => !RecordSql.IsName(Str(f))) || agree["message"] is null)
             errors.WrongType("/" + Agree, $"agree is {{ fields, message }}: 1 to {MaxFields} fields of the record and the text of the refusal.");
         else RefusalTexts.Check(agree["message"], $"/{Agree}/message", AgreeRoots, errors);
     }
@@ -46,9 +46,9 @@ public static class RecordReadPick
     /// <summary>The ORDER BY of <c>orderExpr</c>; null when the step has none. An expression that names no field of the type throws, as an unknown field of a where does.</summary>
     public static string? Order(RecordType type, JsonObject p, bool desc)
     {
-        if (EntityJson.Str(p[OrderExpr]) is not { } source) return null;
+        if (Str(p[OrderExpr]) is not { } source) return null;
         var (sql, _) = ExpressionCompiler.Compile(source, Roots).ToSql(
-            n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), DateTime.Now);
+            n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool") : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
         return $"{sql}{(desc ? " DESC" : "")}, {RecordSql.Sys(type, "id")}";
     }
 
@@ -59,7 +59,7 @@ public static class RecordReadPick
         var parameters = new List<object?>();
         if (Matched(type, p, where, values, roles, userName, parameters) is not { } filter) return null;
         var differs = new List<string>();
-        foreach (var name in (p[Agree]?["fields"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>())
+        foreach (var name in (p[Agree]?["fields"] as JsonArray ?? []).Select(Str).OfType<string>())
         {
             if (RecordFields.Of(type, name) is null) return null;
             var column = RecordSql.Column(type, name);
@@ -89,7 +89,7 @@ public static class RecordReadPick
         var message = agree["message"].Deserialize<TranslatableText>(PemsJson.Options) ?? Msg("The rows do not agree.", "ردیف‌ها با هم یکی نیستند.");
         var rows = new Dictionary<string, object?>(StringComparer.Ordinal);
         if (RefusalTexts.HasSlots(message))
-            foreach (var field in (agree["fields"] as JsonArray ?? []).Select(f => type.Field(EntityJson.Str(f))).OfType<RecordField>().Where(f => f.CanRead(invocation.Roles)))
+            foreach (var field in (agree["fields"] as JsonArray ?? []).Select(f => type.Field(Str(f))).OfType<RecordField>().Where(f => f.CanRead(invocation.Roles)))
             {
                 var parameters = new List<object?>();
                 rows[field.Name] = await RecordRules.ListAsync(db, type, field, Matched(type, p, p["where"] as JsonObject, invocation.Values, invocation.Roles, invocation.UserName, parameters)!, parameters, ct);

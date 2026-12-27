@@ -14,8 +14,8 @@ public static class AdoptedColumns
     public static void WriteOut(JsonObject? adopt, JsonNode? fields)
     {
         if (adopt?[Same] is not JsonArray same) return;
-        var lookups = (fields as JsonArray ?? []).OfType<JsonObject>().Where(f => ModelFieldLines.Str(f["type"]) == "lookup").Select(f => ModelFieldLines.Str(f["slug"])).ToHashSet(StringComparer.Ordinal);
-        var columns = new JsonObject(same.Select(ModelFieldLines.Str).OfType<string>().Distinct(StringComparer.Ordinal)
+        var lookups = (fields as JsonArray ?? []).OfType<JsonObject>().Where(f => Word(f["type"]) == "lookup").Select(f => Word(f["slug"])).ToHashSet(StringComparer.Ordinal);
+        var columns = new JsonObject(same.Select(Word).OfType<string>().Distinct(StringComparer.Ordinal)
             .Select(slug => KeyValuePair.Create(slug, (JsonNode?)(string.Concat(slug.Split('-').Select(ModelFieldLines.Capital)) + (lookups.Contains(slug) ? "Id" : "")))));
         foreach (var (slug, column) in adopt["columns"] as JsonObject ?? new JsonObject()) columns[slug] = column?.DeepClone();
         adopt["columns"] = columns;

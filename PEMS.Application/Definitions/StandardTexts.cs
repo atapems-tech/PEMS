@@ -70,7 +70,7 @@ public static class StandardTexts
     private static (string Name, JsonNode? Value)[] Unsaid(JsonObject field)
     {
         if (field["slug"] is null) return [];
-        return ModelFieldLines.Str(field["type"]) switch
+        return Word(field["type"]) switch
         {
             null or "text" => [("type", "text")],
             "decimal" => [("precision", 18), ("scale", 2)],
@@ -80,9 +80,9 @@ public static class StandardTexts
 
     private static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
 
-    private static string? NameOf(JsonObject field) => ModelFieldLines.Str(field["slug"]) ?? ModelFieldLines.Str(field["name"]);
+    private static string? NameOf(JsonObject field) => Word(field["slug"]) ?? Word(field["name"]);
 
-    private static string? ValueOf(JsonObject choice) => ModelFieldLines.Str(choice["value"]);
+    private static string? ValueOf(JsonObject choice) => Word(choice["value"]);
 
     private static JsonObject OfValue(string value) => ModelFieldLines.Text(value, value);
 
@@ -90,6 +90,6 @@ public static class StandardTexts
     {
         using var stream = typeof(StandardTexts).Assembly.GetManifestResourceStream(Resource) ?? throw new InvalidOperationException($"{Resource} is not embedded (PEMS.Application.csproj).");
         var texts = JsonNode.Parse(stream)?["columns"] as JsonObject ?? throw new InvalidOperationException($"{Resource} has no columns.");
-        return texts.ToDictionary(t => t.Key, t => (ModelFieldLines.Str(t.Value?["fa"]) ?? t.Key, ModelFieldLines.Str(t.Value?["en"]) ?? t.Key), StringComparer.Ordinal);
+        return texts.ToDictionary(t => t.Key, t => (Word(t.Value?["fa"]) ?? t.Key, Word(t.Value?["en"]) ?? t.Key), StringComparer.Ordinal);
     }
 }

@@ -70,7 +70,7 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : Definitio
         var password = TemporaryPasswordGenerator.Generate();   // SCRUM-17: random per account, shown once, never a fixed default
         var account = new ApplicationUser
         {
-            UserName = userName, Email = Value("email"), EmailConfirmed = true, FullName = Value("fullName") ?? userName, IsActive = true, EmployeeId = employeeId, MustChangePassword = true, CreatedDate = DateTime.Now
+            UserName = userName, Email = Value("email"), EmailConfirmed = true, FullName = Value("fullName") ?? userName, IsActive = true, EmployeeId = employeeId, MustChangePassword = true, CreatedDate = Clock.Now
         };
         var created = await users.CreateAsync(account, password);
         if (!created.Succeeded)

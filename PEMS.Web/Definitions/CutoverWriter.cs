@@ -58,7 +58,7 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
         db.WorkflowHistories.Add(new WorkflowHistory
         {
             WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
-            Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = DateTime.Now,
+            Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = Clock.Now,
         });
         instance.Status = "Migrated";
     }

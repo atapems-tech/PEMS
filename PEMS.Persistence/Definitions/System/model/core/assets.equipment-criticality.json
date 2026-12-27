@@ -49,7 +49,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "EquipmentCriticality.View" }] },
       "gates": { "publish": { "permission": "CriticalityAssessment.Approve" }, "assess": { "permission": "EquipmentCriticality.Create" } }
     },
@@ -146,7 +146,7 @@
             },
             {
               "id": "list",
-              "grid": "/d/equipment-criticality-list?f.criticalityClass={{params.criticalityClass|url}}",
+              "grid": "/d/equipment-criticality-list",
               "settings": { "pageSize": 50, "height": 560 },
               "idField": "id",
               "columns": [
@@ -156,7 +156,8 @@
                 { "key": "safetyImpact", "header": { "en": "Safety", "fa": "ایمنی" }, "width": 180 },
                 { "key": "productionImpact", "header": { "en": "Production", "fa": "تولید" }, "width": 180 },
                 { "key": "environmentImpact", "header": { "en": "Environment", "fa": "محیط‌زیست" }, "width": 180 }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },
