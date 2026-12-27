@@ -1,4 +1,4 @@
-using PEMS.Application.Interfaces;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -10,7 +10,7 @@ public sealed record SignedInUser(int? EmployeeId, string? Name, int? Id = null)
     /// <see cref="Id"/> is the application user id.</summary>
     public static SignedInUser From(IServiceProvider services, string? userName)
     {
-        var current = services.GetService(typeof(ICurrentUserContext)) as ICurrentUserContext;
+        var current = services.GetService(typeof(ICurrentUserService)) as ICurrentUserService;
         return new(current?.EmployeeId, string.IsNullOrEmpty(userName) ? null : userName, current?.UserId);
     }
 }

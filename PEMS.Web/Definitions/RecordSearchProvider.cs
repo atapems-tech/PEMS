@@ -4,6 +4,7 @@ using PEMS.Application.Grids;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Shared.Search;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -12,7 +13,7 @@ namespace PEMS.Web.Definitions;
 /// itself answers only from the types the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the
 /// same type. A search with a <c>type</c> (<see cref="RecordSearchTyped"/>) is a group of its own and answers the pickers of that type.
 /// </summary>
-public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserContext currentUser,
+public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserService currentUser,
     IHttpContextAccessor? http = null) : ISearchableEntityProvider, ITypedSearch
 {
     /// <summary>The most rows read of one typed search, the rows under which near matches are looked for, the entries asked of the knowledge base and how alike

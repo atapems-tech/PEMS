@@ -6,6 +6,7 @@ using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -110,7 +111,7 @@ public static class RefusalTexts
     /// the model.</summary>
     public static async Task<IReadOnlySet<string>> HiddenAsync(IServiceProvider services, RecordType type, CancellationToken ct)
     {
-        var roles = services.GetService<ICurrentUserContext>()?.Roles ?? [];
+        var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
         return roles.Count == 0 || await RecordAccess.CanReadAsync(services, type, roles, ct) ? type.HiddenFrom(roles) : All(type);
     }
 
@@ -121,7 +122,7 @@ public static class RefusalTexts
     public static async Task<IReadOnlySet<string>> HiddenOfAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int? id, string? userName,
         CancellationToken ct)
     {
-        var roles = services.GetService<ICurrentUserContext>()?.Roles ?? [];
+        var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
         var seen = roles.Count == 0 ? type is { RowAccess: null, RowGrant: null }
             : await RecordAccess.ReaderAsync(services, type, null, roles, ct) is { } reader
                 && (id is { } one ? await RecordRowAccess.CanSeeAsync(db, reader, one, roles, userName, ct) : RecordRowAccess.Reaches(reader, roles));

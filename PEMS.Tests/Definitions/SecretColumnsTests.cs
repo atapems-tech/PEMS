@@ -220,7 +220,7 @@ public sealed class SecretColumnsTests
                 "export" => new RecordGridProvider(scopes).QueryAsync(Rows(With(("fields", """["name","note"]""")), size: 5000), default),   // a file is the list with every row
                 "lookup" => new RecordOptionsProvider(scopes).LoadAsync(new DataSourceRequest("en", ["Reader"], "sara", With(("value", "id"), ("label", "note"))), default),
                 "aggregate" => new RecordAggregateProvider(scopes).QueryAsync(Rows(With(("groupBy", "note"), ("measures", """[{ "name": "n", "fn": "count" }]"""))), default),
-                "search" => (Task)new RecordSearchProvider(scope.ServiceProvider, new FakeCurrentUserContext { UserId = 1, Roles = ["Reader"] }).SearchAsync("abc", 1, 20, null),
+                "search" => (Task)new RecordSearchProvider(scope.ServiceProvider, new FakeCurrentUserService { UserId = 1, Roles = ["Reader"] }).SearchAsync("abc", 1, 20, null),
                 _ => throw new ArgumentOutOfRangeException(nameof(way)),
             });
         }

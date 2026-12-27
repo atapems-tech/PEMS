@@ -7,6 +7,7 @@ using PEMS.Application.Definitions;
 using PEMS.Application.Expressions;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -259,7 +260,7 @@ public static partial class RecordRules
     private static async Task<IReadOnlyList<object?>> ListedAsync(IServiceProvider services, PEMSDbContext db, RecordType counted, string? field,
         RecordFilter filter, List<object?> parameters, string? userName, CancellationToken ct)
     {
-        var roles = services.GetService<PEMS.Application.Interfaces.ICurrentUserContext>()?.Roles ?? [];
+        var roles = services.GetService<ICurrentUserService>()?.Roles ?? [];
         if (counted.Field(field) is not { } of || !of.CanRead(roles) || await RecordAccess.ReaderAsync(services, counted, null, roles, ct) is not { } reader)
             return [];
         RecordRowAccess.Apply(filter, reader, roles, userName);

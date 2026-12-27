@@ -7,6 +7,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Expressions;
 using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
+using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
@@ -280,10 +281,10 @@ public static class ModelInbox
 
 /// <summary>
 /// the source of MyWork that lists the tasks of model flows (<see cref="ModelInbox"/>). The user name (row access, conditions) comes from
-/// <see cref="ICurrentUserContext"/> (ruling 5); the employee and roles are the ones MyWork passes. The module's title (fa, en) labels the rows, as a model
+/// <see cref="ICurrentUserService"/> (ruling 5); the employee and roles are the ones MyWork passes. The module's title (fa, en) labels the rows, as a model
 /// module has no resx key.
 /// </summary>
-public sealed class ModelInboxSource(IServiceProvider services, ICurrentUserContext user) : IMyWorkSource
+public sealed class ModelInboxSource(IServiceProvider services, ICurrentUserService user) : IMyWorkSource
 {
     public async Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(int employeeId, IReadOnlyList<string> roles, CancellationToken ct)
     {
