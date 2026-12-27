@@ -3,6 +3,7 @@ using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -15,8 +16,6 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class StorageRouteService : IStorageRouteService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly PEMSDbContext _context;
 
     public StorageRouteService(PEMSDbContext context)
@@ -106,7 +105,7 @@ public class StorageRouteService : IStorageRouteService
         if (string.IsNullOrWhiteSpace(request.Module)) return T("ماژول الزامی است.", "The module is required.");
 
         var provider = await _context.StorageProviders.FirstOrDefaultAsync(x => x.StorageProviderId == request.StorageProviderId && x.IsActive);
-        if (provider == null) return T("Storage Provider انتخاب‌شده یافت نشد.", "The selected storage provider was not found.");
+        if (provider == null) return T("ارائه‌دهنده‌ی ذخیره‌سازی انتخاب‌شده یافت نشد.", "The selected storage provider was not found.");
 
         var documentType = string.IsNullOrWhiteSpace(request.DocumentType) ? null : request.DocumentType;
         var duplicateExists = await _context.StorageRoutes.AnyAsync(x =>

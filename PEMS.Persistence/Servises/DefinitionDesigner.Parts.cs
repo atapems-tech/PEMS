@@ -1,6 +1,7 @@
 using System.Text.Json;
 using PEMS.Application.Common;
 using PEMS.Application.Definitions;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -14,7 +15,7 @@ public sealed partial class DefinitionDesigner
         OperationAnswer? refused = null;
         OperationAnswer saved = await EditAsync(reference, actor, "Designer: part " + pointer, root =>
         {
-            if (root is not System.Text.Json.Nodes.JsonObject document) return "The draft is not a JSON object.";
+            if (root is not System.Text.Json.Nodes.JsonObject document) return T("پیش‌نویس یک شیء JSON نیست.", "The draft is not a JSON object.");
             DefinitionParts.Grow(served.Summary.Kind, document, pointer);
             refused = DefinitionParts.Write(document, pointer, posted, DefinitionParts.ShortOf(served.Summary.Kind, document, pointer));
             return refused?.Error;

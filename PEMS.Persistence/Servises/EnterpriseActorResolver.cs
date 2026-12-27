@@ -3,6 +3,7 @@ using PEMS.Application.ActorResolution;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -58,7 +59,7 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         if (cfg == null)
         {
             result.State = ActorResolutionStates.NoConfiguration;
-            result.Detail = "No active responsibility configuration exists for this key.";
+            result.Detail = T("برای این کلید تنظیم مسئولیت فعالی وجود ندارد.", "No active responsibility configuration exists for this key.");
             return result;
         }
         result.Strategy = cfg.SelectionStrategy;
@@ -87,7 +88,7 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
             foreach (var (position, priority) in priorities.OrderBy(p => p.Key)) holders.AddTo(found, position, priority, now, "");
             return null;
         }
-        if (string.IsNullOrWhiteSpace(cfg.RoleName)) return new(ActorResolutionStates.NoConfiguration, "Neither a position nor a role is configured.");
+        if (string.IsNullOrWhiteSpace(cfg.RoleName)) return new(ActorResolutionStates.NoConfiguration, T("نه سمتی تنظیم شده است و نه نقشی.", "Neither a position nor a role is configured."));
         foreach (var e in await EmployeesInRoleAsync(cfg.RoleName, ct)) found.Add(e, "Role:" + cfg.RoleName);
         return null;
     }
@@ -97,11 +98,11 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
     {
         const string prefix = "record-field.";
         var field = cfg.ResponsibilityKey.StartsWith(prefix, StringComparison.Ordinal) ? cfg.ResponsibilityKey[prefix.Length..] : "";
-        if (field.Length == 0) return new(ActorResolutionStates.NoEligibleActor, "The record-field responsibility key does not name a field.");
+        if (field.Length == 0) return new(ActorResolutionStates.NoEligibleActor, T("کلید مسئولیتِ فیلد رکورد نام فیلدی را نمی‌گوید.", "The record-field responsibility key does not name a field."));
         var userName = req.Context.GetValueOrDefault("record." + field);
-        if (string.IsNullOrWhiteSpace(userName)) return new(ActorResolutionStates.NoEligibleActor, $"The record field '{field}' names no user.");
+        if (string.IsNullOrWhiteSpace(userName)) return new(ActorResolutionStates.NoEligibleActor, T($"فیلد «{field}» رکورد کاربری را نام نمی‌برد.", $"The record field '{field}' names no user."));
         if (await ctx.Users.AsNoTracking().Where(u => u.UserName == userName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct) is not int emp)
-            return new(ActorResolutionStates.NoEligibleActor, $"The user named in the record field '{field}' has no employee.");
+            return new(ActorResolutionStates.NoEligibleActor, T($"کاربر فیلد «{field}» رکورد به کارمندی وصل نیست.", $"The user named in the record field '{field}' has no employee."));
         found.Add(emp, "RecordField:" + field);
         return null;
     }
@@ -109,7 +110,7 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
     /// <summary>The rows of the model that is the source of this kind: all of the responsibility, or those of the record's group (the first fact whose group has a valid row decides).</summary>
     private async Task<Stop?> FromSourceAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, DateTime now, Found found, CancellationToken ct)
     {
-        if (await sources.OfKindAsync(cfg.Kind, ct) is not { } source) return new(ActorResolutionStates.NoConfiguration, "Unknown responsibility kind.");
+        if (await sources.OfKindAsync(cfg.Kind, ct) is not { } source) return new(ActorResolutionStates.NoConfiguration, T("نوع مسئولیت شناخته‌شده نیست.", "Unknown responsibility kind."));
         var all = await sources.OfResponsibilityAsync(source, cfg.ResponsibilityKey, ct);
         var rows = all.Where(r => r.ValidAt(now)).ToList();
         if (source.Grouped)
@@ -213,22 +214,22 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
         }
         var codes = (excluded.Count == 0 ? found.Informational : excluded).Select(e => e.Code).Distinct().ToList();
         result.State = codes.Count == 1 ? codes[0] : ActorResolutionStates.NoEligibleActor;
-        result.Detail ??= excluded.Count == 0 ? "Nobody currently holds this responsibility." : null;
+        result.Detail ??= excluded.Count == 0 ? T("اکنون کسی این مسئولیت را ندارد.", "Nobody currently holds this responsibility.") : null;
     }
 
     /// <summary>Why a candidate may not take the step; null when they may.</summary>
     private async Task<(string Code, string Detail)?> RefusalAsync(WorkflowActorResponsibility cfg, ActorResolutionRequest req, int id, EmpInfo? emp, Func<EmpInfo, bool> inScope,
         List<string> roles, CancellationToken ct)
     {
-        if (id == req.RequesterEmployeeId) return (ActorResolutionStates.RequesterOnly, "Separation of duties: the requester cannot act on their own request.");
-        if (emp is not { IsActive: true }) return (ActorResolutionStates.InactiveActor, "Employee is inactive.");
-        if (!inScope(emp)) return (ActorResolutionStates.WrongOrganizationScope, $"Outside the required {cfg.ScopeType} scope.");
+        if (id == req.RequesterEmployeeId) return (ActorResolutionStates.RequesterOnly, T("تفکیک وظایف: درخواست‌دهنده نمی‌تواند روی درخواست خودش اقدام کند.", "Separation of duties: the requester cannot act on their own request."));
+        if (emp is not { IsActive: true }) return (ActorResolutionStates.InactiveActor, T("کارمند غیرفعال است.", "Employee is inactive."));
+        if (!inScope(emp)) return (ActorResolutionStates.WrongOrganizationScope, T($"بیرون از محدوده‌ی لازم ({cfg.ScopeType}) است.", $"Outside the required {cfg.ScopeType} scope."));
         if (!string.IsNullOrWhiteSpace(cfg.RoleName) && !roles.Contains(cfg.RoleName, StringComparer.OrdinalIgnoreCase))
-            return (ActorResolutionStates.MissingPermission, $"Does not hold role '{cfg.RoleName}'.");
+            return (ActorResolutionStates.MissingPermission, T($"نقش «{cfg.RoleName}» را ندارد.", $"Does not hold role '{cfg.RoleName}'."));
         if (string.IsNullOrWhiteSpace(cfg.RequiredModule) || string.IsNullOrWhiteSpace(cfg.RequiredAction)) return null;
-        if (roles.Count == 0) return (ActorResolutionStates.MissingPermission, "Employee has no user account/roles.");
+        if (roles.Count == 0) return (ActorResolutionStates.MissingPermission, T("کارمند حساب کاربری یا نقش ندارد.", "Employee has no user account/roles."));
         return await actions.HasActionAsync(roles, cfg.RequiredModule, cfg.RequiredAction) ? null
-            : (ActorResolutionStates.MissingPermission, $"Lacks permission {cfg.RequiredModule}.{cfg.RequiredAction}.");
+            : (ActorResolutionStates.MissingPermission, T($"مجوز {cfg.RequiredModule}.{cfg.RequiredAction} را ندارد.", $"Lacks permission {cfg.RequiredModule}.{cfg.RequiredAction}."));
     }
 
     /// <summary>Who belongs to the scope of the responsibility: by the employee's own department or discipline, else by the model that is the source of that scope. No answer: the scope cannot be read, and nobody passes.</summary>
@@ -236,10 +237,10 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
     {
         if (cfg.ScopeType == ActorResponsibilityScopes.None) return (_ => true, null);
         var ids = ParseIds(cfg.ScopeValue);
-        if (ids.Count == 0) return (null, "A scope type is configured without a scope value.");
+        if (ids.Count == 0) return (null, T("نوع محدوده بدون مقدار محدوده تنظیم شده است.", "A scope type is configured without a scope value."));
         if (cfg.ScopeType == ActorResponsibilityScopes.Department) return (e => ids.Contains(e.DepartmentId), null);
         if (cfg.ScopeType == ActorResponsibilityScopes.Discipline) return (e => ids.Contains(e.DisciplineId), null);
-        if (await sources.InScopeAsync(cfg.ScopeType, ids, ct) is not { } rows) return (null, $"No model says who belongs to the scope '{cfg.ScopeType}'.");
+        if (await sources.InScopeAsync(cfg.ScopeType, ids, ct) is not { } rows) return (null, T($"هیچ مدلی نمی‌گوید چه کسی در محدوده‌ی «{cfg.ScopeType}» است.", $"No model says who belongs to the scope '{cfg.ScopeType}'."));
         var employees = rows.Select(r => r.Employee).OfType<int>().ToHashSet();
         var disciplines = rows.Select(r => r.Discipline).OfType<int>().ToHashSet();
         return (e => employees.Contains(e.EmployeeId) || disciplines.Contains(e.DisciplineId), null);
@@ -259,8 +260,8 @@ public partial class EnterpriseActorResolver(PEMSDbContext ctx, IRoleModuleActio
             var info = Positions.GetValueOrDefault(position);
             foreach (var a in Assignments[position])
             {
-                if (info is not { IsActive: true }) found.Refused.Add((a.EmployeeId, ActorResolutionStates.InactiveActor, $"Position '{info?.Title}' is inactive."));
-                else if (a.StartDate > now || a.EndDate < now) found.Refused.Add((a.EmployeeId, ActorResolutionStates.InactiveActor, $"Assignment to '{info.Title}' is outside its validity period."));
+                if (info is not { IsActive: true }) found.Refused.Add((a.EmployeeId, ActorResolutionStates.InactiveActor, T($"سمت «{info?.Title}» غیرفعال است.", $"Position '{info?.Title}' is inactive.")));
+                else if (a.StartDate > now || a.EndDate < now) found.Refused.Add((a.EmployeeId, ActorResolutionStates.InactiveActor, T($"انتساب سمت «{info.Title}» بیرون از دوره‌ی اعتبار آن است.", $"Assignment to '{info.Title}' is outside its validity period.")));
                 else found.Add(a.EmployeeId, $"{reasonPrefix}Position:{info.Title}", priority);
             }
         }

@@ -53,7 +53,7 @@ public sealed partial class DefinitionService
     /// <summary>SCRUM-1315: a kind the store accepts: a registered kind, or one of the four container kinds (a flow has no handler of its own; what it holds is checked by its old kind).</summary>
     private bool Known(string kind) => _kinds.ContainsKey(kind) || DefinitionSections.IsContainerKind(kind);
 
-    private static DefinitionFieldError UnknownKind(string pointer, string kind) => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.");
+    private static DefinitionFieldError UnknownKind(string pointer, string kind) => Err(pointer, "unknown-kind", "Def_Err_UnknownKind", $"'{kind}' is not a registered definition kind.", $"«{kind}» نوع تعریف ثبت‌شده‌ای نیست.");
 
     private IReadOnlyList<DefinitionFieldError> Check(string kind, string canonicalPayload)
     {
@@ -324,9 +324,9 @@ public sealed partial class DefinitionService
 
     private static string? Trim(string? s, int max) => s == null ? null : (s.Length <= max ? s : s[..max]);
 
-    private static DefinitionFieldError Err(string pointer, string code, string key, string message) => new(pointer, code, key, message);
+    private static DefinitionFieldError Err(string pointer, string code, string key, string message, string? messageFa = null) => new(pointer, code, key, message, messageFa);
 
-    private static DefinitionFieldError NotAnObject() => Err("", "type", "Def_Err_Type", "The payload must be a JSON object.");
+    private static DefinitionFieldError NotAnObject() => Err("", "type", "Def_Err_Type", "The payload must be a JSON object.", "محتوا باید یک شیء JSON باشد.");
 
     /// <summary>An error with a text of default-texts.json, in both languages.</summary>
     private static DefinitionFieldError Told(string pointer, string code, string key, string text, params object?[] args)
@@ -347,8 +347,8 @@ public sealed partial class DefinitionService
     private string? Canonicalize(string? json, out DefinitionFieldError? error)
     {
         error = null;
-        if (string.IsNullOrWhiteSpace(json)) { error = Err("", "required", "Def_Err_Required", "The payload is required."); return null; }
-        if (Encoding.UTF8.GetByteCount(json) > _limits.MaxPayloadBytes) { error = Err("", "too-large", "Def_Err_TooLarge", $"The payload is larger than {_limits.MaxPayloadBytes} bytes."); return null; }
+        if (string.IsNullOrWhiteSpace(json)) { error = Err("", "required", "Def_Err_Required", "The payload is required.", "محتوا الزامی است."); return null; }
+        if (Encoding.UTF8.GetByteCount(json) > _limits.MaxPayloadBytes) { error = Err("", "too-large", "Def_Err_TooLarge", $"The payload is larger than {_limits.MaxPayloadBytes} bytes.", $"محتوا بزرگ‌تر از {_limits.MaxPayloadBytes} بایت است."); return null; }
         JsonNode? node;
         try { node = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { MaxDepth = _limits.MaxJsonDepth }); }
         catch (JsonException ex) { error = Err("", "malformed", "Def_Err_Malformed", ex.Message); return null; }

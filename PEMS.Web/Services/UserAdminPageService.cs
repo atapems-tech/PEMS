@@ -7,6 +7,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Web.Helpers;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
 
@@ -258,7 +259,7 @@ public sealed class UserAdminPageService(
             else if (targetIsAdmin)
             {
                 try { await recoveryEvents.CompleteSuccessAsync(attempt); }
-                catch (InvalidOperationException) { passwordError = "The password was changed but recording or session revocation failed."; }
+                catch (InvalidOperationException) { passwordError = T("رمز عوض شد اما ثبت رویداد یا بستن نشست‌ها ناموفق بود.", "The password was changed but recording or session revocation failed."); }
             }
         }
 

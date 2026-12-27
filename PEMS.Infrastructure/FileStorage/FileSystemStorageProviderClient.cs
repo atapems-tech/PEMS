@@ -1,6 +1,7 @@
 using PEMS.Application.DTOs;
 using PEMS.Application.Exceptions;
 using PEMS.Application.Interfaces;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -8,8 +9,6 @@ namespace PEMS.Infrastructure.FileStorage;
 /// because LocalFileStorageProvider has another contract and is not changed for this.</summary>
 public class FileSystemStorageProviderClient : IStorageProviderClient
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly string _rootPath;
 
     public FileSystemStorageProviderClient(string rootPath)

@@ -1,5 +1,6 @@
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -10,8 +11,6 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class EnterpriseFileStorageService : IEnterpriseFileStorageService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly IStorageRouteResolver _routeResolver;
     private readonly IStorageProviderClientFactory _clientFactory;
     private readonly PEMS.Persistence.Context.PEMSDbContext _context;
@@ -79,9 +78,9 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
     {
         var provider = await _context.StorageProviders.FindAsync(storageProviderId);
         if (provider == null || !provider.IsActive)
-            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderNotFound, T("Storage Provider یافت نشد.", "Storage provider not found."));
+            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderNotFound, T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
         if (!provider.IsEnabled)
-            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderDisabled, T("این Storage Provider غیرفعال است.", "This storage provider is disabled."));
+            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderDisabled, T("این ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال است.", "This storage provider is disabled."));
         return provider;
     }
 }

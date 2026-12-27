@@ -1,4 +1,5 @@
 using PEMS.Application.Interfaces;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -6,8 +7,6 @@ namespace PEMS.Infrastructure.FileStorage;
 /// Older rows of DocumentAttachment.FilePath hold a public URL ("/uploads/vdr/comments/x.pdf"): the prefix "/uploads/" is ignored in every method, so those rows need no update.</summary>
 public class LocalFileStorageProvider : IFileStorageService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly string _rootPath;
 
     public LocalFileStorageProvider(string rootPath)

@@ -59,8 +59,8 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     public async Task<ImpactReport> PrecheckPublishAsync(int id, DraftedDefinitions drafts, CancellationToken ct = default)
     {
         var def = await LoadAsync(id, ct);
-        if (def == null) return ImpactReport.From([new ImpactItem("blocked", "/", "The definition does not exist.")]);
-        if (OpenDraft(def) is not { } draft) return ImpactReport.From([new ImpactItem("blocked", "/", "There is no draft to publish.")]);
+        if (def == null) return ImpactReport.From([new ImpactItem("blocked", "/", "The definition does not exist.", "تعریف وجود ندارد.")]);
+        if (OpenDraft(def) is not { } draft) return ImpactReport.From([new ImpactItem("blocked", "/", "There is no draft to publish.", "پیش‌نویسی برای انتشار نیست.")]);
         return await CheckAsync(def, draft.PayloadJson, drafts, ct);
     }
 
@@ -84,9 +84,9 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     public async Task<ImpactReport> PrecheckRollbackAsync(int id, int toVersion, CancellationToken ct = default)
     {
         var def = await LoadAsync(id, ct);
-        if (def == null) return ImpactReport.From([new ImpactItem("blocked", "/", "The definition does not exist.")]);
+        if (def == null) return ImpactReport.From([new ImpactItem("blocked", "/", "The definition does not exist.", "تعریف وجود ندارد.")]);
         var target = def.Versions.FirstOrDefault(v => v.VersionNumber == toVersion && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired);
-        if (target == null) return ImpactReport.From([new ImpactItem("blocked", "/toVersion", "That version does not exist or was never published.")]);
+        if (target == null) return ImpactReport.From([new ImpactItem("blocked", "/toVersion", "That version does not exist or was never published.", "این نسخه وجود ندارد یا هرگز منتشر نشده است.")]);
         return await CheckAsync(def, target.PayloadJson, new DraftedDefinitions([await DraftedAsync(def, target, ct)]), ct, rollback: true);
     }
 
@@ -94,7 +94,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     {
         var def = await db.Definitions.AsNoTracking().Include(d => d.Versions).FirstOrDefaultAsync(d => d.AppKey == held.ContainerAppKey && d.Kind == held.ContainerKind && d.Key == held.ContainerKey, ct);
         var target = def?.Versions.FirstOrDefault(v => v.VersionNumber == toVersion && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired);
-        if (def == null || target == null) return ImpactReport.From([new ImpactItem("blocked", "/toVersion", "That version does not exist or was never published.")]);
+        if (def == null || target == null) return ImpactReport.From([new ImpactItem("blocked", "/toVersion", "That version does not exist or was never published.", "این نسخه وجود ندارد یا هرگز منتشر نشده است.")]);
         var (kind, key) = (held.Definition.Kind, held.Definition.Key);
         if (await CurrentAsync(def, ct) is not { } current || DefinitionMembers.WithMember(def.Kind, def.Key, current, target.PayloadJson, kind, key) is not { } payload)
             return ImpactReport.From([Finding("blocked", "/toVersion", "workbench.notInVersion", toVersion, def.Kind, def.Key, kind, key)]);
@@ -243,7 +243,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
             var storeKind = r.ToKind == "component-definition" ? "component" : r.ToKind;
             if (!_kinds.ContainsKey(storeKind)) continue;
             var published = await PublishedAsync(storeKind, r.ToKey, drafts, ct);
-            if (!published) items.Add(new ImpactItem("blocked", $"/references/{storeKind}/{r.ToKey}", $"The {storeKind} '{r.ToKey}' ({r.Role}) does not exist or is not published."));
+            if (!published) items.Add(new ImpactItem("blocked", $"/references/{storeKind}/{r.ToKey}", $"The {storeKind} '{r.ToKey}' ({r.Role}) does not exist or is not published.", $"{storeKind} «{r.ToKey}» ({r.Role}) وجود ندارد یا منتشر نشده است."));
         }
         // SCRUM-1316: against what is served now (an archived old row: what its container holds), a container member by member
         if (await CurrentAsync(def, ct) is { } current)

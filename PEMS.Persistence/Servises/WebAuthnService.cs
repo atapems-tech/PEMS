@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -17,8 +18,6 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class WebAuthnService : IWebAuthnService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly IFido2 _fido2;
     private readonly PEMSDbContext _context;
     private readonly TimeProvider _clock;

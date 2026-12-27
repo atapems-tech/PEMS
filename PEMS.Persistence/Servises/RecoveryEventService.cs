@@ -10,6 +10,7 @@ using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.UI.Abstractions;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -24,7 +25,7 @@ public class RecoveryEventService : IRecoveryEventService
     {
         [RecoveryMethods.SecondAdminReset] = TranslatableText.Of(("en", "reset by another administrator"), ("fa", "ریست توسط مدیر دیگر")),
         [RecoveryMethods.RecoveryCode] = TranslatableText.Of(("en", "recovery code"), ("fa", "کد بازیابی")),
-        [RecoveryMethods.BreakGlass] = TranslatableText.Of(("en", "break-glass on the server"), ("fa", "break-glass روی سرور")),
+        [RecoveryMethods.BreakGlass] = TranslatableText.Of(("en", "break-glass on the server"), ("fa", "دسترسی اضطراری روی سرور")),
         [RecoveryMethods.VendorToken] = TranslatableText.Of(("en", "vendor token"), ("fa", "توکن فروشنده")),
         [RecoveryMethods.AdminConsole] = TranslatableText.Of(("en", "edit of the user by an administrator"), ("fa", "ویرایش کاربر در پنل مدیریت")),
         [RecoveryMethods.ForgotPassword] = TranslatableText.Of(("en", "request on the page of the forgotten password"), ("fa", "درخواست از صفحه‌ی فراموشی گذرواژه")),
@@ -60,13 +61,13 @@ public class RecoveryEventService : IRecoveryEventService
         if (target == null)
         {
             await RecordFailureAsync(attempt, RecoveryFailureReasons.UnknownTarget, ct);
-            throw new InvalidOperationException("Recovery target account does not exist.");
+            throw new InvalidOperationException(T("حسابی که باید بازیابی شود وجود ندارد.", "Recovery target account does not exist."));
         }
 
         if (!await _users.IsInRoleAsync(target, SystemRoles.SystemAdmin))
         {
             await RecordFailureAsync(attempt, RecoveryFailureReasons.TargetNotAdmin, ct);
-            throw new InvalidOperationException("Recovery target is not an administrator account.");
+            throw new InvalidOperationException(T("حسابی که باید بازیابی شود حساب مدیر نیست.", "Recovery target is not an administrator account."));
         }
 
         // ۱) ابطال نشست‌ها پیش از ثبت موفقیت: SecurityStampValidator همه‌ی کوکی‌ها (از جمله «مرا به خاطر بسپار») را در بازه‌ی بعدی بررسی (حداکثر ۱ دقیقه) رد می‌کند.
@@ -74,7 +75,7 @@ public class RecoveryEventService : IRecoveryEventService
         if (!revoke.Succeeded)
         {
             await RecordFailureAsync(attempt with { TargetUserName = target.UserName }, RecoveryFailureReasons.SessionRevocationFailed, ct);
-            throw new InvalidOperationException("Could not revoke the sessions of the recovered account.");
+            throw new InvalidOperationException(T("نشست‌های حساب بازیابی‌شده بسته نشد.", "Could not revoke the sessions of the recovered account."));
         }
 
         // ۲) رکورد ممیزی (اجباری: اگر ذخیره نشود، استثنا به فراخواننده می‌رسد)

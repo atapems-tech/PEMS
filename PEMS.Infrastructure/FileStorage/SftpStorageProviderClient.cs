@@ -4,6 +4,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using Renci.SshNet;
 using Renci.SshNet.Common;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Infrastructure.FileStorage;
 
@@ -15,8 +16,6 @@ namespace PEMS.Infrastructure.FileStorage;
 /// </summary>
 public class SftpStorageProviderClient : IStorageProviderClient
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly string _host;
     private readonly int _port;
     private readonly string _username;

@@ -1,6 +1,7 @@
 using PEMS.Application.Definitions;
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
 
@@ -29,7 +30,7 @@ public sealed class PermissionMatrixPageService(IPermissionService permissions, 
 
     public async Task<MatrixSaveResult> SetRoleAsync(string roleName, string? cells)
     {
-        if (string.IsNullOrWhiteSpace(roleName)) return new MatrixSaveResult(false, "The role is required.");
+        if (string.IsNullOrWhiteSpace(roleName)) return new MatrixSaveResult(false, T("نقش الزامی است.", "The role is required."));
         var inputs = (await ModuleNamesAsync()).ToDictionary(m => m, m => new ModulePermissionInput { ModuleName = m }, StringComparer.Ordinal);
         foreach (var cell in (cells ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {

@@ -23,8 +23,8 @@ public sealed partial class DefinitionService
     public async Task<DefinitionOutcome<DefinitionImportResult>> ImportAsync(DefinitionPackage package, string actor, bool shipped = false, CancellationToken ct = default)
     {
         var errors = new List<DefinitionFieldError>();
-        if (package.Format != DefinitionPackage.CurrentFormat) errors.Add(Err("/format", "unsupported-format", "Def_Err_Format", $"Expected '{DefinitionPackage.CurrentFormat}'."));
-        if (package.Items.Count == 0) errors.Add(Err("/items", "empty", "Def_Err_Empty", "The package has no items."));
+        if (package.Format != DefinitionPackage.CurrentFormat) errors.Add(Err("/format", "unsupported-format", "Def_Err_Format", $"Expected '{DefinitionPackage.CurrentFormat}'.", $"قالب باید «{DefinitionPackage.CurrentFormat}» باشد."));
+        if (package.Items.Count == 0) errors.Add(Err("/items", "empty", "Def_Err_Empty", "The package has no items.", "بسته هیچ موردی ندارد."));
         var items = package.Items.Select((item, i) => item with { PayloadJson = ImportedPayload(package.Items, i, errors) ?? "" }).ToList();
         if (errors.Count > 0) return DefinitionOutcome<DefinitionImportResult>.Invalid(errors);
 
@@ -37,7 +37,7 @@ public sealed partial class DefinitionService
         {
             var row = rows.GetValueOrDefault((items[i].AppKey, items[i].Kind, items[i].Key));
             if (await IsHereAsync(row, items[i], shipped, ct)) continue;
-            if (row != null && OpenDraft(row) != null) errors.Add(Err($"/items/{i}/key", "draft-exists", "Def_Err_DraftExists", "This definition has an open draft; publish or discard it first."));
+            if (row != null && OpenDraft(row) != null) errors.Add(Err($"/items/{i}/key", "draft-exists", "Def_Err_DraftExists", "This definition has an open draft; publish or discard it first.", "این تعریف پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
             work.Add((items[i], row));
         }
         if (errors.Count > 0) return DefinitionOutcome<DefinitionImportResult>.Invalid(errors);
@@ -116,16 +116,16 @@ public sealed partial class DefinitionService
         var item = items[i];
         var at = $"/items/{i}";
         if (!Known(item.Kind)) errors.Add(UnknownKind(at + "/kind", item.Kind));
-        if (item.Key.Length is 0 or > 200 || !KeyPattern.IsMatch(item.Key)) errors.Add(Err(at + "/key", "invalid-key", "Def_Err_InvalidKey", "The key is not valid."));
-        if (item.AppKey.Length is 0 or > 100 || !AppKeyPattern.IsMatch(item.AppKey)) errors.Add(Err(at + "/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "The app key is not valid."));
-        if (!IsJsonValue(item.TitleJson)) errors.Add(Err(at + "/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map."));
+        if (item.Key.Length is 0 or > 200 || !KeyPattern.IsMatch(item.Key)) errors.Add(Err(at + "/key", "invalid-key", "Def_Err_InvalidKey", "The key is not valid.", "کلید معتبر نیست."));
+        if (item.AppKey.Length is 0 or > 100 || !AppKeyPattern.IsMatch(item.AppKey)) errors.Add(Err(at + "/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "The app key is not valid.", "کلید برنامه معتبر نیست."));
+        if (!IsJsonValue(item.TitleJson)) errors.Add(Err(at + "/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
         var canonical = Canonicalize(item.PayloadJson, out var error);
         if (error != null) { errors.Add(error with { Pointer = at + "/payload" }); return null; }
         if (!string.Equals(Hash(canonical!), item.ContentHash, StringComparison.OrdinalIgnoreCase))
-            errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash", "The payload does not match its content hash; the package was changed."));
+            errors.Add(Err(at + "/contentHash", "hash-mismatch", "Def_Err_Hash", "The payload does not match its content hash; the package was changed.", "محتوا با اثر انگشت آن هم‌خوان نیست؛ بسته تغییر کرده است."));
         if (Known(item.Kind)) errors.AddRange(Check(item.Kind, canonical!).Select(e => e with { Pointer = at + "/payload" + e.Pointer }));
         if (items.Take(i).Any(o => o.AppKey == item.AppKey && o.Kind == item.Kind && o.Key == item.Key))
-            errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate", "The same definition appears twice in the package."));
+            errors.Add(Err(at + "/key", "duplicate-in-package", "Def_Err_Duplicate", "The same definition appears twice in the package.", "یک تعریف دو بار در بسته آمده است."));
         return canonical;
     }
 }
