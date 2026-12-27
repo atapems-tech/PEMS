@@ -56,17 +56,6 @@ public static class StartPipeline
         app.MapPemsHealth();
     }
 
-    /// <summary>
-    /// Behind a proxy that ends HTTPS the application sees HTTP. Without this step it would redirect for ever and refuse its own secure cookie.
-    /// Written by hand, because the middleware of the framework does not compile with the packages of this project.
-    /// </summary>
-    private static void UseForwardedScheme(this WebApplication app) => app.Use(async (context, next) =>
-    {
-        if (context.Request.Headers.TryGetValue("X-Forwarded-Proto", out var proto) && proto.Count > 0)
-            context.Request.Scheme = proto[0]!;
-        await next();
-    });
-
     /// <summary>Under /uploads only the routes of the protected picture action answer (they need a sign-in); everything else there is not found.</summary>
     private static void UseOnlyRoutedUploads(this WebApplication app) => app.Use((context, next) =>
     {
