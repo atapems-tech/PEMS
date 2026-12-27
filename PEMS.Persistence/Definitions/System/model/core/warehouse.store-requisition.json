@@ -228,7 +228,7 @@
               "texts": {
                 "draft": { "fa": "پیش‌نویس", "en": "Draft" },
                 "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                "approved": { "fa": "تأییدشده", "en": "Approved" },
+                "approved": { "fa": "تاییدشده", "en": "Approved" },
                 "reserved": { "fa": "رزروشده", "en": "Reserved" },
                 "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
                 "issued": { "fa": "صادرشده", "en": "Issued" },
@@ -888,7 +888,7 @@
                 "texts": {
                   "draft": { "fa": "پیش‌نویس", "en": "Draft" },
                   "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
-                  "approved": { "fa": "تأییدشده", "en": "Approved" },
+                  "approved": { "fa": "تاییدشده", "en": "Approved" },
                   "reserved": { "fa": "رزروشده", "en": "Reserved" },
                   "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
                   "issued": { "fa": "صادرشده", "en": "Issued" },

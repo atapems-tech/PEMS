@@ -419,7 +419,7 @@
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true },
-          { "field": "disposition", "label": { "en": "Disposition", "fa": "تعیین تکلیف" }, "required": true },
+          { "field": "disposition", "required": true },
           { "field": "root-cause", "kind": "textArea", "span": null },
           { "field": "corrective-action", "kind": "textArea", "span": null },
           { "field": "preventive-action", "kind": "textArea", "span": null }
@@ -447,7 +447,7 @@
                 { "key": "dispositionedDate", "label": { "en": "Dispositioned", "fa": "تعیین تکلیف" }, "type": "date" },
                 { "key": "closedDate", "label": { "en": "Closed", "fa": "بسته‌شدن" }, "type": "date" },
                 { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } },
-                { "key": "disposition", "label": { "en": "Disposition", "fa": "تعیین تکلیف" } },
+                "disposition",
                 { "key": "rootCause", "label": { "en": "Root cause", "fa": "علت ریشه‌ای" }, "wide": true },
                 { "key": "correctiveAction", "wide": true },
                 { "key": "preventiveAction", "label": { "en": "Preventive action", "fa": "اقدام پیشگیرانه" }, "wide": true }

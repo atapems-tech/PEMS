@@ -296,9 +296,9 @@
                 "expression": "row.status",
                 "texts": {
                   "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "planned": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" },
+                  "planned": { "en": "Planned", "fa": "زمان‌بندی‌شده" },
                   "released": { "en": "Released", "fa": "آزادشده" },
-                  "in-progress": { "en": "InProgress", "fa": "در جریان" },
+                  "in-progress": { "en": "InProgress", "fa": "در حال انجام" },
                   "on-hold": { "en": "OnHold", "fa": "معلق" },
                   "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
                   "closed": { "en": "Closed", "fa": "بسته‌شده" },

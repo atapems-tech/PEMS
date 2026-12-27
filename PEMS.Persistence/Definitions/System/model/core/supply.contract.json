@@ -198,7 +198,7 @@
               "texts": {
                 "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                 "under-review": { "en": "Under review", "fa": "در حال بررسی" },
-                "approved": { "en": "Approved", "fa": "تأییدشده" },
+                "approved": { "en": "Approved", "fa": "تاییدشده" },
                 "signed": { "en": "Signed", "fa": "امضاشده" },
                 "effective": { "en": "Effective", "fa": "مؤثر" },
                 "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
@@ -878,7 +878,7 @@
                 "texts": {
                   "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                   "under-review": { "en": "Under review", "fa": "در حال بررسی" },
-                  "approved": { "en": "Approved", "fa": "تأییدشده" },
+                  "approved": { "en": "Approved", "fa": "تاییدشده" },
                   "signed": { "en": "Signed", "fa": "امضاشده" },
                   "effective": { "en": "Effective", "fa": "مؤثر" },
                   "completed": { "en": "Completed", "fa": "تکمیل‌شده" },

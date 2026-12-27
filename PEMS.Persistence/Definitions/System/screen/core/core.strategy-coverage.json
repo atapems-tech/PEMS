@@ -109,7 +109,7 @@
           { "field": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" } },
           { "field": "area", "header": { "en": "Area", "fa": "منطقه" } },
           { "field": "unit", "header": { "en": "Unit", "fa": "واحد" } },
-          { "field": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" } }
+          { "field": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانیت" } }
         ]
       }
     },

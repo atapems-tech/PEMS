@@ -162,7 +162,7 @@
               "texts": {
                 "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                 "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                "approved": { "en": "Approved", "fa": "تأییدشده" },
+                "approved": { "en": "Approved", "fa": "تاییدشده" },
                 "issued": { "en": "Issued", "fa": "صادرشده" },
                 "closed": { "en": "Closed", "fa": "بسته‌شده" },
                 "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
@@ -1023,7 +1023,7 @@
                 "texts": {
                   "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                   "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                  "approved": { "en": "Approved", "fa": "تأییدشده" },
+                  "approved": { "en": "Approved", "fa": "تاییدشده" },
                   "issued": { "en": "Issued", "fa": "صادرشده" },
                   "closed": { "en": "Closed", "fa": "بسته‌شده" },
                   "cancelled": { "en": "Cancelled", "fa": "لغوشده" }

@@ -650,5 +650,5 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 
 | ID | Kind | Before | Now | Where |
 |---|---|---|---|---|
-| ET1 | Improvement | Statuses, steps and some headings of the ERP pages were English words also for a Persian reader (Draft, Approved, Released and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same | Requisitions, purchase orders, contracts, store requisitions, receipts, production orders and batches, NCR, calibration |
+| ET1 | Improvement | Some statuses, steps and headings of the ERP pages were English words also for a Persian reader (Under Technical Review, Signed, Blocked, Rework, As found and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same. Words that were shown in Persian before keep the same Persian word | Requisitions, purchase orders, contracts, store requisitions, receipts, production batches, NCR, calibration |
 | ET2 | Improvement | Two forms refused a skill or a qualification that exists already with two different sentences | Both say the same sentence | Skills, qualifications |

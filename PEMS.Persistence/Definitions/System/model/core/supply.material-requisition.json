@@ -192,7 +192,7 @@
                 "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                 "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
                 "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                "approved": { "en": "Approved", "fa": "تأییدشده" },
+                "approved": { "en": "Approved", "fa": "تاییدشده" },
                 "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
                 "closed": { "en": "Closed", "fa": "بسته‌شده" },
                 "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
@@ -233,7 +233,7 @@
                 "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                 "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
                 "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                "approved": { "en": "Approved", "fa": "تأییدشده" },
+                "approved": { "en": "Approved", "fa": "تاییدشده" },
                 "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
                 "closed": { "en": "Closed", "fa": "بسته‌شده" },
                 "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
@@ -283,7 +283,7 @@
                   "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                   "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
                   "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                  "approved": { "en": "Approved", "fa": "تأییدشده" },
+                  "approved": { "en": "Approved", "fa": "تاییدشده" },
                   "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
                   "closed": { "en": "Closed", "fa": "بسته‌شده" },
                   "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
@@ -719,7 +719,7 @@
                   "draft": { "en": "Draft", "fa": "پیش‌نویس" },
                   "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
                   "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-                  "approved": { "en": "Approved", "fa": "تأییدشده" },
+                  "approved": { "en": "Approved", "fa": "تاییدشده" },
                   "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
                   "closed": { "en": "Closed", "fa": "بسته‌شده" },
                   "cancelled": { "en": "Cancelled", "fa": "لغوشده" }

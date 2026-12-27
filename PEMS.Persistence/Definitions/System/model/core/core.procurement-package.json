@@ -118,7 +118,7 @@
             "tones": { "Closed": "success", "Open": "neutral", "InProgress": "warning", "Answered": "warning", "Cancelled": "danger" }
           },
           { "key": "mrs", "header": { "en": "MRs", "fa": "MR" }, "width": 80, "type": "number" },
-          { "key": "mrqs", "header": { "en": "MRQs", "fa": "MRQ" }, "width": 80, "type": "number" },
+          { "key": "mrqs", "header": { "en": "MRQs", "fa": "درخواست استعلام بها" }, "width": 80, "type": "number" },
           { "key": "openCommunications", "header": { "en": "Open communications", "fa": "مکاتبات باز" }, "type": "number" },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 130, "type": "date" }
         ],
@@ -442,7 +442,7 @@
                 "stage",
                 { "key": "status", "type": "badge" },
                 { "key": "mrs", "label": { "en": "MRs", "fa": "MR" }, "type": "number" },
-                { "key": "mrqs", "label": { "en": "MRQs", "fa": "MRQ" }, "type": "number" },
+                { "key": "mrqs", "label": { "en": "MRQs", "fa": "درخواست استعلام بها" }, "type": "number" },
                 { "key": "openCommunications", "label": { "en": "Open clarifications", "fa": "شفاف‌سازی باز" }, "type": "number" },
                 { "key": "createdDate", "label": { "en": "Created", "fa": "ایجاد" }, "type": "date" }
               ],
@@ -568,7 +568,7 @@
               "draft": { "en": "Draft", "fa": "پیش‌نویس" },
               "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
               "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-              "approved": { "en": "Approved", "fa": "تأییدشده" },
+              "approved": { "en": "Approved", "fa": "تاییدشده" },
               "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
               "closed": { "en": "Closed", "fa": "بسته‌شده" },
               "cancelled": { "en": "Cancelled", "fa": "لغوشده" }

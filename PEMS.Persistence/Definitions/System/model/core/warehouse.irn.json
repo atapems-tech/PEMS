@@ -88,7 +88,7 @@
         "layout": "detail-page",
         "permission": "IRN.View",
         "columns": [
-          { "key": "irnNumber", "header": { "en": "IRN", "fa": "IRN" } },
+          { "key": "irnNumber", "header": { "en": "IRN", "fa": "رسید کالا (IRN)" } },
           {
             "key": "status",
             "type": "badge",
@@ -367,7 +367,7 @@
               "record": "/d/irn-detail",
               "inputId": "irn-record",
               "fields": [
-                { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
+                { "key": "irnNumber", "label": { "en": "IRN", "fa": "رسید کالا (IRN)" }, "mono": true },
                 "status",
                 "vendorName",
                 { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
@@ -451,7 +451,7 @@
               "record": "/d/irn-detail",
               "inputId": "irn-osd-record",
               "fields": [
-                { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
+                { "key": "irnNumber", "label": { "en": "IRN", "fa": "رسید کالا (IRN)" }, "mono": true },
                 "status",
                 "vendorName",
                 { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
