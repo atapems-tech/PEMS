@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using PEMS.Application.Definitions;
+using PEMS.Domain.Entities.Definitions;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Services;
 
