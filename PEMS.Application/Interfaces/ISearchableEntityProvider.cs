@@ -2,8 +2,8 @@
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>An entity the global search can find: implement this and register it (AddScoped&lt;ISearchableEntityProvider, XProvider&gt;). IGlobalSearchService finds the provider by its EntityType
-/// and knows nothing else about the entity.</summary>
+/// <summary>An entity the global search can find: implement this and register it (AddScoped&lt;ISearchableEntityProvider, XProvider&gt;). IGlobalSearchService
+/// finds the provider by its EntityType and knows nothing else about the entity.</summary>
 public interface ISearchableEntityProvider
 {
     // شناسه‌ی یکتای نوع موجودیت - همونی که Frontend توی data-search-type="..." می‌فرسته

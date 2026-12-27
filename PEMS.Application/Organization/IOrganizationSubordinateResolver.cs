@@ -16,7 +16,8 @@ public sealed record OrgRelations(IReadOnlyList<int> ManagerEmployeeIds, IReadOn
 /// </summary>
 public interface IOrganizationSubordinateResolver
 {
-    Task<IReadOnlyList<SubordinateInfo>> GetSubordinatesAsync(int employeeId, bool includeIndirect = true, DateTime? asOf = null, CancellationToken ct = default);
+    Task<IReadOnlyList<SubordinateInfo>> GetSubordinatesAsync(int employeeId, bool includeIndirect = true, DateTime? asOf = null,
+        CancellationToken ct = default);
 
     Task<OrgRelations> GetRelationsAsync(int employeeId, DateTime? asOf = null, CancellationToken ct = default);
 }

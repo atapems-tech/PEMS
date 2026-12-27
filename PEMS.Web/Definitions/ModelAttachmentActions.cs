@@ -11,8 +11,9 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// <c>record-attachments</c>: the files of one record of a model with <c>attachments</c>. Parameters: <c>recordType</c> (the model, <c>m.x</c>). The record is the grid filter <c>id</c>
-/// (<c>/d/{key}?f.id=12</c>); without one there are no rows. The model's read right is the gate; a record the user may not see (row access) or that does not exist has no files.
+/// <c>record-attachments</c>: the files of one record of a model with <c>attachments</c>. Parameters: <c>recordType</c> (the model, <c>m.x</c>). The record is
+/// the grid filter <c>id</c> (<c>/d/{key}?f.id=12</c>); without one there are no rows. The model's read right is the gate; a record the user may not see (row
+/// access) or that does not exist has no files.
 /// Rows: <c>attachmentId</c>, <c>fileName</c>, <c>fileSize</c>, <c>uploadDate</c>, oldest first; the download is <c>/Files/Download/{attachmentId}</c>.
 /// </summary>
 public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
@@ -41,32 +42,40 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
         var (type, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // the gate MayAsync asks
         if (type is not { IsModel: true }) throw new PEMS.Application.Grids.GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
-        var spec = await ModelAttachments.SpecAsync(services, type.Key, ct) ?? throw new PEMS.Application.Grids.GridQueryException("the model declares no attachments");
-        if (RecordId(request.Grid) is not { } id || !await ModelAttachments.MayReadRecordAsync(services, type.Key, id, request.Roles, request.UserName, ct)) return (Array.Empty<object>(), 0);
+        var spec = await ModelAttachments.SpecAsync(services, type.Key, ct)
+            ?? throw new PEMS.Application.Grids.GridQueryException("the model declares no attachments");
+        if (RecordId(request.Grid) is not { } id || !await ModelAttachments.MayReadRecordAsync(services, type.Key, id, request.Roles, request.UserName, ct))
+            return (Array.Empty<object>(), 0);
         return await ModelAttachments.FilesAsync(services.GetRequiredService<PEMSDbContext>(), spec, id, request.Grid.Page, request.Grid.PageSize, ct);
     }
 }
 
 /// <summary>
-/// <c>record.attach</c>: one posted file added to a record of a model with <c>attachments</c>. Parameters: <c>recordType</c> (the model, <c>m.x</c>), <c>id</c> (the posted value with the
-/// record id, default <c>id</c>), <c>file</c> (the form field of the file, default <c>file</c>), <c>nameField</c> (optional: a posted text with the name to store, extension included).
-/// In the old order: a file is chosen, it fits the model's limit, the upload guard accepts it for the model's profile; then the record must exist and be readable by the user (the model's
-/// read right and row access); then the file is stored in the model's folder by the storage provider and its row written (the link column, the user's employee, local time, the AI status
-/// NotApplicable, the plain byte type), as the old upload of a module function wrote it. Returns <c>attachmentId</c>. The definition's own permission and <c>success</c>/<c>redirect</c> say the rest.
+/// <c>record.attach</c>: one posted file added to a record of a model with <c>attachments</c>. Parameters: <c>recordType</c> (the model, <c>m.x</c>), <c>id</c>
+/// (the posted value with the record id, default <c>id</c>), <c>file</c> (the form field of the file, default <c>file</c>), <c>nameField</c> (optional: a
+/// posted text with the name to store, extension included). In the old order: a file is chosen, it fits the model's limit, the upload guard accepts it for the
+/// model's profile; then the record must exist and be readable by the user (the model's read right and row access); then the file is stored in the model's
+/// folder by the storage provider and its row written (the link column, the user's employee, local time, the AI status NotApplicable, the plain byte type), as
+/// the old upload of a module function wrote it. Returns <c>attachmentId</c>. The definition's own permission and <c>success</c>/<c>redirect</c> say the rest.
 /// </summary>
-public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
+public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler,
+    IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.attach";
-    private static readonly System.Text.RegularExpressions.Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex FieldName = new("^[A-Za-z][A-Za-z0-9_.-]{0,60}$",
+        System.Text.RegularExpressions.RegexOptions.Compiled);
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:record.attach");
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         foreach (var (name, _) in parameters ?? [])
-            if (!Allowed.Contains(name)) errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, maxFiles, role, official and hash.");
+            if (!Allowed.Contains(name))
+                errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, "
+                    + "maxFiles, role, official and hash.");
         foreach (var name in new[] { "multiple", "optional", "official", "hash" })
             errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
-        if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 }) errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");
+        if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 })
+            errors.WrongType("/role", "role is a text of 1 to 30 characters: what the file is of the record.");
         errors.ExpectRange(parameters?["maxFiles"], 1, 100, "/maxFiles", "maxFiles is a whole number from 1 to 100.");
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose record gets the file.");
@@ -77,7 +86,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
     /// <summary>The run's first check, asked by the executor too: the model's read right (its row access is asked for the record itself).</summary>
     public Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["recordType"] = Str(invocation.Parameters?["recordType"]) }, invocation.Roles, ct);
+        => RecordAccess.MayReadAsync(scopes, new Dictionary<string, string?> { ["recordType"] = Str(invocation.Parameters?["recordType"]) }, invocation.Roles,
+            ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -100,7 +110,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var names = new List<string>();
         foreach (var file in files)
         {
-            if (spec.MaxFileMb is { } limitMb && file.Length > limitMb * 1024L * 1024L) return ActionOutcome.Refused(fileField, ModelAttachments.TooLarge(file.FileName, limitMb));
+            if (spec.MaxFileMb is { } limitMb && file.Length > limitMb * 1024L * 1024L)
+                return ActionOutcome.Refused(fileField, ModelAttachments.TooLarge(file.FileName, limitMb));
             var check = await guard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
             if (!check.Ok) return ActionOutcome.Refused(fileField, ModelAttachments.Refused(file.FileName, check.Error));
             names.Add(check.FileName ?? file.FileName);
@@ -116,7 +127,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         var stored = 0;
         foreach (var (file, checkedName) in files.Zip(names))
         {
-            var name = ModelAttachments.NameOf(files.Count == 1 && Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField) : null, checkedName, file.FileName);
+            var name = ModelAttachments.NameOf(files.Count == 1 && Str(p["nameField"]) is { } nameField ? invocation.Values.GetValueOrDefault(nameField)
+                : null, checkedName, file.FileName);
             string key;
             string? hash = null;
             if (On(p["hash"]))
@@ -124,7 +136,8 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
             await using (var stream = file.Open()) key = await services.GetRequiredService<IFileStorageService>().SaveAsync(spec.Folder, name, stream);
 
             var row = ModelAttachments.NewFile();
-            (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length, "application/octet-stream");
+            (row.FileName, row.FileExtension, row.FilePath, row.FileSize, row.MimeType) = (name, Path.GetExtension(name), key, file.Length,
+                "application/octet-stream");
             (row.UploadedById, row.UploadDate, row.IsActive, row.AIStatus) = (by, Clock.Now, true, "NotApplicable");
             (row.FileRole, row.IsOfficial, row.FileHash) = (Str(p["role"]), On(p["official"]), hash);
             ModelAttachments.LinkProperty(spec.Link)!.SetValue(row, (int?)id);
@@ -139,10 +152,10 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 }
 
 /// <summary>
-/// The decision of <c>/Files/Download</c> and <c>/Files/Preview</c> for a file that a model owns: a file whose link column a published model declares (<c>attachments.link</c>) opens for
-/// whoever may read that record (<see cref="ModelAttachments.MayReadRecordAsync"/>); when several models claim it, every one must allow it. A file no link column ties to a record is the
-/// file of the records that hold its number (<c>attachments.fields</c>), else a record of its own (<c>attachments.own</c>); a file no published model opens stays closed. Scoped: it reads with the
-/// request's services.
+/// The decision of <c>/Files/Download</c> and <c>/Files/Preview</c> for a file that a model owns: a file whose link column a published model declares
+/// (<c>attachments.link</c>) opens for whoever may read that record (<see cref="ModelAttachments.MayReadRecordAsync"/>); when several models claim it, every
+/// one must allow it. A file no link column ties to a record is the file of the records that hold its number (<c>attachments.fields</c>), else a record of its
+/// own (<c>attachments.own</c>); a file no published model opens stays closed. Scoped: it reads with the request's services.
 /// </summary>
 public sealed class ModelAttachmentAccess(IServiceProvider services)
 {
@@ -165,7 +178,8 @@ public sealed class ModelAttachmentAccess(IServiceProvider services)
         }
         if (held) return false;
         foreach (var holder in files)
-            if (await ModelAttachments.MayOpenFileAsync(services, holder.Model, holder.Access, attachment.AttachmentId, roles, userName, ct) == true) return true;
+            if (await ModelAttachments.MayOpenFileAsync(services, holder.Model, holder.Access, attachment.AttachmentId, roles, userName, ct) == true)
+                return true;
         return false;
     }
 

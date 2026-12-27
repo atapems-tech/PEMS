@@ -7,8 +7,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>
 /// the switch of a module as a definition: <c>module/core/{module}.json</c>, key = the module key, payload <c>{ "enabled": true | false }</c>.
 /// <see cref="ModuleSwitch"/> reads the published ones; an administrator switches a module by publishing its definition (no setting in env).
-/// a module of the redesign keeps the same kind and key (its slug) and may also carry <c>order</c> (its place in the menu) and <c>license</c> (the licence key that
-/// switches it on); publishing it creates its SQL schema (<see cref="ModelSchemaOnPublish"/>).
+/// a module of the redesign keeps the same kind and key (its slug) and may also carry <c>order</c> (its place in the menu) and <c>license</c> (the licence key
+/// that switches it on); publishing it creates its SQL schema (<see cref="ModelSchemaOnPublish"/>).
 /// <c>settings</c> are the groups the shell reads (<see cref="ModuleSettings"/>): <c>context</c> and <c>topbarLinks</c>.
 /// </summary>
 public sealed class ModuleDefinitionKind : IDefinitionKind
@@ -22,10 +22,14 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A module definition is an object.")];
         var errors = new List<DefinitionFieldError>();
         KindChecks.UnknownProperties(root, "", Properties, errors);
-        if (root["enabled"] is not JsonValue v || !v.TryGetValue<bool>(out _)) errors.Required("/enabled", "enabled is true (the module is on) or false (its definitions are hidden).");
-        if (root["enabledFrom"] is { } from && !ModuleSwitch.IsSettingName(from)) errors.WrongType("/enabledFrom", $"enabledFrom is the name of a feature switch of the installation ({ModuleSwitch.SettingPrefix}...).");
-        if (root["order"] is { } order && (order is not JsonValue o || !o.TryGetValue<int>(out var n) || n < 0)) errors.WrongType("/order", "order is a whole number, 0 or more.");
-        if (root["license"] is { } license && (Str(license) is not { Length: > 0 and <= 100 })) errors.WrongType("/license", "license is the licence key of the module (at most 100 characters).");
+        if (root["enabled"] is not JsonValue v || !v.TryGetValue<bool>(out _))
+            errors.Required("/enabled", "enabled is true (the module is on) or false (its definitions are hidden).");
+        if (root["enabledFrom"] is { } from && !ModuleSwitch.IsSettingName(from))
+            errors.WrongType("/enabledFrom", $"enabledFrom is the name of a feature switch of the installation ({ModuleSwitch.SettingPrefix}...).");
+        if (root["order"] is { } order && (order is not JsonValue o || !o.TryGetValue<int>(out var n) || n < 0))
+            errors.WrongType("/order", "order is a whole number, 0 or more.");
+        if (root["license"] is { } license && (Str(license) is not { Length: > 0 and <= 100 }))
+            errors.WrongType("/license", "license is the licence key of the module (at most 100 characters).");
         if (root["settings"] is { } settings) CheckSettings(settings, errors);
         return errors;
     }

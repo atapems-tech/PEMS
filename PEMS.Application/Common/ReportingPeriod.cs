@@ -9,8 +9,9 @@ public enum PeriodType
 }
 
 /// <summary>The one place that computes a reporting period, so no report computes its own week or month.
-/// Left out on purpose: the Jalali calendar (it belongs to the display; no Jalali date text is stored as the truth) and an "operational day" that starts at another hour (no approved business rule).
-/// Day, week and month are plain calendar days of the server's time (00:00 to 23:59:59.999, as Clock.Now everywhere else).
+/// Left out on purpose: the Jalali calendar (it belongs to the display; no Jalali date text is stored as the truth) and an "operational day" that starts at
+/// another hour (no approved business rule). Day, week and month are plain calendar days of the server's time (00:00 to 23:59:59.999, as Clock.Now everywhere
+/// else).
 /// The start of the week has no default: the caller decides it, a guessed Saturday would be a business rule nobody approved.</summary>
 public static class ReportingPeriod
 {

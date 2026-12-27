@@ -6,8 +6,9 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// the answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The unique rules of a model are checked
-/// before the write and answer first; only a real race (or an index no rule tells about) comes here. The transaction of the action is rolled back when the exception leaves it, so nothing is kept.
+/// the answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The unique rules
+/// of a model are checked before the write and answer first; only a real race (or an index no rule tells about) comes here. The transaction of the action is
+/// rolled back when the exception leaves it, so nothing is kept.
 /// </summary>
 public static class WriteConflicts
 {
@@ -18,7 +19,8 @@ public static class WriteConflicts
         ("en", "The same record was saved by someone else at this moment, or it already exists; reload and try again."),
         ("fa", "همین رکورد هم‌زمان توسط کاربر دیگری ثبت شد یا از قبل وجود دارد؛ دوباره بارگذاری کنید و دوباره تلاش کنید."));
 
-    /// <summary>Whether <paramref name="exception"/> is a refused duplicate of a unique index, itself or as the reason of a wrapper (DbUpdateException).</summary>
+    /// <summary>Whether <paramref name="exception"/> is a refused duplicate of a unique index, itself or as the reason of a wrapper
+    /// (DbUpdateException).</summary>
     public static bool IsDuplicate(Exception? exception)
     {
         for (var e = exception; e is not null; e = e.InnerException)

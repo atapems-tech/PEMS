@@ -7,12 +7,14 @@ namespace PEMS.Web.Definitions;
 /// <summary>The check of the definition of row sets, and the order they are worked out in.</summary>
 public sealed partial class RecordSets
 {
-    public static bool IsColumn(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
+    public static bool IsColumn(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0])
+        && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 
     /// <summary>Checks a <c>sets</c> object; the names of the sets it declares.</summary>
     public static IReadOnlyList<string> Check(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
-        if (node is not JsonObject { Count: > 0 and <= MaxSets } sets) { errors.Required(at, $"sets is an object of 1 to {MaxSets} named row sets."); return []; }
+        if (node is not JsonObject { Count: > 0 and <= MaxSets } sets)
+            { errors.Required(at, $"sets is an object of 1 to {MaxSets} named row sets."); return []; }
         var names = sets.Select(s => s.Key).ToList();
         foreach (var (name, value) in sets)
         {
@@ -34,7 +36,8 @@ public sealed partial class RecordSets
 
     // ---- the order: what reads what (the store sorts the keys of an object, so their order says nothing)
 
-    /// <summary>The names, each after the ones it reads (then by name, so the order in the JSON never counts). <paramref name="circle"/>: the names left over because they wait for each other.</summary>
+    /// <summary>The names, each after the ones it reads (then by name, so the order in the JSON never counts). <paramref name="circle"/>: the names left over
+    /// because they wait for each other.</summary>
     internal static List<string> InOrder(IEnumerable<string> names, Func<string, IEnumerable<string>> reads, out IReadOnlyList<string> circle)
     {
         var left = names.Order(StringComparer.Ordinal).ToList();
@@ -54,10 +57,12 @@ public sealed partial class RecordSets
     private static List<string> InOrder(IEnumerable<string> names, Func<string, IEnumerable<string>> reads)
     {
         var ordered = InOrder(names, reads, out var circle);
-        return circle.Count == 0 ? ordered : throw new InvalidOperationException($"These names of a row set read each other in a circle: {string.Join(", ", circle)}.");
+        return circle.Count == 0 ? ordered
+            : throw new InvalidOperationException($"These names of a row set read each other in a circle: {string.Join(", ", circle)}.");
     }
 
-    /// <summary>The names the expressions read directly under a root; a text that is no expression reads nothing (the check of the expression says so).</summary>
+    /// <summary>The names the expressions read directly under a root; a text that is no expression reads nothing (the check of the expression says
+    /// so).</summary>
     private static HashSet<string> Named(IEnumerable<string> expressions, string root, out bool whole)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -94,24 +99,28 @@ public sealed partial class RecordSets
     }
 
     /// <summary>The expressions of a where: its values <c>expr:...</c>.</summary>
-    private static IEnumerable<string> WorkedTexts(JsonNode? where) => Texts(where).Where(t => t.StartsWith(Worked, StringComparison.Ordinal)).Select(t => t[Worked.Length..]);
+    private static IEnumerable<string> WorkedTexts(JsonNode? where)
+        => Texts(where).Where(t => t.StartsWith(Worked, StringComparison.Ordinal)).Select(t => t[Worked.Length..]);
 
     private static IEnumerable<string> TextsOf(JsonNode? node) => Str(node) is { } text ? [text] : [];
 
     private static IEnumerable<string> OnTexts(JsonNode? join) => (OnOf((join as JsonObject)?["on"]) ?? []).SelectMany(o => TextsOf(o.Value));
 
-    private static IEnumerable<string> CodeTexts(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().SelectMany(e => TextsOf(e["list"]).Concat(TextsOf(e["when"])));
+    private static IEnumerable<string> CodeTexts(JsonNode? list)
+        => (list as JsonArray ?? []).OfType<JsonObject>().SelectMany(e => TextsOf(e["list"]).Concat(TextsOf(e["when"])));
 
     /// <summary>The joins of a set, each after the aliases its <c>on</c> reads.</summary>
     private static List<string> JoinOrder(JsonObject joins, out IReadOnlyList<string> circle)
-        => InOrder(joins.Select(j => j.Key), alias => OnTexts(joins[alias]).SelectMany(e => ExpressionCompiler.TryCompile(e, out var compiled, out _) ? compiled!.Roots : []), out circle);
+        => InOrder(joins.Select(j => j.Key),
+            alias => OnTexts(joins[alias]).SelectMany(e => ExpressionCompiler.TryCompile(e, out var compiled, out _) ? compiled!.Roots : []), out circle);
 
     /// <summary>What the columns of a step read of the row: the texts of their expressions, or the column names themselves (digest).</summary>
     private static IEnumerable<string> ColumnsOf(string step, JsonNode? value)
         => step == "digest" ? EntityJson.Names(value) : Named(step == "codes" ? CodeTexts(value) : TextsOf(value), "row", out _);
 
     /// <summary>The columns of a step (add, codes, digest), each after the columns of the same step it reads.</summary>
-    private static List<string> ColumnOrder(JsonObject set, string step) => set[step] is JsonObject columns ? InOrder(columns.Select(c => c.Key), c => ColumnsOf(step, columns[c])) : [];
+    private static List<string> ColumnOrder(JsonObject set, string step) => set[step] is JsonObject columns
+        ? InOrder(columns.Select(c => c.Key), c => ColumnsOf(step, columns[c])) : [];
 
     private static void CheckColumnOrder(JsonObject set, string s, List<DefinitionFieldError> errors)
     {
@@ -139,7 +148,8 @@ public sealed partial class RecordSets
             }
             else if (from.Count == 0 || from.Any(f => !known.Contains(f)))
                 errors.Add(new(s + "/from", "unknown-name", "Def_Err_Unknown", "from names one or more other row sets."));
-            foreach (var key in new[] { "fields", "where", "by" }) if (set.ContainsKey(key)) errors.Unknown($"{s}/{key}", $"{key} belongs to a set that reads a model or an entity.");
+            foreach (var key in new[] { "fields", "where", "by" })
+                if (set.ContainsKey(key)) errors.Unknown($"{s}/{key}", $"{key} belongs to a set that reads a model or an entity.");
             return;
         }
         var model = set["model"] is not null;
@@ -157,10 +167,12 @@ public sealed partial class RecordSets
         if (set["fields"] is not JsonObject { Count: > 0 } fields || fields.Any(f => !IsColumn(f.Key) || !IsField(f.Value)))
             errors.Required(s + "/fields", "fields is an object: a column of the set to a field of the model (or a property of the entity).");
         if (set["where"] is { } where && !(model ? RecordFilter.IsWhere(where) : IsEntityWhere(where)))
-            errors.WrongType(s + "/where", model ? RecordFilter.WhereShape : "The where of an entity set is an object: a property to a value, null or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
+            errors.WrongType(s + "/where", model ? RecordFilter.WhereShape
+                : "The where of an entity set is an object: a property to a value, null or operators (eq, ne, gt, gte, lt, lte, in, notIn, null).");
         foreach (var expression in WorkedTexts(set["where"])) CheckExpression(expression, s + "/where", WhereRoots, errors);
         if (set["by"] is { } by && !IsBy(by))
-            errors.WrongType(s + "/by", "by is { field, set, column, text }: only the rows whose field holds a value of that column of another set; with text: true the values are texts, and the where has no entry of that field.");
+            errors.WrongType(s + "/by", "by is { field, set, column, text }: only the rows whose field holds a value of that column of another set; with text: "
+                + "true the values are texts, and the where has no entry of that field.");
     }
 
     private static void CheckSteps(JsonObject set, string s, IReadOnlyList<string> known, List<DefinitionFieldError> errors)
@@ -171,7 +183,8 @@ public sealed partial class RecordSets
         CheckColumnOrder(set, s, errors);
         CheckColumns(set["add"], s + "/add", roots, errors);
         if (set["codes"] is { } codes) CheckCodes(codes, s + "/codes", roots, errors);
-        if (set["digest"] is { } digest && (digest is not JsonObject d || d.Any(p => !IsColumn(p.Key) || EntityJson.Names(p.Value) is not { Count: > 0 } n || !n.All(IsColumn))))
+        if (set["digest"] is { } digest
+            && (digest is not JsonObject d || d.Any(p => !IsColumn(p.Key) || EntityJson.Names(p.Value) is not { Count: > 0 } n || !n.All(IsColumn))))
             errors.WrongType(s + "/digest", "digest is an object: a column to the list of the columns it is made of.");
         if (set["when"] is { } when) CheckExpression(when, s + "/when", roots, errors);
         if (set["group"] is { } group) CheckGroup(group, s + "/group", roots, errors);
@@ -278,7 +291,8 @@ public sealed partial class RecordSets
 
     public static void CheckExpression(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
-        errors.ExpectExpression(node, roots, at, $"An expression is a text of at most {MaxExpression} characters over {string.Join(", ", roots)}.", MaxExpression);
+        errors.ExpectExpression(node, roots, at, $"An expression is a text of at most {MaxExpression} characters over {string.Join(", ", roots)}.",
+            MaxExpression);
     }
 
     private static bool IsEntityWhere(JsonNode node)
@@ -288,7 +302,8 @@ public sealed partial class RecordSets
     private static JsonObject? OnOf(JsonNode? on) => on is JsonObject columns ? columns : Str(on) is { } id ? new JsonObject { ["id"] = id } : null;
 
     private static bool IsRows(JsonNode node)
-        => node is JsonArray { Count: > 0 and <= MaxRows } rows && rows.All(r => r is JsonObject row && row.All(c => IsColumn(c.Key) && c.Value is null or JsonValue));
+        => node is JsonArray { Count: > 0 and <= MaxRows } rows
+            && rows.All(r => r is JsonObject row && row.All(c => IsColumn(c.Key) && c.Value is null or JsonValue));
 
     private static IReadOnlyList<string> From(JsonObject set) => Str(set["from"]) is { } one ? [one] : EntityJson.Names(set["from"]);
 }

@@ -10,8 +10,8 @@ namespace PEMS.Web.Definitions;
 internal sealed partial class PageBindings
 {
     /// <summary>
-    /// the steps of a stepper: <c>{ "source": "/d/key?f.id={{params.id|url}}", "labelField": "stepLabel", "stateField": "step", "detailField": "by" }</c>; the state is done, current, upcoming or
-    /// rejected (any other text is upcoming).
+    /// the steps of a stepper: <c>{ "source": "/d/key?f.id={{params.id|url}}", "labelField": "stepLabel", "stateField": "step", "detailField": "by" }</c>; the
+    /// state is done, current, upcoming or rejected (any other text is upcoming).
     /// </summary>
     private async Task<bool> StepsAsync(PageRender part, JsonObject steps, JsonObject options)
     {
@@ -20,7 +20,8 @@ internal sealed partial class PageBindings
         options["steps"] = List(rows.Select(row =>
         {
             var state = Cell(row, Text(steps, "stateField")).ToLowerInvariant();
-            var step = new JsonObject { ["label"] = Both(Cell(row, Text(steps, "labelField"))), ["state"] = state is "done" or "current" or "rejected" ? state : "upcoming" };
+            var step = new JsonObject { ["label"] = Both(Cell(row, Text(steps, "labelField"))), ["state"] = state is "done" or "current" or "rejected" ? state
+                : "upcoming" };
             if (Cell(row, Text(steps, "detailField")) is { Length: > 0 } detail) step["detail"] = Both(detail);
             return step;
         }));
@@ -28,12 +29,14 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// The cells of a matrix: <c>{ "source": "/d/key", "rowField": "assetId", "columnField": "criterion", "valueField": "score", "rowLabelField": "assetName", "columnLabelField": "criterion",
+    /// The cells of a matrix: <c>{ "source": "/d/key", "rowField": "assetId", "columnField": "criterion", "valueField": "score", "rowLabelField": "assetName",
+    /// "columnLabelField": "criterion",
     /// "idField": "scoreId", "sort": "assetName" }</c>. Rows or columns the definition fixes (a 1 to 5 scale) are kept, so an empty cell still shows.
     /// </summary>
     private async Task<bool> MatrixAsync(PageRender part, JsonObject matrix, JsonObject options)
     {
-        if (!Names(part, matrix, "matrix binding needs a /d/ source, rowField, columnField and valueField", "rowField", "columnField", "valueField")) return false;
+        if (!Names(part, matrix, "matrix binding needs a /d/ source, rowField, columnField and valueField", "rowField", "columnField", "valueField"))
+            return false;
         if (await RowsAsync(part, matrix, "matrix", null) is not { } items) return false;
         var (rowField, columnField) = (Text(matrix, "rowField")!, Text(matrix, "columnField")!);
         items.RemoveAll(i => Cell(i, rowField).Length == 0 || Cell(i, columnField).Length == 0);
@@ -44,7 +47,8 @@ internal sealed partial class PageBindings
             if (Text(matrix, "idField") is { } idField) cell["id"] = Cell(item, idField);
             cells[Cell(item, rowField) + "|" + Cell(item, columnField)] = cell;
         }
-        JsonArray Heads(string field, string? label) => List(items.DistinctBy(i => Cell(i, field)).Select(i => new JsonObject { ["key"] = Cell(i, field), ["label"] = Cell(i, label ?? field) }));
+        JsonArray Heads(string field, string? label)
+            => List(items.DistinctBy(i => Cell(i, field)).Select(i => new JsonObject { ["key"] = Cell(i, field), ["label"] = Cell(i, label ?? field) }));
         if (options["rows"] is not JsonArray { Count: > 0 }) options["rows"] = Heads(rowField, Text(matrix, "rowLabelField"));
         if (options["columns"] is not JsonArray { Count: > 0 }) options["columns"] = Heads(columnField, Text(matrix, "columnLabelField"));
         options["cells"] = cells;
@@ -52,9 +56,10 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// the boxes and arrows of a layered diagram: <c>{ "nodes": { "source": "/d/objectives", "idField": "id", "layerField": "perspective", "labelField": "title", "toneField": "status",
-    /// "tones": { "onTrack": "success", "atRisk": "warning" }, "url": "/p/objective?id={id}" }, "links": { "source": "/d/objective-links", "fromField": "causeId", "toField": "effectId", "labelField": "note" } }</c>.
-    /// The arrows are optional; the layers stay as the definition gives them.
+    /// the boxes and arrows of a layered diagram: <c>{ "nodes": { "source": "/d/objectives", "idField": "id", "layerField": "perspective", "labelField":
+    /// "title", "toneField": "status",
+    /// "tones": { "onTrack": "success", "atRisk": "warning" }, "url": "/p/objective?id={id}" }, "links": { "source": "/d/objective-links", "fromField":
+    /// "causeId", "toField": "effectId", "labelField": "note" } }</c>. The arrows are optional; the layers stay as the definition gives them.
     /// </summary>
     private async Task<bool> DiagramAsync(PageRender part, JsonObject diagram, JsonObject options)
     {
@@ -67,7 +72,8 @@ internal sealed partial class PageBindings
         var idField = Text(nodes, "idField") ?? "id";
         options["nodes"] = List(boxes.Where(row => Cell(row, idField).Length > 0).Select(row =>
         {
-            var node = new JsonObject { ["id"] = Cell(row, idField), ["layer"] = Cell(row, Text(nodes, "layerField")), ["label"] = Cell(row, Text(nodes, "labelField")) };
+            var node = new JsonObject { ["id"] = Cell(row, idField), ["layer"] = Cell(row, Text(nodes, "layerField")),
+                ["label"] = Cell(row, Text(nodes, "labelField")) };
             if (Cell(row, Text(nodes, "toneField")) is { Length: > 0 } tone) node["tone"] = nodes["tones"] is JsonObject tones ? Text(tones, tone) : tone;
             if (Text(nodes, "url") is { } url) node["url"] = Filled(url, row);
             return node;
@@ -85,9 +91,10 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>model-workflow</c> data source: <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>.
-    /// The bar posts <c>instanceId</c>, <c>actionType</c> and <c>comment</c> to its <c>action</c> (a <c>workflow.transition</c> action definition, <c>/a/{key}</c>) and comes back to this page. Without rows
-    /// (no workflow, or no action for this user) the bar shows its <c>none</c> text.
+    /// the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>model-workflow</c> data source: <c>{ "source":
+    /// "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>. The bar posts <c>instanceId</c>, <c>actionType</c> and <c>comment</c> to its
+    /// <c>action</c> (a <c>workflow.transition</c> action definition, <c>/a/{key}</c>) and comes back to this page. Without rows (no workflow, or no action for
+    /// this user) the bar shows its <c>none</c> text.
     /// </summary>
     private async Task<bool> WorkflowActionsAsync(PageRender part, JsonObject binding, JsonObject options)
     {
@@ -112,8 +119,8 @@ internal sealed partial class PageBindings
     }
 
     /// <summary>
-    /// the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>model-workflow</c> data source (title, detail, actor, comment, when, tone):
-    /// <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=history" }</c>; newest first as the source gives them.
+    /// the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>model-workflow</c> data source (title, detail, actor, comment, when,
+    /// tone): <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=history" }</c>; newest first as the source gives them.
     /// </summary>
     private async Task<bool> WorkflowHistoryAsync(PageRender part, JsonObject binding, JsonObject options)
     {
@@ -124,8 +131,10 @@ internal sealed partial class PageBindings
             string First(string name, string other) => Cell(row, name) is { Length: > 0 } value ? value : Cell(row, other);
             var title = First("title", "action");
             // the engine keeps local times without an offset; the component's date-time needs one
-            if (title.Length == 0 || !DateTimeOffset.TryParse(Cell(row, "when"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var at)) continue;
-            var entry = new JsonObject { ["title"] = title, ["when"] = at.ToString("o", CultureInfo.InvariantCulture), ["tone"] = Cell(row, "tone") is { Length: > 0 } tone ? tone : ToneOf(title + " " + Cell(row, "decision")) };
+            if (title.Length == 0 || !DateTimeOffset.TryParse(Cell(row, "when"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var at))
+                continue;
+            var entry = new JsonObject { ["title"] = title, ["when"] = at.ToString("o", CultureInfo.InvariantCulture),
+                ["tone"] = Cell(row, "tone") is { Length: > 0 } tone ? tone : ToneOf(title + " " + Cell(row, "decision")) };
             var (from, to) = (Cell(row, "from"), Cell(row, "to"));
             var move = from.Length + to.Length == 0 ? "" : $"{(from.Length == 0 ? "—" : from)} → {(to.Length == 0 ? "—" : to)}";
             Set(entry, "detail", Cell(row, "detail") is { Length: > 0 } detail ? detail : move);
@@ -141,6 +150,7 @@ internal sealed partial class PageBindings
     private static string ToneOf(string step)
     {
         bool Says(params string[] words) => words.Any(w => step.Contains(w, StringComparison.OrdinalIgnoreCase));
-        return Says("reject", "return") ? "danger" : Says("approve", "issue", "complete") ? "success" : Says("comment", "hold", "revise") ? "warning" : Says("submit", "start", "check") ? "info" : "neutral";
+        return Says("reject", "return") ? "danger" : Says("approve", "issue", "complete") ? "success" : Says("comment", "hold", "revise") ? "warning"
+            : Says("submit", "start", "check") ? "info" : "neutral";
     }
 }

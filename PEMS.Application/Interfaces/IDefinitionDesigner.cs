@@ -1,9 +1,10 @@
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// The designers as operations (page, form, action, data source, menu): one small set of edits of the open draft of any definition, addressed by <c>reference</c> (<c>appKey:kind:key</c>) and by
-/// JSON Pointer, plus typed helpers that build the right item for a form field, a page instance, a menu item and an action. The draft is opened when there is none; every edit goes through the definition service
-/// (If-Match, kind validation at validate and publish), so a designer is a stored page and form over these operations, never a compiled screen. The result is <c>(Success, Error)</c> with the first problem.
+/// The designers as operations (page, form, action, data source, menu): one small set of edits of the open draft of any definition, addressed by
+/// <c>reference</c> (<c>appKey:kind:key</c>) and by JSON Pointer, plus typed helpers that build the right item for a form field, a page instance, a menu item
+/// and an action. The draft is opened when there is none; every edit goes through the definition service (If-Match, kind validation at validate and publish),
+/// so a designer is a stored page and form over these operations, never a compiled screen. The result is <c>(Success, Error)</c> with the first problem.
 /// </summary>
 public interface IDefinitionDesigner
 {
@@ -11,8 +12,8 @@ public interface IDefinitionDesigner
     Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor);
 
     /// <summary>
-    /// writes the inputs of one part of a definition into its open draft: <paramref name="valuesJson"/> is the posted fields of the part form (names to texts, see
-    /// <see cref="PEMS.Application.Definitions.DefinitionParts"/>).
+    /// writes the inputs of one part of a definition into its open draft: <paramref name="valuesJson"/> is the posted fields of the part form (names to texts,
+    /// see <see cref="PEMS.Application.Definitions.DefinitionParts"/>).
     /// </summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SavePart", "Definitions.Edit")]
     Task<PEMS.Application.Common.OperationAnswer> SavePartAsync(string reference, string pointer, string valuesJson, string actor);
@@ -27,7 +28,8 @@ public interface IDefinitionDesigner
 
     /// <summary>A field of a form: <c>{ name, kind, label: { en, fa }, required }</c> at the end of <c>/fields</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddFormField", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa, string required, string actor);
+    Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa, string required,
+        string actor);
 
     /// <summary>A component instance in a region of a page: <c>{ id, component, options }</c> at the end of <c>/regions/{region}</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddPageInstance", "Definitions.Edit")]
@@ -35,36 +37,45 @@ public interface IDefinitionDesigner
 
     /// <summary>An item of a menu: <c>{ key, parent, kind: link, order, title: { en, fa }, page }</c> at the end of <c>/items</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddMenuItem", "Definitions.Edit")]
-    Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa, string page, int order, string actor);
+    Task<(bool Success, string? Error)> AddMenuItemAsync(string reference, string itemKey, string? parent, string titleEn, string titleFa, string page,
+        int order, string actor);
 
-    /// <summary>A new action definition that runs an operation: handler operation.invoke with model, action and the arguments; created as a definition, published through the workbench.</summary>
+    /// <summary>A new action definition that runs an operation: handler operation.invoke with model, action and the arguments; created as a definition,
+    /// published through the workbench.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "CreateAction", "Definitions.Create")]
-    Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson, string successEn, string successFa, string? redirect, string actor);
+    Task<(bool Success, string? Error)> CreateActionAsync(string key, string? appKey, string model, string action, string? argsJson, string successEn,
+        string successFa, string? redirect, string actor);
 
     // ---- the menu designer moves an item under another parent
 
-    /// <summary>Moves the item <paramref name="itemKey"/> of a menu draft under <paramref name="parent"/> (empty = the top level) at the order <paramref name="order"/>.</summary>
+    /// <summary>Moves the item <paramref name="itemKey"/> of a menu draft under <paramref name="parent"/> (empty = the top level) at the order
+    /// <paramref name="order"/>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "MoveMenuItem", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveMenuItemAsync(string reference, string itemKey, string? parent, int order, string actor);
 
     // ---- the page designer edits a component instance by its id, wherever it is
 
-    /// <summary>Sets one option of the component instance <paramref name="instanceId"/> of a page draft (any region): the value is JSON (<c>"text"</c>, <c>12</c>, <c>true</c>, an object); an empty value removes the option. The options are checked against the manifest of the component when the draft is validated.</summary>
+    /// <summary>Sets one option of the component instance <paramref name="instanceId"/> of a page draft (any region): the value is JSON (<c>"text"</c>,
+    /// <c>12</c>, <c>true</c>, an object); an empty value removes the option. The options are checked against the manifest of the component when the draft is
+    /// validated.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SetInstanceOption", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetInstanceOptionAsync(string reference, string instanceId, string option, string? valueJson, string actor);
 
-    /// <summary>Moves the component instance <paramref name="instanceId"/> of a page draft into <paramref name="region"/> at <paramref name="position"/> (0 = first; beyond the end = last): the same move a drag and drop on a canvas makes.</summary>
+    /// <summary>Moves the component instance <paramref name="instanceId"/> of a page draft into <paramref name="region"/> at <paramref name="position"/> (0 =
+    /// first; beyond the end = last): the same move a drag and drop on a canvas makes.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "MoveInstance", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveInstanceAsync(string reference, string instanceId, string region, int position, string actor);
 
     // ---- the generic definition editor edits a value by its type, a fa/en text side by side, and reads the value it edits
 
-    /// <summary>The value at <paramref name="pointer"/> of the draft (otherwise the published version) as one row for the editor's forms: ref, pointer, back (the pointer one level up), type, value (JSON),
-    /// text (a single value as text), textEn and textFa (a fa/en text). A pointer that holds nothing answers the row with type <c>empty</c>.</summary>
+    /// <summary>The value at <paramref name="pointer"/> of the draft (otherwise the published version) as one row for the editor's forms: ref, pointer, back
+    /// (the pointer one level up), type, value (JSON), text (a single value as text), textEn and textFa (a fa/en text). A pointer that holds nothing answers
+    /// the row with type <c>empty</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "Value", "Definitions.View")]
     Task<List<DefinitionValueRow>> ValueAsync(string reference, string pointer);
 
-    /// <summary>Sets a single value without writing JSON: <paramref name="type"/> <c>text</c>, <c>number</c> (invariant culture), <c>yes-no</c> (true/false, yes/no, 1/0) or <c>empty</c> (removes the property).</summary>
+    /// <summary>Sets a single value without writing JSON: <paramref name="type"/> <c>text</c>, <c>number</c> (invariant culture), <c>yes-no</c> (true/false,
+    /// yes/no, 1/0) or <c>empty</c> (removes the property).</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SetScalar", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetScalarAsync(string reference, string pointer, string? value, string type, string actor);
 

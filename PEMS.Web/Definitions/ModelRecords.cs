@@ -6,9 +6,11 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// a published <c>model</c> as the record engine reads it. The key is <c>m.x</c>, the table <c>[m].[x]</c>, each field's name and column its slug; a retired
-/// field is hidden (its column and data stay). The model owns its facts: type, size, required, default, range, choices and lookups (<c>target</c> is another model <c>m.y</c>). Who may read is the
-/// permission <c>m.x.read</c>, who may write <c>m.x.write</c> (both checked as Resource.Action with the resource <c>m.x</c>); a model names no table-wide roles. A field may name the
-/// roles that read (<c>read</c>) and write (<c>write</c>) it, and a <c>formula</c> the engine works out on every write. A field may be <c>unique</c> or numbered (<c>numbering</c>), and the model may name <c>unique</c> rules over several fields, as a record type.
+/// field is hidden (its column and data stay). The model owns its facts: type, size, required, default, range, choices and lookups (<c>target</c> is another
+/// model <c>m.y</c>). Who may read is the permission <c>m.x.read</c>, who may write <c>m.x.write</c> (both checked as Resource.Action with the resource
+/// <c>m.x</c>); a model names no table-wide roles. A field may name the roles that read (<c>read</c>) and write (<c>write</c>) it, and a <c>formula</c> the
+/// engine works out on every write. A field may be <c>unique</c> or numbered (<c>numbering</c>), and the model may name <c>unique</c> rules over several
+/// fields, as a record type.
 /// </summary>
 public static class ModelRecords
 {
@@ -30,9 +32,10 @@ public static class ModelRecords
     public const string FilterLookup = "f";
 
     /// <summary>
-    /// the save rule of a cascading lookup <paramref name="field"/> (a <see cref="RecordField.Filter"/>), checked by the record engine's <see cref="RecordRules.CheckAsync"/>
-    /// like any rule: it is broken when the row the lookup points to (<c>lookups.f</c>) holds another value in a target field than the record in its own field, and it is refused on the
-    /// lookup's field. A missing looked-up row (no value, or the row is gone) does not apply here (<see cref="RecordRules.Broken"/>). <paramref name="titles"/> gives the field titles (fa, en).
+    /// the save rule of a cascading lookup <paramref name="field"/> (a <see cref="RecordField.Filter"/>), checked by the record engine's
+    /// <see cref="RecordRules.CheckAsync"/> like any rule: it is broken when the row the lookup points to (<c>lookups.f</c>) holds another value in a target
+    /// field than the record in its own field, and it is refused on the lookup's field. A missing looked-up row (no value, or the row is gone) does not apply
+    /// here (<see cref="RecordRules.Broken"/>). <paramref name="titles"/> gives the field titles (fa, en).
     /// </summary>
     public static RecordRule FilterRule(RecordField field, IReadOnlyDictionary<string, JsonNode?> titles)
     {
@@ -43,11 +46,13 @@ public static class ModelRecords
             ["en"] = $"This {Title(field.Name, "en")} does not belong to the chosen {string.Join(", ", field.Filter!.Values.Select(v => Title(v, "en")))}.",
             ["fa"] = $"این {Title(field.Name, "fa")} به {string.Join("، ", field.Filter!.Values.Select(v => Title(v, "fa")))} انتخاب‌شده تعلق ندارد.",
         };
-        return new RecordRule(when, message, field.Name, null, []) { Lookups = new Dictionary<string, string>(StringComparer.Ordinal) { [FilterLookup] = field.Name } };
+        return new RecordRule(when, message, field.Name, null,
+            []) { Lookups = new Dictionary<string, string>(StringComparer.Ordinal) { [FilterLookup] = field.Name } };
     }
 
     /// <summary><paramref name="rules"/> (the model's own, kept as they are) and then one <see cref="FilterRule"/> per filtered lookup.</summary>
-    private static IReadOnlyList<RecordRule>? WithFilterRules(IReadOnlyList<RecordRule>? rules, IReadOnlyList<RecordField> fields, IReadOnlyDictionary<string, JsonNode?> titles)
+    private static IReadOnlyList<RecordRule>? WithFilterRules(IReadOnlyList<RecordRule>? rules, IReadOnlyList<RecordField> fields,
+        IReadOnlyDictionary<string, JsonNode?> titles)
     {
         var filtered = fields.Where(f => f.Filter is { Count: > 0 }).ToList();
         if (filtered.Count == 0) return rules;
@@ -66,7 +71,9 @@ public static class ModelRecords
         {
             var slug = Str(f["slug"]);
             var type = Str(f["type"]) ?? "text";
-            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || On(f["retired"]) || !(RecordTypeKind.FieldTypes.Contains(type) || type == ModelReferences.Type)) continue;   // a model's reference too
+            // a model's reference too
+            if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || On(f["retired"])
+                || !(RecordTypeKind.FieldTypes.Contains(type) || type == ModelReferences.Type)) continue;
             if (titles.TryAdd(slug!, f["title"])) fields.Add(Field(slug!, type, f));
         }
         // a filter names own fields only (a draft that does not validate is never read), and an empty one is no filter
@@ -77,9 +84,10 @@ public static class ModelRecords
                 fields[i] = fields[i] with { Filter = kept.Count == 0 ? null : kept };
             }
         var titleField = Str(root["titleField"]);
-        if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal)) titleField = null;
-        // the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id} unless they say otherwise
-        // or the page the model names as its detailPage
+        if (titleField is not null && fields.All(f => f.Name != titleField) && !RecordSql.ModelSystemColumns.Contains(titleField, StringComparer.Ordinal))
+            titleField = null;
+        // the save rules, the global search and the daily reminders of a model, as a record type's; a hit and a reminder open the model's detail /m/x/{id}
+        // unless they say otherwise or the page the model names as its detailPage
         var detailPage = Str(root["detailPage"]);
         var detail = detailPage ?? Address(module, model) + "/{id}";
         // a model deletes with its own permission m.x.delete, and limits the rows a role sees with rowAccess, as a record type does
@@ -87,14 +95,17 @@ public static class ModelRecords
         var named = ModelRights.NamedOf(root);   // or the model names them all
         var legacy = ModelLegacy.Parse(root["legacy"]);   // the record type it was converted from
         var everyone = ModelOpenAccess.Of(root);   // the verbs any signed-in user may use (no permission); field roles, row access and the flow still decide
-        string? Right(string verb) => everyone.Contains(verb) ? null : ModelRights.Permission(module, model, verb, rights, named);   // delete opens only when listed
-        return FixedAccess.Apply(new RecordType(Slug.Address(module, model), fields, titleField, Right(ModelOpenAccess.Read), Right(ModelOpenAccess.Create), Right(ModelOpenAccess.Edit),
+        // delete opens only when listed
+        string? Right(string verb) => everyone.Contains(verb) ? null : ModelRights.Permission(module, model, verb, rights, named);
+        return FixedAccess.Apply(new RecordType(Slug.Address(module, model), fields, titleField, Right(ModelOpenAccess.Read), Right(ModelOpenAccess.Create),
+            Right(ModelOpenAccess.Edit),
             Right(ModelOpenAccess.Delete), null, null)
         {
             Everyone = everyone,
             NamesPermissions = named.Count > 0,
             KeptKey = legacy?.RecordType ?? Slug.Address(module, model),
-            OldNames = (legacy?.Columns ?? new Dictionary<string, string>()).DistinctBy(c => c.Value).ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal),
+            OldNames = (legacy?.Columns ?? new Dictionary<string, string>()).DistinctBy(c => c.Value)
+                .ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal),
             ListPage = Str(root["listPage"]),   // where the conventional actions of its old key lead (ActionConventions)
             Module = module,
             Adopt = FieldChange.Adoption(root),
@@ -107,12 +118,15 @@ public static class ModelRecords
             Grants = RecordFieldGrants.Parse(root[RecordFieldGrants.Property]),
             Gates = RecordGates.Parse(root["gates"], root["conditions"]),
             PhaseAccess = RecordPhaseAccess.Parse(root[RecordPhaseAccess.Property]),
-            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(ParameterSettings.WithChoices(root["rules"], fields, Slug.Address(module, model))), fields, titles), root, Slug.Address(module, model)),   // the rules of the cascading lookups after the model's own; A12: the singleton's
+            // the rules of the cascading lookups after the model's own; A12: the singleton's
+            Rules = WithSingletonRule(WithFilterRules(RecordRules.Parse(ParameterSettings.WithChoices(root["rules"], fields, Slug.Address(module, model))),
+                fields, titles), root, Slug.Address(module, model)),
             Search = RecordSearch.Parse(root["search"], titleField, detail),
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             Follows = RecordFollows.Parse(root["follows"]),
             Index = RecordIndex.Parse(root["index"], fields),
-            UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),   // the model's unique rules over several fields, read by the engine's unique check as a record type's
+            // the model's unique rules over several fields, read by the engine's unique check as a record type's
+            UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),
         }, root);   // the roles of a fixed access
     }
 
@@ -124,19 +138,24 @@ public static class ModelRecords
         var numbering = text ? Str(f["numbering"]) : null;
         var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))   // unique
+            // unique
+            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"])
+                : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
         {
             Title = ModelFieldLines.TitleOf(slug, f),
             Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))
-                .Select(c => new RecordChoice(Str(c["slug"])!, Str((c["title"] as JsonObject)?["en"]), Str((c["title"] as JsonObject)?["fa"])) { Value = Str(c["value"]) ?? Str(c["slug"])! }).ToList(),
+                .Select(c => new RecordChoice(Str(c["slug"])!, Str((c["title"] as JsonObject)?["en"]),
+                    Str((c["title"] as JsonObject)?["fa"])) { Value = Str(c["value"]) ?? Str(c["slug"])! }).ToList(),
             Searchable = text,
-            // a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and exported like any field
+            // a formula is worked out by the engine on every write (as a record type's compute) and stored in the field's column, so it is listed, sorted and
+            // exported like any field
             Compute = ModelDefinitionKind.CanCompute(type) ? Str(f["formula"]) : null,
             ComputeSettings = Str(f["formula"]) is null ? null : ComputedSettings.Parse(f["settings"]),
             ReadRoles = Roles(f["read"]),
             WriteRoles = Roles(f["write"]),
             Rollup = RecordRollups.Parse(f["rollup"]),   // a total of the child rows of a model or record type, written by the engine
-            // a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the insert never works out a wrong prefix
+            // a numbered text field, filled inside the insert as a record type's (RecordNumbering); a pattern that does not validate is never read, so the
+            // insert never works out a wrong prefix
             Numbering = bySequence || numbering is not null && RecordNumbers.IsComposed(numbering) ? numbering : null,   // with lookup tokens
             NumberingCases = text && f["numbering"] is not null ? FieldNormalize.NumberingCases(f["numberingWhen"]) : null,
             Scheme = text ? RecordNumberScheme.Parse(f[RecordNumberScheme.Property]) : null,
@@ -169,5 +188,6 @@ public static class ModelRecords
         };
     }
 
-    private static IReadOnlyCollection<string>? Roles(JsonNode? names) => (names as JsonArray)?.Select(Str).OfType<string>().Where(r => r.Length > 0).ToList() is { Count: > 0 } list ? list : null;
+    private static IReadOnlyCollection<string>? Roles(JsonNode? names)
+        => (names as JsonArray)?.Select(Str).OfType<string>().Where(r => r.Length > 0).ToList() is { Count: > 0 } list ? list : null;
 }

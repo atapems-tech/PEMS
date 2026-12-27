@@ -5,8 +5,9 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// the built-in texts of the constraint codes (<see cref="ConstraintCodes"/>) in both languages, and the one mapping of violations to the RFC 9457 field-error list the
-/// REST API, forms and imports share (pointer, code, message key, parameters, localised message). A definition may override a text per field (<c>messages</c>); these are the defaults.
+/// the built-in texts of the constraint codes (<see cref="ConstraintCodes"/>) in both languages, and the one mapping of violations to the RFC 9457 field-error
+/// list the REST API, forms and imports share (pointer, code, message key, parameters, localised message). A definition may override a text per field
+/// (<c>messages</c>); these are the defaults.
 /// </summary>
 public static class ValidationMessages
 {
@@ -42,7 +43,8 @@ public static class ValidationMessages
     private static string Fill(string template, IReadOnlyDictionary<string, object?>? parameters)
     {
         if (parameters is null) return template;
-        foreach (var (key, value) in parameters) template = template.Replace("{" + key + "}", Convert.ToString(value, CultureInfo.InvariantCulture), StringComparison.Ordinal);
+        foreach (var (key, value) in parameters)
+            template = template.Replace("{" + key + "}", Convert.ToString(value, CultureInfo.InvariantCulture), StringComparison.Ordinal);
         return template;
     }
 }

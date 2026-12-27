@@ -10,10 +10,11 @@ namespace PEMS.Web.Definitions;
 public static partial class ScreenViews
 {
     /// <summary>
-    /// A derived page with the view of its screen. A list (template <c>entity-list</c>): the view (and its filter bar) replaces the grid, and the list's new and export buttons stay, with their
-    /// permissions. A detail or any other page: the view is added after its parts, as a section.
+    /// A derived page with the view of its screen. A list (template <c>entity-list</c>): the view (and its filter bar) replaces the grid, and the list's new
+    /// and export buttons stay, with their permissions. A detail or any other page: the view is added after its parts, as a section.
     /// </summary>
-    public static JsonObject Expand(ModelInfo model, string screenKey, JsonObject view, JsonObject page, ModelFlow? flow = null, IReadOnlyDictionary<string, string?>? targetTitles = null)
+    public static JsonObject Expand(ModelInfo model, string screenKey, JsonObject view, JsonObject page, ModelFlow? flow = null,
+        IReadOnlyDictionary<string, string?>? targetTitles = null)
     {
         if (Str(page["template"]) == "entity-list")
         {
@@ -53,7 +54,8 @@ public static partial class ScreenViews
     // ---- the preview of a record's file with its comment pins
 
     /// <summary>A pin posted for a file that is not the previewed file of its record (a pin on another file than the previewed one is refused).</summary>
-    public static readonly TranslatableText PinOffPreview = Msg("A pin is placed only on the previewed file of the record.", "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
+    public static readonly TranslatableText PinOffPreview = Msg("A pin is placed only on the previewed file of the record.",
+        "نشانه فقط روی فایلِ در حال پیش‌نمایشِ رکورد گذاشته می‌شود.");
 
     /// <summary>A pin save by a user without the write right of the record the file belongs to (<c>save.permission: owner-edit</c>).</summary>
     public static readonly TranslatableText PinNotAllowed = Msg("You may not change this record.", "اجازه‌ی تغییر این رکورد را ندارید.");
@@ -62,18 +64,21 @@ public static partial class ScreenViews
     public const string PreviewTemplate = "def:entity-file-preview";
 
     /// <summary>
-    /// The preview instance: <c>def:entity-file-preview</c> with the previewed file at the screen's source (<c>f.part=file</c>, a row <c>{ id, src, title }</c>), its pins (<c>f.part=pins</c>) when
-    /// the view has pins, and the save of a pin when the view has <c>save</c>: <c>save.action</c> when it names one (until the pages convert, the existing pin actions keep numbering the comments), else the derived
-    /// <c>preview.pin</c> at the screen's key (<see cref="MoveAction"/>). No save, read-only pins.
+    /// The preview instance: <c>def:entity-file-preview</c> with the previewed file at the screen's source (<c>f.part=file</c>, a row <c>{ id, src, title
+    /// }</c>), its pins (<c>f.part=pins</c>) when the view has pins, and the save of a pin when the view has <c>save</c>: <c>save.action</c> when it names one
+    /// (until the pages convert, the existing pin actions keep numbering the comments), else the derived <c>preview.pin</c> at the screen's key
+    /// (<see cref="MoveAction"/>). No save, read-only pins.
     /// </summary>
     private static JsonObject PreviewInstance(string screenKey, JsonObject view)
     {
         var source = "/d/" + screenKey + "?f.id={{params.id|url}}&f.part=";
-        var inputs = new JsonObject { ["id"] = screenKey.Replace('.', '-') + "-preview", ["url"] = source + "file", ["idField"] = "id", ["srcField"] = "src", ["titleField"] = "title" };
+        var inputs = new JsonObject { ["id"] = screenKey.Replace('.', '-') + "-preview", ["url"] = source + "file", ["idField"] = "id", ["srcField"] = "src",
+            ["titleField"] = "title" };
         if (view["pins"] is JsonObject)
         {
             inputs["annotationsUrl"] = source + "pins";
-            if (view["save"] is JsonObject save) inputs["saveUrl"] = "/a/" + (Str(save["action"]) is { Length: > 0 } action ? action : screenKey);   // the named action, else the derived pin save at the screen's key
+            // the named action, else the derived pin save at the screen's key
+            if (view["save"] is JsonObject save) inputs["saveUrl"] = "/a/" + (Str(save["action"]) is { Length: > 0 } action ? action : screenKey);
         }
         return new JsonObject { ["id"] = InstanceId, ["component"] = PreviewTemplate, ["inputs"] = inputs };
     }
@@ -86,7 +91,8 @@ public static partial class ScreenViews
         _ => Convert.ToString(value, CultureInfo.InvariantCulture),
     };
 
-    /// <summary>Whether a row holds the <c>where</c> of a preview's file: each field <c>{ "eq": v }</c>, <c>{ "eq-ci": v }</c> (case ignored) or <c>{ "not": v }</c> (<c>{ "not": null }</c>: not empty).</summary>
+    /// <summary>Whether a row holds the <c>where</c> of a preview's file: each field <c>{ "eq": v }</c>, <c>{ "eq-ci": v }</c> (case ignored) or <c>{ "not": v
+    /// }</c> (<c>{ "not": null }</c>: not empty).</summary>
     public static bool Holds(JsonObject? where, IReadOnlyDictionary<string, object?> row)
     {
         if (where is null) return true;
@@ -118,9 +124,9 @@ public static partial class ScreenViews
     }
 
     /// <summary>
-    /// The previewed file among the file rows of one record: those that hold <c>where</c> (and, with <c>src</c>, have that field set), the first by <c>order</c> (<c>-uploaded-at</c> newest first),
-    /// a tie (or no order) going to the newest row (the highest id). Null when none is left. Eng-doc: the newest <c>.pdf</c> (case ignored); a register: the highest revision with a file, whatever its
-    /// extension or upload date.
+    /// The previewed file among the file rows of one record: those that hold <c>where</c> (and, with <c>src</c>, have that field set), the first by
+    /// <c>order</c> (<c>-uploaded-at</c> newest first), a tie (or no order) going to the newest row (the highest id). Null when none is left. Eng-doc: the
+    /// newest <c>.pdf</c> (case ignored); a register: the highest revision with a file, whatever its extension or upload date.
     /// </summary>
     public static IReadOnlyDictionary<string, object?>? PreviewedFile(JsonObject file, IEnumerable<IReadOnlyDictionary<string, object?>> rows)
     {
@@ -140,15 +146,17 @@ public static partial class ScreenViews
 
     private static readonly Regex Place = new(@"\{([a-z0-9][a-z0-9-]*)\}", RegexOptions.Compiled);
 
-    /// <summary>The label of a pin: the <c>label</c> text with each <c>{field}</c> filled from the row (<c>{comment-no}: {comment-text}</c>), else the row's <c>note</c>.</summary>
+    /// <summary>The label of a pin: the <c>label</c> text with each <c>{field}</c> filled from the row (<c>{comment-no}: {comment-text}</c>), else the row's
+    /// <c>note</c>.</summary>
     public static string Label(JsonObject pins, IReadOnlyDictionary<string, object?> row)
         => Str(pins["label"]) is { } template
             ? Place.Replace(template, m => Cell(row.GetValueOrDefault(m.Groups[1].Value)) ?? "")
             : Str(pins["note"]) is { } note ? Cell(row.GetValueOrDefault(note)) ?? "" : "";
 
     /// <summary>
-    /// The pins of the previewed file, as the annotator reads them (<c>{ id, page, x, y, note }</c>, the note being the label): the pin rows of the record that have a page; with <c>pins.file</c> only
-    /// those placed on the previewed file (a register: that revision), without it those of every file of the record (eng-doc).
+    /// The pins of the previewed file, as the annotator reads them (<c>{ id, page, x, y, note }</c>, the note being the label): the pin rows of the record that
+    /// have a page; with <c>pins.file</c> only those placed on the previewed file (a register: that revision), without it those of every file of the record
+    /// (eng-doc).
     /// </summary>
     public static List<Dictionary<string, object?>> Pins(JsonObject pins, IEnumerable<IReadOnlyDictionary<string, object?>> rows, object? previewedId)
     {
@@ -163,16 +171,18 @@ public static partial class ScreenViews
             if (onFile is not null && Cell(row.GetValueOrDefault(onFile)) != Cell(previewedId)) continue;
             result.Add(new Dictionary<string, object?>
             {
-                ["id"] = row.GetValueOrDefault("id"), ["page"] = row.GetValueOrDefault(page), ["x"] = row.GetValueOrDefault(x), ["y"] = row.GetValueOrDefault(y), ["note"] = Label(pins, row),
+                ["id"] = row.GetValueOrDefault("id"), ["page"] = row.GetValueOrDefault(page), ["x"] = row.GetValueOrDefault(x),
+                    ["y"] = row.GetValueOrDefault(y), ["note"] = Label(pins, row),
             });
         }
         return result;
     }
 
     /// <summary>
-    /// The values a pin save writes on the pin model, or why not, in the order of the old pin actions: the write right of the record (<paramref name="ownerEdit"/>, <c>save.permission:
-    /// owner-edit</c>; the pin model's own create right does not stand in for it), then the posted file must be the previewed file of its record (<paramref name="previewedOfOwner"/>). The record
-    /// (<c>pins.owner</c>) comes from the posted file row, the file (<c>pins.file</c>) is that row, and page, x, y and the note are the posted ones.
+    /// The values a pin save writes on the pin model, or why not, in the order of the old pin actions: the write right of the record
+    /// (<paramref name="ownerEdit"/>, <c>save.permission: owner-edit</c>; the pin model's own create right does not stand in for it), then the posted file must
+    /// be the previewed file of its record (<paramref name="previewedOfOwner"/>). The record (<c>pins.owner</c>) comes from the posted file row, the file
+    /// (<c>pins.file</c>) is that row, and page, x, y and the note are the posted ones.
     /// </summary>
     public static (Dictionary<string, object?>? Values, TranslatableText? Refusal) PinSave(JsonObject view, IReadOnlyDictionary<string, object?>? postedFile,
         IReadOnlyDictionary<string, object?>? previewedOfOwner, bool ownerEdit, IReadOnlyDictionary<string, string?> posted)
@@ -192,17 +202,18 @@ public static partial class ScreenViews
     // ---- the files of a record
 
     /// <summary>
-    /// The attachments instance: <c>def:related-table</c> (reused) over the rows of the screen's source (<c>f.id</c>: the record), newest first, the name linking to the file's
-    /// <c>/a/</c> address (shown in the page for PDF, images and text, else downloaded), and the upload date.
+    /// The attachments instance: <c>def:related-table</c> (reused) over the rows of the screen's source (<c>f.id</c>: the record), newest first, the name
+    /// linking to the file's <c>/a/</c> address (shown in the page for PDF, images and text, else downloaded), and the upload date.
     /// </summary>
     /// <summary>
     /// the upload button of an attachments view: the file model's create form (<c>/m/x/new</c>, which carries the file and the reference fields) with the
-    /// <c>owner</c> preset to the record shown (<c>?owner=m.x%2F{id}</c>). Shown to who may change the record (owner-edit, the model's edit permission); the save checks the file model's
-    /// create right and the owner's edit right again (RecordFormInputs.CheckOwnersAsync). Null for any other view.
+    /// <c>owner</c> preset to the record shown (<c>?owner=m.x%2F{id}</c>). Shown to who may change the record (owner-edit, the model's edit permission); the
+    /// save checks the file model's create right and the owner's edit right again (RecordFormInputs.CheckOwnersAsync). Null for any other view.
     /// </summary>
     public static JsonObject? UploadButton(ModelInfo model, JsonObject view)
     {
-        if (Kind(view) != "attachments" || Str(view["model"]) is not { } files || files.Split('.') is not [var module, var slug] || Str(view["owner"]) is not { } owner) return null;
+        if (Kind(view) != "attachments" || Str(view["model"]) is not { } files || files.Split('.') is not [var module, var slug]
+            || Str(view["owner"]) is not { } owner) return null;
         return new JsonObject
         {
             ["id"] = "upload",
@@ -212,7 +223,8 @@ public static partial class ScreenViews
             ["inputs"] = new JsonObject
             {
                 ["label"] = new JsonObject { ["en"] = "Upload a file", ["fa"] = "بارگذاری فایل" },
-                ["href"] = "/" + module + "/" + slug + "/new?" + Uri.EscapeDataString(owner) + "=" + Uri.EscapeDataString(model.Key + "/") + "{{params.id|url}}",
+                ["href"] = "/" + module + "/" + slug + "/new?" + Uri.EscapeDataString(owner) + "=" + Uri.EscapeDataString(model.Key + "/")
+                    + "{{params.id|url}}",
             },
         };
     }
@@ -228,8 +240,10 @@ public static partial class ScreenViews
             ["url"] = "/d/" + screenKey + "?f.id={{params.id|url}}",
             ["idField"] = "id",
             ["columns"] = new JsonArray(
-                new JsonObject { ["key"] = "name", ["header"] = new JsonObject { ["en"] = "File", ["fa"] = "فایل" }, ["width"] = 300, ["href"] = "{raw.preview}" },
-                new JsonObject { ["key"] = "created-at", ["header"] = new JsonObject { ["en"] = "Uploaded", ["fa"] = "بارگذاری" }, ["type"] = "datetime", ["width"] = 160 },
+                new JsonObject { ["key"] = "name", ["header"] = new JsonObject { ["en"] = "File", ["fa"] = "فایل" }, ["width"] = 300,
+                    ["href"] = "{raw.preview}" },
+                new JsonObject { ["key"] = "created-at", ["header"] = new JsonObject { ["en"] = "Uploaded", ["fa"] = "بارگذاری" }, ["type"] = "datetime",
+                    ["width"] = 160 },
                 new JsonObject { ["key"] = "created-by", ["header"] = new JsonObject { ["en"] = "By", ["fa"] = "توسط" }, ["width"] = 160 }),
         },
     };
@@ -238,13 +252,15 @@ public static partial class ScreenViews
     public static string OwnerOf(string modelKey, int id) => new ReferenceValue(modelKey, id).ToString();
 
     /// <summary>
-    /// The files of a record as the list shows them: newest first (upload time, then id), each with <c>name</c> (the <c>name</c> field, else the stored file's name) and <c>preview</c>, the
-    /// <c>/a/</c> address of its file field (<see cref="RecordFiles.PreviewSrc"/>); a row without a stored file has no preview.
+    /// The files of a record as the list shows them: newest first (upload time, then id), each with <c>name</c> (the <c>name</c> field, else the stored file's
+    /// name) and <c>preview</c>, the <c>/a/</c> address of its file field (<see cref="RecordFiles.PreviewSrc"/>); a row without a stored file has no preview.
     /// </summary>
-    public static List<Dictionary<string, object?>> Attachments(IEnumerable<Dictionary<string, object?>> rows, string fileModelKey, string? nameField, string? fileField)
+    public static List<Dictionary<string, object?>> Attachments(IEnumerable<Dictionary<string, object?>> rows, string fileModelKey, string? nameField,
+        string? fileField)
     {
         var (module, model) = fileModelKey.Split('.') is [var m, var x] ? (m, x) : (fileModelKey, "");
-        var list = rows.OrderByDescending(r => ModelViews.Time(r.GetValueOrDefault("created-at")) ?? DateTime.MinValue).ThenByDescending(r => RecordLookups.Id(r.GetValueOrDefault("id")) ?? 0).ToList();
+        var list = rows.OrderByDescending(r => ModelViews.Time(r.GetValueOrDefault("created-at")) ?? DateTime.MinValue)
+            .ThenByDescending(r => RecordLookups.Id(r.GetValueOrDefault("id")) ?? 0).ToList();
         foreach (var row in list)
         {
             var key = fileField is null ? null : Cell(row.GetValueOrDefault(fileField));

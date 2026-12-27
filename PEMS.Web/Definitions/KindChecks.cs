@@ -9,7 +9,8 @@ namespace PEMS.Web.Definitions;
 internal static class KindChecks
 {
     public static bool IsText(JsonNode? node)
-        => node is JsonObject o && o.Count > 0 && o.All(p => p.Key is "en" or "fa" && p.Value is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v))
+        => node is JsonObject o && o.Count > 0
+            && o.All(p => p.Key is "en" or "fa" && p.Value is JsonValue v && v.GetValueKind() == JsonValueKind.String && !string.IsNullOrWhiteSpace((string?)v))
            && o.ContainsKey("en") && o.ContainsKey("fa");
 
     public static void UnknownProperties(JsonObject node, string at, PEMS.Application.Definitions.CatalogInputs allowed, List<DefinitionFieldError> errors)

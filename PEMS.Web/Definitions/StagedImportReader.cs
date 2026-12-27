@@ -24,7 +24,8 @@ public static class StagedImportReader
     /// <summary>One source column for a field: the header aliases tried in order, each also read as a 1-based column number when it is all digits.</summary>
     public sealed record Column(string Field, IReadOnlyList<string> Sources);
 
-    /// <summary>Header detection: the first <paramref name="Scan"/> rows are scored by key words; <paramref name="Contains"/> counts a cell that contains a key, else only a cell equal to it.</summary>
+    /// <summary>Header detection: the first <paramref name="Scan"/> rows are scored by key words; <paramref name="Contains"/> counts a cell that contains a
+    /// key, else only a cell equal to it.</summary>
     public sealed record HeaderDetect(int Scan, IReadOnlyList<string> Keys, bool Contains);
 
     /// <summary>The reader part of an import profile.</summary>
@@ -136,18 +137,21 @@ public static class StagedImportReader
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>>? Groups = null);
 
     /// <summary>A sheet that was read: its header row (0 when none) and its header texts that no column of the profile names.</summary>
-    /// <param name="Headers">the header text of each column as written (index 0 is column 1), for the cells a profile keeps (<see cref="StagedImportUse.Cells"/>).</param>
+    /// <param name="Headers">the header text of each column as written (index 0 is column 1), for the cells a profile keeps
+    /// (<see cref="StagedImportUse.Cells"/>).</param>
     public sealed record Sheet(string Name, int HeaderRow, IReadOnlyList<string> UnrecognisedColumns, IReadOnlyList<string>? Headers = null);
 
     /// <summary>The rows and sheets read, the sheets skipped, or a refusal of the whole file (fa and en).</summary>
-    public sealed record Result(IReadOnlyList<Row> Rows, IReadOnlyList<Sheet> Sheets, IReadOnlyList<string> SkippedSheets, string? RefusalCode, TranslatableText? Refusal)
+    public sealed record Result(IReadOnlyList<Row> Rows, IReadOnlyList<Sheet> Sheets, IReadOnlyList<string> SkippedSheets, string? RefusalCode,
+        TranslatableText? Refusal)
     {
         public bool Refused => RefusalCode is not null;
     }
 
     private static Result Refuse(string code, TranslatableText message) => new([], [], [], code, message);
 
-    /// <summary>The header text compared with aliases and key words: lower case, without spaces, <c>.</c>, <c>&amp;</c>, <c>_</c>, <c>-</c>, tabs and newlines.</summary>
+    /// <summary>The header text compared with aliases and key words: lower case, without spaces, <c>.</c>, <c>&amp;</c>, <c>_</c>, <c>-</c>, tabs and
+    /// newlines.</summary>
     public static string NormaliseHeader(string? raw)
     {
         if (string.IsNullOrEmpty(raw)) return "";
@@ -179,8 +183,9 @@ public static class StagedImportReader
     }
 
     /// <summary>
-    /// The lines of the first sheet as texts per column, with their row number, for a list whose columns have a fixed order: <paramref name="skipRows"/> rows, a heading that starts with one of
-    /// the words of <paramref name="heading"/> and the empty lines are left out. Null when there are more than <paramref name="maxRows"/>.
+    /// The lines of the first sheet as texts per column, with their row number, for a list whose columns have a fixed order: <paramref name="skipRows"/> rows,
+    /// a heading that starts with one of the words of <paramref name="heading"/> and the empty lines are left out. Null when there are more than
+    /// <paramref name="maxRows"/>.
     /// </summary>
     public static List<(int Row, string[] Cells)>? Lines(Stream workbookStream, int columns, int skipRows, IReadOnlyList<string> heading, int maxRows)
     {
@@ -200,13 +205,16 @@ public static class StagedImportReader
         return lines;
     }
 
-    /// <summary>What the header row of a sheet says: the text and the normalised header of each column (from 1; "" without a header), the columns of each field and the repeated blocks of each group (E1-a).</summary>
-    private sealed record Layout(int HeaderRow, string[] Texts, string[] Headers, Dictionary<string, List<int>> Columns, Dictionary<string, IReadOnlyList<StagedImportGroups.Block>> Blocks);
+    /// <summary>What the header row of a sheet says: the text and the normalised header of each column (from 1; "" without a header), the columns of each field
+    /// and the repeated blocks of each group (E1-a).</summary>
+    private sealed record Layout(int HeaderRow, string[] Texts, string[] Headers, Dictionary<string, List<int>> Columns,
+        Dictionary<string, IReadOnlyList<StagedImportGroups.Block>> Blocks);
 
     private static Result ReadGrids(IReadOnlyList<IGrid> all, Options o)
     {
         var chosen = Chosen(all, o);
-        if (chosen is null) return Refuse(RefusedSheetNotFound, Msg($"The sheet '{o.SheetName}' was not found in the file.", $"شیت «{o.SheetName}» در فایل پیدا نشد."));
+        if (chosen is null)
+            return Refuse(RefusedSheetNotFound, Msg($"The sheet '{o.SheetName}' was not found in the file.", $"شیت «{o.SheetName}» در فایل پیدا نشد."));
         var dataRows = 0;
         var rows = new List<Row>();
         var sheets = new List<Sheet>();
@@ -215,7 +223,8 @@ public static class StagedImportReader
         {
             // a sheet with no used column, or a header but fewer than two used rows, has no data (Equipment, MDR)
             var empty = grid.LastCol == 0 || grid.LastRow == 0 || (o.Detect is not null || o.HeaderRow > 0) && grid.LastRow < 2;
-            var headerRow = empty ? 0 : o.Detect is { } detect ? DetectHeader(grid, detect, Math.Min(grid.LastRow, detect.Scan), grid.LastCol) : Math.Max(o.HeaderRow, 0);
+            var headerRow = empty ? 0 : o.Detect is { } detect ? DetectHeader(grid, detect, Math.Min(grid.LastRow, detect.Scan), grid.LastCol)
+                : Math.Max(o.HeaderRow, 0);
             if (empty || headerRow > 0 && headerRow >= grid.LastRow)
             {
                 skipped.Add(grid.Name);
@@ -229,21 +238,25 @@ public static class StagedImportReader
                 continue;
             }
             var used = layout.Columns.Values.SelectMany(c => c).ToHashSet();
-            sheets.Add(new Sheet(grid.Name, headerRow, layout.Texts.Where((text, c) => text.Length > 0 && !used.Contains(c)).ToList(), headerRow > 0 ? layout.Texts.Skip(1).ToList() : null));
+            sheets.Add(new Sheet(grid.Name, headerRow, layout.Texts.Where((text, c) => text.Length > 0 && !used.Contains(c)).ToList(), headerRow > 0
+                ? layout.Texts.Skip(1).ToList() : null));
 
             dataRows += grid.LastRow - headerRow;
-            if (dataRows > o.MaxRows) return Refuse(RefusedMaxRows, Msg($"The file exceeds the maximum of {o.MaxRows} rows.", $"تعداد ردیف‌های فایل از سقف {o.MaxRows} بیشتر است."));
+            if (dataRows > o.MaxRows)
+                return Refuse(RefusedMaxRows, Msg($"The file exceeds the maximum of {o.MaxRows} rows.", $"تعداد ردیف‌های فایل از سقف {o.MaxRows} بیشتر است."));
             for (var r = headerRow + 1; r <= grid.LastRow; r++)
                 if (ReadRow(grid, r, layout, o) is { } row) rows.Add(row);
         }
         return new Result(rows, sheets, skipped, null, null);
     }
 
-    /// <summary>The sheets the profile reads, null when its named sheet is not there. A named sheet is taken even when its name holds a skip word; the other modes leave such sheets out first.</summary>
+    /// <summary>The sheets the profile reads, null when its named sheet is not there. A named sheet is taken even when its name holds a skip word; the other
+    /// modes leave such sheets out first.</summary>
     private static List<IGrid>? Chosen(IReadOnlyList<IGrid> all, Options o)
     {
         static bool Holds(IGrid grid, IReadOnlyList<string> words) => words.Any(w => w.Length > 0 && grid.Name.Contains(w, StringComparison.OrdinalIgnoreCase));
-        if (o.SheetMode == "named") return all.FirstOrDefault(g => string.Equals(g.Name, o.SheetName?.Trim(), StringComparison.OrdinalIgnoreCase)) is { } named ? [named] : null;
+        if (o.SheetMode == "named")
+            return all.FirstOrDefault(g => string.Equals(g.Name, o.SheetName?.Trim(), StringComparison.OrdinalIgnoreCase)) is { } named ? [named] : null;
         var candidates = all.Where(g => !Holds(g, o.SkipSheetWords));
         return o.SheetMode switch
         {
@@ -260,7 +273,8 @@ public static class StagedImportReader
         var headers = new string[grid.LastCol + 1];
         Array.Fill(texts, "");
         Array.Fill(headers, "");
-        var columnsOf = new Dictionary<string, List<int>>(StringComparer.Ordinal);   // header to its columns; on a repeated header the first column wins (Equipment)
+        // header to its columns; on a repeated header the first column wins (Equipment)
+        var columnsOf = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         for (var c = 1; headerRow > 0 && c <= grid.LastCol; c++)
         {
             texts[c] = grid.Text(headerRow, c);
@@ -270,15 +284,18 @@ public static class StagedImportReader
             if (!columnsOf.TryGetValue(headers[c], out var columns)) columnsOf[headers[c]] = columns = [];
             columns.Add(c);
         }
-        return new Layout(headerRow, texts, headers, o.Columns.ToDictionary(col => col.Field, col => Resolve(col, columnsOf, grid.LastCol, o.RepeatedLast), StringComparer.Ordinal),
+        return new Layout(headerRow, texts, headers,
+            o.Columns.ToDictionary(col => col.Field, col => Resolve(col, columnsOf, grid.LastCol, o.RepeatedLast), StringComparer.Ordinal),
             o.Groups.ToDictionary(g => g.Name, g => StagedImportGroups.Blocks(g, headers, grid.LastCol), StringComparer.Ordinal));
     }
 
     private static TranslatableText? Missing(IGrid grid, Layout layout, Options o)
     {
-        if (o.Detect is not null && layout.HeaderRow == 0) return Msg($"No header row was found in the sheet '{grid.Name}'.", $"ردیف عنوان در شیت «{grid.Name}» پیدا نشد.");
+        if (o.Detect is not null && layout.HeaderRow == 0)
+            return Msg($"No header row was found in the sheet '{grid.Name}'.", $"ردیف عنوان در شیت «{grid.Name}» پیدا نشد.");
         var missing = string.Join(", ", o.RequiredHeaders.Where(f => layout.Columns.GetValueOrDefault(f) is not { Count: > 0 }));
-        return missing.Length == 0 ? null : Msg($"The sheet '{grid.Name}' is missing the columns: {missing}.", $"ستون‌های زیر در شیت «{grid.Name}» نیستند: {missing}.");
+        return missing.Length == 0 ? null
+            : Msg($"The sheet '{grid.Name}' is missing the columns: {missing}.", $"ستون‌های زیر در شیت «{grid.Name}» نیستند: {missing}.");
     }
 
     /// <summary>One line of a sheet; null for a blank line and one the profile leaves out (<c>skipRowWhen</c>).</summary>
@@ -297,7 +314,8 @@ public static class StagedImportReader
 
         string Text(string field, int c) => o.DateFields.Contains(field) ? DateText(grid, r, c) : grid.Text(r, c);
         // the first source with a value wins (Equipment GetByHeader)
-        var values = layout.Columns.ToDictionary(x => x.Key, x => x.Value.Select(c => Text(x.Key, c)).FirstOrDefault(v => v.Length > 0) ?? "", StringComparer.Ordinal);
+        var values = layout.Columns.ToDictionary(x => x.Key, x => x.Value.Select(c => Text(x.Key, c)).FirstOrDefault(v => v.Length > 0)
+            ?? "", StringComparer.Ordinal);
         // a group's lead column is the one just before its first block (the plan date that sits in front of the first revision), read as a field of the row
         foreach (var g in o.Groups)
             if (g.Lead is { Length: > 0 } lead && layout.Blocks[g.Name] is [{ Start: > 1 } first, ..]) values[lead] = Text(lead, first.Start - 1);
@@ -305,7 +323,9 @@ public static class StagedImportReader
         if (o.SkipRowWhenAllBlank.Count > 0 && o.SkipRowWhenAllBlank.All(f => string.IsNullOrWhiteSpace(values.GetValueOrDefault(f)))) return null;
 
         var groups = o.Groups.Count == 0 ? null
-            : o.Groups.ToDictionary(g => g.Name, g => StagedImportGroups.Extract(g, layout.Blocks[g.Name], layout.Headers, c => grid.Text(r, c), c => TryDate(grid, r, c)), StringComparer.Ordinal);
+            : o.Groups.ToDictionary(g => g.Name,
+                g => StagedImportGroups.Extract(g, layout.Blocks[g.Name], layout.Headers, c => grid.Text(r, c), c => TryDate(grid, r, c)),
+                StringComparer.Ordinal);
         return new Row(grid.Name, grid.RowNumber(r), values, cells, groups);
     }
 
@@ -321,7 +341,8 @@ public static class StagedImportReader
         return result;
     }
 
-    /// <summary>The best-scoring row of the first <paramref name="scan"/> rows; the earlier row wins a tie (strict greater), 0 when no cell scores (Equipment FindHeaderRow).</summary>
+    /// <summary>The best-scoring row of the first <paramref name="scan"/> rows; the earlier row wins a tie (strict greater), 0 when no cell scores (Equipment
+    /// FindHeaderRow).</summary>
     private static int DetectHeader(IGrid grid, HeaderDetect detect, int scan, int lastCol)
     {
         int bestRow = 0, bestScore = 0;
@@ -339,13 +360,15 @@ public static class StagedImportReader
         return bestRow;
     }
 
-    /// <summary>A date field: a typed date cell as a date; a text date parsed invariant first, then in the current culture; other text as written (history import).</summary>
+    /// <summary>A date field: a typed date cell as a date; a text date parsed invariant first, then in the current culture; other text as written (history
+    /// import).</summary>
     private static string DateText(IGrid grid, int r, int c)
     {
         if (grid.Date(r, c) is { } typed) return typed.ToString("s", CultureInfo.InvariantCulture);
         var text = grid.Text(r, c);
         if (text.Length == 0) return text;
-        return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) || DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out d)
+        return DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
+            || DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out d)
             ? d.ToString("s", CultureInfo.InvariantCulture)
             : text;
     }
@@ -355,7 +378,8 @@ public static class StagedImportReader
     {
         if (grid.Date(r, c) is { } typed) return typed.ToString("s", CultureInfo.InvariantCulture);
         var text = grid.Text(r, c);
-        return text.Length > 0 && DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var d) ? d.ToString("s", CultureInfo.InvariantCulture) : null;
+        return text.Length > 0 && DateTime.TryParse(text, CultureInfo.CurrentCulture, DateTimeStyles.None, out var d)
+            ? d.ToString("s", CultureInfo.InvariantCulture) : null;
     }
 
     private interface IGrid
@@ -378,7 +402,8 @@ public static class StagedImportReader
         public int RowNumber(int row) => row;
     }
 
-    /// <summary>The text of a cell, the same in every language: a whole number without decimals or an exponent (10100), another number with up to nine decimals, else the trimmed text.</summary>
+    /// <summary>The text of a cell, the same in every language: a whole number without decimals or an exponent (10100), another number with up to nine
+    /// decimals, else the trimmed text.</summary>
     private static string TextOf(IXLCell cell)
         => cell.DataType == XLDataType.Number ? cell.GetDouble().ToString("0.#########", CultureInfo.InvariantCulture) : cell.GetString().Trim();
 

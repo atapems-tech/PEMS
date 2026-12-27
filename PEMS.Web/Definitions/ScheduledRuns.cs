@@ -3,7 +3,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>What the runs without a user share (<see cref="ModelFlowTimers"/>, <see cref="RecordReminders"/>): a run reaches every row it finds, and neither a failing row nor a failing run stops the next.</summary>
+/// <summary>What the runs without a user share (<see cref="ModelFlowTimers"/>, <see cref="RecordReminders"/>): a run reaches every row it finds, and neither a
+/// failing row nor a failing run stops the next.</summary>
 internal static class ScheduledRuns
 {
     /// <summary>The rows read at a time.</summary>

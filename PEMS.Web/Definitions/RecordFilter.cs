@@ -23,7 +23,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>Keeps the rows whose field holds the value; without a value the rows where it is empty.</summary>
     public void Equal(string name, object? value) => Add(RecordSql.Column(type, name) + (value is null ? " IS NULL" : " = " + Param(value)));
 
-    /// <summary>Keeps the rows that hold the posted values <paramref name="match"/> names (field to value name); false when a field is unknown or a value does not fit it.</summary>
+    /// <summary>Keeps the rows that hold the posted values <paramref name="match"/> names (field to value name); false when a field is unknown or a value does
+    /// not fit it.</summary>
     public bool Match(JsonObject? match, IReadOnlyDictionary<string, string?> values, string? userName)
     {
         foreach (var (name, valueName) in match ?? [])
@@ -36,29 +37,34 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         return true;
     }
 
-    /// <summary>The column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the database.</summary>
+    /// <summary>The column holds one of the values, any number of them: a list longer than the parameters of a statement is one parameter, read by the
+    /// database.</summary>
     public void Among(string column, IReadOnlyCollection<object?> values)
     {
         string AsOne() => $"SELECT [value] FROM OPENJSON({Param(new JsonArray(values.Select(v => (JsonNode?)RowsPipelineStages.Text(v)).ToArray()).ToJsonString())})";
         Add($"{column} IN ({(values.Count <= MaxListed ? string.Join(", ", values.Select(Param)) : AsOne())})");
     }
 
-    /// <summary>The target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without paths.</summary>
+    /// <summary>The target model of each lookup a path of the where goes through (<see cref="RecordWhere.PrepareAsync"/>); null for a where without
+    /// paths.</summary>
     public IReadOnlyDictionary<string, RecordType>? Targets { get; set; }
 
-    /// <summary>Keeps the rows the <paramref name="where"/> of a definition keeps; <paramref name="parameter"/> gives the value of a parameter it names.</summary>
+    /// <summary>Keeps the rows the <paramref name="where"/> of a definition keeps; <paramref name="parameter"/> gives the value of a parameter it
+    /// names.</summary>
     public async Task WhereAsync(IServiceProvider services, JsonObject? where, Func<string, string?>? parameter, string? userName, CancellationToken ct)
         => Fixed(await RecordWhere.PrepareAsync(services, this, type, where, parameter, ct), userName);
 
-    /// <summary>A filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path points to.</summary>
+    /// <summary>A filter of its own conditions over the same parameters: a group of <c>$or</c>, or (<paramref name="other"/>) the rows of the model a path
+    /// points to.</summary>
     internal RecordFilter Branch(RecordType? other = null) => new(other ?? type, parameters) { Targets = other is null ? Targets : null, RowsIn = RowsIn };
 
-    /// <summary>The rows of other models the entries <c>inRows</c> of the where name (<see cref="RecordRowsIn"/>), looked up when the where was prepared.</summary>
+    /// <summary>The rows of other models the entries <c>inRows</c> of the where name (<see cref="RecordRowsIn"/>), looked up when the where was
+    /// prepared.</summary>
     internal List<RecordRowsIn.Rows> RowsIn { get; init; } = [];
 
     /// <summary>
-    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. A text on a lookup field to a record type or a model is the row key
-    /// (RecordKey) of the target row, as in reference data (<c>"group": "STAFF"</c>); no such row matches nothing.
+    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. A text on a lookup field to a record type or
+    /// a model is the row key (RecordKey) of the target row, as in reference data (<c>"group": "STAFF"</c>); no such row matches nothing.
     /// </summary>
     public void Fixed(JsonObject? where, string? userName)
     {
@@ -86,22 +92,28 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     }
 
     /// <summary>
-    /// the shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>; <c>in</c> and <c>notIn</c> a
-    /// list of 1 to 50 plain values, <c>null</c> true or false, the others one plain value). <paramref name="requireEntry"/>: at least one entry. The names are checked against the record type when it runs.
+    /// the shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>; <c>in</c>
+    /// and <c>notIn</c> a list of 1 to 50 plain values, <c>null</c> true or false, the others one plain value). <paramref name="requireEntry"/>: at least one
+    /// entry. The names are checked against the record type when it runs.
     /// </summary>
     // one grammar, with the parts of RecordWhere
     public static bool IsWhere(JsonNode? node, bool requireEntry = false) => RecordWhere.IsWhere(node, requireEntry);
 
     /// <summary>The words of the where grammar, for a definition error.</summary>
-    public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, \"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo ({ model, field, id }).";
+    public const string WhereShape = "where is an object: a field to a value or to operators (eq, ne, gt, gte, lt, lte, in, notIn, null), a path lookup.field, "
+        + "\"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo "
+        + "({ model, field, id }).";
 
     /// <summary>The check of the <c>where</c> of a source.</summary>
     internal static void CheckWhere(JsonObject? parameters, List<DefinitionFieldError> errors)
-        => errors.Expect(parameters?["where"], w => w is JsonObject && IsWhere(w), "/where", parameters?["where"] is JsonObject ? WhereShape : "where is an object: field to value.");
+        => errors.Expect(parameters?["where"], w => w is JsonObject && IsWhere(w), "/where", parameters?["where"] is JsonObject ? WhereShape
+            : "where is an object: field to value.");
 
-    /// <summary>The operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="WhereWords"/>, without paths, lookups and user values).</summary>
+    /// <summary>The operators the object form of a fixed <c>where</c> entry may name (the grammar of <see cref="WhereWords"/>, without paths, lookups and user
+    /// values).</summary>
     // codeEq, codeHas (RecordCodeKey)
-    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in", "notIn", "contains", WhereWords.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };
+    public static readonly IReadOnlySet<string> WhereOperators = new HashSet<string>(StringComparer.Ordinal) { "eq", "ne", "gt", "gte", "lt", "lte", "in",
+        "notIn", "contains", WhereWords.IsNull, RecordCodeKey.Equal, RecordCodeKey.Has };
 
     /// <summary>The most values of one <c>in</c> list (a statement takes about two thousand parameters).</summary>
     public const int MaxListed = 1000;
@@ -111,8 +123,9 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
 
     /// <summary>
     /// the object form of a fixed <c>where</c> entry, in the shared words of a where (<see cref="WhereWords.Filters"/>):
-    /// <c>"status": { "notIn": ["closed", "rejected"] }</c>, <c>{ "ne": "low" }</c>, <c>{ "in": [...] }</c>, <c>gt</c>, <c>gte</c>, <c>lt</c>, <c>lte</c> (<c>"$now"</c> is the time of the read) and
-    /// <c>{ "null": true }</c>. Each operator becomes the grid filter of the same name on the field (<see cref="Column"/>); <c>notIn</c> is one <c>ne</c> per value.
+    /// <c>"status": { "notIn": ["closed", "rejected"] }</c>, <c>{ "ne": "low" }</c>, <c>{ "in": [...] }</c>, <c>gt</c>, <c>gte</c>, <c>lt</c>, <c>lte</c>
+    /// (<c>"$now"</c> is the time of the read) and <c>{ "null": true }</c>. Each operator becomes the grid filter of the same name on the field
+    /// (<see cref="Column"/>); <c>notIn</c> is one <c>ne</c> per value.
     /// </summary>
     private void Operators(string name, JsonObject operators)
     {
@@ -139,7 +152,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>One column filter of the grid (the operators of <see cref="GridFilter"/>) on an exposed name.</summary>
     public void Column(GridFilter f, IReadOnlyCollection<string> exposed)
     {
-        var name = exposed.FirstOrDefault(n => string.Equals(n, f.Field, StringComparison.OrdinalIgnoreCase)) ?? throw new GridQueryException($"'{f.Field}' cannot be filtered.");
+        var name = exposed.FirstOrDefault(n => string.Equals(n, f.Field, StringComparison.OrdinalIgnoreCase))
+            ?? throw new GridQueryException($"'{f.Field}' cannot be filtered.");
         var field = RecordFields.Of(type, name)!;
         var column = RecordSql.Column(type, name);
         object? Value(string text)
@@ -151,7 +165,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         switch (op)
         {
             case "eq": Add(field.IsText ? $"LOWER({column}) = LOWER({Param(f.Value.Trim())})" : $"{column} = {Param(Value(f.Value))}"); break;
-            case "ne": Add(field.IsText ? $"({column} IS NULL OR LOWER({column}) <> LOWER({Param(f.Value.Trim())}))" : $"({column} IS NULL OR {column} <> {Param(Value(f.Value))})"); break;
+            case "ne": Add(field.IsText ? $"({column} IS NULL OR LOWER({column}) <> LOWER({Param(f.Value.Trim())}))"
+                : $"({column} IS NULL OR {column} <> {Param(Value(f.Value))})"); break;
             case "contains" or "startsWith" or "endsWith":
                 if (!field.IsText) throw new GridQueryException($"'{name}' is not text.");
                 Add($"{column} LIKE {Param(RecordSql.Like(f.Value.Trim(), op != "startsWith", op != "endsWith"))} ESCAPE '\\'"); break;
@@ -190,6 +205,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         }
         var p = Param(RecordSql.Like(q.Trim(), true, true));
         // expressions = a property of a looked-up row
-        Add("(" + string.Join(" OR ", searched.Select(s => RecordSql.Column(type, s)).Concat(expressions ?? []).Select(c => $"{c} LIKE {p} ESCAPE '\\'")) + ")");
+        Add("(" + string.Join(" OR ", searched.Select(s => RecordSql.Column(type, s)).Concat(expressions ?? []).Select(c => $"{c} LIKE {p} ESCAPE '\\'"))
+            + ")");
     }
 }

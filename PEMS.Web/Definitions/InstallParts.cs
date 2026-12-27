@@ -7,8 +7,8 @@ using PEMS.Persistence.Seed;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// the parts of <see cref="DefinitionInstall"/> in their one order: the definitions, then what follows from them. Whatever a new version needs in the database besides its schema is a part
-/// here or an applier a part runs; nothing else writes definitions or what follows from them at start.
+/// the parts of <see cref="DefinitionInstall"/> in their one order: the definitions, then what follows from them. Whatever a new version needs in the database
+/// besides its schema is a part here or an applier a part runs; nothing else writes definitions or what follows from them at start.
 /// </summary>
 public static class InstallParts
 {
@@ -17,7 +17,8 @@ public static class InstallParts
 
     public static IServiceCollection AddPemsInstall(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton(new InstallContent(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName), InstallContent.ProgramsOf(typeof(InstallParts).Assembly),
+        services.AddSingleton(new InstallContent(Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName),
+            InstallContent.ProgramsOf(typeof(InstallParts).Assembly),
             Settings.SelectMany(name => configuration.GetSection(name).AsEnumerable())));
         foreach (var part in All) services.AddSingleton(part);
         return services.AddSingleton<DefinitionInstall>();
@@ -26,8 +27,10 @@ public static class InstallParts
     public static readonly IReadOnlyList<InstallPart> All =
     [
         // the definitions that ship with the product go into the definition tables (System origin); the engines read the database only
-        new("definitions", async (services, ct) => InstallPartResult.Done(SystemDefinitionSeeder.Describe(await SystemDefinitionSeeder.SeedAsync(services, ct: ct)))),
-        // ADR-0017: the record and model tables, the permission sets, the lists with a record type or model, the workflows and the help articles; a publish of those kinds runs the same
+        new("definitions", async (services,
+            ct) => InstallPartResult.Done(SystemDefinitionSeeder.Describe(await SystemDefinitionSeeder.SeedAsync(services, ct: ct)))),
+        // ADR-0017: the record and model tables, the permission sets, the lists with a record type or model, the workflows and the help articles; a publish of
+        // those kinds runs the same
         new("module data", async (services, ct) => new(null, await ModuleDataAppliers.ApplyAsync(services, ct))),
         // the matrix rows, named actions and user roles as grants and role assignments, which the access decision reads
         new("access", async (services, _) => { await AccessControlSeeder.SeedFromLegacyAsync(services); return InstallPartResult.Done(); }),
@@ -45,7 +48,8 @@ public static class InstallParts
         var db = services.GetRequiredService<PEMSDbContext>();
         var models = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, ct: ct);
         var missing = new List<string>();
-        if (!models.Any(m => Slug.TryParseKey(SlugKinds.Model, m.Key, out var module, out _, out _) && module == Slug.AdminModule)) missing.Add("base: no model of the admin module is published.");
+        if (!models.Any(m => Slug.TryParseKey(SlugKinds.Model, m.Key, out var module, out _, out _) && module == Slug.AdminModule))
+            missing.Add("base: no model of the admin module is published.");
         if (!await db.RolePermissionGrants.AnyAsync(ct)) missing.Add("base: no role holds a permission.");
         if (!await db.NavigationMenuItems.AnyAsync(ct)) missing.Add("base: the sidebar is empty.");
         return missing;

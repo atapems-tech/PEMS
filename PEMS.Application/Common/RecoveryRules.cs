@@ -21,7 +21,8 @@ public static class RecoveryMethods
     /// <summary>A request for help from the page of the forgotten password; the password is not changed by it.</summary>
     public const string ForgotPassword = "ForgotPassword";
 
-    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { SecondAdminReset, RecoveryCode, BreakGlass, VendorToken, AdminConsole, ForgotPassword };
+    public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal) { SecondAdminReset, RecoveryCode, BreakGlass, VendorToken,
+        AdminConsole, ForgotPassword };
 
     public static bool IsKnown(string? method) => method != null && All.Contains(method);
 }

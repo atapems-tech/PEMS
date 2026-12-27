@@ -9,7 +9,8 @@ namespace PEMS.Web.Definitions;
 public static partial class ModelFlows
 {
     /// <summary>The entry into a status of a record on SQL (B10: its task, its owner's candidates, its skips).</summary>
-    public sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, RecordField statusField, int? initiator,
+    public sealed class FlowEntry(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, RecordField statusField,
+        int? initiator,
         ActionInvocation invocation) : IFlowEntry
     {
         private int Id => Convert.ToInt32(row["id"], CultureInfo.InvariantCulture);
@@ -23,7 +24,8 @@ public static partial class ModelFlows
         public Task<IReadOnlyList<string>> VotersAsync(FlowStatus status, CancellationToken ct) => Task.FromResult<IReadOnlyList<string>>(status.Vote switch
         {
             { Each: { } each } => Listed(each.Field, FlowVoteEach.Prefix),   // one voter group per value of the record's list field
-            { Given: true } when WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants)) is { } given => given.Select(r => "role:" + r).ToList(),
+            { Given: true } when WorkflowStartAction.ParticipantsOf(invocation.Values.GetValueOrDefault(WorkflowStartAction.Participants)) is { } given
+                => given.Select(r => "role:" + r).ToList(),
             { Roles: { Count: > 0 } roles } => roles.Select(r => "role:" + r).ToList(),
             { Field: { } field } => Listed(field, "user:"),
             _ => [],
@@ -31,7 +33,8 @@ public static partial class ModelFlows
 
         /// <summary>The values a field of the record lists, each once behind the <paramref name="prefix"/> of a participant.</summary>
         private List<string> Listed(string field, string prefix)
-            => (Convert.ToString(row.GetValueOrDefault(field), CultureInfo.InvariantCulture) ?? "").Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            => (Convert.ToString(row.GetValueOrDefault(field), CultureInfo.InvariantCulture) ?? "")
+                .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Distinct(StringComparer.OrdinalIgnoreCase).Select(v => prefix + v).ToList();
 
         public async Task OpenVoteAsync(FlowStatus status, IReadOnlyList<string> voters, CancellationToken ct)
@@ -46,7 +49,8 @@ public static partial class ModelFlows
 
         private async Task<FlowResolution> ByRuleAsync(FlowStatus status, CancellationToken ct)
         {
-            // the first entry whose when holds; none skips the status, as the old engine skipped a stage whose EntryCondition was false (WorkflowRuntimeService.cs:523-524)
+            // the first entry whose when holds; none skips the status, as the old engine skipped a stage whose EntryCondition was false
+            // (WorkflowRuntimeService.cs:523-524)
             if (status.Actors.Count == 0) return new(FlowResolutionKind.Failed, ActorResolutionStates.NoConfiguration, []);
             // a when may read user.employee and user.discipline (read only when one names them)
             var whenUser = await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, status.Actors.Select(a => a.When), ct);
@@ -78,7 +82,8 @@ public static partial class ModelFlows
         public async Task OpenAsync(FlowStatus status, FlowResolution? resolution, CancellationToken ct)
         {
             RecordSql.IsModelKey(type.FlowKey, out var module, out var model);
-            _task = ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, ModelFlowActors.TaskInsert, [module, model, Id, status.Slug, resolution?.State, resolution?.Details, invocation.UserName], ct));
+            _task = ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, ModelFlowActors.TaskInsert,
+                [module, model, Id, status.Slug, resolution?.State, resolution?.Details, invocation.UserName], ct));
             if (resolution is null || _task is not { } task) return;
             foreach (var c in resolution.Candidates)   // written once, at entry, and never updated
                 await RecordDb.ExecuteAsync(db, ModelFlowActors.CandidateInsert, [task, c.Employee, c.Selected, c.Reason, invocation.UserName], ct);

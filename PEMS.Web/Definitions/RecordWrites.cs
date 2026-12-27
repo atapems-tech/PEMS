@@ -8,19 +8,25 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// the record write pipeline in one place. The steps of record.create, record.createFrom and record.update moved here from <see cref="RecordWriteAction"/>,
-/// in the order they ran there, so a flow effect (B4), an import (IA6) or a board move (IB1) writes a row with the same defaults, computed fields, required, rules, unique, numbering,
-/// history and rollups as a form does. The order is a pure plan (<see cref="CreateSteps"/>, <see cref="UpdateSteps"/>, <see cref="AfterStatusMoveSteps"/>) and the runs follow it step by step.
-/// The actions keep what is theirs: the gate, <c>map</c> (<see cref="RecordWriteAction"/>'s Apply), <c>deny</c>, the action's <c>unique</c> and the redirect. <c>deny</c> stays where it sat:
-/// on create it is the <c>gate</c> callback, after required and before the rules; on update the action runs it on the current row before Apply. <paramref name="parameters"/> of the steps
-/// is the action's (its <c>defaults</c>, <c>required</c>, <c>unique</c> and <c>map</c>, which names the form field of a refusal); null for a write that has no action (a flow effect).
+/// in the order they ran there, so a flow effect (B4), an import (IA6) or a board move (IB1) writes a row with the same defaults, computed fields, required,
+/// rules, unique, numbering, history and rollups as a form does. The order is a pure plan (<see cref="CreateSteps"/>, <see cref="UpdateSteps"/>,
+/// <see cref="AfterStatusMoveSteps"/>) and the runs follow it step by step. The actions keep what is theirs: the gate, <c>map</c>
+/// (<see cref="RecordWriteAction"/>'s Apply), <c>deny</c>, the action's <c>unique</c> and the redirect. <c>deny</c> stays where it sat: on create it is the
+/// <c>gate</c> callback, after required and before the rules; on update the action runs it on the current row before Apply. <paramref name="parameters"/> of
+/// the steps is the action's (its <c>defaults</c>, <c>required</c>, <c>unique</c> and <c>map</c>, which names the form field of a refusal); null for a write
+/// that has no action (a flow effect).
 /// </summary>
 public static partial class RecordWrites
 {
-    public const string Defaults = "defaults", InitialStatus = "initial-status", Compute = "compute", Required = "required", Gate = "gate", Rules = "rules", Unique = "unique",
-        Insert = "insert", History = "history", Rollups = "rollups", StatusGuard = "status-guard", RequiredChangedOnly = "required-changed-only", Update = "update",
-        LookupsExist = "lookups-exist", Html = "html", Rank = "rank", Numbering = "numbering", Next = "next", Codec = "codec", Index = "index", Scheme = "number-scheme";
+    public const string Defaults = "defaults", InitialStatus = "initial-status", Compute = "compute", Required = "required", Gate = "gate", Rules = "rules",
+        Unique = "unique",
+        Insert = "insert", History = "history", Rollups = "rollups", StatusGuard = "status-guard", RequiredChangedOnly = "required-changed-only",
+            Update = "update",
+        LookupsExist = "lookups-exist", Html = "html", Rank = "rank", Numbering = "numbering", Next = "next", Codec = "codec", Index = "index",
+            Scheme = "number-scheme";
 
-    /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a workflow.</summary>
+    /// <summary>The steps of a create, in the engine's order; <see cref="History"/> (the start in the workflow history) only for a model with a
+    /// workflow.</summary>
     public static IReadOnlyList<string> CreateSteps(RecordType type, bool hasFlow)
     {
         string[] start = hasFlow ? [History] : [];
@@ -29,13 +35,15 @@ public static partial class RecordWrites
             Insert, .. start, Rollups, .. Formats(type, Index)];
     }
 
-    /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active row.</summary>
+    /// <summary>The steps of an update, in the engine's order: required is checked for the changed fields only, and so are the lookups that require an active
+    /// row.</summary>
     public static IReadOnlyList<string> UpdateSteps(RecordType type) => [StatusGuard, .. Formats(type, Html), .. Formats(type, Codec),
             RequiredChangedOnly, .. Integrity(type), Compute, Rules, Unique, .. Formats(type, Rank), Update, Rollups, .. Formats(type, Index)];
 
     /// <summary>
-    /// the steps of the field formats, only for a type that has such a field (the others keep their steps): <see cref="Html"/> cleans the rich text before required sees it
-    /// (<see cref="RecordHtml"/>), <see cref="Rank"/> puts a new row, or one moved to another scope, last in its scope (<see cref="RecordRanks.Place"/>) just before the write.
+    /// the steps of the field formats, only for a type that has such a field (the others keep their steps): <see cref="Html"/> cleans the rich text before
+    /// required sees it (<see cref="RecordHtml"/>), <see cref="Rank"/> puts a new row, or one moved to another scope, last in its scope
+    /// (<see cref="RecordRanks.Place"/>) just before the write.
     /// </summary>
     private static string[] Formats(RecordType type, string step) => step switch
     {
@@ -53,15 +61,18 @@ public static partial class RecordWrites
     /// <summary>The <see cref="LookupsExist"/> step, only for a type with a lookup that requires an active row (the others keep their steps).</summary>
     private static string[] Integrity(RecordType type) => type.Fields.Any(f => f.RequireActive || f.MustExist is not null) ? [LookupsExist] : [];
 
-    /// <summary>The steps after a workflow moved a record's status: the computed fields and the rollups follow; no save rule is checked (a move never ran them).</summary>
+    /// <summary>The steps after a workflow moved a record's status: the computed fields and the rollups follow; no save rule is checked (a move never ran
+    /// them).</summary>
     public static readonly IReadOnlyList<string> AfterStatusMoveSteps = [Compute, Rollups];
 
     /// <summary>
-    /// Creates one row (<paramref name="row"/>: the posted values; on success it also holds the new <c>id</c> and the number of a numbered field) with every step of <see cref="CreateSteps"/>.
-    /// A model with a workflow starts in its initial status and writes the row and its start in the history in one transaction (the caller's, else its own). <paramref name="gate"/> runs after
-    /// required and before the rules (the action's <c>deny</c>); null for none. Null when the row was written, else the refusal.
+    /// Creates one row (<paramref name="row"/>: the posted values; on success it also holds the new <c>id</c> and the number of a numbered field) with every
+    /// step of <see cref="CreateSteps"/>. A model with a workflow starts in its initial status and writes the row and its start in the history in one
+    /// transaction (the caller's, else its own). <paramref name="gate"/> runs after required and before the rules (the action's <c>deny</c>); null for none.
+    /// Null when the row was written, else the refusal.
     /// </summary>
-    public static async Task<ActionOutcome?> CreateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles,
+    public static async Task<ActionOutcome?> CreateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row,
+        string? userName, IReadOnlyCollection<string> roles,
         Func<ActionOutcome?>? gate, CancellationToken ct, JsonObject? parameters = null)
     {
         var flow = await ModelFlows.ForAsync(services, type, ct);
@@ -71,10 +82,11 @@ public static partial class RecordWrites
     }
 
     /// <summary>
-    /// The steps of <see cref="CreateSteps"/> for one row, in a transaction the caller holds when the type has a workflow (<paramref name="flow"/>). <paramref name="rollups"/> false leaves the
-    /// rollups to the caller, which refreshes them once for many rows (record.createFrom).
+    /// The steps of <see cref="CreateSteps"/> for one row, in a transaction the caller holds when the type has a workflow (<paramref name="flow"/>).
+    /// <paramref name="rollups"/> false leaves the rollups to the caller, which refreshes them once for many rows (record.createFrom).
     /// </summary>
-    internal static async Task<ActionOutcome?> CreateRowAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName, IReadOnlyCollection<string> roles,
+    internal static async Task<ActionOutcome?> CreateRowAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row,
+        string? userName, IReadOnlyCollection<string> roles,
         Func<ActionOutcome?>? gate, ModelFlow? flow, JsonObject? parameters, bool rollups, CancellationToken ct)
     {
         if (ReadOnly(type) is { } readOnly) return readOnly;
@@ -100,7 +112,8 @@ public static partial class RecordWrites
                 Next => await FieldNormalize.PlaceNextAsync(db, type, row, ct),
                 Codec => FieldCodecs.Encode(services, type, parameters, row),
                 Rank => await PlaceAsync(db, type, row, null, ct),
-                Scheme => await RecordNumberScheme.ApplyAsync(services, type, row, (field, number) => RecordNumbers.TakenAsync(db, type, field, number, null, userName, ct)),
+                Scheme => await RecordNumberScheme.ApplyAsync(services, type, row,
+                    (field, number) => RecordNumbers.TakenAsync(db, type, field, number, null, userName, ct)),
                 Gate => gate?.Invoke(),
                 LookupsExist => await LookupsExistAsync(services, db, type, parameters, row, null, ct),
                 Rules => null,
@@ -116,7 +129,8 @@ public static partial class RecordWrites
         return null;
     }
 
-    /// <summary>A write of rows outside the record's own row (a link list, a side row) that names a row which does not exist (error 547) is refused with a text, not a failure. Null = written.</summary>
+    /// <summary>A write of rows outside the record's own row (a link list, a side row) that names a row which does not exist (error 547) is refused with a
+    /// text, not a failure. Null = written.</summary>
     private static async Task<ActionOutcome?> LinkedAsync(RecordType type, IReadOnlyDictionary<string, object?> written, Func<Task<ActionOutcome?>> write)
     {
         try { return await write(); }
@@ -134,10 +148,12 @@ public static partial class RecordWrites
     }
 
     /// <summary>
-    /// Changes the row <paramref name="id"/> (<paramref name="current"/>: its stored values; <paramref name="changes"/>: the fields the write sets, the computed fields are added) with every step of
-    /// <see cref="UpdateSteps"/>. Null when the row was written, else the refusal (the row no longer exists when no row was changed).
+    /// Changes the row <paramref name="id"/> (<paramref name="current"/>: its stored values; <paramref name="changes"/>: the fields the write sets, the
+    /// computed fields are added) with every step of <see cref="UpdateSteps"/>. Null when the row was written, else the refusal (the row no longer exists when
+    /// no row was changed).
     /// </summary>
-    public static async Task<ActionOutcome?> UpdateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes,
+    public static async Task<ActionOutcome?> UpdateAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+        IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes,
         string? userName, CancellationToken ct, JsonObject? parameters = null, string? expectedVersion = null)
     {
         if (ReadOnly(type) is { } readOnly) return readOnly;
@@ -175,7 +191,8 @@ public static partial class RecordWrites
         => RecordWriteAction.Same(one.GetValueOrDefault(field), other.GetValueOrDefault(field));
 
     /// <summary>The write of an update: only the changed fields, and with an expected version only while the row still has it.</summary>
-    private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current, Dictionary<string, object?> changes, string? userName,
+    private static async Task<ActionOutcome?> WriteChangesAsync(PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> current,
+        Dictionary<string, object?> changes, string? userName,
         JsonObject? parameters, string? expectedVersion, CancellationToken ct)
     {
         // with an expected row version (hex text, as the board sends it) the row is written only while it still has that version
@@ -186,7 +203,8 @@ public static partial class RecordWrites
         // no version column, nothing to check against
         if (expectedVersion is not null && (version is null || ModelViews.VersionColumnOf(type) is null)) return ActionOutcome.Refused(stale);
         var written = 0;
-        var unlinked = await LinkedAsync(type, changes, async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; });
+        var unlinked = await LinkedAsync(type, changes,
+            async () => { written = await UpdateRowAsync(db, type, id, changes, userName, ct, version); return null; });
         if (unlinked is not null || written != 0) return unlinked;
         return expectedVersion is null ? type.NotFound() : ActionOutcome.Refused(stale);
     }
@@ -204,10 +222,12 @@ public static partial class RecordWrites
     }
 
     /// <summary>
-    /// The steps of <see cref="AfterStatusMoveSteps"/> after a workflow wrote a record's new status (<paramref name="before"/> and <paramref name="after"/>: the row before and after the move): the
-    /// computed fields are worked out again and written when they changed, then the rollups of the parents; no save rule. Null when done, else the refusal of a computed value that does not fit.
+    /// The steps of <see cref="AfterStatusMoveSteps"/> after a workflow wrote a record's new status (<paramref name="before"/> and <paramref name="after"/>:
+    /// the row before and after the move): the computed fields are worked out again and written when they changed, then the rollups of the parents; no save
+    /// rule. Null when done, else the refusal of a computed value that does not fit.
     /// </summary>
-    public static async Task<ActionOutcome?> AfterStatusMoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> before, Dictionary<string, object?> after,
+    public static async Task<ActionOutcome?> AfterStatusMoveAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+        IReadOnlyDictionary<string, object?> before, Dictionary<string, object?> after,
         string? userName, CancellationToken ct)
     {
         foreach (var step in AfterStatusMoveSteps)
@@ -229,8 +249,10 @@ public static partial class RecordWrites
     }
 
     /// <summary>The defaults for what the post left empty: the action's own (<c>defaults</c>), then the record type's, then each field's.</summary>
-    /// <remarks><paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c> (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
-    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, int? employee = null, int? userId = null, string? fullName = null)
+    /// <remarks><paramref name="employee"/> is the signed-in user's employee id, the value of the default <c>"$employee"</c>
+    /// (<see cref="RecordValues.EmployeeDefault"/>).</remarks>
+    internal static ActionOutcome? ApplyDefaults(RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName,
+        int? employee = null, int? userId = null, string? fullName = null)
     {
         bool Empty(string name) => row.GetValueOrDefault(name) is null or "";
         foreach (var (name, v) in DefaultsOf(parameters).Where(d => Empty(d.Key)))
@@ -247,13 +269,15 @@ public static partial class RecordWrites
     }
 
     /// <summary>The <see cref="Defaults"/> step: what the defaults ask about the signed-in user is read before, and only what they ask.</summary>
-    private static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordType type, JsonObject? parameters, Dictionary<string, object?> row, string? userName, CancellationToken ct)
+    private static async Task<ActionOutcome?> ApplyDefaultsAsync(PEMSDbContext db, RecordType type, JsonObject? parameters, Dictionary<string, object?> row,
+        string? userName, CancellationToken ct)
     {
         var employee = AsksEmployee(type, parameters) ? await ModelFlowActors.EmployeeOfAsync(db, userName, ct) : null;
         var userId = Asks(DefaultsOf(parameters), RecordValues.UserIdDefault) && !string.IsNullOrEmpty(userName)
             ? await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct)
             : null;
-        var fullName = Asks(DefaultsOf(parameters), UserFullName) ? (await FlowUser.WithNameAsync(db, FlowUser.Of(userName, []), ct)).FullName ?? userName : null;
+        var fullName = Asks(DefaultsOf(parameters), UserFullName) ? (await FlowUser.WithNameAsync(db, FlowUser.Of(userName, []), ct)).FullName ?? userName
+            : null;
         return ApplyDefaults(type, parameters, row, userName, employee, userId, fullName);
     }
 
@@ -262,26 +286,29 @@ public static partial class RecordWrites
     /// <summary>Whether one of the defaults is this token, so what it stands for is read once, and only then.</summary>
     private static bool Asks(JsonObject? defaults, string token) => (defaults ?? []).Any(d => Str(d.Value) == token);
 
-    /// <summary>The field names of an action default <c>"$field:a|b"</c> (the value of another field of the new row: the first that is not empty, in the order of
-    /// the action's defaults); null for any other default.</summary>
+    /// <summary>The field names of an action default <c>"$field:a|b"</c> (the value of another field of the new row: the first that is not empty, in the order
+    /// of the action's defaults); null for any other default.</summary>
     public static string[]? FieldDefault(string? value)
         => value is { Length: > 7 } && value.StartsWith("$field:", StringComparison.Ordinal)
             ? value[7..].Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             : null;
 
-    /// <summary>Whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once, and only then.</summary>
+    /// <summary>Whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once,
+    /// and only then.</summary>
     public static bool AsksEmployee(RecordType type, JsonObject? parameters)
         => Asks(DefaultsOf(parameters), RecordValues.EmployeeDefault) || Asks(type.Defaults, RecordValues.EmployeeDefault)
             || type.Fields.Any(f => Str(f.Default) == RecordValues.EmployeeDefault);
 
-    /// <summary>The default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks it.</summary>
+    /// <summary>The default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks
+    /// it.</summary>
     public const string UserFullName = "$userFullName";
 
     /// <summary>A converted default, or null when it does not fit (the definition check reports it).</summary>
     internal static object? Fitting(object? value) => value is EntityJson.NotConvertible ? null : value;
 
     /// <summary>A model with a workflow starts in its initial status, whatever was posted; And in the status row of a flow with rows.</summary>
-    private static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow? flow, RecordType type, Dictionary<string, object?> row, string? userName, CancellationToken ct)
+    private static async Task<ActionOutcome?> SetInitialAsync(IServiceProvider services, PEMSDbContext db, ModelFlow? flow, RecordType type,
+        Dictionary<string, object?> row, string? userName, CancellationToken ct)
     {
         if (flow is null) return null;
         ModelFlows.SetInitial(flow, type, row);
@@ -292,7 +319,9 @@ public static partial class RecordWrites
     /// the start of the new row in the workflow history (from nothing to the initial status). And the entry into the initial status (its task, a
     /// responsible status's candidates); a Failed entry refuses, which undoes the create.
     /// </summary>
-    private static Task<ActionOutcome?> HistoryAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type, Dictionary<string, object?> row, string? userName,
+    private static Task<ActionOutcome?> HistoryAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
+        Dictionary<string, object?> row, string? userName,
         IReadOnlyCollection<string> roles, CancellationToken ct)
-        => ModelFlows.StartedAsync(services, db, flow, type, row, new ActionInvocation(new Dictionary<string, string?>(), CultureInfo.CurrentUICulture.Name, roles, userName), ct);
+        => ModelFlows.StartedAsync(services, db, flow, type, row,
+            new ActionInvocation(new Dictionary<string, string?>(), CultureInfo.CurrentUICulture.Name, roles, userName), ct);
 }

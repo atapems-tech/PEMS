@@ -9,17 +9,19 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// The labels of lookup fields in read rows (shared by the record grid and, the record aggregate). A data source lists
-/// <c>"lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ]</c>: every row gets a column <c>name</c> with the <c>label</c> of the row
-/// its lookup field <c>field</c> points to. The target is a model (read with its own rights; a row of it the user may not see gives no label). A value that is not a row id gives no label. A lookup may also name a
-/// <c>choice</c> field (the title, or <c>label</c>, of the option row of its value list whose <c>code</c> is the value) or a <c>status</c> field (the stage name of its workflow); for these
-/// <c>label</c> is optional and a value without a label shows itself.
+/// <c>"lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ]</c>: every row gets a column <c>name</c> with the <c>label</c> of the
+/// row its lookup field <c>field</c> points to. The target is a model (read with its own rights; a row of it the user may not see gives no label). A value that
+/// is not a row id gives no label. A lookup may also name a <c>choice</c> field (the title, or <c>label</c>, of the option row of its value list whose
+/// <c>code</c> is the value) or a <c>status</c> field (the stage name of its workflow); for these <c>label</c> is optional and a value without a label shows
+/// itself.
 /// the label of a lookup may be a template over the target (<c>"{first-name} {last-name}"</c>; <see cref="EntityLabel"/>'s
-/// rule for an empty part) or one per language (<c>{ "fa": "{NameFa}", "en": "{NameEn}" }</c>); <c>"columns": { "statusCategory": "category" }</c> reads more columns of the target row (with the
-/// target's rights), and <c>"visibleAs": "otherVisible"</c> adds a yes/no column that is false when the target row exists and the reader may not see it.
-/// the two words of the entity grid's lookups: <c>"labelAccess": "grid"</c> reads the label and the columns of a lookup (nothing else of the target) under the permission of the
-/// source, not under the target's own rights and row access; <c>"from": "groupId", "target": "team.group"</c> in place of <c>field</c> labels a row two steps away: the id is the value an
-/// earlier lookup of the list gave (its name or one of its <c>columns</c>), and <c>target</c> says of which model. <c>from</c> may also name a field of the rows
-/// that holds a plain id (a record of any kind, with the kind in another field): one lookup per kind, and the reader of the rows takes the one of its kind.
+/// rule for an empty part) or one per language (<c>{ "fa": "{NameFa}", "en": "{NameEn}" }</c>); <c>"columns": { "statusCategory": "category" }</c> reads more
+/// columns of the target row (with the target's rights), and <c>"visibleAs": "otherVisible"</c> adds a yes/no column that is false when the target row exists
+/// and the reader may not see it. the two words of the entity grid's lookups: <c>"labelAccess": "grid"</c> reads the label and the columns of a lookup (nothing
+/// else of the target) under the permission of the source, not under the target's own rights and row access; <c>"from": "groupId", "target": "team.group"</c>
+/// in place of <c>field</c> labels a row two steps away: the id is the value an earlier lookup of the list gave (its name or one of its <c>columns</c>), and
+/// <c>target</c> says of which model. <c>from</c> may also name a field of the rows that holds a plain id (a record of any kind, with the kind in another
+/// field): one lookup per kind, and the reader of the rows takes the one of its kind.
 /// </summary>
 public static class RecordLookups
 {
@@ -31,17 +33,20 @@ public static class RecordLookups
     /// <summary>True for a lookup that names the source's permission as the right of its label.</summary>
     public static bool UnderGrid(JsonObject lookup) => Str(lookup["labelAccess"]) == GridAccess;
 
-    /// <summary>The lookup field a row's label comes through: the record type's own <c>field</c>, or for a chained lookup one made of its <c>from</c> column and <c>target</c>.</summary>
+    /// <summary>The lookup field a row's label comes through: the record type's own <c>field</c>, or for a chained lookup one made of its <c>from</c> column
+    /// and <c>target</c>.</summary>
     public static RecordField? SourceOf(RecordType type, JsonObject lookup)
         => Str(lookup["from"]) is { } from
             ? new RecordField(from, "lookup", null, false, 18, 2, false, false, Str(lookup["target"]), null, null, null, null, null)
             : type.Field(Str(lookup["field"]));
 
     /// <summary>A label of a lookup: a field of the target record type, or a readable property of a platform entity such as Name.</summary>
-    public static readonly System.Text.RegularExpressions.Regex Label = new("^[A-Za-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    public static readonly System.Text.RegularExpressions.Regex Label = new("^[A-Za-z][A-Za-z0-9]{0,63}$",
+        System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>The name of a column a lookup adds (<c>columns</c>, <c>visibleAs</c>).</summary>
-    public static readonly System.Text.RegularExpressions.Regex ColumnName = new("^[A-Za-z][A-Za-z0-9]{0,63}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    public static readonly System.Text.RegularExpressions.Regex ColumnName = new("^[A-Za-z][A-Za-z0-9]{0,63}$",
+        System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>The most columns of the target one lookup reads.</summary>
     public const int MaxColumns = 10;
@@ -65,15 +70,18 @@ public static class RecordLookups
     /// <summary>A label is a name, or a template with at least one placeholder, every one a name, and no stray brace.</summary>
     public static bool IsLabel(string? label)
         => label is not null && (!EntityLabel.IsTemplate(label) ? IsName(label)
-            : label.Length <= 200 && Part.IsMatch(label) && Part.Matches(label).All(m => IsName(m.Groups[1].Value)) && !Part.Replace(label, "").Any(c => c is '{' or '}'));
+            : label.Length <= 200 && Part.IsMatch(label) && Part.Matches(label).All(m => IsName(m.Groups[1].Value))
+                && !Part.Replace(label, "").Any(c => c is '{' or '}'));
 
-    /// <summary>The label of a lookup for the reader: the text, or the one of the reader's language of <c>{ fa, en }</c> (the other when that one is missing).</summary>
+    /// <summary>The label of a lookup for the reader: the text, or the one of the reader's language of <c>{ fa, en }</c> (the other when that one is
+    /// missing).</summary>
     public static string LabelFor(JsonNode? label, string? culture)
         => label is JsonObject byLanguage
             ? (IsPersian(culture) ? Str(byLanguage["fa"]) ?? Str(byLanguage["en"]) : Str(byLanguage["en"]) ?? Str(byLanguage["fa"])) ?? ""
             : Str(label) ?? "";
 
-    /// <summary>The text of a template label over the values of a target row (the rule of <see cref="EntityLabel.Format"/>: an empty part drops itself and its joining text).</summary>
+    /// <summary>The text of a template label over the values of a target row (the rule of <see cref="EntityLabel.Format"/>: an empty part drops itself and its
+    /// joining text).</summary>
     public static string? Compose(string label, Func<string, object?> value)
     {
         // a slug is not a placeholder name of EntityLabel (a dash), so the placeholders are numbered for it
@@ -86,16 +94,22 @@ public static class RecordLookups
     /// <summary>The most distinct ids labelled in one read.</summary>
     public const int MaxIds = 500;
 
-    /// <summary>Checks <c>parameters.lookups</c>: each names a field among <paramref name="fields"/> (<paramref name="among"/> says which list, for the message).</summary>
+    /// <summary>Checks <c>parameters.lookups</c>: each names a field among <paramref name="fields"/> (<paramref name="among"/> says which list, for the
+    /// message).</summary>
     public static void Check(JsonObject? parameters, IEnumerable<string> fields, string among, List<DefinitionFieldError> errors)
     {
         if (parameters?["lookups"] is not { } node) return;
         if (node is not JsonArray lookups) { errors.WrongType("/lookups", "lookups is a list."); return; }
         for (var i = 0; i < lookups.Count; i++)
-            // label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked when it runs)
-            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(Str(l["name"])) || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(Str(l["field"]) ?? "")))
+            // label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked
+            // when it runs)
+            if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(Str(l["name"]))
+                || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(Str(l["field"]) ?? "")))
                 || (l["label"] is { } lb && !IsLabelNode(lb)))   // a slug labels from a model; A template, or one per language
-                errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type", $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or status field) }}."));
+                errors.Add(new($"/lookups/{i}", "wrong-lookup", "Def_Err_Type",
+                    $"A lookup is {{ name, field (a lookup, choice or status field among the {among}), label (a field of the target, or a readable property of "
+                    + $"a platform entity, or a template of them such as \"{{FirstName}} {{LastName}}\", or {{ fa, en }} of these; optional for a choice or "
+                    + $"status field) }}."));
             else
             {
                 errors.ExpectOnly(l, LookupProperties, $"/lookups/{i}", "a property of a lookup");
@@ -103,27 +117,35 @@ public static class RecordLookups
                 if (l["from"] is { } fromNode)
                 {
                     // or the id of the row itself (another model or entity over the same table)
-                    var given = lookups.Take(i).OfType<JsonObject>().SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(Str(e["name"]))).Append("id");
+                    var given = lookups.Take(i).OfType<JsonObject>()
+                        .SelectMany(e => ((e["columns"] as JsonObject)?.Select(c => (string?)c.Key) ?? []).Append(Str(e["name"]))).Append("id");
                     // or a plain id field
                     if (l["field"] is not null || Str(fromNode) is not { } from || !given.Contains(from, StringComparer.Ordinal) && !fields.Contains(from))
-                        errors.UnknownField($"/lookups/{i}/from", "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is the id of the row to label; it is given in place of field.");
+                        errors.UnknownField($"/lookups/{i}/from",
+                            "from names an earlier lookup of this list, one of its columns, id (the row itself), or a field among the fields, whose value is "
+                            + "the id of the row to label; it is given in place of field.");
                     if (l["label"] is null) errors.Required($"/lookups/{i}/label", "A lookup with from names its label.");
                 }
                 var namesTarget = Str(l["target"]) is { } target && RecordSql.IsTypeKey(target);
                 if (l["from"] is null ? l["target"] is not null && !RecordLookupTree.Names(l) : !namesTarget)
-                    errors.WrongType($"/lookups/{i}/target", "target is a model (module.model), with from: what the value of from is the id of; with field only next to path: the model of the tree.");
+                    errors.WrongType($"/lookups/{i}/target",
+                        "target is a model (module.model), with from: what the value of from is the id of; with field only next to path: the model of the tree.");
                 if (l["labelAccess"] is { } access && Str(access) != GridAccess)
-                    errors.WrongType($"/lookups/{i}/labelAccess", "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");
+                    errors.WrongType($"/lookups/{i}/labelAccess",
+                        "labelAccess is \"grid\": the label and the columns are read under the permission of the source.");
                 // the target model is read under this permission
                 RecordAccess.CheckPermission(l[RecordAccess.Permission], $"/lookups/{i}/permission", errors);
                 // more columns of the target row, and the yes/no column of a target the reader may not see
                 var taken = lookups.OfType<JsonObject>().Select(x => Str(x["name"])).Concat(fields).ToList();
                 if (l["columns"] is { } columns && (columns is not JsonObject map || map.Count is 0 or > MaxColumns
                         || map.Any(c => !ColumnName.IsMatch(c.Key) || taken.Contains(c.Key, StringComparer.Ordinal) || !IsName(Str(c.Value)))))
-                    errors.Add(new($"/lookups/{i}/columns", "wrong-lookup", "Def_Err_Type", $"columns is {{ column name: a field of the target (or a readable property of a platform entity) }}, 1 to {MaxColumns}, each name a new column of the rows."));
+                    errors.Add(new($"/lookups/{i}/columns", "wrong-lookup", "Def_Err_Type",
+                        $"columns is {{ column name: a field of the target (or a readable property of a platform entity) }}, 1 to {MaxColumns}, each name a "
+                        + "new column of the rows."));
                 if (l["visibleAs"] is { } visibleAs && (!ColumnName.IsMatch(Str(visibleAs) ?? "") || taken.Contains(Str(visibleAs), StringComparer.Ordinal)
                         || (l["columns"] as JsonObject)?.ContainsKey(Str(visibleAs)!) == true))
-                    errors.Add(new($"/lookups/{i}/visibleAs", "wrong-lookup", "Def_Err_Type", "visibleAs is the name of a new column of the rows: false when the target row exists and the reader may not see it."));
+                    errors.Add(new($"/lookups/{i}/visibleAs", "wrong-lookup", "Def_Err_Type",
+                        "visibleAs is the name of a new column of the rows: false when the target row exists and the reader may not see it."));
                 RecordLookupPaths.Check(l, i, errors);   // the path of a row of a tree model
             }
     }
@@ -142,8 +164,8 @@ public static class RecordLookups
     }
 
     /// <summary>
-    /// the titles of the statuses of a model's workflow (key <c>m.x</c>, one per model) by status slug, in the reader's language: <c>{ "statuses": [ { "slug", "title": { fa, en } } ] }</c>.
-    /// Pure, so it is tested without a database.
+    /// the titles of the statuses of a model's workflow (key <c>m.x</c>, one per model) by status slug, in the reader's language: <c>{ "statuses": [ { "slug",
+    /// "title": { fa, en } } ] }</c>. Pure, so it is tested without a database.
     /// </summary>
     public static Dictionary<string, object?> StatusLabels(string? workflowPayloadJson, string? culture)
     {
@@ -157,8 +179,8 @@ public static class RecordLookups
         return labels;
     }
 
-    /// <summary>The list name a value list keeps in the shared option record type: the one <c>list</c> value all its shipped rows carry, or null when the record type
-    /// holds this list alone (its rows carry none, or several). Pure, so it is tested without a database.</summary>
+    /// <summary>The list name a value list keeps in the shared option record type: the one <c>list</c> value all its shipped rows carry, or null when the
+    /// record type holds this list alone (its rows carry none, or several). Pure, so it is tested without a database.</summary>
     public static string? ListName(string? referencePayloadJson)
     {
         if (referencePayloadJson is null || JsonNode.Parse(referencePayloadJson) is not JsonObject payload || payload["rows"] is not JsonArray rows)
@@ -179,14 +201,16 @@ public static class RecordLookups
     };
 
     /// <summary>Adds the label columns of <paramref name="lookupsJson"/> (the JSON text of the lookups parameter) to <paramref name="rows"/>.</summary>
-    public static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? lookupsJson,
+    public static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows,
+        string? lookupsJson,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         if (rows.Count == 0 || JsonNode.Parse(lookupsJson ?? "[]") is not JsonArray lookups) return;
         foreach (var l in lookups.OfType<JsonObject>())
         {
             // a label two steps away
-            if (l[RecordLookupVia.Property] is not null) { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); continue; }
+            if (l[RecordLookupVia.Property] is not null)
+                { await RecordLookupVia.ApplyAsync(services, db, type, l, rows, roles, userName, culture, ct); continue; }
             var column = Str(l["name"])!;
             var source = SourceOf(type, l);   // or the value an earlier lookup gave
             var label = LabelFor(l["label"], culture);   // one per language
@@ -206,7 +230,9 @@ public static class RecordLookups
             if (source is { Type: ModelReferences.Type })
             {
                 var texts = await ReferenceTextsAsync(services, db, source, rows, roles, userName, culture, ct);
-                foreach (var row in rows) row[column] = row.GetValueOrDefault(source.Name) is string value ? texts.GetValueOrDefault(ModelReferences.Parse(value)?.ToString() ?? value) : null;
+                foreach (var row in rows)
+                    row[column] = row.GetValueOrDefault(source.Name) is string value
+                        ? texts.GetValueOrDefault(ModelReferences.Parse(value)?.ToString() ?? value) : null;
                 continue;
             }
             // the names of the ids of a link list that names its target
@@ -228,7 +254,8 @@ public static class RecordLookups
     }
 
     /// <summary>The label of a plain field of the target; a field the reader may not read gives none.</summary>
-    private static async Task PlainAsync(IServiceProvider services, PEMSDbContext db, RecordField source, JsonObject l, string column, string label, IReadOnlyList<int> ids,
+    private static async Task PlainAsync(IServiceProvider services, PEMSDbContext db, RecordField source, JsonObject l, string column, string label,
+        IReadOnlyList<int> ids,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
@@ -240,7 +267,8 @@ public static class RecordLookups
     }
 
     /// <summary>The titles of the rows a reference names, one read per target model, each with its own read rights and row access.</summary>
-    private static async Task<Dictionary<string, object?>> ReferenceTextsAsync(IServiceProvider services, PEMSDbContext db, RecordField source, IReadOnlyList<Dictionary<string, object?>> rows,
+    private static async Task<Dictionary<string, object?>> ReferenceTextsAsync(IServiceProvider services, PEMSDbContext db, RecordField source,
+        IReadOnlyList<Dictionary<string, object?>> rows,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var texts = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -248,7 +276,8 @@ public static class RecordLookups
         {
             var readIds = targetIds.Take(MaxIds).ToList();
             Dictionary<int, object?>? found = null;
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } referenced && await RecordAccess.CanReadAsync(services, referenced, roles, ct))
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(target, ct) is { } referenced
+                && await RecordAccess.CanReadAsync(services, referenced, roles, ct))
             {
                 var title = referenced.TitleField ?? "id";
                 if (referenced.Field(title)?.CanRead(roles) != false) found = await LabelsAsync(db, referenced, title, readIds, roles, userName, culture, ct);
@@ -258,8 +287,10 @@ public static class RecordLookups
         return texts;
     }
 
-    /// <summary>The text of each value: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's language.</summary>
-    private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordField source, string label,
+    /// <summary>The text of each value: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's
+    /// language.</summary>
+    private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
+        RecordField source, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
         if (source.Type == "status")   // the statuses of the flow of the record
@@ -275,10 +306,12 @@ public static class RecordLookups
 
     private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The labels of choice values. The field's value list (a reference-data definition) names the option record type; the option whose <c>code</c> is the value
-    /// gives its <paramref name="label"/> field (by default the title field, the Persian twin for a Persian reader). A record type shared by several lists is narrowed by its <c>list</c> field.
-    /// Inactive options still label old values; a reader without the read right of the options gets the values themselves.</summary>
-    private static async Task<Dictionary<string, object?>> ChoiceLabelsAsync(IServiceProvider services, PEMSDbContext db, RecordField source, string label, IReadOnlyList<string> values,
+    /// <summary>The labels of choice values. The field's value list (a reference-data definition) names the option record type; the option whose <c>code</c> is
+    /// the value gives its <paramref name="label"/> field (by default the title field, the Persian twin for a Persian reader). A record type shared by several
+    /// lists is narrowed by its <c>list</c> field. Inactive options still label old values; a reader without the read right of the options gets the values
+    /// themselves.</summary>
+    private static async Task<Dictionary<string, object?>> ChoiceLabelsAsync(IServiceProvider services, PEMSDbContext db, RecordField source, string label,
+        IReadOnlyList<string> values,
         IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
         var labels = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -295,20 +328,24 @@ public static class RecordLookups
         var where = $"{RecordSql.Column(options, "code")} IN ({RecordDb.Marks(values)})";
         if (options.Field("list") is not null && ListName(listJson) is { } name)
             where += $" AND {RecordSql.Column(options, "list")} = {RecordDb.Param(p, name)}";
-        var found = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} ORDER BY [IsActive] DESC, [Id];", p, ["code", "label"], ct);
+        var found = await RecordDb.RowsAsync(db,
+            $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} "
+            + "ORDER BY [IsActive] DESC, [Id];", p, ["code", "label"], ct);
         foreach (var f in found) labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f["label"]));
         return labels;
     }
 
     // the label (a template or a name), the extra columns and the visible flag of one lookup, from one read of the target rows
-    private static async Task WideAsync(IServiceProvider services, PEMSDbContext db, RecordField source, JsonObject lookup, string column, string label, IReadOnlyList<int> ids,
+    private static async Task WideAsync(IServiceProvider services, PEMSDbContext db, RecordField source, JsonObject lookup, string column, string label,
+        IReadOnlyList<int> ids,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var columns = (lookup["columns"] as JsonObject)?.ToDictionary(c => c.Key, c => Str(c.Value)!, StringComparer.Ordinal) ?? [];
         var visibleAs = Str(lookup["visibleAs"]);
         var labelNames = Names(label);
         var target = await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct);
-        if (target is null || labelNames.Concat(columns.Values).Any(n => !IsPath(n) && RecordFields.Of(target, n) is null)) throw new GridQueryException($"The lookup '{column}' is not set up.");
+        if (target is null || labelNames.Concat(columns.Values).Any(n => !IsPath(n) && RecordFields.Of(target, n) is null))
+            throw new GridQueryException($"The lookup '{column}' is not set up.");
         // null: the reader may not read them. The columns may need a right the label does not (labelWith: model)
         async Task<Dictionary<int, Dictionary<string, object?>>?> ReadAsync(IReadOnlyList<string> names, IReadOnlyList<string> asked)
         {
@@ -325,18 +362,21 @@ public static class RecordLookups
     }
 
     /// <summary>
-    /// writes the columns of one lookup into the rows. <paramref name="labelRows"/> and <paramref name="columnRows"/> hold the target rows the reader may see (null: the
-    /// reader may not read them at all), <paramref name="existing"/> the target rows that exist. A target the reader may not see gives no label and no column, and false in the visible column;
-    /// a row without a target, or with one that does not exist, has nothing hidden (true). Pure.
+    /// writes the columns of one lookup into the rows. <paramref name="labelRows"/> and <paramref name="columnRows"/> hold the target rows the reader may see
+    /// (null: the reader may not read them at all), <paramref name="existing"/> the target rows that exist. A target the reader may not see gives no label and
+    /// no column, and false in the visible column; a row without a target, or with one that does not exist, has nothing hidden (true). Pure.
     /// </summary>
-    public static void Fill(IReadOnlyList<Dictionary<string, object?>> rows, string field, string column, string label, IReadOnlyDictionary<string, string> columns, string? visibleAs,
-        IReadOnlyDictionary<int, Dictionary<string, object?>>? labelRows, IReadOnlyDictionary<int, Dictionary<string, object?>>? columnRows, IReadOnlySet<int>? existing)
+    public static void Fill(IReadOnlyList<Dictionary<string, object?>> rows, string field, string column, string label,
+        IReadOnlyDictionary<string, string> columns, string? visibleAs,
+        IReadOnlyDictionary<int, Dictionary<string, object?>>? labelRows, IReadOnlyDictionary<int, Dictionary<string, object?>>? columnRows,
+            IReadOnlySet<int>? existing)
     {
         foreach (var row in rows)
         {
             var id = Id(row.GetValueOrDefault(field));
             var found = id is { } key ? labelRows?.GetValueOrDefault(key) : null;
-            row[column] = found is null ? null : EntityLabel.IsTemplate(label) ? Compose(label, n => found.GetValueOrDefault(n)) : found.GetValueOrDefault(label);
+            row[column] = found is null ? null : EntityLabel.IsTemplate(label) ? Compose(label, n => found.GetValueOrDefault(n))
+                : found.GetValueOrDefault(label);
             var extra = id is { } columnKey ? columnRows?.GetValueOrDefault(columnKey) : null;
             foreach (var (name, from) in columns) row[name] = extra?.GetValueOrDefault(from);
             if (visibleAs is not null) row[visibleAs] = !(id is { } seen && existing?.Contains(seen) == true && labelRows?.ContainsKey(seen) != true);
@@ -344,16 +384,19 @@ public static class RecordLookups
     }
 
     /// <summary>The read of several fields of the target rows the reader may see (the row access of the target, as a plain label).</summary>
-    public static (string Sql, List<object?> Parameters) ValuesSql(RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture)
+    public static (string Sql, List<object?> Parameters) ValuesSql(RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids,
+        IReadOnlyCollection<string> roles, string? userName, string culture)
     {
         var p = ids.Cast<object?>().ToList();
         var visible = RecordRowAccess.AndCondition(target, roles, userName, p);
         var id = RecordSql.Sys(target, "id");
-        var columns = names.Select(n => IsPath(n) ? LookupTargets.Sql(target, n.Split('.')[0], n.Split('.')[1]) ?? "NULL" : RecordFields.Shown(target, n, culture)).Prepend(id);
+        var columns = names.Select(n => IsPath(n) ? LookupTargets.Sql(target, n.Split('.')[0], n.Split('.')[1]) ?? "NULL"
+            : RecordFields.Shown(target, n, culture)).Prepend(id);
         return ($"SELECT {string.Join(", ", columns)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)}){visible};", p);
     }
 
-    internal static async Task<Dictionary<int, Dictionary<string, object?>>> ValuesAsync(PEMSDbContext db, RecordType target, IReadOnlyList<string> names, IReadOnlyList<int> ids,
+    internal static async Task<Dictionary<int, Dictionary<string, object?>>> ValuesAsync(PEMSDbContext db, RecordType target, IReadOnlyList<string> names,
+        IReadOnlyList<int> ids,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var values = new Dictionary<int, Dictionary<string, object?>>();
@@ -368,11 +411,13 @@ public static class RecordLookups
     {
         if (ids.Count == 0) return [];
         var id = RecordSql.Sys(target, "id");
-        var found = await RecordDb.RowsAsync(db, $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)});", ids.Cast<object?>().ToList(), ["id"], ct);
+        var found = await RecordDb.RowsAsync(db, $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)});",
+            ids.Cast<object?>().ToList(), ["id"], ct);
         return [.. found.Select(f => (int)f["id"]!)];
     }
 
-    internal static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
+    internal static async Task<Dictionary<int, object?>> LabelsAsync(PEMSDbContext db, RecordType target, string label, IReadOnlyList<int> ids,
+        IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
         var labels = new Dictionary<int, object?>();
         if (ids.Count == 0) return labels;

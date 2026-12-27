@@ -10,17 +10,20 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-// value lists and sample records of a module as reference data. A reference-data definition with "recordType" writes its rows into that record type's table, by the same rule as the
-// platform lists (ReferenceDataSync.Plan): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns or edited is never written; a row the product stopped
-// shipping is made inactive, never deleted. The row key is the record's RecordKey; what the product wrote is remembered in ReferenceDataRowStates. A lookup value may name the RecordKey of the target row
-// ("categoryId": "HAND"); it is stored as that row's Id. A list with "sample": true is synthetic demo data and is applied only where Definitions:Samples:Apply is true (demo, UAT, development).
-// "recordType" may be a model m.x: the same path writes into [m].[x], keyed by the model's unique field (the definition's "keyField", else the model's only unique field) instead
-// of RecordKey (or by its system column record-key when "keyField" names it), with the model's system columns; a lookup value names the key of the target row the same way (RecordKey of a record type, the unique field of a model).
+// value lists and sample records of a module as reference data. A reference-data definition with "recordType" writes its rows into that record type's table, by
+// the same rule as the platform lists (ReferenceDataSync.Plan): the product's rows are inserted and, while nobody edited them, updated; a row the customer owns
+// or edited is never written; a row the product stopped shipping is made inactive, never deleted. The row key is the record's RecordKey; what the product wrote
+// is remembered in ReferenceDataRowStates. A lookup value may name the RecordKey of the target row ("categoryId": "HAND"); it is stored as that row's Id. A
+// list with "sample": true is synthetic demo data and is applied only where Definitions:Samples:Apply is true (demo, UAT, development).
+// "recordType" may be a model m.x: the same path writes into [m].[x], keyed by the model's unique field (the definition's "keyField", else the model's only
+// unique field) instead of RecordKey (or by its system column record-key when "keyField" names it), with the model's system columns; a lookup value names the
+// key of the target row the same way (RecordKey of a record type, the unique field of a model).
 
-// the seed inputs of a list that writes into a model (ReferenceDataKind.Options): retire (the field that switches a row off), defaults (insert only), ensure (rows that must exist
-// first), legacy (the list key and value names the rows were remembered under, so an unedited row stays the product's), addMissing (rows only added, matched by field values), and per row fill (only
-// empty fields) and links (link-list fields, added after every list is applied). A field with sanitize: rich-text is cleaned before it is compared or written. An adopted model is written through
-// the record engine's insert (stamps, side rows, links), its side-row fields through RecordSideRows.
+// the seed inputs of a list that writes into a model (ReferenceDataKind.Options): retire (the field that switches a row off), defaults (insert only), ensure
+// (rows that must exist first), legacy (the list key and value names the rows were remembered under, so an unedited row stays the product's), addMissing (rows
+// only added, matched by field values), and per row fill (only empty fields) and links (link-list fields, added after every list is applied). A field with
+// sanitize: rich-text is cleaned before it is compared or written. An adopted model is written through the record engine's insert (stamps, side rows, links),
+// its side-row fields through RecordSideRows.
 
 public static partial class RecordReferenceDataApplier
 {
@@ -30,8 +33,9 @@ public static partial class RecordReferenceDataApplier
     public const string KeyPrefix = "key:";
 
     /// <summary>
-    /// a list that writes into a record type of another module (its key does not start with the record type's module prefix, as <c>erm-risk-indicators</c> writing into
-    /// <c>indicators-indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first. Order: shipped before samples, own before foreign, then by key.
+    /// a list that writes into a record type of another module (its key does not start with the record type's module prefix, as <c>erm-risk-indicators</c>
+    /// writing into <c>indicators-indicator</c>) is applied after the lists of that module, so the option lists its rows name exist first. Order: shipped
+    /// before samples, own before foreign, then by key.
     /// </summary>
     public static bool IsForeign(string listKey, string recordTypeKey)
     {
@@ -42,11 +46,13 @@ public static partial class RecordReferenceDataApplier
         return !listKey.StartsWith(prefix, StringComparison.Ordinal);
     }
 
-    /// <summary>What keeps the rows of a list from being written to the type: a field it does not have, or a text without its Persian twin; null when nothing does.</summary>
+    /// <summary>What keeps the rows of a list from being written to the type: a field it does not have, or a text without its Persian twin; null when nothing
+    /// does.</summary>
     private static string? Unfit(RecordType type, string? key, IReadOnlyList<ShippedRow> rows, SeedOptions options)
     {
         var isActive = RecordSql.SystemName(type, "isActive");
-        var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys).Concat(options.RetireField is null ? [] : [options.RetireField]);
+        var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys)
+            .Concat(options.RetireField is null ? [] : [options.RetireField]);
         if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
             return $"'{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}.";
         if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
@@ -60,7 +66,8 @@ public static partial class RecordReferenceDataApplier
     }
 
     /// <summary>One step of the plan for a list whose rows have a key.</summary>
-    private static async Task StepAsync(PEMSDbContext db, RecordType type, string key, string list, RowPlan step, ShippedRow? row, IReadOnlyDictionary<string, string?> defaults, SeedOptions options,
+    private static async Task StepAsync(PEMSDbContext db, RecordType type, string key, string list, RowPlan step, ShippedRow? row,
+        IReadOnlyDictionary<string, string?> defaults, SeedOptions options,
         Dictionary<string, PEMS.Domain.Entities.ReferenceDataRowState> states, List<string> problems, CancellationToken ct)
     {
         switch (step.Action)
@@ -77,7 +84,8 @@ public static partial class RecordReferenceDataApplier
                 if (!states.ContainsKey(step.Key)) ReferenceDataApplier.Remember(db, states, list, row!);
                 break;
             case RowAction.UpstreamChanged:
-                problems.Add(InstallNote.Kept($"reference-data {list}: row {step.Key} was changed by the customer and is kept ({string.Join(", ", step.ChangedFields)})."));
+                problems.Add(InstallNote.Kept($"reference-data {list}: row {step.Key} was changed by the customer and is kept "
+                    + $"({string.Join(", ", step.ChangedFields)})."));
                 break;
             case RowAction.Retire:
                 await RetireAsync(db, type, key, step.Key, options, ct);
@@ -85,8 +93,10 @@ public static partial class RecordReferenceDataApplier
         }
     }
 
-    /// <summary>The shipped values as the table stores them (a lookup by row key resolved to the target's Id), so a comparison never fails on "1" against "1.0".</summary>
-    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, ShippedRow row, List<string> problems, string list, CancellationToken ct)
+    /// <summary>The shipped values as the table stores them (a lookup by row key resolved to the target's Id), so a comparison never fails on "1" against
+    /// "1.0".</summary>
+    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type,
+        ShippedRow row, List<string> problems, string list, CancellationToken ct)
     {
         var values = new SortedDictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (name, shipped) in row.Values)
@@ -100,7 +110,10 @@ public static partial class RecordReferenceDataApplier
                 var target = await registry.GetAsync(field.Target, ct);
                 // a model with no unique field: its record-key
                 var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));
-                var id = targetKey is null ? null : await RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Sys(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;", [KeyValue(target!, targetKey, text)], ct);
+                var id = targetKey is null ? null
+                    : await RecordDb.ScalarAsync(db,
+                    $"SELECT {RecordSql.Sys(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;",
+                    [KeyValue(target!, targetKey, text)], ct);
                 if (id is null) problems.Add($"reference-data {list}: row {row.Key}: '{text}' is not a row key of {field.Target}.");
                 values[name] = id is null ? null : Canon(id);
                 continue;
@@ -112,8 +125,10 @@ public static partial class RecordReferenceDataApplier
         return values;
     }
 
-    /// <summary>A shipped row cleaned the way a write of the model cleans it: the fields with sanitize: rich-text go through the sanitizer (so an unchanged row compares equal to what was stored).</summary>
-    private static IReadOnlyDictionary<string, string?> Clean(RecordType type, PEMS.Application.Interfaces.IRichTextSanitizerService? sanitizer, IReadOnlyDictionary<string, string?> values)
+    /// <summary>A shipped row cleaned the way a write of the model cleans it: the fields with sanitize: rich-text go through the sanitizer (so an unchanged row
+    /// compares equal to what was stored).</summary>
+    private static IReadOnlyDictionary<string, string?> Clean(RecordType type, PEMS.Application.Interfaces.IRichTextSanitizerService? sanitizer,
+        IReadOnlyDictionary<string, string?> values)
     {
         if (sanitizer is null || !type.Fields.Any(f => f.Sanitize == "rich-text")) return values;
         var bag = values.AsRoot();
@@ -121,14 +136,18 @@ public static partial class RecordReferenceDataApplier
         return new SortedDictionary<string, string?>(bag.ToDictionary(v => v.Key, v => v.Value as string, StringComparer.Ordinal), StringComparer.Ordinal);
     }
 
-    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalFillAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, IReadOnlyDictionary<string, string?> fill, string key, List<string> problems, string list, CancellationToken ct)
+    private static async Task<IReadOnlyDictionary<string, string?>> CanonicalFillAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type,
+        IReadOnlyDictionary<string, string?> fill, string key, List<string> problems, string list, CancellationToken ct)
         => fill.Count == 0 ? fill : await CanonicalAsync(db, registry, type, new ShippedRow(key, DataOwners.Platform, fill), problems, list, ct);
 
-    private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string keyName, string list, IReadOnlyList<string> names, SeedOptions options, IReadOnlySet<string> shippedKeys, CancellationToken ct)
+    private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string keyName, string list,
+        IReadOnlyList<string> names, SeedOptions options, IReadOnlySet<string> shippedKeys, CancellationToken ct)
     {
         var flag = options.RetireField ?? RecordSql.SystemName(type, "isActive");
         var columns = names.Concat(options.Legacy?.Names.Keys ?? []).Append(keyName).Append(flag).Distinct(StringComparer.Ordinal).ToList();
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, keyName)} IS NOT NULL;", [], columns, ct);
+        var rows = await RecordDb.RowsAsync(db,
+            $"SELECT {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE "
+            + $"{RecordSql.Column(type, keyName)} IS NOT NULL;", [], columns, ct);
         var states = (await db.ReferenceDataRowStates.Where(s => s.ListKey == list).ToListAsync(ct)).ToDictionary(s => s.RowKey, StringComparer.Ordinal);
         if (options.Legacy is { } legacy) await RebaseAsync(db, registry, type, list, legacy, names, rows, keyName, shippedKeys, states, ct);
         return rows.Select(r =>
@@ -144,11 +163,13 @@ public static partial class RecordReferenceDataApplier
     }
 
     /// <summary>
-    /// The rows the list moved from <c>legacy.list</c>: for each shipped row that has a state there and none here, the stored row is put in the shape the old list fingerprinted (<c>legacy.names</c>: slug to old
-    /// name; <c>legacy.keys</c>: lookups as the key of their target; an empty text as nothing). Equal to the old fingerprint: nobody edited it, so it is remembered under this list with the fingerprint of its
-    /// values here (the next change of the product reaches it). Not equal: remembered as edited. The old state is removed either way.
+    /// The rows the list moved from <c>legacy.list</c>: for each shipped row that has a state there and none here, the stored row is put in the shape the old
+    /// list fingerprinted (<c>legacy.names</c>: slug to old name; <c>legacy.keys</c>: lookups as the key of their target; an empty text as nothing). Equal to
+    /// the old fingerprint: nobody edited it, so it is remembered under this list with the fingerprint of its values here (the next change of the product
+    /// reaches it). Not equal: remembered as edited. The old state is removed either way.
     /// </summary>
-    private static async Task RebaseAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string list, SeedLegacy legacy, IReadOnlyList<string> names, List<Dictionary<string, object?>> rows, string keyName,
+    private static async Task RebaseAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string list, SeedLegacy legacy,
+        IReadOnlyList<string> names, List<Dictionary<string, object?>> rows, string keyName,
         IReadOnlySet<string> shippedKeys, Dictionary<string, ReferenceDataRowState> states, CancellationToken ct)
     {
         var held = await db.ReferenceDataRowStates.Where(s => s.ListKey == legacy.List && shippedKeys.Contains(s.RowKey)).ToListAsync(ct);
@@ -160,7 +181,8 @@ public static partial class RecordReferenceDataApplier
             var target = type.Field(lookup)?.Target is { } t ? await registry.GetAsync(t, ct) : null;
             var targetKey = target is null ? null : KeyName(target, null);
             if (target is null || targetKey is null) continue;
-            var pairs = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(target, "id")}, {RecordSql.Column(target, targetKey)} FROM {RecordSql.Quoted(target.Key)};", [], ["id", "key"], ct);
+            var pairs = await RecordDb.RowsAsync(db,
+                $"SELECT {RecordSql.Sys(target, "id")}, {RecordSql.Column(target, targetKey)} FROM {RecordSql.Quoted(target.Key)};", [], ["id", "key"], ct);
             keyOf[lookup] = pairs.Where(p => p["key"] is not null).ToDictionary(p => Canon(p["id"])!, p => Canon(p["key"])!, StringComparer.Ordinal);
         }
         var byKey = rows.ToDictionary(r => Canon(r[keyName])!, StringComparer.Ordinal);
@@ -185,8 +207,10 @@ public static partial class RecordReferenceDataApplier
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>The values of a stored row in the shape the old list fingerprinted: each slug of <c>legacy.names</c> under its old name, a lookup of <c>legacy.keys</c> as the key of its target (<paramref name="keyOf"/>: slug to id to key), an empty text as nothing. Pure.</summary>
-    public static SortedDictionary<string, string?> LegacyShape(SeedLegacy legacy, Func<string, string?> stored, IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> keyOf)
+    /// <summary>The values of a stored row in the shape the old list fingerprinted: each slug of <c>legacy.names</c> under its old name, a lookup of
+    /// <c>legacy.keys</c> as the key of its target (<paramref name="keyOf"/>: slug to id to key), an empty text as nothing. Pure.</summary>
+    public static SortedDictionary<string, string?> LegacyShape(SeedLegacy legacy, Func<string, string?> stored,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> keyOf)
     {
         var shape = new SortedDictionary<string, string?>(StringComparer.Ordinal);
         foreach (var (slug, oldName) in legacy.Names)
@@ -198,31 +222,41 @@ public static partial class RecordReferenceDataApplier
         return shape;
     }
 
-    /// <summary>A row of <paramref name="ensure"/>'s model that must exist: added with its values when no row has its key; an existing one is never changed.</summary>
-    private static async Task EnsureAsync(PEMSDbContext db, RecordTypeRegistry registry, SeedEnsure ensure, List<string> problems, string list, CancellationToken ct)
+    /// <summary>A row of <paramref name="ensure"/>'s model that must exist: added with its values when no row has its key; an existing one is never
+    /// changed.</summary>
+    private static async Task EnsureAsync(PEMSDbContext db, RecordTypeRegistry registry, SeedEnsure ensure, List<string> problems, string list,
+        CancellationToken ct)
     {
         var target = await registry.GetAsync(ensure.RecordType, ct);
-        if (target is null || KeyName(target, null) is not { } targetKey) { problems.Add($"reference-data {list}: ensure {ensure.RecordType}: no such model or no unique field to key it by."); return; }
-        if (ensure.Values.Keys.FirstOrDefault(n => target.Field(n) is null || n == targetKey) is { } unknown) { problems.Add($"reference-data {list}: ensure {ensure.RecordType}: '{unknown}' is not a field to set."); return; }
-        if (await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, targetKey)} = @p0;", [KeyValue(target, targetKey, ensure.Key)], ct) is not null) return;
+        if (target is null || KeyName(target, null) is not { } targetKey)
+            { problems.Add($"reference-data {list}: ensure {ensure.RecordType}: no such model or no unique field to key it by."); return; }
+        if (ensure.Values.Keys.FirstOrDefault(n => target.Field(n) is null || n == targetKey) is { } unknown)
+            { problems.Add($"reference-data {list}: ensure {ensure.RecordType}: '{unknown}' is not a field to set."); return; }
+        if (await RecordDb.ScalarAsync(db,
+            $"SELECT TOP (1) {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, targetKey)} = @p0;",
+            [KeyValue(target, targetKey, ensure.Key)], ct) is not null) return;
         var row = new ShippedRow(ensure.Key, DataOwners.Platform, ensure.Values);
         await InsertAsync(db, target, targetKey, row with { Values = await CanonicalAsync(db, registry, target, row, problems, list, ct) }, null, ct);
     }
 
     /// <summary>
-    /// The shipped rows an addMissing list adds: those whose values of the <paramref name="identity"/> fields match no stored row (a stored value is compared by <see cref="Canon"/>) and no shipped row before them,
-    /// in the order shipped. Pure.
+    /// The shipped rows an addMissing list adds: those whose values of the <paramref name="identity"/> fields match no stored row (a stored value is compared
+    /// by <see cref="Canon"/>) and no shipped row before them, in the order shipped. Pure.
     /// </summary>
-    public static IReadOnlyList<ShippedRow> MissingRows(IReadOnlyList<string> identity, IEnumerable<IReadOnlyDictionary<string, object?>> stored, IReadOnlyList<ShippedRow> shipped)
+    public static IReadOnlyList<ShippedRow> MissingRows(IReadOnlyList<string> identity, IEnumerable<IReadOnlyDictionary<string, object?>> stored,
+        IReadOnlyList<ShippedRow> shipped)
     {
         var known = stored.Select(r => string.Join('\u001f', identity.Select(c => Canon(r[c])))).ToHashSet(StringComparer.Ordinal);
         return shipped.Where(row => known.Add(string.Join('\u001f', identity.Select(c => row.Values.GetValueOrDefault(c))))).ToList();
     }
 
-    /// <summary>The rows of an addMissing list: one is added when no stored row has the same values of the identifying fields; nothing is changed or remembered. Returns the number added.</summary>
-    private static async Task<int> AddMissingAsync(PEMSDbContext db, RecordType type, IReadOnlyList<string> identity, IReadOnlyList<ShippedRow> shipped, IReadOnlyDictionary<string, string?> defaults, CancellationToken ct)
+    /// <summary>The rows of an addMissing list: one is added when no stored row has the same values of the identifying fields; nothing is changed or
+    /// remembered. Returns the number added.</summary>
+    private static async Task<int> AddMissingAsync(PEMSDbContext db, RecordType type, IReadOnlyList<string> identity, IReadOnlyList<ShippedRow> shipped,
+        IReadOnlyDictionary<string, string?> defaults, CancellationToken ct)
     {
-        var stored = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", identity.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)};", [], identity, ct);
+        var stored = await RecordDb.RowsAsync(db,
+            $"SELECT {string.Join(", ", identity.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)};", [], identity, ct);
         var added = 0;
         foreach (var row in MissingRows(identity, stored, shipped))
         {
@@ -236,7 +270,9 @@ public static partial class RecordReferenceDataApplier
     private static async Task<int> FillAsync(PEMSDbContext db, RecordType type, string keyName, ShippedRow row, CancellationToken ct)
     {
         var names = row.Fill.Keys.ToList();
-        var stored = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, keyName)} = @p0;", [KeyValue(type, keyName, row.Key)], names, ct);
+        var stored = await RecordDb.RowsAsync(db,
+            $"SELECT {string.Join(", ", names.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE "
+            + $"{RecordSql.Column(type, keyName)} = @p0;", [KeyValue(type, keyName, row.Key)], names, ct);
         if (stored.Count == 0) return 0;
         var empty = row.Fill.Where(f => f.Value is not null && string.IsNullOrEmpty(Canon(stored[0][f.Key]))).ToDictionary(f => f.Key, f => f.Value);
         if (empty.Count == 0) return 0;
@@ -246,12 +282,15 @@ public static partial class RecordReferenceDataApplier
 
     private sealed record PendingLinks(RecordType Type, string KeyName, string Key, string List, IReadOnlyDictionary<string, IReadOnlyList<string>> Links);
 
-    /// <summary>The links of the shipped rows: each missing link is added (the stored ones are kept, an administrator may have linked more). The keys are the row keys of the same model; an unknown one is reported. Returns the number of rows whose links grew.</summary>
+    /// <summary>The links of the shipped rows: each missing link is added (the stored ones are kept, an administrator may have linked more). The keys are the
+    /// row keys of the same model; an unknown one is reported. Returns the number of rows whose links grew.</summary>
     private static async Task<int> LinkAsync(PEMSDbContext db, IReadOnlyList<PendingLinks> pending, List<string> problems, CancellationToken ct)
     {
         var type = pending[0].Type;
         if (ModelAdoptions.TableOf(type.Key) is not { } table) return 0;
-        var ids = (await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, pending[0].KeyName)} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, pending[0].KeyName)} IS NOT NULL;", [], ["id", "key"], ct))
+        var ids = (await RecordDb.RowsAsync(db,
+            $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, pending[0].KeyName)} FROM {RecordSql.Quoted(type.Key)} WHERE "
+            + $"{RecordSql.Column(type, pending[0].KeyName)} IS NOT NULL;", [], ["id", "key"], ct))
             .ToDictionary(r => Canon(r["key"])!, r => RecordDb.IdOf(r), StringComparer.Ordinal);
         var changed = 0;
         foreach (var item in pending)
@@ -262,8 +301,10 @@ public static partial class RecordReferenceDataApplier
                 var links = table.Links[slug];
                 var wanted = new List<int>();
                 foreach (var k in keys)
-                    if (ids.TryGetValue(k, out var to)) wanted.Add(to); else problems.Add($"reference-data {item.List}: row {item.Key}: the linked row '{k}' of {slug} does not exist.");
-                var current = (await RecordDb.RowsAsync(db, $"SELECT {links.Value} FROM {links.Links} WHERE {links.Key} = @p0;", [id], ["v"], ct)).Select(r => Convert.ToInt32(r["v"], CultureInfo.InvariantCulture)).ToHashSet();
+                    if (ids.TryGetValue(k, out var to))
+                        wanted.Add(to); else problems.Add($"reference-data {item.List}: row {item.Key}: the linked row '{k}' of {slug} does not exist.");
+                var current = (await RecordDb.RowsAsync(db, $"SELECT {links.Value} FROM {links.Links} WHERE {links.Key} = @p0;", [id], ["v"], ct))
+                    .Select(r => Convert.ToInt32(r["v"], CultureInfo.InvariantCulture)).ToHashSet();
                 var union = current.Union(links.Ids(string.Join(',', wanted), id)).Order().ToList();
                 if (union.Count == current.Count) continue;
                 await RecordSideRows.WriteAsync(db, type, id, new Dictionary<string, object?> { [slug] = string.Join(',', union) }, "system", ct);
@@ -273,16 +314,19 @@ public static partial class RecordReferenceDataApplier
         return changed;
     }
 
-    /// <summary>A row the product stopped shipping is switched off: the retire field set to the retire value, else the system column is-active cleared. Never deleted.</summary>
+    /// <summary>A row the product stopped shipping is switched off: the retire field set to the retire value, else the system column is-active cleared. Never
+    /// deleted.</summary>
     private static Task RetireAsync(PEMSDbContext db, RecordType type, string keyName, string key, SeedOptions options, CancellationToken ct)
     {
         if (options.RetireField is { } field)
             return UpdateAsync(db, type, keyName, key, new Dictionary<string, string?> { [field] = options.RetireValue }, ct);
-        return RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "N'system'")}", $"{RecordSql.Column(type, keyName)} = @p0", [KeyValue(type, keyName, key)],
+        return RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "N'system'")}",
+            $"{RecordSql.Column(type, keyName)} = @p0", [KeyValue(type, keyName, key)],
             new Dictionary<string, object?>(StringComparer.Ordinal) { [RecordSql.SystemName(type, "isActive")] = false }, "system", ct);
     }
 
-    private static async Task InsertAsync(PEMSDbContext db, RecordType type, string? keyName, ShippedRow row, IReadOnlyDictionary<string, string?>? extra, CancellationToken ct)
+    private static async Task InsertAsync(PEMSDbContext db, RecordType type, string? keyName, ShippedRow row, IReadOnlyDictionary<string, string?>? extra,
+        CancellationToken ct)
     {
         var all = new SortedDictionary<string, string?>(StringComparer.Ordinal);
         foreach (var v in extra ?? new Dictionary<string, string?>()) all[v.Key] = v.Value;
@@ -305,11 +349,14 @@ public static partial class RecordReferenceDataApplier
             columns.Add(RecordSql.Column(type, name));
             values.Add(RecordDb.Param(parameters, Value(type, name, text)));
         }
-        await RecordAudit.InsertAsync(db, type, $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT INSERTED.{RecordSql.Sys(type, "id")} VALUES ({string.Join(", ", values)});",
+        await RecordAudit.InsertAsync(db, type,
+            $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT INSERTED.{RecordSql.Sys(type, "id")} VALUES "
+            + $"({string.Join(", ", values)});",
             parameters, ["id"], "system", ct);
     }
 
-    private static async Task UpdateAsync(PEMSDbContext db, RecordType type, string keyName, string key, IReadOnlyDictionary<string, string?> values, CancellationToken ct)
+    private static async Task UpdateAsync(PEMSDbContext db, RecordType type, string keyName, string key, IReadOnlyDictionary<string, string?> values,
+        CancellationToken ct)
     {
         var parameters = new List<object?> { KeyValue(type, keyName, key) };
         var sets = new List<string>();
@@ -324,15 +371,19 @@ public static partial class RecordReferenceDataApplier
             sets.Add($"{RecordSql.Column(type, name)} = {RecordDb.Param(parameters, Value(type, name, text))}");
             changes[name] = parameters[^1];
         }
-        if (sets.Count > 0) await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Column(type, keyName)} = @p0", parameters, changes, "system", ct);
-        if (side.Count > 0 && await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, keyName)} = @p0;", [KeyValue(type, keyName, key)], ct) is { } id)
+        if (sets.Count > 0)
+            await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Column(type, keyName)} = @p0", parameters, changes, "system", ct);
+        if (side.Count > 0 && await RecordDb.ScalarAsync(db,
+            $"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, keyName)} = @p0;",
+            [KeyValue(type, keyName, key)], ct) is { } id)
             await RecordSideRows.WriteAsync(db, type, Convert.ToInt32(id, CultureInfo.InvariantCulture), side, "system", ct);
     }
 
     /// <summary>
-    /// the name of the column that holds a row's key: <c>recordKey</c> for a record type; for a model the unique field <paramref name="keyField"/> names, else its only unique
-    /// field; null when there is none (a model whose rows cannot be keyed). A unique field is one marked <c>unique</c> or the only field of a unique rule. <paramref name="keyField"/> may
-    /// name the system column <c>record-key</c> (unique where set), which keys the rows of a model with no unique field as a record type's are keyed.
+    /// the name of the column that holds a row's key: <c>recordKey</c> for a record type; for a model the unique field <paramref name="keyField"/> names, else
+    /// its only unique field; null when there is none (a model whose rows cannot be keyed). A unique field is one marked <c>unique</c> or the only field of a
+    /// unique rule. <paramref name="keyField"/> may name the system column <c>record-key</c> (unique where set), which keys the rows of a model with no unique
+    /// field as a record type's are keyed.
     /// </summary>
     public static string? KeyName(RecordType type, string? keyField)
     {
@@ -344,7 +395,8 @@ public static partial class RecordReferenceDataApplier
         return unique.Count == 1 ? unique[0] : null;
     }
 
-    /// <summary>A row key as its column stores it: the text itself for RecordKey and record-key, the converted value for a model's key field (a number key of a number field).</summary>
+    /// <summary>A row key as its column stores it: the text itself for RecordKey and record-key, the converted value for a model's key field (a number key of a
+    /// number field).</summary>
     private static object? KeyValue(RecordType type, string keyName, string key) => type.Field(keyName) is not null ? Value(type, keyName, key) : key;
 
     // only the stamp columns the table has

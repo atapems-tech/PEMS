@@ -6,9 +6,11 @@ namespace PEMS.Application.Definitions;
 /// <summary>
 /// A form that takes a step of the flow of its model says so in <c>step</c>, and its save writes no transition:
 /// <list type="bullet">
-/// <item><c>"step": "reject"</c>: the save takes this step on the posted record (<c>field:id</c>); a list names the steps of which the first that is offered is taken;</item>
+/// <item><c>"step": "reject"</c>: the save takes this step on the posted record (<c>field:id</c>); a list names the steps of which the first that is offered is
+/// taken;</item>
 /// <item>the field of the form called <c>comment</c> is the reason of the step;</item>
-/// <item>an object says it in <c>take</c>, with what differs: <c>id</c> and <c>comment</c> name other fields of the form, anything else (<c>deny</c>, <c>when</c>) belongs to the step.</item>
+/// <item>an object says it in <c>take</c>, with what differs: <c>id</c> and <c>comment</c> name other fields of the form, anything else (<c>deny</c>,
+/// <c>when</c>) belongs to the step.</item>
 /// </list>
 /// Steps written in the save run before it. tools/unify/form_steps.py holds the same rules.
 /// </summary>
@@ -44,7 +46,8 @@ public static class FormSteps
     private static string Posted(string field) => "field:" + field;
 
     private static string Names(JsonNode? take)
-        => take is JsonArray list ? string.Join(',', list.Select(Word)) : Word(take) ?? throw new FormatException("step names a step of the flow, or says it in take.");
+        => take is JsonArray list ? string.Join(',', list.Select(Word)) : Word(take)
+            ?? throw new FormatException("step names a step of the flow, or says it in take.");
 
     private static HashSet<string?> FieldNames(JsonObject form)
         => (form["fields"] as JsonArray ?? []).Select(f => f is JsonObject o ? Word(o["name"]) : Word(f)).ToHashSet();

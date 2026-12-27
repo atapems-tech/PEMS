@@ -29,7 +29,8 @@ public static class DerivedDataSources
             ["parameters"] = new JsonObject { ["recordType"] = recordType }
         }.ToJsonString();
 
-    /// <summary>The derived data source of <paramref name="key"/> for the published record type <paramref name="recordType"/>; its hash follows the record type, so a changed record type is a new version.</summary>
+    /// <summary>The derived data source of <paramref name="key"/> for the published record type <paramref name="recordType"/>; its hash follows the record
+    /// type, so a changed record type is a new version.</summary>
     public static PublishedDefinition Options(string key, string appKey, PublishedDefinition recordType)
     {
         var payload = OptionsPayload(recordType.Key);
@@ -38,7 +39,8 @@ public static class DerivedDataSources
     }
 }
 
-/// <summary>The runtime read side with the derived data sources of <see cref="DerivedDataSources"/>; everything else is <paramref name="inner"/> as it is.</summary>
+/// <summary>The runtime read side with the derived data sources of <see cref="DerivedDataSources"/>; everything else is <paramref name="inner"/> as it
+/// is.</summary>
 public sealed class DerivedDataSourceStore(IDefinitionStore inner) : IDefinitionStore
 {
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)

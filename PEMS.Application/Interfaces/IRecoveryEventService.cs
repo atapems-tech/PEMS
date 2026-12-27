@@ -15,12 +15,14 @@ public interface IRecoveryEventService
     /// </summary>
     Task<RecoveryOutcome> CompleteSuccessAsync(RecoveryAttempt attempt, CancellationToken ct = default);
 
-    /// <summary>تلاش ناموفق: فقط ممیزی (بدون اعلان و بدون ابطال نشست). reason باید یکی از <c>RecoveryFailureReasons</c> باشد، وگرنه «Other» ثبت می‌شود.</summary>
+    /// <summary>تلاش ناموفق: فقط ممیزی (بدون اعلان و بدون ابطال نشست). reason باید یکی از <c>RecoveryFailureReasons</c> باشد، وگرنه «Other» ثبت
+    /// می‌شود.</summary>
     Task<int> RecordFailureAsync(RecoveryAttempt attempt, string reason, CancellationToken ct = default);
 
     /// <summary>
-    /// a user who forgot the password asks for help: recorded, and told to every active administrator, once an hour for one account. An address of no active account changes nothing.
-    /// The caller answers the same in every case, so the answer never says whether the account exists. Gives how many administrators were told.
+    /// a user who forgot the password asks for help: recorded, and told to every active administrator, once an hour for one account. An address of no active
+    /// account changes nothing. The caller answers the same in every case, so the answer never says whether the account exists. Gives how many administrators
+    /// were told.
     /// </summary>
     Task<int> RequestPasswordHelpAsync(string? email, string? ipAddress, CancellationToken ct = default);
 }

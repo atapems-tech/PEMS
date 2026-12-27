@@ -4,23 +4,30 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 // the user's filter and sort of a record grid by a lookup column, by its name:
-//   "lookups": [ { "name": "categoryName", "field": "category", "label": "title" } ]      a facet or a column filter categoryName = "Pumps", a sort by categoryName
-// The value compared is the one the column shows: one label (not a template, a path or a set of columns) of the row the lookup points to. It is refused, as before, for a label the reader may not
-// see: a target model whose read right, field right or row access keeps something from the reader, unless the model labels the lookup itself (labelWith: model).
+//   "lookups": [ { "name": "categoryName", "field": "category", "label": "title" } ] a facet or a column filter categoryName = "Pumps", a sort by categoryName
+// The value compared is the one the column shows: one label (not a template, a path or a set of columns) of the row the lookup points to. It is refused, as
+// before, for a label the reader may not
+// see: a target model whose read right, field right or row access keeps something from the reader, unless the model labels the lookup itself (labelWith:
+// model).
 public static class RecordLabelColumns
 {
     /// <summary>The lookup column of <paramref name="lookups"/> a filter or sort names, when it shows one plain label of a looked-up row.</summary>
     public static (string Field, string Label)? Of(JsonArray? lookups, string name, string culture)
         => (lookups ?? []).OfType<JsonObject>().FirstOrDefault(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)) is { } found
-           && Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null && found["columns"] is null && found["visibleAs"] is null && found["via"] is null
+           && Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null
+               && found["columns"] is null && found["visibleAs"] is null && found["via"] is null
            && RecordLookups.LabelFor(found["label"], culture) is { Length: > 0 } label && !EntityLabel.IsTemplate(label) ? (field, label) : null;
 
-    /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every label of it.</summary>
-    public static async Task<string?> SqlAsync(IServiceProvider services, RecordType type, JsonArray? lookups, string name, IReadOnlyCollection<string> readable, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
+    /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every
+    /// label of it.</summary>
+    public static async Task<string?> SqlAsync(IServiceProvider services, RecordType type, JsonArray? lookups, string name,
+        IReadOnlyCollection<string> readable, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
     {
-        if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field) || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup)
+        if (Of(lookups, name, culture) is not { } column || !readable.Contains(column.Field)
+            || type.Field(column.Field) is not { Type: "lookup", Target: { } targetKey } lookup)
             return null;
-        // the target is read under the permission the lookup names, when it names one; Or by a grant of the target that covers the label, as the column shows it
+        // the target is read under the permission the lookup names, when it names one; Or by a grant of the target that covers the label, as the column shows
+        // it
         var part = lookups!.OfType<JsonObject>().First(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase));
         if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
             || await LookupTargets.SeenAsync(services, lookup, model, part, [column.Label], roles, ct) is not { RowAccess: null } target

@@ -17,7 +17,8 @@ public static class RecordValues
         return false;
     }
 
-    /// <summary>A posted value or a default converted for a field: null for empty, <see cref="EntityJson.NotConvertible"/> when it does not fit or breaks the field's limits.</summary>
+    /// <summary>A posted value or a default converted for a field: null for empty, <see cref="EntityJson.NotConvertible"/> when it does not fit or breaks the
+    /// field's limits.</summary>
     public static object? Convert(RecordField field, string? text, string? userName)
     {
         if (text is "$user") return field.IsText ? userName : new EntityJson.NotConvertible();
@@ -45,8 +46,9 @@ public static class RecordValues
     }
 
     /// <summary>
-    /// a value a row already holds (kept on an edit, or copied from another row): a choice that is not, or no longer, one of the field's choices stays valid (a choice removed from the
-    /// model later, a value a customer added to a value list before the module was converted); every other check is <see cref="Convert"/>'s.
+    /// a value a row already holds (kept on an edit, or copied from another row): a choice that is not, or no longer, one of the field's choices stays valid (a
+    /// choice removed from the model later, a value a customer added to a value list before the module was converted); every other check is
+    /// <see cref="Convert"/>'s.
     /// </summary>
     public static object? ConvertHeld(RecordField field, string? text, string? userName)
         => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
@@ -60,13 +62,16 @@ public static class RecordValues
             Str(node) == GuidDefault ? field.IsText ? Guid.NewGuid().ToString("D", CultureInfo.InvariantCulture) : new EntityJson.NotConvertible() :
             Convert(field, AsText(node)!, userName);
 
-    /// <summary>The default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is never read as it.</summary>
+    /// <summary>The default that is a new unique identifier for each row, on a text field (a column that joins the versions of one record). A posted value is
+    /// never read as it.</summary>
     public const string GuidDefault = "$guid";
 
-    /// <summary>The default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none leaves the field empty.</summary>
+    /// <summary>The default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none
+    /// leaves the field empty.</summary>
     public const string EmployeeDefault = "$employee";
 
-    /// <summary><see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the caller) on a number or lookup field.</summary>
+    /// <summary><see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the
+    /// caller) on a number or lookup field.</summary>
     public static object? Default(RecordField field, JsonNode? node, string? userName, int? employee)
         => Str(node) == EmployeeDefault
             ? field.Type is "number" or "lookup" ? employee : new EntityJson.NotConvertible()
@@ -80,32 +85,39 @@ public static class RecordValues
             ? field.Type is "number" or "lookup" ? userId : new EntityJson.NotConvertible()
             : Default(field, node, userName, employee);
 
-    public static object? Shown(object? v) => v switch { DBNull or null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), byte[] => null, _ => v };
+    public static object? Shown(object? v)
+        => v switch { DBNull or null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), byte[] => null, _ => v };
 }
 
 /// <summary>
-/// computed fields of a record type: expressions (ADR-0015) over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and
-/// <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the field is left empty.
-/// <c>choices</c>, the title of the choice each field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the choices of the model.
+/// computed fields of a record type: expressions (ADR-0015) over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers),
+/// and <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the
+/// field is left empty. <c>choices</c>, the title of the choice each field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the
+/// choices of the model.
 /// </summary>
 public static class RecordComputed
 {
     public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "choices"];
 
-    /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into <paramref name="row"/>; the name of the first field whose result does not fit, else null.
+    /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into
+    /// <paramref name="row"/>; the name of the first field whose result does not fit, else null.
     /// <paramref name="settings"/> holds the settings rows by record type key (<see cref="RecordRules.SettingsAsync"/>).</summary>
-    public static string? Apply(RecordType type, Dictionary<string, object?> row, string? userName, DateTime now, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
+    public static string? Apply(RecordType type, Dictionary<string, object?> row, string? userName, DateTime now,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
     {
         foreach (var field in type.Fields.Where(f => f.Compute is not null))
         {
             object? result;
             IReadOnlyDictionary<string, object?>? settingsRow = null;
-            if (field.ComputeSettings is { } read && (settings is null || !settings.TryGetValue(read.Key, out settingsRow))) { row[field.Name] = null; continue; }
+            if (field.ComputeSettings is { } read && (settings is null || !settings.TryGetValue(read.Key, out settingsRow)))
+                { row[field.Name] = null; continue; }
             try
             {
-                var values = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture) : r.Value, StringComparer.Ordinal);
+                var values = row.ToDictionary(r => r.Key, r => r.Value is DateTime d ? (object?)d.ToString("s", CultureInfo.InvariantCulture)
+                    : r.Value, StringComparer.Ordinal);
                 result = ExpressionCompiler.Compile(field.Compute!, Roots).Evaluate(new ExpressionContext(new Dictionary<string, object?>
-                    { ["values"] = values, ["settings"] = settingsRow is null ? new Dictionary<string, object?>() : RecordRules.Shown(settingsRow), ["choices"] = Chosen(type, row) }, now));
+                    { ["values"] = values, ["settings"] = settingsRow is null ? new Dictionary<string, object?>()
+                        : RecordRules.Shown(settingsRow), ["choices"] = Chosen(type, row) }, now));
             }
             catch (ExpressionException) { return field.Name; }
             var text = result switch
@@ -129,15 +141,17 @@ public static class RecordComputed
         {
             var value = row.GetValueOrDefault(f.Name);
             // 0.80 is 0.8
-            var held = f.Choices!.FirstOrDefault(c => c.Value == EntityJson.Show(value) || value is decimal d && decimal.TryParse(c.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var n) && n == d);
+            var held = f.Choices!.FirstOrDefault(c => c.Value == EntityJson.Show(value) || value is decimal d
+                && decimal.TryParse(c.Value, NumberStyles.Number, CultureInfo.InvariantCulture, out var n) && n == d);
             return (object?)new Dictionary<string, object?> { ["en"] = held?.En, ["fa"] = held?.Fa };
         }, StringComparer.Ordinal);
 }
 
 /// <summary>
-/// number patterns of text fields. A pattern is fixed text (letters, digits, <c>- /. _</c>) with the date parts <c>{yyyy}</c> <c>{mm}</c> (Gregorian) and <c>{jyyyy}</c> <c>{jmm}</c> (Jalali), ending with
-/// <c>{seq:N}</c>: the next number among the rows that share the same prefix (so <c>{jyyyy}</c> restarts every Jalali year), at least N digits. The record engine works the number out inside the insert,
-/// under an update lock, so two users never get the same number.
+/// number patterns of text fields. A pattern is fixed text (letters, digits, <c>- /. _</c>) with the date parts <c>{yyyy}</c> <c>{mm}</c> (Gregorian) and
+/// <c>{jyyyy}</c> <c>{jmm}</c> (Jalali), ending with <c>{seq:N}</c>: the next number among the rows that share the same prefix (so <c>{jyyyy}</c> restarts
+/// every Jalali year), at least N digits. The record engine works the number out inside the insert, under an update lock, so two users never get the same
+/// number.
 /// </summary>
 public static class RecordNumbering
 {
@@ -158,7 +172,8 @@ public static class RecordNumbering
     public const string IdToken = "id";
 
     /// <summary>The token paths of a pattern (<c>space.key</c>), in order.</summary>
-    public static IReadOnlyList<string> Tokens(string? pattern) => pattern is null ? [] : Token.Matches(pattern).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
+    public static IReadOnlyList<string> Tokens(string? pattern) => pattern is null ? []
+        : Token.Matches(pattern).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>The prefix with the token values of <paramref name="tokens"/> filled in (by path).</summary>
     public static string Prefix(string pattern, DateTime now, IReadOnlyDictionary<string, string> tokens)
@@ -174,8 +189,8 @@ public static class RecordNumbering
             .Replace("{jmm}", Jalali.GetMonth(now).ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
     /// <summary>
-    /// the extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds (<c>IS NULL</c> for an empty one); the values are
-    /// added to <paramref name="parameters"/> as the next parameters. Empty for a field without a scope.
+    /// the extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds (<c>IS
+    /// NULL</c> for an empty one); the values are added to <paramref name="parameters"/> as the next parameters. Empty for a field without a scope.
     /// </summary>
     public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
         => string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)));
@@ -183,11 +198,13 @@ public static class RecordNumbering
     /// <summary>The least number of digits of the sequence.</summary>
     public static int Width(string pattern) => pattern[^2] - '0';
 
-    /// <summary>The SQL expression of the next number (prefix in parameter <paramref name="prefixParam"/>), read under an update lock; used inside the INSERT of record.create.</summary>
+    /// <summary>The SQL expression of the next number (prefix in parameter <paramref name="prefixParam"/>), read under an update lock; used inside the INSERT
+    /// of record.create.</summary>
     public static string NextSql(RecordType type, RecordField field, string prefixParam, int prefixLength, string scopeWhere = "")
     {
         var column = RecordSql.Column(type, field.Name);
-        var seq = $"CAST((SELECT ISNULL(MAX(TRY_CONVERT(bigint, SUBSTRING({column}, {prefixLength + 1}, 18))), 0) + 1 FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE LEFT({column}, {prefixLength}) = {prefixParam} AND LEN({column}) > {prefixLength}{scopeWhere}) AS nvarchar(20))";
+        var seq = $"CAST((SELECT ISNULL(MAX(TRY_CONVERT(bigint, SUBSTRING({column}, {prefixLength + 1}, 18))), 0) + 1 FROM {RecordSql.Quoted(type.Key)} WITH "
+            + $"(UPDLOCK, HOLDLOCK) WHERE LEFT({column}, {prefixLength}) = {prefixParam} AND LEN({column}) > {prefixLength}{scopeWhere}) AS nvarchar(20))";
         var width = Width(field.Numbering!);
         return $"{prefixParam} + RIGHT(REPLICATE(N'0', {width}) + {seq}, CASE WHEN LEN({seq}) > {width} THEN LEN({seq}) ELSE {width} END)";
     }

@@ -53,8 +53,8 @@ public static class StagedImportParser
     }
 
     /// <summary>
-    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, compact, trim-end:{characters}, date, number, capture:{regex} (or comma-separated combination; a capture pattern is the last step,
-    /// so it may hold commas).
+    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, compact, trim-end:{characters}, date, number, capture:{regex} (or comma-separated
+    /// combination; a capture pattern is the last step, so it may hold commas).
     /// </summary>
     public static string Normalize(string value, string? spec)
     {
@@ -74,8 +74,10 @@ public static class StagedImportParser
                 "upper" => result.ToUpperInvariant(),
                 "lower" => result.ToLowerInvariant(),
                 "collapse-spaces" => MultiSpace.Replace(result.Trim(), " "),
-                "compact" => string.Concat(result.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '_' or '\u200c'))),   // a word written with or without spaces, dashes or half spaces
-                _ when step.StartsWith("trim-end:", StringComparison.OrdinalIgnoreCase) => result.TrimEnd(step["trim-end:".Length..].ToCharArray()),   // "trim-end:*" drops a trailing mark
+                // a word written with or without spaces, dashes or half spaces
+                "compact" => string.Concat(result.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '_' or '\u200c'))),
+                // "trim-end:*" drops a trailing mark
+                _ when step.StartsWith("trim-end:", StringComparison.OrdinalIgnoreCase) => result.TrimEnd(step["trim-end:".Length..].ToCharArray()),
                 _ => result,
             };
         }

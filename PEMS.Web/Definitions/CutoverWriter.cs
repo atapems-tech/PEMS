@@ -5,7 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>What a cut-over writes for the model <paramref name="modelKey"/>, in the name of <paramref name="actor"/>: one place for the cut-over of an entity and that of a record workflow.</summary>
+/// <summary>What a cut-over writes for the model <paramref name="modelKey"/>, in the name of <paramref name="actor"/>: one place for the cut-over of an entity
+/// and that of a record workflow.</summary>
 public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string modelKey, string actor)
 {
     private const string LedgerSelect = "SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2;";
@@ -40,7 +41,8 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
     }
 
     public Task AddHistoryAsync(EntityHistoryInsert h, CancellationToken ct)
-        => RecordDb.ExecuteAsync(db, HistoryInsert, [Module, Model, h.Record, h.Transition, h.From, h.To, h.Comment, h.Role, h.CreatedBy, h.Employee, h.Legacy, h.Action, h.At], ct);
+        => RecordDb.ExecuteAsync(db, HistoryInsert,
+            [Module, Model, h.Record, h.Transition, h.From, h.To, h.Comment, h.Role, h.CreatedBy, h.Employee, h.Legacy, h.Action, h.At], ct);
 
     public async Task<int> OpenTaskAsync(int id, string status, DateTime enteredAt, string? state, string? details, CancellationToken ct)
         => ModelFlowActors.Employee(await RecordDb.ScalarAsync(db, TaskInsert, [Module, Model, id, status, enteredAt, state, details, actor], ct))!.Value;
@@ -57,7 +59,8 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
         foreach (var stage in open) stage.Status = "Migrated";
         db.WorkflowHistories.Add(new WorkflowHistory
         {
-            WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate", Decision = "Migrate",
+            WorkflowInstanceId = instance.WorkflowInstanceId, FromStageId = instance.CurrentStageId, ToStageId = null, ActionType = "Migrate",
+                Decision = "Migrate",
             Comment = "cut over to the model flow " + flow.ModelKey, ActionDate = Clock.Now,
         });
         instance.Status = "Migrated";

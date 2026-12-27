@@ -3,8 +3,9 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>The central authorization decision: Authorize(user, resource, action, resourceId, context). Named AccessControl so it does not clash with IAuthorizationService of ASP.NET Core.
-/// IPermissionService.HasPermissionAsync and IRoleModuleActionService.HasActionAsync ask it through AuthorizeForRolesAsync, which keeps their old behaviour exactly.</summary>
+/// <summary>The central authorization decision: Authorize(user, resource, action, resourceId, context). Named AccessControl so it does not clash with
+/// IAuthorizationService of ASP.NET Core. IPermissionService.HasPermissionAsync and IRoleModuleActionService.HasActionAsync ask it through
+/// AuthorizeForRolesAsync, which keeps their old behaviour exactly.</summary>
 public interface IAccessControlService
 {
     /// <summary>

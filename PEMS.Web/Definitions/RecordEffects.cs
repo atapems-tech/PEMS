@@ -11,15 +11,19 @@ namespace PEMS.Web.Definitions;
 
 // who a notify effect tells. The old effect { "kind": "notify", "roles": [...], "text": {...} } is unchanged; with "to" it reads
 //   { "kind": "notify",
-//     "to": [ { "employee": "assigned-to" },                                                                  the user of the employee a field of the record holds
+//     "to": [ { "employee": "assigned-to" }, the user of the employee a field of the record holds
 //             { "candidates": true }, the users of the selected candidates of the record's open task
-//             { "members": { "model": "example.watcher", "match": { "task": "id" }, "employee": "employee" } },  the users of the employees the rows of a list model hold for this record
-//             { "members": { "model": "example.step", "match": { "task": "id" }, "user": "approver", "where": { "status": "Pending" }, "first": { "order": "step-order" } } },   user: the member's
-//                                                                                                           field holds a user id; first: only the first member row in that order
+//             { "members": { "model": "example.watcher", "match": { "task": "id" }, "employee": "employee" } }, the users of the employees the rows of a list
+//             model hold for this record
+//             { "members": { "model": "example.step", "match": { "task": "id" }, "user": "approver", "where": { "status": "Pending" }, "first": { "order":
+//             "step-order" } } }, user: the member's
+//                                                                                                           field holds a user id; first: only the first member
+//                                                                                                           row in that order
 //             { "permission": "Example.Approve" }, every active user whose role holds the permission
 //             { "firstOf": [ target, target ] }, the first of the targets that names anybody
 //             { "roles": ["X"] },                                                                             every user of the roles
-//             { "department": "HSE" }, { "discipline": "HSE" } ], every active user whose employee is in the department of that name / has the discipline of that code
+//             { "department": "HSE" }, { "discipline": "HSE" } ], every active user whose employee is in the department of that name / has the discipline of
+//             that code
 //     "about": "letter", a lookup of the record: title, text and link are filled from the record it points to, and the notification is linked to that one
 //     "exceptActor": true,                              the user who did the action is left out
 //     "when": "values['assigned-to'] != row['assigned-to']",   over row (the record before the write; empty on create) and values (the record after it)
@@ -42,9 +46,13 @@ public static class RecordNotify
         if (effect["to"] is { } to)
         {
             if (to is not JsonArray list || list.Count is 0 or > MaxTargets)
-                errors.WrongType(at + "/to", $"to is a list of 1 to {MaxTargets} targets: {{ employee: field }}, {{ members: {{ model, match, employee, where }} }} or {{ roles: [...] }}.");
+                errors.WrongType(at + "/to", $"to is a list of 1 to {MaxTargets} targets: {{ employee: field }}, {{ members: {{ model, match, employee, where "
+                    + $"}} }} or {{ roles: [...] }}.");
             else for (var i = 0; i < list.Count; i++)
-                if (!Target(list[i], true)) errors.WrongType($"{at}/to/{i}", "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } }, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }.");
+                if (!Target(list[i], true))
+                    errors.WrongType($"{at}/to/{i}",
+                        "A target is { employee: field }, { user: field }, { candidates: true }, { members: { model, match, employee or user, where, first } "
+                        + "}, { permission: name }, { firstOf: [targets] }, { roles: [...] }, { department: name } or { discipline: code }.");
         }
         errors.Expect(effect["exceptActor"], IsYesNo, at + "/exceptActor", "exceptActor is true or false.");
         if (effect["when"] is { } when)
@@ -66,10 +74,12 @@ public static class RecordNotify
         { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => Str(r) is { Length: > 0 }),
         { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,
         { Key: "department" or "discipline", Value: var named } => Str(named) is { Length: > 0 and <= 100 },
-        { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(Str(m["model"])) && (m["employee"] is null) != (m["user"] is null) && RecordSql.IsName(Str(m["employee"] ?? m["user"]))
+        { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(Str(m["model"])) && (m["employee"] is null) != (m["user"] is null)
+            && RecordSql.IsName(Str(m["employee"] ?? m["user"]))
             && (m["first"] is null || m["first"] is JsonObject order && RecordSql.IsName(Str(order["order"])) && order.All(x => x.Key is "order" or "desc"))
             && m["match"] is JsonObject { Count: > 0 } match && match.All(x => RecordSql.IsName(x.Key) && RecordSql.IsName(Str(x.Value)))
-            && (m["where"] is null || RecordFilter.IsWhere(m["where"])) && m.All(x => x.Key is "model" or "match" or "employee" or "user" or "where" or "first"),
+            && (m["where"] is null || RecordFilter.IsWhere(m["where"]))
+                && m.All(x => x.Key is "model" or "match" or "employee" or "user" or "where" or "first"),
         _ => false,
     };
 
@@ -77,14 +87,17 @@ public static class RecordNotify
     public static bool Holds(JsonObject effect, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after, DateTime now)
     {
         if (Str(effect["when"]) is not { } when) return true;
-        return ExpressionCompiler.Compile(when, Roots).EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = RecordPosting.Shown(before), ["values"] = RecordPosting.Shown(after) }, now));
+        return ExpressionCompiler.Compile(when, Roots)
+            .EvaluateCondition(new ExpressionContext(new Dictionary<string, object?> { ["row"] = RecordPosting.Shown(before),
+            ["values"] = RecordPosting.Shown(after) }, now));
     }
 
     /// <summary>A text of the effect with <c>{id}</c> and <c>{field}</c> of the record filled in.</summary>
     public static string Fill(string template, int id, IReadOnlyDictionary<string, object?> record, bool escape = false)
     {
         // a day without its midnight
-        string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : EntityJson.Show(RecordValues.Shown(value)) ?? "";
+        string Of(object? value) { var text = value is DateTime { TimeOfDay.Ticks: 0 } day ? day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+            : EntityJson.Show(RecordValues.Shown(value)) ?? "";
             return escape ? Uri.EscapeDataString(text) : text; }
         template = template.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
         foreach (var (name, value) in record) if (template.Contains('{')) template = template.Replace("{" + name + "}", Of(value), StringComparison.Ordinal);
@@ -93,13 +106,16 @@ public static class RecordNotify
 
     /// <summary>The employee ids the record's own fields name (the <c>employee</c> targets).</summary>
     public static IReadOnlyList<int> Employees(JsonObject effect, IReadOnlyDictionary<string, object?> record)
-        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["employee"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
+        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["employee"])).OfType<string>()
+            .Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
     /// <summary>The user ids the record's own fields name (the <c>user</c> targets).</summary>
     public static IReadOnlyList<int> UserIds(JsonObject effect, IReadOnlyDictionary<string, object?> record)
-        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["user"])).OfType<string>().Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
+        => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["user"])).OfType<string>()
+            .Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
-    /// <summary>The read of the employees a <c>members</c> target names for the record: the member rows that match the record's values and hold the where; null when it is not set up or a matched value is empty.</summary>
+    /// <summary>The read of the employees a <c>members</c> target names for the record: the member rows that match the record's values and hold the where; null
+    /// when it is not set up or a matched value is empty.</summary>
     public static (string Sql, List<object?> Parameters)? MembersSql(RecordType member, JsonObject target, int id, IReadOnlyDictionary<string, object?> record)
     {
         if (member.Field(Str(target["employee"] ?? target["user"])) is not { } employee) return null;   // a user id too
@@ -117,7 +133,8 @@ public static class RecordNotify
         {
             if (member.Field(Str(first["order"])) is not { } by) return null;
             var down = On(first["desc"]);
-            return ($"SELECT TOP (1) {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql} ORDER BY {RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Sys(member, "id")};", parameters);
+            return ($"SELECT TOP (1) {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql} ORDER BY "
+                + $"{RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Sys(member, "id")};", parameters);
         }
         return ($"SELECT DISTINCT {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql};", parameters);
     }
@@ -146,8 +163,10 @@ public static class RecordNotify
         return ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id && db.Roles.Any(r => r.Id == ur.RoleId && names.Contains(r.Name!)))), ct);
     }
 
-    /// <summary>The active users the <paramref name="targets"/> of the record name (and those of <paramref name="roles"/>); a user may be named twice.</summary>
-    internal static async Task<List<(int Id, string? UserName)>> FindAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> after,
+    /// <summary>The active users the <paramref name="targets"/> of the record name (and those of <paramref name="roles"/>); a user may be named
+    /// twice.</summary>
+    internal static async Task<List<(int Id, string? UserName)>> FindAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+        IReadOnlyDictionary<string, object?> after,
         IEnumerable<JsonObject> targets, CancellationToken ct, IEnumerable<string>? roles = null)
     {
         var all = targets.ToList();
@@ -169,13 +188,16 @@ public static class RecordNotify
             }
             if (Str(target["permission"]) is { } right)
                 found.AddRange(await ReadAsync(db.Users.Where(u => db.UserRoles.Any(ur => ur.UserId == u.Id
-                    && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right)))), ct));
+                    && db.RolePermissionGrants.Any(g => g.IsActive && g.RoleId == ur.RoleId
+                        && db.Permissions.Any(p => p.PermissionId == g.PermissionId && p.IsActive && p.Name == right)))), ct));
             roleNames.AddRange(EntityJson.Names(target["roles"]));
             // the selected candidates of the record's open task (who may act on the status it is in)
-            if (target["candidates"] is not null) employees.AddRange((await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee) ?? []);
+            if (target["candidates"] is not null)
+                employees.AddRange((await ModelFlowActors.OpenTaskAsync(db, type, id, ct))?.Candidates.Where(c => c.Selected).Select(c => c.Employee) ?? []);
             if (Str(target["department"]) is { } department) departments.Add(department);
             if (Str(target["discipline"]) is { } discipline) disciplines.Add(discipline);
-            if (target["members"] is not JsonObject members || await registry.GetAsync(Str(members["model"]), ct) is not { } member || MembersSql(member, members, id, after) is not { } read) continue;
+            if (target["members"] is not JsonObject members || await registry.GetAsync(Str(members["model"]), ct) is not { } member
+                || MembersSql(member, members, id, after) is not { } read) continue;
             foreach (var row in await RecordDb.RowsAsync(db, read.Sql, read.Parameters, ["employee"], ct))
                 if (RecordLookups.Id(row["employee"]) is { } memberId) (members["user"] is null ? employees : userIds).Add(memberId);
         }
@@ -184,20 +206,23 @@ public static class RecordNotify
         // the users of the employees of a department (by name) or a discipline (by code)
         if (departments.Count > 0 || disciplines.Count > 0)
             found.AddRange(await ReadAsync(db.Users.Where(u => db.Employees.Any(e => u.EmployeeId == e.EmployeeId && e.IsActive
-                && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code))))), ct));
+                && ((e.Department != null && departments.Contains(e.Department.Name)) || (e.Discipline != null && disciplines.Contains(e.Discipline.Code))))),
+                    ct));
         if (roleNames.Count > 0) found.AddRange(await InRolesAsync(db, roleNames, ct));
         return found;
     }
 
-    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. <paramref name="defaultTitle"/> is the title when the effect names none. A refusal when
-    /// its condition cannot be worked out, else null.</summary>
-    public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
+    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. <paramref name="defaultTitle"/> is the title when the
+    /// effect names none. A refusal when its condition cannot be worked out, else null.</summary>
+    public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
+        IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
         JsonObject effect, string defaultTitle, ActionInvocation invocation, CancellationToken ct)
     {
         try { if (!Holds(effect, before, after, Clock.Now)) return null; }
         catch (ExpressionException e) { return BrokenConditions.Refused(services, e, $"a notification of {type.Key}", id); }
         // roles: the old input, united with "to"
-        var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct, EntityJson.Names(effect["roles"]));
+        var found = await FindAsync(services, db, type, id, after, (effect["to"] as JsonArray ?? []).OfType<JsonObject>(), ct,
+            EntityJson.Names(effect["roles"]));
         var exceptActor = On(effect["exceptActor"]);
         var users = Pick(found, invocation.UserName, exceptActor);
         if (users.Count == 0) return null;
@@ -205,22 +230,26 @@ public static class RecordNotify
         if (Str(effect["about"]) is { } about)
         {
             if (type.Field(about)?.Target is not { } aboutKey || RecordLookups.Id(after.GetValueOrDefault(about)) is not { } aboutId
-                || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return null;
+                || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(aboutKey, ct) is not { } aboutType
+                    || await RecordFields.RowAsync(db, aboutType, aboutId, ct) is not { } aboutRow) return null;
             (type, id, after) = (aboutType, aboutId, aboutRow);
         }
 
         var fa = invocation.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         string? Text(JsonNode? node) => node is JsonObject o ? Str(o[fa ? "fa" : "en"]) ?? Str(o[fa ? "en" : "fa"]) : null;
         // {actor} is the full name of who did it (the user name when there is none), unless the record has a field of that name
-        if (new[] { Text(effect["title"]), Text(effect["text"]) }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true) && !after.ContainsKey("actor"))
+        if (new[] { Text(effect["title"]), Text(effect["text"]) }.Any(x => x?.Contains("{actor}", StringComparison.Ordinal) == true)
+            && !after.ContainsKey("actor"))
         {
             var actor = await db.Users.AsNoTracking().Where(u => u.UserName == invocation.UserName).Select(u => u.FullName).FirstOrDefaultAsync(ct);
-            after = new Dictionary<string, object?>(after, StringComparer.Ordinal) { ["actor"] = string.IsNullOrWhiteSpace(actor) ? invocation.UserName : actor };
+            after = new Dictionary<string, object?>(after, StringComparer.Ordinal) { ["actor"] = string.IsNullOrWhiteSpace(actor) ? invocation.UserName
+                : actor };
         }
         var title = Text(effect["title"]) is { } t ? Fill(t, id, after) : defaultTitle;
         var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}";
         RecordSql.IsModelKey(type.Key, out var module, out var model);
-        var link = Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id) ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
+        var link = Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id)
+            ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
         var notifications = services.GetRequiredService<INotificationService>();
         await notifications.CreateManyAsync(users, title, message, link, "model:" + type.Key, id);
         return null;
@@ -244,7 +273,9 @@ public static class RecordEffects
         for (var i = 0; i < list.Count; i++)
         {
             var at = $"/after/{i}";
-            if (list[i] is not JsonObject effect || Str(effect["kind"]) != "notify") { errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "An effect after a record action is { kind: \"notify\", to, title, text, link, exceptActor, when }.")); continue; }
+            if (list[i] is not JsonObject effect || Str(effect["kind"]) != "notify")
+                { errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "An effect after a record action is { kind: \"notify\", to, title, text, link, "
+                    + "exceptActor, when }.")); continue; }
             errors.ExpectOnly(effect, CatalogInputs.Of("effect.notify"), at, "a property of a notify effect");
             if (effect["to"] is null && effect["roles"] is null) errors.Required(at + "/to", "A notify effect names who it tells (to).");
             if (effect["title"] is null) errors.Required(at + "/title", "A notify effect after a record action has a title in fa and en.");
@@ -253,8 +284,10 @@ public static class RecordEffects
         }
     }
 
-    /// <summary>Runs the effects after a write of the record <paramref name="id"/> (<paramref name="before"/>: the stored row before it, null on create); the refusal of the first that cannot run, else null.</summary>
-    internal static async Task<ActionOutcome?> AfterAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, int id, IReadOnlyDictionary<string, object?>? before,
+    /// <summary>Runs the effects after a write of the record <paramref name="id"/> (<paramref name="before"/>: the stored row before it, null on create); the
+    /// refusal of the first that cannot run, else null.</summary>
+    internal static async Task<ActionOutcome?> AfterAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject? parameters, int id,
+        IReadOnlyDictionary<string, object?>? before,
         IReadOnlyDictionary<string, object?> after, ActionInvocation invocation, CancellationToken ct)
     {
         if (!Has(parameters) || id <= 0) return null;

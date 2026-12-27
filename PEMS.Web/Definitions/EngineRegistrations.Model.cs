@@ -14,9 +14,11 @@ public static partial class EngineRegistrations
 
     private static void AddRecords(IServiceCollection services)
     {
-        // record types of modules: reads (record, record-options, record-aggregate), writes (record.create/update/delete/toggle) and the edit-form loader; no code per module
+        // record types of modules: reads (record, record-options, record-aggregate), writes (record.create/update/delete/toggle) and the edit-form loader; no
+        // code per module
         services.AddScoped<RecordTypeRegistry>();
-        services.AddScoped<PEMS.Application.Interfaces.IRecordCreator, RecordCreator>();   // a record of a model written by server code through the write pipeline
+        // a record of a model written by server code through the write pipeline
+        services.AddScoped<PEMS.Application.Interfaces.IRecordCreator, RecordCreator>();
         services.AddScoped<PEMS.Application.Interfaces.IRecordRows, RecordRows>();   // trusted reads and changes of the rows of a model by server code
         services.AddScoped<PEMS.Application.ActorResolution.PersonSources>();   // the models that are a source of responsible persons
         services.AddSingleton<RecordFormLoader>();
@@ -25,7 +27,8 @@ public static partial class EngineRegistrations
         services.AddSingleton<IGridDataProvider, RowsUnionProvider>();   // the rows of several grid sources as one list
         services.AddSingleton<IGridDataProvider, FiguresProvider>();   // named figures of other grid sources, as one row or as a list
         // the two workflow reads stay here, between the record reads, so that every registration keeps its place in Program.cs's order
-        services.AddSingleton<IGridDataProvider, ModelWorkflowProvider>();   // the workflow of a model record (statuses, transitions, history) for its derived detail screen
+        // the workflow of a model record (statuses, transitions, history) for its derived detail screen
+        services.AddSingleton<IGridDataProvider, ModelWorkflowProvider>();
         services.AddSingleton<IDataSourceProvider, RecordOptionsProvider>();
         services.AddSingleton<IDataSourceProvider, RowsOptionsProvider>();   // the choices of a form from a grid data source
         services.AddSingleton<IDataSourceProvider, WorkbookProvider>();   // an Excel file of the rows of grid data sources
@@ -79,7 +82,8 @@ public static partial class EngineRegistrations
         services.AddSingleton<IGridDataProvider, SemanticSearchProvider>();   // the records near in meaning to a text, as rows
         services.AddSingleton<IActionHandler, RemindersRunAction>();   // sends the reminders of the named models now
         // P11: the named code matchers of a number pattern ({code:key}); wave 2g: they are the codeMatchers of the module settings
-        services.AddScoped<PEMS.Application.Numbering.ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher>();   // the code lists are data (settings.codeMatchers)
+        // the code lists are data (settings.codeMatchers)
+        services.AddScoped<PEMS.Application.Numbering.ICodeListMatcher, PEMS.Persistence.Services.CodeListMatcher>();
     }
 
     private static void AddRecordSteps(IServiceCollection services)

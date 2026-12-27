@@ -14,7 +14,8 @@ public interface INotificationService
         string? relatedType = null, int? relatedId = null);
 
     /// <summary>The same notification to every user of <paramref name="userIds"/>, however many.</summary>
-    async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null)
+    async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null,
+        int? relatedId = null)
     {
         foreach (var userId in userIds) await CreateAsync(userId, title, message, linkUrl, relatedType, relatedId);
     }

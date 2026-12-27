@@ -5,8 +5,9 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// G-12 (owner decision 2026-12-03): every form chooses where a link to it opens, its own page (the default, as at the baseline) or the shared form
-/// dialog (<c>"openIn": "dialog"</c> in the form definition). The layout writes the keys of the dialog forms on <c>&lt;body data-pems-dialog-forms&gt;</c>; the grid
-/// script opens a dialog only for a link to one of them (or a link with its own modal flag). The list is worked out again only when a published form changes.
+/// dialog (<c>"openIn": "dialog"</c> in the form definition). The layout writes the keys of the dialog forms on <c>&lt;body data-pems-dialog-forms&gt;</c>; the
+/// grid script opens a dialog only for a link to one of them (or a link with its own modal flag). The list is worked out again only when a published form
+/// changes.
 /// </summary>
 public static class FormOpenTargets
 {
@@ -15,7 +16,8 @@ public static class FormOpenTargets
 
     private static (string Version, string Keys) _cache = ("", "");
 
-    /// <summary>The keys of the published forms that open in the dialog, separated by spaces, in ordinal order; empty when there are none or the store cannot answer.</summary>
+    /// <summary>The keys of the published forms that open in the dialog, separated by spaces, in ordinal order; empty when there are none or the store cannot
+    /// answer.</summary>
     public static async Task<string> DialogFormsAsync(IDefinitionStore store, CancellationToken ct = default)
     {
         IReadOnlyList<PublishedDefinition> forms;
@@ -45,7 +47,8 @@ public static class FormOpenTargets
         try { if (!string.IsNullOrWhiteSpace(payloadJson)) node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson); }
         catch (JsonException) { }
         if (!FormModes.HasModes(node)) { if (OpensInDialog(payloadJson)) yield return key; yield break; }
-        var dialogModes = FormModes.Offered(node).Where(m => OpensInDialog(FormModes.Apply(node!, m).ToJsonString())).ToList();   // of the modes the form offers
+        // of the modes the form offers
+        var dialogModes = FormModes.Offered(node).Where(m => OpensInDialog(FormModes.Apply(node!, m).ToJsonString())).ToList();
         if (dialogModes.Count == 2) yield return key;
         foreach (var mode in dialogModes)
         {

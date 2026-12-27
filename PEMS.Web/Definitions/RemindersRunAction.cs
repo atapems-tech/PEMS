@@ -7,20 +7,24 @@ namespace PEMS.Web.Definitions;
 
 // reminders.run, a button that sends the reminders of the named models now, without waiting for the daily run:
 //   { "handler": "reminders.run", "parameters": { "recordTypes": ["shop.order", "shop.order-line"] } }
-// Every reminder of these models without a time of its own is run, also one with "daily": false. A reminder sent twice on one day takes the place of the earlier one (RecordReminders). It
-// returns sent, the number of notifications; RecordTypes as { "orders": "shop.order", "lines": "shop.order-line" } also returns the number of each name. The action's own permission or roles say who may press it: the texts are the system's, to the people the records name.
+// Every reminder of these models without a time of its own is run, also one with "daily": false. A reminder sent twice on one day takes the place of the
+// earlier one (RecordReminders). It returns sent, the number of notifications; RecordTypes as { "orders": "shop.order", "lines": "shop.order-line" } also
+// returns the number of each name. The action's own permission or roles say who may press it: the texts are the system's, to the people the records name.
 
-public sealed class RemindersRunAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:reminders.run")), IActionHandler, IStepResultKeys
+public sealed class RemindersRunAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:reminders.run")), IActionHandler,
+    IStepResultKeys
 {
     public const string HandlerKey = "reminders.run";
     public const int MaxTypes = 10;
 
-    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["sent", .. (parameters?["recordTypes"] as JsonObject ?? []).Select(p => p.Key)];
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters)
+        => ["sent", .. (parameters?["recordTypes"] as JsonObject ?? []).Select(p => p.Key)];
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         var types = Types(parameters);
-        if (types.Count is 0 or > MaxTypes || types.Any(t => !RecordSql.IsModelKey(t.Model, out _, out _) || t.Name is { } n && (n == "sent" || !RecordSql.IsName(n))))
+        if (types.Count is 0 or > MaxTypes
+            || types.Any(t => !RecordSql.IsModelKey(t.Model, out _, out _) || t.Name is { } n && (n == "sent" || !RecordSql.IsName(n))))
             errors.Required("/recordTypes", $"recordTypes lists 1 to {MaxTypes} models (module.slug) whose reminders are sent, or names them for the message.");
     }
 

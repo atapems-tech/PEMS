@@ -1,7 +1,7 @@
 ﻿namespace PEMS.Application.Interfaces;
 
-/// <summary>The current user for the search providers, which filter by it (for example the user's own notifications). They live in PEMS.Persistence, which may not depend on PEMS.Web and its
-/// ICurrentUserService; so the interface stands here, in the layer that uses it, and PEMS.Web implements it.</summary>
+/// <summary>The current user for the search providers, which filter by it (for example the user's own notifications). They live in PEMS.Persistence, which may
+/// not depend on PEMS.Web and its ICurrentUserService; so the interface stands here, in the layer that uses it, and PEMS.Web implements it.</summary>
 public interface ICurrentUserContext
 {
     int? UserId { get; }

@@ -13,7 +13,8 @@ public static partial class EngineRegistrations
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.FlowDiagramProvider>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionCardsProvider>();
         services.AddSingleton<PEMS.Web.Definitions.IGridDataProvider, PEMS.Web.Definitions.DefinitionLinesProvider>();
-        services.AddSingleton<PEMS.Web.Definitions.IFormFieldsSource, PEMS.Web.Definitions.DefinitionPartFields>();   // the inputs of the edited part of a definition
+        // the inputs of the edited part of a definition
+        services.AddSingleton<PEMS.Web.Definitions.IFormFieldsSource, PEMS.Web.Definitions.DefinitionPartFields>();
         services.AddScoped<PEMS.Application.Definitions.IDefinitionHydrator, PEMS.Web.Definitions.FormFieldsHydrator>();
         services.AddScoped<PEMS.Web.Definitions.DraftPreviews>();   // drafts as they will look, with sample rows
         services.AddScoped<PEMS.Web.Definitions.HiddenFields>();   // a page and an export leave out what the user may not read

@@ -5,33 +5,39 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a record type declares that its rows are found by the existing search (the command palette and the search page, ISearchableEntityProvider), so a module made of
-// definitions reaches the search without a provider class of its own:
-//   "search": { "fields": ["title", "titleFa", "keywords"], "label": "title", "subLabel": "code", "where": { "itemStatus": "Published" }, "url": "/p/km-bank-view?id={id}",
+// a record type declares that its rows are found by the existing search (the command palette and the search page, ISearchableEntityProvider), so a module made
+// of definitions reaches the search without a provider class of its own:
+//   "search": { "fields": ["title", "titleFa", "keywords"], "label": "title", "subLabel": "code", "where": { "itemStatus": "Published" }, "url":
+//   "/p/km-bank-view?id={id}",
 //               "title": { "fa": "بانک دانش", "en": "Knowledge bank" } }
-// The rows are read live, not copied into an index: every search applies the record type's read permission and roles (and the grants of the definition), its rowAccess, active rows
-// only and the fixed where, so a row that is unpublished, deactivated or confidential for the reader is never found, whatever path changed it (a form, a workflow, record.createFrom, reference data).
+// The rows are read live, not copied into an index: every search applies the record type's read permission and roles (and the grants of the definition), its
+// rowAccess, active rows only and the fixed where, so a row that is unpublished, deactivated or confidential for the reader is never found, whatever path
+// changed it (a form, a workflow, record.createFrom, reference data).
 
 // a search may also name the field the search's project narrows by ("project": "project", a lookup or number field: with a project chosen only its rows are
-// found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title), so a module's own search provider is
-// no longer needed.
+// found) and several sub-label fields ("subLabel": ["title", "risk-level", "status"]: their texts joined by " — ", a choice or status shown by its title), so a
+// module's own search provider is no longer needed.
 
-/// <summary>The search input of a record type: the text fields searched, the label and sub-label of a hit, a fixed filter, the local page a hit opens ({id}) and the group title.</summary>
+/// <summary>The search input of a record type: the text fields searched, the label and sub-label of a hit, a fixed filter, the local page a hit opens ({id})
+/// and the group title.</summary>
 public sealed record RecordSearchSpec(IReadOnlyList<string> Fields, string? Label, string? SubLabel, JsonObject? Where, string Url, TranslatableText? Title)
 {
     /// <summary>The sub-label fields of the list form of <c>subLabel</c>, in order (null for one field or none, <see cref="SubLabel"/>).</summary>
     public IReadOnlyList<string>? SubLabels { get; init; }
 
-    /// <summary>The search of a type of its own, and what it adds (<see cref="RecordSearchTyped"/>); null = the rows are found among the module records only.</summary>
+    /// <summary>The search of a type of its own, and what it adds (<see cref="RecordSearchTyped"/>); null = the rows are found among the module records
+    /// only.</summary>
     public RecordSearchTyped? Typed { get; init; }
 
     /// <summary>The field the project of a search narrows by (a lookup or number field); null = the project is not used.</summary>
     public string? Project { get; init; }
 
-    /// <summary>The weight of each searched field in the score of a hit (the same order as <see cref="Fields"/>); null = the score comes from the label and the sub-label only.</summary>
+    /// <summary>The weight of each searched field in the score of a hit (the same order as <see cref="Fields"/>); null = the score comes from the label and the
+    /// sub-label only.</summary>
     public IReadOnlyList<double>? Weights { get; init; }
 
-    /// <summary>The label field by language (<c>"label": { "fa": "title-fa", "en": "title" }</c>), for a model that keeps one column per language; null = <see cref="Label"/> in every language.</summary>
+    /// <summary>The label field by language (<c>"label": { "fa": "title-fa", "en": "title" }</c>), for a model that keeps one column per language; null =
+    /// <see cref="Label"/> in every language.</summary>
     public IReadOnlyDictionary<string, string>? LabelBy { get; init; }
 
     /// <summary>The sub-label field by language (the object form of <c>subLabel</c>); null = <see cref="SubLabel"/> in every language.</summary>
@@ -56,7 +62,8 @@ public static class RecordSearch
     public const string SubLabelJoin = " — ";
     public const int MaxRowsPerType = 50;
 
-    /// <summary>The search input of a valid payload; null when the record type declares none. <paramref name="defaultUrl"/> is the address a hit opens when <c>url</c> is left out (a model's detail).</summary>
+    /// <summary>The search input of a valid payload; null when the record type declares none. <paramref name="defaultUrl"/> is the address a hit opens when
+    /// <c>url</c> is left out (a model's detail).</summary>
     public static RecordSearchSpec? Parse(JsonNode? node, string? titleField, string? defaultUrl = null)
     {
         var typed = RecordSearchTyped.Parse(node as JsonObject);
@@ -70,7 +77,9 @@ public static class RecordSearch
         var subLabels = o["subLabel"] is JsonArray subList ? subList.Select(Str).OfType<string>().ToList() : null;
         var labelBy = ByLanguage(o["label"]);
         var subLabelBy = ByLanguage(o["subLabel"]);
-        return new RecordSearchSpec(fields, (labelBy is null ? Str(o["label"]) : labelBy.GetValueOrDefault("en") ?? labelBy.Values.First()) ?? titleField ?? fields[0], subLabels is null ? (subLabelBy is null ? Str(o["subLabel"]) : subLabelBy.GetValueOrDefault("en") ?? subLabelBy.Values.First()) : subLabels.FirstOrDefault(), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, url, title)
+        return new RecordSearchSpec(fields, (labelBy is null ? Str(o["label"]) : labelBy.GetValueOrDefault("en") ?? labelBy.Values.First()) ?? titleField
+            ?? fields[0], subLabels is null ? (subLabelBy is null ? Str(o["subLabel"]) : subLabelBy.GetValueOrDefault("en") ?? subLabelBy.Values.First())
+            : subLabels.FirstOrDefault(), o["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, url, title)
         {
             Typed = typed,
             SubLabels = subLabels is { Count: > 0 } ? subLabels : null,
@@ -78,44 +87,59 @@ public static class RecordSearch
             LabelBy = labelBy,
             SubLabelBy = subLabelBy,
             Icon = Str(o["icon"]),
-            Weights = o["weights"] is JsonArray w8 && w8.Count == fields.Count ? w8.Select(n => n is JsonValue v && v.TryGetValue<double>(out var d) ? d : 0).ToList() : null,
+            Weights = o["weights"] is JsonArray w8 && w8.Count == fields.Count
+                ? w8.Select(n => n is JsonValue v && v.TryGetValue<double>(out var d) ? d : 0).ToList() : null,
         };
     }
 
     /// <summary>The object form <c>{ "fa": field, "en": field }</c> of <c>label</c> / <c>subLabel</c>; null for the one-field form.</summary>
     private static IReadOnlyDictionary<string, string>? ByLanguage(JsonNode? node)
-        => node is JsonObject o ? o.Select(p => (p.Key, Field: Str(p.Value))).Where(p => p.Field is not null).ToDictionary(p => p.Key, p => p.Field!, StringComparer.Ordinal) is { Count: > 0 } d ? d : null : null;
+        => node is JsonObject o ? o.Select(p => (p.Key, Field: Str(p.Value))).Where(p => p.Field is not null)
+            .ToDictionary(p => p.Key, p => p.Field!, StringComparer.Ordinal) is { Count: > 0 } d ? d : null : null;
 
-    private static readonly System.Text.RegularExpressions.Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}", System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)(\|url)?\}",
+        System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    /// <summary>The fields a hit address names besides {id}: <c>{field}</c> (the row's value) and <c>{field|url}</c> (the value escaped for an address).</summary>
-    public static IReadOnlyList<string> UrlFields(string url) => Slot.Matches(url).Select(m => m.Groups[1].Value).Where(n => n != "id").Distinct(StringComparer.Ordinal).ToList();
+    /// <summary>The fields a hit address names besides {id}: <c>{field}</c> (the row's value) and <c>{field|url}</c> (the value escaped for an
+    /// address).</summary>
+    public static IReadOnlyList<string> UrlFields(string url)
+        => Slot.Matches(url).Select(m => m.Groups[1].Value).Where(n => n != "id").Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>The definition check of <c>search</c>; <paramref name="type"/> is the record type parsed from the same payload.</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonObject o) { errors.WrongType("/search", "search is an object { fields, label, subLabel, where, url, title, project, weights }."); return; }
+        if (node is not JsonObject o)
+            { errors.WrongType("/search", "search is an object { fields, label, subLabel, where, url, title, project, weights }."); return; }
         errors.ExpectOnly(o, CatalogInputs.Of("search"), "/search", "a property of search");
         RecordSearchTyped.Validate(o, type, errors);
         // subLabel may list 1 to MaxSubLabels fields; project names a lookup or number field
         if (o["subLabel"] is JsonArray subLabels)
         {
-            if (subLabels.Count is 0 or > MaxSubLabels) errors.WrongType("/search/subLabel", $"search.subLabel is a field or a list of 1 to {MaxSubLabels} fields.");
+            if (subLabels.Count is 0 or > MaxSubLabels)
+                errors.WrongType("/search/subLabel", $"search.subLabel is a field or a list of 1 to {MaxSubLabels} fields.");
             for (var i = 0; i < subLabels.Count; i++)
-                if (Str(subLabels[i]) is not { } subName || !(RecordFields.Of(type, subName) is not null || (RecordGridProvider.LabelSort(subName) is { } subVia && RecordFields.Of(type, subVia.Lookup) is { Type: "lookup" })))
+                if (Str(subLabels[i]) is not { } subName
+                    || !(RecordFields.Of(type, subName) is not null
+                    || (RecordGridProvider.LabelSort(subName) is { } subVia && RecordFields.Of(type, subVia.Lookup) is { Type: "lookup" })))
                     errors.UnknownField($"/search/subLabel/{i}", "search.subLabel lists fields of the record type, or lookup.property.");
         }
-        if (o["project"] is { } projectNode && (Str(projectNode) is not { } projectName || RecordFields.Of(type, projectName) is not { Type: "lookup" or "number" }))
+        if (o["project"] is { } projectNode
+            && (Str(projectNode) is not { } projectName || RecordFields.Of(type, projectName) is not { Type: "lookup" or "number" }))
             errors.UnknownField("/search/project", "search.project is a lookup or number field of the record type: the project a search is narrowed by.");
         if (o["fields"] is not JsonArray fields || fields.Count is 0 || fields.Count > MaxFields)
             errors.Required("/search/fields", $"search.fields lists 1 to {MaxFields} text fields that are searched.");
         else
             for (var i = 0; i < fields.Count; i++)
-                if (Str(fields[i]) is not { } name || !(RecordFields.Of(type, name) is { IsText: true } || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" })))
-                    errors.UnknownField($"/search/fields/{i}", "A searched field is a text field of the record type, or lookup.property: a property of the row a lookup field points to.");
+                if (Str(fields[i]) is not { } name
+                    || !(RecordFields.Of(type, name) is { IsText: true }
+                    || (RecordGridProvider.LabelSort(name) is { } via && RecordFields.Of(type, via.Lookup) is { Type: "lookup" })))
+                    errors.UnknownField($"/search/fields/{i}",
+                        "A searched field is a text field of the record type, or lookup.property: a property of the row a lookup field points to.");
         // weights = one positive number per searched field, in the order of fields
-        if (o["weights"] is { } weights && !(weights is JsonArray list && o["fields"] is JsonArray searchedFields && list.Count == searchedFields.Count && list.All(n => n is JsonValue v && v.TryGetValue<double>(out var d) && d is > 0 and <= 10)))
+        if (o["weights"] is { } weights
+            && !(weights is JsonArray list && o["fields"] is JsonArray searchedFields && list.Count == searchedFields.Count
+            && list.All(n => n is JsonValue v && v.TryGetValue<double>(out var d) && d is > 0 and <= 10)))
             errors.WrongType("/search/weights", "search.weights lists one number above 0 (up to 10) for each field of search.fields, in the same order.");
         // label and subLabel may name one field per language ({ "fa": field, "en": field })
         foreach (var k in new[] { "label", "subLabel" })
@@ -128,20 +152,28 @@ public static class RecordSearch
         if (o["icon"] is { } iconNode && (Str(iconNode) is not { } icon || !System.Text.RegularExpressions.Regex.IsMatch(icon, "^bi-[a-z0-9-]{1,60}$")))
             errors.WrongType("/search/icon", "search.icon is a bootstrap-icons class, for example bi-life-preserver.");
         foreach (var k in new[] { "label", "subLabel" })
-            if (o[k] is { } n && n is not JsonArray && n is not JsonObject && !(k == "label" && RecordSearchTyped.LabelTemplate(Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
+            if (o[k] is { } n && n is not JsonArray && n is not JsonObject
+                && !(k == "label" && RecordSearchTyped.LabelTemplate(Str(n)) is { } parts && parts.All(f => RecordSearchTyped.IsField(type, f)))
                 && (Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.UnknownField($"/search/{k}", $"search.{k} is a field of the record type.");
         // a model's hit opens its detail /m/x/{id} when url is left out
-        if (!RecordSearchTyped.OwnAddress(o, type) && (o["url"] is not null || !type.IsModel) && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\') || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}") || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null)) || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
-            errors.Required("/search/url", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped; a raw {field} may not be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}.");
+        if (!RecordSearchTyped.OwnAddress(o, type) && (o["url"] is not null || !type.IsModel)
+            && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
+            || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}")
+            || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null))
+            || UrlFields(url).Any(f => RecordFields.Of(type, f) is null) || url.Length > 300))
+            errors.Required("/search/url", "search.url is a local address with {id} or {field} of the record type ({field|url} escaped; a raw {field} may not "
+                + "be the first part of the address, where a value could turn it into //host), for example /p/x-view?id={id}.");
         if (o["title"] is { } title) DataSourceDefinitionKind.CheckLabel(title, "/search/title", errors);
         if (o["where"] is null) return;
         if (o["where"] is not JsonObject where) { errors.WrongType("/search/where", "search.where is an object: field to value."); return; }
         if (o["type"] is not null) { RecordSearchTyped.CheckWhere(where, type, errors); return; }   // a typed search reads the conditions of a record source
         foreach (var (name, value) in where)
         {
-            if (RecordFields.Of(type, name) is not { } field) { errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the record type."); continue; }
-            if (value is JsonObject or JsonArray || (value is not null && Str(value) is not "$user" && RecordValues.Convert(field, AsText(value)!, null) is EntityJson.NotConvertible))
+            if (RecordFields.Of(type, name) is not { } field)
+                { errors.UnknownField($"/search/where/{name}", $"'{name}' is not a field of the record type."); continue; }
+            if (value is JsonObject or JsonArray
+                || (value is not null && Str(value) is not "$user" && RecordValues.Convert(field, AsText(value)!, null) is EntityJson.NotConvertible))
                 errors.WrongType($"/search/where/{name}", "A value of search.where is a value of the field, \"$user\" or null.");
         }
     }
@@ -150,22 +182,27 @@ public static class RecordSearch
     /// the titles a sub-label field shows for its values, by field: a choice's own choices and a status's workflow statuses (the model's flow <c>m.x</c>), in
     /// <paramref name="culture"/>; other fields are not listed and show their value.
     /// </summary>
-    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> SubLabelTitlesAsync(IServiceProvider services, RecordType type, IReadOnlyList<string> fields, string culture, CancellationToken ct)
+    public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> SubLabelTitlesAsync(IServiceProvider services, RecordType type,
+        IReadOnlyList<string> fields, string culture, CancellationToken ct)
     {
         var titles = new Dictionary<string, IReadOnlyDictionary<string, object?>>(StringComparer.Ordinal);
         foreach (var name in fields.Distinct(StringComparer.Ordinal))
         {
             if (type.Field(name) is not { } field) continue;
             if (field.Type == "choice" && field.Choices is { } choices)
-                titles[name] = choices.GroupBy(c => c.Value, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
+                titles[name] = choices.GroupBy(c => c.Value, StringComparer.Ordinal)
+                    .ToDictionary(g => g.Key, g => (object?)g.First().Title(culture), StringComparer.Ordinal);
             else if (field.Type == "status")
-                titles[name] = RecordLookups.StatusLabels((await services.GetRequiredService<IDefinitionStore>().GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);
+                titles[name] = RecordLookups.StatusLabels((await services.GetRequiredService<IDefinitionStore>()
+                    .GetPublishedAsync(SlugKinds.Workflow, type.FlowKey, "core", ct))?.PayloadJson, culture);
         }
         return titles;
     }
 
-    /// <summary>The sub-label of a hit: the shown text of each field's value (its title when <paramref name="titles"/> has one), the empty ones left out, joined by <see cref="SubLabelJoin"/>.</summary>
-    public static string SubLabelText(IReadOnlyList<string> fields, IReadOnlyList<object?> values, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> titles)
+    /// <summary>The sub-label of a hit: the shown text of each field's value (its title when <paramref name="titles"/> has one), the empty ones left out,
+    /// joined by <see cref="SubLabelJoin"/>.</summary>
+    public static string SubLabelText(IReadOnlyList<string> fields, IReadOnlyList<object?> values,
+        IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>> titles)
     {
         var parts = new List<string>();
         for (var i = 0; i < fields.Count && i < values.Count; i++)
@@ -179,7 +216,8 @@ public static class RecordSearch
     /// <summary>The address of a hit: {id} replaced by the row id.</summary>
     public static string Url(RecordSearchSpec spec, int id) => spec.Url.Replace("{id}", id.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
-    /// <summary>The address of a hit whose address also names fields: <paramref name="values"/> holds the row's text of each field of <see cref="UrlFields"/>.</summary>
+    /// <summary>The address of a hit whose address also names fields: <paramref name="values"/> holds the row's text of each field of
+    /// <see cref="UrlFields"/>.</summary>
     public static string Url(RecordSearchSpec spec, int id, IReadOnlyDictionary<string, string> values) => Fill(spec.Url, id, values);
 
     /// <summary>An address with its slots filled: {id}, {field} and {field|url}; a slot without a value stays.</summary>

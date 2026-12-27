@@ -1,8 +1,8 @@
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// Work beside an action whose answer already stands: the log row of a refusal, a job after the commit, the audit of a confirmation. When it fails, the answer stays as it is and the error is in the
-/// log of the program.
+/// Work beside an action whose answer already stands: the log row of a refusal, a job after the commit, the audit of a confirmation. When it fails, the answer
+/// stays as it is and the error is in the log of the program.
 /// </summary>
 public static class SideWork
 {

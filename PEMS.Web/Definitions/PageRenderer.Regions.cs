@@ -32,7 +32,8 @@ public sealed partial class PageRenderer
 
         var tag = (string?)node["tag"] ?? "div";
         html.Append('<').Append(tag);
-        if (node["css"] is JsonValue css && !string.IsNullOrWhiteSpace((string)css!)) html.Append(" class=\"").Append(WebUtility.HtmlEncode((string)css!)).Append('"');
+        if (node["css"] is JsonValue css && !string.IsNullOrWhiteSpace((string)css!))
+            html.Append(" class=\"").Append(WebUtility.HtmlEncode((string)css!)).Append('"');
         html.Append('>');
         foreach (var child in Objects(node["children"])) await WriteNodeAsync(child, regions, render, html);
         html.Append("</").Append(tag).Append('>');
@@ -51,7 +52,8 @@ public sealed partial class PageRenderer
     /// instances with <c>"tab": { "key": "...", "label": { "en": "...", "fa": "..." } }</c> are grouped
     /// by key into a standard <c>[data-pems-tabs]</c> tablist/tabpanel container.
     /// Typed Baseline: the group has the baseline tab look; <c>"tab": { "variant": "minimal" }</c> on any tab of the group gives the whole group that look
-    /// (the first valid variant other than <c>default</c> wins; A legacy <c>type</c> is read as the variant), and a tab shows the live row count badge only with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
+    /// (the first valid variant other than <c>default</c> wins; A legacy <c>type</c> is read as the variant), and a tab shows the live row count badge only
+    /// with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
     /// </summary>
     private async Task WriteRegionInstancesAsync(string regionName, JsonArray instances, PageRender render, StringBuilder html)
     {
@@ -60,10 +62,12 @@ public sealed partial class PageRenderer
         string? look = null;
         foreach (var instance in instances.OfType<JsonObject>())
         {
-            if (instance["tab"] is not JsonObject settings || Str(settings["key"]) is not { } key || string.IsNullOrWhiteSpace(key)) { plain.Add(instance); continue; }
+            if (instance["tab"] is not JsonObject settings || Str(settings["key"]) is not { } key || string.IsNullOrWhiteSpace(key))
+                { plain.Add(instance); continue; }
             if (tabs.Find(t => t.Key == key) is not { } tab) tabs.Add(tab = new Tab(key, settings));
             tab.Instances.Add(instance);
-            if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant) ?? ComponentLook.Of(settings, ComponentLook.LegacyVariant)) is { } named && ComponentLook.IsValid(named)) look = named;
+            if (look is null && ComponentLook.Named(ComponentLook.Of(settings, ComponentLook.Variant)
+                ?? ComponentLook.Of(settings, ComponentLook.LegacyVariant)) is { } named && ComponentLook.IsValid(named)) look = named;
         }
         await WriteInstanceListAsync(plain, render, html);
         if (tabs.Count == 0) return;
@@ -78,7 +82,8 @@ public sealed partial class PageRenderer
         foreach (var tab in tabs)
         {
             var key = WebUtility.HtmlEncode(tab.Key);
-            html.Append($"<div role=\"tabpanel\" id=\"{groupId}-panel-{key}\" class=\"pems-tabs__panel\" aria-labelledby=\"{groupId}-tab-{key}\"{(tab == open ? "" : " hidden")}>");
+            html.Append($"<div role=\"tabpanel\" id=\"{groupId}-panel-{key}\" class=\"pems-tabs__panel\" "
+                + $"aria-labelledby=\"{groupId}-tab-{key}\"{(tab == open ? "" : " hidden")}>");
             await WriteTabInstancesAsync(tab, render, html);
             html.Append("</div>");
         }
@@ -88,18 +93,21 @@ public sealed partial class PageRenderer
     private static void WriteTabButton(Tab tab, bool open, string groupId, CultureInfo culture, StringBuilder html)
     {
         var key = WebUtility.HtmlEncode(tab.Key);
-        html.Append($"<button type=\"button\" role=\"tab\" id=\"{groupId}-tab-{key}\" class=\"pems-tabs__tab\" data-tab-key=\"{key}\" aria-controls=\"{groupId}-panel-{key}\"");
+        html.Append($"<button type=\"button\" role=\"tab\" id=\"{groupId}-tab-{key}\" class=\"pems-tabs__tab\" data-tab-key=\"{key}\" "
+            + $"aria-controls=\"{groupId}-panel-{key}\"");
         html.Append(open ? " aria-selected=\"true\" tabindex=\"0\"" : " aria-selected=\"false\" tabindex=\"-1\"");
         if (On(tab.Settings["hideWhenEmpty"])) html.Append(" data-hide-empty=\"1\"");
         if (On(tab.Settings["showCount"])) html.Append(" data-show-count=\"1\"");
         html.Append('>');
-        if (Str(tab.Settings["icon"]) is { } icon && !string.IsNullOrWhiteSpace(icon)) html.Append($"<i class=\"bi {WebUtility.HtmlEncode(icon)} me-1\" aria-hidden=\"true\"></i>");
+        if (Str(tab.Settings["icon"]) is { } icon && !string.IsNullOrWhiteSpace(icon))
+            html.Append($"<i class=\"bi {WebUtility.HtmlEncode(icon)} me-1\" aria-hidden=\"true\"></i>");
         html.Append(WebUtility.HtmlEncode(TextOf(tab.Settings["label"], culture) ?? tab.Key)).Append("</button>");
     }
 
     private async Task WriteTabInstancesAsync(Tab tab, PageRender render, StringBuilder html)
     {
-        if (tab.Instances.Any(i => i["col"] is JsonObject)) { await WriteInstanceListAsync(tab.Instances, render, html); return; }   // a tab laid out in columns
+        // a tab laid out in columns
+        if (tab.Instances.Any(i => i["col"] is JsonObject)) { await WriteInstanceListAsync(tab.Instances, render, html); return; }
         foreach (var instance in tab.Instances)
         {
             var skipCount = instance["tab"]!["countInTab"] is JsonValue counted && counted.GetValueKind() == JsonValueKind.False;
@@ -113,7 +121,8 @@ public sealed partial class PageRenderer
     public async Task<string?> SearchedFilterAsync(ResolvedDefinition page, string field, string appKey, CancellationToken ct)
         => page.Payload is JsonObject root ? PageFilterChoices.SearchedSource(await ResolveRegionsAsync(root, appKey, [], ct, page.Source.Key), field) : null;
 
-    /// <summary>The regions of the page: those of its template (a component definition) with the template's arguments, then the page's own regions added after them.</summary>
+    /// <summary>The regions of the page: those of its template (a component definition) with the template's arguments, then the page's own regions added after
+    /// them.</summary>
     private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct, string? pageKey = null)
     {
         var regions = new JsonObject();
@@ -125,7 +134,9 @@ public sealed partial class PageRenderer
             else
                 try
                 {
-                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!, root["args"] as JsonObject, pageKey, RegisteredOf(definition)))   // ${page} defaults take the page key
+                    // ${page} defaults take the page key
+                    foreach (var (name, list) in ComponentTemplate.ExpandRegions((JsonObject)JsonNode.Parse(definition.PayloadJson)!,
+                        root["args"] as JsonObject, pageKey, RegisteredOf(definition)))
                         regions[name] = list?.DeepClone();
                 }
                 catch (ComponentTemplateException ex) { problems.Add($"The template \"{key}\": {ex.Message}"); }
@@ -141,7 +152,8 @@ public sealed partial class PageRenderer
 
     /// <summary>
     /// consecutive instances with <c>"col": { "sm": 6, "md": 2, "lg": 8 }</c> share one registered <c>row</c>, each in a
-    /// registered <c>col</c> with those widths; <c>"row": "new"</c> starts a new row. An instance without <c>col</c> is written as before, so a page without them is unchanged.
+    /// registered <c>col</c> with those widths; <c>"row": "new"</c> starts a new row. An instance without <c>col</c> is written as before, so a page without
+    /// them is unchanged.
     /// </summary>
     private async Task WriteInstanceListAsync(IReadOnlyList<JsonObject> instances, PageRender render, StringBuilder html)
     {
@@ -165,7 +177,8 @@ public sealed partial class PageRenderer
                 var pieces = new List<string>();
                 await WritePartAsync(instance, render, new StringBuilder(), 0, pieces);
                 foreach (var piece in pieces)
-                    cells.Append(await FrameAsync("col", widths, instance["card"] is JsonObject card ? await CardAsync(card, piece, render.Culture) : piece, render.Culture));
+                    cells.Append(await FrameAsync("col", widths, instance["card"] is JsonObject card ? await CardAsync(card, piece, render.Culture)
+                        : piece, render.Culture));
                 continue;
             }
             var inner = new StringBuilder();
@@ -178,7 +191,8 @@ public sealed partial class PageRenderer
     /// <summary>The breakpoints of <c>col</c>: xs is the width on the smallest screens.</summary>
     internal static readonly string[] ColWidths = ["xs", "sm", "md", "lg", "xl", "xxl"];
 
-    /// <summary>A registered layout component (<c>row</c>, <c>col</c>, <c>content-card</c>, <c>heading</c>) around markup the renderer already produced: no hand-written frame markup.</summary>
+    /// <summary>A registered layout component (<c>row</c>, <c>col</c>, <c>content-card</c>, <c>heading</c>) around markup the renderer already produced: no
+    /// hand-written frame markup.</summary>
     private async Task<string> FrameAsync(string component, JsonObject options, string inner, CultureInfo culture)
     {
         var parameters = catalog.ToParameters(component, options.ToJsonString());

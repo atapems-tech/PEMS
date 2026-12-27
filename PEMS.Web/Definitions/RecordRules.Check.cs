@@ -25,7 +25,8 @@ public static partial class RecordRules
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
-        if (node is not JsonArray rules || rules.Count == 0) { errors.WrongType("/rules", "rules is a list of { when, message, field, settings, counts }."); return; }
+        if (node is not JsonArray rules || rules.Count == 0)
+            { errors.WrongType("/rules", "rules is a list of { when, message, field, settings, counts }."); return; }
         if (rules.Count > MaxRules) errors.Add(new("/rules", "too-many", "Def_Err_Range", $"A record type has at most {MaxRules} rules."));
         for (var i = 0; i < rules.Count; i++)
         {
@@ -42,7 +43,8 @@ public static partial class RecordRules
             if (r["on"] is { } on && Str(on) is not ("create" or "update" or "delete"))
                 errors.WrongType($"{at}/on", "on is \"create\", \"update\" or \"delete\": the kind of write the rule is checked on.");
             if (r[SetProperty] is { } set && (!IsSetName(Str(set)) || Str(r["on"]) == "delete"))
-                errors.InvalidName($"{at}/{SetProperty}", "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none.");
+                errors.InvalidName($"{at}/{SetProperty}",
+                    "set names the rule set a create or an update asks for: small letters, digits and -; a rule on delete has none.");
             if (r["field"] is { } f && RecordFields.Of(type, Str(f)) is null)
                 errors.UnknownField($"{at}/field", "field is a field of the record type.");
             if (r["settings"] is { } s && !RecordSql.IsTypeKey(Str(s)))
@@ -57,7 +59,8 @@ public static partial class RecordRules
                 errors.Required($"{at}/lookups", "The rule reads lookups, so it declares them.");
             if (r["counts"] is null)
             {
-                if (when is not null && when.Contains("counts.", StringComparison.Ordinal)) errors.Required($"{at}/counts", "The rule reads counts, so it declares them.");
+                if (when is not null && when.Contains("counts.", StringComparison.Ordinal))
+                    errors.Required($"{at}/counts", "The rule reads counts, so it declares them.");
                 continue;
             }
             if (r["counts"] is not JsonObject counts || counts.Count == 0 || counts.Count > MaxCounts)
@@ -81,7 +84,8 @@ public static partial class RecordRules
         else
             foreach (var (name, value) in lookups)
             {
-                if (!CountName.IsMatch(name)) errors.InvalidName($"{at}/lookups/{name}", "A lookup name starts with a small letter and has letters and digits only.");
+                if (!CountName.IsMatch(name))
+                    errors.InvalidName($"{at}/lookups/{name}", "A lookup name starts with a small letter and has letters and digits only.");
                 // a lookup of a model points to a model
                 if (RecordFields.Of(type, Str(value)) is not { Type: "lookup" } lf || !RecordSql.IsTypeKey(lf.Target))
                     errors.UnknownField($"{at}/lookups/{name}", "A lookup names a lookup field of this record type that points to a record type.");
@@ -145,7 +149,8 @@ public static partial class RecordRules
             {
                 // a holder counts no record; an entity's names are checked against the model when the count is read
                 if (c.Entity is not null || c.Subordinate is not null || c.HolderField is not null) continue;
-                if (!types.TryGetValue(c.RecordType, out var counted)) { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
+                if (!types.TryGetValue(c.RecordType, out var counted))
+                    { yield return $"record-type {type.Key}: the record type '{c.RecordType}' of the count '{c.Name}' does not exist."; continue; }
                 var names = (c.Match?.Select(m => m.Key) ?? []).Concat(RecordWhere.FieldNames(c.Where)).ToList();
                 if (c.Parent is not null) names.Add(c.Parent);
                 if (c.Of is not null) names.Add(c.Of);

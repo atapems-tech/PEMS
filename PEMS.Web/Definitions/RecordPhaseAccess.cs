@@ -12,23 +12,27 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // phase access of a model. A record goes through phases; each part of it (its child rows, a group of fields) is hidden, read only, editable or correctable
-// in each phase, for the holders of a permission. One decision answers the page (which controls it shows) and every write (whether it is allowed), so the two cannot differ.
+// in each phase, for the holders of a permission. One decision answers the page (which controls it shows) and every write (whether it is allowed), so the two
+// cannot differ.
 //   "access": { "phaseAccess": {
 //     "status":   "status",                                           the field of the model that holds the status
-//     "phases":   [ { "key": "Draft", "title": { "fa": "..", "en": ".." }, "status": "New", "default": true }, { "key": "Active", "title": {}, "stage": "In work", "status": "Open" },
+//     "phases": [ { "key": "Draft", "title": { "fa": "..", "en": ".." }, "status": "New", "default": true }, { "key": "Active", "title": {}, "stage": "In
+//     work", "status": "Open" },
 //                   { "key": "Ready", "title": {}, "stage": "Ready" }, { "key": "Done", "title": {}, "status": "Done", "final": true } ],
 //     "parts":    { "Lines": { "title": {}, "permission": "Example.Edit", "default": "read", "access": { "Draft": "edit", "Active": "correct" } } },
 //     "correct":  { "permission": "Example.Correct" },
 //     "flags":    { "canReopen": { "phases": ["Done"], "permission": "Example.Reopen" } },
-//     "messages": { "hidden": { "code": "PartHidden", "text": { "fa": "..", "en": "{part} is not available ({phase})." } }, "final": {}, "read": {}, "permission": {}, "correctPermission": {},
+//     "messages": { "hidden": { "code": "PartHidden", "text": { "fa": "..", "en": "{part} is not available ({phase})." } }, "final": {}, "read": {},
+//     "permission": {}, "correctPermission": {},
 //                   "reason": {}, "missing": {}, "noRecord": {} },
 //     "log":      { "entity": "ExampleChangeLog", "map": { "ExampleId": "recordId", "Part": "part", "Code": "code" } },
 //     "denial":   { "resource": "Example", "action": "Change:{part}.{action}", "reason": "A {phase} example ({code})." } } }
-// The phase of a record: a final phase by its status first, then the stage by its exact name, then a stage that starts with the text (case ignored), then the status of the other phases,
-// else the default phase. Access: "hidden", "read", "edit" (the permission of the part) and "correct" (also the correction permission and a reason); "default" is every phase not listed.
-// Each refusal is one entry of "messages": its code, and its text with {part}, {phase} (titles in the language) and {permission}. A refused change and an allowed one leave a row of the log
-// entity, filled by "map" (property: value name); a refusal in a final phase, or for a permission, is a security event, and one in a final phase is also an access denial ("denial").
-// Who asks: the steps phase.check and phase.record, the "phase" columns of an entity grid, and code through IRecordPhaseAccess.
+// The phase of a record: a final phase by its status first, then the stage by its exact name, then a stage that starts with the text (case ignored), then the
+// status of the other phases, else the default phase. Access: "hidden", "read", "edit" (the permission of the part) and "correct" (also the correction
+// permission and a reason); "default" is every phase not listed. Each refusal is one entry of "messages": its code, and its text with {part}, {phase} (titles
+// in the language) and {permission}. A refused change and an allowed one leave a row of the log entity, filled by "map" (property: value name); a refusal in a
+// final phase, or for a permission, is a security event, and one in a final phase is also an access denial ("denial"). Who asks: the steps phase.check and
+// phase.record, the "phase" columns of an entity grid, and code through IRecordPhaseAccess.
 
 /// <summary>The names every object of the phase access takes: the one place of them (one list per object).</summary>
 internal static class PhaseInputs
@@ -52,8 +56,10 @@ internal static class PhaseInputs
     public static readonly CatalogInputs Columns = CatalogInputs.Of("entity.phase");
 }
 
-/// <summary>The <c>phaseAccess</c> of a model: parsed, checked and decided here (pure; the reads and the log are in <see cref="RecordPhaseAccessService"/>).</summary>
-public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<RecordPhase> Phases, IReadOnlyDictionary<string, PhasePart> Parts, string? CorrectPermission,
+/// <summary>The <c>phaseAccess</c> of a model: parsed, checked and decided here (pure; the reads and the log are in
+/// <see cref="RecordPhaseAccessService"/>).</summary>
+public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<RecordPhase> Phases, IReadOnlyDictionary<string, PhasePart> Parts,
+    string? CorrectPermission,
     IReadOnlyDictionary<string, PhaseFlag> Flags, IReadOnlyDictionary<string, PhaseMessage> Messages, PhaseLog? Log, PhaseDenial? Denial)
 {
     public const string Property = "phaseAccess";
@@ -63,37 +69,47 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     /// <summary>What a change does to a part (the word of the log).</summary>
     public static readonly IReadOnlyList<string> Actions = ["Add", "Edit", "Remove"];
 
-    /// <summary>The refusals a definition words: the part is hidden, read only in a final phase, read only, its permission, the correction permission, the reason, no such record, no record named.</summary>
+    /// <summary>The refusals a definition words: the part is hidden, read only in a final phase, read only, its permission, the correction permission, the
+    /// reason, no such record, no record named.</summary>
     public static IReadOnlyCollection<string> Cases => PhaseInputs.Messages;
 
-    public static readonly PhaseText NotSetUp = new("The phase access of this record is not set up; the change is not allowed.", "دسترسی مرحله‌ای این رکورد تنظیم نشده است؛ تغییر مجاز نیست.");
+    public static readonly PhaseText NotSetUp = new("The phase access of this record is not set up; the change is not allowed.",
+        "دسترسی مرحله‌ای این رکورد تنظیم نشده است؛ تغییر مجاز نیست.");
 
     // the values a log property may take, with their type
     private static readonly IReadOnlyDictionary<string, Type> LogValues = new Dictionary<string, Type>(StringComparer.Ordinal)
     {
-        ["recordId"] = typeof(int), ["part"] = typeof(string), ["action"] = typeof(string), ["recordRef"] = typeof(string), ["outcome"] = typeof(string), ["code"] = typeof(string),
-        ["status"] = typeof(string), ["stage"] = typeof(string), ["employeeId"] = typeof(int), ["userId"] = typeof(int), ["userName"] = typeof(string), ["now"] = typeof(DateTime),
+        ["recordId"] = typeof(int), ["part"] = typeof(string), ["action"] = typeof(string), ["recordRef"] = typeof(string), ["outcome"] = typeof(string),
+            ["code"] = typeof(string),
+        ["status"] = typeof(string), ["stage"] = typeof(string), ["employeeId"] = typeof(int), ["userId"] = typeof(int), ["userName"] = typeof(string),
+            ["now"] = typeof(DateTime),
         ["reason"] = typeof(string), ["before"] = typeof(string), ["after"] = typeof(string), ["security"] = typeof(bool), ["ip"] = typeof(string),
     };
     private static readonly string[] LogRequired = ["recordId", "part", "action", "outcome", "code"];
 
     // the tables the context itself declares (not the identity ones it inherits), by the name of their entity: the ones a log may be
-    private static readonly Lazy<IReadOnlyDictionary<string, Type>> Tables = new(() => typeof(PEMSDbContext).GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-        .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>)).Select(p => p.PropertyType.GetGenericArguments()[0])
+    private static readonly Lazy<IReadOnlyDictionary<string, Type>> Tables = new(() => typeof(PEMSDbContext)
+        .GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+        .Where(p => p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(DbSet<>))
+            .Select(p => p.PropertyType.GetGenericArguments()[0])
         .GroupBy(t => t.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal));
 
     [GeneratedRegex(@"\{(\w+)\}")]
     private static partial Regex Token();
 
-    public static bool IsName(string? name) => name is { Length: > 0 and <= 50 } && char.IsAsciiLetter(name[0]) && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+    public static bool IsName(string? name) => name is { Length: > 0 and <= 50 } && char.IsAsciiLetter(name[0])
+        && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
     /// <summary>The access level a word names; null for any other text.</summary>
-    public static PhaseLevel? Level(string? word) => word switch { "hidden" => PhaseLevel.Hidden, "read" => PhaseLevel.Read, "edit" => PhaseLevel.Edit, "correct" => PhaseLevel.Correct, _ => null };
+    public static PhaseLevel? Level(string? word)
+        => word switch { "hidden" => PhaseLevel.Hidden, "read" => PhaseLevel.Read, "edit" => PhaseLevel.Edit, "correct" => PhaseLevel.Correct, _ => null };
 
     /// <summary>The word of an access level, as the definition writes it.</summary>
-    public static string Word(PhaseLevel level) => level switch { PhaseLevel.Hidden => "hidden", PhaseLevel.Read => "read", PhaseLevel.Edit => "edit", _ => "correct" };
+    public static string Word(PhaseLevel level)
+        => level switch { PhaseLevel.Hidden => "hidden", PhaseLevel.Read => "read", PhaseLevel.Edit => "edit", _ => "correct" };
 
-    /// <summary>The phase access of a valid definition; null when the model has none or it cannot be used (a draft that does not validate is never published).</summary>
+    /// <summary>The phase access of a valid definition; null when the model has none or it cannot be used (a draft that does not validate is never
+    /// published).</summary>
     public static RecordPhaseAccess? Parse(JsonNode? node)
     {
         if (node is not JsonObject o || Str(o["status"]) is not { } status) return null;
@@ -117,7 +133,8 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
         var messages = (o["messages"] as JsonObject ?? []).Where(m => m.Value is JsonObject && Str(m.Value["code"]) is not null)
             .ToDictionary(m => m.Key, m => new PhaseMessage(Str(m.Value!["code"])!, PhaseText.Parse(m.Value["text"])), StringComparer.Ordinal);
         if (Cases.Any(c => !messages.ContainsKey(c))) return null;
-        return new RecordPhaseAccess(status, phases, parts, Str((o["correct"] as JsonObject)?["permission"]), flags, messages, ParseLog(o["log"]), ParseDenial(o["denial"]));
+        return new RecordPhaseAccess(status, phases, parts, Str((o["correct"] as JsonObject)?["permission"]), flags, messages, ParseLog(o["log"]),
+            ParseDenial(o["denial"]));
     }
 
     private static PhaseLog? ParseLog(JsonNode? node)
@@ -178,8 +195,8 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     public static string Fill(string template, Func<string, string?> value) => Token().Replace(template, m => value(m.Groups[1].Value) ?? "");
 }
 
-/// <summary>Where a record stands in the flow of its model: the slug of its open step (null: none is open), the title of that step, whether it started in the flow (not a record carried
-/// over without a start) and whether the flow still runs.</summary>
+/// <summary>Where a record stands in the flow of its model: the slug of its open step (null: none is open), the title of that step, whether it started in the
+/// flow (not a record carried over without a start) and whether the flow still runs.</summary>
 public sealed record RecordPosition(string? Status, string? Stage, bool Started, bool Running);
 
 /// <summary>Reads <see cref="RecordPosition"/>; null for a model without a flow.</summary>
@@ -205,19 +222,23 @@ public sealed class RecordFlowPosition(PEMSDbContext db, IServiceProvider servic
 public interface IRecordPhaseAccess
 {
     /// <summary>
-    /// Decides one change: reads the phase from the database (the status and the current workflow stage) and asks the permissions. A refusal is written to the log of the model, best effort: a log that
-    /// fails never lets a change through. <paramref name="recordId"/> null: no record is named, a refusal.
+    /// Decides one change: reads the phase from the database (the status and the current workflow stage) and asks the permissions. A refusal is written to the
+    /// log of the model, best effort: a log that fails never lets a change through. <paramref name="recordId"/> null: no record is named, a refusal.
     /// </summary>
-    Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null);
+    Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null,
+        string? recordRef = null);
 
-    /// <summary>Writes the log row of a change that is saved: who, when, the phase, the values before and after, the reason. It throws when the row cannot be saved.</summary>
-    Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null);
+    /// <summary>Writes the log row of a change that is saved: who, when, the phase, the values before and after, the reason. It throws when the row cannot be
+    /// saved.</summary>
+    Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before,
+        string? after, string? status = null);
 
     /// <summary>What the page of a record shows to a user with these roles; null for no such record or a model without phase access.</summary>
     Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles);
 }
 
-public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types, EntityCatalog catalog, IRecordFlowPosition? positions = null, ILoggerFactory? logs = null)
+public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlService access, RecordTypeRegistry types, EntityCatalog catalog,
+    IRecordFlowPosition? positions = null, ILoggerFactory? logs = null)
     : IRecordPhaseAccess
 {
     private sealed class StoredStatus { public string? Value { get; set; } }
@@ -234,7 +255,8 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         if (type.Adopt is { } adopt && catalog.Get(adopt.Entity) is { } entity && entity.ClrType.GetProperty(entity.KeyProperty)?.PropertyType == typeof(int)
             && (adopt.Values.GetValueOrDefault(phaseAccess.Status)?.Column ?? adopt.Columns.GetValueOrDefault(phaseAccess.Status)) is { } property)
         {
-            var read = typeof(RecordPhaseAccessService).GetMethod(nameof(StatusAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
+            var read = typeof(RecordPhaseAccessService)
+                .GetMethod(nameof(StatusAsync), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(entity.ClrType);
             if (await (Task<StoredStatus?>)read.Invoke(null, [db, entity.KeyProperty, property, id])! is not { } row) return null;
             stored = row.Value;
             status = adopt.Values.GetValueOrDefault(phaseAccess.Status)?.Values.FirstOrDefault(v => v.Value == stored).Key ?? stored;
@@ -244,15 +266,19 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             if (await RecordFields.RowAsync(db, type, id, CancellationToken.None) is not { } row) return null;
             stored = status = row.GetValueOrDefault(phaseAccess.Status) as string;
         }
-        // the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in; the step is the stage
-        if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position)
+        // the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in;
+        // the step is the stage
+        if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status
+            || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position)
             return new State(stored, status, null);
-        if (position.Status is { } slug && (type.Adopt?.Values.GetValueOrDefault(phaseAccess.Status)?.Values.GetValueOrDefault(slug) ?? slug) == stored) status = slug;
+        if (position.Status is { } slug && (type.Adopt?.Values.GetValueOrDefault(phaseAccess.Status)?.Values.GetValueOrDefault(slug) ?? slug) == stored)
+            status = slug;
         return new State(stored, status, position.Started ? position.Stage : null, position.Running);
     }
 
     private static Task<StoredStatus?> StatusAsync<T>(PEMSDbContext db, string key, string property, int id) where T : class
-        => db.Set<T>().AsNoTracking().Where(e => EF.Property<int>(e, key) == id).Select(e => new StoredStatus { Value = EF.Property<string?>(e, property) }).FirstOrDefaultAsync();
+        => db.Set<T>().AsNoTracking().Where(e => EF.Property<int>(e, key) == id).Select(e => new StoredStatus { Value = EF.Property<string?>(e, property) })
+            .FirstOrDefaultAsync();
 
     private async Task<bool> HasAsync(IEnumerable<string> roles, string? permission)
     {
@@ -261,7 +287,8 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         return (await access.AuthorizeForRolesAsync(roles, permission[..dot], permission[(dot + 1)..])).Allowed;
     }
 
-    public async Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null)
+    public async Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null,
+        string? recordRef = null)
     {
         if (await ModelAsync(recordType) is not { } model || !model.Access.Parts.TryGetValue(part, out var named))
             return new PhaseDecision(false, "NotSetUp", RecordPhaseAccess.NotSetUp, null, 400);
@@ -277,10 +304,12 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         return decision with { Stage = state.Running ? state.Stage : null };
     }
 
-    private async Task LogDeniedAsync(RecordPhaseAccess phaseAccess, int id, string part, string action, PhaseCaller caller, State state, RecordPhase phase, PhaseDecision decision, string? reason, string? recordRef)
+    private async Task LogDeniedAsync(RecordPhaseAccess phaseAccess, int id, string part, string action, PhaseCaller caller, State state, RecordPhase phase,
+        PhaseDecision decision, string? reason, string? recordRef)
     {
         var security = phase.Final || decision.HttpStatus == 403;
-        await LogAsync(() => WriteAsync(phaseAccess.Log, id, part, action, caller, state, RecordPhaseAccess.Denied, decision.Code, recordRef, reason, null, null, security));
+        await LogAsync(() => WriteAsync(phaseAccess.Log, id, part, action, caller, state, RecordPhaseAccess.Denied, decision.Code, recordRef, reason, null,
+            null, security));
 
         if (!phase.Final || phaseAccess.Denial is not { } denial) return;
         string Text(string template) => RecordPhaseAccess.Fill(template, token => token switch
@@ -291,7 +320,8 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             "code" => decision.Code,
             _ => null,
         });
-        await LogAsync(() => access.RecordDenialAsync(caller.UserId, denial.Resource, Text(denial.Action), id.ToString(CultureInfo.InvariantCulture), caller.IpAddress,
+        await LogAsync(() => access.RecordDenialAsync(caller.UserId, denial.Resource, Text(denial.Action), id.ToString(CultureInfo.InvariantCulture),
+            caller.IpAddress,
             AccessDecisionReason.DeniedByWorkflowState, Text(denial.Reason)));
     }
 
@@ -301,16 +331,20 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
         if (!await SideWork.TryAsync(logs, "The log of a refused change", write)) db.ChangeTracker.Clear();
     }
 
-    public async Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null)
+    public async Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason,
+        string? before, string? after, string? status = null)
     {
         if (await ModelAsync(recordType) is not { } model) return;
         var state = await StateAsync(model.Type, model.Access, recordId);
         if (status is not null && state is not null) state = state with { Stored = status };
-        await WriteAsync(model.Access.Log, recordId, part, action, caller, state, RecordPhaseAccess.Allowed, RecordPhaseAccess.Allowed, recordRef, reason, before, after, false);
+        await WriteAsync(model.Access.Log, recordId, part, action, caller, state, RecordPhaseAccess.Allowed, RecordPhaseAccess.Allowed, recordRef, reason,
+            before, after, false);
     }
 
-    /// <summary>One row of the log entity, filled by the map of the definition; a value that is null leaves the property as the entity starts it, and the reason is cut to its column.</summary>
-    private async Task WriteAsync(PhaseLog? log, int id, string part, string action, PhaseCaller caller, State? state, string outcome, string code, string? recordRef, string? reason, string? before, string? after, bool security)
+    /// <summary>One row of the log entity, filled by the map of the definition; a value that is null leaves the property as the entity starts it, and the
+    /// reason is cut to its column.</summary>
+    private async Task WriteAsync(PhaseLog? log, int id, string part, string action, PhaseCaller caller, State? state, string outcome, string code,
+        string? recordRef, string? reason, string? before, string? after, bool security)
     {
         if (log is null) return;
         var values = new Dictionary<string, object?>(StringComparer.Ordinal)

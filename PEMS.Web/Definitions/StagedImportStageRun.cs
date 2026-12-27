@@ -10,10 +10,11 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are written; with <c>commit.auto</c> they are committed at once.
-/// Each part answers a refusal, or null to go on; nothing is stored before the last check.
+/// One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are written; with <c>commit.auto</c> they
+/// are committed at once. Each part answers a refusal, or null to go on; nothing is stored before the last check.
 /// </summary>
-internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvocation invocation, JsonObject p, string fileField, RecordType target, IReadOnlyDictionary<string, RecordType> groupTypes,
+internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvocation invocation, JsonObject p, string fileField, RecordType target,
+    IReadOnlyDictionary<string, RecordType> groupTypes,
     StagedImportReader.Options reading, StagedImportTextRows.Spec? textRows, CancellationToken ct)
 {
     private readonly PEMSDbContext _db = services.GetRequiredService<PEMSDbContext>();
@@ -42,7 +43,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             using var stream = new MemoryStream(bytes, writable: false);
             _read = StagedImportReader.Read(stream, extension, reading);
             if (_read.Refused) return Refused(_read.Refusal!);
-            _source = _read.Rows.Select(r => new StagedImportClassifier.SourceRow(r.Sheet, r.RowNumber, r.Values.ToDictionary(v => v.Key, v => (string?)v.Value, StringComparer.Ordinal), r.Groups)).ToList();
+            _source = _read.Rows.Select(r => new StagedImportClassifier.SourceRow(r.Sheet, r.RowNumber,
+                r.Values.ToDictionary(v => v.Key, v => (string?)v.Value, StringComparer.Ordinal), r.Groups)).ToList();
         }
         return _source.Count > 0 ? null : Refused(Msg("The uploaded file contains no data rows.", "فایل بارگذاری‌شده هیچ ردیف داده‌ای ندارد."));
     }
@@ -50,12 +52,14 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
     /// <summary>The fields of the upload form that go into every row (e.g. listVersionId).</summary>
     private ActionOutcome? ReadContext()
     {
-        var required = target.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name).Concat(EntityJson.Names(p["required"])).ToHashSet(StringComparer.Ordinal);
+        var required = target.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name).Concat(EntityJson.Names(p["required"]))
+            .ToHashSet(StringComparer.Ordinal);
         foreach (var (posted, name) in p["contextMap"] as JsonObject ?? [])
         {
             if (RecordFields.Of(target, Str(name)) is not { } field) continue;
             var value = RecordValues.Convert(field, invocation.Values.GetValueOrDefault(posted), invocation.UserName);
-            if (value is EntityJson.NotConvertible) return ActionOutcome.Refused(posted, Msg("The selected value is not valid.", "مقدار انتخاب‌شده معتبر نیست."));
+            if (value is EntityJson.NotConvertible)
+                return ActionOutcome.Refused(posted, Msg("The selected value is not valid.", "مقدار انتخاب‌شده معتبر نیست."));
             if (value is null or "" && required.Contains(field.Name)) return ActionOutcome.Refused(posted, RefusalTexts.Required);
             _context[field.Name] = value;
         }
@@ -64,16 +68,20 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
 
     private async Task<ActionOutcome?> ClassifyAsync()
     {
-        if (reading.Groups.Any(g => groupTypes.TryGetValue(g.Name, out var type) && StagedImportStageAction.Locked(type, g.Fields.SelectMany(f => f.Also.Append(f.Name)), invocation.Roles)))
+        if (reading.Groups.Any(g => groupTypes.TryGetValue(g.Name, out var type)
+            && StagedImportStageAction.Locked(type, g.Fields.SelectMany(f => f.Also.Append(f.Name)), invocation.Roles)))
             return ActionOutcome.Refused(StagedImportStageAction.LockedFields);
-        var (lookups, lookupRefusal) = await StagedImportStageAction.LookupsAsync(services, _db, _registry, target, groupTypes, p, _context, invocation.Roles, ct);
+        var (lookups, lookupRefusal) = await StagedImportStageAction.LookupsAsync(services, _db, _registry, target, groupTypes, p, _context, invocation.Roles,
+            ct);
         if (lookupRefusal is not null) return ActionOutcome.Refused(lookupRefusal);
         var existing = await StagedImportStageAction.ExistingAsync(_db, target, p, _context, ct);
 
-        // the keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the good rows
+        // the keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the
+        // good rows
         (_source, var notFound, var findRefusal) = await StagedImportRuns.FindAsync(services, p, _source, invocation, ct);
         if (findRefusal is not null) return ActionOutcome.Refused(findRefusal);
-        _rows = StagedImportClassifier.Classify(target, p, _source, new StagedImportClassifier.Data(_context, lookups, existing, invocation.UserName, groupTypes)).Rows
+        _rows = StagedImportClassifier.Classify(target, p, _source,
+            new StagedImportClassifier.Data(_context, lookups, existing, invocation.UserName, groupTypes)).Rows
             .Select(r => StagedImportRuns.WithFound(r, notFound, p)).ToList();
         Mark(StagedImportRelations.LineErrors(p, _rows, existing.Values));   // the lines that name another line of the file
         var (problems, checkRefusal) = await StagedImportRuns.ProblemsAsync(services, _db, target, p, _rows, invocation, ct);
@@ -105,10 +113,12 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
         var batch = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["profileKey"] = StagedImportProfile.BatchKey(p, target.KeptKey),   // the profile (the stage action's own key) when given, else the target as before
+            // the profile (the stage action's own key) when given, else the target as before
+            ["profileKey"] = StagedImportProfile.BatchKey(p, target.KeptKey),
             ["targetRecordType"] = target.KeptKey,
             ["mappingVersion"] = Str(p["mappingVersion"]) ?? "v1",
-            ["parentRecordId"] = Str(p["parentField"]) is { } parent && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
+            ["parentRecordId"] = Str(p["parentField"]) is { } parent
+                && int.TryParse(invocation.Values.GetValueOrDefault(parent), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null,
             ["fileName"] = fileName,
             ["fileKey"] = fileKey,
             ["fileSha256"] = sha256,
@@ -127,16 +137,19 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         };
         await RecordWrites.InsertAsync(_db, (await _registry.GetAsync(StagedImportStageAction.BatchRecordType, ct))!, batch, invocation.UserName, ct);
         var batchId = Convert.ToInt32(batch["id"], CultureInfo.InvariantCulture);
-        await RecordWrites.InsertWorkRowsAsync(_db, (await _registry.GetAsync(StagedImportStageAction.RowRecordType, ct))!, StagedRows(batchId), invocation.UserName, ct);
+        await RecordWrites.InsertWorkRowsAsync(_db, (await _registry.GetAsync(StagedImportStageAction.RowRecordType, ct))!, StagedRows(batchId),
+            invocation.UserName, ct);
 
         static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal)
         {
-            ["id"] = Text(batchId), ["totalRows"] = Text(_rows.Count), ["validRows"] = Text(counts.Valid), ["invalidRows"] = Text(counts.Invalid), ["duplicateRows"] = Text(counts.Duplicate), ["sha256"] = sha256,
+            ["id"] = Text(batchId), ["totalRows"] = Text(_rows.Count), ["validRows"] = Text(counts.Valid), ["invalidRows"] = Text(counts.Invalid),
+                ["duplicateRows"] = Text(counts.Duplicate), ["sha256"] = sha256,
         };
         var redirect = Str(p["redirect"]);
         foreach (var (name, value) in returned) redirect = redirect?.Replace("{" + name + "}", Uri.EscapeDataString(value ?? ""), StringComparison.Ordinal);
-        return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);   // the texts are in default-texts.json
+        // the texts are in default-texts.json
+        return ActionOutcome.Done(DefaultTexts.Format("stagedImport.staged", _rows.Count, counts.Valid, counts.Invalid, counts.Duplicate), redirect, returned);
     }
 
     private static string? Cut(string? text, int max) => text is null || text.Length <= max ? text : text[..max];
@@ -146,7 +159,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var splitField = Str((p["split"] as JsonObject)?["field"]);
         var (english, persian) = (CultureInfo.GetCultureInfo("en"), CultureInfo.GetCultureInfo("fa"));
         var kept = StagedImportUse.Kept.From(p["cells"] as JsonObject, _read);   // the filled cells of each line, when the profile keeps them
-        var textsOf = _source.GroupBy(r => (r.Sheet, r.RowNumber)).ToDictionary(g => g.Key, g => g.First().Values);   // the texts of the file for {field:text} of a preview
+        // the texts of the file for {field:text} of a preview
+        var textsOf = _source.GroupBy(r => (r.Sheet, r.RowNumber)).ToDictionary(g => g.Key, g => g.First().Values);
         var tally = StagedImportChildren.TallyOf(p);
         return _rows.Select((row, index) =>
         {
@@ -173,7 +187,8 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
                 ["sheetName"] = Cut(row.Sheet, 100),
                 ["targetRecordId"] = row.TargetRecordId,
                 ["replaceExisting"] = false,
-                ["groupKey"] = StagedImportCommit.Options.From(p).GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } group ? Cut(EntityJson.Show(RecordValues.Shown(group)), 200)
+                ["groupKey"] = StagedImportCommit.Options.From(p).GroupBy is { } groupBy && row.Values.GetValueOrDefault(groupBy) is { } group
+                    ? Cut(EntityJson.Show(RecordValues.Shown(group)), 200)
                     : tally is not null && row.Level != StagedImportClassifier.Levels.Error ? _children?.Effects.GetValueOrDefault((index, tally)) : null,
                 ["resolvedJson"] = StagedImportCommit.ResolvedJson(row, splitField),
             };

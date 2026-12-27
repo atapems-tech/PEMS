@@ -3,16 +3,19 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>What a slug check asks: the kind, where the item sits (module, model, parent field), the slug or the English name, the item itself when it is edited, and siblings only the form knows.</summary>
-public sealed record SlugQuery(string Kind, string? Module, string? Model, string? Parent, string? Slug, string? Name = null, string? Self = null, IReadOnlyCollection<string>? Taken = null);
+/// <summary>What a slug check asks: the kind, where the item sits (module, model, parent field), the slug or the English name, the item itself when it is
+/// edited, and siblings only the form knows.</summary>
+public sealed record SlugQuery(string Kind, string? Module, string? Model, string? Parent, string? Slug, string? Name = null, string? Self = null,
+    IReadOnlyCollection<string>? Taken = null);
 
 /// <summary>
 /// is a slug free among its siblings, and the first free one. The siblings come from the published definitions of the four kinds through the definition
 /// store (which reads <c>[admin]</c> first, then the old tables), so the check knows no module:
-/// a module among the modules; a model among the models of its module and its module screens; a screen among the screens of its model, or a module screen among the module's screens
-/// and models; a field among the fields of its model; one workflow per model; a status or a transition among those of its model's workflow; a choice among the choices of its field.
-/// with <paramref name="drafts"/>, the siblings that exist only as drafts count too (a module, model or screen created but not published yet, and the fields, statuses,
-/// transitions and choices of the open draft of a model or workflow), so a create form no longer relies on the slugs it passes in <c>taken</c>.
+/// a module among the modules; a model among the models of its module and its module screens; a screen among the screens of its model, or a module screen among
+/// the module's screens and models; a field among the fields of its model; one workflow per model; a status or a transition among those of its model's
+/// workflow; a choice among the choices of its field. with <paramref name="drafts"/>, the siblings that exist only as drafts count too (a module, model or
+/// screen created but not published yet, and the fields, statuses, transitions and choices of the open draft of a model or workflow), so a create form no
+/// longer relies on the slugs it passes in <c>taken</c>.
 /// </summary>
 public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts = null)
 {
@@ -90,7 +93,8 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
         return found;
     }
 
-    /// <summary>The published payload of a model or workflow and its open draft: a slug either of them holds is taken (a published one keeps its column or status).</summary>
+    /// <summary>The published payload of a model or workflow and its open draft: a slug either of them holds is taken (a published one keeps its column or
+    /// status).</summary>
     private async Task<IReadOnlyList<JsonObject>> PayloadsAsync(string kind, string module, string model, CancellationToken ct)
     {
         var key = Slug.Address(module, model);
@@ -108,8 +112,8 @@ public sealed class SlugAvailability(IDefinitionStore store, ISlugDrafts? drafts
     }
 }
 
-/// <summary>The definitions the slug check counts besides the published ones: every key of a kind that exists in the store (a draft that was never published included) and the
-/// payload of a definition's open draft.</summary>
+/// <summary>The definitions the slug check counts besides the published ones: every key of a kind that exists in the store (a draft that was never published
+/// included) and the payload of a definition's open draft.</summary>
 public interface ISlugDrafts
 {
     Task<IReadOnlyList<string>> KeysAsync(string kind, string appKey, CancellationToken ct = default);

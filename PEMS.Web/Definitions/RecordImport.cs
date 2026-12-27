@@ -8,17 +8,22 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// record.import, the one-step import of a reference list into a model: the rows of the first sheet are matched by a key field, new rows are added, held rows are brought up to date and
-// nothing is deleted. A file whose lines need a review first (errors a person decides on) is the staged import (record.import.stage), not this.
+// record.import, the one-step import of a reference list into a model: the rows of the first sheet are matched by a key field, new rows are added, held rows
+// are brought up to date and nothing is deleted. A file whose lines need a review first (errors a person decides on) is the staged import
+// (record.import.stage), not this.
 //   { "handler": "record.import", "parameters": { "recordType": "shop.colour", "gate": "admin", "file": "file", "maxFileMb": 15, "maxRows": 100000,
 //       "columns": ["code", "name"], "required": ["code", "name"], "key": "code", "skipRows": 1, "header": ["Code"],
-//       "values": { "is-old": "endsWith(lower(row.name), '(old)')" }, "existing": "update", "restore": { "is-active": true }, "settle": { "to-confirm": false } } }
-// columns: the field of each column, in the order of the sheet. required: a row without one of them is skipped. key: the field that names a row (compared without case); a key that comes twice in the
-// file is read once. skipRows (default 1): the heading rows. header: words; the first row that is read is left out when its first cell is one of them (a list that may or may not have a heading).
-// values: field to an expression over row (the imported values of the line). existing: "update" (default) writes the differences of a held row, "fill" writes only its empty fields, "keep" leaves it as it is. restore: fixed values a held
-// row is brought back to (an inactive row that is in the file is active again). settle: fixed values written only together with another change. A held row without a difference is not written.
-// lookups: the columns that name a row of another list by its text (RecordImportLookups); "-" in columns is a column that is not read. keyOptional: a row without the key is added.
-// Every row goes through the write pipeline of the model (rules, unique, audit) in one transaction. The import is refused when no row could be used and there were errors.
+//       "values": { "is-old": "endsWith(lower(row.name), '(old)')" }, "existing": "update", "restore": { "is-active": true }, "settle": { "to-confirm": false }
+//       } }
+// columns: the field of each column, in the order of the sheet. required: a row without one of them is skipped. key: the field that names a row (compared
+// without case); a key that comes twice in the file is read once. skipRows (default 1): the heading rows. header: words; the first row that is read is left out
+// when its first cell is one of them (a list that may or may not have a heading).
+// values: field to an expression over row (the imported values of the line). existing: "update" (default) writes the differences of a held row, "fill" writes
+// only its empty fields, "keep" leaves it as it is. restore: fixed values a held row is brought back to (an inactive row that is in the file is active again).
+// settle: fixed values written only together with another change. A held row without a difference is not written.
+// lookups: the columns that name a row of another list by its text (RecordImportLookups); "-" in columns is a column that is not read. keyOptional: a row
+// without the key is added. Every row goes through the write pipeline of the model (rules, unique, audit) in one transaction. The import is refused when no row
+// could be used and there were errors.
 public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard guard) : RecordWriteAction(scopes, RecordImportAction.HandlerKey)
 {
     public const string HandlerKey = "record.import";
@@ -60,9 +65,13 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         if (parameters["existing"] is { } existing && Str(existing) is not ("update" or "fill" or "keep"))
             errors.WrongType("/existing", "existing is \"update\", \"fill\" or \"keep\".");
         errors.Expect(parameters["keyOptional"], IsYesNo, "/keyOptional", "keyOptional is true or false.");
-        if (parameters["header"] is { } header && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(Str(w)))))
+        if (parameters["header"] is { } header
+            && (header is not JsonArray { Count: >= 1 and <= 20 } words || words.Any(w => string.IsNullOrWhiteSpace(Str(w)))))
             errors.WrongType("/header", "header lists the words a heading row starts with.");
-        void Range(string name, int from, int to) { if (parameters[name] is { } n && !(n is JsonValue v && v.TryGetValue<int>(out var number) && number >= from && number <= to)) errors.OutOfRange("/" + name, $"{name} is a whole number from {from} to {to}."); }
+        void Range(string name, int from,
+            int to) { if (parameters[name] is { } n
+            && !(n is JsonValue v && v.TryGetValue<int>(out var number) && number >= from && number <= to)) errors.OutOfRange("/" + name,
+            $"{name} is a whole number from {from} to {to}."); }
         Range("skipRows", 0, 10);
         Range("maxRows", 1, AbsoluteMaxRows);
         Range("maxFileMb", 1, 50);
@@ -71,15 +80,18 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
 
     private static int Number(JsonObject p, string name, int fallback) => WholeNumber(p[name]) ?? fallback;
 
-    /// <summary>The changes a held row needs: every field of <paramref name="wanted"/> that differs; with one of them the <paramref name="settle"/> values too. Empty: nothing to write. Pure.</summary>
-    public static Dictionary<string, object?> ChangedValues(IReadOnlyDictionary<string, object?> held, IReadOnlyDictionary<string, object?> wanted, IReadOnlyDictionary<string, object?> settle)
+    /// <summary>The changes a held row needs: every field of <paramref name="wanted"/> that differs; with one of them the <paramref name="settle"/> values too.
+    /// Empty: nothing to write. Pure.</summary>
+    public static Dictionary<string, object?> ChangedValues(IReadOnlyDictionary<string, object?> held, IReadOnlyDictionary<string, object?> wanted,
+        IReadOnlyDictionary<string, object?> settle)
     {
         var changes = wanted.Where(w => !Same(w.Value, held.GetValueOrDefault(w.Key))).ToDictionary(w => w.Key, w => w.Value, StringComparer.Ordinal);
         if (changes.Count > 0) foreach (var (field, value) in settle) changes[field] = value;
         return changes;
     }
 
-    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
+    protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
+        ActionInvocation invocation, CancellationToken ct)
     {
         if (await RecordGates.RefusalAsync(services, db, type, p, new Dictionary<string, object?>(StringComparer.Ordinal), invocation, ct) is { } gated)
             return gated;
@@ -180,7 +192,8 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     private static string Said(TranslatableText? text) => text?.Resolve(CultureInfo.CurrentUICulture) ?? "";
 
     /// <summary>The lines of the posted spreadsheet, or why it is refused: missing, too large, no spreadsheet or too many rows.</summary>
-    private async Task<(List<(int Row, string[] Cells)> Lines, ActionOutcome? Refused)> SheetAsync(JsonObject p, string posted, int columns, ActionInvocation invocation, CancellationToken ct)
+    private async Task<(List<(int Row, string[] Cells)> Lines, ActionOutcome? Refused)> SheetAsync(JsonObject p, string posted, int columns,
+        ActionInvocation invocation, CancellationToken ct)
     {
         (List<(int Row, string[] Cells)>, ActionOutcome?) No(string en, string fa) => ([], ActionOutcome.Refused(posted, Msg(en, fa)));
         var file = invocation.Files?.FirstOrDefault(f => f.Field == posted);
@@ -193,7 +206,8 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         try
         {
             await using var stream = file.Open();
-            var lines = StagedImportReader.Lines(stream, columns, Number(p, "skipRows", 1), (p["header"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(), maxRows);
+            var lines = StagedImportReader.Lines(stream, columns, Number(p, "skipRows", 1),
+                (p["header"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(), maxRows);
             if (lines is null) return No($"The sheet has more than {maxRows} rows.", $"فایل بیش از {maxRows} ردیف دارد.");
             return (lines, null);
         }
@@ -204,10 +218,12 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     }
 
     /// <summary>The values of one line: its cells, then the worked out ones; <c>Wrong</c> names the first that does not fit its field.</summary>
-    private static (Dictionary<string, object?> Values, string? Wrong) ValuesOf(RecordType type, List<string> columns, string[] written, string[] cells, Dictionary<string, CompiledExpression> worked, string? user)
+    private static (Dictionary<string, object?> Values, string? Wrong) ValuesOf(RecordType type, List<string> columns, string[] written, string[] cells,
+        Dictionary<string, CompiledExpression> worked, string? user)
     {
         var values = new Dictionary<string, object?>(StringComparer.Ordinal);
-        var texts = columns.Select((c, i) => (c, written[i])).Where(x => x.c != RecordImportLookups.Unread).ToDictionary(x => x.c, x => (object?)x.Item2, StringComparer.Ordinal);
+        var texts = columns.Select((c, i) => (c, written[i])).Where(x => x.c != RecordImportLookups.Unread)
+            .ToDictionary(x => x.c, x => (object?)x.Item2, StringComparer.Ordinal);
         string? wrong = null;
         void Put(string name, string? text)
         {
@@ -228,10 +244,13 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
     {
         var shown = string.Join(" | ", errors.Take(ShownErrors));
         if (errors.Count > 0 && added + updated == 0)
-            return ActionOutcome.Refused(posted, Msg($"No row could be imported. Rows with a problem: {shown}", $"هیچ ردیفی وارد نشد. ردیف‌های دارای اشکال: {shown}"));
+            return ActionOutcome.Refused(posted,
+                Msg($"No row could be imported. Rows with a problem: {shown}", $"هیچ ردیفی وارد نشد. ردیف‌های دارای اشکال: {shown}"));
         string Count(int n) => n.ToString(CultureInfo.InvariantCulture);
         var (problems, problemsFa) = errors.Count == 0 ? ("", "") : ($" Rows with a problem: {shown}", $" ردیف‌های دارای اشکال: {shown}");
-        return ActionOutcome.Done(Msg($"Import finished: {added} added, {updated} updated, {unchanged} unchanged, {skipped} skipped.{problems}", $"ایمپورت تمام شد: {added} اضافه، {updated} به‌روز، {unchanged} بدون تغییر، {skipped} رد شد.{problemsFa}"), null,
-            new Dictionary<string, string?> { ["added"] = Count(added), ["updated"] = Count(updated), ["unchanged"] = Count(unchanged), ["skipped"] = Count(skipped) });
+        return ActionOutcome.Done(Msg($"Import finished: {added} added, {updated} updated, {unchanged} unchanged, {skipped} skipped.{problems}",
+            $"ایمپورت تمام شد: {added} اضافه، {updated} به‌روز، {unchanged} بدون تغییر، {skipped} رد شد.{problemsFa}"), null,
+            new Dictionary<string, string?> { ["added"] = Count(added), ["updated"] = Count(updated), ["unchanged"] = Count(unchanged),
+                ["skipped"] = Count(skipped) });
     }
 }

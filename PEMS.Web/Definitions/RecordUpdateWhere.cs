@@ -8,24 +8,28 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // record.update-where (a step): changes every row of a record type that fits a where, each through the update pipeline (rules, unique, audit, stamps), in the
-// transaction of the action. It is the "close the open row before the new one is added" and "end the rows of this parent" of a write that touches rows it was not given the id of.
+// transaction of the action. It is the "close the open row before the new one is added" and "end the rows of this parent" of a write that touches rows it was
+// not given the id of.
 //   { "handler": "record.update-where", "as": "closed", "values": { "ownerId": "field:ownerId", "from": "field:from" },
 //     "parameters": { "recordType": "shop.price", "where": { "owner": "param:ownerId", "is-active": true, "valid-to": null },
 //                     "set": { "valid-to": "addDays(values.from, -1)" }, "first": { "order": "valid-from", "desc": true } } }
-// where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post; a required parameter that is missing
-// fits no row. set is a field (or the active flag) to an expression over values (the step's values, texts) and row (the matched row as stored). first keeps one row, the first in that
-// order. The user needs the edit right of the record type and changes only rows the row access shows. No row is a success (count 0); more than maxRows (500 when left out) refuses, "all": true changes every one (RowsInBatches.cs); a refusal of any row is
-// the refusal of the step. It returns count, so a later step reads step:{as}.count.
-// "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the record
-// type, its rules "on": "delete", its log of changes and the roll-ups; a row another record still points to refuses the step.
+// where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post; a
+// required parameter that is missing fits no row. set is a field (or the active flag) to an expression over values (the step's values, texts) and row (the
+// matched row as stored). first keeps one row, the first in that order. The user needs the edit right of the record type and changes only rows the row access
+// shows. No row is a success (count 0); more than maxRows (500 when left out) refuses, "all": true changes every one (RowsInBatches.cs); a refusal of any row
+// is the refusal of the step. It returns count, so a later step reads step:{as}.count.
+// "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the
+// record type, its rules "on": "delete", its log of changes and the roll-ups; a row another record still points to refuses the step.
 
-public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys,
+    IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
     /// <summary>The most a step may ask for with <c>maxRows</c> (a move of every child row of a record, which the default would refuse).</summary>
     public const int MostRows = 5000;
-    private static bool IsRows(JsonNode? node, out int rows) { rows = 0; return node is JsonValue v && v.TryGetValue(out rows) && rows is >= 1 and <= MostRows; }
+    private static bool IsRows(JsonNode? node, out int rows) { rows = 0; return node is JsonValue v && v.TryGetValue(out rows) && rows is >= 1 and <= MostRows;
+        }
     // found, the row a find gave for the matched row (RecordRowFind)
     public static readonly IReadOnlyCollection<string> Roots = RecordRowFind.Roots;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.update-where");
@@ -45,7 +49,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             errors.Required("/where", "where says which rows change (never every row). " + RecordFilter.WhereShape);
         if (parameters[Delete] is { } delete && !Deletes(parameters))
             errors.WrongType("/" + Delete, "delete is true: the matched rows are removed, in place of set.");
-        if (Deletes(parameters)) { if (parameters["set"] is not null) errors.WrongType("/set", "The step changes the rows (set) or removes them (delete), one of the two."); }
+        if (Deletes(parameters))
+            { if (parameters["set"] is not null) errors.WrongType("/set", "The step changes the rows (set) or removes them (delete), one of the two."); }
         else if (parameters["set"] is not JsonObject { Count: > 0 } set)
             errors.Required("/set", "set is an object: a field of the record to an expression over values and row.");
         else foreach (var (name, node) in set)
@@ -53,7 +58,9 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             if (!RecordSql.IsName(name)) errors.InvalidName("/set/" + name, "set names fields of the record.");
             errors.ExpectExpression(node, Roots, "/set/" + name, "A set value is an expression over values and row.");
         }
-        if (parameters["first"] is { } first && (first is not JsonObject f || !RecordSql.IsName(Str(f["order"])) || CatalogInputs.Of("action:record.update-where.first").Unknown(f).Any() || (f["desc"] is { } d && !IsYesNo(d))))
+        if (parameters["first"] is { } first
+            && (first is not JsonObject f || !RecordSql.IsName(Str(f["order"])) || CatalogInputs.Of("action:record.update-where.first").Unknown(f).Any()
+            || (f["desc"] is { } d && !IsYesNo(d))))
             errors.WrongType("/first", "first is { order: field, desc: true or false }: only the first matched row in that order changes.");
         RecordRowFind.Check(parameters, errors);
         RowsInBatches.Check(parameters, errors);
@@ -62,7 +69,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);
     }
 
-    /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of the read of the rows: with <c>first</c> one row, the first in that order, else every row by id. Pure.</summary>
+    /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of the read of the rows: with <c>first</c> one row, the first in that order, else every row by id.
+    /// Pure.</summary>
     public static (string Top, string Order) FirstOrder(RecordType type, JsonObject parameters)
     {
         var id = RecordSql.Sys(type, "id");
@@ -72,10 +80,11 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
     }
 
     /// <summary>
-    /// The changes of one matched row: each <c>set</c> expression over the step's values and the row, converted as a write converts a posted text. The reason when a field is unknown, an
-    /// expression cannot be worked out or a value does not fit its field. Pure.
+    /// The changes of one matched row: each <c>set</c> expression over the step's values and the row, converted as a write converts a posted text. The reason
+    /// when a field is unknown, an expression cannot be worked out or a value does not fit its field. Pure.
     /// </summary>
-    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName,
+    public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set,
+        IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName,
         IReadOnlyDictionary<string, object?>? found = null)
     {
         var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal)
@@ -98,15 +107,18 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
                 continue;
             }
             if (type.Field(name) is not { } field || field.Rollup is not null) return (null, RefusalTexts.NotSetUp);
-            var text = result switch { null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), bool b => b ? "true" : "false", IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
+            var text = result switch { null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), bool b => b ? "true"
+                : "false", IFormattable f => f.ToString(null, CultureInfo.InvariantCulture), _ => result.ToString() };
             var value = RecordValues.Convert(field, text, userName);
-            if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
+            if (value is EntityJson.NotConvertible)
+                return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
             changes[name] = value;
         }
         return (changes, null);
     }
 
-    /// <summary>The checks before the run, no row read: the parameters and the record type (else not set up), then a system model and the edit right of the type (else denied).</summary>
+    /// <summary>The checks before the run, no row read: the parameters and the record type (else not set up), then a system model and the edit right of the
+    /// type (else denied).</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
@@ -154,8 +166,10 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         var count = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct);
         var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;
         if (!RowsInBatches.Asked(p) && top.Length == 0 && count > most)
-            return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.", $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
-        var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct)).Select(r => RecordDb.IdOf(r)).ToList();
+            return ActionOutcome.Refused(Msg($"This step would change {count} records, more than {most}; it is refused.",
+                $"این گام {count} رکورد را تغییر می‌داد، بیش از {most}؛ پذیرفته نشد."));
+        var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{id} FROM {table}{filter.Sql} ORDER BY {order};", parameters, ["id"], ct))
+            .Select(r => RecordDb.IdOf(r)).ToList();
         var changed = 0;
         var unread = p[RecordRowFind.Refuse] is null ? null : await RefusalTexts.HiddenAsync(services, type, ct);
         foreach (var matched in ids)
@@ -168,7 +182,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             if (RecordRowFind.Refused(p, posted, shown, found, Clock.Now, unread) is { } refusal) return ActionOutcome.Refused(refusal);
             if (Deletes(p))
             {
-                if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current, deleting: true)) is { } kept)
+                if (RecordWrites.Refusal(null, await RecordRules.CheckAsync(services, db, type, current, matched, invocation.UserName, ct, current,
+                    deleting: true)) is { } kept)
                     return kept;
                 if (await RecordDeleteAction.RemoveAsync(services, db, type, matched, current, invocation.UserName, ct) is { } inUse) return inUse;
                 changed++;
@@ -179,6 +194,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             if (await RecordWrites.UpdateAsync(services, db, type, matched, current, changes, invocation.UserName, ct) is { } refused) return refused;
             changed++;
         }
-        return ActionOutcome.Done(null, null, new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = changed.ToString(CultureInfo.InvariantCulture) });
+        return ActionOutcome.Done(null, null,
+            new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = changed.ToString(CultureInfo.InvariantCulture) });
     }
 }

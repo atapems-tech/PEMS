@@ -10,7 +10,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The definition check of the counts and the computed columns of a source.</summary>
 public static partial class RecordReadColumns
 {
-    /// <summary>The definition check of <c>counts</c>, <c>labels</c>, <c>computed</c> and <c>limit</c>; <paramref name="taken"/> are the column names the rows have already (fields, lookups, second names).</summary>
+    /// <summary>The definition check of <c>counts</c>, <c>labels</c>, <c>computed</c> and <c>limit</c>; <paramref name="taken"/> are the column names the rows
+    /// have already (fields, lookups, second names).</summary>
     public static void Check(JsonObject? parameters, IEnumerable<string> taken, List<DefinitionFieldError> errors)
     {
         if (parameters is null) return;
@@ -19,7 +20,8 @@ public static partial class RecordReadColumns
         {
             var name = Str(o["name"]);
             if (name is not null && RecordLookups.ColumnName.IsMatch(name) && names.Add(name)) return true;
-            errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first), not a field, a lookup column or another added column.");
+            errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first), not a field, a lookup column or another "
+                + "added column.");
             return false;
         }
         IEnumerable<(JsonObject Item, string At)> List(string key)
@@ -72,16 +74,20 @@ public static partial class RecordReadColumns
     private static void CheckCount(JsonObject c, string at, HashSet<string> own, List<DefinitionFieldError> errors)
     {
         if (c["on"] is { } on && !(Str(on) is { } onName && own.Contains(onName)))
-            errors.NotExposed(at + "/on", "on is one of the fields of the rows: the count totals the child rows whose parent lookup holds that field's value (not the row's id).");
+            errors.NotExposed(at + "/on", "on is one of the fields of the rows: the count totals the child rows whose parent lookup holds that field's value "
+                + "(not the row's id).");
         errors.ExpectOnly(c, CountProperties, at, "a property of a count");
         RecordAccess.CheckPermission(c[RecordAccess.Permission], at + "/permission", errors);
-        if (!RecordSql.IsTypeKey(Str(c["recordType"]))) errors.Required(at + "/recordType", "A count names the child record type or model it totals (recordType).");
+        if (!RecordSql.IsTypeKey(Str(c["recordType"])))
+            errors.Required(at + "/recordType", "A count names the child record type or model it totals (recordType).");
         var measure = c["measure"] is null ? "count" : Str(c["measure"]);
         var field = Str(c["field"]);
         var parent = Str(c["parent"]);
         var through = c["distinct"] is null && c["tree"] is null && RecordCountThrough.Fits(parent, measure);
         if (!RecordSql.IsName(parent) && !through)
-            errors.Required(at + "/parent", "A count names the child's lookup field to this record (parent), or for count, sum, min and max without distinct and tree a lookup and the lookup of its record (order.customer).");
+            errors.Required(at + "/parent",
+                "A count names the child's lookup field to this record (parent), or for count, sum, min and max without distinct and tree a lookup and the "
+                + "lookup of its record (order.customer).");
         if (measure is null || !Measures.Contains(measure))
             errors.WrongType(at + "/measure", $"measure is one of: {string.Join(", ", Measures)} (count when left out).");
         else if (measure == "count" && c["field"] is not null && !Distinct(c)) errors.WrongType(at + "/field", "A count has no field.");
@@ -101,14 +107,19 @@ public static partial class RecordReadColumns
         if (c["distinct"] is { } distinct && (!IsYesNo(distinct) || measure != "count" || !RecordSql.IsName(field)))
             errors.WrongType(at + "/distinct", "distinct is true or false, on a count that names the child's field: the number of its different values.");
         if (c["tree"] is { } tree && (measure != "count" || c["on"] is not null || !RecordSql.IsName(Str(tree))))
-            errors.WrongType(at + "/tree", "tree is the lookup of the rows to their own type, on a count without on: the child rows of the row and of every row below it.");
+            errors.WrongType(at + "/tree", "tree is the lookup of the rows to their own type, on a count without on: the child rows of the row and of every "
+                + "row below it.");
         if (c[RecordThreads.Key] is { } thread && (!IsYesNo(thread) || measure != "count" || CatalogInputs.Of("count.thread").Unknown(c).Any()))
-            errors.WrongType(at + "/thread", "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the reader may see.");
+            errors.WrongType(at + "/thread",
+                "thread is true or false, on a count with only name, recordType (the type of the rows) and parent: the rows of the thread of the row the "
+                + "reader may see.");
         if (c["order"] is { } order && (measure is not ("latest" or "list") || !RecordSql.IsName(Str(order))))
             errors.WrongType(at + "/order", "order names the child field that picks the newest row of a latest, or sorts a list.");
         if (c["text"] is null ? c["separator"] is not null : measure != "list") errors.WrongType(at + "/text", "text and separator belong to a list.");
         errors.ExpectWhere(c["where"], at + "/where");
-        errors.Expect(c["everyRow"], IsYesNo, at + "/everyRow", "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read right).");
+        errors.Expect(c["everyRow"], IsYesNo, at + "/everyRow",
+            "everyRow is true or false: the total is of every child row, also of the rows the reader may not see (the reader still needs the child's read "
+            + "right).");
     }
 
     // a computed column: the answer of a row gate, a request parameter, a relation to the reader or an expression
@@ -137,13 +148,16 @@ public static partial class RecordReadColumns
             errors.Add(new(at + "/expression", "expression", "Def_Err_Type", error!.Message));
         static bool HasText(JsonNode? text) => text is JsonObject o && (Str(o["fa"]) ?? Str(o["en"])) is not null;
         if (c["texts"] is { } texts && (texts is not JsonObject map || map.Count is 0 or > 40 || map.Any(t => !HasText(t.Value))))
-            errors.WrongType(at + "/texts", "texts maps a value of the column to its text: { \"value\": { \"fa\": \"...\", \"en\": \"...\" } } (1 to 40 values).");
+            errors.WrongType(at + "/texts",
+                "texts maps a value of the column to its text: { \"value\": { \"fa\": \"...\", \"en\": \"...\" } } (1 to 40 values).");
         if (c["sortable"] is { } sortable && (!IsYesNo(sortable) || On(sortable)))
-            errors.NotExposed(at + "/sortable", "A computed column of a record source is worked out after the read, so it is not sortable (sortable is false or left out).");
+            errors.NotExposed(at + "/sortable",
+                "A computed column of a record source is worked out after the read, so it is not sortable (sortable is false or left out).");
     }
 
-    /// <summary><c>"everyRow": true</c> on a count: the total is of every child row under its where, not only of the rows the reader may see (how many open tasks a space
-    /// has, for who administers the spaces and sees none of the tasks). The child's read right is still asked; the number is all that is shown.</summary>
+    /// <summary><c>"everyRow": true</c> on a count: the total is of every child row under its where, not only of the rows the reader may see (how many open
+    /// tasks a space has, for who administers the spaces and sees none of the tasks). The child's read right is still asked; the number is all that is
+    /// shown.</summary>
     public static bool EveryRow(JsonObject count) => On(count["everyRow"]);
 
     /// <summary><c>"distinct": true</c> on a count: the different values of its field, not the rows.</summary>
@@ -155,7 +169,8 @@ public static partial class RecordReadColumns
             .SelectMany(k => (parameters?[k] as JsonArray ?? []).OfType<JsonObject>())
             .Select(o => Str(o["name"])).OfType<string>().ToList();
 
-    /// <summary>The start check of the counts of a source over <paramref name="parent"/>: the child exists, its parent field points to this record type, and the named fields are its fields.</summary>
+    /// <summary>The start check of the counts of a source over <paramref name="parent"/>: the child exists, its parent field points to this record type, and
+    /// the named fields are its fields.</summary>
     public static IEnumerable<string> Problems(string what, JsonObject parameters, RecordType parent, IReadOnlyDictionary<string, RecordType> types)
     {
         foreach (var n in (parameters[RecordNearest.Property] as JsonArray ?? []).OfType<JsonObject>())
@@ -168,10 +183,12 @@ public static partial class RecordReadColumns
                 yield return $"{at}: the record type '{Str(c["recordType"])}' does not exist.";
                 continue;
             }
-            // with "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it, a lookup to this type
+            // with "on" the child's parent field may also be a plain number field (a record of any kind named by number, with the kind in "where"); without it,
+            // a lookup to this type
             var named = Str(c["parent"]);
             var parentField = ParentField(child, named, types);
-            var fits = c["on"] is null ? parentField is { Type: "lookup" } lookup && lookup.Target == parent.Key : parentField is { Type: "lookup" or "number" };
+            var fits = c["on"] is null ? parentField is { Type: "lookup" } lookup && lookup.Target == parent.Key
+                : parentField is { Type: "lookup" or "number" };
             if (named != Itself && !fits) yield return $"{at}: '{named}' is not a lookup of {child.Key} to {parent.Key}.";
             var measure = Str(c["measure"]) ?? "count";
             var summed = measure is "sum" or Running;

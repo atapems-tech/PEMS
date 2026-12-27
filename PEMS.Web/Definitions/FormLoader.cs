@@ -3,11 +3,13 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The current values of one row for an edit form, by form field name: from a read operation of a service (<c>load.operation</c>) or a record type, named by the form's action.</summary>
+/// <summary>The current values of one row for an edit form, by form field name: from a read operation of a service (<c>load.operation</c>) or a record type,
+/// named by the form's action.</summary>
 public sealed class FormLoader(OperationReader? operations = null, RecordFormLoader? records = null)
 {
     /// <summary>Null when the row does not exist or the user may not read it.</summary>
-    public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject? actionParameters, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
+    public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject? actionParameters, string id, IReadOnlyCollection<string> roles,
+        CancellationToken ct)
     {
         // an operation-backed action (operation.invoke) names its source in "load"; a record action names it at the top
         var source = actionParameters?["load"] as JsonObject ?? actionParameters;
@@ -20,7 +22,8 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
         => records is null ? new Dictionary<string, string>() : await records.OldNamesAsync(actionParameters, ct);
 
     /// <summary>The values of the form from a read operation of a service (its first row); the form id is the parameter param:id.</summary>
-    private static async Task<IReadOnlyDictionary<string, string?>?> ReadAsync(OperationReader operations, JsonObject operation, string id, IReadOnlyCollection<string> roles, CancellationToken ct)
+    private static async Task<IReadOnlyDictionary<string, string?>?> ReadAsync(OperationReader operations, JsonObject operation, string id,
+        IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var read = new Dictionary<string, string?>
         {
@@ -30,6 +33,7 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
         };
         var rows = await operations.ReadAsync(read, "en", roles, null, ct, new Dictionary<string, string?> { ["id"] = id });
         if (rows is null || rows.Count == 0) return null;
-        return rows[0].ToDictionary(kv => kv.Key, kv => kv.Value is bool flag ? (flag ? "true" : "false") : Convert.ToString(kv.Value, CultureInfo.InvariantCulture), StringComparer.Ordinal);
+        return rows[0].ToDictionary(kv => kv.Key, kv => kv.Value is bool flag ? (flag ? "true" : "false")
+            : Convert.ToString(kv.Value, CultureInfo.InvariantCulture), StringComparer.Ordinal);
     }
 }

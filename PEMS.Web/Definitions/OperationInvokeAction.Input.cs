@@ -15,8 +15,10 @@ namespace PEMS.Web.Definitions;
 /// <summary>The arguments of an operation, read from the request, the user and the uploaded files.</summary>
 public sealed partial class OperationInvokeAction
 {
-    /// <summary>The value of one parameter of the operation, by its type: a file, a list, a plain value, an object built from fields, or a value of the caller; or the refusal of what was sent.</summary>
-    private static async Task<(object? Value, ActionOutcome? Refused)> ArgumentAsync(IServiceProvider services, ParameterInfo p, ActionInvocation invocation, Dictionary<string, object?> context, CancellationToken ct)
+    /// <summary>The value of one parameter of the operation, by its type: a file, a list, a plain value, an object built from fields, or a value of the caller;
+    /// or the refusal of what was sent.</summary>
+    private static async Task<(object? Value, ActionOutcome? Refused)> ArgumentAsync(IServiceProvider services, ParameterInfo p, ActionInvocation invocation,
+        Dictionary<string, object?> context, CancellationToken ct)
     {
         var type = p.ParameterType;
         var args = invocation.Parameters?["args"] as JsonObject;
@@ -34,17 +36,20 @@ public sealed partial class OperationInvokeAction
             return named ? Bag(type, arg as JsonObject ?? [], invocation, context) : (p.HasDefaultValue ? p.DefaultValue : null, null);
         }
         var ctor = Widest(type);
-        var given = ctor.GetParameters().Select(cp => context[cp.Name!] is List<string> roles && cp.ParameterType != typeof(List<string>) ? roles.AsReadOnly() : context[cp.Name!]);
+        var given = ctor.GetParameters()
+            .Select(cp => context[cp.Name!] is List<string> roles && cp.ParameterType != typeof(List<string>) ? roles.AsReadOnly() : context[cp.Name!]);
         return (ctor.Invoke(given.ToArray()), null);
     }
 
-    /// <summary>A file is a byte[] (required, the file of the field), an <see cref="OperationFile"/> (optional: null when none is chosen) or a list of them (every file of the field, none is an empty
-    /// list); source "file:&lt;field&gt;", else the parameter name .</summary>
-    private static async Task<(object? Value, ActionOutcome? Refused)> FilesAsync(IServiceProvider services, ParameterInfo p, string? source, ActionInvocation invocation, CancellationToken ct)
+    /// <summary>A file is a byte[] (required, the file of the field), an <see cref="OperationFile"/> (optional: null when none is chosen) or a list of them
+    /// (every file of the field, none is an empty list); source "file:&lt;field&gt;", else the parameter name .</summary>
+    private static async Task<(object? Value, ActionOutcome? Refused)> FilesAsync(IServiceProvider services, ParameterInfo p, string? source,
+        ActionInvocation invocation, CancellationToken ct)
     {
         var (type, fileField) = (p.ParameterType, source?.StartsWith("file:") == true ? source[5..] : p.Name!);
         var chosen = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).ToList();
-        if (type == typeof(byte[]) && chosen.Count == 0) return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))));
+        if (type == typeof(byte[]) && chosen.Count == 0)
+            return (null, ActionOutcome.Refused(fileField, TranslatableText.Of(("en", "Choose a file."), ("fa", "یک فایل انتخاب کنید."))));
         if (chosen.Count == 0) return (type == typeof(OperationFile) ? null : new List<OperationFile>(), null);
         var upload = invocation.Parameters?["upload"] as JsonObject;
         var uploadGuard = services.GetService<IUploadGuard>();
@@ -55,9 +60,12 @@ public sealed partial class OperationInvokeAction
         foreach (var file in type == typeof(OperationFile) || type == typeof(byte[]) ? chosen.Take(1) : chosen)
         {
             if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
-                return (null, ActionOutcome.Refused(fileField, Msg($"File {file.FileName} is larger than {limitMb} MB.", $"حجم فایل {file.FileName} بیش از {limitMb} مگابایت است.")));
+                return (null, ActionOutcome.Refused(fileField,
+                    Msg($"File {file.FileName} is larger than {limitMb} MB.", $"حجم فایل {file.FileName} بیش از {limitMb} مگابایت است.")));
             var check = await uploadGuard.CheckAsync(profile, file.FileName, file.ContentType, file.Length, file.Open, ct);
-            if (!check.Ok) return (null, ActionOutcome.Refused(fileField, Msg($"File {file.FileName} was refused ({check.Error}).", $"فایل {file.FileName} رد شد ({check.Error}).")));
+            if (!check.Ok)
+                return (null, ActionOutcome.Refused(fileField,
+                    Msg($"File {file.FileName} was refused ({check.Error}).", $"فایل {file.FileName} رد شد ({check.Error}).")));
             await using var stream = file.Open();
             using var buffer = new MemoryStream();
             await stream.CopyToAsync(buffer, ct);
@@ -77,18 +85,21 @@ public sealed partial class OperationInvokeAction
         return (p.ParameterType == typeof(int[]) ? ids.ToArray() : ids, null);
     }
 
-    /// <summary>The repeated values of the field named by field:name (the same field as the parameter when no source is given); at most <see cref="MaxTextListItems"/> values of
-    /// <see cref="MaxTextListLength"/> characters, empty ones dropped.</summary>
+    /// <summary>The repeated values of the field named by field:name (the same field as the parameter when no source is given); at most
+    /// <see cref="MaxTextListItems"/> values of <see cref="MaxTextListLength"/> characters, empty ones dropped.</summary>
     private static (object? Value, ActionOutcome? Refused) Texts(ParameterInfo p, string? source, ActionInvocation invocation)
     {
         var field = source?.StartsWith("field:") == true ? source[6..] : p.Name!;
-        var items = (invocation.Values.GetValueOrDefault(field) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        var items = (invocation.Values.GetValueOrDefault(field) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToList();
         if (items.Count > MaxTextListItems || items.Any(x => x.Length > MaxTextListLength)) return (null, NotValid(p.Name));
         return (p.ParameterType.IsArray ? items.ToArray() : items, null);
     }
 
-    /// <summary>A plain value: refused when it does not fit the type, and when a number or a date is missing that has no default (a missing checkbox is false).</summary>
-    private static (object? Value, ActionOutcome? Refused) Plain(Type type, string name, string source, bool optional, ActionInvocation invocation, Dictionary<string, object?> context)
+    /// <summary>A plain value: refused when it does not fit the type, and when a number or a date is missing that has no default (a missing checkbox is
+    /// false).</summary>
+    private static (object? Value, ActionOutcome? Refused) Plain(Type type, string name, string source, bool optional, ActionInvocation invocation,
+        Dictionary<string, object?> context)
     {
         var text = SourceText(source, invocation.Values, context);
         var converted = EntityJson.Convert(type, text);
@@ -103,7 +114,8 @@ public sealed partial class OperationInvokeAction
         var built = new List<object?>();
         foreach (var cp in ctor.GetParameters())
         {
-            var source = Str(map.FirstOrDefault(kv => string.Equals(kv.Key, cp.Name, StringComparison.OrdinalIgnoreCase)).Value) ?? "field:" + CamelCase(cp.Name!);
+            var source = Str(map.FirstOrDefault(kv => string.Equals(kv.Key, cp.Name, StringComparison.OrdinalIgnoreCase)).Value)
+                ?? "field:" + CamelCase(cp.Name!);
             var (value, refused) = Plain(cp.ParameterType, cp.Name!, source, false, invocation, context);
             if (refused is not null) return (null, refused);
             built.Add(value);
@@ -116,7 +128,8 @@ public sealed partial class OperationInvokeAction
         var bag = Activator.CreateInstance(type)!;
         foreach (var property in Settable(type))
         {
-            var (value, refused) = Plain(property.PropertyType, property.Name, Str(map[property.Name]) ?? "field:" + CamelCase(property.Name), true, invocation, context);
+            var (value, refused) = Plain(property.PropertyType, property.Name, Str(map[property.Name])
+                ?? "field:" + CamelCase(property.Name), true, invocation, context);
             if (refused is not null) return (null, refused);
             property.SetValue(bag, value);
         }

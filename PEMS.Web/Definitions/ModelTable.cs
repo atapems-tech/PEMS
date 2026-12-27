@@ -26,7 +26,8 @@ public sealed record ModelIndex(IReadOnlyList<string> Fields, bool Unique);
 /// <summary>A model as the schema sees it: its module, its slug, its fields and indexes, and the published version (for the ledger).</summary>
 public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelField> Fields, IReadOnlyList<ModelIndex> Indexes, int Version = 0)
 {
-    /// <summary>The model of a published <c>model</c> definition (key <c>m.x</c>); null for a key that is not a slug address or a payload that is not an object.</summary>
+    /// <summary>The model of a published <c>model</c> definition (key <c>m.x</c>); null for a key that is not a slug address or a payload that is not an
+    /// object.</summary>
     public static ModelTable? From(PublishedDefinition definition)
     {
         if (!PEMS.Application.Definitions.Slug.TryParseKey(SlugKinds.Model, definition.Key, out var module, out _, out var slug)) return null;
@@ -48,7 +49,8 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
                 Target = Str(f["target"]),
             })
             .Where(f => PEMS.Application.Definitions.Slug.IsValid(f.Slug)).ToList();
-        if (ModelAdoption.Parse(payload["adopt"]) is { } adopt) fields = fields.Where(f => adopt.IsOwn(f.Slug)).ToList();   // the schema makes only the columns that are the model's own
+        // the schema makes only the columns that are the model's own
+        if (ModelAdoption.Parse(payload["adopt"]) is { } adopt) fields = fields.Where(f => adopt.IsOwn(f.Slug)).ToList();
         var indexes = Objects(payload["indexes"])
             .Select(i => new ModelIndex((i["fields"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(), On(i["unique"])))
             .Where(i => i.Fields.Count > 0).ToList();
@@ -64,11 +66,13 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
     /// <summary>The fields whose type changed, and what becomes of their values.</summary>
     public IReadOnlyDictionary<string, FieldChange> Changed { get; init; } = new Dictionary<string, FieldChange>(StringComparer.Ordinal);
 
-    /// <summary>The adopted table (<see cref="ModelAdoptions.Resolve"/>), with the old columns of the changed fields as they were read before; null for a model with its own table.</summary>
+    /// <summary>The adopted table (<see cref="ModelAdoptions.Resolve"/>), with the old columns of the changed fields as they were read before; null for a model
+    /// with its own table.</summary>
     public AdoptedTable? Store { get; init; }
 
     /// <summary>The table and key of the target of each lookup whose type changed, where that table exists.</summary>
-    public IReadOnlyDictionary<string, (string Table, string Key)> Targets { get; init; } = new Dictionary<string, (string Table, string Key)>(StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, (string Table, string Key)> Targets { get; init;
+        } = new Dictionary<string, (string Table, string Key)>(StringComparer.Ordinal);
 
     /// <summary>The bracketed table whose columns the schema makes: the model's own, or the adopted one (the child of a table-per-type pair).</summary>
     public string Table => Store is { } store ? store.Parts?.Child ?? store.Table : ModelSql.Table(Module, Slug);

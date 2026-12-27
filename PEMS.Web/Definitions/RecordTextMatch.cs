@@ -7,27 +7,33 @@ using PEMS.Application.Grids;
 namespace PEMS.Web.Definitions;
 
 // record-text-match, the rows of a model that a typed free text names. A coded reference list (a class, a category, a commodity) has a code and a standard
-// name; a user types a description that starts with the name or carries the code. The source answers the one row the text names for certain, or the rows it may mean, never a guess.
+// name; a user types a description that starts with the name or carries the code. The source answers the one row the text names for certain, or the rows it may
+// mean, never a guess.
 //   { "kind": "grid", "provider": "record-text-match", "parameters": {
 //       "recordType": "example.class", "where": { "is-active": true }, "code": "code", "name": "description",
 //       "text": "text", "codePattern": "IR\\d{3,}", "label": "{code} - {name}", "max": 10 } }
 //   "text" names the request parameter that carries the typed text (default "text"); it is cut to MaxText characters. No text, no row.
 //   Rules, in this order (TextRowMatcher):
-//     1. a code: a token that fits "codePattern" anywhere in the text (no letter or digit on either side), or any code of the list written in brackets "NAME(CODE)". A bare numeric or
-//        mixed code without brackets is never read (it may be a size). One code: that row. Several: all of them, to pick from. A code that disagrees with the name at the start: both.
-//     2. the longest name that starts the text, ending at a word boundary; a comma and a space are the same. Names that differ only by the separator: the separator as typed decides,
-//        else all of them. A longer name of the list that the text begins but does not finish ("PIPE BENT ..." against "PIPE,BENT METALLIC"): the row and those, to pick from.
+//     1. a code: a token that fits "codePattern" anywhere in the text (no letter or digit on either side), or any code of the list written in brackets
+//     "NAME(CODE)". A bare numeric or
+//        mixed code without brackets is never read (it may be a size). One code: that row. Several: all of them, to pick from. A code that disagrees with the
+//        name at the start: both.
+//     2. the longest name that starts the text, ending at a word boundary; a comma and a space are the same. Names that differ only by the separator: the
+//     separator as typed decides,
+//        else all of them. A longer name of the list that the text begins but does not finish ("PIPE BENT ..." against "PIPE,BENT METALLIC"): the row and
+//        those, to pick from.
 //     3. every word of a name of two words or more stands in the text: suggestions only, never the one row.
-//   Rows: id, code, name, label (the template over {code} and {name}), status ("resolved" for the one row, else "candidate") and reason (Code, NamePrefix, CodeAmbiguous,
-//   CodeNameConflict, NameAmbiguous, PartialChild, Keywords). At most "max" rows (1 to 50, default 10). The rows are read under the model's read right and row access; a field hidden
-//   from the reader reads empty, so nothing is matched on it.
+//   Rows: id, code, name, label (the template over {code} and {name}), status ("resolved" for the one row, else "candidate") and reason (Code, NamePrefix,
+//   CodeAmbiguous, CodeNameConflict, NameAmbiguous, PartialChild, Keywords). At most "max" rows (1 to 50, default 10). The rows are read under the model's read
+//   right and row access; a field hidden from the reader reads empty, so nothing is matched on it.
 
 /// <summary>One row of a coded reference list: its id, its code and its standard name.</summary>
 public sealed record TextRow(int Id, string Code, string Name);
 
 public enum TextMatchStatus { None, Resolved, Ambiguous }
 
-/// <summary>What a text names: the one row (<see cref="Resolved"/>), or the rows it may mean (<see cref="Candidates"/>), with the rule that decided (<see cref="Reason"/>).</summary>
+/// <summary>What a text names: the one row (<see cref="Resolved"/>), or the rows it may mean (<see cref="Candidates"/>), with the rule that decided
+/// (<see cref="Reason"/>).</summary>
 public sealed class TextMatch
 {
     public TextMatchStatus Status { get; init; }
@@ -54,11 +60,13 @@ public sealed class TextRowMatcher
     private readonly Regex? _freeCode;
     private readonly int _max;
 
-    /// <param name="codePattern">The form of a code that is read anywhere in the text (a regular expression over the upper-case text); null: only codes in brackets are read.</param>
+    /// <param name="codePattern">The form of a code that is read anywhere in the text (a regular expression over the upper-case text); null: only codes in
+    /// brackets are read.</param>
     public TextRowMatcher(IEnumerable<TextRow> rows, string? codePattern = null, int max = MaxCandidates)
     {
         _max = Math.Clamp(max, 1, 50);
-        _freeCode = string.IsNullOrEmpty(codePattern) ? null : new Regex("(?<![A-Z0-9])(?:" + codePattern + ")(?![A-Z0-9])", RegexOptions.CultureInvariant, PatternTime);
+        _freeCode = string.IsNullOrEmpty(codePattern) ? null
+            : new Regex("(?<![A-Z0-9])(?:" + codePattern + ")(?![A-Z0-9])", RegexOptions.CultureInvariant, PatternTime);
         foreach (var row in rows)
         {
             var code = Normalize(row.Code);
@@ -76,7 +84,8 @@ public sealed class TextRowMatcher
         catch (ArgumentException) { return false; }
     }
 
-    /// <summary>The text as it is compared: upper case, Persian and Arabic digits as Latin ones, one space for any white space, no space around a comma, no joiner or direction mark.</summary>
+    /// <summary>The text as it is compared: upper case, Persian and Arabic digits as Latin ones, one space for any white space, no space around a comma, no
+    /// joiner or direction mark.</summary>
     public static string Normalize(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return string.Empty;
@@ -191,13 +200,15 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : Typed
 {
     public const string DefaultLabel = "{code} - {name}";
 
-    protected override IReadOnlyDictionary<string, bool> Fields { get; } = new Dictionary<string, bool>(StringComparer.Ordinal) { ["code"] = true, ["name"] = true };
+    protected override IReadOnlyDictionary<string, bool> Fields { get;
+        } = new Dictionary<string, bool>(StringComparer.Ordinal) { ["code"] = true, ["name"] = true };
     protected override int MaxRows => 20000;
 
     protected override void CheckMore(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         if (parameters["codePattern"] is { } pattern && !TextRowMatcher.IsPattern(Str(pattern)))
-            errors.WrongType("/codePattern", "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
+            errors.WrongType("/codePattern",
+                "codePattern is a regular expression of at most 200 characters: the form of a code that is read anywhere in the text.");
         if (parameters["label"] is { } label && Str(label) is not { Length: > 0 and <= 100 })
             errors.WrongType("/label", "label is a template over {code} and {name}.");
     }
@@ -211,7 +222,8 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : Typed
         var template = string.IsNullOrEmpty(label) ? DefaultLabel : label;
         Dictionary<string, object?> Row(TextRow r, string status) => new(StringComparer.Ordinal)
         {
-            ["id"] = r.Id, ["code"] = r.Code, ["name"] = r.Name, ["label"] = template.Replace("{code}", r.Code, StringComparison.Ordinal).Replace("{name}", r.Name, StringComparison.Ordinal),
+            ["id"] = r.Id, ["code"] = r.Code, ["name"] = r.Name,
+                ["label"] = template.Replace("{code}", r.Code, StringComparison.Ordinal).Replace("{name}", r.Name, StringComparison.Ordinal),
             ["status"] = status, ["reason"] = match.Reason,
         };
         return match.Resolved is { } one ? [Row(one, "resolved")] : match.Candidates.Select(c => Row(c, "candidate")).ToList();
@@ -219,7 +231,8 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : Typed
 
     protected override List<Dictionary<string, object?>> Matches(GridDataRequest request, string typed, List<Dictionary<string, object?>> rows)
     {
-        var list = rows.Select(r => new TextRow(RecordLookups.Id(r["id"])!.Value, MatchedRows.Text(r, request.Parameters["code"]!), MatchedRows.Text(r, request.Parameters["name"]!)));
+        var list = rows.Select(r => new TextRow(RecordLookups.Id(r["id"])!.Value, MatchedRows.Text(r, request.Parameters["code"]!),
+            MatchedRows.Text(r, request.Parameters["name"]!)));
         var matcher = new TextRowMatcher(list, request.Parameters.GetValueOrDefault("codePattern"), Number(request, "max", TextRowMatcher.MaxCandidates));
         return Rows(matcher.Resolve(typed), request.Parameters.GetValueOrDefault("label"));
     }

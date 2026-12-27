@@ -30,7 +30,8 @@ public class MyWorkService(IEnumerable<IMyWorkSource> sources) : IMyWorkService
         return Summarize(await AllAsync(employeeId, roles));
     }
 
-    public async Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly, int page, int pageSize)
+    public async Task<MyApprovalsPageDto> GetApprovalsAsync(int employeeId, IReadOnlyList<string> roles, string? module, bool overdueOnly, bool personalOnly,
+        int page, int pageSize)
     {
         // مرجع واحد: همان منبعی که موتور هنگام اقدام اعمال می‌کند (نقش / کاندیدای Snapshot / تفکیک وظایف)
         var all = await AllAsync(employeeId, roles);

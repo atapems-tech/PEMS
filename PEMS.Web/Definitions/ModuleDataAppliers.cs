@@ -4,9 +4,10 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// the module-as-data appliers (ADR-0017) in their one order: the record tables, the permission sets (permissions, roles,
-/// default grants), the reference data (the help articles are reference data of the help models) and the responsibility rows of the flows. Each is idempotent and additive. They are a part of the
-/// install of a version (<see cref="InstallParts"/>); A package's definitions are drafts until they are published, so <see cref="ModuleDataOnPublish"/> runs them after
-/// the publish (before, the migrator center ran them after it shipped definitions), and a grant, a table or a menu takes effect at once.
+/// default grants), the reference data (the help articles are reference data of the help models) and the responsibility rows of the flows. Each is idempotent
+/// and additive. They are a part of the install of a version (<see cref="InstallParts"/>); A package's definitions are drafts until they are published, so
+/// <see cref="ModuleDataOnPublish"/> runs them after the publish (before, the migrator center ran them after it shipped definitions), and a grant, a table or a
+/// menu takes effect at once.
 /// </summary>
 public static class ModuleDataAppliers
 {
@@ -14,10 +15,12 @@ public static class ModuleDataAppliers
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var problems = new List<string>();
-        // the tables of the record types (schema mod), additive only; then the data sources and actions that name them are checked. Problems are logged, never a drop.
+        // the tables of the record types (schema mod), additive only; then the data sources and actions that name them are checked. Problems are logged, never
+        // a drop.
         problems.AddRange(await RecordSchemaApplier.ApplyAsync(services, ct));
-        // the [admin] tables of the four kinds take the definitions shipped or changed in the old tables (so the applier reads current models), then the schemas and tables of the
-        // models ([module].[model], the admin module first, additive only, every change in [admin].[schema-ledger]), then once more (on the first start the [admin] tables are new)
+        // the [admin] tables of the four kinds take the definitions shipped or changed in the old tables (so the applier reads current models), then the
+        // schemas and tables of the models ([module].[model], the admin module first, additive only, every change in [admin].[schema-ledger]), then once more
+        // (on the first start the [admin] tables are new)
         problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
         problems.AddRange(await ModelSchemaApplier.ApplyAsync(services, ct));
         problems.AddRange(await PEMS.Persistence.Definitions.AdminDefinitionSync.SyncAsync(services, ct));
@@ -34,30 +37,36 @@ public static class ModuleDataAppliers
     }
 
     /// <summary>
-    /// What a model or a screen brings besides its table. The adopted tables are read again first, so the columns the schema just made are used. The rollup fields of the models fill the rows that have no total yet (a rollup column the model applier just added).
-    /// the permissions of the models (m.x.read, m.x.write, m.x.delete, m.x.{transition}) and of the module screens (m.s.read), additive only, none granted by default.
+    /// What a model or a screen brings besides its table. The adopted tables are read again first, so the columns the schema just made are used. The rollup
+    /// fields of the models fill the rows that have no total yet (a rollup column the model applier just added). the permissions of the models (m.x.read,
+    /// m.x.write, m.x.delete, m.x.{transition}) and of the module screens (m.s.read), additive only, none granted by default.
     /// </summary>
     public static async Task<IReadOnlyList<string>> OfModelsAsync(IServiceProvider services, CancellationToken ct = default)
-        => [.. await RecordSchemaApplier.AdoptAgainAsync(services, ct), .. await RecordRollups.HealModelsAsync(services, ct), .. await ModelPermissions.ApplyAsync(services, ct)];
+        => [.. await RecordSchemaApplier.AdoptAgainAsync(services, ct), .. await RecordRollups.HealModelsAsync(services, ct),
+            .. await ModelPermissions.ApplyAsync(services, ct)];
 }
 
 /// <summary>
-/// what the migrator center did after it shipped definitions follows the publish now, because an imported definition stays a draft until it is published: publishing or
-/// rolling back a menu runs the sidebar sync, and a permission set, a record type or reference data (help articles too) runs the module-data appliers, so it takes effect without a restart.
-/// a model, its workflow or a screen gets its permissions and totals (<see cref="ModuleDataAppliers.OfModelsAsync"/>).
-/// also one that a container holds, when the publish changed it: once for everything a publish or a change set changed, after it is final. Never inside the transaction of a change set
-/// (the appliers open their own connection). Runs in its own scope; problems are logged and the publish stands.
+/// what the migrator center did after it shipped definitions follows the publish now, because an imported definition stays a draft until it is published:
+/// publishing or rolling back a menu runs the sidebar sync, and a permission set, a record type or reference data (help articles too) runs the module-data
+/// appliers, so it takes effect without a restart. a model, its workflow or a screen gets its permissions and totals
+/// (<see cref="ModuleDataAppliers.OfModelsAsync"/>).
+/// also one that a container holds, when the publish changed it: once for everything a publish or a change set changed, after it is final. Never inside the
+/// transaction of a change set (the appliers open their own connection). Runs in its own scope; problems are logged and the publish stands.
 /// </summary>
-public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<ModuleDataOnPublish>? log = null) : PEMS.Application.Definitions.IDefinitionsChanged
+public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes,
+    ILogger<ModuleDataOnPublish>? log = null) : PEMS.Application.Definitions.IDefinitionsChanged
 {
     /// <summary>The kinds whose published definitions the module-data appliers read.</summary>
-    public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type", "reference-data" };
+    public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type",
+        "reference-data" };
 
     /// <summary>
-    /// the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a model or a
-    /// screen (its place, its title) and a page (the title of a link that names none).
+    /// the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a
+    /// model or a screen (its place, its title) and a page (the title of a link that names none).
     /// </summary>
-    public static readonly IReadOnlySet<string> SidebarKinds = new HashSet<string>(StringComparer.Ordinal) { "menu", PEMS.Application.Definitions.ModuleSwitch.Kind, PEMS.Application.Definitions.SlugKinds.Model, PEMS.Application.Definitions.SlugKinds.Screen, "page" };
+    public static readonly IReadOnlySet<string> SidebarKinds = new HashSet<string>(StringComparer.Ordinal) { "menu",
+        PEMS.Application.Definitions.ModuleSwitch.Kind, PEMS.Application.Definitions.SlugKinds.Model, PEMS.Application.Definitions.SlugKinds.Screen, "page" };
 
     public async Task ChangedAsync(IReadOnlyList<PEMS.Application.Definitions.ChangedDefinition> changed, string actor, CancellationToken ct = default)
     {
@@ -67,7 +76,8 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
             await FollowAsync(string.Join(", ", menus), async services =>
             {
                 // a module switched on or off changes which menus are hidden: the switch is read again first
-                if (changed.Any(c => c.Kind == PEMS.Application.Definitions.ModuleSwitch.Kind)) services.GetService<PEMS.Application.Definitions.ModuleSwitch>()?.Changed();
+                if (changed.Any(c => c.Kind == PEMS.Application.Definitions.ModuleSwitch.Kind))
+                    services.GetService<PEMS.Application.Definitions.ModuleSwitch>()?.Changed();
                 var items = await PEMS.Web.Navigation.SidebarMenuSync.ApplyAsync(services, ct);
                 log?.LogInformation("{Definitions} published by {Actor}: {Changed} sidebar item(s) changed.", string.Join(", ", menus), actor, items);
                 return [];
@@ -78,9 +88,11 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
             await FollowAsync(names, async services =>
             {
                 var problems = new List<string>(await ModuleDataAppliers.ApplyAsync(services, ct));
-                problems.AddRange(await RecordFollows.ApplyAsync(services, ct));   // a model that keeps a row for every row of a platform table gets the missing ones
+                // a model that keeps a row for every row of a platform table gets the missing ones
+                problems.AddRange(await RecordFollows.ApplyAsync(services, ct));
                 // the lists with a table of their own
-                if (changed.Any(c => c.Kind == "reference-data")) problems.AddRange(await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct));
+                if (changed.Any(c => c.Kind == "reference-data"))
+                    problems.AddRange(await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, ct));
                 return problems;
             });
         else if (string.Join(", ", changed.Where(IsOfModel).Select(c => c.Kind + " " + c.Key)) is { Length: > 0 } models)   // the appliers above do this too
@@ -91,7 +103,8 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes, ILogger<Mod
     private static bool IsOfModel(PEMS.Application.Definitions.ChangedDefinition changed)
         => changed.Kind is PEMS.Application.Definitions.SlugKinds.Model or PEMS.Application.Definitions.SlugKinds.Workflow or PEMS.Application.Definitions.SlugKinds.Screen && RecordSql.IsModelKey(changed.Key, out _, out _);
 
-    /// <summary>Runs what follows in its own scope. A problem or a failure is logged, and the install of this version is opened again, so the next start repeats it .</summary>
+    /// <summary>Runs what follows in its own scope. A problem or a failure is logged, and the install of this version is opened again, so the next start
+    /// repeats it .</summary>
     private async Task FollowAsync(string what, Func<IServiceProvider, Task<IReadOnlyList<string>>> run)
     {
         string? failed;

@@ -6,11 +6,14 @@ namespace PEMS.Application.Definitions;
 /// <summary>
 /// What a container writes once and uses in several places. It is written out before anything else reads the container:
 /// <list type="bullet">
-/// <item>the section <c>shared</c> gives a piece a name; <c>{ "use": "name" }</c> stands for it anywhere in the container. A piece that is a list goes into the list it is used in;</item>
-/// <item>what stands beside <c>use</c> is what differs: an object goes into the object of the piece, any other value takes its place, and null takes a line away;</item>
+/// <item>the section <c>shared</c> gives a piece a name; <c>{ "use": "name" }</c> stands for it anywhere in the container. A piece that is a list goes into the
+/// list it is used in;</item>
+/// <item>what stands beside <c>use</c> is what differs: an object goes into the object of the piece, any other value takes its place, and null takes a line
+/// away;</item>
 /// <item><c>"with": { "word": value }</c> fills <c>{word}</c> in the piece; a text that is only <c>{word}</c> becomes the value itself;</item>
 /// <item><c>{ "each": [ {...}, {...} ], "part": {...} }</c> in a list stands for the part once per entry, filled with the entry;</item>
-/// <item><c>"let": { "due": "expression" }</c> names an expression: <c>let.due</c> in the object that says it, and in all it holds, is that expression. A later name may use an earlier one.</item>
+/// <item><c>"let": { "due": "expression" }</c> names an expression: <c>let.due</c> in the object that says it, and in all it holds, is that expression. A later
+/// name may use an earlier one.</item>
 /// </list>
 /// tools/unify/shared_pieces.py holds the same rules.
 /// </summary>
@@ -144,12 +147,14 @@ public static partial class SharedPieces
     /// <summary>The piece with its words filled in, also in the names of its properties.</summary>
     private static JsonNode? Filled(JsonNode? piece, JsonObject words)
     {
-        string In(string text) => words.Aggregate(text, (said, w) => w.Value is JsonValue v ? said.Replace("{" + w.Key + "}", v.ToString(), StringComparison.Ordinal) : said);
+        string In(string text) => words.Aggregate(text, (said, w) => w.Value is JsonValue v
+            ? said.Replace("{" + w.Key + "}", v.ToString(), StringComparison.Ordinal) : said);
         return piece switch
         {
             JsonObject o => new JsonObject(o.Select(p => KeyValuePair.Create(In(p.Key), Filled(p.Value, words)))),
             JsonArray list => new JsonArray([.. list.Select(n => Filled(n, words))]),
-            JsonValue v when Str(v) is { } text => words.FirstOrDefault(w => text == "{" + w.Key + "}") is { Key: not null } whole ? whole.Value?.DeepClone() : JsonValue.Create(In(text)),
+            JsonValue v when Str(v) is { } text => words.FirstOrDefault(w => text == "{" + w.Key + "}") is { Key: not null } whole ? whole.Value?.DeepClone()
+                : JsonValue.Create(In(text)),
             _ => piece?.DeepClone(),
         };
     }

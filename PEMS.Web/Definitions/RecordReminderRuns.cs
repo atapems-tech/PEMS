@@ -12,7 +12,8 @@ namespace PEMS.Web.Definitions;
 
 // When the reminders run: their options, their times and the services that wake them.
 
-/// <summary>Appsettings <c>"RecordReminders": { "Enabled": true, "RunAtLocalTime": "07:00", "Culture": "fa" }</c>: on by default (a record type without reminders sends nothing).</summary>
+/// <summary>Appsettings <c>"RecordReminders": { "Enabled": true, "RunAtLocalTime": "07:00", "Culture": "fa" }</c>: on by default (a record type without
+/// reminders sends nothing).</summary>
 public sealed class RecordReminderOptions
 {
     public bool Enabled { get; set; } = true;
@@ -23,8 +24,10 @@ public sealed class RecordReminderOptions
     public int TimedIntervalMinutes { get; set; } = 5;
 }
 
-/// <summary>The run of the reminders with a time of their own (<c>at</c>), every <see cref="RecordReminderOptions.TimedIntervalMinutes"/> (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
-public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options, ILogger<RecordTimedReminderBackgroundService> logger) : BackgroundService
+/// <summary>The run of the reminders with a time of their own (<c>at</c>), every <see cref="RecordReminderOptions.TimedIntervalMinutes"/> (never at start-up);
+/// the logic is in <see cref="RecordReminders"/>.</summary>
+public sealed class RecordTimedReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options,
+    ILogger<RecordTimedReminderBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -51,7 +54,8 @@ public static class ReminderSchedule
 
     /// <summary>A time of day as HH:mm; null for any other text.</summary>
     public static TimeSpan? Time(string? text)
-        => TimeSpan.TryParseExact(text?.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromHours(24) ? t : null;
+        => TimeSpan.TryParseExact(text?.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var t) && t >= TimeSpan.Zero && t < TimeSpan.FromHours(24) ? t
+            : null;
 
     /// <summary>The next run: today when the time is still ahead, else tomorrow.</summary>
     public static DateTime NextRun(DateTime now, TimeSpan timeOfDay)
@@ -62,7 +66,8 @@ public static class ReminderSchedule
 }
 
 /// <summary>The daily run of the record reminders, at the set time (never at start-up); the logic is in <see cref="RecordReminders"/>.</summary>
-public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options, ILogger<RecordReminderBackgroundService> logger) : BackgroundService
+public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes, IOptions<RecordReminderOptions> options,
+    ILogger<RecordReminderBackgroundService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -77,7 +82,8 @@ public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes,
             var wait = next - Clock.Now;
             await Task.Delay(wait > TimeSpan.Zero ? wait : TimeSpan.FromSeconds(1), stoppingToken);
             using var scope = scopes.CreateScope();
-            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, Clock.Now, culture, timed: false, r => (r.Time ?? time) == next.TimeOfDay, stoppingToken);
+            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, Clock.Now, culture, timed: false, r => (r.Time ?? time) == next.TimeOfDay,
+                stoppingToken);
             logger.LogInformation("Record reminders sent: {Count}.", sent);
         }, stoppingToken);
     }

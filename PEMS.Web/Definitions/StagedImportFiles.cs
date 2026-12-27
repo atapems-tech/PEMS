@@ -52,7 +52,8 @@ public static class StagedImportFiles
     /// <summary>
     /// The template workbook of a profile: the headers on the row the profile reads them from (<c>header.row</c>, else <c>skipRows</c>, else 1),
     /// then the <c>template.example</c> row (field to value) when given. A column fixed by position goes to that column; the others fill the
-    /// free columns in order (the order of <c>template.order</c> when given, a list of fields or headers). The sheet is named by <c>sheets.name</c>, else "Import". Null when the profile has no usable column.
+    /// free columns in order (the order of <c>template.order</c> when given, a list of fields or headers). The sheet is named by <c>sheets.name</c>, else
+    /// "Import". Null when the profile has no usable column.
     /// </summary>
     public static byte[]? Template(JsonObject parameters, IReadOnlyList<StagedImportRelations.Sheet>? references = null)
     {
@@ -62,9 +63,12 @@ public static class StagedImportFiles
         var placed = new Dictionary<int, TemplateColumn>();
         foreach (var c in columns.Where(c => c.Position is not null)) placed.TryAdd(c.Position!.Value, c);
         var next = 1;
-        // template.order names the fields (or headers) in the order of the template's columns; a stored definition does not keep the order of the keys of columns
-        var order = ((parameters["template"] as JsonObject)?["order"] as JsonArray)?.Select(o => Str(o)).Where(o => !string.IsNullOrWhiteSpace(o)).Select(o => o!.Trim()).ToList() ?? [];
-        int Rank(TemplateColumn c) { var at = order.FindIndex(o => string.Equals(o, c.Field, StringComparison.Ordinal) || string.Equals(o, c.Header, StringComparison.Ordinal)); return at < 0 ? int.MaxValue : at; }
+        // template.order names the fields (or headers) in the order of the template's columns; a stored definition does not keep the order of the keys of
+        // columns
+        var order = ((parameters["template"] as JsonObject)?["order"] as JsonArray)?.Select(o => Str(o)).Where(o => !string.IsNullOrWhiteSpace(o))
+            .Select(o => o!.Trim()).ToList() ?? [];
+        int Rank(TemplateColumn c) { var at = order.FindIndex(o => string.Equals(o, c.Field, StringComparison.Ordinal)
+            || string.Equals(o, c.Header, StringComparison.Ordinal)); return at < 0 ? int.MaxValue : at; }
         foreach (var c in columns.Where(c => c.Position is null).OrderBy(Rank))
         {
             while (placed.ContainsKey(next)) next++;
@@ -98,7 +102,8 @@ public static class StagedImportFiles
     public sealed record ReportRow(int RowNumber, string? Sheet, string? Reference, string Status, bool Included, IReadOnlyList<TranslatableText> Messages)
     {
         /// <summary>The staged-import-row fields <see cref="FromStaged"/> needs; all are on the shipped record type today.</summary>
-        public static readonly IReadOnlyList<string> StagedFields = ["rowNumber", "identityKey", "classification", "decision", "validationErrors", "validationErrorsFa", "previewTitle"];
+        public static readonly IReadOnlyList<string> StagedFields = ["rowNumber", "identityKey", "classification", "decision", "validationErrors",
+            "validationErrorsFa", "previewTitle"];
 
         /// <summary>
         /// A row of <c>staged-import-row</c>. The source row number and sheet are read from <c>sourceRowNumber</c> and <c>sheetName</c> when the row
@@ -109,7 +114,8 @@ public static class StagedImportFiles
         {
             static string? S(object? v) => v is null ? null : Convert.ToString(v, CultureInfo.InvariantCulture) is { Length: > 0 } s ? s : null;
             var number = S(row.GetValueOrDefault("sourceRowNumber")) ?? S(row.GetValueOrDefault("rowNumber"));
-            string[] Texts(string field) => (S(row.GetValueOrDefault(field)) ?? "").Split("; ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            string[] Texts(string field) => (S(row.GetValueOrDefault(field)) ?? "")
+                .Split("; ", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             var (english, persian) = (Texts("validationErrors"), Texts("validationErrorsFa"));
             var messages = english.Select((en, i) => Msg(en, persian.Length == english.Length ? persian[i] : en)).ToList();
             return new ReportRow(
@@ -138,7 +144,8 @@ public static class StagedImportFiles
 
         var headers = new List<TranslatableText> { Msg("Row", "ردیف") };
         if (withSheet) headers.Add(TranslatableText.Of(("en", "Sheet"), ("fa", "برگه")));
-        headers.AddRange([TranslatableText.Of(("en", "Reference"), ("fa", "مرجع")), TranslatableText.Of(("en", "Status"), ("fa", "وضعیت")), TranslatableText.Of(("en", "Message"), ("fa", "پیام"))]);
+        headers.AddRange([TranslatableText.Of(("en", "Reference"), ("fa", "مرجع")), TranslatableText.Of(("en", "Status"), ("fa", "وضعیت")),
+            TranslatableText.Of(("en", "Message"), ("fa", "پیام"))]);
         for (var i = 0; i < headers.Count; i++) ws.Cell(1, i + 1).Value = headers[i].Resolve(culture);
         ws.Row(1).Style.Font.Bold = true;
 
@@ -200,11 +207,12 @@ public static class StagedImportFiles
 
 /// <summary>
 /// <c>record.import.template</c>: downloads the template workbook of an import profile (<see cref="StagedImportFiles.Template"/>). With <c>profile</c> it reads
-/// the stage action of that key (<see cref="StagedImportProfile.OfAsync"/>); without, its own <c>columns</c>, <c>header</c>, <c>skipRows</c>, <c>sheets</c> and <c>template</c> are the profile.
-/// The right is the one of staging: the profile's <c>permissions.stage</c>, else the target's create right. The run and the gate call the same check.
-/// without <c>recordType</c> and <c>profile</c> it is the template of a workbook import that is not staged (the strategy import): its own columns and example
-/// are the template, and the action definition's own permission decides who may download it (an action that declares none serves the template, which holds no data, to every
-/// signed-in user, so a definition gives the permission of the import it belongs to). <c>fileName</c> (without extension) names the file; default the profile's name.
+/// the stage action of that key (<see cref="StagedImportProfile.OfAsync"/>); without, its own <c>columns</c>, <c>header</c>, <c>skipRows</c>, <c>sheets</c> and
+/// <c>template</c> are the profile. The right is the one of staging: the profile's <c>permissions.stage</c>, else the target's create right. The run and the
+/// gate call the same check. without <c>recordType</c> and <c>profile</c> it is the template of a workbook import that is not staged (the strategy import): its
+/// own columns and example are the template, and the action definition's own permission decides who may download it (an action that declares none serves the
+/// template, which holds no data, to every signed-in user, so a definition gives the permission of the import it belongs to). <c>fileName</c> (without
+/// extension) names the file; default the profile's name.
 /// </summary>
 public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
 {
@@ -225,7 +233,8 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
             errors.Add(new("/fileName", "invalid-name", "Def_Err_Type", "fileName is letters, digits, space . _ - (no extension, no path)."));
     }
 
-    public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Standalone(invocation.Parameters) || await base.MayAsync(invocation, ct);
+    public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct) => Standalone(invocation.Parameters)
+        || await base.MayAsync(invocation, ct);
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -250,8 +259,8 @@ public sealed class StagedImportTemplateAction(IServiceScopeFactory scopes) : St
 
 /// <summary>
 /// <c>record.import.errors</c>: downloads the error report of a staged batch (<see cref="StagedImportFiles.ErrorReport"/>) in the user's culture: the rows not
-/// committed or with messages. The batch is posted as <c>id</c> (or <c>batchField</c>); it must be of the action's record type and profile, as for the commit. The right is the one of
-/// staging (the profile's <c>permissions.stage</c>, else the target's create right) and the read right of staged-import-row.
+/// committed or with messages. The batch is posted as <c>id</c> (or <c>batchField</c>); it must be of the action's record type and profile, as for the commit.
+/// The right is the one of staging (the profile's <c>permissions.stage</c>, else the target's create right) and the read right of staged-import-row.
 /// </summary>
 public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
 {
@@ -273,27 +282,33 @@ public sealed class StagedImportErrorsAction(IServiceScopeFactory scopes) : Stag
     }
 
     private static async Task<bool> MayReadAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.RowRecordType, ct) is not { } rowType || await RecordAccess.CanReadAsync(services, rowType, invocation.Roles, ct);
+        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.RowRecordType, ct) is not { } rowType
+            || await RecordAccess.CanReadAsync(services, rowType, invocation.Roles, ct);
 
     public override async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters is not { } p) return ActionOutcome.Refused(Msg("The error report action is not set up.", "کنش گزارش خطا درست تنظیم نشده است."));
+        if (invocation.Parameters is not { } p)
+            return ActionOutcome.Refused(Msg("The error report action is not set up.", "کنش گزارش خطا درست تنظیم نشده است."));
         if (BatchId(invocation, p) is not { } batchId) return ActionOutcome.Refused(NoBatchId);
 
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;
         var (target, profile, refusal, may) = await OpenAsync(services, invocation, ct);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (!await HasTypesAsync(services.GetRequiredService<RecordTypeRegistry>(), ct, StagedImportStageAction.RowRecordType)) return ActionOutcome.Refused(NoTypes);
-        if (!may || !await MayReadAsync(services, invocation, ct)) return ActionOutcome.Refused(Msg("You do not have permission to see this import.", "اجازه‌ی دیدن این ایمپورت را ندارید."));
+        if (!await HasTypesAsync(services.GetRequiredService<RecordTypeRegistry>(), ct, StagedImportStageAction.RowRecordType))
+            return ActionOutcome.Refused(NoTypes);
+        if (!may || !await MayReadAsync(services, invocation, ct))
+            return ActionOutcome.Refused(Msg("You do not have permission to see this import.", "اجازه‌ی دیدن این ایمپورت را ندارید."));
         if ((await BatchAsync(services, p, target!, profile, batchId, ct)).Refusal is { } notThis) return ActionOutcome.Refused(notThis);
 
         var rowType = (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.RowRecordType, ct))!;
         var fields = Fields.Where(f => rowType.Field(f) is not null).ToList();
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
-            $"SELECT {string.Join(", ", fields.Select(f => "[" + f + "]"))} FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = @p0 ORDER BY [RowNumber], [Id];",
+            $"SELECT {string.Join(", ", fields.Select(f => "[" + f + "]"))} FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = "
+                + "@p0 ORDER BY [RowNumber], [Id];",
             [batchId], fields, ct);
-        var persian = invocation.Culture is { } culture && (culture.Equals("fa", StringComparison.OrdinalIgnoreCase) || culture.StartsWith("fa-", StringComparison.OrdinalIgnoreCase));
+        var persian = invocation.Culture is { } culture
+            && (culture.Equals("fa", StringComparison.OrdinalIgnoreCase) || culture.StartsWith("fa-", StringComparison.OrdinalIgnoreCase));
         var bytes = StagedImportFiles.ErrorReport(rows.Select(StagedImportFiles.ReportRow.FromStaged), CultureInfo.GetCultureInfo(persian ? "fa" : "en"));
         return ActionOutcome.Download(new FileResult(bytes, $"import-{Text(batchId)}-errors.xlsx", StagedImportTemplateAction.XlsxType));
     }

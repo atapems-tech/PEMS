@@ -10,8 +10,9 @@ public interface IDefinitionGrantStore
 }
 
 /// <summary>
-/// The decision of stage 2 with grants. The code permission of the definition stays the floor: a role that holds it opens the definition unless a <c>deny</c> grant names one of the user's roles
-/// (a deny always wins); a role that does not hold it opens the definition only through an <c>allow</c> grant. With no grants the decision is the permission's, as before.
+/// The decision of stage 2 with grants. The code permission of the definition stays the floor: a role that holds it opens the definition unless a <c>deny</c>
+/// grant names one of the user's roles (a deny always wins); a role that does not hold it opens the definition only through an <c>allow</c> grant. With no
+/// grants the decision is the permission's, as before.
 /// </summary>
 public static class DefinitionGrantRules
 {

@@ -6,26 +6,31 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// the runtime read side with the definitions derived from the models (<see cref="ModelDefaults"/>); a stored definition of the same kind and key always wins, and everything else is
+/// the runtime read side with the definitions derived from the models (<see cref="ModelDefaults"/>); a stored definition of the same kind and key always wins,
+/// and everything else is
 /// <paramref name="stored"/> as it is, a model with the parts it takes from another (<see cref="BorrowedModelParts"/>). The keys, all built from slugs:
 /// <list type="bullet">
-/// <item>Page <c>m.x</c>: the list (a module screen <c>m.s</c> when <c>m.s</c> is no model); page <c>m.x._detail</c>: the detail; page <c>m.x.s</c>: the screen <c>s</c> of the model;</item>
+/// <item>Page <c>m.x</c>: the list (a module screen <c>m.s</c> when <c>m.s</c> is no model); page <c>m.x._detail</c>: the detail; page <c>m.x.s</c>: the screen
+/// <c>s</c> of the model;</item>
 /// <item>Form <c>m.x</c>: create and edit; form <c>m.x.s</c> or <c>m.s</c>: a screen with purpose form;</item>
-/// <item>Data-source <c>m.x</c>: the grid; data-source <c>m.x.options</c>: the options for lookups; data-source <c>m.x.f.options</c>: the choices of the field <c>f</c>;</item>
-/// <item>Action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>; As the old engine's rule (<see cref="ActionConventions"/>: a key no screen uses is not derived), delete and
-/// export only while a screen offers them (see <c>OfferedAsync</c>), save only for what the forms offer;</item>
+/// <item>Data-source <c>m.x</c>: the grid; data-source <c>m.x.options</c>: the options for lookups; data-source <c>m.x.f.options</c>: the choices of the field
+/// <c>f</c>;</item>
+/// <item>Action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>; As the old engine's rule (<see cref="ActionConventions"/>: a key no screen uses is not
+/// derived), delete and export only while a screen offers them (see <c>OfferedAsync</c>), save only for what the forms offer;</item>
 /// <item>For a model with a workflow: data-source <c>m.x.workflow</c> and action <c>m.x.transition</c>, and the detail screen shows the workflow.</item>
 /// </list>
-/// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>. <paramref name="offers"/> holds the index that
-/// <c>OfferedAsync</c> reads (<see cref="OfferCache"/>); null for the one the process shares.
+/// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>. <paramref name="offers"/> holds
+/// the index that <c>OfferedAsync</c> reads (<see cref="OfferCache"/>); null for the one the process shares.
 /// </summary>
-public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null, EntityCatalog? catalog = null) : IDefinitionStore
+public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<string, string, string?>? lookup = null,
+    DerivedModelStore.OfferCache? offers = null, EntityCatalog? catalog = null) : IDefinitionStore
 {
     private readonly IDefinitionStore inner = new BorrowedPartsStore(stored);
 
     private readonly OfferCache _offers = offers ?? OfferCache.Shared;
 
-    /// <summary>The entity catalog the options of a lookup to a platform entity are read from (<paramref name="catalog"/>, else the platform's own, <see cref="EntityCatalog.Default"/>).</summary>
+    /// <summary>The entity catalog the options of a lookup to a platform entity are read from (<paramref name="catalog"/>, else the platform's own,
+    /// <see cref="EntityCatalog.Default"/>).</summary>
     private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
     private EntityCatalog Catalog => catalog ?? PlatformCatalog.Value;
 
@@ -37,22 +42,26 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         {
             if (key.Contains('.')) return await DeriveAsync(kind, key, appKey, ct);
             // a choice list a model took over keeps answering by its old key
-            return kind == DerivedDataSources.Kind && await ConvertedKeys.OptionsNowAsync(inner, key, ct) is { } now ? await DeriveAsync(kind, now, appKey, ct) is { } list ? list with { Key = key } : null : null;
+            return kind == DerivedDataSources.Kind && await ConvertedKeys.OptionsNowAsync(inner, key, ct) is { } now
+                ? await DeriveAsync(kind, now, appKey, ct) is { } list ? list with { Key = key } : null : null;
         }
         catch (JsonException) { return null; }
     }
 
-    public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default) => inner.ListPublishedAsync(kind, appKey, ct);
+    public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
+        => inner.ListPublishedAsync(kind, appKey, ct);
 
     /// <summary>
-    /// the definitions this store derives for the model <c>m.x</c> besides its screens (a screen <c>m.x.s</c> gives the page or form of the same key): the list the derivation itself
-    /// is held to (<c>DeriveAsync</c> derives no other fixed key), so whoever lists a model's addresses reads them here. Whether each one exists depends on the model (a workflow) and its screens.
+    /// the definitions this store derives for the model <c>m.x</c> besides its screens (a screen <c>m.x.s</c> gives the page or form of the same key): the list
+    /// the derivation itself is held to (<c>DeriveAsync</c> derives no other fixed key), so whoever lists a model's addresses reads them here. Whether each one
+    /// exists depends on the model (a workflow) and its screens.
     /// </summary>
     public static IReadOnlyList<(string Kind, string Key)> DerivedKeys(string modelKey)
         =>
         [
             ("page", modelKey), ("page", modelKey + "." + ModelDefaults.DetailSuffix), ("form", modelKey),
-            ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix), ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
+            ("data-source", modelKey), ("data-source", modelKey + "." + ModelDefaults.OptionsSuffix),
+                ("data-source", modelKey + "." + ModelDefaults.WorkflowSuffix),
             ("data-source", modelKey + "." + ModelDefaults.OptionsGridSuffix),   // only while a cascading lookup points to the model
             ("data-source", modelKey + "." + ModelDefaults.TreeNodesSuffix),   // only while the model has a tree lookup
             ("action", modelKey + "." + ModelDefaults.ImageSuffix),   // only while a rich-text field takes pictures
@@ -64,10 +73,13 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     {
         var parts = key.Split('.');
         // m.x.f.options, the options of the lookup f of m.x with a label of its own; Of its choices, or of its status
-        if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1]) && Slug.IsValid(parts[2]))
+        if (parts.Length == 4 && kind == "data-source" && parts[3] == ModelDefaults.OptionsSuffix && Slug.IsValid(parts[0]) && Slug.IsValid(parts[1])
+            && Slug.IsValid(parts[2]))
         {
             if (await ModelAsync(parts[0], parts[1], appKey, ct) is not { } owner || owner.Field(parts[2]) is not { } field) return null;
-            if (field is not { Type: "lookup", TargetLabel: not null }) return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner, owner.Title);
+            if (field is not { Type: "lookup", TargetLabel: not null })
+                return Make(kind, key, ModelDefaults.ListedOptions(field, field.Type == "status" ? await FlowAsync(owner, appKey, ct) : null), owner,
+                    owner.Title);
             return Make(kind, key, !owner.DerivedOff.Contains(ModelDerivedOff.Read) ? ModelDefaults.TargetOptions(field, owner) : null, owner, owner.Title);
         }
         if (parts.Length is < 2 or > 3 || !Slug.IsValid(parts[0]) || !Slug.IsValid(parts[1])) return null;
@@ -77,14 +89,20 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         // a module screen m.s (when m.s is not a model): its own page or form
         var model = await ModelAsync(parts[0], parts[1], appKey, ct);
         if (model is null)
-            return parts.Length == 2 && kind is "page" or "form" && await ScreenAsync(key, appKey, ct) is { } moduleScreen ? Whole(kind, key, moduleScreen, null) : null;
+            return parts.Length == 2 && kind is "page" or "form" && await ScreenAsync(key, appKey, ct) is { } moduleScreen
+                ? Whole(kind, key, moduleScreen, null) : null;
         var ownKey = DerivedKeys(model.Key).Contains((kind, key));   // a fixed key of the model is derived only when DerivedKeys lists it
         // a screen m.x.s with a view gives its rows (data source, provider model-view) and its move (action view.move) at its own key
         if (kind is "data-source" or "action" && last is not null && !ownKey
-            && await ScreenAsync(key, appKey, ct) is { } viewScreen && ScreenArrangement.From(JsonNode.Parse(viewScreen.PayloadJson) as JsonObject).View is { } view)
-            return Make(kind, key, kind == "data-source" ? ScreenViews.Source(model, view) : ScreenViews.MoveAction(model, view), model, TitleOf(viewScreen), viewScreen.ContentHash);
-        if (!ownKey) return kind is "page" or "form" && last is not null and not ModelDefaults.DetailSuffix ? await ScreenPartAsync(kind, key, model, appKey, ct) : null;   // a screen key m.x.s is a page or form of its own
-        if (kind is "page" or "data-source" && model.DerivedOff.Contains(ModelDerivedOff.Read)) return null;   // the model gives its rows only through its own sources
+            && await ScreenAsync(key, appKey, ct) is { } viewScreen
+                && ScreenArrangement.From(JsonNode.Parse(viewScreen.PayloadJson) as JsonObject).View is { } view)
+            return Make(kind, key, kind == "data-source" ? ScreenViews.Source(model, view)
+                : ScreenViews.MoveAction(model, view), model, TitleOf(viewScreen), viewScreen.ContentHash);
+        // a screen key m.x.s is a page or form of its own
+        if (!ownKey)
+            return kind is "page" or "form" && last is not null and not ModelDefaults.DetailSuffix ? await ScreenPartAsync(kind, key, model, appKey, ct) : null;
+        // the model gives its rows only through its own sources
+        if (kind is "page" or "data-source" && model.DerivedOff.Contains(ModelDerivedOff.Read)) return null;
         switch (kind)
         {
             case "data-source": return Make(kind, key, await SourceAsync(model, last, appKey, ct), model);
@@ -99,33 +117,38 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     private async Task<ModelInfo?> ModelAsync(string module, string slug, string appKey, CancellationToken ct)
         => await inner.GetPublishedAsync(SlugKinds.Model, Slug.Address(module, slug), appKey, ct) is { } definition ? ModelInfo.From(definition, lookup) : null;
 
-    private Task<PublishedDefinition?> ScreenAsync(string key, string appKey, CancellationToken ct) => inner.GetPublishedAsync(SlugKinds.Screen, key, appKey, ct);
+    private Task<PublishedDefinition?> ScreenAsync(string key, string appKey, CancellationToken ct)
+        => inner.GetPublishedAsync(SlugKinds.Screen, key, appKey, ct);
 
     /// <summary>
-    /// a derived list or detail page with the view of its screen <paramref name="screenKey"/> (<see cref="ScreenViews.Expand"/>: a list's view replaces the grid, a
-    /// detail's is added after its parts); the page as it is when the screen has no view.
+    /// a derived list or detail page with the view of its screen <paramref name="screenKey"/> (<see cref="ScreenViews.Expand"/>: a list's view replaces the
+    /// grid, a detail's is added after its parts); the page as it is when the screen has no view.
     /// </summary>
-    private async Task<JsonObject> WithViewAsync(ModelInfo model, string? screenKey, ScreenArrangement arrangement, JsonObject page, string appKey, CancellationToken ct)
+    private async Task<JsonObject> WithViewAsync(ModelInfo model, string? screenKey, ScreenArrangement arrangement, JsonObject page, string appKey,
+        CancellationToken ct)
         => arrangement.View is { } view && screenKey is not null
             ? ScreenViews.Expand(model, screenKey, view, page, await FlowAsync(model, appKey, ct), await TitlesAsync(model, appKey, ct))
             : page;
 
     /// <summary>The published workflow <c>m.x</c> that drives a status field of the model (<see cref="ModelFlow"/>); null when it has none.</summary>
     private async Task<ModelFlow?> FlowAsync(ModelInfo model, string appKey, CancellationToken ct)
-        => model.Fields.Any(f => f.Type == "status") ? ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) : null;
+        => model.Fields.Any(f => f.Type == "status")
+            ? ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) : null;
 
     /// <summary>The title field of each lookup's target model (null when it has none), the labels of the grid's lookups.</summary>
     private async Task<Dictionary<string, string?>> TitlesAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var titles = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f is { Target: not null, TargetLabel: null }).Select(f => f.Target!).Distinct(StringComparer.Ordinal))   // an entity is labelled by targetLabel
+        // an entity is labelled by targetLabel
+        foreach (var target in model.Fields.Where(f => f.Type == "lookup" && f is { Target: not null, TargetLabel: null }).Select(f => f.Target!)
+            .Distinct(StringComparer.Ordinal))
             titles[target] = RecordSql.IsModelKey(target, out var tm, out var tx) && await ModelAsync(tm, tx, appKey, ct) is { } t ? t.TitleField : null;
         return titles;
     }
 
     /// <summary>
-    /// the modes the form <c>m.x</c> really offers at <c>/m/x/new</c> and <c>/m/x/{id}/edit</c>: the form as this store serves it (a stored form, a screen's whole form or the derived
-    /// one; none when the model has no form), and its hash, which versions the pages whose buttons follow it.
+    /// the modes the form <c>m.x</c> really offers at <c>/m/x/new</c> and <c>/m/x/{id}/edit</c>: the form as this store serves it (a stored form, a screen's
+    /// whole form or the derived one; none when the model has no form), and its hash, which versions the pages whose buttons follow it.
     /// </summary>
     private async Task<(FormOffer Offer, string? Hash)> FormOfferAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
@@ -135,17 +158,19 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return form is null ? (FormOffer.None, "no-form") : (ModelDerivedOff.Apply(model, FormOffer.Of(form.PayloadJson)), form.ContentHash);
     }
 
-    /// <summary>Whether a screen offers the active switch: a list screen whose <c>buttons</c> name <c>toggle</c>, or a screen, page or form that calls <c>/a/m.x.toggle</c>.</summary>
+    /// <summary>Whether a screen offers the active switch: a list screen whose <c>buttons</c> name <c>toggle</c>, or a screen, page or form that calls
+    /// <c>/a/m.x.toggle</c>.</summary>
     private async Task<bool> ToggleOfferedAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(model, appKey, ct);
         return index.Named.Contains(model.Key + "." + ModelDefaults.ToggleSuffix)
-            || index.Lists.TryGetValue(model.Key, out var lists) && lists.Any(l => l.Arrangement.Page is null && l.Arrangement.Offers(ModelDefaults.ToggleSuffix));
+            || index.Lists.TryGetValue(model.Key, out var lists)
+                && lists.Any(l => l.Arrangement.Page is null && l.Arrangement.Offers(ModelDefaults.ToggleSuffix));
     }
 
     /// <summary>
-    /// a new exception for each lookup of a model whose screen could not be read, with the stored fault inside (rethrowing the one stored exception would write each request's stack into
-    /// it). It is of the fault's base kind, so whoever catches a bad definition by kind catches it as before.
+    /// a new exception for each lookup of a model whose screen could not be read, with the stored fault inside (rethrowing the one stored exception would write
+    /// each request's stack into it). It is of the fault's base kind, so whoever catches a bad definition by kind catches it as before.
     /// </summary>
     private static Exception Unreadable(string modelKey, Exception fault)
     {
@@ -160,13 +185,14 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     }
 
     /// <summary>
-    /// whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>), the rule the old engine kept (<see cref="ActionConventions"/>: a key no screen
-    /// uses is not derived, so a record type never gains an action it did not offer). A model with no screen of its own offers both, as its derived list does (every button). Otherwise one of:
+    /// whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>), the rule the old engine kept
+    /// (<see cref="ActionConventions"/>: a key no screen uses is not derived, so a record type never gains an action it did not offer). A model with no screen
+    /// of its own offers both, as its derived list does (every button). Otherwise one of:
     /// <list type="bullet">
-    /// <item>A derived list of the model that offers the button: <c>/m/x</c> while no list screen arranges it (every button), or a list screen of the model without its own page whose
-    /// <c>buttons</c> name it (at <c>/m/x</c> and at its own address), unless a stored page of that key replaces it;</item>
-    /// <item>Any written screen, stored page or stored form that names the action: <c>/a/m.x.{verb}</c> or <c>"actionKey": "m.x.{verb}"</c>; for the export also its API address
-    /// <c>/api/m/x/export</c>.</item>
+    /// <item>A derived list of the model that offers the button: <c>/m/x</c> while no list screen arranges it (every button), or a list screen of the model
+    /// without its own page whose <c>buttons</c> name it (at <c>/m/x</c> and at its own address), unless a stored page of that key replaces it;</item>
+    /// <item>Any written screen, stored page or stored form that names the action: <c>/a/m.x.{verb}</c> or <c>"actionKey": "m.x.{verb}"</c>; for the export
+    /// also its API address <c>/api/m/x/export</c>.</item>
     /// </list>
     /// The API routes (<c>DELETE /api/m/x/{id}</c>, <c>GET /api/m/x/export</c>) run these actions, so they follow.
     /// </summary>
@@ -181,9 +207,11 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         if (!index.Lists.TryGetValue(model.Key, out var lists)) { if (await Served(model.Key)) return true; }
         else
         {
-            var chosen = lists.OrderBy(l => l.Key == prefix + "list" ? 0 : 1).ThenBy(l => l.Key, StringComparer.Ordinal).First().Key;   // the list at /m/x, as ScreenOfAsync picks it
+            // the list at /m/x, as ScreenOfAsync picks it
+            var chosen = lists.OrderBy(l => l.Key == prefix + "list" ? 0 : 1).ThenBy(l => l.Key, StringComparer.Ordinal).First().Key;
             foreach (var (listKey, arrangement) in lists)
-                if (arrangement.Page is null && arrangement.Offers(verb) && (await Served(listKey) || listKey == chosen && await Served(model.Key))) return true;
+                if (arrangement.Page is null && arrangement.Offers(verb) && (await Served(listKey) || listKey == chosen && await Served(model.Key)))
+                    return true;
         }
 
         // a screen, page or form that names it: /a/m.x.{verb}, "actionKey": "m.x.{verb}", for the export also /api/m/x/export
@@ -209,17 +237,21 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     }
 
     /// <summary>The written screens <c>m.x.s</c> of the model, with their purpose.</summary>
-    private async Task<List<(PublishedDefinition Screen, JsonObject Payload, string? Purpose)>> ScreensAsync(ModelInfo model, string appKey, CancellationToken ct)
+    private async Task<List<(PublishedDefinition Screen, JsonObject Payload, string? Purpose)>> ScreensAsync(ModelInfo model, string appKey,
+        CancellationToken ct)
     {
         var prefix = model.Key + ".";
         var screens = new List<(PublishedDefinition, JsonObject, string?)>();
         foreach (var s in await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct))
-            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && PayloadOf(s) is { } payload) screens.Add((s, payload, Str(payload["purpose"])));
+            if (s.Key.StartsWith(prefix, StringComparison.Ordinal) && s.Key.IndexOf('.', prefix.Length) < 0 && PayloadOf(s) is { } payload)
+                screens.Add((s, payload, Str(payload["purpose"])));
         return screens;
     }
 
-    /// <summary>The written screen of the model with <paramref name="purpose"/> (list, detail or form) that wins over the derived one: the screen <c>m.x.{purpose}</c> when it has that purpose, else the first by key.</summary>
-    private async Task<(PublishedDefinition? Screen, ScreenArrangement Arrangement)> ScreenOfAsync(ModelInfo model, string purpose, string appKey, CancellationToken ct)
+    /// <summary>The written screen of the model with <paramref name="purpose"/> (list, detail or form) that wins over the derived one: the screen
+    /// <c>m.x.{purpose}</c> when it has that purpose, else the first by key.</summary>
+    private async Task<(PublishedDefinition? Screen, ScreenArrangement Arrangement)> ScreenOfAsync(ModelInfo model, string purpose, string appKey,
+        CancellationToken ct)
     {
         var chosen = (await ScreensAsync(model, appKey, ct)).Where(s => s.Purpose == purpose)
             .OrderBy(s => s.Screen.Key == model.Key + "." + purpose ? 0 : 1).ThenBy(s => s.Screen.Key, StringComparer.Ordinal).FirstOrDefault();
@@ -227,10 +259,11 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     }
 
     /// <summary>
-    /// what the forms of the model offer its derived save <c>m.x.save</c>, mode by mode (<see cref="SaveExposure"/>): each written screen of the model that holds a form (a whole
-    /// <c>form</c> offers a mode when that mode's <c>actionKey</c> is <c>m.x.save</c>; a screen of purpose form arranges the derived form, which offers both) and each stored form whose
-    /// <c>actionKey</c> is <c>m.x.save</c> add the fields they show; while no screen has purpose form the derived form <c>m.x</c> shows every field in both modes. <c>afterSave</c> is the
-    /// model's form screen's. Null (every field, both modes, to the record) for a model with no written form; the hash versions the save with the forms it was read from.
+    /// what the forms of the model offer its derived save <c>m.x.save</c>, mode by mode (<see cref="SaveExposure"/>): each written screen of the model that
+    /// holds a form (a whole <c>form</c> offers a mode when that mode's <c>actionKey</c> is <c>m.x.save</c>; a screen of purpose form arranges the derived
+    /// form, which offers both) and each stored form whose <c>actionKey</c> is <c>m.x.save</c> add the fields they show; while no screen has purpose form the
+    /// derived form <c>m.x</c> shows every field in both modes. <c>afterSave</c> is the model's form screen's. Null (every field, both modes, to the record)
+    /// for a model with no written form; the hash versions the save with the forms it was read from.
     /// </summary>
     private async Task<(SaveExposure? Exposure, string? Hash)> ExposureAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
@@ -241,8 +274,10 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         {
             foreach (var mode in new[] { FormModes.Create, FormModes.Edit })
             {
-                if (modes is not null && !modes.Contains(mode, StringComparer.Ordinal) || !FormModes.Offers(form, mode)) continue;   // a form screen's modes or the form leave a mode out
-                if (FormModes.Apply(form, mode) is not JsonObject effective || Str(effective["actionKey"]) != saveKey) continue;   // a form without modes is the same in both
+                // a form screen's modes or the form leave a mode out
+                if (modes is not null && !modes.Contains(mode, StringComparer.Ordinal) || !FormModes.Offers(form, mode)) continue;
+                // a form without modes is the same in both
+                if (FormModes.Apply(form, mode) is not JsonObject effective || Str(effective["actionKey"]) != saveKey) continue;
                 List<string> names;
                 if (mode == FormModes.Create) names = create ??= [];
                 else names = edit ??= [];
@@ -274,7 +309,8 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return (new SaveExposure(create, edit, afterSave), hash.Append("after:").Append(afterSave).ToString());
     }
 
-    /// <summary>A screen that holds its own page or form: that payload as it is (a model screen reads with <c>m.x.read</c> unless it names its own permission).</summary>
+    /// <summary>A screen that holds its own page or form: that payload as it is (a model screen reads with <c>m.x.read</c> unless it names its own
+    /// permission).</summary>
     private static PublishedDefinition? Whole(string kind, string key, PublishedDefinition screen, ModelInfo? model)
     {
         if (JsonNode.Parse(screen.PayloadJson) is not JsonObject root || root[kind == "page" ? "page" : "form"] is not JsonObject whole) return null;

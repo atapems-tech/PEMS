@@ -6,8 +6,8 @@ namespace PEMS.Application.Definitions;
 public static partial class DefinitionSections
 {
     /// <summary>
-    /// Claims (kind, key) for <paramref name="source"/> in <paramref name="owners"/>: false, with the other source, when another file or container already holds it (one owner per
-    /// definition; the loader reports it as a start problem).
+    /// Claims (kind, key) for <paramref name="source"/> in <paramref name="owners"/>: false, with the other source, when another file or container already
+    /// holds it (one owner per definition; the loader reports it as a start problem).
     /// </summary>
     public static bool Claim(IDictionary<(string Kind, string Key), string> owners, string kind, string key, string source, out string? other)
     {
@@ -17,7 +17,8 @@ public static partial class DefinitionSections
         return true;
     }
 
-    /// <summary>The (kind, key) that two sources hold, each with both sources (the light test and the converter's self-check read the same rule as the loader).</summary>
+    /// <summary>The (kind, key) that two sources hold, each with both sources (the light test and the converter's self-check read the same rule as the
+    /// loader).</summary>
     public static IReadOnlyList<(string Kind, string Key, string First, string Second)> Duplicates(IEnumerable<(string Source, string Kind, string Key)> items)
     {
         var owners = new Dictionary<(string Kind, string Key), string>();
@@ -28,8 +29,9 @@ public static partial class DefinitionSections
     }
 
     /// <summary>
-    /// what a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own payload; a sectioned container is not served
-    /// as itself but by the definitions it gives, so it gives back its head when that head is the same kind and key (a model, a screen or a module kept under its old key), else null.
+    /// what a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own payload; a
+    /// sectioned container is not served as itself but by the definitions it gives, so it gives back its head when that head is the same kind and key (a model,
+    /// a screen or a module kept under its old key), else null.
     /// </summary>
     public static string? FlatOf(string kind, string key, string payloadJson)
     {
@@ -54,10 +56,11 @@ public static partial class DefinitionSections
         => Expand(containerKind, containerKey, payload).Definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key);
 
     /// <summary>
-    /// puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>: a member's payload in its section (its version,
-    /// title and description stay), or the head spread over the sections by the mapping table <see cref="Heads"/>, with <c>origin.props</c> following its property names. A property of the old
-    /// document that a place no longer has is removed from it; what the converter added (<c>module</c>, <c>slug</c>, <c>origin</c>, a record type's <c>model.legacy</c>, a record workflow's
-    /// <c>legacy</c>) stays. Answers the problem, or null. The old-key edit path uses it, so an edit of an old key lands in its container.
+    /// puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>: a member's payload in
+    /// its section (its version, title and description stay), or the head spread over the sections by the mapping table <see cref="Heads"/>, with
+    /// <c>origin.props</c> following its property names. A property of the old document that a place no longer has is removed from it; what the converter added
+    /// (<c>module</c>, <c>slug</c>, <c>origin</c>, a record type's <c>model.legacy</c>, a record workflow's <c>legacy</c>) stays. Answers the problem, or null.
+    /// The old-key edit path uses it, so an edit of an old key lands in its container.
     /// </summary>
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
@@ -114,28 +117,32 @@ public static partial class DefinitionSections
         {
             // the names keep their order and new ones follow, so a document that comes back with its properties sorted (an import) gives the same container
             var old = (origin["props"] as JsonArray ?? []).Select(Word).OfType<string>().Where(flat.ContainsKey).ToList();
-            origin["props"] = new JsonArray(old.Concat(flat.Select(p => p.Key)).Distinct(StringComparer.Ordinal).Select(p => (JsonNode?)JsonValue.Create(p)).ToArray());
+            origin["props"] = new JsonArray(old.Concat(flat.Select(p => p.Key)).Distinct(StringComparer.Ordinal).Select(p => (JsonNode?)JsonValue.Create(p))
+                .ToArray());
         }
         return null;
     }
 
     /// <summary>
-    /// changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>: <paramref name="change"/> gets its old document
-    /// and answers a problem or null; the changed document is put back by <see cref="Replace"/>. The designers edit an old key held by a container through this.
+    /// changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>: <paramref name="change"/>
+    /// gets its old document and answers a problem or null; the changed document is put back by <see cref="Replace"/>. The designers edit an old key held by a
+    /// container through this.
     /// </summary>
     public static string? Edit(string containerKind, string containerKey, JsonObject payload, string kind, string key, Func<JsonObject, string?> change)
     {
-        if (Locate(containerKind, containerKey, payload, kind, key) is not { } held) return $"The {kind} '{key}' is not in the {containerKind} '{containerKey}'.";
+        if (Locate(containerKind, containerKey, payload, kind, key) is not { } held)
+            return $"The {kind} '{key}' is not in the {containerKind} '{containerKey}'.";
         if (JsonNode.Parse(held.PayloadJson) is not JsonObject flat) return $"The {kind} '{key}' is not a JSON object.";
         return change(flat) ?? Replace(containerKind, payload, held, flat);
     }
 
     /// <summary>
-    /// the places of a sectioned container that nothing reads: a filled section no row of <see cref="Heads"/> (for the head's old kind) and no member section reads
-    /// (<c>Section</c> true; for example a model's <c>numbering</c>, a flow's <c>actors</c>, a module's <c>settings</c>), and an unknown property inside a section that is read (<c>Section</c> false;
-    /// in the head section, a section read property by property, the <c>menu</c> and its entries, the module's <c>contents</c>). A place whose value is the same in
-    /// <paramref name="published"/> is not named: a row already stored is never refused for it (the start only logs it). The module's <c>contents</c> is the converter's list of the module's
-    /// models, flows and screens (chapter 14): kept, only its shape is asked.
+    /// the places of a sectioned container that nothing reads: a filled section no row of <see cref="Heads"/> (for the head's old kind) and no member section
+    /// reads (<c>Section</c> true; for example a model's <c>numbering</c>, a flow's <c>actors</c>, a module's <c>settings</c>), and an unknown property inside
+    /// a section that is read (<c>Section</c> false; in the head section, a section read property by property, the <c>menu</c> and its entries, the module's
+    /// <c>contents</c>). A place whose value is the same in
+    /// <paramref name="published"/> is not named: a row already stored is never refused for it (the start only logs it). The module's <c>contents</c> is the
+    /// converter's list of the module's models, flows and screens (chapter 14): kept, only its shape is asked.
     /// </summary>
     public static IReadOnlyList<UnreadPlace> Unread(string kind, JsonObject payload, JsonObject? published = null)
     {
@@ -144,11 +151,13 @@ public static partial class DefinitionSections
         var oldKind = DefaultOrigin[kind];
         if (payload[kind] is JsonObject head && head["origin"] is { } originNode)
         {
-            if (originNode is not JsonObject origin || Word(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;   // a broken origin: Expand tells it
+            // a broken origin: Expand tells it
+            if (originNode is not JsonObject origin || Word(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;
             oldKind = k;
         }
         var rows = oldKind == "page" ? null : Heads[oldKind];
-        var whole = rows?.Values.Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal) ?? new HashSet<string>(StringComparer.Ordinal);
+        var whole = rows?.Values.Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal)
+            ?? new HashSet<string>(StringComparer.Ordinal);
         var parts = rows is null ? new Dictionary<string, HashSet<string>>(StringComparer.Ordinal)
             : rows.Values.Where(r => r.Property is not null).GroupBy(r => r.Section, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.Select(r => r.Property!).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
@@ -156,27 +165,34 @@ public static partial class DefinitionSections
         {
             if (node is not JsonObject o) return;
             foreach (var (prop, inner) in o)
-                if (!(inner is null || (inner is JsonObject && ModelSections.Is(kind, section))) && !allowed.Contains(prop) && !SameAt(published, [section, .. path, prop], inner)) found.Add(new(place + "/" + Escape(prop), prop, false));
+                if (!(inner is null || (inner is JsonObject && ModelSections.Is(kind, section))) && !allowed.Contains(prop)
+                    && !SameAt(published, [section, .. path, prop], inner)) found.Add(new(place + "/" + Escape(prop), prop, false));
         }
         foreach (var (name, value) in payload)
         {
-            if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;   // an unknown section is told by Expand; a member section by its old kind
+            // an unknown section is told by Expand; a member section by its old kind
+            if (!Sections[kind].Contains(name) || Contained.ContainsKey(name) || !Filled(value)) continue;
             if (kind == Model && name == ModelImportSection.Name) continue;   // read whole by ModelImportSection
             var at = "/" + Escape(name);
-            if (ModelSections.Is(kind, name)) { Unknown(value, name, [], parts.GetValueOrDefault(name) ?? new HashSet<string>(StringComparer.Ordinal), at); continue; }   // its entries are read by ModelSections
+            // its entries are read by ModelSections
+            if (ModelSections.Is(kind, name))
+                { Unknown(value, name, [], parts.GetValueOrDefault(name) ?? new HashSet<string>(StringComparer.Ordinal), at); continue; }
             if (MenuSection.In(kind) && name == MenuSection.Name)
             {
                 var (list, inside, around) = kind == Module ? ("items", MenuSection.ItemProperties, MenuSection.SectionProperties)
-                    : ("links", MenuSection.PlaceProperties, value?["links"] is null ? MenuSection.PlaceProperties : new HashSet<string>(StringComparer.Ordinal) { "links" });
+                    : ("links", MenuSection.PlaceProperties, value?["links"] is null ? MenuSection.PlaceProperties
+                        : new HashSet<string>(StringComparer.Ordinal) { "links" });
                 Unknown(value, name, [], around, at);
                 if (value?[list] is JsonArray items)
-                    for (var i = 0; i < items.Count; i++) Unknown(items[i], name, [list, i.ToString(System.Globalization.CultureInfo.InvariantCulture)], inside, $"{at}/{list}/{i}");
+                    for (var i = 0; i < items.Count; i++)
+                        Unknown(items[i], name, [list, i.ToString(System.Globalization.CultureInfo.InvariantCulture)], inside, $"{at}/{list}/{i}");
                 continue;
             }
             if (kind == Module && name == "contents") { Unknown(value, name, [], ModuleContents.Lists.Keys.ToHashSet(StringComparer.Ordinal), at); continue; }
             if (name == kind)
             {
-                // the head section: the converter's own properties, then what the head's old kind reads (a screen: everything; a screen headed by a page: nothing more)
+                // the head section: the converter's own properties, then what the head's old kind reads (a screen: everything; a screen headed by a page:
+                // nothing more)
                 if (oldKind == "screen") continue;
                 var known = new HashSet<string>(HeadOwn, StringComparer.Ordinal);
                 if (parts.TryGetValue(name, out var read)) known.UnionWith(read);

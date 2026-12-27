@@ -5,15 +5,17 @@ namespace PEMS.Web.Definitions;
 
 // three inputs of a model for a module whose pages any signed-in user opens today, so that converting it neither narrows nor widens access.
 //   "everyone": ["read", "create", "edit", "steps"]   (section access.everyone)
-//       the listed verbs need no permission: the model's read, create and edit permissions are none (RecordType, ModelInfo), the derived parts name none, and a step of its flow needs no
-//       m.x.{transition} permission. Everything else still decides: the definition grants (a deny wins), field read/write roles, rowAccess, and in the flow the transition's roles, the
-//       responsible candidates, separation of duties, conditions and guards. Delete is opened only when listed (Tasks: the gate of the action then decides).
+//       the listed verbs need no permission: the model's read, create and edit permissions are none (RecordType, ModelInfo), the derived parts name none, and a
+//       step of its flow needs no m.x.{transition} permission. Everything else still decides: the definition grants (a deny wins), field read/write roles,
+//       rowAccess, and in the flow the transition's roles, the responsible candidates, separation of duties, conditions and guards. Delete is opened only when
+//       listed (Tasks: the gate of the action then decides).
 //   "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"]   (section access.derivedOff)
-//       the derived parts (DerivedModelStore) offer none of the listed verbs: no derived delete, export or toggle action (so DELETE /api/m/x/{id} and GET /api/m/x/export are 404), the derived
-//       save and form offer no listed mode (POST or PUT /api/m/x is refused), and the derived list and detail pages show no button for them. Stored definitions are not touched.
+//       the derived parts (DerivedModelStore) offer none of the listed verbs: no derived delete, export or toggle action (so DELETE /api/m/x/{id} and GET
+//       /api/m/x/export are 404), the derived save and form offer no listed mode (POST or PUT /api/m/x is refused), and the derived list and detail pages show
+//       no button for them. Stored definitions are not touched.
 //   a lookup field's "labelWith": "model"   (in fields)
-//       the label of the row the lookup points to (its targetLabel, nothing else) and its derived choices m.x.f.options are read with the model's read right instead of the
-//       target's, so a reader of the model sees the name of a discipline or project without the right of those tables.
+//       the label of the row the lookup points to (its targetLabel, nothing else) and its derived choices m.x.f.options are read with the model's read right
+//       instead of the target's, so a reader of the model sees the name of a discipline or project without the right of those tables.
 // Nothing here names a module.
 
 /// <summary>The verbs of a model any signed-in user may use (<c>everyone</c>).</summary>
@@ -31,11 +33,12 @@ public static class ModelOpenAccess
 
     /// <summary>The definition check: <c>everyone</c> lists read, create, edit and/or steps, once each.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
-        => errors.ExpectWords(root[Property], Verbs, "/" + Property, $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission.");
+        => errors.ExpectWords(root[Property], Verbs, "/" + Property,
+            $"everyone lists {string.Join(", ", Verbs)}, once each: what any signed-in user may do without a permission.");
 
     /// <summary>
-    /// The permission a step <paramref name="transition"/> of the model needs: <c>m.x.{transition}</c>, or none when everyone takes steps (the flow's roles and candidates still decide). A step
-    /// that asks for its permission (<paramref name="required"/>, <c>requirePermission</c>) keeps it.
+    /// The permission a step <paramref name="transition"/> of the model needs: <c>m.x.{transition}</c>, or none when everyone takes steps (the flow's roles and
+    /// candidates still decide). A step that asks for its permission (<paramref name="required"/>, <c>requirePermission</c>) keeps it.
     /// </summary>
     public static string? StepPermission(RecordType type, string transition, bool required = false)
     {
@@ -44,13 +47,15 @@ public static class ModelOpenAccess
         return ModelRecords.Permission(module, model, transition);
     }
 
-    /// <summary>Removes, in place and at any depth, the permission properties (<c>permission</c>, <c>newPermission</c>, <c>editPermission</c>, ...) a derived part left empty: everyone may.</summary>
+    /// <summary>Removes, in place and at any depth, the permission properties (<c>permission</c>, <c>newPermission</c>, <c>editPermission</c>, ...) a derived
+    /// part left empty: everyone may.</summary>
     public static void Strip(JsonNode? node)
     {
         switch (node)
         {
             case JsonObject o:
-                foreach (var key in o.Where(p => p.Value is null && (p.Key == "permission" || p.Key.EndsWith("Permission", StringComparison.Ordinal))).Select(p => p.Key).ToList()) o.Remove(key);
+                foreach (var key in o.Where(p => p.Value is null && (p.Key == "permission" || p.Key.EndsWith("Permission", StringComparison.Ordinal)))
+                    .Select(p => p.Key).ToList()) o.Remove(key);
                 foreach (var (_, child) in o) Strip(child);
                 break;
             case JsonArray a:
@@ -65,10 +70,11 @@ public static class ModelDerivedOff
 {
     public const string Property = "derivedOff";
     public const string Create = "create", Edit = "edit", Delete = "delete", Export = "export", Toggle = "toggle";
-    /// <summary>The derived step action <c>m.x.transition</c> (and its API): the flow then moves only through the model's own actions (their writes and checks).</summary>
+    /// <summary>The derived step action <c>m.x.transition</c> (and its API): the flow then moves only through the model's own actions (their writes and
+    /// checks).</summary>
     public const string Transition = "transition";
-    /// <summary>The derived reads: no derived list or detail page, no derived rows (<c>GET /api/m/x</c>, <c>/d/m.x</c>) and no derived choices (<c>m.x.options</c>, <c>m.x.f.options</c>), so the
-    /// rows are read only through the model's own sources, each with its own right.</summary>
+    /// <summary>The derived reads: no derived list or detail page, no derived rows (<c>GET /api/m/x</c>, <c>/d/m.x</c>) and no derived choices
+    /// (<c>m.x.options</c>, <c>m.x.f.options</c>), so the rows are read only through the model's own sources, each with its own right.</summary>
     public const string Read = "read";
     public static readonly IReadOnlyList<string> Verbs = [Create, Edit, Delete, Export, Toggle, Transition, Read];
 
@@ -95,7 +101,8 @@ public static class ModelDerivedOff
     {
         var off = OffIn(root);
         // a model on a table without an active column ("is-active": null) offers no active switch
-        return (root?["adopt"] as JsonObject)?["system"] is JsonObject system && system.ContainsKey("is-active") && system["is-active"] is null && !off.Contains(Toggle)
+        return (root?["adopt"] as JsonObject)?["system"] is JsonObject system && system.ContainsKey("is-active") && system["is-active"] is null
+            && !off.Contains(Toggle)
             ? off.Append(Toggle).ToHashSet(StringComparer.Ordinal) : off;
     }
 
@@ -103,10 +110,12 @@ public static class ModelDerivedOff
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
         var verbs = string.Join(", ", Verbs);
-        errors.ExpectWords(root[Property], Verbs, "/" + Property, $"derivedOff lists {verbs}, once each: the verbs the derived pages, form and API do not offer.");
+        errors.ExpectWords(root[Property], Verbs, "/" + Property,
+            $"derivedOff lists {verbs}, once each: the verbs the derived pages, form and API do not offer.");
         if (root[Given] is not { } given) return;
         if (root[Property] is not null) errors.WrongType("/" + Given, "A model says derived or derivedOff, not both.");
-        if (given is JsonArray) errors.ExpectWords(given, Verbs, "/" + Given, $"derived lists {verbs}, once each: the verbs the derived pages, form and API offer.");
+        if (given is JsonArray)
+            errors.ExpectWords(given, Verbs, "/" + Given, $"derived lists {verbs}, once each: the verbs the derived pages, form and API offer.");
         else if (Str(given) is not { } word || word != Nothing && !Verbs.Contains(word))
             errors.WrongType("/" + Given, $"derived is {Nothing}, one of {verbs}, or a list of them.");
     }
@@ -114,7 +123,8 @@ public static class ModelDerivedOff
     /// <summary>The list button of each verb (<see cref="ScreenArrangement.ButtonNames"/>).</summary>
     private static string Button(string verb) => verb == Create ? "new" : verb;
 
-    /// <summary>The arrangement of a derived list or detail page with the buttons of the verbs turned off left out (as if the list screen did not name them).</summary>
+    /// <summary>The arrangement of a derived list or detail page with the buttons of the verbs turned off left out (as if the list screen did not name
+    /// them).</summary>
     public static ScreenArrangement Apply(ModelInfo model, ScreenArrangement arrangement)
     {
         if (model.DerivedOff.Count == 0) return arrangement;
@@ -128,11 +138,13 @@ public static class ModelDerivedOff
 
     /// <summary>The form offer of the derived pages with the modes turned off left out.</summary>
     public static FormOffer Apply(ModelInfo model, FormOffer offer)
-        => model.DerivedOff.Count == 0 ? offer : new FormOffer(offer.Create && !model.DerivedOff.Contains(Create), offer.Edit && !model.DerivedOff.Contains(Edit));
+        => model.DerivedOff.Count == 0 ? offer
+            : new FormOffer(offer.Create && !model.DerivedOff.Contains(Create), offer.Edit && !model.DerivedOff.Contains(Edit));
 
     /// <summary>
-    /// The exposure of the derived save with the modes turned off left out: a model with no written form offers every field it can save in both modes (<see cref="ModelDefaults.SaveAction"/> without an exposure),
-    /// so its turned-off mode is dropped from that. Null exposure stays null when nothing is turned off.
+    /// The exposure of the derived save with the modes turned off left out: a model with no written form offers every field it can save in both modes
+    /// (<see cref="ModelDefaults.SaveAction"/> without an exposure), so its turned-off mode is dropped from that. Null exposure stays null when nothing is
+    /// turned off.
     /// </summary>
     public static SaveExposure? Apply(ModelInfo model, SaveExposure? exposure)
     {
@@ -154,14 +166,17 @@ public static class ModelLabelWith
 
     /// <summary>The definition check of a field: <c>labelWith</c> is <c>model</c>, on a lookup with its <c>targetLabel</c>.</summary>
     public static void Validate(JsonObject field, string at, List<DefinitionFieldError> errors)
-        => errors.Expect(field[Property], word => Str(word) == Model && Str(field["type"]) == "lookup" && Str(field["targetLabel"]) is not null, at + "/" + Property,
+        => errors.Expect(field[Property], word => Str(word) == Model && Str(field["type"]) == "lookup"
+            && Str(field["targetLabel"]) is not null, at + "/" + Property,
             "labelWith is model, on a lookup with its targetLabel: the label and the choices are read with the model's read right.");
 
     /// <summary>
-    /// Whether a reader of the model may read <paramref name="names"/> of the row <paramref name="field"/> points to: the field asks for it and its own targetLabel reads each of them, so a lookup never
-    /// reads more of the target than the model's definition names. A target with a fixed access gives only the fields it names for labels (<c>fixed.labels</c>).
+    /// Whether a reader of the model may read <paramref name="names"/> of the row <paramref name="field"/> points to: the field asks for it and its own
+    /// targetLabel reads each of them, so a lookup never reads more of the target than the model's definition names. A target with a fixed access gives only
+    /// the fields it names for labels (<c>fixed.labels</c>).
     /// </summary>
     public static bool Covers(RecordField? field, RecordType target, IReadOnlyCollection<string> names)
-        => field is { Type: "lookup", LabelByModel: true, TargetLabel: { } own } && field.Target == target.Key && names.Count > 0 && names.All(RecordLookups.Names(own).Contains)
+        => field is { Type: "lookup", LabelByModel: true, TargetLabel: { } own } && field.Target == target.Key && names.Count > 0
+            && names.All(RecordLookups.Names(own).Contains)
            && (!target.Fixed || names.All(n => target.FixedLabels.Contains(n.Split('.')[0])));
 }

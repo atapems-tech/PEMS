@@ -4,8 +4,8 @@ namespace PEMS.Web.Definitions;
 public static class FlowVotes
 {
     /// <summary>
-    /// The outcome (Approve, Reject, or the act of the only voter), or null while the votes wait. <paramref name="strategy"/>: any (the first answer), minimum (<paramref name="minimum"/> approvals),
-    /// last (the last answer, once all answered) or all.
+    /// The outcome (Approve, Reject, or the act of the only voter), or null while the votes wait. <paramref name="strategy"/>: any (the first answer), minimum
+    /// (<paramref name="minimum"/> approvals), last (the last answer, once all answered) or all.
     /// </summary>
     public static string? Decide(string? strategy, int? minimum, IReadOnlyList<VoteSlot> votes)
     {

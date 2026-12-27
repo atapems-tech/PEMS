@@ -14,8 +14,8 @@ namespace PEMS.Web.Definitions;
 /// preserving the raw file + SHA-256 checksum, validating every row against the target <c>recordType</c>, and classifying duplicates
 /// without writing directly into the target register.
 /// v2. The file is read by <see cref="StagedImportReader"/> (sheets, header detection, aliases, dates) and the rows are classified by
-/// <see cref="StagedImportClassifier"/> (lookups by text, legacy values, split rows, identity keys, in-file repeats, the existing-row mode, the pipeline's status texts);
-/// the stage writes the row and batch fields the review shows. Its parameters are the import
+/// <see cref="StagedImportClassifier"/> (lookups by text, legacy values, split rows, identity keys, in-file repeats, the existing-row mode, the pipeline's
+/// status texts); the stage writes the row and batch fields the review shows. Its parameters are the import
 /// profile (<see cref="StagedImportProfile"/>). Without the new properties a profile stages exactly as before (the AVL stage).
 /// </summary>
 public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUploadGuard guard) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
@@ -34,15 +34,18 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(Scopes);
-        return invocation.Parameters is not { } p || await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } target
+        return invocation.Parameters is not { } p
+            || await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } target
             || await StagedImportGate.MayAsync(scope.ServiceProvider, target, p, StagedImportGate.Stage, invocation.Roles, ct);
     }
 
     protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
-        if (string.IsNullOrWhiteSpace(Str(parameters["mappingVersion"]))) errors.Required("/mappingVersion", "mappingVersion is required (e.g. npc-rev-08-v1).");
-        if (parameters["textRows"] is null || parameters["columns"] is not null) StagedImportProfile.CheckColumns(parameters["columns"], errors);   // rows read from a text have no columns; Source to field (AVL), or field to aliases or to a 1-based number
+        if (string.IsNullOrWhiteSpace(Str(parameters["mappingVersion"])))
+            errors.Required("/mappingVersion", "mappingVersion is required (e.g. npc-rev-08-v1).");
+        // rows read from a text have no columns; Source to field (AVL), or field to aliases or to a 1-based number
+        if (parameters["textRows"] is null || parameters["columns"] is not null) StagedImportProfile.CheckColumns(parameters["columns"], errors);
         RecordFields.CheckNames(EntityJson.Names(parameters["required"]), "/required", errors);
         StagedImportProfile.CheckIdentityKey(parameters["identityKey"], errors);   // names, { date } or { coalesce }
         if (parameters["contextMap"] is JsonObject context) RecordFields.CheckNames(context.Select(c => Str(c.Value) ?? ""), "/contextMap", errors);
@@ -67,7 +70,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var textRows = StagedImportTextRows.Spec.From(p);   // a profile that finds its rows in the text of a PDF
         if (textRows is not null && ext != StagedImportTextRows.Extension) return Refused("Choose a PDF file.", "یک فایل PDF انتخاب کنید.");
         if (textRows is null && ext is not (".xlsx" or ".xlsm" or ".csv"))
-            return Refused("Only .xlsx, .xlsm or .csv files are accepted for staged import.", "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند.");
+            return Refused("Only .xlsx, .xlsm or .csv files are accepted for staged import.",
+                "فقط فایل‌های اکسل (.xlsx) یا CSV برای ایمپورت مرحله‌ای پذیرفته می‌شوند.");
         var kind = textRows is not null ? UploadProfile.Pdf : ext == ".csv" ? UploadProfile.Csv : UploadProfile.Spreadsheet;
         var check = await guard.CheckAsync(kind, file.FileName, file.ContentType, file.Length, file.Open, ct);
         if (!check.Ok) return Refused("The uploaded file failed security validation.", "فایل بارگذاری‌شده در بررسی امنیتی رد شد.");
@@ -75,18 +79,24 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         using var scope = ActionScope.Open(Scopes);
         var services = scope.ServiceProvider;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordType, RowRecordType)) return ActionOutcome.Refused(NoTypes);
-        if (!await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Stage, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotImport);   // the gate MayAsync asks
+        if (await registry.GetAsync(Str(p["recordType"]), ct) is not { } target || !await HasTypesAsync(registry, ct, BatchRecordType, RowRecordType))
+            return ActionOutcome.Refused(NoTypes);
+        // the gate MayAsync asks
+        if (!await StagedImportGate.MayAsync(services, target, p, StagedImportGate.Stage, invocation.Roles, ct)) return ActionOutcome.Refused(MayNotImport);
         var (groupTypes, groupRefusal) = await GroupTypesAsync(registry, p, ct);   // the record types of the repeated column blocks
         if (groupRefusal is not null) return ActionOutcome.Refused(groupRefusal);
-        var reading = StagedImportReader.Options.From(p, target.Fields.Where(f => f.Type is "date" or "datetime").Select(f => f.Name).Concat(StagedImportRelations.DateCells(p, groupTypes)));
-        if (StagedImportUse.SheetFrom(p, invocation.Values) is { } namedSheet) reading = reading with { SheetMode = "named", SheetName = namedSheet };   // sheets.nameFrom
+        var reading = StagedImportReader.Options.From(p,
+            target.Fields.Where(f => f.Type is "date" or "datetime").Select(f => f.Name).Concat(StagedImportRelations.DateCells(p, groupTypes)));
+        // sheets.nameFrom
+        if (StagedImportUse.SheetFrom(p, invocation.Values) is { } namedSheet) reading = reading with { SheetMode = "named", SheetName = namedSheet };
         // a column or form value may not fill a field the user may not write (its read and write roles)
-        if (Locked(target, reading.Columns.Select(c => (string?)c.Field).Concat((p["contextMap"] as JsonObject ?? []).Select(c => Str(c.Value))), invocation.Roles)) return ActionOutcome.Refused(LockedFields);
+        if (Locked(target, reading.Columns.Select(c => (string?)c.Field).Concat((p["contextMap"] as JsonObject ?? []).Select(c => Str(c.Value))),
+            invocation.Roles)) return ActionOutcome.Refused(LockedFields);
 
         using var content = new MemoryStream();   // read once: the checksum, the stored copy and the rows are of the same bytes
         await using (var raw = file.Open()) await raw.CopyToAsync(content, ct);
-        return await new StagedImportStageRun(services, invocation, p, fileField, target, groupTypes, reading, textRows, ct).RunAsync(content.ToArray(), ext, check.FileName ?? UploadPolicy.SafeFileName(file.FileName));
+        return await new StagedImportStageRun(services, invocation, p, fileField, target, groupTypes, reading, textRows, ct)
+            .RunAsync(content.ToArray(), ext, check.FileName ?? UploadPolicy.SafeFileName(file.FileName));
     }
 
     /// <summary>A row with step errors becomes an error row (the profile's text for <c>invalid</c>, not included), keeping its other messages.</summary>
@@ -106,36 +116,41 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     }
 
     /// <summary>
-    /// the rows each <c>lookups</c> field may resolve to: the active and inactive rows of the record type or model its lookup field points to, read with that type's own
-    /// read right (a user who may not read the list cannot import by its text). <c>code</c> (default the field <c>code</c>), <c>name</c> (default the title field), <c>aliases</c>
-    /// (a text field, values separated by , ; or a new line) and <c>parent</c> (for <c>within</c>) name its fields.
-    /// a lookup of a group (a repeated column block) is read for the group's record type under the key <c>group.field</c>; a lookup field that points to the model
-    /// over a platform table is read from the catalog entity with the profile's own permission (<see cref="StagedImportEntities"/>), by the entity properties <c>code</c>, <c>name</c>, <c>aliases</c>,
-    /// <c>parent</c> and the <c>scope</c> (entity property to a context field).
+    /// the rows each <c>lookups</c> field may resolve to: the active and inactive rows of the record type or model its lookup field points to, read with that
+    /// type's own read right (a user who may not read the list cannot import by its text). <c>code</c> (default the field <c>code</c>), <c>name</c> (default
+    /// the title field), <c>aliases</c> (a text field, values separated by , ; or a new line) and <c>parent</c> (for <c>within</c>) name its fields.
+    /// a lookup of a group (a repeated column block) is read for the group's record type under the key <c>group.field</c>; a lookup field that points to the
+    /// model over a platform table is read from the catalog entity with the profile's own permission (<see cref="StagedImportEntities"/>), by the entity
+    /// properties <c>code</c>, <c>name</c>, <c>aliases</c>, <c>parent</c> and the <c>scope</c> (entity property to a context field).
     /// </summary>
     internal static async Task<(Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>? Lookups, TranslatableText? Refusal)> LookupsAsync(IServiceProvider services, PEMSDbContext db,
-        RecordTypeRegistry registry, RecordType target, IReadOnlyDictionary<string, RecordType> groupTypes, JsonObject p, IReadOnlyDictionary<string, object?> context, IReadOnlyCollection<string> roles, CancellationToken ct)
+        RecordTypeRegistry registry, RecordType target, IReadOnlyDictionary<string, RecordType> groupTypes, JsonObject p,
+            IReadOnlyDictionary<string, object?> context, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         var specs = Specs(p["lookups"], target, "");
         foreach (var (group, node) in p["groups"] as JsonObject ?? [])
             if (groupTypes.GetValueOrDefault(group) is { } groupType) specs.AddRange(Specs((node as JsonObject)?["lookups"], groupType, group + "."));
         if (specs.Count == 0) return (null, null);
 
-        static TranslatableText Unreadable(string name) => Msg($"The list of the field {name} cannot be read for the import.", $"فهرست فیلد {name} برای ایمپورت خوانده نمی‌شود.");
+        static TranslatableText Unreadable(string name)
+            => Msg($"The list of the field {name} cannot be read for the import.", $"فهرست فیلد {name} برای ایمپورت خوانده نمی‌شود.");
         var result = new Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>(StringComparer.Ordinal);
         var entities = new StagedImportEntities(db, services.GetRequiredService<EntityCatalog>());
         foreach (var (key, type, name, spec) in specs)
         {
-            var field = StagedImportEntities.FieldOf(type, name, spec);   // a lookup the profile names without a field of the target (entity) is read as a platform entity
+            // a lookup the profile names without a field of the target (entity) is read as a platform entity
+            var field = StagedImportEntities.FieldOf(type, name, spec);
             if (field is not { Type: "lookup", Target: { } listKey }) return (null, Unreadable(name));
             if (StagedImportEntities.ByColumns(field, spec))
             {
-                if (entities.Problem(field, spec) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates) return (null, Unreadable(name));
+                if (entities.Problem(field, spec) is not null || await entities.CandidatesAsync(field, spec, context, ct) is not { } candidates)
+                    return (null, Unreadable(name));
                 result[key] = StagedImportUse.Normalised(candidates, spec);
                 continue;
             }
             if (await registry.GetAsync(listKey, ct) is not { } list) return (null, Unreadable(name));
-            if (!await RecordAccess.CanReadAsync(services, list, roles, ct)) return (null, Msg($"You may not read the list of the field {name}.", $"اجازه‌ی خواندن فهرست فیلد {name} را ندارید."));
+            if (!await RecordAccess.CanReadAsync(services, list, roles, ct))
+                return (null, Msg($"You may not read the list of the field {name}.", $"اجازه‌ی خواندن فهرست فیلد {name} را ندارید."));
             if (StagedImportConfirm.AgreeNames(spec).Any(n => list.Field(n) is null)) return (null, Unreadable(name));
             result[key] = StagedImportUse.Normalised(await ListAsync(db, list, spec, ct), spec);
         }
@@ -153,19 +168,22 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var (id, active) = (RecordSql.SystemName(list, "id"), RecordSql.SystemName(list, "isActive"));
         var agree = StagedImportConfirm.AgreeNames(spec);
         var names = new[] { id, active, code, title, aliases, parent }.Concat(agree).OfType<string>().Distinct().ToList();
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(list, n)))} FROM {RecordSql.Quoted(list.Key)};", [], names, ct);
+        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(list, n)))} FROM {RecordSql.Quoted(list.Key)};",
+            [], names, ct);
         return rows.Select(r => new StagedImportClassifier.LookupCandidate(
             Convert.ToInt32(r[id], CultureInfo.InvariantCulture),
             code is null ? null : EntityJson.Show(r[code]),
             title is null ? null : EntityJson.Show(r[title]),
-            aliases is null ? null : EntityJson.Show(r[aliases]).Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+            aliases is null ? null : EntityJson.Show(r[aliases])
+                .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
             r[active] is not false,
             parent is not null && r[parent] is { } above ? Convert.ToInt32(above, CultureInfo.InvariantCulture) : null,
             Compared: StagedImportConfirm.AgreeValues(agree, r))).ToList();
     }
 
     /// <summary>The record type each group of the profile writes its child rows into (its <c>recordType</c>), or a refusal when one is not available.</summary>
-    internal static async Task<(Dictionary<string, RecordType> Types, TranslatableText? Refusal)> GroupTypesAsync(RecordTypeRegistry registry, JsonObject p, CancellationToken ct)
+    internal static async Task<(Dictionary<string, RecordType> Types, TranslatableText? Refusal)> GroupTypesAsync(RecordTypeRegistry registry, JsonObject p,
+        CancellationToken ct)
     {
         var types = new Dictionary<string, RecordType>(StringComparer.Ordinal);
         if (p["groups"] is not JsonObject groups) return (types, null);
@@ -180,15 +198,18 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     }
 
     /// <summary>
-    /// the target rows that already hold an identity key (scoped by the context values, as before), by that key: the stored identity field when the target keeps one,
-    /// else the profile's <c>identityKey</c> worked out the way the classifier keys a staged row (<see cref="StagedImportClassifier.IdentityKeyOf"/>).
+    /// the target rows that already hold an identity key (scoped by the context values, as before), by that key: the stored identity field when the target
+    /// keeps one, else the profile's <c>identityKey</c> worked out the way the classifier keys a staged row
+    /// (<see cref="StagedImportClassifier.IdentityKeyOf"/>).
     /// </summary>
-    internal static async Task<Dictionary<string, StagedImportClassifier.ExistingTarget>> ExistingAsync(PEMSDbContext db, RecordType targetType, JsonObject p, IReadOnlyDictionary<string, object?> scopeValues, CancellationToken ct)
+    internal static async Task<Dictionary<string, StagedImportClassifier.ExistingTarget>> ExistingAsync(PEMSDbContext db, RecordType targetType, JsonObject p,
+        IReadOnlyDictionary<string, object?> scopeValues, CancellationToken ct)
     {
         var result = new Dictionary<string, StagedImportClassifier.ExistingTarget>(StringComparer.Ordinal);
         var matched = StagedImportUse.Matches(p);   // existing.match reads every target row, also one without a key or with a key another row holds
         if (p["identityKey"] is not JsonArray { Count: > 0 } && !matched) return result;
-        if (StagedImportRuns.ActionOf(p) is not null) return result;   // the action of the commit decides about the stored rows; the key tells a repeat in the file
+        // the action of the commit decides about the stored rows; the key tells a repeat in the file
+        if (StagedImportRuns.ActionOf(p) is not null) return result;
 
         var parameters = new List<object?>();
         var filter = new RecordFilter(targetType, parameters);
@@ -196,19 +217,23 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             if (v is not null && targetType.Field(k) is not null)
                 filter.Add($"{RecordSql.Column(targetType, k)} = {filter.Param(v)}");
         var names = RecordFields.All(targetType);
-        var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(targetType, n)))} FROM {RecordSql.Quoted(targetType.Key)}{filter.Sql};", parameters, names, ct);
+        var rows = await RecordDb.RowsAsync(db,
+            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(targetType, n)))} FROM {RecordSql.Quoted(targetType.Key)}{filter.Sql};", parameters,
+            names, ct);
         var idName = RecordSql.SystemName(targetType, "id");
         var stored = IdentityField(targetType);
         foreach (var r in rows)
         {
             var key = stored is not null ? r.GetValueOrDefault(stored) as string : StagedImportClassifier.IdentityKeyOf(p, r);
             var existingTarget = new StagedImportClassifier.ExistingTarget(Convert.ToInt32(r[idName], CultureInfo.InvariantCulture), r);
-            if ((string.IsNullOrEmpty(key) || !result.TryAdd(key, existingTarget)) && matched) result[StagedImportUse.Unkeyed(existingTarget.Id)] = existingTarget;
+            if ((string.IsNullOrEmpty(key) || !result.TryAdd(key, existingTarget)) && matched)
+                result[StagedImportUse.Unkeyed(existingTarget.Id)] = existingTarget;
         }
         return result;
     }
 
-    /// <summary>The field that keeps a row's identity key: <c>identityKey</c> of a record type, <c>identity-key</c> of a model (slugs); null when the target keeps none.</summary>
+    /// <summary>The field that keeps a row's identity key: <c>identityKey</c> of a record type, <c>identity-key</c> of a model (slugs); null when the target
+    /// keeps none.</summary>
     public static string? IdentityField(RecordType type) => (type.Field("identityKey") ?? type.Field("identity-key"))?.Name;
 
     /// <summary>Whether one of <paramref name="names"/> is a field the user may not write.</summary>

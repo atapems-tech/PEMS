@@ -58,8 +58,8 @@ public class DatabaseUpdateStatusDto
     public List<string> UnknownMigrations { get; set; } = new();
 
     /// <summary>
-    /// the database came from another branch: it has migrations this version does not know, and this version has some it never got. Nothing can be applied safely, and a start would meet missing
-    /// tables. A newer database with nothing pending (a roll-back of the application) is not this case.
+    /// the database came from another branch: it has migrations this version does not know, and this version has some it never got. Nothing can be applied
+    /// safely, and a start would meet missing tables. A newer database with nothing pending (a roll-back of the application) is not this case.
     /// </summary>
     public bool IsMixed => UnknownMigrations.Count > 0 && PendingMigrations.Count > 0;
     public List<DatabaseUpdateRunDto> RecentRuns { get; set; } = new();
@@ -67,7 +67,8 @@ public class DatabaseUpdateStatusDto
     /// <summary>Setting Database:BackupBeforeUpdate - an update first takes a COPY_ONLY backup and stops if it fails.</summary>
     public bool BackupBeforeUpdate { get; set; }
 
-    /// <summary>The newest install of the definitions: its time, whether it ended well, and what it did. Null while the schema is not up to date or nothing was installed.</summary>
+    /// <summary>The newest install of the definitions: its time, whether it ended well, and what it did. Null while the schema is not up to date or nothing was
+    /// installed.</summary>
     public DateTime? InstalledAtUtc { get; set; }
     public bool? InstallSucceeded { get; set; }
     public string? InstallSummary { get; set; }

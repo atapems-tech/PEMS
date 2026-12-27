@@ -78,7 +78,8 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
     /// <summary>The parsed payload when it has modes; null for a plain form (or one that is not JSON, which the plain check reports).</summary>
     private static System.Text.Json.Nodes.JsonNode? ModesOf(string payloadJson)
     {
-        try { var node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson); return FormModes.HasModes(node) || node is System.Text.Json.Nodes.JsonObject o && o.ContainsKey(FormModes.Property) ? node : null; }
+        try { var node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson);
+            return FormModes.HasModes(node) || node is System.Text.Json.Nodes.JsonObject o && o.ContainsKey(FormModes.Property) ? node : null; }
         catch (JsonException) { return null; }
     }
 
@@ -93,12 +94,14 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         if (form is null) return new[] { new DefinitionFieldError("", "invalid-form", "Def_Err_Form", "The form is empty.") };
 
         var errors = new List<DefinitionFieldError>();
-        if (form.Fields.Count == 0 && string.IsNullOrWhiteSpace(form.ActionKey)) errors.Add(new("/fields", "required", "Def_Err_FormFields", "A form needs at least one field."));
+        if (form.Fields.Count == 0 && string.IsNullOrWhiteSpace(form.ActionKey))
+            errors.Add(new("/fields", "required", "Def_Err_FormFields", "A form needs at least one field."));
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         for (var i = 0; i < form.Fields.Count; i++)
             if (!seen.Add(form.Fields[i].Name))
                 errors.Duplicate($"/fields/{i}/name", $"The field name '{form.Fields[i].Name}' is used twice.", "Def_Err_FormFieldDuplicate");
-        if (form.Variant is not null && !ComponentLook.IsValid(form.Variant)) errors.WrongPattern("/variant", ComponentLook.NameRule);   // Typed Baseline: the same name check as a component's variant
+        // Typed Baseline: the same name check as a component's variant
+        if (form.Variant is not null && !ComponentLook.IsValid(form.Variant)) errors.WrongPattern("/variant", ComponentLook.NameRule);
         if (form.Size is not null && !ComponentLook.IsValid(form.Size)) errors.WrongPattern("/size", ComponentLook.NameRule);
         errors.AddRange(FormEngine.CheckDefinition(form));   // conditions, rules, messages and options are checked when the definition is loaded
         if (form.Load is { } load)
@@ -106,10 +109,12 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
             if (load.Source is not null)
             {
                 // a grid data source; an unknown one loads nothing and answers not found when the form is read
-                if (!System.Text.RegularExpressions.Regex.IsMatch(load.Source, "^[a-z0-9][a-z0-9._-]{0,80}$") || load.Model is not null || load.Action is not null)
+                if (!System.Text.RegularExpressions.Regex.IsMatch(load.Source, "^[a-z0-9][a-z0-9._-]{0,80}$") || load.Model is not null
+                    || load.Action is not null)
                     errors.WrongType("/load/source", "load.source is the key of a grid data source, given without model and action.");
             }
-            else if (string.IsNullOrWhiteSpace(load.Model) || string.IsNullOrWhiteSpace(load.Action)) errors.Required("/load", "load names the model and the action of a read operation.");
+            else if (string.IsNullOrWhiteSpace(load.Model) || string.IsNullOrWhiteSpace(load.Action))
+                errors.Required("/load", "load names the model and the action of a read operation.");
             else if (reader is not null)
             {
                 // the same check a data source gets: the operation exists, its arguments are its parameters, their sources are param:, literal: or context:
@@ -136,7 +141,8 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         {
             var form = JsonSerializer.Deserialize<FormDefinition>(payloadJson, Strict);
             if (form is null) return Array.Empty<DefinitionRef>();
-            var refs = form.Fields.Where(f => !string.IsNullOrEmpty(f.OptionsFrom)).Select(f => new DefinitionRef("data-source", f.OptionsFrom!, "options")).ToList();
+            var refs = form.Fields.Where(f => !string.IsNullOrEmpty(f.OptionsFrom)).Select(f => new DefinitionRef("data-source", f.OptionsFrom!, "options"))
+                .ToList();
             if (!string.IsNullOrEmpty(form.ActionKey)) refs.Add(new DefinitionRef("action", form.ActionKey, "submits"));
             foreach (var other in form.SubmitActions ?? []) refs.Add(new DefinitionRef("action", other.ActionKey, "submits"));
             foreach (var source in form.FieldsFrom?.Names?.Values ?? []) refs.Add(new DefinitionRef("data-source", source, "options"));
@@ -153,7 +159,8 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
 public sealed partial class PageDefinitionKind : IDefinitionKind
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("page");
-    /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and the current item.</summary>
+    /// <summary>The variables an expression of a page can read: the signed-in user, the request (culture, route values), the hydrated values of the page and
+    /// the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
     /// <summary><c>permission</c> shows the instance only to a user who has that permission (as a page's own <c>permission</c>).</summary>
@@ -188,7 +195,8 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
             "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it.");
         errors.Expect(root["public"], IsYesNo, "/public", "public is true or false: a public page opens without signing in (the status page).");
         if (root["frame"] is { } frame && Str(frame) is not ("card" or "showcase"))
-            errors.Add(new("/frame", "invalid", "Def_Err_Type", "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); left out, the page stands in the main frame."));
+            errors.Add(new("/frame", "invalid", "Def_Err_Type",
+                "frame is card (a small card alone on the screen) or showcase (the card beside the product's name and features); left out, the page stands in the main frame."));
     }
 
     private static bool IsWord(JsonNode node) => Str(node) is not null;
@@ -207,11 +215,13 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
 
         // a page may be a template (a component definition that supplies the regions) with its arguments; its own regions are added after the template's
         var template = Str(root["template"]);
-        if (root["template"] is not null && string.IsNullOrWhiteSpace(template)) errors.WrongType("/template", "template is the key of a component definition.");
+        if (root["template"] is not null && string.IsNullOrWhiteSpace(template))
+            errors.WrongType("/template", "template is the key of a component definition.");
         errors.Expect(root["args"], args => args is JsonObject, "/args", "args is an object.");
         if (root["args"] is not null && template is null) errors.Overlap("/args", "args needs a template.");
         if (root["regions"] is null && template is not null) return errors;
-        if (root["regions"] is not JsonObject regions) { errors.Required("/regions", "A page needs regions (an object of instance lists) or a template."); return errors; }
+        if (root["regions"] is not JsonObject regions)
+            { errors.Required("/regions", "A page needs regions (an object of instance lists) or a template."); return errors; }
 
         var ids = new HashSet<string>(StringComparer.Ordinal);
         var count = 0;
@@ -222,7 +232,8 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
             {
                 if (++count > limits.MaxInstancesPerPage)
                 {
-                    errors.Add(new("/regions", "too-many-instances", "Def_Err_TooMany", $"A page may hold at most {limits.MaxInstancesPerPage} component instances."));
+                    errors.Add(new("/regions", "too-many-instances", "Def_Err_TooMany",
+                        $"A page may hold at most {limits.MaxInstancesPerPage} component instances."));
                     return errors;
                 }
                 ValidatePart(items[i], $"/regions/{region}/{i}", ids, errors);
@@ -310,11 +321,13 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         if (inst["row"] is not null && inst["col"] is null) errors.Overlap(at + "/row", "row needs col.");
         if (inst["card"] is not { } node) return;
         if (node is not JsonObject card) { errors.WrongType(at + "/card", "card is an object: { title }."); return; }
-        foreach (var extra in card.Select(x => x.Key).Where(k => k != "title")) errors.Unknown(at + "/card/" + extra, $"'{extra}' is not a property of a card.");
+        foreach (var extra in card.Select(x => x.Key).Where(k => k != "title"))
+            errors.Unknown(at + "/card/" + extra, $"'{extra}' is not a property of a card.");
         errors.Expect(card["title"], title => IsWord(title) || IsTextMap(title), at + "/card/title", "title is a text: { \"en\": ..., \"fa\": ... }.");
     }
 
-    /// <summary><c>details</c> is <c>{ title, description, payload }</c>; the payload is checked as a page of its own (it may not hold details again).</summary>
+    /// <summary><c>details</c> is <c>{ title, description, payload }</c>; the payload is checked as a page of its own (it may not hold details
+    /// again).</summary>
     private void ValidateDetails(JsonNode node, DefinitionLimits limits, List<DefinitionFieldError> errors)
     {
         const string at = "/details";
@@ -337,27 +350,33 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => ReferencesOf(payloadJson);
 
-    /// <summary>The references of a page payload (its layout, its template, the data sources and actions its parts use); static so the harness can read them without the component registry.</summary>
+    /// <summary>The references of a page payload (its layout, its template, the data sources and actions its parts use); static so the harness can read them
+    /// without the component registry.</summary>
     public static IReadOnlyList<DefinitionRef> ReferencesOf(string payloadJson)
     {
         var refs = new List<DefinitionRef>();
         var root = (JsonObject)JsonNode.Parse(payloadJson)!;
-        if (root[PageDetails.Property] is JsonObject details && details["payload"] is JsonObject detailsPayload && !detailsPayload.ContainsKey(PageDetails.Property))
+        if (root[PageDetails.Property] is JsonObject details && details["payload"] is JsonObject detailsPayload
+            && !detailsPayload.ContainsKey(PageDetails.Property))
             refs.AddRange(ReferencesOf(detailsPayload.ToJsonString()));   // what the held details page uses
         if (Str(root["layout"]) is { } layout && !string.IsNullOrWhiteSpace(layout)) refs.Add(new DefinitionRef("layout", layout, "frames"));
         if (Str(root["template"]) is { } template) refs.Add(new DefinitionRef("component-definition", template, "templates"));
         // the /d/{key} urls in the arguments of a template are bindings too (the template puts them into a grid)
         if (root["args"] is JsonObject templateArgs) refs.AddRange(SourcesIn(templateArgs, "binds"));
         if (root["regions"] is JsonObject regions)
-            foreach (var inst in regions.Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>()) refs.AddRange(ReferencesOfPart(inst));
+            foreach (var inst in regions.Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
+                refs.AddRange(ReferencesOfPart(inst));
         return refs;
     }
 
-    /// <summary>What a part of a page or of a component definition uses: its component, the sources it is bound to or reads ("/d/{key}"), and the action a button runs.</summary>
+    /// <summary>What a part of a page or of a component definition uses: its component, the sources it is bound to or reads ("/d/{key}"), and the action a
+    /// button runs.</summary>
     internal static IEnumerable<DefinitionRef> ReferencesOfPart(JsonObject part)
     {
         var component = Str(part["component"]);
-        if (component is not null) yield return ComponentTemplate.IsDefinitionRef(component) ? new("component-definition", ComponentTemplate.KeyOf(component), "renders") : new("component", component, "renders");
+        if (component is not null)
+            yield return ComponentTemplate.IsDefinitionRef(component) ? new("component-definition", ComponentTemplate.KeyOf(component), "renders")
+                : new("component", component, "renders");
         foreach (var binding in new[] { "matrix", "chart", "record" })
             foreach (var bound in SourcesIn(((part["bindings"] as JsonObject)?[binding] as JsonObject)?["source"], "binds")) yield return bound;
         var options = ComponentSettings.Options(part);
@@ -367,7 +386,8 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
 
     // the sources whose address a text is; a component definition may end it with a parameter ("/d/{key}${asked}")
     private static IEnumerable<DefinitionRef> SourcesIn(JsonNode? node, string role)
-        => Strings(node).Select(text => SourceAddress().Match(text)).Where(m => m.Success).Select(m => new DefinitionRef("data-source", m.Groups[1].Value, role));
+        => Strings(node).Select(text => SourceAddress().Match(text)).Where(m => m.Success)
+            .Select(m => new DefinitionRef("data-source", m.Groups[1].Value, role));
 
     [System.Text.RegularExpressions.GeneratedRegex(@"^/d/([a-z0-9][a-z0-9._-]*)(?:[?$].*)?$")]
     private static partial System.Text.RegularExpressions.Regex SourceAddress();

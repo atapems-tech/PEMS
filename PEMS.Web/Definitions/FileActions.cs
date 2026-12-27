@@ -13,14 +13,16 @@ using QuestPDF.Infrastructure;
 namespace PEMS.Web.Definitions;
 
 // A file that comes in and a file that goes out are settings of an action definition, not controller code. The upload pipeline is reused as it is:
-// the allow-list of the profile, the size limit, the content check and the malware-scan hook all run in IUploadGuard, and the file is stored by IFileStorageService (a generated name, never the user's).
+// the allow-list of the profile, the size limit, the content check and the malware-scan hook all run in IUploadGuard, and the file is stored by
+// IFileStorageService (a generated name, never the user's).
 
 /// <summary>A file of the request, for the action to read: the form field it came in, its name, declared type and size, and a way to open it.</summary>
 public sealed record UploadedFile(string Field, string FileName, string? ContentType, long Length, Func<Stream> Open);
 
 /// <summary>
-/// A file an action produced for the user to download. <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with <c>inline: true</c>);
-/// only the GET route <c>GET /a/{key}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>POST /a/{key}</c>, the model API) ignore it and always send an attachment.
+/// A file an action produced for the user to download. <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with
+/// <c>inline: true</c>); only the GET route <c>GET /a/{key}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>POST /a/{key}</c>,
+/// the model API) ignore it and always send an attachment.
 /// </summary>
 public sealed record FileResult(Stream Content, string FileName, string ContentType, bool Inline = false)
 {
@@ -50,8 +52,10 @@ public static class HostFiles
 }
 
 /// <summary>
-/// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following step of <c>action.steps</c> can write them to a record.
-/// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as <c>docs/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
+/// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following
+/// step of <c>action.steps</c> can write them to a record.
+/// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as
+/// <c>docs/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
 /// </summary>
 public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
@@ -81,7 +85,8 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         if (Str(parameters?["profile"]) is not { } profile || !Profiles.ContainsKey(profile))
             errors.Add(new("/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", Profiles.Keys)}."));
         if (Str(parameters?["folder"]) is not { } folder || !Folder.IsMatch(folder))
-            errors.Add(new("/folder", "invalid-folder", "Def_Err_Type", "folder is a logical folder of lower-case letters, digits, / _ - (for example shop/comments)."));
+            errors.Add(new("/folder", "invalid-folder", "Def_Err_Type",
+                "folder is a logical folder of lower-case letters, digits, / _ - (for example shop/comments)."));
         errors.ExpectRange(parameters?["maxFileMb"], 1, 500, "/maxFileMb", "maxFileMb is a whole number from 1 to 500.");
         errors.Expect(parameters?["required"], IsYesNo, "/required", "required is true or false.");
     }
@@ -126,15 +131,18 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
     }
 
     /// <summary>
-    /// The posted file of <paramref name="field"/> with its safe name, after the checks every upload action has: chosen when it is required, not over <c>maxFileMb</c>, its content allowed by
-    /// the profile. Without a file to store the answer of the action; <paramref name="none"/> is what it returns when no file was chosen and none is required.
+    /// The posted file of <paramref name="field"/> with its safe name, after the checks every upload action has: chosen when it is required, not over
+    /// <c>maxFileMb</c>, its content allowed by the profile. Without a file to store the answer of the action; <paramref name="none"/> is what it returns when
+    /// no file was chosen and none is required.
     /// </summary>
-    internal static async Task<(UploadedFile? File, string Name, ActionOutcome? Answer)> TakeAsync(IUploadGuard guard, ActionInvocation invocation, string field, UploadProfile profile,
+    internal static async Task<(UploadedFile? File, string Name, ActionOutcome? Answer)> TakeAsync(IUploadGuard guard, ActionInvocation invocation,
+        string field, UploadProfile profile,
         Dictionary<string, string?> none, CancellationToken ct)
     {
         var p = invocation.Parameters;
         if (invocation.Files?.FirstOrDefault(f => f.Field == field) is not { } file)
-            return (null, "", On(p?["required"]) ? ActionOutcome.Refused(field, Msg("Choose a file.", "یک فایل انتخاب کنید.")) : ActionOutcome.Done(returned: none));
+            return (null, "", On(p?["required"]) ? ActionOutcome.Refused(field, Msg("Choose a file.", "یک فایل انتخاب کنید."))
+                : ActionOutcome.Done(returned: none));
         var limitMb = WholeNumber(p?["maxFileMb"]) ?? 0;
         if (limitMb > 0 && file.Length > limitMb * 1024L * 1024L)
             return (null, "", ActionOutcome.Refused(field, Reason(UploadErrors.TooLarge, file.FileName, limitMb)));
@@ -145,14 +153,15 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
 }
 
 /// <summary>
-/// <c>image.save</c>: an uploaded image, or a drawn signature sent as a PNG data URL, stored in the protected image store, and its URL written to a property of the
-/// user's own row. Parameters:
+/// <c>image.save</c>: an uploaded image, or a drawn signature sent as a PNG data URL, stored in the protected image store, and its URL written to a property of
+/// the user's own row. Parameters:
 /// <list type="bullet">
 /// <item><c>field</c>: the form field (a file, or the data URL for <c>"source": "drawn"</c>);</item>
 /// <item><c>source</c>: <c>"file"</c> (default; the upload guard with the image profile) or <c>"drawn"</c> (only PNG bytes);</item>
 /// <item><c>folder</c>: a protected folder (profile-photos, signatures, letter-images);</item>
-/// <item><c>row</c>: <c>{ "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "employee" }</c>. The row is the one whose <c>owner</c> equals the
-/// signed-in user's employee id (or user id), never an id from the input. Only the stored URL is written, to a text property that is not the key or the owner;</item>
+/// <item><c>row</c>: <c>{ "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "employee" }</c>. The row is the one whose <c>owner</c>
+/// equals the signed-in user's employee id (or user id), never an id from the input. Only the stored URL is written, to a text property that is not the key or
+/// the owner;</item>
 /// <item><c>maxFileMb</c> (1-50, default 10); <c>noRow</c>: the fa/en message when the user has no such row;</item>
 /// <item><c>inline</c>: true for a picture inside a text: it is stored and written to no row, so <c>row</c> is left out.</item>
 /// </list>
@@ -163,7 +172,8 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
     public const string HandlerKey = "image.save";
     private const string PngPrefix = "data:image/png;base64,";
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("action:image.save");
-    private static readonly HashSet<string> Folders = new(StringComparer.Ordinal) { ProtectedImageStore.ProfilePhotos, ProtectedImageStore.Signatures, ProtectedImageStore.LetterImages };
+    private static readonly HashSet<string> Folders = new(StringComparer.Ordinal) { ProtectedImageStore.ProfilePhotos, ProtectedImageStore.Signatures,
+        ProtectedImageStore.LetterImages };
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
@@ -181,7 +191,8 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
                 errors.Overlap("/inline", "inline is true, on a step without row and noRow: the picture is stored and its address returned.");
             return;
         }
-        if (parameters?["row"] is not JsonObject row) { errors.Required("/row", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to."); return; }
+        if (parameters?["row"] is not JsonObject row)
+            { errors.Required("/row", "row is { entity, property, owner, user }: the user's own row and the property the URL is written to."); return; }
         var entity = catalog.Get(Str(row["entity"]));
         if (entity is null) { errors.Add(new("/row/entity", "unknown-entity", "Def_Err_UnknownEntity", "The entity is not registered.")); return; }
         var owner = Str(row["owner"]);

@@ -9,7 +9,8 @@ public static partial class ExpressionCompiler
             public ExpressionContext Ctx { get; } = ctx;
             public ExpressionLimits Limits { get; } = limits;
             public int Steps;
-            public void Step() { if (++Steps > Limits.MaxSteps) throw new ExpressionException("limit-steps", $"The expression needed more than {Limits.MaxSteps} steps."); }
+            public void Step() { if (++Steps > Limits.MaxSteps) throw new ExpressionException("limit-steps",
+                $"The expression needed more than {Limits.MaxSteps} steps."); }
         }
 
         public static object? Eval1(Node n, Run r)
@@ -43,7 +44,9 @@ public static partial class ExpressionCompiler
             throw new ExpressionException("type", $"A {what} must be true or false, not {Kind(v)}.");
         }
 
-        public static string Kind(object? v) => v switch { null => "nothing", bool => "a boolean", double => "a number", string => "a text", System.Collections.IList => "a list", _ => "an object" };
+        public static string Kind(object? v)
+            => v switch { null => "nothing", bool => "a boolean", double => "a number", string => "a text", System.Collections.IList => "a list",
+            _ => "an object" };
 
         private static object? Get(object? target, string name)
             => target is IReadOnlyDictionary<string, object?> d && d.TryGetValue(name, out var v) ? v

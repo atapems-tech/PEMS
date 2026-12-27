@@ -7,8 +7,9 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// One read of a record grid (<see cref="RecordGridProvider"/>): the fixed conditions of the definition, what the user adds (filters, search, a tree level), the order, the page of rows and the columns
-/// added to them. The reader's right to the type was asked before; every statement here carries the row access of the reader and takes values as parameters only.
+/// One read of a record grid (<see cref="RecordGridProvider"/>): the fixed conditions of the definition, what the user adds (filters, search, a tree level),
+/// the order, the page of rows and the columns added to them. The reader's right to the type was asked before; every statement here carries the row access of
+/// the reader and takes values as parameters only.
 /// </summary>
 internal sealed class RecordGridRead
 {
@@ -45,12 +46,14 @@ internal sealed class RecordGridRead
         _hidden = type.HiddenFrom(request.Roles);
         _open = _fields.Where(n => !_hidden.Contains(n)).ToList();
         _shownIn = Yes("asStored") ? null : request.Culture;
-        _aliases = (Json(RecordGridProvider.AliasParameter) as JsonObject ?? []).Where(a => Str(a.Value) is not null).Select(a => (a.Key, Str(a.Value)!)).ToList();
+        _aliases = (Json(RecordGridProvider.AliasParameter) as JsonObject ?? []).Where(a => Str(a.Value) is not null).Select(a => (a.Key, Str(a.Value)!))
+            .ToList();
         _lookups = Json("lookups") as JsonArray;
         _counts = Json("counts") as JsonArray;
         _cap = RecordReadColumns.Limit(Text("limit"));
         _defaultOrder = RecordOrderBy.Sql(type, Text(RecordOrderBy.Parameter), _hidden).ToList();
-        _computed = new RecordComputedSql(request.Parameters, CultureInfo.CurrentUICulture.Name, GivenAsync, columns => RecordComputedSql.ContextAsync(services, _db, columns, request.Roles, request.UserName, ct));
+        _computed = new RecordComputedSql(request.Parameters, CultureInfo.CurrentUICulture.Name, GivenAsync,
+            columns => RecordComputedSql.ContextAsync(services, _db, columns, request.Roles, request.UserName, ct));
         _filter = new RecordFilter(type, _parameters);
     }
 
@@ -60,10 +63,12 @@ internal sealed class RecordGridRead
 
     private bool Yes(string parameter) => string.Equals(Text(parameter), "true", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>A parameter of the request, also when the page sends it as a filter ("f.id=7"): the where of a count binds it as the where of the source does.</summary>
+    /// <summary>A parameter of the request, also when the page sends it as a filter ("f.id=7"): the where of a count binds it as the where of the source
+    /// does.</summary>
     private string? Asked(string name) => _request.Queried(name) ?? _request.Filtered(name);
 
-    /// <summary>A parameter of the where: the url equality filter of the same name ("f.id=7"), which it consumes, as in the entity grid; else from the query.</summary>
+    /// <summary>A parameter of the where: the url equality filter of the same name ("f.id=7"), which it consumes, as in the entity grid; else from the
+    /// query.</summary>
     private string? Consumed(string name)
     {
         _consumed.Add(name);
@@ -94,22 +99,26 @@ internal sealed class RecordGridRead
             else if (await ShownAsync(f.Field) is { } shown) _filter.Add(RecordShownColumns.Condition(shown, f, _filter.Param));
             else _filter.Column(f with { Field = Source(f.Field) }, _open);
         await SearchAsync();
-        // one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the whole tree
+        // one level of a tree for the tree picker: the children of ?parentId= (none: the roots); a search of two characters or more is a flat list over the
+        // whole tree
         var nodes = Json("nodes") as JsonObject;
         var nodeParent = Field(nodes?["parent"]);
         if (nodeParent is not null && _request.Grid.Search is not { Length: >= 2 })
         {
             var parentId = _request.Queried("parentId");
-            _filter.Column(string.IsNullOrWhiteSpace(parentId) ? new GridFilter(nodeParent, "empty", "") : new GridFilter(nodeParent, "eq", parentId.Trim()), _open);
+            _filter.Column(string.IsNullOrWhiteSpace(parentId) ? new GridFilter(nodeParent, "empty", "")
+                : new GridFilter(nodeParent, "eq", parentId.Trim()), _open);
         }
 
         var order = await OrderAsync();
-        var from = _cap is { } cap ? RecordReadColumns.CappedFrom(_type, cap, fixedSql, CapOrder(), _filter.Sql) : $" FROM {RecordSql.Quoted(_type.Key)}{_filter.Sql}";
+        var from = _cap is { } cap ? RecordReadColumns.CappedFrom(_type, cap, fixedSql, CapOrder(), _filter.Sql)
+            : $" FROM {RecordSql.Quoted(_type.Key)}{_filter.Sql}";
         var total = await RecordDb.CountAsync(_db, "SELECT COUNT(*)" + from + ";", _parameters, _ct);
         List<Dictionary<string, object?>> rows;
         var tree = Json("tree") as JsonObject;
         if (nodeParent is null && Field(tree?["parent"]) is { } parent) (rows, total) = await TreeAsync(parent, LabelOf(tree!), from, order, total);
-        else rows = await RowsAsync("", from, order, $" OFFSET @p{_parameters.Count} ROWS FETCH NEXT @p{_parameters.Count + 1} ROWS ONLY", (_request.Grid.Page - 1) * _request.Grid.PageSize, _request.Grid.PageSize);
+        else rows = await RowsAsync("", from, order, $" OFFSET @p{_parameters.Count} ROWS FETCH NEXT @p{_parameters.Count + 1} ROWS ONLY",
+            (_request.Grid.Page - 1) * _request.Grid.PageSize, _request.Grid.PageSize);
 
         await OverlapsAsync(rows, total);
         await FillAsync(rows);
@@ -135,7 +144,8 @@ internal sealed class RecordGridRead
         // only the rows the named gate of the model lets through
         if (Text("gate") is { } gate) _filter.Add(RecordGates.Sql(_type, gate, _request.UserName, _filter.Param));
         // "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
-        if (Text("inactiveParam") is { Length: > 0 } inactive && !string.Equals(Consumed(inactive)?.Trim(), "true", StringComparison.OrdinalIgnoreCase)) _filter.Add(RecordSql.Sys(_type, "isActive") + " = 1");
+        if (Text("inactiveParam") is { Length: > 0 } inactive && !string.Equals(Consumed(inactive)?.Trim(), "true", StringComparison.OrdinalIgnoreCase))
+            _filter.Add(RecordSql.Sys(_type, "isActive") + " = 1");
         // the url filter "f.name=text" of the search parameter is the search text, no column filter
         if (Text("searchParam") is { Length: > 0 } search) _consumed.Add(search);
         _where = await RecordWhere.PrepareAsync(_services, _filter, _type, Json("where") as JsonObject, Consumed, _ct);
@@ -146,35 +156,41 @@ internal sealed class RecordGridRead
     /// <summary>The text may come from a named request parameter, and "lookup.property" searches a property of the row a lookup points to.</summary>
     private async Task SearchAsync()
     {
-        var text = string.IsNullOrWhiteSpace(_request.Grid.Search) && Text("searchParam") is { Length: > 0 } named ? _request.Filtered(named) ?? _request.Queried(named) : _request.Grid.Search;
+        var text = string.IsNullOrWhiteSpace(_request.Grid.Search) && Text("searchParam") is { Length: > 0 } named ? _request.Filtered(named)
+            ?? _request.Queried(named) : _request.Grid.Search;
         var via = new List<string>();
         foreach (var dotted in _searched.Where(n => n.Contains('.')))
             if (RecordGridProvider.LabelSort(dotted) is { } label && _open.Contains(label.Lookup)
                 && await RecordGridProvider.SearchViaSqlAsync(_services, _type, label.Lookup, label.Field, _request.Roles, _ct) is { } sql) via.Add(sql);
-        _filter.Search(text, _searched.Where(s => !s.Contains('.') && !_hidden.Contains(s) && RecordFields.Of(_type, s)!.IsText).ToList(), via, RecordSearchWords.On(Text(RecordSearchWords.Key)));
+        _filter.Search(text, _searched.Where(s => !s.Contains('.') && !_hidden.Contains(s) && RecordFields.Of(_type, s)!.IsText).ToList(), via,
+            RecordSearchWords.On(Text(RecordSearchWords.Key)));
     }
 
     // ---- columns that are no field, worked out by the database
 
-    /// <summary>A name that is no field may be a lookup column: its filter and sort are by the label it shows, or by a template of it ("{FirstName} {LastName}").</summary>
+    /// <summary>A name that is no field may be a lookup column: its filter and sort are by the label it shows, or by a template of it ("{FirstName}
+    /// {LastName}").</summary>
     private async Task<string?> LabelSqlAsync(string name) => _cap is not null || IsField(name) ? null
         : await RecordLabelColumns.SqlAsync(_services, _type, _lookups, name, _open, _request.Roles, _request.Culture, _ct)
           ?? await RecordLabelTemplates.SqlAsync(_services, _type, _lookups, name, _open, _request.Roles, _request.Culture, _ct);
 
     /// <summary>Or a count or a path: its filter and sort are by the value it shows.</summary>
     private Task<RecordShownColumns.Column?> CountedAsync(string name)
-        => RecordShownColumns.OfAsync(_services, _type, _counts, _lookups, name, _open, _request.Roles, _request.UserName, _request.Culture, Asked, _parameters, _ct);
+        => RecordShownColumns.OfAsync(_services, _type, _counts, _lookups, name, _open, _request.Roles, _request.UserName, _request.Culture, Asked, _parameters,
+            _ct);
 
     /// <summary>The value a computed column or a composed label reads under a name.</summary>
     private async Task<(string Sql, SqlKind Kind)?> GivenAsync(string name)
     {
         if (!_fields.Contains(name))
-            return await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number ? RecordComputedSql.Field(number.Field, number.Sql) : null;
+            return await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number
+                ? RecordComputedSql.Field(number.Field, number.Sql) : null;
         if ((_lookups ?? []).Concat(_counts ?? []).Any(o => Str((o as JsonObject)?["name"]) == name)) return null;
         return _hidden.Contains(name) ? ("NULL", SqlKind.Nothing) : RecordComputedSql.Field(RecordFields.Of(_type, name)!, Read(name));
     }
 
-    private async Task<RecordShownColumns.Column?> ShownAsync(string name) => _cap is not null || IsField(name) ? null : await CountedAsync(Source(name)) ?? await _computed.OfAsync(Source(name));
+    private async Task<RecordShownColumns.Column?> ShownAsync(string name) => _cap is not null || IsField(name) ? null : await CountedAsync(Source(name))
+        ?? await _computed.OfAsync(Source(name));
 
     // ---- columns worked out after the read: the list is then narrowed and ordered in memory (RecordWholeList)
 
@@ -187,7 +203,8 @@ internal sealed class RecordGridRead
         {
             var source = Source(asked);
             if (IsField(asked) || !added.Contains(source, StringComparer.OrdinalIgnoreCase)) continue;
-            if (_cap is not null || RecordShownColumns.Count(_counts, source) is null && RecordShownColumns.PathLookup(_lookups, source) is null && await LabelSqlAsync(asked) is null && await _computed.OfAsync(source) is null)
+            if (_cap is not null || RecordShownColumns.Count(_counts, source) is null && RecordShownColumns.PathLookup(_lookups, source) is null
+                && await LabelSqlAsync(asked) is null && await _computed.OfAsync(source) is null)
                 worked.Add(Named(asked, added)!);
         }
         return worked;
@@ -200,7 +217,8 @@ internal sealed class RecordGridRead
     private Task<(IReadOnlyList<object> Items, int Total)> WholeListAsync(List<string> worked)
     {
         var added = RecordWholeList.Added(_request.Parameters);
-        var sorts = _request.Grid.Sort.Take(5).Select(s => s with { Field = Named(s.Field, added) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.") }).ToList();
+        var sorts = _request.Grid.Sort.Take(5)
+            .Select(s => s with { Field = Named(s.Field, added) ?? throw new GridQueryException($"'{s.Field}' cannot be sorted.") }).ToList();
         return RecordWholeList.ReadAsync(_request, worked, sorts, page => new RecordGridRead(_services, _type, page, _ct).RunAsync());
     }
 
@@ -217,7 +235,8 @@ internal sealed class RecordGridRead
         foreach (var s in sorts.Take(5))
         {
             // only a default sort names a field of a looked-up record
-            var sql = !asked && RecordGridProvider.LabelSort(s.Field) is { } label ? await TargetOrderAsync(s.Field, label.Lookup, label.Field) : await SortedAsync(s.Field, asked);
+            var sql = !asked && RecordGridProvider.LabelSort(s.Field) is { } label ? await TargetOrderAsync(s.Field, label.Lookup, label.Field)
+                : await SortedAsync(s.Field, asked);
             if (sql is not null) order.Add(sql + Direction(s.Descending));
         }
         return RecordGridProvider.WithId(order, RecordSql.Sys(_type, "id"));
@@ -230,7 +249,8 @@ internal sealed class RecordGridRead
         {
             if (_type.Field(lookup) is { Type: "lookup", Target: { } key } && RecordSql.IsModel(key)
                 && await _services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, _ct) is { } target && RecordFields.Of(target, field) is not null)
-                return target.HiddenFrom(_request.Roles).Contains(field) ? null : RecordGridProvider.LabelOrderSql(_type, lookup, target, field, _request.Culture);
+                return target.HiddenFrom(_request.Roles).Contains(field) ? null
+                    : RecordGridProvider.LabelOrderSql(_type, lookup, target, field, _request.Culture);
         }
         throw new GridQueryException($"'{asked}' cannot be sorted.");
     }
@@ -248,7 +268,8 @@ internal sealed class RecordGridRead
 
     /// <summary>The order that says which rows a cap keeps: the default one by the fields.</summary>
     private string CapOrder()
-        => string.Join(", ", RecordGridProvider.WithId(_defaultOrder.Concat(EntityJson.Names(Json("sort")).Where(s => _open.Contains(s.TrimStart('-'))).Select(s => Read(s.TrimStart('-')) + Direction(s.StartsWith('-')))), RecordSql.Sys(_type, "id")));
+        => string.Join(", ", RecordGridProvider.WithId(_defaultOrder.Concat(EntityJson.Names(Json("sort")).Where(s => _open.Contains(s.TrimStart('-')))
+            .Select(s => Read(s.TrimStart('-')) + Direction(s.StartsWith('-')))), RecordSql.Sys(_type, "id")));
 
     // ---- the rows
 
@@ -271,20 +292,24 @@ internal sealed class RecordGridRead
             row["depth"] = depth;
             row["treeLabel"] = new string('\u00A0', depth * 4) + Convert.ToString(row.GetValueOrDefault(label), CultureInfo.InvariantCulture);
         }
-        return (walked.Select(w => w.Row).Skip((_request.Grid.Page - 1) * _request.Grid.PageSize).Take(_request.Grid.PageSize).ToList(), Math.Min(total, walked.Count));
+        return (walked.Select(w => w.Row).Skip((_request.Grid.Page - 1) * _request.Grid.PageSize).Take(_request.Grid.PageSize).ToList(),
+            Math.Min(total, walked.Count));
     }
 
-    /// <summary>The overlap columns, before the computed ones (they may read them). The rows outside the page are read by the same source without its overlaps.</summary>
+    /// <summary>The overlap columns, before the computed ones (they may read them). The rows outside the page are read by the same source without its
+    /// overlaps.</summary>
     private async Task OverlapsAsync(List<Dictionary<string, object?>> rows, int total)
     {
         if (Text(GridOverlaps.Key) is not { } overlaps) return;
         var plain = _request.Parameters.Where(p => p.Key != GridOverlaps.Key).ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         var others = await GridOverlaps.OthersAsync(overlaps, rows, total, _request.Grid, "id", async asked =>
-            (await new RecordGridRead(_services, _type, _request with { Grid = asked, Parameters = plain }, _ct).RunAsync()).Items.Cast<Dictionary<string, object?>>().ToList());
+            (await new RecordGridRead(_services, _type, _request with { Grid = asked, Parameters = plain }, _ct).RunAsync())
+                .Items.Cast<Dictionary<string, object?>>().ToList());
         GridOverlaps.Mark(overlaps, rows, others);
     }
 
-    /// <summary>The columns the definition adds to the rows of the page. A hidden field was read empty, so nothing of it reaches a label, a template or an expression.</summary>
+    /// <summary>The columns the definition adds to the rows of the page. A hidden field was read empty, so nothing of it reaches a label, a template or an
+    /// expression.</summary>
     private async Task FillAsync(List<Dictionary<string, object?>> rows)
     {
         // the other side and the direction of a two-sided link row, before the lookups (one lookup labels the other side)
@@ -296,14 +321,17 @@ internal sealed class RecordGridRead
             var versions = await ModelViews.VersionsAsync(_db, _type, rows.Select(Id).OfType<int>().ToList(), _ct);
             foreach (var row in rows) row[versionName] = Id(row) is { } id ? versions.GetValueOrDefault(id) : null;
         }
-        // a second name takes the value its source had as read, whatever the order of the names (it may be the name of another field); one of an added column waits for that column
-        var added = new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels", "computed" }.SelectMany(k => (Json(k) as JsonArray ?? []).OfType<JsonObject>())
+        // a second name takes the value its source had as read, whatever the order of the names (it may be the name of another field); one of an added column
+        // waits for that column
+        var added = new[] { "counts", RecordSourceCounts.Property, RecordNearest.Property, "labels",
+            "computed" }.SelectMany(k => (Json(k) as JsonArray ?? []).OfType<JsonObject>())
             .Select(o => Str(o["name"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         var ofFields = _aliases.Where(a => !added.Contains(a.Source)).ToList();
         foreach (var row in rows)
             foreach (var (name, value) in ofFields.Select(a => (a.Name, row.GetValueOrDefault(a.Source))).ToList()) row[name] = value;
         // the phase access of the record a row belongs to, before the computed columns (they may read it)
-        if (Json(PhaseColumns.Property) is JsonObject phase) await PhaseColumns.FillAsync(_services, phase, Str(phase["record"]) ?? "id", rows, _request.Roles, _request.Culture);
+        if (Json(PhaseColumns.Property) is JsonObject phase)
+            await PhaseColumns.FillAsync(_services, phase, Str(phase["record"]) ?? "id", rows, _request.Roles, _request.Culture);
         await RecordReadColumns.ApplyAsync(_services, _db, rows, _request.Parameters, _request.Roles, _request.UserName, Asked, _ct);
         await RecordLinkTexts.ApplyAsync(_services, rows, _request.Parameters, _request.Roles, _ct);
         foreach (var (name, source) in _aliases.Where(a => added.Contains(a.Source)))
@@ -318,8 +346,8 @@ internal sealed class RecordGridRead
     }
 
     /// <summary>
-    /// the node shape of the tree picker (pems-tree-select) on each row: <c>value</c> the id, <c>text</c> the label, <c>hasChildren</c> whether a row the reader may see (row access
-    /// and the fixed <c>where</c>) has it as its parent. One read for the page.
+    /// the node shape of the tree picker (pems-tree-select) on each row: <c>value</c> the id, <c>text</c> the label, <c>hasChildren</c> whether a row the
+    /// reader may see (row access and the fixed <c>where</c>) has it as its parent. One read for the page.
     /// </summary>
     private async Task NodesAsync(List<Dictionary<string, object?>> rows, string parent, string label)
     {
@@ -333,7 +361,8 @@ internal sealed class RecordGridRead
             filter.Fixed(_where, _request.UserName);   // the where the page was read with (its parameters bound)
             var column = RecordSql.Column(_type, parent);
             filter.Among(column, ids);
-            var parents = await RecordDb.RowsAsync(_db, $"SELECT DISTINCT {column} FROM {RecordSql.Quoted(_type.Key)}{filter.Sql};", _parameters, ["parent"], _ct);
+            var parents = await RecordDb.RowsAsync(_db, $"SELECT DISTINCT {column} FROM {RecordSql.Quoted(_type.Key)}{filter.Sql};", _parameters, ["parent"],
+                _ct);
             withChildren = parents.Select(p => RecordLookups.Id(p["parent"])).ToHashSet();
         }
         foreach (var row in rows)

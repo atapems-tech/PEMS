@@ -5,11 +5,12 @@ using PEMS.Application.Uploads;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// the pure parts of a model's file field, <c>{ "slug": "evidence", "type": "file", "profile": "attachment", "maxFileMb": 20 }</c>. A file field stores the key the upload gave
-/// (<c>nvarchar(400)</c>, RecordTypes) in the folder <c>m/&lt;module&gt;/&lt;model&gt;</c>. Nothing here is a new engine: the upload is <c>file.upload</c> (the upload guard with the
-/// profile, a generated stored name), the download is <c>file.download</c> (the folder as <c>prefix</c>, the owning row through <c>authorizeBy</c> on the model grid), shown in the page through
-/// its <c>inline</c> mode on the GET route <c>GET /a/{key}</c>. This class only derives their settings from the field and checks the field's own properties; the binding into the model
-/// definition, the derived form and the write pipeline is stream A's (A13, after A5).
+/// the pure parts of a model's file field, <c>{ "slug": "evidence", "type": "file", "profile": "attachment", "maxFileMb": 20 }</c>. A file field stores the key
+/// the upload gave (<c>nvarchar(400)</c>, RecordTypes) in the folder <c>m/&lt;module&gt;/&lt;model&gt;</c>. Nothing here is a new engine: the upload is
+/// <c>file.upload</c> (the upload guard with the profile, a generated stored name), the download is <c>file.download</c> (the folder as <c>prefix</c>, the
+/// owning row through <c>authorizeBy</c> on the model grid), shown in the page through its <c>inline</c> mode on the GET route <c>GET /a/{key}</c>. This class
+/// only derives their settings from the field and checks the field's own properties; the binding into the model definition, the derived form and the write
+/// pipeline is stream A's (A13, after A5).
 /// </summary>
 public static class RecordFiles
 {
@@ -35,8 +36,8 @@ public static class RecordFiles
     public static string ActionKey(string module, string model) => Slug.Address(module, model, ActionSlug);
 
     /// <summary>
-    /// The definition check of a field's file properties, with pointers under <paramref name="at"/> (for example <c>/fields/3</c>): <c>profile</c> is one of the upload profiles, <c>maxFileMb</c>
-    /// a whole number from 1 to 500, and both belong to a <c>file</c> field only.
+    /// The definition check of a field's file properties, with pointers under <paramref name="at"/> (for example <c>/fields/3</c>): <c>profile</c> is one of
+    /// the upload profiles, <c>maxFileMb</c> a whole number from 1 to 500, and both belong to a <c>file</c> field only.
     /// </summary>
     public static IReadOnlyList<DefinitionFieldError> Check(JsonObject field, string at)
     {
@@ -61,8 +62,9 @@ public static class RecordFiles
         => field["maxFileMb"] is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb ? mb : null;
 
     /// <summary>
-    /// The parameters of the <c>file.upload</c> step that stores the file of <paramref name="field"/>: the form field is the slug, the profile the field's (default attachment), the folder the
-    /// model's, the field's own limit when it has one, and <c>required</c> as the field says. An edit without a new file uploads nothing and returns an empty key (the write keeps the old one, A13).
+    /// The parameters of the <c>file.upload</c> step that stores the file of <paramref name="field"/>: the form field is the slug, the profile the field's
+    /// (default attachment), the folder the model's, the field's own limit when it has one, and <c>required</c> as the field says. An edit without a new file
+    /// uploads nothing and returns an empty key (the write keeps the old one, A13).
     /// </summary>
     public static JsonObject UploadParameters(string module, string model, JsonObject field)
     {
@@ -81,6 +83,7 @@ public static class RecordFiles
     public static string PreviewSrc(string module, string model, string key, string? id = null)
         => Route + ActionKey(module, model) + "?key=" + Uri.EscapeDataString(key) + (string.IsNullOrEmpty(id) ? "" : "&id=" + Uri.EscapeDataString(id));
 
-    /// <summary>Whether a served file is shown in the page: PDF, raster images and text, the rule of <c>/Files/Preview</c> (<see cref="UploadPolicy.IsInlineSafe"/>); every other type is a download.</summary>
+    /// <summary>Whether a served file is shown in the page: PDF, raster images and text, the rule of <c>/Files/Preview</c>
+    /// (<see cref="UploadPolicy.IsInlineSafe"/>); every other type is a download.</summary>
     public static bool ShownInline(string? fileName) => UploadPolicy.IsInlineSafe(fileName);
 }

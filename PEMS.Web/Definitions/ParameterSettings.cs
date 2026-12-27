@@ -8,8 +8,9 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// a limit in an expression of a data source or an action stands in a settings model, not in the expression:
-/// <c>"expression": "row.due &lt; addDays(today(), settings['shop.settings']['soon-days'])"</c>. Before the source is read or the action runs, each one is replaced by the number (or yes/no) of the
-/// newest active row of that model (<see cref="RecordRules.SettingsAsync"/>), so every place that takes an expression, in memory or in the database, has it without an input of its own.
+/// <c>"expression": "row.due &lt; addDays(today(), settings['shop.settings']['soon-days'])"</c>. Before the source is read or the action runs, each one is
+/// replaced by the number (or yes/no) of the newest active row of that model (<see cref="RecordRules.SettingsAsync"/>), so every place that takes an
+/// expression, in memory or in the database, has it without an input of its own.
 /// </summary>
 public sealed partial class ParameterSettings(IServiceProvider services)
 {
@@ -37,7 +38,8 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     /// <summary>Whether a definition names a setting.</summary>
     public static bool Asks(string? json) => json is not null && Setting().IsMatch(json);
 
-    /// <summary>A copy of <paramref name="node"/> with every setting replaced by its <paramref name="value"/>; one that has none is empty. Pure. (<see cref="PemsJson.Options"/> writes an apostrophe as it is.)</summary>
+    /// <summary>A copy of <paramref name="node"/> with every setting replaced by its <paramref name="value"/>; one that has none is empty. Pure.
+    /// (<see cref="PemsJson.Options"/> writes an apostrophe as it is.)</summary>
     public static JsonNode Filled(JsonNode node, Func<string, string, object?> value)
         => JsonNode.Parse(Setting().Replace(node.ToJsonString(PemsJson.Options), m => Literal(value(m.Groups["model"].Value, m.Groups["field"].Value))))!;
 

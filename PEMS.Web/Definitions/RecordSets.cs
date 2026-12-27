@@ -10,25 +10,34 @@ namespace PEMS.Web.Definitions;
 
 // row sets, a calculation over several models as data. "sets" is an object; each entry is a named list of rows that another one may read:
 //   "sets": {
-//     "stock":  { "model": "shop.stock", "fields": { "item": "material", "qty": "on-hand" }, "where": { "is-active": true }, "by": { "field": "material", "set": "lines", "column": "item" } },
-//     "orders": { "entity": "Order", "fields": { "id": "OrderId", "state": "Status" }, "where": { "Status": { "in": ["Open"] } } },     a table that has no model yet (column to property)
+//     "stock": { "model": "shop.stock", "fields": { "item": "material", "qty": "on-hand" }, "where": { "is-active": true }, "by": { "field": "material", "set":
+//     "lines", "column": "item" } },
+//     "orders": { "entity": "Order", "fields": { "id": "OrderId", "state": "Status" }, "where": { "Status": { "in": ["Open"] } } }, a table that has no model
+//     yet (column to property)
 //     "codes":  { "model": "shop.item", ..., "by": { "field": "code", "set": "lines", "column": "code", "text": true } },     by a text instead of an id
-//     "period": { "rows": [ { "days": 30 } ], "add": { "start": "coalesce(posted.start, addDays(today, 1 - row.days))" } }, fixed rows; [ {} ] is one row for values worked out once
-//     "recent": { "model": "shop.order", ..., "where": { "ordered": { "gte": "expr:sets.period.first.start" } } }, a where value worked out over posted, user and sets
+//     "period": { "rows": [ { "days": 30 } ], "add": { "start": "coalesce(posted.start, addDays(today, 1 - row.days))" } }, fixed rows; [ {} ] is one row for
+//     values worked out once
+//     "recent": { "model": "shop.order", ..., "where": { "ordered": { "gte": "expr:sets.period.first.start" } } }, a where value worked out over posted, user
+//     and sets
 //     "lines":  { "from": "orders",                       the rows of another set, or of several ([ "a", "b" ])
 //                 "split": { "field": "notes", "by": ";", "as": "note" },                      one row per part of a text or a list
-//                 "join":  { "item": { "set": "stock", "on": { "item": "row.itemId" } } },     the first row of that set whose columns hold these values; its alias is a root (null: no row); "on": "row.itemId" matches the column id
+//                 "join": { "item": { "set": "stock", "on": { "item": "row.itemId" } } }, the first row of that set whose columns hold these values; its alias
+//                 is a root (null: no row); "on": "row.itemId" matches the column id
 //                 "add":   { "total": "row.qty * 2" },      columns, each may read the others (row.total)
-//                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] },   the codes whose condition holds, a list in alphabetical order ({ "list": "stock.issues" }: the codes of another list)
+//                 "codes": { "issues": [ { "code": "NoStock", "when": "isEmpty(item)" } ] }, the codes whose condition holds, a list in alphabetical order ({
+//                 "list": "stock.issues" }: the codes of another list)
 //                 "digest": { "print": [ "id", "total" ] }, a SHA-256 text of these columns
 //                 "when":  "row.total > 0",                 only the rows that keep it
 //                 "group": { "by": [ "itemId" ], "measures": { "total": { "fn": "sum", "expr": "row.total", "when": "..." } } },
 //                 "sort":  [ "-total", "id" ], "limit": 100, "number": "index" } }
-// The steps run in this order. The order of the KEYS never counts, because the store sorts the keys of an object: the sets, the joins and the columns of a step are worked out in the order in which they
-// read each other, and a circle is refused. A column that reads its own name reads the value the row came with. Expressions read row, the join aliases, posted, user and sets (sets.<name>.size and sets.<name>.first of the other ones). A value
-// "param:<name>" in a where is the posted value ("param:<name>?" leaves the entry out when there is none; a required one without a value gives an empty set). The reads are the engine's own
-// (no user access): whoever offers the rows (record-sets, record.merge) checks the right. Every number is a decimal, a date is its ISO text.
-public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext db, IReadOnlyDictionary<string, object?> posted, IReadOnlyDictionary<string, object?> user, DateTime now,
+// The steps run in this order. The order of the KEYS never counts, because the store sorts the keys of an object: the sets, the joins and the columns of a step
+// are worked out in the order in which they read each other, and a circle is refused. A column that reads its own name reads the value the row came with.
+// Expressions read row, the join aliases, posted, user and sets (sets.<name>.size and sets.<name>.first of the other ones). A value
+// "param:<name>" in a where is the posted value ("param:<name>?" leaves the entry out when there is none; a required one without a value gives an empty set).
+// The reads are the engine's own (no user access): whoever offers the rows (record-sets, record.merge) checks the right. Every number is a decimal, a date is
+// its ISO text.
+public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext db, IReadOnlyDictionary<string, object?> posted,
+    IReadOnlyDictionary<string, object?> user, DateTime now,
     IReadOnlyCollection<string>? permissions = null)
 {
     public const int MaxSets = 60;
@@ -80,7 +89,8 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
     {
         if (set["from"] is not null) return From(set).SelectMany(f => this[f]).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)).ToList();
         if (set["rows"] is JsonArray given)
-            return given.Select(r => ((JsonObject)r!).ToDictionary(c => c.Key, c => Value(ExpressionValues.FromJson(c.Value)), StringComparer.Ordinal)).ToList();
+            return given.Select(r => ((JsonObject)r!).ToDictionary(c => c.Key, c => Value(ExpressionValues.FromJson(c.Value)), StringComparer.Ordinal))
+                .ToList();
         var fields = ((JsonObject)set["fields"]!).ToDictionary(f => f.Key, f => Str(f.Value)!, StringComparer.Ordinal);
         if (!Bind(set["where"] as JsonObject, posted, out var where, Work)) return [];
         IReadOnlyList<int>? ids = null;
@@ -96,7 +106,8 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
     }
 
     /// <summary>The rows of the model or the entity of a set.</summary>
-    private Task<List<Dictionary<string, object?>>> ReadAsync(JsonObject set, Dictionary<string, string> fields, JsonObject where, string? by, IReadOnlyList<int>? ids, CancellationToken ct)
+    private Task<List<Dictionary<string, object?>>> ReadAsync(JsonObject set, Dictionary<string, string> fields, JsonObject where, string? by,
+        IReadOnlyList<int>? ids, CancellationToken ct)
     {
         var names = fields.Values.Distinct(StringComparer.Ordinal).ToList();
         return Str(set["model"]) is { } model
@@ -116,7 +127,8 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
     }
 
     /// <summary>The rows whose field holds one of the texts of a column of another set, read in parts.</summary>
-    private async Task<List<Dictionary<string, object?>>> TextRowsAsync(JsonObject set, JsonObject by, Dictionary<string, string> fields, JsonObject where, string column, CancellationToken ct)
+    private async Task<List<Dictionary<string, object?>>> TextRowsAsync(JsonObject set, JsonObject by, Dictionary<string, string> fields, JsonObject where,
+        string column, CancellationToken ct)
     {
         var texts = this[Str(by["set"])!].Select(r => TextOf(r.GetValueOrDefault(column))).Where(t => t.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase);
         var rows = new List<Dictionary<string, object?>>();
@@ -129,7 +141,8 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         return rows;
     }
 
-    /// <summary>The where with its <c>param:</c> values and, worked out by <paramref name="work"/>, its <c>expr:</c> values; false when a required one has none (the set is empty).</summary>
+    /// <summary>The where with its <c>param:</c> values and, worked out by <paramref name="work"/>, its <c>expr:</c> values; false when a required one has none
+    /// (the set is empty).</summary>
     public static bool Bind(JsonObject? where, IReadOnlyDictionary<string, object?> posted, out JsonObject bound, Func<string, object?>? work = null)
     {
         var complete = true;
@@ -167,7 +180,8 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         return complete;
     }
 
-    private async Task<List<Dictionary<string, object?>>> ModelRowsAsync(string model, List<string> fields, JsonObject where, string? by, IReadOnlyList<int>? ids, CancellationToken ct)
+    private async Task<List<Dictionary<string, object?>>> ModelRowsAsync(string model, List<string> fields, JsonObject where, string? by,
+        IReadOnlyList<int>? ids, CancellationToken ct)
     {
         var reader = new RecordRows(services);
         if (by is not null) return (await reader.RowsByAsync(model, fields, by, ids!, where, ct)).OrderBy(r => RecordLookups.Id(r["id"])).ToList();
@@ -189,28 +203,33 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         return rows;
     }
 
-    private async Task<List<Dictionary<string, object?>>> EntityRowsAsync(string entity, List<string> properties, JsonObject where, string? by, IReadOnlyList<int>? ids, CancellationToken ct)
+    private async Task<List<Dictionary<string, object?>>> EntityRowsAsync(string entity, List<string> properties, JsonObject where, string? by,
+        IReadOnlyList<int>? ids, CancellationToken ct)
     {
         if (RecordWhere.EntityKeyTable(entity) is not { } table) throw new InvalidOperationException($"'{entity}' is not an entity a row set can read.");
         var rows = new List<Dictionary<string, object?>>();
         foreach (var chunk in ids is null ? [Array.Empty<int>()] : ids.Chunk(500))
         {
             var (sql, parameters) = EntitySql(table, entity, properties, where, by, chunk);
-            rows.AddRange((await RecordDb.RowsAsync(db, sql, parameters, properties, ct)).Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)));
+            rows.AddRange((await RecordDb.RowsAsync(db, sql, parameters, properties, ct))
+                .Select(r => new Dictionary<string, object?>(r, StringComparer.Ordinal)));
         }
         return rows;
     }
 
     /// <summary>The SELECT of an entity set (pure; a name the entity does not have throws).</summary>
-    internal static (string Sql, List<object?> Parameters) EntitySql((string Table, string Key, IReadOnlyDictionary<string, string> Columns) table, string entity, IReadOnlyList<string> properties, JsonObject where,
+    internal static (string Sql, List<object?> Parameters) EntitySql((string Table, string Key, IReadOnlyDictionary<string, string> Columns) table,
+        string entity, IReadOnlyList<string> properties, JsonObject where,
         string? by, IReadOnlyList<int> ids)
     {
-        string Column(string property) => table.Columns.TryGetValue(property, out var c) ? c : throw new InvalidOperationException($"'{property}' is not a stored property of {entity}.");
+        string Column(string property) => table.Columns.TryGetValue(property, out var c) ? c
+            : throw new InvalidOperationException($"'{property}' is not a stored property of {entity}.");
         var parameters = new List<object?>();
         string Mark(object? value) => RecordDb.Param(parameters, value);
         var conditions = where.Select(w => WhereSql.Value(Column(w.Key), w.Value, Mark)).ToList();
         if (by is not null) conditions.Add($"{Column(by)} IN ({string.Join(", ", ids.Select(i => i.ToString(CultureInfo.InvariantCulture)))})");
-        return ($"SELECT {string.Join(", ", properties.Select(Column))} FROM {table.Table}{(conditions.Count == 0 ? "" : " WHERE " + string.Join(" AND ", conditions))} ORDER BY {table.Key};", parameters);
+        return ($"SELECT {string.Join(", ", properties.Select(Column))} FROM "
+            + $"{table.Table}{(conditions.Count == 0 ? "" : " WHERE " + string.Join(" AND ", conditions))} ORDER BY {table.Key};", parameters);
     }
 
     // ---- the steps of one set
@@ -254,7 +273,8 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
             foreach (var (column, entries) in codes)
             {
                 var context = Context(at);   // of its own: a column of codes may read the codes written before it
-                var given = entries.Where(e => e.When?.EvaluateCondition(context) != false).SelectMany(e => e.Of is { } of ? Listed(Value(of.Evaluate(context))) : [e.Code!]);
+                var given = entries.Where(e => e.When?.EvaluateCondition(context) != false)
+                    .SelectMany(e => e.Of is { } of ? Listed(Value(of.Evaluate(context))) : [e.Code!]);
                 row[column] = Listed(row.GetValueOrDefault(column)).Concat(given).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
             }
             foreach (var (column, columns) in digest) row[column] = Digest(columns.Select(c => row.GetValueOrDefault(c)));
@@ -268,14 +288,16 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         return result;
     }
 
-    private static CompiledExpression Compile(JsonNode? expression, IReadOnlyCollection<string> roots) => ExpressionCompiler.Compile(Str(expression)!, roots.ToList());
+    private static CompiledExpression Compile(JsonNode? expression, IReadOnlyCollection<string> roots)
+        => ExpressionCompiler.Compile(Str(expression)!, roots.ToList());
 
     public static List<Dictionary<string, object?>> Split(IEnumerable<Dictionary<string, object?>> rows, string field, string by, string into)
     {
         IEnumerable<object?> Parts(object? value) => value is System.Collections.IEnumerable list and not string
             ? list.Cast<object?>()
             : (value as string ?? "").Split(by, StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim());
-        return rows.SelectMany(r => Parts(r.GetValueOrDefault(field)).Where(p => p is not (null or "")).Select(p => new Dictionary<string, object?>(r, StringComparer.Ordinal) { [into] = p })).ToList();
+        return rows.SelectMany(r => Parts(r.GetValueOrDefault(field)).Where(p => p is not (null or ""))
+            .Select(p => new Dictionary<string, object?>(r, StringComparer.Ordinal) { [into] = p })).ToList();
     }
 
     /// <summary>The key of a join or a group; null when a part is empty (an empty value joins nothing).</summary>
@@ -313,17 +335,20 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
         _ => [TextOf(value)],
     };
 
-    private List<Dictionary<string, object?>> Grouped(JsonObject group, List<(Dictionary<string, object?> Row, Dictionary<string, object?> Roots)> rows, IReadOnlyCollection<string> roots)
+    private List<Dictionary<string, object?>> Grouped(JsonObject group, List<(Dictionary<string, object?> Row, Dictionary<string, object?> Roots)> rows,
+        IReadOnlyCollection<string> roots)
     {
         var by = EntityJson.Names(group["by"]);
-        var measures = ((JsonObject)group["measures"]!).Select(m => (m.Key, Fn: Str(m.Value!["fn"])!, Expression: m.Value["expr"] is { } e ? Compile(e, roots) : null,
+        var measures = ((JsonObject)group["measures"]!)
+            .Select(m => (m.Key, Fn: Str(m.Value!["fn"])!, Expression: m.Value["expr"] is { } e ? Compile(e, roots) : null,
             When: m.Value["when"] is { } only ? Compile(only, roots) : null, Separator: Str(m.Value["separator"]) ?? ",")).ToList();
         var groups = new Dictionary<string, (Dictionary<string, object?> Row, List<object?>[] Values)>(StringComparer.Ordinal);
         foreach (var (row, at) in rows)
         {
             var key = Key(by.Select(b => row.GetValueOrDefault(b)), empty: true)!;
             if (!groups.TryGetValue(key, out var found))
-                groups[key] = found = (by.ToDictionary(b => b, b => row.GetValueOrDefault(b), StringComparer.Ordinal), measures.Select(_ => new List<object?>()).ToArray());
+                groups[key] = found = (by.ToDictionary(b => b, b => row.GetValueOrDefault(b), StringComparer.Ordinal),
+                    measures.Select(_ => new List<object?>()).ToArray());
             var context = Context(at);
             for (var i = 0; i < measures.Count; i++)
             {
@@ -379,7 +404,8 @@ public sealed partial class RecordSets(IServiceProvider services, PEMSDbContext 
     }
 
     /// <summary>The permissions the expressions of <paramref name="node"/> ask with <c>hasPermission</c>, resolved once for <paramref name="roles"/>.</summary>
-    public static async Task<IReadOnlyCollection<string>> PermissionsAsync(IServiceProvider services, JsonNode? node, IReadOnlyCollection<string> roles, CancellationToken ct)
+    public static async Task<IReadOnlyCollection<string>> PermissionsAsync(IServiceProvider services, JsonNode? node, IReadOnlyCollection<string> roles,
+        CancellationToken ct)
     {
         var asked = new HashSet<string>(StringComparer.Ordinal);
         foreach (var text in Texts(node).Where(t => t.Contains("hasPermission", StringComparison.Ordinal)))

@@ -9,24 +9,31 @@ namespace PEMS.Web.Definitions;
 // so a form can show what already exists under that code before a second row is made, and a search can find a row by any of its codes.
 //   { "kind": "grid", "provider": "record-code-match", "parameters": {
 //       "probes": { "code": "q" },                       a name for each typed code and the request parameter that carries it
-//       "mode": "has",                                   "is" (default): a stored code is the typed one; "has": a stored code holds the typed one, or a text of the row holds the typed text
-//       "min": 2, "max": 20, "ignore": ["NA", "TBD"],    the least length of a compared code (default 2), the most rows (1 to 200, default 20), compared forms that are never a code
+//       "mode": "has", "is" (default): a stored code is the typed one; "has": a stored code holds the typed one, or a text of the row holds the typed text
+//       "min": 2, "max": 20, "ignore": ["NA", "TBD"], the least length of a compared code (default 2), the most rows (1 to 200, default 20), compared forms
+//       that are never a code
 //       "anyOf": ["Example.View", "Example.Create"],     the source answers only for a user who holds one of these permissions
-//       "except": "excludeId",                           the request parameter of a row id that the sources marked "except": true leave out (the row being edited)
-//       "holder": { "text": "makerName", "id": "makerId", "recordType": "example.maker", "field": "name" },   whose code it is: a typed name, or the row of a model a typed id names
+//       "except": "excludeId", the request parameter of a row id that the sources marked "except": true leave out (the row being edited)
+//       "holder": { "text": "makerName", "id": "makerId", "recordType": "example.maker", "field": "name" }, whose code it is: a typed name, or the row of a
+//       model a typed id names
 //       "sources": [ { "name": "Catalogue", "recordType": "example.part", "where": { "state": "done" }, "allRows": true, "except": true,
-//                      "code": "part-number",                                              the row's own code: a later source does not repeat a row of the same code
-//                      "codes": { "PartNumber": "part-number", "MakerPartNumber": "maker-part-number" },   the compared code fields, by the name a hit is reported under
-//                      "compare": { "code": ["PartNumber", "MakerPartNumber"] },          which codes a probe is compared with (default: every code; an empty list: none)
+//                      "code": "part-number", the row's own code: a later source does not repeat a row of the same code
+//                      "codes": { "PartNumber": "part-number", "MakerPartNumber": "maker-part-number" }, the compared code fields, by the name a hit is
+//                      reported under
+//                      "compare": { "code": ["PartNumber", "MakerPartNumber"] }, which codes a probe is compared with (default: every code; an empty list:
+//                      none)
 //                      "texts": { "Description": "description" },                         mode "has": text fields searched for the typed text
 //                      "lookups": [ { "name": "makerName", "field": "maker", "label": "name" } ],   label columns, as in a record grid
-//                      "holder": ["makerName", "new-maker-name"],                         the row's holder: the first of these (fields or lookup names) that has a value
+//                      "holder": ["makerName", "new-maker-name"], the row's holder: the first of these (fields or lookup names) that has a value
 //                      "columns": { "description": "description", "maker": ["makerName", "new-maker-name"] },   more columns of the answer
 //                      "order": "completed-at", "descending": true } ] } }
-//   A code is compared by its letters and digits in upper case (SimilarNames.Key): "6ES7 214-1AG40" is "6ES72141AG40". The rows are narrowed in the database (the stored code without
-//   space - / . _ in upper case) and compared again after the read. "allRows" reads past the model's row access (its read right stays): the rows are always bound by the typed code.
-//                      a column is a field or lookup name, a list (the first that has a value) or { "join": ["part-number", "description"], "separator": " - " }
-//   Rows: source, id, code, matchedOn (the name of the code or text that hit), match ("Exact" | "Partial"), holder ("Same" | "Other" | "Unknown", with a top "holder") and the columns.
+//   A code is compared by its letters and digits in upper case (SimilarNames.Key): "6ES7 214-1AG40" is "6ES72141AG40". The rows are narrowed in the database
+//   (the stored code without space - / . _ in upper case) and compared again after the read. "allRows" reads past the model's row access (its read right
+//   stays): the rows are always bound by the typed code.
+//                      a column is a field or lookup name, a list (the first that has a value) or { "join": ["part-number", "description"], "separator": " - "
+//                      }
+//   Rows: source, id, code, matchedOn (the name of the code or text that hit), match ("Exact" | "Partial"), holder ("Same" | "Other" | "Unknown", with a top
+//   "holder") and the columns.
 //   Order: mode "has": exact rows, then by code; mode "is" with a holder: same, unknown, other, then by code; else the sources in their order.
 
 /// <summary>The comparison of <c>record-code-match</c>. Pure.</summary>
@@ -42,8 +49,9 @@ public static class CodeMatches
     public static bool Usable(string key, int min, IReadOnlyCollection<string> ignore) => key.Length >= min && !ignore.Contains(key);
 
     /// <summary>
-    /// The code (or text) of a row that hit and how. <paramref name="probes"/>: the typed codes by probe name, in their compared form; <paramref name="compare"/>: the code names a probe is
-    /// compared with (a probe without an entry: every code); <paramref name="typedText"/>: the typed text in upper case (mode has). Null: the row is not a match.
+    /// The code (or text) of a row that hit and how. <paramref name="probes"/>: the typed codes by probe name, in their compared form;
+    /// <paramref name="compare"/>: the code names a probe is compared with (a probe without an entry: every code); <paramref name="typedText"/>: the typed text
+    /// in upper case (mode has). Null: the row is not a match.
     /// </summary>
     public static (string On, string Match)? Classify(bool has, IReadOnlyList<(string Name, string? Value)> codes, IReadOnlyDictionary<string, string> probes,
         IReadOnlyDictionary<string, IReadOnlyCollection<string>>? compare, IReadOnlyList<(string Name, string? Value)> texts, string? typedText)
@@ -61,7 +69,8 @@ public static class CodeMatches
             if (key.Length > 0 && probes.Any(p => Compared(p.Key, name) && key.Contains(p.Value, StringComparison.Ordinal))) return (name, Partial);
         }
         if (texts.Count == 0 || string.IsNullOrEmpty(typedText)) return null;
-        foreach (var (name, value) in texts) if (value is not null && value.ToUpperInvariant().Contains(typedText, StringComparison.Ordinal)) return (name, Partial);
+        foreach (var (name, value) in texts)
+            if (value is not null && value.ToUpperInvariant().Contains(typedText, StringComparison.Ordinal)) return (name, Partial);
         return (texts[0].Name, Partial);   // the database found the row by a code with another separator: reported under the first text
     }
 
@@ -77,14 +86,16 @@ public static class CodeMatches
     {
         static string Text(Dictionary<string, object?> r, string name) => r.GetValueOrDefault(name) as string ?? "";
         var ordered = has ? rows.OrderBy(r => Text(r, "match") == Exact ? 0 : 1).ThenBy(r => Text(r, "code"), StringComparer.OrdinalIgnoreCase)
-            : holder ? rows.OrderBy(r => Text(r, "holder") switch { "Same" => 0, "Unknown" => 1, _ => 2 }).ThenBy(r => Text(r, "code"), StringComparer.OrdinalIgnoreCase)
+            : holder ? rows.OrderBy(r => Text(r, "holder") switch { "Same" => 0, "Unknown" => 1, _ => 2 })
+                .ThenBy(r => Text(r, "code"), StringComparer.OrdinalIgnoreCase)
             : rows.OrderBy(_ => 0);
         return ordered.Take(max).ToList();
     }
 }
 
 /// <summary>The rows of one or more models that carry a typed code (see the head of the file).</summary>
-public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-code-match"), IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-code-match"), IGridDataProvider,
+    IAccessGate<GridDataRequest>
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-code-match");
     private static readonly CatalogInputs SourceProperties = CatalogInputs.Of("source:record-code-match.source");
@@ -97,7 +108,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
     /// <summary>The names a column (or the holder) of a source reads: one name or a list of them.</summary>
     /// <summary>The names of a column: a name, a list (the first that has a value) or { join: names, separator } (all that have a value).</summary>
     private static List<string>? ColumnNames(JsonNode? node) => node is not JsonObject join ? Names(node)
-        : join["join"] is JsonArray && join.All(p => p.Key is "join" or "separator") && (join["separator"] is null || Str(join["separator"]) is { Length: > 0 and <= 10 }) ? Names(join["join"]) : null;
+        : join["join"] is JsonArray && join.All(p => p.Key is "join" or "separator")
+            && (join["separator"] is null || Str(join["separator"]) is { Length: > 0 and <= 10 }) ? Names(join["join"]) : null;
 
     private static List<string>? Names(JsonNode? node) => node switch
     {
@@ -117,9 +129,11 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
         errors.ExpectRange(parameters["min"], 1, 20, "/min", "min is a whole number from 1 to 20.");
         errors.ExpectRange(parameters["max"], 1, 200, "/max", "max is a whole number from 1 to 200.");
         bool IsForm(JsonNode? n) => Str(n) is { Length: > 0 } form && form == SimilarNames.Key(form);
-        errors.Expect(parameters["ignore"], n => n is JsonArray { Count: <= 50 } forms && forms.All(IsForm), "/ignore", "ignore lists compared forms (letters and digits in upper case), at most 50.");
+        errors.Expect(parameters["ignore"], n => n is JsonArray { Count: <= 50 } forms
+            && forms.All(IsForm), "/ignore", "ignore lists compared forms (letters and digits in upper case), at most 50.");
         bool IsPermission(JsonNode? n) => Str(n) is { } permission && RecordSql.Permission.IsMatch(permission);
-        errors.Expect(parameters["anyOf"], n => n is JsonArray { Count: >= 1 and <= 10 } held && held.All(IsPermission), "/anyOf", "anyOf lists 1 to 10 permission names (Module.Action).");
+        errors.Expect(parameters["anyOf"], n => n is JsonArray { Count: >= 1 and <= 10 } held
+            && held.All(IsPermission), "/anyOf", "anyOf lists 1 to 10 permission names (Module.Action).");
         if (parameters["except"] is { } except && !IsParameter(except))
             errors.WrongType("/except", "except names the request parameter that carries the id of a row to leave out.");
         if (parameters["holder"] is { } holderNode)
@@ -127,10 +141,13 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
             if (HolderProperties.Fit(holderNode) is not { } holder || (holder["text"] is null && holder["id"] is null)
                 || (holder["text"] is { } text && !IsParameter(text)) || (holder["id"] is { } id && !IsParameter(id))
                 || (holder["id"] is not null) != (holder["recordType"] is not null) || (holder["id"] is not null) != (holder["field"] is not null)
-                || (holder["recordType"] is { } holderType && !IsType(holderType)) || (holder["field"] is { } holderField && !RecordSql.IsName(Str(holderField))))
-                errors.WrongType("/holder", "holder is { text: a request parameter with the typed name, and / or id: a request parameter with a row id, recordType and field: the model and its name field }.");
+                || (holder["recordType"] is { } holderType && !IsType(holderType))
+                    || (holder["field"] is { } holderField && !RecordSql.IsName(Str(holderField))))
+                errors.WrongType("/holder", "holder is { text: a request parameter with the typed name, and / or id: a request parameter with a row id, "
+                    + "recordType and field: the model and its name field }.");
         }
-        if (parameters["sources"] is not JsonArray sources || sources.Count is 0 or > 5) { errors.WrongType("/sources", "sources lists 1 to 5 sources."); return; }
+        if (parameters["sources"] is not JsonArray sources || sources.Count is 0 or > 5)
+            { errors.WrongType("/sources", "sources lists 1 to 5 sources."); return; }
         for (var i = 0; i < sources.Count; i++)
         {
             var at = $"/sources/{i}";
@@ -140,35 +157,42 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
                 errors.WrongType(at + "/name", "name is the word the rows of the source carry in the column source.");
             if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
             errors.ExpectWhere(s["where"], at + "/where");
-            foreach (var flag in new[] { "allRows", "except", "descending" }) if (s[flag] is { } node && !IsYesNo(node)) errors.WrongType($"{at}/{flag}", flag + " is true or false.");
+            foreach (var flag in new[] { "allRows", "except", "descending" })
+                if (s[flag] is { } node && !IsYesNo(node)) errors.WrongType($"{at}/{flag}", flag + " is true or false.");
             if (s["except"] is not null && parameters["except"] is null)
                 errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
             if (!RecordSql.IsName(Str(s["code"]))) errors.Required(at + "/code", "code names the field that holds the row's own code.");
             var codes = s["codes"] as JsonObject;
             if (!IsFieldMap(codes, 8))
                 errors.WrongType(at + "/codes", "codes is { name of the hit: a code field }, 1 to 8.");
-            if (s["compare"] is { } compare && !(compare is JsonObject byProbe && byProbe.All(c => probes?.ContainsKey(c.Key) == true && c.Value is JsonArray names
+            if (s["compare"] is { } compare
+                && !(compare is JsonObject byProbe && byProbe.All(c => probes?.ContainsKey(c.Key) == true && c.Value is JsonArray names
                     && names.All(n => codes?.ContainsKey(Str(n) ?? "") == true))))
-                errors.WrongType(at + "/compare", "compare is { probe: [names of codes] }: the codes a probe is compared with (an empty list: none of this source).");
+                errors.WrongType(at + "/compare",
+                    "compare is { probe: [names of codes] }: the codes a probe is compared with (an empty list: none of this source).");
             errors.Expect(s["texts"], n => IsFieldMap(n, 5), at + "/texts", "texts is { name of the hit: a text field }, 1 to 5.");
             var read = new List<string?> { Str(s["code"]) };
             read.AddRange((s["lookups"] as JsonArray ?? []).OfType<JsonObject>().Select(l => Str(l["field"])));
             RecordLookups.Check(s, read.OfType<string>().ToList(), "fields of the lookups", errors);
             if (s["holder"] is { } rowHolder && Names(rowHolder) is null)
                 errors.WrongType(at + "/holder", "holder is a field or lookup name, or a list of up to 5: the first that has a value.");
-            bool IsColumn(KeyValuePair<string, JsonNode?> c) => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key) && ColumnNames(c.Value) is not null;
+            bool IsColumn(KeyValuePair<string, JsonNode?> c) => RecordLookups.ColumnName.IsMatch(c.Key) && !Reserved.Contains(c.Key)
+                && ColumnNames(c.Value) is not null;
             errors.Expect(s["columns"], n => n is JsonObject { Count: <= 20 } map && map.All(IsColumn), at + "/columns",
-                "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; source, id, code, matchedOn, match and holder are taken.");
+                "columns is { column name: a field or lookup name, a list of up to 5 (the first that has a value), or { join: [up to 5 names], separator } }; "
+                    + "source, id, code, matchedOn, match and holder are taken.");
             if (s["order"] is { } order && !RecordSql.IsName(Str(order)))
                 errors.WrongType(at + "/order", "order names the field the rows of the source are read by.");
         }
     }
 
-    private static JsonNode? Json(GridDataRequest request, string name) => request.Parameters.GetValueOrDefault(name) is { Length: > 0 } text ? JsonNode.Parse(text) : null;
+    private static JsonNode? Json(GridDataRequest request, string name) => request.Parameters.GetValueOrDefault(name) is { Length: > 0 } text
+        ? JsonNode.Parse(text) : null;
 
     /// <summary>Whether the node is an object of column names, each with a field name.</summary>
     private static bool IsFieldMap(JsonNode? node, int most)
-        => node is JsonObject map && map.Count >= 1 && map.Count <= most && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && RecordSql.IsName(Str(c.Value)));
+        => node is JsonObject map && map.Count >= 1 && map.Count <= most
+            && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && RecordSql.IsName(Str(c.Value)));
 
     private static async Task<bool> HoldsAsync(IServiceProvider services, GridDataRequest request, CancellationToken ct)
     {
@@ -224,7 +248,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
     private sealed record Look(bool Has, int Max, IReadOnlyDictionary<string, string> Forms, string? Text, bool Holds, string? Holder, int? Except);
 
     /// <summary>The holder the reader typed: a text, or the name of the record that was picked, when the reader may read it.</summary>
-    private static async Task<string?> HolderAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject holder, CancellationToken ct)
+    private static async Task<string?> HolderAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject holder,
+        CancellationToken ct)
     {
         var typedHolder = Str(holder["text"]) is { } textParameter ? request.Asked(textParameter) : null;
         if (Str(holder["id"]) is { } idParameter && RecordLookups.Id(request.Asked(idParameter)) is { } holderId
@@ -232,7 +257,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
             && Str(holder["field"]) is { } nameField && RecordFields.Of(holderType, nameField) is not null
             && await RecordAccess.CanReadAsync(services, holderType, request.Roles, ct))
         {
-            var sql = $"SELECT TOP (1) {RecordSql.Column(holderType, nameField)} FROM {RecordSql.Quoted(holderType.Key)} WHERE {RecordSql.Sys(holderType, "id")} = @p0;";
+            var sql = $"SELECT TOP (1) {RecordSql.Column(holderType, nameField)} FROM {RecordSql.Quoted(holderType.Key)} WHERE "
+                + $"{RecordSql.Sys(holderType, "id")} = @p0;";
             var found = await RecordDb.RowsAsync(db, sql, new List<object?> { holderId }, ["name"], ct);
             if (found.Count > 0) typedHolder = EntityJson.Show(RecordValues.Shown(found[0]["name"]));
         }
@@ -281,7 +307,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
     private static async Task SourceAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject s, Look look,
         List<Dictionary<string, object?>> rows, HashSet<string> seen, CancellationToken ct)
     {
-        var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordType"] = Str(s["recordType"]), ["allRows"] = On(s["allRows"]) ? "true" : null };
+        var gateParameters = new Dictionary<string, string?>(StringComparer.Ordinal) { ["recordType"] = Str(s["recordType"]), ["allRows"] = On(s["allRows"])
+            ? "true" : null };
         var (type, may) = await RecordAccess.ReadGateAsync(services, gateParameters, request.Roles, ct);
         if (type is null) throw new GridQueryException("unknown record type");
         if (!may) return;
@@ -310,7 +337,8 @@ public sealed class RecordCodeMatchProvider(IServiceScopeFactory scopes) : Defin
         if (!Comparable(source, look)) return [];
         var order = Str(s["order"]) is { } orderField && RecordFields.Of(type, orderField) is not null && !hidden.Contains(orderField)
             ? RecordSql.Column(type, orderField) + (On(s["descending"]) ? " DESC" : "") + ", " : "";
-        var read = await MatchedRows.ReadAsync(services, request, type, fields, s["where"] as JsonObject, look.Has ? look.Max * 3 : Math.Max(look.Max, 100), ct, filter =>
+        var read = await MatchedRows.ReadAsync(services, request, type, fields, s["where"] as JsonObject, look.Has ? look.Max * 3
+            : Math.Max(look.Max, 100), ct, filter =>
         {
             filter.Add("(" + string.Join(" OR ", Narrow(filter, source, look)) + ")");
             if (look.Except is { } except && On(s["except"])) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(except)}");

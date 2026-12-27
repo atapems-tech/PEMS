@@ -15,7 +15,8 @@ public sealed record DisciplineDetail(int DisciplineId, string Code, string Name
 public sealed record DisciplineWrite(string Code, string Name, string? Description, string? ImportAliases, string? TransmittalCode, bool IsActive = true);
 
 /// <summary>List query of the REST contract: text search, status filter, sort (<c>code</c>, <c>name</c>, <c>createdDate</c>) and offset paging.</summary>
-public sealed record DisciplineQuery(string? Q, bool? IsActive, string? TransmittalCode, IReadOnlyList<(string Field, bool Descending)> Sort, int Page, int PageSize);
+public sealed record DisciplineQuery(string? Q, bool? IsActive, string? TransmittalCode, IReadOnlyList<(string Field, bool Descending)> Sort, int Page,
+    int PageSize);
 
 public sealed record DisciplinePageResult(IReadOnlyList<DisciplineDetail> Items, int Total);
 
@@ -27,7 +28,8 @@ public static class DisciplineErrorKeys
 
 /// <summary>
 /// Master-data مدیریت دیسیپلین روی همان Entity موجود (Discipline). دیسیپلین «زمینه‌ی حرفه‌ای» است، نه واحد سازمانی و نه نقش مجوز.
-/// حذف فیزیکی وجود ندارد (FK از Employee/Document/Team/...)؛ فقط غیرفعال/فعال‌سازی. Code و Name یکتا؛ Aliasها نباید با Code/Name/Alias دیسیپلین دیگر تداخل کنند (Import بدون ابهام).
+/// حذف فیزیکی وجود ندارد (FK از Employee/Document/Team/...)؛ فقط غیرفعال/فعال‌سازی. Code و Name یکتا؛ Aliasها نباید با Code/Name/Alias دیسیپلین دیگر تداخل کنند
+/// (Import بدون ابهام).
 /// </summary>
 public interface IDisciplineMasterService
 {
@@ -35,7 +37,8 @@ public interface IDisciplineMasterService
     Task<DisciplineDetail?> GetAsync(int disciplineId, CancellationToken ct = default);
     Task<DisciplinePageResult> QueryAsync(DisciplineQuery query, CancellationToken ct = default);
     Task<DisciplineOpResult> CreateAsync(DisciplineWrite write, CancellationToken ct = default);
-    /// <summary>Replaces the writable fields; <paramref name="expectedRowVersion"/> not matching the stored one gives <see cref="DisciplineErrorKeys.Concurrency"/>.</summary>
+    /// <summary>Replaces the writable fields; <paramref name="expectedRowVersion"/> not matching the stored one gives
+    /// <see cref="DisciplineErrorKeys.Concurrency"/>.</summary>
     Task<DisciplineOpResult> ReplaceAsync(int disciplineId, DisciplineWrite write, byte[]? expectedRowVersion, CancellationToken ct = default);
     /// <summary>Physical delete; a discipline that other records point to gives <see cref="DisciplineErrorKeys.InUse"/> (deactivate it instead).</summary>
     Task<DisciplineOpResult> DeleteAsync(int disciplineId, byte[]? expectedRowVersion, CancellationToken ct = default);

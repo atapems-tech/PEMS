@@ -6,9 +6,10 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// a staged import whose file is a PDF instead of a workbook. The profile property <c>textRows</c> <c>{ field, pattern, upper, include }</c> says how its text becomes rows: every
-/// different text that matches the regular expression <c>pattern</c> is one row with that text in <c>field</c>, in alphabetical order (<c>upper</c>: in capitals). <c>include: false</c> stages the
-/// rows not chosen yet, so the reviewer picks the ones to commit (a scan guesses). The rest of the profile (lookups, existing rows, values of a new row, permissions) works as for a workbook.
+/// a staged import whose file is a PDF instead of a workbook. The profile property <c>textRows</c> <c>{ field, pattern, upper, include }</c> says how its text
+/// becomes rows: every different text that matches the regular expression <c>pattern</c> is one row with that text in <c>field</c>, in alphabetical order
+/// (<c>upper</c>: in capitals). <c>include: false</c> stages the rows not chosen yet, so the reviewer picks the ones to commit (a scan guesses). The rest of
+/// the profile (lookups, existing rows, values of a new row, permissions) works as for a workbook.
 /// </summary>
 public static class StagedImportTextRows
 {
@@ -40,9 +41,11 @@ public static class StagedImportTextRows
     public static IReadOnlyList<StagedImportClassifier.SourceRow> Rows(Spec spec, string? text)
         => string.IsNullOrWhiteSpace(text) ? [] : Expression(spec.Pattern).Matches(text).Select(m => spec.Upper ? m.Value.ToUpperInvariant() : m.Value)
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)
-            .Select((found, i) => new StagedImportClassifier.SourceRow("", i + 1, new Dictionary<string, string?>(StringComparer.Ordinal) { [spec.Field] = found })).ToList();
+            .Select((found, i) => new StagedImportClassifier.SourceRow("", i + 1,
+                new Dictionary<string, string?>(StringComparer.Ordinal) { [spec.Field] = found })).ToList();
 
-    /// <summary>The text of an uploaded PDF, by the platform's own extractor; it reads a file on the disk, so the bytes stand there for the time of the call.</summary>
+    /// <summary>The text of an uploaded PDF, by the platform's own extractor; it reads a file on the disk, so the bytes stand there for the time of the
+    /// call.</summary>
     public static async Task<string?> TextAsync(IEnumerable<ITextExtractor> extractors, byte[] bytes, CancellationToken ct)
     {
         if (extractors.FirstOrDefault(x => x.CanHandle(Extension)) is not { } extractor) return null;

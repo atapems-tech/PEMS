@@ -8,7 +8,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The definition check of the row access of a model.</summary>
 public static partial class RecordRowAccess
 {
-    /// <summary>The definition check of <c>rowAccess</c>; <paramref name="type"/> is the record type parsed from the same payload (its fields and system columns).</summary>
+    /// <summary>The definition check of <c>rowAccess</c>; <paramref name="type"/> is the record type parsed from the same payload (its fields and system
+    /// columns).</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors, string root = "/rowAccess")
     {
         if (node is null) return;
@@ -19,7 +20,8 @@ public static partial class RecordRowAccess
             if (form["grant"] is { } grantNode) ValidateGrant(grantNode, type, $"{root}/grant", errors);
             root += "/rules";
         }
-        if (RulesNode(node) is not JsonArray rules || rules.Count == 0) { errors.WrongType(root, "rowAccess is a list of rules { roles, where }, or { default, rules }."); return; }
+        if (RulesNode(node) is not JsonArray rules || rules.Count == 0)
+            { errors.WrongType(root, "rowAccess is a list of rules { roles, where }, or { default, rules }."); return; }
         if (rules.Count > MaxRules) errors.Add(new(root, "too-many", "Def_Err_Range", $"rowAccess has at most {MaxRules} rules."));
         for (var i = 0; i < rules.Count; i++)
         {
@@ -27,7 +29,8 @@ public static partial class RecordRowAccess
             if (rules[i] is not JsonObject rule) { errors.WrongType(at, "A rule is { roles, where }."); continue; }
             errors.ExpectOnly(rule, CatalogInputs.Of("rowAccess.rule"), at, "a property of a row access rule");
             if (rule["from"] is { } fromNode && (ModelOf(type, Str(fromNode)) is not { } fromModel || fromModel == type.Key))
-                errors.WrongType($"{at}/from", "from names a lookup field of this record to another model: the rows whose lookup points to a row the user may see there.");
+                errors.WrongType($"{at}/from", "from names a lookup field of this record to another model: the rows whose lookup points to a row the user may "
+                    + "see there.");
             // a rule is for roles, for the holders of one permission, or for every signed-in user: exactly one of the three
             var forWhom = (rule["roles"] is null ? 0 : 1) + (rule["permission"] is null ? 0 : 1) + (rule["everyone"] is null ? 0 : 1);
             if (forWhom > 1) errors.WrongType(at, "A rule names one of roles, permission or everyone.");
@@ -49,11 +52,13 @@ public static partial class RecordRowAccess
             {
                 if (name == Exists) { ValidateExists(value, type, $"{at}/where/{Exists}", errors); continue; }
                 if (ValidateMore(name, value, type, $"{at}/where/{name}", errors)) continue;   // $or, activeEmployee, a path
-                if (RecordFields.Of(type, name) is not { } field) { errors.UnknownField($"{at}/where/{name}", $"'{name}' is not a field of the record type."); continue; }
+                if (RecordFields.Of(type, name) is not { } field)
+                    { errors.UnknownField($"{at}/where/{name}", $"'{name}' is not a field of the record type."); continue; }
                 // a department id; A discipline id; A user or employee id
                 if (Str(value) is UserDepartment or UserDisciplines or UserId or UserEmployee)
                 {
-                    if (field.Type is not ("lookup" or "number")) errors.WrongType($"{at}/where/{name}", $"{Str(value)} fits a lookup or number field that holds an id.");
+                    if (field.Type is not ("lookup" or "number"))
+                        errors.WrongType($"{at}/where/{name}", $"{Str(value)} fits a lookup or number field that holds an id.");
                     continue;
                 }
                 if (IsEmptyTest(value) is not null) continue;
@@ -61,9 +66,13 @@ public static partial class RecordRowAccess
                     || v is JsonValue && RecordValues.Convert(field, AsText(v)!, null) is not EntityJson.NotConvertible;
                 foreach (var v in Values(value))
                     if (!Fits(v))
-                        errors.WrongType($"{at}/where/{name}", "A value is a value of the field, \"$user\", \"$userId\", \"$userEmployee\", \"$userDepartment\", \"$userDisciplines\", null, { \"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }.");
+                        errors.WrongType($"{at}/where/{name}",
+                            "A value is a value of the field, \"$user\", \"$userId\", \"$userEmployee\", \"$userDepartment\", \"$userDisciplines\", null, { "
+                            + "\"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }.");
                 if (value is JsonObject o && (o.Count != 1 || (o["in"] ?? o["notIn"]) is not JsonArray list || list.Count is 0 or > MaxInValues))
-                    errors.WrongType($"{at}/where/{name}", $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }} or {{ \"notIn\": [ 1 to {MaxInValues} values ] }}; an empty test is {{ \"null\": true | false }}.");
+                    errors.WrongType($"{at}/where/{name}",
+                        $"An in list is {{ \"in\": [ 1 to {MaxInValues} values ] }} or {{ \"notIn\": [ 1 to {MaxInValues} values ] }}; an empty test is {{ "
+                        + $"\"null\": true | false }}.");
             }
         }
     }
@@ -110,15 +119,18 @@ public static partial class RecordRowAccess
         var parts = name.Split('.');
         var isList = value is JsonObject { Count: 1 } o && (o["in"] ?? o["notIn"]) is JsonArray;
         if (parts.Length is < 2 or > RecordPathHops.MaxParts || !parts.Skip(1).All(part => Slug.IsValid(part)) || ModelOf(type, parts[0]) is null)
-            errors.UnknownField(at, "A path is lookup.field (or lookup.lookup.field, up to three lookups): a lookup of this record to a model, then a field of that model.");
+            errors.UnknownField(at, "A path is lookup.field (or lookup.lookup.field, up to three lookups): a lookup of this record to a model, then a field of "
+                + "that model.");
         else if (value is JsonObject or JsonArray && IsEmptyTest(value) is null && !isList)
-            errors.WrongType(at, "The value of a path is a value of the target's field, a $user value, null, { \"in\": [ ... ] }, { \"notIn\": [ ... ] } or { \"null\": true | false }.");
+            errors.WrongType(at, "The value of a path is a value of the target's field, a $user value, null, { \"in\": [ ... ] }, { \"notIn\": [ ... ] } or { "
+                + "\"null\": true | false }.");
         return true;
     }
 
     /// <summary>
-    /// the check of a grant: <c>field</c> a field of the type, <c>source</c> the name of a grant source (lowercase slugs joined by dots), and the optional <c>through</c> a field
-    /// name of the target of <c>field</c>, which is then a lookup. Whether the target has that field is checked when the grant is bound (missing = no row).
+    /// the check of a grant: <c>field</c> a field of the type, <c>source</c> the name of a grant source (lowercase slugs joined by dots), and the optional
+    /// <c>through</c> a field name of the target of <c>field</c>, which is then a lookup. Whether the target has that field is checked when the grant is bound
+    /// (missing = no row).
     /// </summary>
     private static void ValidateGrant(JsonNode node, RecordType type, string at, List<DefinitionFieldError> errors)
     {
@@ -133,8 +145,9 @@ public static partial class RecordRowAccess
     }
 
     /// <summary>
-    /// the check of an <c>exists</c> membership: <c>model</c> a model key m.y, <c>match</c> 1 to 3 entries member field (a slug) to a field of this type, <c>user</c> the
-    /// member's user field, and an optional <c>where</c> of member fields (slugs) to plain values. Whether m.y has these fields is checked at start (<see cref="Problems"/>).
+    /// the check of an <c>exists</c> membership: <c>model</c> a model key m.y, <c>match</c> 1 to 3 entries member field (a slug) to a field of this type,
+    /// <c>user</c> the member's user field, and an optional <c>where</c> of member fields (slugs) to plain values. Whether m.y has these fields is checked at
+    /// start (<see cref="Problems"/>).
     /// </summary>
     private static void ValidateExists(JsonNode? node, RecordType type, string at, List<DefinitionFieldError> errors)
     {
@@ -145,7 +158,8 @@ public static partial class RecordRowAccess
         bool IsMemberName(string? name) => entity ? RecordSql.FieldName.IsMatch(name ?? "") || RecordSql.IsProperty(name) : Slug.IsValid(name);
         if (entity == e["model"] is not null) errors.Required($"{at}/model", "exists names the member model as module.model, or a platform entity as entity.");
         else if (entity ? !RecordSql.IsProperty(Str(e["entity"])) : !IsModelName(e["model"]))
-            errors.Required($"{at}/{(entity ? "entity" : "model")}", entity ? "entity names a platform entity (its class name)." : "model names the member model as module.model.");
+            errors.Required($"{at}/{(entity ? "entity" : "model")}", entity ? "entity names a platform entity (its class name)."
+                : "model names the member model as module.model.");
         if (e["match"] is not JsonObject match || match.Count is 0 or > MaxMatch)
             errors.WrongType($"{at}/match", $"match is 1 to {MaxMatch} entries {{ member field: field of this record }}.");
         else
@@ -153,10 +167,12 @@ public static partial class RecordRowAccess
                 if (!IsMemberName(member) || RecordFields.Of(type, Str(own)) is null)
                     errors.UnknownField($"{at}/match/{member}", "A match entry is { member field: field of this record }.");
         var userKeys = new[] { "user", "userId", "employee" }.Where(k => e[k] is not null).ToList();
-        // a membership may name no user field when a where value is a user word ($userDepartment, $userEmployee, $userId): the member row is then picked by the user's own value
+        // a membership may name no user field when a where value is a user word ($userDepartment, $userEmployee, $userId): the member row is then picked by the
+        // user's own value
         if (userKeys.Count > 1 || userKeys.Count == 0 && !AsksUserWord(e) || userKeys.Count == 1 && !IsMemberName(Str(e[userKeys[0]])))
             errors.Required($"{at}/user", "One of user (the user name), userId or employee names the member's user field.");
-        if (e["where"] is { } whereNode && (whereNode is not JsonObject memberWhere || memberWhere.Any(w => !IsMemberName(w.Key) || w.Value is JsonObject or JsonArray)))
+        if (e["where"] is { } whereNode
+            && (whereNode is not JsonObject memberWhere || memberWhere.Any(w => !IsMemberName(w.Key) || w.Value is JsonObject or JsonArray)))
             errors.WrongType($"{at}/where", "where is { member field: value }.");
     }
 
@@ -166,8 +182,8 @@ public static partial class RecordRowAccess
     private static bool AsksUserWord(JsonObject exists) => (exists["where"] as JsonObject ?? []).Any(w => Str(w.Value) is { } word && UserWords.Contains(word));
 
     /// <summary>
-    /// the start check of the memberships of <paramref name="type"/>'s row access: the member model exists among <paramref name="types"/> and has the match, user and where
-    /// fields (a missing one would give no row; it is reported, not hidden).
+    /// the start check of the memberships of <paramref name="type"/>'s row access: the member model exists among <paramref name="types"/> and has the match,
+    /// user and where fields (a missing one would give no row; it is reported, not hidden).
     /// </summary>
     public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
     {
@@ -182,7 +198,8 @@ public static partial class RecordRowAccess
                 continue;
             }
             var user = Str(e["user"] ?? e["userId"] ?? e["employee"]);
-            var names = (e["match"] as JsonObject ?? []).Select(m => m.Key).Concat(string.IsNullOrEmpty(user) ? [] : [user]).Concat((e["where"] as JsonObject ?? []).Select(w => w.Key));
+            var names = (e["match"] as JsonObject ?? []).Select(m => m.Key).Concat(string.IsNullOrEmpty(user) ? [] : [user])
+                .Concat((e["where"] as JsonObject ?? []).Select(w => w.Key));
             foreach (var name in names.Where(n => RecordFields.Of(member, n) is null).Distinct(StringComparer.Ordinal))
                 yield return $"{what}: '{name}' is not a field of {modelKey}.";
         }

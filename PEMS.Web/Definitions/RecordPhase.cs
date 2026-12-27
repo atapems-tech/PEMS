@@ -35,17 +35,20 @@ public sealed record PhaseDenial(string Resource, string Action, string Reason);
 /// <summary>Who asks, from the session of the server (never from a posted value).</summary>
 public sealed record PhaseCaller(int? UserId, string? UserName, int? EmployeeId, IReadOnlyList<string> Roles, string? IpAddress = null);
 
-/// <summary>The answer for one change. <see cref="HttpStatus"/>: 403 a permission, 404 no such record, 400 the phase or a reason. <see cref="Phase"/> is null when the record has none.</summary>
+/// <summary>The answer for one change. <see cref="HttpStatus"/>: 403 a permission, 404 no such record, 400 the phase or a reason. <see cref="Phase"/> is null
+/// when the record has none.</summary>
 public sealed record PhaseDecision(bool Allowed, string Code, PhaseText Message, string? Phase, int HttpStatus)
 {
     public TranslatableText Text => Msg(Message.En, Message.Fa);
 
-    /// <summary>The stage of the running workflow of the record; null when it has none or it has ended (phase.check returns it, so a rule can ask for a running workflow).</summary>
+    /// <summary>The stage of the running workflow of the record; null when it has none or it has ended (phase.check returns it, so a rule can ask for a running
+    /// workflow).</summary>
     public string? Stage { get; init; }
 }
 
 /// <summary>What a page may show of one record for one user: its phase, the access and the controls of each part, and the named flags.</summary>
-public sealed record PhasePage(RecordPhase Phase, string? Status, string? Stage, IReadOnlyDictionary<string, PhaseLevel> Access, IReadOnlyDictionary<string, bool> Controls,
+public sealed record PhasePage(RecordPhase Phase, string? Status, string? Stage, IReadOnlyDictionary<string, PhaseLevel> Access,
+    IReadOnlyDictionary<string, bool> Controls,
     IReadOnlyDictionary<string, bool> Flags, bool CanCorrect)
 {
     public bool Shows(string part) => Controls.TryGetValue(part, out var shows) && shows;
