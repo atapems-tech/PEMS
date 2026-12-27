@@ -248,18 +248,7 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         if (root["of"] is null && ModelFlow.StatusField(model) is null)
             errors.Add(new("/statuses", "no-status-field", "Def_Err_UnknownField",
                 $"The model {model.Key} has no field of the type status to keep the status in."));
-        // the values of create-record name fields of the target
-        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
-        var effects = SlugWorkflowShape.EffectsOf(root).ToList();
-        foreach (var target in effects.Where(e => Str(e["kind"]) is "create-record" or "update-records")
-                     // the children of a clone
-                     .Concat(effects.SelectMany(e => (e["children"] as JsonArray ?? []).Append(e["each"]).OfType<JsonObject>())).Select(e => Str(e["model"]))
-                     .OfType<string>().Distinct(StringComparer.Ordinal))
-            if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
-        // the models the new records are linked to
-        foreach (var linked in effects.Where(e => Str(e["kind"]) == "create-record")
-                     .Select(e => targets.GetValueOrDefault(Str(e["model"]) ?? "")?.Field(Str(e["field"]) ?? "")?.Target).OfType<string>().Distinct().ToList())
-            if (!targets.ContainsKey(linked) && await ModelAsync(app, linked, ct) is { } type) targets[linked] = type;
+        var targets = await TargetsAsync(app, root, model, ct);
         IEnumerable<DefinitionFieldError> Effects(JsonObject of) =>
         [
             .. SlugWorkflowShape.SetFieldsAgainstModel(of, model), .. SlugWorkflowShape.CreateRecordsAgainstModels(of, model, targets),
@@ -278,21 +267,41 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
                 .ToListAsync(ct);
             errors.AddRange(SlugWorkflowShape.UnknownResponsibilities(root, known.ToHashSet(StringComparer.Ordinal)));
         }
-        // the guards' start check, over the models and record types they name (a model as it will be published, a record type as published)
         if (ModelFlow.Parse(key, payloadJson) is { } flow && flow.Transitions.Any(t => t.Guards.Count > 0))
-        {
-            var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [model.Key] = model };
-            var named = flow.Transitions.SelectMany(t => t.Guards)
-                .SelectMany(g => g.Counts.Select(c => c.RecordType).Append(g.Settings ?? "")
-                .Concat(g.Lookups.Values.Select(f => model.Field(f)?.Target ?? "")));
-            foreach (var other in named.Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).Where(n => !types.ContainsKey(n)))
-                if (((RecordSql.IsModelKey(other, out _, out _) ? await ModelAsync(app, other, ct) : null)
-                    ?? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(other, ct)) is { } found)
-                    types[other] = found;
-            foreach (var (index, problem) in SlugWorkflowShape.GuardProblems(flow, model, types))
+            foreach (var (index, problem) in SlugWorkflowShape.GuardProblems(flow, model, await GuardTypesAsync(app, flow, model, ct)))
                 errors.Add(new($"/transitions/{index}/guards", "start-problem", "Def_Err_UnknownField", problem));
-        }
         return errors;
+    }
+
+    /// <summary>The models the effects write, whose fields their values name, and the models the new records are linked to.</summary>
+    private async Task<Dictionary<string, RecordType>> TargetsAsync(string app, JsonObject root, RecordType model, CancellationToken ct)
+    {
+        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        var effects = SlugWorkflowShape.EffectsOf(root).ToList();
+        foreach (var target in effects.Where(e => Str(e["kind"]) is "create-record" or "update-records")
+                     // the children of a clone
+                     .Concat(effects.SelectMany(e => (e["children"] as JsonArray ?? []).Append(e["each"]).OfType<JsonObject>())).Select(e => Str(e["model"]))
+                     .OfType<string>().Distinct(StringComparer.Ordinal))
+            if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
+        // the models the new records are linked to
+        foreach (var linked in effects.Where(e => Str(e["kind"]) == "create-record")
+                     .Select(e => targets.GetValueOrDefault(Str(e["model"]) ?? "")?.Field(Str(e["field"]) ?? "")?.Target).OfType<string>().Distinct().ToList())
+            if (!targets.ContainsKey(linked) && await ModelAsync(app, linked, ct) is { } type) targets[linked] = type;
+        return targets;
+    }
+
+    /// <summary>The model and the records its guards name: a model as it will be published, another record as published.</summary>
+    private async Task<Dictionary<string, RecordType>> GuardTypesAsync(string app, ModelFlow flow, RecordType model, CancellationToken ct)
+    {
+        var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [model.Key] = model };
+        var named = flow.Transitions.SelectMany(t => t.Guards)
+            .SelectMany(g => g.Counts.Select(c => c.RecordType).Append(g.Settings ?? "")
+            .Concat(g.Lookups.Values.Select(f => model.Field(f)?.Target ?? "")));
+        foreach (var other in named.Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).Where(n => !types.ContainsKey(n)))
+            if (((RecordSql.IsModelKey(other, out _, out _) ? await ModelAsync(app, other, ct) : null)
+                ?? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(other, ct)) is { } found)
+                types[other] = found;
+        return types;
     }
 
     /// <summary>The model <paramref name="key"/> (<c>m.x</c>) as it will be published: its open draft, else its published version; null when there is

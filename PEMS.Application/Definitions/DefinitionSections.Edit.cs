@@ -65,18 +65,7 @@ public static partial class DefinitionSections
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
-        if (!held.Own)
-        {
-            if (held.Made)   // the edited document no longer follows from the entry
-            {
-                if (ModelArrangements.Unfold(payload, held) is { } entry) { entry[Screen] = flat.DeepClone(); return null; }   // a screen stays in its entry
-                ModelSections.Unfold(payload, held.Kind, held.Key);
-            }
-            if (payload[MemberSection(held.Kind)] is not JsonObject entries || entries[held.Key] is not JsonObject member)
-                return $"The {held.Kind} '{held.Key}' is not in the {containerKind} any more.";
-            member["payload"] = KeptShort.Of(member["payload"], JsonNode.Parse(held.PayloadJson), flat);
-            return null;
-        }
+        if (!held.Own) return ReplaceMember(containerKind, payload, held, flat);
         if (!IsContainerKind(containerKind) || payload[containerKind] is not JsonObject head || !Heads.TryGetValue(held.Kind, out var rows))
             return $"The {held.Kind} '{held.Key}' is not the head of this {containerKind}.";
         var origin = head["origin"] as JsonObject;
@@ -94,35 +83,7 @@ public static partial class DefinitionSections
                 return $"'{unknown}' has no section for a {held.Kind} (the mapping table of chapter 14).";
             var named = (origin?["props"] as JsonArray)?.Select(Word).ToHashSet(StringComparer.Ordinal);
             WriteOutPieces(payload, rows, before, flat);
-            foreach (var place in rows.GroupBy(r => r.Value))
-            {
-                var (section, property) = place.Key;
-                var name = place.Select(r => r.Key).FirstOrDefault(flat.ContainsKey);
-                if (name is not null && property is not null && JsonNode.DeepEquals(before[name], flat[name])
-                    && (payload[section] is JsonObject written ? !written.ContainsKey(property) : !payload.ContainsKey(section)))
-                    continue;   // the section says it in its short form, or the module does
-                if (name is null)
-                {
-                    // a record workflow's legacy is the converter's stage map, not a property of the old document: it stays
-                    if (section == "legacy" && held.Kind == "workflow" && named is not null && !named.Contains("legacy")) continue;
-                    if (property is null) payload.Remove(section);
-                    else (payload[section] as JsonObject)?.Remove(property);
-                    continue;
-                }
-                var value = flat[name]?.DeepClone();
-                if (section == "fields" && containerKind == Model)
-                {
-                    value = KeptShort.Of(payload[section], before[name], value);
-                    StandardTexts.TakeOut(value, payload[section]);
-                }
-                else value = KeptShort.Of(property is null ? payload[section] : (payload[section] as JsonObject)?[property], before[name], value);
-                if (property is null) payload[section] = value;
-                else
-                {
-                    if (payload[section] is not JsonObject target) payload[section] = target = new JsonObject();
-                    target[property] = value;
-                }
-            }
+            foreach (var place in rows.GroupBy(r => r.Value, r => r.Key)) ReplaceSection(payload, place, held, before, flat, containerKind == Model, named);
         }
         if (origin is not null)
         {
@@ -132,6 +93,52 @@ public static partial class DefinitionSections
                 .ToArray());
         }
         return null;
+    }
+
+    /// <summary>The edit of a member goes into its section, or into the entry that gives it.</summary>
+    private static string? ReplaceMember(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
+    {
+        if (held.Made)   // the edited document no longer follows from the entry
+        {
+            if (ModelArrangements.Unfold(payload, held) is { } entry) { entry[Screen] = flat.DeepClone(); return null; }   // a screen stays in its entry
+            ModelSections.Unfold(payload, held.Kind, held.Key);
+        }
+        if (payload[MemberSection(held.Kind)] is not JsonObject entries || entries[held.Key] is not JsonObject member)
+            return $"The {held.Kind} '{held.Key}' is not in the {containerKind} any more.";
+        member["payload"] = KeptShort.Of(member["payload"], JsonNode.Parse(held.PayloadJson), flat);
+        return null;
+    }
+
+    /// <summary>One section, or one property of it, takes what the edited document says under one of the <paramref name="place"/> names.</summary>
+    private static void ReplaceSection(JsonObject payload, IGrouping<(string Section, string? Property), string> place, SectionedDefinition held,
+        JsonObject before, JsonObject flat, bool isModel, HashSet<string?>? named)
+    {
+        var (section, property) = place.Key;
+        var name = place.FirstOrDefault(flat.ContainsKey);
+        if (name is not null && property is not null && JsonNode.DeepEquals(before[name], flat[name])
+            && (payload[section] is JsonObject written ? !written.ContainsKey(property) : !payload.ContainsKey(section)))
+            return;   // the section says it in its short form, or the module does
+        if (name is null)
+        {
+            // a record workflow's legacy is the converter's stage map, not a property of the old document: it stays
+            if (section == "legacy" && held.Kind == "workflow" && named is not null && !named.Contains("legacy")) return;
+            if (property is null) payload.Remove(section);
+            else (payload[section] as JsonObject)?.Remove(property);
+            return;
+        }
+        var value = flat[name]?.DeepClone();
+        if (section == "fields" && isModel)
+        {
+            value = KeptShort.Of(payload[section], before[name], value);
+            StandardTexts.TakeOut(value, payload[section]);
+        }
+        else value = KeptShort.Of(property is null ? payload[section] : (payload[section] as JsonObject)?[property], before[name], value);
+        if (property is null) payload[section] = value;
+        else
+        {
+            if (payload[section] is not JsonObject target) payload[section] = target = new JsonObject();
+            target[property] = value;
+        }
     }
 
     /// <summary>A section that is one shared piece, or that the module gives, and is edited no longer is that piece: it is written out, property by property,
@@ -175,13 +182,7 @@ public static partial class DefinitionSections
         var found = new List<UnreadPlace>();
         if (!IsContainerKind(kind) || !IsSectioned(kind, payload)) return found;
         (payload, published) = (SharedPieces.Whole(payload, []), published is null ? null : SharedPieces.Whole(published, []));
-        var oldKind = DefaultOrigin[kind];
-        if (payload[kind] is JsonObject head && head["origin"] is { } originNode)
-        {
-            // a broken origin: Expand tells it
-            if (originNode is not JsonObject origin || Word(origin["kind"]) is not { } k || !(Heads.ContainsKey(k) || k == "page")) return found;
-            oldKind = k;
-        }
+        if (HeadKind(kind, payload) is not { } oldKind) return found;
         var rows = oldKind == "page" ? null : Heads[oldKind];
         var whole = (rows?.Values ?? []).Where(r => r.Property is null).Select(r => r.Section).ToHashSet(StringComparer.Ordinal);
         var parts = (rows?.Values ?? []).Where(r => r.Property is not null).GroupBy(r => r.Section, StringComparer.Ordinal)
@@ -217,12 +218,10 @@ public static partial class DefinitionSections
             if (kind == Module && name == "contents") { Unknown(value, name, [], ModuleContents.Lists.Keys.ToHashSet(StringComparer.Ordinal), at); continue; }
             if (name == kind)
             {
-                // the head section: the converter's own properties, then what the head's old kind reads (a screen: everything; a screen headed by a page:
-                // nothing more)
-                if (oldKind == "screen") continue;
-                var known = new HashSet<string>(HeadOwn, StringComparer.Ordinal);
-                if (parts.TryGetValue(name, out var read)) known.UnionWith(read);
-                if (oldKind == "record-type") known.Add("legacy");   // a record type's model.legacy is the converter's
+                if (oldKind == "screen") continue;   // reads everything
+                // the converter's own properties, then what the head's old kind reads
+                var known = new HashSet<string>(HeadOwn.Concat(parts.GetValueOrDefault(name) ?? []), StringComparer.Ordinal);
+                if (oldKind == "record-type") known.Add("legacy");
                 Unknown(value, name, [], known, at);
                 continue;
             }
@@ -232,6 +231,11 @@ public static partial class DefinitionSections
         }
         return found;
     }
+
+    /// <summary>The old kind the head of a container stands for; null when its origin is broken, which <see cref="Expand"/> tells.</summary>
+    private static string? HeadKind(string kind, JsonObject payload)
+        => (payload[kind] as JsonObject)?["origin"] is not { } origin ? DefaultOrigin[kind]
+            : Word((origin as JsonObject)?["kind"]) is { } named && (Heads.ContainsKey(named) || named == "page") ? named : null;
 
     private static bool Filled(JsonNode? value) => value switch
     {

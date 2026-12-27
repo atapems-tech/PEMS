@@ -71,27 +71,32 @@ public static partial class ModelDefaults
                 break;
             case "bool": field["kind"] = "switch"; break;
             case "lookup":
-                field["kind"] = "select";
-                // a lookup with a label of its own has its own options, m.x.<field>.options (TargetOptions)
-                field["optionsFrom"] = f.TargetLabel is not null ? model + "." + f.Slug + "." + OptionsSuffix : f.Target + "." + OptionsSuffix;
-                // a cascading lookup reloads its choices when its first own field changes (FormEngine dependsOn); the save rule checks every entry
-                if (f.Filter is { Count: > 0 } filter)
-                {
-                    var (targetField, own) = filter.First();
-                    field["dependsOn"] = own;
-                    field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
-                    field["dependsArg"] = targetField;
-                }
-                // the model's own tree lookup picks its parent in the tree picker, one level at a time from m.x.tree-nodes (the options still label the chosen
-                // value)
-                else if (f.Tree && model is not null && f.Target == model)
-                    field["tree"] = new JsonObject { ["source"] = "/d/" + model + "." + TreeNodesSuffix };
+                LookupKind(field, f, model);
                 break;
             default:   // user
                 field["kind"] = "text";
                 field["maxLength"] = 256;
                 break;
         }
+    }
+
+    private static void LookupKind(JsonObject field, ModelFieldInfo f, string? model)
+    {
+        field["kind"] = "select";
+        // a lookup with a label of its own has its own options, m.x.<field>.options (TargetOptions)
+        field["optionsFrom"] = f.TargetLabel is not null ? model + "." + f.Slug + "." + OptionsSuffix : f.Target + "." + OptionsSuffix;
+        // a cascading lookup reloads its choices when its first own field changes (FormEngine dependsOn); the save rule checks every entry
+        if (f.Filter is { Count: > 0 } filter)
+        {
+            var (targetField, own) = filter.First();
+            field["dependsOn"] = own;
+            field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
+            field["dependsArg"] = targetField;
+        }
+        // the model's own tree lookup picks its parent in the tree picker, one level at a time from m.x.tree-nodes (the options still label the chosen
+        // value)
+        else if (f.Tree && model is not null && f.Target == model)
+            field["tree"] = new JsonObject { ["source"] = "/d/" + model + "." + TreeNodesSuffix };
     }
 
     /// <summary>The options of a field with choices, in the model's order (value what the field holds, label the choice's title in fa and en).</summary>

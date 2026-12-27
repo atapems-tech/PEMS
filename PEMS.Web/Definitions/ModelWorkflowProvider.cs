@@ -190,18 +190,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
             gateOpen = Str(scoped["gate"]) is not { } gate || await RecordGates.AllowsAsync(services, db, type, gate, id, request.Roles, request.UserName, ct);
         }
         var history = part is null or "stages" or "history" ? await ModelFlows.HistoryAsync(db, type, id, ct) : [];
-        var checks = new List<(FlowTransition Transition, FlowCheck Check)>();
-        if (part is null or "actions")
-        {
-            var leaving = flow.Leaving(flow.Current(storedStatus));
-            // the employees of the actor and the initiator, read once (and only when a step has separation of duties)
-            var parties = leaving.Any(ModelFlowActors.Needs)
-                ? await ModelFlowActors.PartiesAsync(db, flow, type, id, request.UserName, ct, leaving.Any(t => t.FromResponsible))
-                : new FlowParties(null, null);
-            foreach (var t in leaving)
-                checks.Add((t, flow.Resolved ? gateOpen ? FlowCheck.Yes : new FlowCheck(false, false, null)
-                    : await ModelFlows.CheckAsync(services, type, t, row, request.Roles, request.UserName, ct, parties)));
-        }
+        var checks = part is null or "actions" ? await ChecksAsync(services, db, flow, type, flow.Current(storedStatus), row, id, gateOpen, request, ct) : [];
         var actors = part is null or "history" ? await NamesOfAsync(db, history, ct) : new(StringComparer.OrdinalIgnoreCase);
         // the entries of the open tasks of the current status, for its SLA
         var current = flow.Status(flow.Current(storedStatus));
@@ -216,6 +205,22 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var info = new FlowInfo(TextOf(published?.TitleJson, request.Culture), published?.VersionNumber, waiting, shown) { Started = started };
         var rows = Rows(flow, id, storedStatus, request.Culture, part, checks, history, actors, entries, info: info);
         return (rows, rows.Count);
+    }
+
+    /// <summary>The steps that leave the status, each with whether the user may take it.</summary>
+    private static async Task<List<(FlowTransition Transition, FlowCheck Check)>> ChecksAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow,
+        RecordType type, string? status, Dictionary<string, object?> row, int id, bool gateOpen, GridDataRequest request, CancellationToken ct)
+    {
+        var checks = new List<(FlowTransition Transition, FlowCheck Check)>();
+        var leaving = flow.Leaving(status);
+        // the employees of the actor and the initiator, read once (and only when a step has separation of duties)
+        var parties = leaving.Any(ModelFlowActors.Needs)
+            ? await ModelFlowActors.PartiesAsync(db, flow, type, id, request.UserName, ct, leaving.Any(t => t.FromResponsible))
+            : new FlowParties(null, null);
+        foreach (var t in leaving)
+            checks.Add((t, flow.Resolved ? gateOpen ? FlowCheck.Yes : new FlowCheck(false, false, null)
+                : await ModelFlows.CheckAsync(services, type, t, row, request.Roles, request.UserName, ct, parties)));
+        return checks;
     }
 
     /// <summary>The full names of the users who wrote the lines of a history.</summary>

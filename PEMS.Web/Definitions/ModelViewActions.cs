@@ -144,12 +144,7 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         var (_, refusal) = await ModelViews.RunStepsAsync(steps.Where(s => s != "write").ToList(), Step);
         if (refusal is not null) return stopped ?? ActionOutcome.Refused(refusal);
 
-        var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (mode != "lane")
-        {
-            changes[startField!] = moved!.Start;
-            if (endField != startField) changes[endField!] = moved.End;
-        }
+        var changes = moved is null ? [] : new Dictionary<string, object?>(StringComparer.Ordinal) { [startField!] = moved.Start, [endField!] = moved.End };
         if (mode == "lane" || mode == "day" && laneField is not null && values.ContainsKey("to"))   // a calendar with lanes: the drop names the lane too
         {
             changes[laneField!] = LaneOf(RecordFields.Of(type, laneField!)!, invocation);

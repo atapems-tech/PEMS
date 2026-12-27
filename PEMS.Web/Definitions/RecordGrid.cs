@@ -107,18 +107,21 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
             // and the phase columns
             .Concat((parameters?[AliasParameter] as JsonObject)?.Select(a => a.Key) ?? []).Concat(PhaseColumns.Names(parameters?[PhaseColumns.Property])),
                 errors);
-        // "as" gives a read column a second name, so a page keeps binding the names it bound before (a model's slugs are kebab case)
-        if (parameters?[AliasParameter] is { } aliasNode)
-        {
-            var sources = Named(parameters["lookups"]).Concat(RecordReadColumns.Added(parameters)).ToList();
-            if (aliasNode is not JsonObject aliases || aliases.Count is 0 or > MaxAliases
-                || aliases.Any(a => !RecordLookups.Label.IsMatch(a.Key) || !IsField(a.Value, orId: true) && !sources.Contains(Str(a.Value))))
-                errors.NotExposed("/" + AliasParameter,
-                    $"as maps 1 to {MaxAliases} column names (letters and digits) to a field, id, a lookup name or an added column of the source: the row "
-                    + "carries the same value under both.");
-        }
+        CheckSecondNames(parameters, IsField, errors);
         errors.AddRange(GridOverlaps.Validate(parameters, fields, "id"));
         CheckTree(parameters, IsField, errors);
+    }
+
+    /// <summary><c>as</c> gives a read column a second name, so a page keeps binding the names it bound before.</summary>
+    private static void CheckSecondNames(JsonObject? parameters, Func<JsonNode?, bool, bool> isField, List<DefinitionFieldError> errors)
+    {
+        if (parameters?[AliasParameter] is not { } aliasNode) return;
+        var sources = Named(parameters["lookups"]).Concat(RecordReadColumns.Added(parameters)).ToList();
+        if (aliasNode is not JsonObject aliases || aliases.Count is 0 or > MaxAliases
+            || aliases.Any(a => !RecordLookups.Label.IsMatch(a.Key) || !isField(a.Value, true) && !sources.Contains(Str(a.Value))))
+            errors.NotExposed("/" + AliasParameter,
+                $"as maps 1 to {MaxAliases} column names (letters and digits) to a field, id, a lookup name or an added column of the source: the row "
+                + "carries the same value under both.");
     }
 
     /// <summary><c>tree</c> reads the whole tree in order, <c>nodes</c> one level at a time: each names its parent lookup, and only one of them
