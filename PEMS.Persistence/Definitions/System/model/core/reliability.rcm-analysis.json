@@ -10,6 +10,12 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "rcm-analysis", "workflow": "rcm-analysis" },
+    "shared": {
+      "class-and-analysis": [
+        { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
+        { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
+      ]
+    },
     "storage": {
       "adopt": {
         "table": { "name": "RCMAnalyses", "key": "RCMAnalysisId" },
@@ -86,10 +92,7 @@
           "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
-        "fields": [
-          { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-          { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-        ]
+        "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-approve": {
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
@@ -106,10 +109,7 @@
           "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
-        "fields": [
-          { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-          { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-        ]
+        "fields": [{ "use": "class-and-analysis" }]
       },
       "rcm-reject": {
         "title": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
@@ -126,10 +126,7 @@
           "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
-        "fields": [
-          { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
-          { "name": "rcmAnalysisId", "kind": "number", "label": { "en": "Id", "fa": "شناسه" }, "required": true }
-        ]
+        "fields": [{ "use": "class-and-analysis" }]
       }
     },
     "sources": {

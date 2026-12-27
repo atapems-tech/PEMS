@@ -48,17 +48,7 @@
       },
       { "slug": "owner", "type": "user" },
       { "slug": "due-date", "type": "date", "title": { "en": "Due date", "fa": "مهلت" } },
-      {
-        "slug": "step-status",
-        "type": "choice",
-        "title": { "en": "State", "fa": "وضعیت" },
-        "choices": [
-          { "slug": "planned", "title": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" } },
-          { "slug": "running", "title": { "en": "In progress", "fa": "در حال انجام" } },
-          { "slug": "done", "title": { "en": "Done", "fa": "انجام‌شده" } },
-          { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } }
-        ]
-      }
+      { "slug": "step-status", "type": "choice", "title": { "en": "State", "fa": "وضعیت" }, "choices": "productivity.program-step.step-status" }
     ],
     "list": {
       "productivity.readiness-action.list": {

@@ -29,16 +29,7 @@
       { "slug": "confidence", "type": "decimal" },
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "created-tag", "type": "lookup", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "target": "assets.equipment-tag" },
-      {
-        "slug": "review-status",
-        "maxLength": 20,
-        "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": "ai.classification.review-status" },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {
         "slug": "reviewed-by",
@@ -76,7 +67,43 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "id": "ai-tags", "idField": "extractedTagId" }
+        "args": { "id": "ai-tags", "idField": "extractedTagId" },
+        "rows": {
+          "permission": "AIExtraction.View",
+          "parameters": {
+            "fields": ["id", "file", "tag-number", "tag-type", "area", "service", "description", "review-status"],
+            "permission": "AIExtraction.View",
+            "where": { "file": "param:id" },
+            "sort": ["id"],
+            "as": { "extractedTagId": "id", "attachmentId": "file", "tagNumber": "tag-number", "tagType": "tag-type", "status": "review-status" },
+            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }]
+          }
+        },
+        "actions": {
+          "ai-tag-reject": {
+            "title": { "en": "Reject an extracted tag", "fa": "رد تگ استخراج‌شده" },
+            "permission": "AIExtraction.Create",
+            "success": { "en": "Tag rejected.", "fa": "تگ رد شد." },
+            "steps": [
+              {
+                "as": "r",
+                "handler": "record.read",
+                "id": "field:id",
+                "permission": "AIExtraction.Create",
+                "match": { "id": "id" },
+                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+              },
+              {
+                "handler": "record.update-where",
+                "id": "field:id",
+                "permission": "AIExtraction.Create",
+                "where": { "id": "param:id" },
+                "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+                "values": { "actor": "context:employeeId" }
+              }
+            ]
+          }
+        }
       }
     }
   }

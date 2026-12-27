@@ -23,18 +23,7 @@
     "menu": { "in": "services", "order": 31, "key": "services-menu-plan" },
     "fields": [
       { "slug": "menu-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
-      {
-        "slug": "meal",
-        "type": "choice",
-        "title": { "fa": "وعده", "en": "Meal" },
-        "required": true,
-        "choices": [
-          { "slug": "breakfast", "title": { "fa": "صبحانه", "en": "Breakfast" } },
-          { "slug": "lunch", "title": { "fa": "ناهار", "en": "Lunch" } },
-          { "slug": "dinner", "title": { "fa": "شام", "en": "Dinner" } },
-          { "slug": "night", "title": { "fa": "وعده‌ی شب", "en": "Night meal" } }
-        ]
-      },
+      { "slug": "meal", "type": "choice", "title": { "fa": "وعده", "en": "Meal" }, "required": true, "choices": "services.kitchen-inspection.meal" },
       { "slug": "menu", "title": { "fa": "منو", "en": "Menu" }, "maxLength": 300, "required": true },
       {
         "slug": "approval",

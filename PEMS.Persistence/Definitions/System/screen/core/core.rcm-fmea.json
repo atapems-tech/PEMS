@@ -201,8 +201,12 @@
           { "compute": { "strategyTypeCount": "if(row.activityCount > 0, row.strategyTypeTotal, 0)" } },
           {
             "compute": {
-              "fmeaReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.failureModeCount == 0, 'INSUFFICIENT_DATA', if(row.functionalRequirementCount > 0 and row.failureCauseCount > 0 and row.failureEffectCount > 0 and row.failureConsequenceCount > 0, 'READY', 'PARTIALLY_READY')))",
-              "rcmReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.approvedFMEACount == 0, 'INSUFFICIENT_DATA', if(row.strategyTypeCount == 0, 'PARTIALLY_READY', if(row.approvedRCMCount > 0, 'READY', 'PARTIALLY_READY'))))"
+              "let": {
+                "all-known": "row.functionalRequirementCount > 0 and row.failureCauseCount > 0 and row.failureEffectCount > 0 and row.failureConsequenceCount > 0",
+                "by-approval": "if(row.approvedRCMCount > 0, 'READY', 'PARTIALLY_READY')"
+              },
+              "fmeaReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.failureModeCount == 0, 'INSUFFICIENT_DATA', if(let.all-known, 'READY', 'PARTIALLY_READY')))",
+              "rcmReadiness": "if(row.equipmentCount == 0, 'NOT_APPLICABLE', if(row.approvedFMEACount == 0, 'INSUFFICIENT_DATA', if(row.strategyTypeCount == 0, 'PARTIALLY_READY', let.by-approval)))"
             }
           },
           { "sort": ["-equipmentCount", "name"] }

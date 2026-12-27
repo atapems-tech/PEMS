@@ -18,7 +18,7 @@
       }
     },
     "fields": [
-      { "slug": "permit-type", "required": true },
+      { "slug": "permit-type", "required": true, "choices": "permits.permit.permit-type" },
       { "slug": "action", "required": true },
       {
         "slug": "certification",
