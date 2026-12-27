@@ -45,10 +45,17 @@
       },
       {
         "slug": "kri-state",
+        "let": {
+          "latest": "values['last-value']",
+          "up-is-good": "values.direction == 'UP_GOOD'",
+          "breached": "values.breach != null and (let.up-is-good ? let.latest <= values.breach : let.latest >= values.breach)",
+          "out-of-tolerance": "values.tolerance != null and (let.up-is-good ? let.latest <= values.tolerance : let.latest >= values.tolerance)",
+          "warned": "values.warning != null and (let.up-is-good ? let.latest <= values.warning : let.latest >= values.warning)"
+        },
         "type": "choice",
         "list": "erm-kri-state",
         "title": { "fa": "وضعیت", "en": "State" },
-        "formula": "values['last-value'] == null ? 'NO_DATA' : (values.direction == 'UP_GOOD' ? (values.breach != null and values['last-value'] <= values.breach ? 'BREACH' : (values.tolerance != null and values['last-value'] <= values.tolerance ? 'TOLERANCE' : (values.warning != null and values['last-value'] <= values.warning ? 'WARNING' : 'NORMAL'))) : (values.breach != null and values['last-value'] >= values.breach ? 'BREACH' : (values.tolerance != null and values['last-value'] >= values.tolerance ? 'TOLERANCE' : (values.warning != null and values['last-value'] >= values.warning ? 'WARNING' : 'NORMAL'))))"
+        "formula": "let.latest == null ? 'NO_DATA' : (let.breached ? 'BREACH' : (let.out-of-tolerance ? 'TOLERANCE' : (let.warned ? 'WARNING' : 'NORMAL')))"
       },
       { "slug": "indicator", "type": "lookup", "target": "indicators.indicator", "title": { "fa": "شاخص (بانک شاخص‌ها)", "en": "Indicator (indicator bank)" } }
     ],

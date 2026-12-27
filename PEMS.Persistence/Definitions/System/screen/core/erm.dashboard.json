@@ -7,6 +7,25 @@
   "description": { "fa": "جمع‌ها و گروه‌بندی‌های ثبت ریسک، اقدام‌های تیمار و رخدادها.", "en": "Totals and groups of the risk register, treatment actions and events." },
   "payload": {
     "screen": { "module": "erm", "slug": "dashboard" },
+    "shared": {
+      "heat-map": {
+        "id": "{name}",
+        "component": "def:entity-matrix",
+        "inputs": {
+          "id": "{name}",
+          "url": "/d/{source}",
+          "rowField": "severity",
+          "columnField": "probability",
+          "valueField": "count",
+          "variant": "heatmap",
+          "bandBy": "product",
+          "bands": [{ "from": 10, "tone": "danger" }, { "from": 6, "to": 9, "tone": "warning" }, { "to": 5, "tone": "success" }],
+          "rows": [{ "key": "5", "label": "5" }, { "key": "4", "label": "4" }, { "key": "3", "label": "3" }, { "key": "2", "label": "2" }, { "key": "1", "label": "1" }],
+          "columns": [{ "key": "1", "label": "1" }, { "key": "2", "label": "2" }, { "key": "3", "label": "3" }, { "key": "4", "label": "4" }, { "key": "5", "label": "5" }],
+          "cellUrl": "/p/erm-entry?entryType={type}&severity={row}&probability={column}"
+        }
+      }
+    },
     "menu": { "in": "erm", "order": 0, "key": "erm-dashboard-link", "title": { "en": "Dashboard", "fa": "داشبورد" } },
     "pages": {
       "erm-dashboard": {
@@ -51,44 +70,12 @@
               "id": "heat-risk-title",
               "blocks": [{ "level": 5, "text": { "fa": "نقشه‌ی حرارتی ریسک (شدت در احتمال)", "en": "Risk heat map (severity by probability)" } }]
             },
-            {
-              "id": "heat-risk",
-              "component": "def:entity-matrix",
-              "inputs": {
-                "id": "heat-risk",
-                "url": "/d/erm-matrix",
-                "rowField": "severity",
-                "columnField": "probability",
-                "valueField": "count",
-                "variant": "heatmap",
-                "bandBy": "product",
-                "bands": [{ "from": 10, "tone": "danger" }, { "from": 6, "to": 9, "tone": "warning" }, { "to": 5, "tone": "success" }],
-                "rows": [{ "key": "5", "label": "5" }, { "key": "4", "label": "4" }, { "key": "3", "label": "3" }, { "key": "2", "label": "2" }, { "key": "1", "label": "1" }],
-                "columns": [{ "key": "1", "label": "1" }, { "key": "2", "label": "2" }, { "key": "3", "label": "3" }, { "key": "4", "label": "4" }, { "key": "5", "label": "5" }],
-                "cellUrl": "/p/erm-entry?entryType=RISK&severity={row}&probability={column}"
-              }
-            },
+            { "use": "heat-map", "with": { "name": "heat-risk", "source": "erm-matrix", "type": "RISK" } },
             {
               "id": "heat-opportunity-title",
               "blocks": [{ "level": 5, "text": { "fa": "نقشه‌ی حرارتی فرصت (منفعت در احتمال)", "en": "Opportunity heat map (benefit by probability)" } }]
             },
-            {
-              "id": "heat-opportunity",
-              "component": "def:entity-matrix",
-              "inputs": {
-                "id": "heat-opportunity",
-                "url": "/d/erm-matrix-opportunity",
-                "rowField": "severity",
-                "columnField": "probability",
-                "valueField": "count",
-                "variant": "heatmap",
-                "bandBy": "product",
-                "bands": [{ "from": 10, "tone": "danger" }, { "from": 6, "to": 9, "tone": "warning" }, { "to": 5, "tone": "success" }],
-                "rows": [{ "key": "5", "label": "5" }, { "key": "4", "label": "4" }, { "key": "3", "label": "3" }, { "key": "2", "label": "2" }, { "key": "1", "label": "1" }],
-                "columns": [{ "key": "1", "label": "1" }, { "key": "2", "label": "2" }, { "key": "3", "label": "3" }, { "key": "4", "label": "4" }, { "key": "5", "label": "5" }],
-                "cellUrl": "/p/erm-entry?entryType=OPPORTUNITY&severity={row}&probability={column}"
-              }
-            },
+            { "use": "heat-map", "with": { "name": "heat-opportunity", "source": "erm-matrix-opportunity", "type": "OPPORTUNITY" } },
             { "id": "by-level", "component": "def:erm-by-level" },
             { "id": "by-type", "component": "def:erm-by-type" }
           ],
