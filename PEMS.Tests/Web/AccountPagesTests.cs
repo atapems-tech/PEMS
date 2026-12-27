@@ -14,6 +14,7 @@ using PEMS.Persistence.Identity;
 using PEMS.Tests.Security;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Controllers;
+using PEMS.Web.Security;
 
 namespace PEMS.Tests.Web;
 
@@ -84,6 +85,29 @@ public sealed class AccountPagesTests
         foreach (var culture in new[] { "fa", "en" })
             Assert.Contains($"/Culture/SetCulture?culture={culture}&returnUrl=" + Uri.EscapeDataString("/Account/Login?returnUrl=" + Uri.EscapeDataString("/p/tasks?tab=mine")), html);
         foreach (var href in new[] { "/Account/ForgotPassword", "/AccountRecovery" }) Assert.Contains($"href=\"{href}\"", html);
+    }
+
+    [Theory]
+    [InlineData("https", true)]
+    [InlineData("http", false)]
+    public async Task The_sign_in_page_says_secure_connection_only_on_one(string scheme, bool said)
+    {
+        var controller = Account(RecoveryTestWorld.Create("acc_secure")).Controller;
+        controller.Request.Scheme = scheme;
+        var html = CodePagesRig.Html(await CodePagesRig.In("en", () => controller.Login()));
+        Assert.Equal(said, html.Contains("Encrypted Connection", StringComparison.Ordinal));
+        Assert.Contains("System Support", html);
+    }
+
+    [Fact]
+    public async Task The_current_user_knows_the_employee_of_the_account()
+    {
+        var w = RecoveryTestWorld.Create("acc_employee");
+        var user = await w.AddUser("worker", admin: false);
+        user.EmployeeId = 41;
+        await w.Ctx.SaveChangesAsync();
+        Assert.Equal(41, new CurrentUserService(new HttpContextAccessor { HttpContext = RecoveryTestWorld.SignedIn(user) }, w.Ctx).EmployeeId);
+        Assert.Null(new CurrentUserService(new HttpContextAccessor { HttpContext = new DefaultHttpContext() }, w.Ctx).EmployeeId);
     }
 
     [Fact]

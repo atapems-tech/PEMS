@@ -144,28 +144,6 @@
           "args": { "userId": "param:userId", "resourceName": "param:resourceName", "actionName": "param:actionName", "resourceId": "param:resourceId" }
         }
       },
-      "authorization-user-assignments": {
-        "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
-        "description": { "en": "Role assignments of a user (page definition)", "fa": "تخصیص‌های نقشی یک کاربر (تعریف صفحه)" },
-        "columns": [
-          { "key": "userId", "width": 220, "header": { "en": "User id (type it in the filter)", "fa": "شناسه‌ی کاربر (در فیلتر بنویسید)" }, "type": "number" },
-          { "key": "roleName", "header": { "en": "Role", "fa": "نقش" } },
-          { "key": "scopeType", "width": 120, "header": { "en": "Scope", "fa": "دامنه" } },
-          { "key": "scopeValue", "width": 160, "header": { "en": "Scope value", "fa": "مقدار دامنه" } },
-          { "key": "assignmentType", "header": { "en": "Type", "fa": "نوع" } },
-          { "key": "effectiveFrom", "width": 150, "header": { "en": "From", "fa": "از" }, "type": "datetime" },
-          { "key": "effectiveTo", "width": 150, "header": { "en": "To", "fa": "تا" }, "type": "datetime" }
-        ],
-        "width": 200,
-        "args": { "idField": "roleName", "viewsKey": null },
-        "rows": {
-          "description": { "en": "Role assignments of a user rows", "fa": "ردیف‌های تخصیص‌های نقشی یک کاربر" },
-          "provider": "operation",
-          "model": "Authorization",
-          "action": "AssignmentsOfUser",
-          "args": { "userId": "param:userId" }
-        }
-      },
       "navigation-visibility-user": {
         "title": { "en": "Navigation seen by a user", "fa": "ناوبری قابل مشاهده برای یک کاربر" },
         "description": { "en": "Type the user id in the filter (page definition)", "fa": "شناسه‌ی کاربر را در فیلتر بنویسید (تعریف صفحه)" },
@@ -770,6 +748,14 @@
       }
     },
     "sources": {
+      "authorization-user-assignments-grid": {
+        "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
+        "description": { "en": "Role assignments of a user rows", "fa": "ردیف‌های تخصیص‌های نقشی یک کاربر" },
+        "provider": "operation",
+        "model": "Authorization",
+        "action": "AssignmentsOfUser",
+        "args": { "userId": "param:userId" }
+      },
       "users-roles": {
         "title": { "en": "Roles", "fa": "نقش‌ها" },
         "kind": "provider",

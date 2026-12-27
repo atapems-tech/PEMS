@@ -204,6 +204,7 @@
               },
               {
                 "id": "notes",
+                "visible": "params.secure == 'yes'",
                 "component": "icon-notes",
                 "inputs": {
                   "items": [
@@ -215,6 +216,23 @@
                       },
                       "text": "Secure & Encrypted Connection (SSL)"
                     },
+                    {
+                      "icon": "bi-headset",
+                      "title": {
+                        "en": "System Support",
+                        "fa": "پشتیبانی سامانه"
+                      },
+                      "text": "System Support"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "notes-without-secure",
+                "visible": "params.secure != 'yes'",
+                "component": "icon-notes",
+                "inputs": {
+                  "items": [
                     {
                       "icon": "bi-headset",
                       "title": {
