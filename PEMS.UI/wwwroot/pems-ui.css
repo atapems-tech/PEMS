@@ -325,11 +325,18 @@
 
 .pems-file-preview--empty:empty { display: none !important; }
 
-/* SCRUM-1249: full-height flex chain for detail pages so the last component in a tab panel fills remaining vertical space cleanly */
-.vs-page {
+/* SCRUM-1249: full-height flex chain for detail, list, and mailbox pages so the last data-grid fills remaining vertical space cleanly */
+.vs-page,
+.lp-page {
     min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem);
     display: flex;
     flex-direction: column;
+}
+.lp-page > .lp-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-block-size: 0;
 }
 .vs-page > .row {
     flex: 1 1 auto;

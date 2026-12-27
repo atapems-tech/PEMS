@@ -409,12 +409,14 @@
     max-block-size: none;
     overflow-y: visible;
 }
-/* SCRUM-1249: when a data-grid is the last component in a full-height tab panel, let it fill the remaining vertical space instead of collapsing to a tiny strip */
-.vs-page .pems-tabs__panel > .pems-grid:last-child {
+/* SCRUM-1249: when a data-grid is the last component in a full-height tab panel or list panel, let it fill the remaining vertical space instead of collapsing to a tiny strip */
+.vs-page .pems-tabs__panel > .pems-grid:last-child,
+.lp-page > .lp-panel > .pems-grid:last-child {
     flex: 1 1 auto;
     min-block-size: 14rem;
 }
-.vs-page .pems-tabs__panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller {
+.vs-page .pems-tabs__panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller,
+.lp-page > .lp-panel > .pems-grid.pems-grid--auto-height:last-child .pems-grid__scroller {
     flex: 1 1 auto;
     block-size: auto !important;
     min-block-size: 12rem;

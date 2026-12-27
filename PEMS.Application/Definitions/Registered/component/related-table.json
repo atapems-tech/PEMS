@@ -55,8 +55,8 @@
       },
       "showToolbar": {
         "type": "boolean",
-        "default": true,
-        "description": "Show the top toolbar (search, filter, columns, density); defaults to true"
+        "default": false,
+        "description": "Show the top toolbar (search, filter, columns, density); defaults to false for embedded child tables"
       }
     },
     "instances": [
