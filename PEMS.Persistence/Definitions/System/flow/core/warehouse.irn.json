@@ -10,6 +10,29 @@
   },
   "payload": {
     "flow": { "slug": "irn", "model": "irn" },
+    "shared": {
+      "log-decision": {
+        "kind": "create-record",
+        "model": "warehouse.irn-history",
+        "field": "irn",
+        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.notes" }
+      },
+      "log": [
+        {
+          "kind": "create-record",
+          "model": "warehouse.irn-history",
+          "field": "irn",
+          "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
+        }
+      ],
+      "disposition-ready": [
+        {
+          "when": "counts.pending == 0",
+          "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
+          "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
+        }
+      ]
+    },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },
@@ -31,30 +54,9 @@
             "counts": { "received": { "recordType": "warehouse.irn-line", "match": { "irn": "id" }, "where": { "received-quantity": { "gt": 0 } } } }
           }
         ],
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": { "use": "log" }
       },
-      {
-        "slug": "cancel",
-        "title": { "fa": "لغو", "en": "Cancel" },
-        "from": ["draft", "submitted"],
-        "to": "cancelled",
-        "gate": "cancel",
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
-      },
+      { "slug": "cancel", "title": { "fa": "لغو", "en": "Cancel" }, "from": ["draft", "submitted"], "to": "cancelled", "gate": "cancel", "effects": { "use": "log" } },
       {
         "slug": "disposition-line",
         "title": { "fa": "ثبت Disposition یک قلم", "en": "Record the disposition of one line" },
@@ -137,12 +139,7 @@
               "workflow-outcome": "'Pending'"
             }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.notes" }
-          }
+          { "use": "log-decision" }
         ]
       },
       {
@@ -209,12 +206,7 @@
             },
             "set": { "overall-result": "'Accepted'" }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.notes" }
-          }
+          { "use": "log-decision" }
         ]
       },
       {
@@ -224,13 +216,7 @@
         "to": "closed",
         "roles": ["SystemAdmin", "QAManager"],
         "gate": "approve",
-        "guards": [
-          {
-            "when": "counts.pending == 0",
-            "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
-            "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
-          }
-        ],
+        "guards": { "use": "disposition-ready" },
         "effects": [
           {
             "kind": "post",
@@ -292,13 +278,7 @@
         "to": "submitted",
         "roles": ["SystemAdmin", "QAManager"],
         "gate": "approve",
-        "guards": [
-          {
-            "when": "counts.pending == 0",
-            "message": { "fa": "رکورد Disposition این IRN پیدا نشد.", "en": "The disposition record of this IRN was not found." },
-            "counts": { "pending": { "recordType": "warehouse.irn-disposition", "match": { "irn": "id" }, "where": { "workflow-outcome": "Pending" } } }
-          }
-        ],
+        "guards": { "use": "disposition-ready" },
         "effects": [
           {
             "kind": "update-records",

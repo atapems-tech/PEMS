@@ -94,12 +94,16 @@
           "message": { "fa": "مقادیر Disposition نمی‌توانند منفی باشند.", "en": "Disposition quantities cannot be negative." }
         },
         {
+          "let": {
+            "empty": "isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])",
+            "total": "coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)"
+          },
           "on": "update",
-          "when": "not (isEmpty(values['accepted-quantity']) and isEmpty(values['rejected-quantity']) and isEmpty(values['hold-quantity'])) and coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0) != values['received-quantity']",
+          "when": "not let.empty and let.total != values['received-quantity']",
           "field": "accepted-quantity",
           "message": {
-            "fa": "جمع Accepted+Rejected+Hold هر خط ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد.",
-            "en": "Accepted + Rejected + Hold of a line ({= coalesce(values['accepted-quantity'], 0) + coalesce(values['rejected-quantity'], 0) + coalesce(values['hold-quantity'], 0)}) must equal exactly its received quantity ({received-quantity})."
+            "fa": "جمع Accepted+Rejected+Hold هر خط ({= let.total}) باید دقیقاً برابر مقدار دریافتی آن ({received-quantity}) باشد.",
+            "en": "Accepted + Rejected + Hold of a line ({= let.total}) must equal exactly its received quantity ({received-quantity})."
           }
         },
         {
