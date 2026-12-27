@@ -130,7 +130,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [{ "permission": "AIExtraction.View" }, { "everyone": true, "where": { "uploaded-by": "$userEmployee", "intake-stage": { "null": false } } }]
