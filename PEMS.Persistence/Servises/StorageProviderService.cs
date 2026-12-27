@@ -7,11 +7,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق «PEMS — Enterprise File Storage Management» بند ۱۲/۱۳: مدیریت ادمین کامل روی
-/// StorageProvider - رمز عبور فقط در Create/Update (وقتی مقدار دارد) رمزنگاری می‌شود و هرگز
-/// در DTO خروجی بازنمی‌گردد. حذف وقتی Route فعال به این Provider ارجاع دارد مسدود می‌شود.
-/// </summary>
+/// <summary>مدیریت ادمین کامل روی StorageProvider - رمز عبور فقط در Create/Update (وقتی مقدار دارد) رمزنگاری می‌شود و هرگز در DTO خروجی بازنمی‌گردد. حذف وقتی
+/// Route فعال به این Provider ارجاع دارد مسدود می‌شود.</summary>
 public class StorageProviderService : IStorageProviderService
 {
     private readonly PEMSDbContext _context;

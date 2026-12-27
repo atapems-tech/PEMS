@@ -8,7 +8,7 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1259: the model designer: its fields and their choices.</summary>
+/// <summary>The model designer: its fields and their choices.</summary>
 public sealed partial class KindDesigner
 {
     public async Task<(bool Success, string? Error)> SaveModelFieldAsync(string reference, string? self, string? slug, string titleEn, string titleFa,
@@ -32,7 +32,6 @@ public sealed partial class KindDesigner
         return await EditAsync(reference, actor, "Designer: field " + (Clean(self) ?? Clean(slug) ?? Slug.FromName(titleEn)), root =>
         {
             if (root["fields"] is not JsonArray fields) root["fields"] = fields = [];
-            // SCRUM-1419
             if (fields.OfType<JsonObject>().Any(f => f["slug"] is null && f["name"] is not null))
                 return "This model is written in the older form: change it in the general editor.";
             if (FieldToSave(root, fields, (self, slug, titleEn), publishedFields, out var field, out var was, out var draftType) is { } missing) return missing;
@@ -82,7 +81,7 @@ public sealed partial class KindDesigner
 
         if (fields.OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == own) is not { } there) return $"The model has no field '{own}'.";
         (field, was, draftType) = (there, publishedFields.FirstOrDefault(f => Str(f["slug"]) == own), Str(there["type"]));
-        // SCRUM-1265: a field that is not published yet takes the slug that followed its English name; the model's own references to it follow
+        // A field that is not published yet takes the slug that followed its English name; the model's own references to it follow
         var publishedSlugs = publishedFields.Select(f => Str(f["slug"])).OfType<string>().ToList();
         var (old, refused) = Rename(fields, field, SlugKinds.Field, "the fields of the model", asked.Slug, publishedSlugs);
         if (refused is not null) return refused;
@@ -103,10 +102,8 @@ public sealed partial class KindDesigner
         return null;
     }
 
-    /// <summary>
-    /// SCRUM-1419: gives a published field of the draft another type and declares what becomes of its values; what only the old type had (size, choices,
-    /// target, default, formula) goes with it, and the published type brings it back.
-    /// </summary>
+    /// <summary>Gives a published field of the draft another type and declares what becomes of its values; what only the old type had (size, choices, target,
+    /// default, formula) goes with it, and the published type brings it back.</summary>
     internal static string? Retype(JsonObject root, JsonObject published, JsonObject field, JsonObject was, string type, string? target, string? values)
     {
         var draftType = Str(field["type"]);
@@ -126,8 +123,8 @@ public sealed partial class KindDesigner
 
     private const string NoTarget = "A lookup names the model it points to as module.model (slugs)." + " | ارجاع، مدل مقصد را به شکل module.model نام می‌برد.";
 
-    /// <summary>SCRUM-1418: declares what becomes of the values of a published field that is saved with another type or a shorter size; the published type
-    /// again takes the declaration back. The question to confirm, or null.</summary>
+    /// <summary>Declares what becomes of the values of a published field that is saved with another type or a shorter size; the published type again takes
+    /// the declaration back. The question to confirm, or null.</summary>
     private static string? ChangeType(JsonObject root, JsonObject published, JsonObject was, JsonObject field, string? values, string? draftType)
     {
         var slug = Str(field["slug"])!;
@@ -150,8 +147,8 @@ public sealed partial class KindDesigner
         return null;
     }
 
-    /// <summary>SCRUM-1418: writes the entry <c>changed</c> of a field: from the old column its published version reads (which leaves
-    /// <c>adopt.columns</c>), otherwise from its published type.</summary>
+    /// <summary>Writes the entry <c>changed</c> of a field: from the old column its published version reads (which leaves <c>adopt.columns</c>), otherwise
+    /// from its published type.</summary>
     public static void DeclareChange(JsonObject root, JsonObject published, string slug, string values)
     {
         var type = Str((published["fields"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(f => Str(f["slug"]) == slug)?["type"]) ?? "text";
@@ -181,7 +178,6 @@ public sealed partial class KindDesigner
         };
     }
 
-    /// <summary>SCRUM-1419: the choices in use, one line each: <c>English | Persian | slug</c>.</summary>
     internal static string ChoiceLines(JsonNode? choices)
         => string.Join("\n", (choices as JsonArray ?? []).OfType<JsonObject>().Where(c => !Bool(c["retired"])).Select(c =>
         {

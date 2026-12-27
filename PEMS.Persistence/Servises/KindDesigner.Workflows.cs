@@ -5,7 +5,7 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1255: the workflow designer.</summary>
+/// <summary>The workflow designer.</summary>
 public sealed partial class KindDesigner
 {
     public async Task<(bool Success, string? Error)> CreateWorkflowAsync(string reference, string? slug, string titleEn, string titleFa, string actor)
@@ -38,7 +38,7 @@ public sealed partial class KindDesigner
             if (root["statuses"] is not JsonArray statuses) root["statuses"] = statuses = [];
             return SaveNamed(statuses, SlugKinds.Status, "the statuses of the workflow", self, slug, titleEn, titleFa, status =>
             {
-                // SCRUM-1265: a status that is not published yet was renamed: the transitions that leave or reach it follow
+                // A status that is not published yet was renamed: the transitions that leave or reach it follow
                 if (Clean(self) is { } old && Str(status["slug"]) is { } now && now != old)
                     foreach (var t in (root["transitions"] as JsonArray ?? []).OfType<JsonObject>())
                     {
@@ -65,7 +65,7 @@ public sealed partial class KindDesigner
         if (tone == "auto") status.Remove("tone"); else status["tone"] = tone;
     }
 
-    /// <summary>SCRUM-1419: the condition a form gives as rows; what was not changed stays as it is written in the draft.</summary>
+    /// <summary>The condition a form gives as rows; what was not changed stays as it is written in the draft.</summary>
     private async Task<(string? Expression, string? Error)> ConditionAsync(string reference, string? self, string? text, string? match, string? lines)
     {
         var rows = new RowCondition(Clean(match) == "any", ConditionRows.FromLines(lines));
@@ -153,7 +153,6 @@ public sealed partial class KindDesigner
         });
     }
 
-    /// <summary>What an effect does, in a few words, for its row.</summary>
     private static string Describe(JsonObject effect) => Str(effect["kind"]) switch
     {
         "set-field" => $"{Str(effect["field"])} = {Str(effect["value"]) ?? ""}".Trim(),

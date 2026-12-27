@@ -3,7 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>SCRUM-591: one grant per definition and role.</summary>
+/// <summary>One grant per definition and role.</summary>
 public sealed class DefinitionGrantConfiguration() : Mapping<DefinitionGrant>(builder =>
 {
     builder.HasIndex(x => new { x.Kind, x.DefinitionKey, x.RoleName }).IsUnique();

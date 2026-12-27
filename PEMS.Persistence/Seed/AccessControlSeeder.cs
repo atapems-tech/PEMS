@@ -10,7 +10,6 @@ namespace PEMS.Persistence.Seed;
 /// later.</summary>
 public static class AccessControlSeeder
 {
-    /// <summary>What Permission.IsDestructive marks; it blocks nothing.</summary>
     private static readonly HashSet<string> DestructiveActions = new(StringComparer.OrdinalIgnoreCase)
     {
         "Delete", "HardDelete", "Cancel", "Reject", "Approve", "Issue", "Unissue", "Close",

@@ -4,11 +4,9 @@ using PEMS.Domain.Entities.Definitions;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>
-/// SCRUM-1456: where the read-only parts (<see cref="ReadOnlyParts"/>) stand in one definition as the editor shows it: in the sections of a container, in
-/// the old document of its head, or in a definition the container holds. The basics of every definition are fixed once it is published; those of a platform
-/// model (<see cref="FixedModels.PlatformOf"/>) always.
-/// </summary>
+/// <summary>Where the read-only parts (<see cref="ReadOnlyParts"/>) stand in one definition as the editor shows it: in the sections of a container, in the
+/// old document of its head, or in a definition the container holds. The basics of every definition are fixed once it is published; those of a platform model
+/// (<see cref="FixedModels.PlatformOf"/>) always.</summary>
 public sealed class ReadOnlyPlaces
 {
     public static readonly ReadOnlyPlaces None = new([]);

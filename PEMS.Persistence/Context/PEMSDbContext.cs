@@ -18,10 +18,8 @@ public partial class PEMSDbContext
     public PEMSDbContext(DbContextOptions<PEMSDbContext> options, TimeProvider? clock = null)
         : base(options) => _clock = clock ?? TimeProvider.System;
 
-    /// <summary>
-    /// Points every relational provider configuration (host, tests, tools) at the migrations assembly unless the caller already chose one,
-    /// so a plain UseSqlServer(...) finds the migrations and no call site has to know where they live.
-    /// </summary>
+    /// <summary>Points every relational provider configuration (host, tests, tools) at the migrations assembly unless the caller already chose one, so a
+    /// plain UseSqlServer(...) finds the migrations and no call site has to know where they live.</summary>
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         var relational = optionsBuilder.Options.Extensions.OfType<RelationalOptionsExtension>().FirstOrDefault();
@@ -260,13 +258,13 @@ public partial class PEMSDbContext
     public DbSet<ContractApprovalAuthorityRule> ContractApprovalAuthorityRules { get; set; }
     public DbSet<DisciplineTask> DisciplineTasks { get; set; }
 
-    /// <summary>رویدادهای امنیتی بازیابی حساب مدیر (SCRUM-357)؛ فقط‌افزودنی.</summary>
+    /// <summary>رویدادهای امنیتی بازیابی حساب مدیر؛ فقط‌افزودنی.</summary>
     public DbSet<SecurityEvent> SecurityEvents { get; set; }
 
-    /// <summary>کدهای بازیابی یکبارمصرف حساب مدیر (SCRUM-355)؛ فقط هش، فقط‌افزودنی.</summary>
+    /// <summary>کدهای بازیابی یکبارمصرف حساب مدیر؛ فقط هش، فقط‌افزودنی.</summary>
     public DbSet<AdminRecoveryCode> AdminRecoveryCodes { get; set; }
 
-    /// <summary>Replaced password hashes for the password-history rule (SCRUM-412); hashes only.</summary>
+    /// <summary>Replaced password hashes for the password-history rule; hashes only.</summary>
     public DbSet<PasswordHistoryEntry> PasswordHistory { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

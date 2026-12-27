@@ -3,7 +3,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>SCRUM-807, 814: the packages run on this installation; looked up by hash.</summary>
+/// <summary>The packages run on this installation; looked up by hash.</summary>
 public sealed class AppliedPackageConfiguration() : Mapping<AppliedPackage>(builder =>
 {
     builder.HasIndex(x => x.PackageHash);

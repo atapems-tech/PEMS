@@ -11,8 +11,7 @@ public sealed class InventoryTransactionConfiguration() : Mapping<InventoryTrans
 
     builder.Restrict(x => x.MaterialItem, x => x.Warehouse, x => x.StorageLocation, x => x.Uom, x => x.WorkOrder, x => x.Employee);
 
-    // طبق «PEMS Operations Phase 2A» بخش ۹: پیوند اختیاری Nullable به ProductionBatch -
-    // Restrict هم‌الگو با بقیه‌ی FKهای همین جدول؛ ایندکس برای Query موجودی بچ-آگاه (بخش ۱۲).
+    // پیوند اختیاری Nullable به ProductionBatch - Restrict هم‌الگو با بقیه‌ی FKهای همین جدول؛ ایندکس برای Query موجودی بچ-آگاه (بخش ۱۲).
     builder.Restrict(x => x.ProductionBatch);
 
     builder.HasIndex(x => new { x.MaterialItemId, x.WarehouseId, x.TransactionDate });

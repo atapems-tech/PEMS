@@ -7,11 +7,9 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// SCRUM-1259 (W2-B of SCRUM-1250): the designers of the redesign kinds; see <see cref="IKindDesigner"/>. Edits go to the open draft through the definition
-/// service (opened when there is none); nothing is published here. The slug rule is <see cref="Slug"/>; the kind validators check the whole draft again
-/// when it is validated and published.
-/// </summary>
+/// <summary>The designers of the redesign kinds; see <see cref="IKindDesigner"/>. Edits go to the open draft through the definition service (opened when
+/// there is none); nothing is published here. The slug rule is <see cref="Slug"/>; the kind validators check the whole draft again when it is validated and
+/// published.</summary>
 public sealed partial class KindDesigner(IDefinitionService definitions, IDefinitionStore? store = null) : IKindDesigner
 {
     /// <summary>The model field types (<c>ModelDefinitionKind.Types</c>, the same list).</summary>
@@ -20,8 +18,6 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
 
     private const int MaxFormula = 2000;
     private const int MaxRoles = 50;
-
-    // ------------------------------------------------------------------ reading
 
     public async Task<List<SlugItemRow>> SlugItemsAsync(string reference, string list, string? item = null)
     {
@@ -75,7 +71,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
                 o?["from"] is JsonArray from ? string.Join(",", from.Select(Str).OfType<string>()) : "", Str(o?["to"])
                     ?? "", Join(o?["roles"]), Str(o?["condition"]) ?? "",
                 Bool(o?["initial"]) ? "true" : "", Bool(o?["final"]) ? "true" : "",
-                // SCRUM-1265: the edit form freezes the slug only then
+                // The edit form freezes the slug only then
                 Published: o is not null && Slug.SlugsIn(publishedItems).Contains(self, StringComparer.Ordinal) ? "true" : "",
                 Tone: Str(o?["tone"]) ?? "auto", Choices: ChoiceLines(o?["choices"]), ConditionText: rows is null ? condition ?? ""
                     : "", ConditionMatch: rows?.Any == true ? "any" : "all",
@@ -88,7 +84,6 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         ];
     }
 
-    /// <summary>SCRUM-1419: what a step does, a sentence a line, with the names of the model's fields.</summary>
     private async Task<string> EffectLinesAsync(string reference, JsonArray effects, string? culture)
     {
         var (_, model, _) = await ReadAsync(ModelOf(reference));
@@ -112,16 +107,13 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         var options = page.Items.Where(d => Slug.TryParseKey(SlugKinds.Model, d.Key, out _, out _, out _)).OrderBy(d => d.Key, StringComparer.Ordinal)
             .Select(d => new SlugOption(d.Key, Label(d.Key, ParseOrNull(d.TitleJson), culture))).ToList();
         if (store is null) return options;
-        // SCRUM-1420: the platform tables the shipped lookups point to, so a field that points to one shows its name and keeps it
+        // The platform tables the shipped lookups point to, so a field that points to one shows its name and keeps it
         var models = await store.ListPublishedAsync(SlugKinds.Model);
         var table = (culture ?? "").StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "جدول سامانه" : "platform table";
         options.AddRange(ModelTargets.PlatformTargets(models).Select(t => new SlugOption(t, Label(table, ModelTargets.Title(t, models), culture))));
         return options;
     }
 
-    // ------------------------------------------------------------------ shared parts
-
-    /// <summary>The roots a transition condition reads (the same as the workflow kind's).</summary>
     private static readonly string[] ConditionRoots = ["record", "user"];
 
     private static Task<(bool Success, string? Error)> Refuse(string error) => Task.FromResult((false, (string?)error));
@@ -133,7 +125,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Workflow or DefinitionSections.Flow, var key]
             ? $"{app}:{SlugKinds.Model}:{key}" : reference ?? "";
 
-    /// <summary>SCRUM-1268: the reference of the workflow of the model at <paramref name="reference"/> (its own for a workflow), so a part of the model
+    /// <summary>The reference of the workflow of the model at <paramref name="reference"/> (its own for a workflow), so a part of the model
     /// names its statuses.</summary>
     internal static string WorkflowOf(string reference)
         => (reference ?? "").Split(':', 3) is [var app, SlugKinds.Model, var key]
@@ -142,7 +134,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     /// <summary>
     /// Adds (<paramref name="self"/> empty) or renames an item of a slug list: the slug is made from the English name when it is not given, it must be free
     /// among the siblings (and not reserved for its kind), and an existing item keeps its slug. <paramref name="more"/> sets the item's own properties (an
-    /// error stops the edit). SCRUM-1265: with <paramref name="published"/> (the slugs of the published version), an existing item that is not published
+    /// error stops the edit). With <paramref name="published"/> (the slugs of the published version), an existing item that is not published
     /// takes <paramref name="slug"/> (see <see cref="Rename"/>).
     /// </summary>
     internal static string? SaveNamed(JsonArray items, string kind, string siblings, string? self, string? slug, string titleEn, string titleFa,
@@ -186,7 +178,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         return (own, null);
     }
 
-    /// <summary>SCRUM-1265: a field of a model was renamed before it was published: the model's title field and its indexes follow.</summary>
+    /// <summary>A field of a model was renamed before it was published: the model's title field and its indexes follow.</summary>
     internal static void FollowFieldRename(JsonObject model, string old, string now)
     {
         if (Str(model["titleField"]) == old) model["titleField"] = now;
@@ -233,11 +225,9 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         }
     }
 
-    /// <summary>
-    /// The definition of a reference with its draft (otherwise its published version) and its published version, parsed. SCRUM-1315: an old key held by a
-    /// container reads as its old document; the summary is the container's row (its id and revision), under the old kind and key
-    /// (<see cref="ServedDefinitions"/>).
-    /// </summary>
+    /// <summary>The definition of a reference with its draft (otherwise its published version) and its published version, parsed. An old key held by a
+    /// container reads as its old document; the summary is the container's row (its id and revision), under the old kind and key (<see
+    /// cref="ServedDefinitions"/>).</summary>
     internal async Task<(DefinitionSummary? Found, JsonObject? Current, JsonObject? Published)> ReadAsync(string reference)
     {
         if (await ServedDefinitions.FindAsync(definitions, reference) is not { } served) return (null, null, null);
@@ -260,14 +250,12 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     internal Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, string?> change)
         => EditAsync(reference, actor, summary, (root, _) => change(root));
 
-    /// <summary>SCRUM-1265: as above; <paramref name="change"/> also gets the published version (null when there is none), so an item that is not published
+    /// <summary>As above; <paramref name="change"/> also gets the published version (null when there is none), so an item that is not published
     /// yet may be renamed.</summary>
     internal Task<(bool Success, string? Error)> EditAsync(string reference, string actor, string summary, Func<JsonObject, JsonObject?, string?> change)
         => ServedDefinitions.EditAsync(definitions, reference, actor, summary, change);
 
     internal static (bool Success, string? Error) Answer<T>(DefinitionOutcome<T> outcome) => ServedDefinitions.Answer(outcome);
-
-    // ------------------------------------------------------------------ values
 
     internal static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
@@ -275,7 +263,6 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
 
     internal static bool Bool(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var b) && b;
 
-    /// <summary>A switch or a yes/no text of a form: true, on, yes or 1.</summary>
     internal static bool IsOn(string? value) => Clean(value)?.ToLowerInvariant() is "true" or "on" or "yes" or "1";
 
     internal static JsonNode? ParseOrNull(string? json)
@@ -288,7 +275,6 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     internal static (string En, string Fa) Texts(JsonNode? node) => node is JsonObject o ? (Str(o["en"]) ?? "", Str(o["fa"]) ?? "")
         : (Str(node) ?? "", Str(node) ?? "");
 
-    /// <summary>A label: the title in the language asked (fa or en; the other one when it is missing) and the slug.</summary>
     internal static string Label(string slug, JsonNode? title, string? culture)
     {
         var (en, fa) = Texts(title);
@@ -328,7 +314,7 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
     {
         var value = Clean(text);
         if (value is null) { field.Remove("default"); return null; }
-        // SCRUM-1420: a default the engine works out (the next number) stays as it is
+        // A default the engine works out (the next number) stays as it is
         if (field["default"] is JsonObject worked && worked.ToJsonString() == value) return null;
         switch (type)
         {
@@ -348,7 +334,6 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         }
     }
 
-    /// <summary>A list of role names from a comma separated text (empty removes it).</summary>
     internal static string? SetRoles(JsonObject target, string name, string? text)
     {
         var roles = (text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.Ordinal).ToList();
@@ -358,7 +343,6 @@ public sealed partial class KindDesigner(IDefinitionService definitions, IDefini
         return null;
     }
 
-    /// <summary>Persian and Arabic-Indic digits as ASCII digits.</summary>
     private static string FormDigits(string s)
     {
         var chars = s.ToCharArray();

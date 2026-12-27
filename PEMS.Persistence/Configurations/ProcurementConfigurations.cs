@@ -3,17 +3,11 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// پیکربندی خانواده‌ی Procurement (MR, MRQ, ProcurementPackage و اعضای آن) -
-/// طبق استاندارد جدید (Volume V): یک کلاس به‌ازای هر Entity، همه در یک فایل چون به‌شدت
-/// به‌هم مرتبط‌اند.
-/// </summary>
+/// <summary>پیکربندی خانواده‌ی Procurement (MR, MRQ, ProcurementPackage و اعضای آن) - طبق استاندارد جدید (Volume V): یک کلاس به‌ازای هر Entity، همه در یک
+/// فایل چون به‌شدت به‌هم مرتبط‌اند.</summary>
 public sealed class MaterialRequisitionConfiguration() : Mapping<MaterialRequisition>(builder =>
 {
-    // طبق ممیزی مستقل فاز ۶B Wave A (P1): یکتایی MRNumber قبلاً فقط سطح Application بود
-    // (AnyAsync قبل از Insert) که در برابر Race Condition امن نیست - همون الگوی
-    // WorkOrderAssignmentConfiguration.WorkOrderNumber. طول ستون توسط Convention پیش‌فرض
-    // SQL Server برای ستون‌های ایندکس‌شده (nvarchar(450)) تعیین می‌شود.
+    // a check in the program alone cannot stop two requests at the same time
     builder.HasIndex(x => x.MRNumber).IsUnique();
 
     builder.Restrict(x => x.Project, x => x.Discipline, x => x.ResponsibleEngineer, x => x.RelatedDocument);

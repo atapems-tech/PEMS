@@ -3,10 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// پیکربندی ماژول مکاتبات رسمی (Letter, LetterReferral, Notification، و FK جدید روی
-/// DocumentAttachment) - طبق استاندارد جدید (Volume V): یک کلاس به‌ازای هر Entity.
-/// </summary>
+/// <summary>پیکربندی ماژول مکاتبات رسمی (Letter, LetterReferral, Notification، و FK جدید روی DocumentAttachment) - طبق استاندارد جدید (Volume V): یک کلاس
+/// به‌ازای هر Entity.</summary>
 public sealed class LetterConfiguration() : Mapping<Letter>(builder =>
 {
     builder.Restrict(x => x.Project, x => x.Discipline, x => x.ReceiverDepartment, x => x.ReceiverEmployee, x => x.RelatedDocument, x => x.RelatedMR,
@@ -19,8 +17,6 @@ public sealed class LetterConfiguration() : Mapping<Letter>(builder =>
     builder.HasIndex(x => x.RegisteredById);
     builder.HasIndex(x => x.SenderEmployeeId);
 
-    // طبق بهینه‌سازی عملکرد: این‌ها دقیقاً همان فیلدهایی هستند که SearchAsync همیشه
-    // با آن‌ها فیلتر/مرتب‌سازی می‌کند
     builder.HasIndex(x => new { x.IsActive, x.LetterDate });
     builder.HasIndex(x => x.Status);
     builder.HasIndex(x => x.LetterType);

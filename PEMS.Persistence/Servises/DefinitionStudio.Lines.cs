@@ -5,8 +5,8 @@ using static PEMS.Persistence.Services.KindDesigner;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>SCRUM-1419: the columns of a list and the fields of a form of a model: a line is the slug of a field, or an object with what differs
-/// (<see cref="ModelFieldLines"/>).</summary>
+/// <summary>The columns of a list and the fields of a form of a model: a line is the slug of a field, or an object with what differs (<see
+/// cref="ModelFieldLines"/>).</summary>
 public sealed partial class DefinitionStudio
 {
     private const string Own = "It reads or saves its values in a way of its own: change it in the general editor.";
@@ -20,7 +20,7 @@ public sealed partial class DefinitionStudio
             if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return $"'{field}' is already shown.";
             var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
             new ModelFieldLines(root).WriteMaps(owner);
-            // SCRUM-1429: a form whose steps list the fields they write gets the field in each list, filled under a name of its own
+            // A form whose steps list the fields they write gets the field in each list, filled under a name of its own
             var written = Ways(owner, entry).Select(way => Written(way.Block).ToList()).ToList();
             var listed = section == "form" && written.All(way => way.Count == 1);
             if (!listed && !(section == "form" ? Saves(owner, entry, field,
@@ -105,11 +105,9 @@ public sealed partial class DefinitionStudio
         return true;
     }
 
-    /// <summary>
-    /// Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own name;
-    /// without a map it saves what it shows. Not when what it writes is a record of another model, which does not have the field. Of several records it
-    /// writes, the new record of the model itself gets the field (SCRUM-1430).
-    /// </summary>
+    /// <summary>Whether a form saves the field, in each of its ways (its own save, a new record, a record that is there): a map gets the field under its own
+    /// name; without a map it saves what it shows. Not when what it writes is a record of another model, which does not have the field. Of several records it
+    /// writes, the new record of the model itself gets the field.</summary>
     private static bool Saves(JsonObject owner, string key, string field, string model)
     {
         // a converted model may still be named as before: shop-order
@@ -129,10 +127,8 @@ public sealed partial class DefinitionStudio
 
     private static readonly string[] Conventional = ["-create", "-edit", "-update"];
 
-    /// <summary>
-    /// A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler, a shared save or a named
-    /// action of its own, or only takes a step of the flow (<c>"step": "reject"</c>, <see cref="FormSteps"/>).
-    /// </summary>
+    /// <summary>A way to save with no map: the engine works the map out of the shown fields, unless the way has steps, a handler, a shared save or a named
+    /// action of its own, or only takes a step of the flow (<c>"step": "reject"</c>, <see cref="FormSteps"/>).</summary>
     private static bool SavesWhatItShows(JsonObject way, string action)
         => way[FormSteps.Step] is null && (way["save"] is JsonObject save
             ? save["steps"] is null && save["handler"] is null && save[SharedPieces.Use] is null
@@ -147,17 +143,14 @@ public sealed partial class DefinitionStudio
         return (ways.Count > 0 ? ways : [(owner, key)]).Select(way => (way.Block, Str(way.Block["actionKey"]) ?? Str(owner["actionKey"]) ?? way.Name));
     }
 
-    /// <summary>SCRUM-1429: the lists of fields (<c>writes</c>) of the steps of a way that write a record of the model itself.</summary>
     private static IEnumerable<JsonArray> Written(JsonObject way)
         => (way["save"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().Where(step => step["parameters"]?["recordType"] is null)
             .Select(step => step["writes"]).OfType<JsonArray>();
 
-    /// <summary>What the steps of a way write as a new record.</summary>
     private static IEnumerable<JsonObject> Created(JsonObject way)
         => (way["save"]?["steps"] as JsonArray ?? []).OfType<JsonObject>().Where(step => Str(step["handler"]) == "record.create")
             .Select(step => step["parameters"]).OfType<JsonObject>();
 
-    /// <summary>What a way writes, each with its map (field by field): its action, or the steps of its action.</summary>
     private static IEnumerable<JsonObject> Writes(JsonObject way)
         => way["save"] is not JsonObject save ? [] : (save["steps"] as JsonArray ?? []).Select(step => step?["parameters"]).Prepend(save).OfType<JsonObject>()
             .Where(write => write["map"] is JsonObject);

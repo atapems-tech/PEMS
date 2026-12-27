@@ -6,10 +6,9 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>
-/// The relations, unique indexes and precisions of the entities that have no configuration class of their own, or that several areas share. It runs after
-/// the classes, so what stands here wins. A reference refuses the delete of its row (Restrict) unless the row is a part of the one it points at (Cascade).
-/// </summary>
+/// <summary>The relations, unique indexes and precisions of the entities that have no configuration class of their own, or that several areas share. It runs
+/// after the classes, so what stands here wins. A reference refuses the delete of its row (Restrict) unless the row is a part of the one it points at
+/// (Cascade).</summary>
 internal static class ContextModel
 {
     public static void Apply(ModelBuilder model)
@@ -19,7 +18,7 @@ internal static class ContextModel
 
         model.Entity<RolePermission>().HasIndex(x => new { x.RoleName, x.ModuleName }).IsUnique();
 
-        // SCRUM-1398: the authenticator key and the recovery codes of Identity, and the key of a sign-in elsewhere
+        // The authenticator key and the recovery codes of Identity, and the key of a sign-in elsewhere
         model.Entity<IdentityUserToken<int>>().Property(x => x.Value).IsSecret();
         model.Entity<IdentityUserLogin<int>>().Property(x => x.ProviderKey).IsSecret();
 
@@ -112,11 +111,9 @@ internal static class ContextModel
         model.Entity<Permit>().Restrict(x => x.Equipment, x => x.FunctionalLocation, x => x.WorkOrder,
             x => x.RequestedByEmployee, x => x.PermitIssuerEmployee, x => x.PermitReceiverEmployee);
 
-        // these two belong to the user who signed in, not to an employee
         model.Entity<WebAuthnCredential>().HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 
-    /// <summary>What stands next to a permit: isolation points, gas tests, conflicts of two permits, and the handover of a shift.</summary>
     private static void PermitWork(ModelBuilder model)
     {
         model.Entity<IsolationPoint>().Restrict(x => x.Permit, x => x.Equipment, x => x.Asset, x => x.FunctionalLocation,

@@ -5,10 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق قرارداد AccessControlSeeder: هر ردیف AspNetUserRoles یک RoleAssignment(Direct, Global, بدون تاریخ) متناظر دارد («آینه»).
-/// این سرویس همان قرارداد را در زمان تغییر نقش‌ها (و نه فقط در Startup) حفظ می‌کند. هیچ جدول/سیستم مجوز تازه‌ای نیست.
-/// </summary>
+/// <summary>هر ردیف AspNetUserRoles یک RoleAssignment(Direct, Global, بدون تاریخ) متناظر دارد («آینه»). این سرویس همان قرارداد را در زمان تغییر نقش‌ها (و نه
+/// فقط در Startup) حفظ می‌کند. هیچ جدول/سیستم مجوز تازه‌ای نیست.</summary>
 public class UserRoleAssignmentSynchronizer : IUserRoleAssignmentSynchronizer
 {
     public const string MirrorReason = "IdentityRoleMirror";

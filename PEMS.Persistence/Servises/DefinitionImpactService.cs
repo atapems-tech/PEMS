@@ -6,8 +6,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The read-only impact checks of the definition store (SCRUM-450, 457, 459); see <see cref="IDefinitionImpact"/>.</summary>
-/// <remarks>SCRUM-767: <paramref name="derived"/> knows what the engines derive at run time and nothing stores (<see cref="IDerivedDefinitions"/>); without
+/// <summary>The read-only impact checks of the definition store (459); see <see cref="IDefinitionImpact"/>.</summary>
+/// <remarks><paramref name="derived"/> knows what the engines derive at run time and nothing stores (<see cref="IDerivedDefinitions"/>); without
 /// it such a reference counts as missing.</remarks>
 public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, IDerivedDefinitions? derived = null) : IDefinitionImpact
 {
@@ -30,8 +30,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         var usages = new List<DefinitionUsage>();
         foreach (var x in rows.Where(x => !without.IsRow(x.Kind, x.Key, x.AppKey)))
         {
-            // SCRUM-1316: a container's references are its members': the users are the old definitions inside it that name the target, by their old kind
-            // and key
+            // A container's references are its members': the users are the old definitions inside it that name the target, by their old kind and key
             var members = DefinitionSections.IsContainerKind(x.Kind)
                 ? (await SectionsAsync(ct)).All.Where(h => h.ContainerKind == x.Kind && h.ContainerKey == x.Key && h.ContainerAppKey == x.AppKey).ToList()
                 : new List<HeldDefinition>();
@@ -85,7 +84,6 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     private static DefinitionVersion? OpenDraft(Definition def)
         => def.Versions.Where(v => v.Status is DefinitionStatus.Draft or DefinitionStatus.Validated).OrderByDescending(v => v.VersionNumber).FirstOrDefault();
 
-    /// <summary>The row with <paramref name="version"/> as the payload to publish, against what it is served with now.</summary>
     private async Task<DraftedRow> DraftedAsync(Definition def, DefinitionVersion version, CancellationToken ct)
         => new(def.Kind, def.Key, def.AppKey, version.VersionNumber, def.TitleJson, await CurrentAsync(def, ct), version.PayloadJson, version.ContentHash);
 
@@ -123,10 +121,8 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     private async Task<Definition?> LoadAsync(int id, CancellationToken ct)
         => await db.Definitions.AsNoTracking().Include(d => d.Versions).FirstOrDefaultAsync(d => d.DefinitionId == id, ct);
 
-    /// <summary>
-    /// SCRUM-1316: the payload the definition is served with now: its published version, or, for an old row archived into a stored container, what the
-    /// container holds for it (null when neither).
-    /// </summary>
+    /// <summary>The payload the definition is served with now: its published version, or, for an old row archived into a stored container, what the container
+    /// holds for it (null when neither).</summary>
     private async Task<string?> CurrentAsync(Definition def, CancellationToken ct)
     {
         if (def.Versions.FirstOrDefault(v => v.DefinitionVersionId == def.PublishedVersionId) is { } published) return published.PayloadJson;
@@ -137,12 +133,11 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
 
     private HashSet<(string Kind, string Key)>? _held;
 
-    /// <summary>True when a published container holds (kind, key); asked for every reference, so from a set.</summary>
     private async Task<bool> HeldAsync(string kind, string key, CancellationToken ct)
         => (_held ??= (await SectionsAsync(ct)).All.Select(h => (h.Definition.Kind, h.Definition.Key)).ToHashSet()).Contains((kind, key));
 
-    /// <summary>SCRUM-1316: the published payload of (kind, key) as it is served: a row of its own, else the container that holds it. SCRUM-767: what a
-    /// draft gives or removed comes first.</summary>
+    /// <summary>The published payload of (kind, key) as it is served: a row of its own, else the container that holds it. What a draft gives or removed comes
+    /// first.</summary>
     private async Task<string?> PublishedPayloadAsync(string kind, string key, DraftedDefinitions drafts, CancellationToken ct)
     {
         if (drafts.Find(kind, key) is { } drafted) return drafted.PayloadJson;
@@ -156,8 +151,8 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
     private DefinitionSectionIndex? _sections;
 
     /// <summary>
-    /// A published definition of that kind and key (SCRUM-1241: or a details page its list page holds). SCRUM-1230: a reference-data list may also be an
-    /// inner list of a published bundle (a record type's choice field names the list's own key). SCRUM-767: with <paramref name="drafts"/> published over
+    /// A published definition of that kind and key (or a details page its list page holds). A reference-data list may also be an
+    /// inner list of a published bundle (a record type's choice field names the list's own key). With <paramref name="drafts"/> published over
     /// them, and including what the engines derive at run time.
     /// </summary>
     private async Task<bool> PublishedAsync(string kind, string key, DraftedDefinitions drafts, CancellationToken ct)
@@ -168,16 +163,15 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
         // of that key still is
         if (!(removed && drafts.IsRow(kind, key)) && await db.Definitions.AsNoTracking()
             .AnyAsync(d => d.Kind == kind && d.Key == key && d.PublishedVersionId != null, ct)) return true;
-        // SCRUM-1315: an old key a stored container holds is published through its container (its own row is archived)
+        // An old key a stored container holds is published through its container (its own row is archived)
         if (!removed && await HeldAsync(kind, key, ct)) return true;
         if (RegisteredDefinitions.Has(kind, key)) return true;   // SCRUM-1245: a template or layout the product registers in code
-        // SCRUM-1235: a {recordType}-options data source with no row is derived from the published record type
+        // A {recordType}-options data source with no row is derived from the published record type
         if (DerivedDataSources.RecordTypeOf(kind, key) is { } recordType)
         {
-            // SCRUM-1316: or held by its model
             if (await PublishedPayloadAsync(DerivedDataSources.RecordTypeKind, recordType, drafts, ct) is not null) return true;
         }
-        // SCRUM-1241: a details page may be held by its list page (the details block of page {key} without -details)
+        // A details page may be held by its list page (the details block of page {key} without -details)
         if (kind == "page" && PageDetails.TryListKey(key, out var listKey))
         {
             var list = await PublishedPayloadAsync(kind, listKey, drafts, ct);   // SCRUM-1316: or held by its container
@@ -194,12 +188,12 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
 
     private IReadOnlyList<PublishedDefinition>? _bundles;
 
-    /// <summary>SCRUM-1316: the published reference data, the bundles the containers hold too.</summary>
+    /// <summary>The published reference data, the bundles the containers hold too.</summary>
     private async Task<IReadOnlyList<PublishedDefinition>> BundlesAsync(CancellationToken ct)
         => _bundles ??= await DefinitionStore.PublishedOfKindsAsync(db, await SectionsAsync(ct), ["reference-data"], ct);
 
     /// <summary>
-    /// SCRUM-767: what a container's new payload takes away. Before the containers a publish could not delete a definition, so a removal is never silent:
+    /// What a container's new payload takes away. Before the containers a publish could not delete a definition, so a removal is never silent:
     /// blocked while a definition outside the drafts still uses it (or uses what is derived from it) and nothing else serves it; blocked for a form (its
     /// stored values would have no place, as for a removed field); else a warning. A definition another draft of the set gives has moved: it is compared
     /// with its new payload. A <paramref name="rollback"/> goes back to a version from before a form was added, so there the form nobody uses is a warning:
@@ -275,7 +269,7 @@ public sealed class DefinitionImpactService(PEMSDbContext db, IEnumerable<IDefin
                 $"The {storeKind} '{r.ToKey}' ({r.Role}) "
                     + "does not exist or is not published.", $"{storeKind} «{r.ToKey}» ({r.Role}) وجود ندارد یا منتشر نشده است."));
         }
-        // SCRUM-1316: against what is served now (an archived old row: what its container holds), a container member by member
+        // Against what is served now (an archived old row: what its container holds), a container member by member
         if (await CurrentAsync(def, ct) is { } current)
         {
             items.AddRange(DefinitionMembers.Compatibility(def.Kind, def.Key, current, payloadJson));

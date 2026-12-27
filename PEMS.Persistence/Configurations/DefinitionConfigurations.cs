@@ -3,7 +3,7 @@ using PEMS.Domain.Entities.Definitions;
 
 namespace PEMS.Persistence.Configurations;
 
-/// <summary>Tables of the definition store (SCRUM-434, ADR-0010). Cascading deletes are avoided on purpose: history is never lost silently.</summary>
+/// <summary>Tables of the definition store (ADR-0010). Cascading deletes are avoided on purpose: history is never lost silently.</summary>
 public sealed class DefinitionConfiguration() : Mapping<Definition>(b =>
 {
     b.Length(50, x => x.Kind);
@@ -23,7 +23,6 @@ public sealed class DefinitionVersionConfiguration() : Mapping<DefinitionVersion
     b.Length(256, x => x.CreatedBy, x => x.ValidatedBy, x => x.PublishedBy);
     b.Property(x => x.Revision).IsConcurrencyToken();
     b.HasIndex(x => new { x.DefinitionId, x.VersionNumber }).IsUnique().HasDatabaseName("UX_DefinitionVersions_Definition_Number");
-    // one open draft (Draft or Validated) per definition
     b.HasIndex(x => x.DefinitionId).IsUnique().HasFilter("[Status] IN (0, 1)").HasDatabaseName("UX_DefinitionVersions_OneOpenDraft");
     b.HasIndex(x => x.ContentHash).HasDatabaseName("IX_DefinitionVersions_ContentHash");
     b.HasMany(x => x.References).WithOne(x => x.FromVersion).HasForeignKey(x => x.FromVersionId).OnDelete(DeleteBehavior.Cascade);

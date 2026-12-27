@@ -8,16 +8,13 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>
-/// The definitions of the product as JSON files in the data layer (SCRUM-572, ADR-0014): <c>{folder}/{kind}/{appKey}/{key}.json</c>, each file the envelope
-/// <c>{ kind, key, appKey, version, title: {fa, en}, payload }</c>. Every file is checked at load: the folder and the name agree with the envelope, the
-/// kind is registered and validates the payload, and every translatable text carries both languages. A change to a file is picked up while the application
-/// runs; a file that became invalid keeps its last good version and is listed in <see cref="Problems"/>. A start-up with an invalid file fails when
-/// <see cref="DefinitionFileOptions.FailOnInvalid"/>.
-/// SCRUM-1313: a file of a container kind (<c>model</c>, <c>flow</c>, <c>screen</c>, <c>module</c>) whose payload is sectioned gives every old definition
-/// it holds under its old kind and key, and its own payload in today's flat shape (<see cref="DefinitionSections"/>); each is checked by its old kind. A
-/// kind and key that two files hold is a problem (one owner).
-/// </summary>
+/// <summary>The definitions of the product as JSON files in the data layer (ADR-0014): <c>{folder}/{kind}/{appKey}/{key}.json</c>, each file the envelope
+/// <c>{ kind, key, appKey, version, title: {fa, en}, payload }</c>. Every file is checked at load: the folder and the name agree with the envelope, the kind
+/// is registered and validates the payload, and every translatable text carries both languages. A change to a file is picked up while the application runs; a
+/// file that became invalid keeps its last good version and is listed in <see cref="Problems"/>. A start-up with an invalid file fails when <see
+/// cref="DefinitionFileOptions.FailOnInvalid"/>. A file of a container kind (<c>model</c>, <c>flow</c>, <c>screen</c>, <c>module</c>) whose payload is
+/// sectioned gives every old definition it holds under its old kind and key, and its own payload in today's flat shape (<see cref="DefinitionSections"/>);
+/// each is checked by its old kind. A kind and key that two files hold is a problem (one owner).</summary>
 public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, IDisposable
 {
     private static readonly string[] Languages = ["fa", "en"];
@@ -36,7 +33,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         new(new Dictionary<string, PublishedDefinition>(), [], [], new Dictionary<string, string?>(), new Dictionary<string, IReadOnlyList<string>>());
     private long _generation;
 
-    // SCRUM-1313: Descriptions by key (the seeder ships them); FileKeys: the keys each file gave, so an invalid container keeps its last good definitions
+    // Descriptions by key (the seeder ships them); FileKeys: the keys each file gave, so an invalid container keeps its last good definitions
     private sealed record Snapshot(IReadOnlyDictionary<string, PublishedDefinition> ByKey, IReadOnlyList<PublishedDefinition> All,
         IReadOnlyList<DefinitionFileProblem> Problems,
         IReadOnlyDictionary<string, string?> Descriptions, IReadOnlyDictionary<string, IReadOnlyList<string>> FileKeys);
@@ -61,7 +58,6 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
     public long Generation => Interlocked.Read(ref _generation);
     public event Action? Reloaded;
 
-    // SCRUM-1245: a file wins over the registered definition
     public Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)
         => Task.FromResult(RegisteredDefinitions.Or(_snapshot.ByKey.TryGetValue(KeyOf(appKey, kind, key), out var d) ? d : null, kind, key, appKey));
 
@@ -70,8 +66,8 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
 
     private static string KeyOf(string appKey, string kind, string key) => appKey + "|" + kind + "|" + key;
 
-    /// <summary>SCRUM-1313: the description (TranslatableText JSON) of a loaded definition: its file's, or the held definition's in its container; null
-    /// when it has none.</summary>
+    /// <summary>The description (TranslatableText JSON) of a loaded definition: its file's, or the held definition's in its container; null when it has
+    /// none.</summary>
     public string? DescriptionOf(string kind, string key, string appKey = "core") => _snapshot.Descriptions.GetValueOrDefault(KeyOf(appKey, kind, key));
 
     public void Reload()
@@ -107,7 +103,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
                     }
                 }
             }
-            // a file that is invalid now keeps the last good version of the same key (SCRUM-1313: of every key the file gave)
+            // a file that is invalid now keeps the last good version of the same key (of every key the file gave)
             foreach (var p in problems)
             {
                 IReadOnlyList<string> keys = previous.FileKeys.TryGetValue(p.File, out var given) ? given
@@ -121,7 +117,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
                         if (previous.FileKeys.TryGetValue(p.File, out var kept)) fileKeys[p.File] = kept;
                     }
             }
-            // SCRUM-1417: what a container gives belongs to the module of the container; known once every module is read
+            // What a container gives belongs to the module of the container; known once every module is read
             foreach (var (file, keys) in fileKeys)
                 if (DefinitionSections.IsContainerKind(KindOf(file)))
                     foreach (var key in keys.Where(found.ContainsKey))
@@ -141,7 +137,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         string text;
         try { text = File.ReadAllText(path, Encoding.UTF8); }
         catch (IOException ex) { Bad("", "The file cannot be read: " + ex.Message); return []; }
-        // SCRUM-1313: a container holds many definitions, so its file may be as large as all of them; each held payload is held to the limit below
+        // A container holds many definitions, so its file may be as large as all of them; each held payload is held to the limit below
         if (Encoding.UTF8.GetByteCount(text) > _limits.MaxPayloadBytes && !DefinitionSections.IsContainerKind(KindOf(rel)))
         {
             Bad("", $"The file is larger than {_limits.MaxPayloadBytes} bytes.");
@@ -160,7 +156,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         var parts = rel.Split('/');
         if (parts.Length != 3 || parts[0] != kind || parts[1] != appKey || Path.GetFileNameWithoutExtension(parts[2]) != key)
         { Bad("", $"The path must be {kind}/{appKey}/{key}.json."); return []; }
-        // SCRUM-1313: a container is checked per definition it gives (below); any other file as before
+        // A container is checked per definition it gives (below); any other file as before
         var sectioned = DefinitionSections.IsContainerKind(kind) && root["payload"] is JsonObject sections && DefinitionSections.IsSectioned(kind, sections);
         if (!sectioned && DefinitionSections.IsContainerKind(kind) && Encoding.UTF8.GetByteCount(text) > _limits.MaxPayloadBytes)
         {
@@ -169,7 +165,7 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         }
         var handler = sectioned ? null : KindFor(kind, "/kind", Bad);
         if (!sectioned && handler is null) return [];
-        // SCRUM-1003: never a one-language string
+        // Never a one-language string
         if (root["title"] is not JsonObject) Bad("/title", "title is required as a text in fa and en ({ \"fa\": ..., \"en\": ... }).");
         if (root["payload"] is not JsonObject payload) { Bad("/payload", "payload must be an object."); return []; }
         foreach (var unknown in root.Select(p => p.Key)
@@ -225,13 +221,11 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
 
     private static string Hash(string payloadJson) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payloadJson))).ToLowerInvariant();
 
-    /// <summary>The kind folder of a file path relative to the folder ({kind}/{appKey}/{key}.json).</summary>
     private static string KindOf(string rel) => rel.Split('/')[0];
 
     /// <summary>A translatable text is an object whose keys are all language codes and whose values are all strings: it must carry both product languages,
-    /// not empty. SCRUM-1002: a layout map such as col { "lg": 4 } (numbers) is not a text.</summary>
-    /// <summary>The properties whose object is a map of names, never a translatable text (SCRUM-1026; the same list is NOT_TEXT_SUFFIXES of
-    /// tools/module-guard/guard.py).</summary>
+    /// not empty. A layout map such as col { "lg": 4 } (numbers) is not a text.</summary> <summary>The properties whose object is a map of names, never a
+    /// translatable text (the same list is NOT_TEXT_SUFFIXES of tools/module-guard/guard.py).</summary>
     private static readonly string[] NotText = ["/args", "/optionsArgs", "/options", "/map", "/match", "/values", "/compute", "/defaults", "/where", "/tones"];
 
     private static void CheckTexts(JsonNode? node, string pointer, Action<string, string> bad)
@@ -240,11 +234,9 @@ public sealed class FileDefinitionStore : IDefinitionStore, IDefinitionFiles, ID
         {
             case JsonObject o:
                 // the arguments of an operation (name to source, for example { "id": "field:id" }) and the name maps of the record engine (a createFrom
-                // "map": { "id": "itemId" },
-                // "match", "values" or its short form "compute", "defaults", a fixed "where", the "tones" of a binding) are not a translatable text even
-                // when a name looks like a language code (SCRUM-1026);
-                // SCRUM-1189: nor is anything inside a where (an operator object such as { "ne": "Closed" } or { "lt": "$now" }, the conditions of a "none"
-                // test)
+                // "map": { "id": "itemId" }, "match", "values" or its short form "compute", "defaults", a fixed "where", the "tones" of a binding) are not a
+                // translatable text even when a name looks like a language code; nor is anything inside a where (an operator object such as { "ne": "Closed"
+                // } or { "lt": "$now" }, the conditions of a "none" test)
                 if (o.Count > 0 && !NotText.Any(s => pointer.EndsWith(s, StringComparison.Ordinal)) && !pointer.Contains("/where/", StringComparison.Ordinal)
                     && o.All(p => LanguageKey.IsMatch(p.Key) && p.Value is JsonValue jv && jv.GetValueKind() == JsonValueKind.String))
                 {

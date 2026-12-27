@@ -8,8 +8,8 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Persistence.Definitions;
 
-/// <summary>SCRUM-803: the lists that ship as reference data and where their rows live. SCRUM-1250: the running application reads them from the definition
-/// store (<see cref="ApplyStoredAsync(IServiceProvider, string, CancellationToken)"/>).</summary>
+/// <summary>The lists that ship as reference data and where their rows live. The running application reads them from the definition store (<see
+/// cref="ApplyStoredAsync(IServiceProvider, string, CancellationToken)"/>).</summary>
 public static class ReferenceDataCatalog
 {
     public const string Folder = "reference-data";
@@ -18,10 +18,9 @@ public static class ReferenceDataCatalog
             .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)).Select(l => (l.Key, l.PayloadJson))));
     private static readonly Lazy<IReadOnlyList<string>> Lists = new(() => Ordered(new(Shipped.Value)));
 
-    /// <summary>SCRUM-1348: the shipped lists that name their table, in the order they are applied: a list follows the lists of the tables it names.</summary>
+    /// <summary>The shipped lists that name their table, in the order they are applied: a list follows the lists of the tables it names.</summary>
     public static IReadOnlyList<string> ListKeys => Lists.Value;
 
-    /// <summary>The lists that name their table, with it.</summary>
     private static List<KeyValuePair<string, ReferenceTable>> Tables(IEnumerable<(string Key, string PayloadJson)> lists)
         => lists.Select(l => (l.Key, Table: ReferenceTable.Of(l.PayloadJson))).Where(l => l.Table is not null)
             .Select(l => KeyValuePair.Create(l.Key, l.Table!)).ToList();
@@ -41,11 +40,8 @@ public static class ReferenceDataCatalog
         return ordered;
     }
 
-    /// <summary>
-    /// The payload of a shipped list: definitions-system/reference-data/core/{list}.json, or (SCRUM-1230) the inner list of that key in a bundle file of
-    /// the folder (platform.json).
-    /// SCRUM-1313: or the same definition held in the <c>seed</c> section of a container (<see cref="ShippedDefinitionFiles"/>).
-    /// </summary>
+    /// <summary>The payload of a shipped list: definitions-system/reference-data/core/{list}.json, or the inner list of that key in a bundle file of the
+    /// folder (platform.json). Or the same definition held in the <c>seed</c> section of a container (<see cref="ShippedDefinitionFiles"/>).</summary>
     public static string LoadPayload(string list, string? folder = null)
     {
         var root = folder ?? Path.Combine(AppContext.BaseDirectory, "definitions-system");
@@ -59,12 +55,10 @@ public static class ReferenceDataCatalog
         throw new FileNotFoundException($"The reference data definition '{list}' is not shipped.", path);
     }
 
-    /// <summary>
-    /// SCRUM-1230: the published lists, one entry per list key. A bundle gives one entry per inner list under the inner key (the ListKey its rows are
-    /// remembered under), so moving lists into a bundle changes no stored state. A stored single-list definition whose key a bundle also carries is an old
-    /// copy (the shipper does not retire a definition whose file is gone): an untouched system copy is skipped, a customized or customer copy wins over the
-    /// bundle's list, as any customized definition does, and is reported.
-    /// </summary>
+    /// <summary>The published lists, one entry per list key. A bundle gives one entry per inner list under the inner key (the ListKey its rows are remembered
+    /// under), so moving lists into a bundle changes no stored state. A stored single-list definition whose key a bundle also carries is an old copy (the
+    /// shipper does not retire a definition whose file is gone): an untouched system copy is skipped, a customized or customer copy wins over the bundle's
+    /// list, as any customized definition does, and is reported.</summary>
     public static async Task<IReadOnlyList<PublishedDefinition>> EffectiveAsync(PEMSDbContext db, IReadOnlyList<PublishedDefinition> published,
         List<string> problems, CancellationToken ct = default)
     {
@@ -84,12 +78,10 @@ public static class ReferenceDataCatalog
         return singles.Where(d => !bundledKeys.Contains(d.Key) || kept.Contains(d.Key)).Concat(bundled.Where(l => !kept.Contains(l.Key))).ToList();
     }
 
-    /// <summary>
-    /// SCRUM-1250 (N9): applies the list the definition store publishes to its table: what an install runs for a list (the shipped definitions are stored
-    /// before the seeders run) and what follows a publish or an undo. The rules of the rows are the same whoever changed the list. A list the store does
-    /// not hold is read from the shipped file, as before. A stored list that cannot be applied is reported and leaves its table as it is; it never stops
-    /// the start. Returns what was not applied.
-    /// </summary>
+    /// <summary>Applies the list the definition store publishes to its table: what an install runs for a list (the shipped definitions are stored before the
+    /// seeders run) and what follows a publish or an undo. The rules of the rows are the same whoever changed the list. A list the store does not hold is
+    /// read from the shipped file, as before. A stored list that cannot be applied is reported and leaves its table as it is; it never stops the start.
+    /// Returns what was not applied.</summary>
     public static async Task<IReadOnlyList<string>> ApplyStoredAsync(IServiceProvider services, string list, CancellationToken ct = default)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -107,8 +99,8 @@ public static class ReferenceDataCatalog
         }
     }
 
-    /// <summary>SCRUM-1250 (N9): every list that names a table, at the start and after a publish or an undo of reference data: the shipped ones and
-    /// (SCRUM-1455) the ones an administrator added.</summary>
+    /// <summary>Every list that names a table, at the start and after a publish or an undo of reference data: the shipped ones and the ones an administrator
+    /// added.</summary>
     public static async Task<IReadOnlyList<string>> ApplyStoredAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var problems = new List<string>();
@@ -131,7 +123,7 @@ public static class ReferenceDataCatalog
     public static Task<ReferenceDataApplyResult> ApplyAsync(PEMSDbContext db, string list, string? folder = null, CancellationToken ct = default)
         => ApplyPayloadAsync(db, list, LoadPayload(list, folder), ct);
 
-    /// <summary>SCRUM-1348: the list names its table; a customized copy from before that input takes the table of the shipped list.</summary>
+    /// <summary>The list names its table; a customized copy from before that input takes the table of the shipped list.</summary>
     private static async Task<ReferenceDataApplyResult> ApplyPayloadAsync(PEMSDbContext db, string list, string payload, CancellationToken ct)
     {
         var table = ReferenceTable.Of(payload) ?? ReferenceTable.Of(LoadPayload(list))

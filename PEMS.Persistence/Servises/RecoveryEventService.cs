@@ -71,8 +71,6 @@ public class RecoveryEventService : IRecoveryEventService
             throw new InvalidOperationException(T("حسابی که باید بازیابی شود حساب مدیر نیست.", "Recovery target is not an administrator account."));
         }
 
-        // ۱) ابطال نشست‌ها پیش از ثبت موفقیت: SecurityStampValidator همه‌ی کوکی‌ها (از جمله «مرا به خاطر بسپار») را در بازه‌ی بعدی بررسی (حداکثر ۱ دقیقه)
-        // رد می‌کند.
         var revoke = await _users.UpdateSecurityStampAsync(target);
         if (!revoke.Succeeded)
         {
@@ -80,18 +78,15 @@ public class RecoveryEventService : IRecoveryEventService
             throw new InvalidOperationException(T("نشست‌های حساب بازیابی‌شده بسته نشد.", "Could not revoke the sessions of the recovered account."));
         }
 
-        // ۲) رکورد ممیزی (اجباری: اگر ذخیره نشود، استثنا به فراخواننده می‌رسد)
         var ev = NewEvent(attempt with { TargetUserName = target.UserName }, RecoveryResults.Success, null);
         _ctx.SecurityEvents.Add(ev);
         await _ctx.SaveChangesAsync(ct);
 
-        // ۳) اعلان به همه‌ی مدیران فعال (بهترین‌تلاش)
         string Method(string language) => Label(ev.Method).Resolve(CultureInfo.GetCultureInfo(language));
         var notified = await NotifyAdminsAsync(ev, TranslatableText.Of(("en", "Recovery of an administrator account"), ("fa", "بازیابی حساب مدیر")),
             TranslatableText.Of(("en", $"The administrator account \"{ev.TargetUserName}\" was recovered ({Method("en")}) and all its sessions were closed."),
                 ("fa", $"حساب مدیر «{ev.TargetUserName}» با روش «{Method("fa")}» بازیابی شد و همه‌ی نشست‌های آن بسته شد.")), SecurityEventsUrl, ct);
 
-        // ۴) لاگ ساخت‌یافته (مبنای ارسال به SIEM در SCRUM-212)
         _log.LogInformation(
             "SecurityEvent {EventType} {Result} method={Method} actor={Actor} target={Target} ip={Ip} id={EventId}",
             ev.EventType, ev.Result, ev.Method, ev.ActorUserName ?? "-", ev.TargetUserName ?? "-", ev.IpAddress ?? "-", ev.SecurityEventId);

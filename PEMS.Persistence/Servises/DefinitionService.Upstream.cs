@@ -42,7 +42,6 @@ public sealed partial class DefinitionService
         return null;
     }
 
-    /// <summary>Leaf-level structural difference between two JSON values: objects by property, arrays by index.</summary>
     internal static void DiffNode(string pointer, JsonNode? published, JsonNode? shipped, List<DefinitionDiffEntry> into, int cap)
     {
         if (into.Count >= cap) return;

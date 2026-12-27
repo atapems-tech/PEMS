@@ -10,7 +10,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>پیاده‌سازی <see cref="IBreakGlassService"/> (SCRUM-356): پنجره‌ی ۱۵ دقیقه‌ای فایل درخواست + توکن اختیاری فروشنده.</summary>
+/// <summary>پیاده‌سازی <see cref="IBreakGlassService"/>: پنجره‌ی ۱۵ دقیقه‌ای فایل درخواست + توکن اختیاری فروشنده.</summary>
 public class BreakGlassService : IBreakGlassService
 {
     /// <summary>نام نمایشی انجام‌دهنده در ممیزی: اپراتوری که به سیستم فایل سرور دسترسی دارد (کاربر واردشده‌ای وجود ندارد).</summary>
@@ -141,7 +141,6 @@ public class BreakGlassService : IBreakGlassService
             try
             {
                 Directory.CreateDirectory(_options.RequestFolder);
-                // CreateNew: اگر نشانگر هم‌زمان ساخته شده باشد شکست می‌خورد
                 using var _ = new FileStream(UsedMarkerPath(token!.Jti), FileMode.CreateNew, FileAccess.Write);
                 return true;
             }
