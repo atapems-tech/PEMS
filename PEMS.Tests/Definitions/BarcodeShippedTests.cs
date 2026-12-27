@@ -53,7 +53,7 @@ public sealed class BarcodeShippedTests
     [Theory]
     [InlineData(null, false, "BARCODE_INVALID", "")]
     [InlineData("NOPE", false, "BARCODE_NOT_FOUND", "")]
-    [InlineData("PEMS-BR-1", true, "", "/Equipment/Details/5")]
+    [InlineData("PEMS-BR-1", true, "", "/p/equipment-passport?id=5")]
     [InlineData("PEMS-BR-2", false, "BARCODE_DISABLED", "")]
     [InlineData("PEMS-BR-3", false, "BARCODE_REVOKED", "")]
     [InlineData("PEMS-BR-4", false, "BARCODE_REVOKED", "")]

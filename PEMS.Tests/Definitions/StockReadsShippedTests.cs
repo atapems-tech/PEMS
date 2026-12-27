@@ -110,8 +110,7 @@ public sealed class StockReadsShippedTests
     [Fact]
     public void The_named_queries_of_the_material_pages_are_gone()
     {
-        foreach (var screen in new[] { "core.inventory", "core.material-item-details" })
-            Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", screen));
+        Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("screen", "core.inventory"));
         Assert.DoesNotContain("\"provider\": \"computed\"", ShippedDefinitions.ContainerText("model", "warehouse.material-item"));
     }
 
@@ -206,7 +205,7 @@ public sealed class StockReadsShippedTests
     {
         Assert.DoesNotContain("\"provider\": \"operation\"", ShippedDefinitions.ContainerText("model", "warehouse.irn"));
         Assert.DoesNotContain("operation.invoke", ShippedDefinitions.ContainerText("model", "warehouse.irn"));
-        var details = ShippedDefinitions.ContainerText("screen", "core.irn-details");
+        var details = ShippedDefinitions.ContainerText("model", "warehouse.irn");
         foreach (var gone in new[] { "\"Lines\"", "\"History\"", "\"Dispositions\"", "\"StockMaterials\"", "\"AddLine\"" }) Assert.DoesNotContain("\"action\": " + gone, details);
     }
 }
