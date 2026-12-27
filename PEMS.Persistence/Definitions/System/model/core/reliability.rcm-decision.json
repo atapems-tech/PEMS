@@ -116,18 +116,15 @@
               "as": "draft",
               "handler": "values.compute",
               "values": { "state": "step:analysis.state", "status": "step:open.status" },
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.state != 'draft'",
-                    "message": {
-                      "en": "Cannot add decisions to an RCM analysis with status '{status}'. Only DRAFT analyses are editable.",
-                      "fa": "به تحلیل RCM با وضعیت «{status}» نمی‌توان تصمیم افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
-                    }
+              "refuse": [
+                {
+                  "when": "values.state != 'draft'",
+                  "message": {
+                    "en": "Cannot add decisions to an RCM analysis with status '{status}'. Only DRAFT analyses are editable.",
+                    "fa": "به تحلیل RCM با وضعیت «{status}» نمی‌توان تصمیم افزود؛ فقط تحلیل پیش‌نویس قابل ویرایش است."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              }
+                }
+              ]
             },
             {
               "as": "new",

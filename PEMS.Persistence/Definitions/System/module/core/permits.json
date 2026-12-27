@@ -14,16 +14,13 @@
       "allowed-by-the-permit-rules": {
         "as": "allowed",
         "handler": "values.compute",
-        "parameters": {
-          "refuse": [
-            {
-              "when": "isEmpty(values.failed)",
-              "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-            },
-            { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-          ],
-          "values": { "ok": "true" }
-        },
+        "refuse": [
+          {
+            "when": "isEmpty(values.failed)",
+            "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
+          },
+          { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
+        ],
         "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
       },
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
@@ -188,10 +185,6 @@
         }
       }
     },
-    "settings": {
-      "linkTargets": {
-        "permits.permit-approval": "/p/permit-details?id={id}"
-      }
-    }
+    "settings": { "linkTargets": { "permits.permit-approval": "/p/permit-details?id={id}" } }
   }
 }

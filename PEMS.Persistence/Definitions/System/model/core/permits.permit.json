@@ -101,19 +101,16 @@
       "permit-in-review": {
         "as": "review",
         "handler": "values.compute",
-        "parameters": {
-          "refuse": [
-            {
-              "when": "values.state != 'under-review'",
-              "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
-            },
-            {
-              "when": "values.chain != 'Running'",
-              "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
-            }
-          ],
-          "values": { "ok": "true" }
-        },
+        "refuse": [
+          {
+            "when": "values.state != 'under-review'",
+            "message": { "fa": "این Permit در وضعیت «UnderReview» نیست (وضعیت فعلی: «{status}»).", "en": "This permit is not in \"UnderReview\" (now: \"{status}\")." }
+          },
+          {
+            "when": "values.chain != 'Running'",
+            "message": { "fa": "زنجیره‌ی تایید فعالی برای این Permit یافت نشد.", "en": "No running approval chain was found for this permit." }
+          }
+        ],
         "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
       },
       "permit-id": { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }
@@ -555,15 +552,12 @@
             {
               "as": "period",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "not isEmpty(values.from) and not isEmpty(values.to) and replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')",
-                    "message": { "fa": "تاریخ پایان اعتبار نمی‌تواند قبل از تاریخ شروع باشد.", "en": "The end of the validity cannot be before its start." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
+              "refuse": [
+                {
+                  "when": "not isEmpty(values.from) and not isEmpty(values.to) and replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')",
+                  "message": { "fa": "تاریخ پایان اعتبار نمی‌تواند قبل از تاریخ شروع باشد.", "en": "The end of the validity cannot be before its start." }
+                }
+              ],
               "values": { "from": "field:validFrom", "to": "field:validTo" }
             },
             {
@@ -652,15 +646,12 @@
             {
               "as": "given",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(trim(coalesce(values.reason, '')))",
-                    "message": { "fa": "دلیل Emergency Override الزامی است.", "en": "The reason of the emergency override is required." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
+              "refuse": [
+                {
+                  "when": "isEmpty(trim(coalesce(values.reason, '')))",
+                  "message": { "fa": "دلیل Emergency Override الزامی است.", "en": "The reason of the emergency override is required." }
+                }
+              ],
               "values": { "reason": "field:reason" }
             },
             {
@@ -674,25 +665,22 @@
             {
               "as": "fit",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "not (values.state in ['issued', 'suspended'])",
-                    "message": {
-                      "fa": "وضعیت «{status}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد.",
-                      "en": "The status \"{status}\" does not allow an emergency override either: it must be Issued or Suspended."
-                    }
-                  },
-                  {
-                    "when": "not isEmpty(values.validto) and values.validto < now()",
-                    "message": {
-                      "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد.",
-                      "en": "The permit has expired: an emergency override cannot pass over that."
-                    }
+              "refuse": [
+                {
+                  "when": "not (values.state in ['issued', 'suspended'])",
+                  "message": {
+                    "fa": "وضعیت «{status}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد.",
+                    "en": "The status \"{status}\" does not allow an emergency override either: it must be Issued or Suspended."
                   }
-                ],
-                "values": { "ok": "true" }
-              },
+                },
+                {
+                  "when": "not isEmpty(values.validto) and values.validto < now()",
+                  "message": {
+                    "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد.",
+                    "en": "The permit has expired: an emergency override cannot pass over that."
+                  }
+                }
+              ],
               "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "validto": "step:permit.valid-to" }
             },
             {
@@ -778,10 +766,7 @@
             {
               "as": "eligible",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "values.failed != '0'", "message": { "fa": "دروازه اجرا: مسدود — {text}", "en": "Execution Gate: BLOCKED — {text}" } }],
-                "values": { "ok": "true" }
-              },
+              "refuse": [{ "when": "values.failed != '0'", "message": { "fa": "دروازه اجرا: مسدود — {text}", "en": "Execution Gate: BLOCKED — {text}" } }],
               "values": { "failed": "step:gate.failed", "text": "step:gate.text" }
             }
           ]
@@ -1390,22 +1375,19 @@
               {
                 "as": "next",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.state in ['issued', 'suspended']",
-                      "message": {
-                        "fa": "گذار به Active باید از طریق Execution Gate (Start Work) انجام شود.",
-                        "en": "The step to Active is taken by the execution gate (Start Work)."
-                      }
-                    },
-                    {
-                      "when": "not (values.state in ['draft', 'approved'])",
-                      "message": { "fa": "این Permit در وضعیت نهایی است.", "en": "This permit is in a final status." }
+                "refuse": [
+                  {
+                    "when": "values.state in ['issued', 'suspended']",
+                    "message": {
+                      "fa": "گذار به Active باید از طریق Execution Gate (Start Work) انجام شود.",
+                      "en": "The step to Active is taken by the execution gate (Start Work)."
                     }
-                  ],
-                  "values": { "ok": "true" }
-                },
+                  },
+                  {
+                    "when": "not (values.state in ['draft', 'approved'])",
+                    "message": { "fa": "این Permit در وضعیت نهایی است.", "en": "This permit is in a final status." }
+                  }
+                ],
                 "values": { "state": "step:permit.state" }
               },
               {
@@ -1434,18 +1416,15 @@
               {
                 "as": "ready",
                 "handler": "values.compute",
-                "parameters": {
-                  "refuse": [
-                    {
-                      "when": "values.state != 'submitted'",
-                      "message": {
-                        "fa": "فقط از وضعیت «Submitted» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»).",
-                        "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\")."
-                      }
+                "refuse": [
+                  {
+                    "when": "values.state != 'submitted'",
+                    "message": {
+                      "fa": "فقط از وضعیت «Submitted» می‌توان زنجیره‌ی تایید را شروع کرد (وضعیت فعلی: «{status}»).",
+                      "en": "The approval chain starts only from \"Submitted\" (now: \"{status}\")."
                     }
-                  ],
-                  "values": { "ok": "true" }
-                },
+                  }
+                ],
                 "values": { "state": "step:permit.state", "status": "step:permit.state.stored" }
               },
               { "as": "move", "handler": "workflow.transition", "permission": "Permit.Submit", "values": { "transition": "literal:send-for-approval" } },

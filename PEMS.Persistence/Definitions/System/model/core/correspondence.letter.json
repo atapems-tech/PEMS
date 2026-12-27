@@ -920,7 +920,11 @@
         "width": 105,
         "buttons": [{ "key": "open", "url": "/p/letter-details?id={id}", "method": null }],
         "buttonsWidth": 100,
-        "args": { "id": "letter-my-referrals", "texts": { "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" } }, "density": "comfortable" },
+        "args": {
+          "id": "letter-my-referrals",
+          "texts": { "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" } },
+          "density": "comfortable"
+        },
         "parts": { "content": [{ "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "key": "letter-my-referrals",
@@ -3138,10 +3142,7 @@
             {
               "as": "ready",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "isEmpty(values.category)", "message": { "fa": "نوع نامه را انتخاب کنید.", "en": "Choose a category." } }],
-                "values": { "ok": "'true'" }
-              },
+              "refuse": [{ "when": "isEmpty(values.category)", "message": { "fa": "نوع نامه را انتخاب کنید.", "en": "Choose a category." } }],
               "values": { "category": "step:check.v.category" }
             },
             { "use": "compose-store" },

@@ -226,18 +226,15 @@
             {
               "as": "one",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "values.found == 'true'",
-                    "message": {
-                      "en": "This equipment already has an open assessment (DRAFT/UNDER_REVIEW).",
-                      "fa": "یک ارزیابی باز (DRAFT/UNDER_REVIEW) از قبل برای این تجهیز وجود دارد."
-                    }
+              "refuse": [
+                {
+                  "when": "values.found == 'true'",
+                  "message": {
+                    "en": "This equipment already has an open assessment (DRAFT/UNDER_REVIEW).",
+                    "fa": "یک ارزیابی باز (DRAFT/UNDER_REVIEW) از قبل برای این تجهیز وجود دارد."
                   }
-                ],
-                "values": { "ok": "'true'" }
-              },
+                }
+              ],
               "values": { "found": "step:open.found" }
             },
             {

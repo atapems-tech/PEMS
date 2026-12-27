@@ -319,15 +319,12 @@
             {
               "as": "own",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "number(values.permit) != number(values.posted)",
-                    "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
+              "refuse": [
+                {
+                  "when": "number(values.permit) != number(values.posted)",
+                  "message": { "fa": "این تست گاز متعلق به این Permit نیست.", "en": "This gas test does not belong to this permit." }
+                }
+              ],
               "values": { "permit": "step:test.permit", "posted": "field:permitId" }
             }
           ]

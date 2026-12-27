@@ -20,15 +20,12 @@
       "conflict-of-this-permit": {
         "as": "own",
         "handler": "values.compute",
-        "parameters": {
-          "refuse": [
-            {
-              "when": "number(values.a) != number(values.posted) and number(values.b) != number(values.posted)",
-              "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
-            }
-          ],
-          "values": { "ok": "true" }
-        },
+        "refuse": [
+          {
+            "when": "number(values.a) != number(values.posted) and number(values.b) != number(values.posted)",
+            "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
+          }
+        ],
         "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
       },
       "the-conflict": {
@@ -146,15 +143,12 @@
             {
               "as": "given",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(trim(coalesce(values.text, '')))",
-                    "message": { "fa": "دلیل پذیرش ریسک الزامی است.", "en": "The justification of the accepted risk is required." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
+              "refuse": [
+                {
+                  "when": "isEmpty(trim(coalesce(values.text, '')))",
+                  "message": { "fa": "دلیل پذیرش ریسک الزامی است.", "en": "The justification of the accepted risk is required." }
+                }
+              ],
               "values": { "text": "field:justification" }
             },
             { "use": "the-conflict", "permission": "Simops.AcceptRisk" },
@@ -192,10 +186,7 @@
             {
               "as": "two",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "number(values.a) == number(values.b)", "message": { "fa": "دو Permit باید متفاوت باشند.", "en": "The two permits must differ." } }],
-                "values": { "ok": "true" }
-              },
+              "refuse": [{ "when": "number(values.a) == number(values.b)", "message": { "fa": "دو Permit باید متفاوت باشند.", "en": "The two permits must differ." } }],
               "values": { "a": "field:permitId", "b": "field:otherPermitId" }
             },
             { "use": "permit-of-the-pair" },
@@ -280,10 +271,7 @@
             {
               "as": "given",
               "handler": "values.compute",
-              "parameters": {
-                "refuse": [{ "when": "isEmpty(trim(coalesce(values.text, '')))", "message": { "fa": "توضیح رفع تعارض الزامی است.", "en": "The resolution notes are required." } }],
-                "values": { "ok": "true" }
-              },
+              "refuse": [{ "when": "isEmpty(trim(coalesce(values.text, '')))", "message": { "fa": "توضیح رفع تعارض الزامی است.", "en": "The resolution notes are required." } }],
               "values": { "text": "field:resolutionNotes" }
             },
             { "use": "the-conflict", "permission": "Simops.Resolve" },
