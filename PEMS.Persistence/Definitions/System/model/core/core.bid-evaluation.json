@@ -51,12 +51,6 @@
       },
       { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "multiline": true },
       { "slug": "evaluation-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی", "en": "Evaluated" }, "default": "$now" }
-    ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
-      "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
-    }
+    ]
   }
 }

@@ -28,15 +28,7 @@
         "target": "warehouse.store-requisition",
         "required": true
       },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "fa": "متریال", "en": "Material" },
-        "required": true,
-        "target": "supply.material-part",
-        "targetLabel": "{material-code} - {description}",
-        "labelWith": "model"
-      },
+      { "slug": "material-item", "use": "warehouse.material" },
       { "scale": 3, "slug": "requested-quantity", "type": "decimal", "title": { "fa": "مقدار درخواستی", "en": "Requested quantity" }, "required": true },
       { "scale": 3, "slug": "approved-quantity", "type": "decimal", "title": { "fa": "مقدار تأییدشده", "en": "Approved quantity" } },
       { "scale": 3, "slug": "issued-quantity", "type": "decimal", "title": { "fa": "مقدار تحویل‌شده", "en": "Issued quantity" }, "default": 0 },
@@ -69,7 +61,6 @@
         }
       ]
     },
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] } },
     "list": {
       "store-requisition-lines": {
         "title": { "en": "Lines", "fa": "اقلام" },
@@ -115,7 +106,7 @@
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "use": "warehouse.line-id" },
           { "name": "quantity", "kind": "number", "label": { "en": "Quantity to issue", "fa": "مقدار تحویل" }, "required": true },
           { "name": "reason", "maxLength": 500 }
         ]
@@ -125,7 +116,7 @@
         "columns": 1,
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "required": true },
-          { "name": "lineId", "kind": "number", "label": { "en": "Line id", "fa": "شناسه‌ی قلم" }, "required": true },
+          { "use": "warehouse.line-id" },
           { "field": "approved-quantity", "name": "approved", "required": true }
         ]
       },
@@ -139,25 +130,25 @@
           "success": { "fa": "ردیف افزوده شد.", "en": "The line was added." },
           "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
           "handler": "record.create",
-          "map": { "storeRequisitionId": "store-requisition", "materialItemId": "material-item", "requestedQuantity": "requested-quantity" }
+          "map": ["storeRequisitionId", "materialItemId", "requestedQuantity"]
         },
         "fields": [
           { "field": "store-requisition", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "optionsFrom": null },
           { "field": "material-item", "label": { "en": "Material", "fa": "ماده" }, "optionsFrom": "store-requisition-materials", "searched": true },
           { "field": "requested-quantity", "label": { "en": "Quantity", "fa": "مقدار" } }
-        ]
-      }
-    },
-    "sources": {
-      "store-requisition-materials": {
-        "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
-        "permission": "StoreRequisition.View",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "warehouse.material-item",
-        "label": "{material-code} - {description}",
-        "order": "material-code",
-        "where": { "is-stock-item": true }
+        ],
+        "reads": {
+          "store-requisition-materials": {
+            "title": { "fa": "متریال‌های انباری", "en": "Stock materials" },
+            "permission": "StoreRequisition.View",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "warehouse.material-item",
+            "label": "{material-code} - {description}",
+            "order": "material-code",
+            "where": { "is-stock-item": true }
+          }
+        }
       }
     }
   }

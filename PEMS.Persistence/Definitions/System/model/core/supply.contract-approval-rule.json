@@ -97,17 +97,10 @@
         "rows": {
           "title": { "en": "Contract approval authority rows", "fa": "ردیف‌های اختیار تأیید قرارداد" },
           "description": { "en": "The rows of the contract approval authority grid", "fa": "ردیف‌های جدول اختیار تأیید قرارداد" },
-          "fields": ["priority", "min-value", "max-value", "criticality-class", "approver-role", "description", "is-active"],
-          "as": {
-            "minValue": "min-value",
-            "maxValue": "max-value",
-            "criticalityClass": "criticality-class",
-            "requiredApproverRole": "approver-role",
-            "isActive": "is-active",
-            "contractApprovalAuthorityRuleId": "id"
-          },
+          "fields": ["priority", "minValue", "maxValue", "criticalityClass", "approver-role", "description", "isActive"],
           "search": ["approver-role", "description"],
-          "sort": ["priority", "-id"]
+          "sort": ["priority", "-id"],
+          "as": { "requiredApproverRole": "approver-role", "contractApprovalAuthorityRuleId": "id" }
         },
         "actions": {
           "contract-approval-authority-toggle": {

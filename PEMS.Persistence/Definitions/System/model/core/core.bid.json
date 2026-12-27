@@ -74,10 +74,7 @@
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
-      "gates": {
-        "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approve": { "permission": "Tender.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      },
+      "gates": { "use": "supply.tender-gates" },
       "grants": [{ "permission": "ProcurementPackage.View", "fields": ["bid-number"] }]
     },
     "list": {
@@ -126,16 +123,7 @@
         "rows": {
           "title": { "fa": "پیشنهادهای مناقصه", "en": "Tender bids" },
           "permission": "Tender.View",
-          "fields": [
-            "id",
-            "bid-number",
-            "bid-status",
-            "original-value",
-            "negotiated-value",
-            "currency",
-            { "name": "vendor", "hidden": true },
-            { "name": "tender", "hidden": true }
-          ],
+          "fields": ["id", "bidNumber", "bid-status", "originalValue", "negotiatedValue", "currency", { "name": "vendor", "hidden": true }, { "name": "tender", "hidden": true }],
           "where": { "tender": "param:id" },
           "sort": ["id"],
           "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
@@ -152,7 +140,7 @@
             { "name": "canApproveNegotiation", "expression": "row.tenderStatus == 'Closed' and row.waiting > 0" },
             { "name": "canSelectWinner", "expression": "row.tenderStatus == 'Closed' and row.technicalPassed > 0 and row.commercialPassed > 0" }
           ],
-          "as": { "bidNumber": "bid-number", "status": "bid-status", "originalValue": "original-value", "negotiatedValue": "negotiated-value" }
+          "as": { "status": "bid-status" }
         }
       }
     },
@@ -259,17 +247,7 @@
             {
               "as": "bid",
               "handler": "record.create",
-              "parameters": {
-                "gate": "edit",
-                "map": {
-                  "tenderId": "tender",
-                  "vendorId": "vendor",
-                  "originalValue": "original-value",
-                  "currency": "currency",
-                  "technicalSubmissionReference": "technical-submission-reference",
-                  "commercialSubmissionReference": "commercial-submission-reference"
-                }
-              }
+              "parameters": { "gate": "edit", "map": ["tenderId", "vendorId", "originalValue", "currency", "technicalSubmissionReference", "commercialSubmissionReference"] }
             }
           ]
         },

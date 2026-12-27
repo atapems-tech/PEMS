@@ -47,6 +47,17 @@
           }
         ],
         "map": { "toPosition": "position", "toEmployee": "employee", "primary": "is-primary", "type": "assignment-type", "notes": "notes" }
+      },
+      "issue": {
+        "roles": ["SystemAdmin"],
+        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
+        "sort": ["id"],
+        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
+        "computed": [
+          { "name": "severity", "expression": "'{severity}'" },
+          { "name": "code", "expression": "'{code}'" },
+          { "name": "message", "expression": "'{code}'", "texts": { "{code}": "{message}" } }
+        ]
       }
     },
     "storage": {
@@ -60,15 +71,7 @@
     },
     "fields": [
       { "slug": "position", "type": "lookup", "target": "organization.position", "required": true },
-      {
-        "slug": "employee",
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "required": true,
-        "mustExist": { "message": { "en": "Employee not found.", "fa": "کارمند یافت نشد." } }
-      },
+      { "slug": "employee", "use": "organization.employee" },
       { "slug": "start-date", "type": "datetime", "required": true, "default": "$now" },
       { "slug": "end-date", "type": "datetime" },
       { "slug": "is-primary", "type": "bool", "title": { "en": "Primary position", "fa": "سمت اصلی" } },
@@ -143,15 +146,7 @@
                     "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
                   }
                 ],
-                "map": {
-                  "positionId": "position",
-                  "employeeId": "employee",
-                  "primary": "is-primary",
-                  "type": "assignment-type",
-                  "startDate": "start-date",
-                  "endDate": "end-date",
-                  "notes": "notes"
-                }
+                "map": ["positionId", "employeeId", "startDate", "endDate", "notes", { "primary": "is-primary", "type": "assignment-type" }]
               },
               "values": {
                 "id": "literal:",
@@ -209,7 +204,7 @@
                     "message": { "en": "The employee already has an active primary position.", "fa": "کارمند هم‌اکنون یک سمت اصلیِ فعال دارد." }
                   }
                 ],
-                "map": { "primary": "is-primary", "type": "assignment-type", "startDate": "start-date", "endDate": "end-date" }
+                "map": ["startDate", "endDate", { "primary": "is-primary", "type": "assignment-type" }]
               },
               "values": {
                 "id": "step:current.id",
@@ -225,11 +220,10 @@
           "organization-assignment-of": {
             "title": { "en": "The assignment of a position", "fa": "تخصیص یک سمت" },
             "roles": ["SystemAdmin"],
-            "fields": ["id", "is-primary", "start-date", "end-date"],
+            "fields": ["id", "isPrimary", "start-date", "end-date"],
             "where": { "position": "param:id", "is-active": true },
             "sort": ["id"],
             "limit": 1,
-            "as": { "isPrimary": "is-primary" },
             "computed": [
               { "name": "startDate", "expression": "left(text(row['start-date']), 10)" },
               { "name": "endDate", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
@@ -292,7 +286,7 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "field": "position", "label": { "en": "Position id", "fa": "شناسه سمت" }, "kind": "number", "optionsFrom": null },
-          { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          { "use": "organization.team-id" },
           { "field": "employee", "optionsFrom": "team-employees", "searched": true },
           { "field": "notes", "label": { "en": "Notes", "fa": "یادداشت" }, "span": 2 }
         ]
@@ -351,7 +345,7 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "name": "fromPositionId", "kind": "number", "label": { "en": "From position id", "fa": "از سمت" }, "required": true },
-          { "name": "returnTeamId", "kind": "number", "label": { "en": "Team id", "fa": "شناسه تیم" }, "required": true },
+          { "use": "organization.team-id" },
           {
             "name": "toPositionId",
             "kind": "select",
@@ -367,11 +361,10 @@
       "organization-issue-assignment-expired": {
         "title": { "en": "Organization check: assignment-expired", "fa": "کنترل سازمان: انتصاب پایان‌یافته" },
         "roles": ["SystemAdmin"],
-        "fields": ["id", "position", "employee", "start-date", "end-date"],
+        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
         "where": { "is-active": true, "$expr": "row['end-date'] != null and row['end-date'] < now()" },
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
-        "as": { "positionId": "position" },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
           { "name": "code", "expression": "'ASSIGNMENT_EXPIRED'" },
@@ -386,10 +379,9 @@
       "organization-issue-assignment-early": {
         "title": { "en": "Organization check: assignment-early", "fa": "کنترل سازمان: انتصاب زودهنگام" },
         "roles": ["SystemAdmin"],
-        "fields": ["id", "position", "employee", "start-date", "end-date"],
+        "fields": ["id", "positionId", "employee", "start-date", "end-date"],
         "sort": ["id"],
         "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
-        "as": { "positionId": "position" },
         "where": { "is-active": true, "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
         "computed": [
           { "name": "severity", "expression": "'P3'" },
@@ -404,48 +396,28 @@
       },
       "organization-issue-holder-inactive": {
         "title": { "en": "Organization check: holder-inactive", "fa": "کنترل سازمان: دارنده‌ی غیرفعال" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "position", "employee", "start-date", "end-date"],
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
-        "as": { "positionId": "position" },
+        "use": "issue",
+        "with": { "severity": "P1", "code": "HOLDER_EMPLOYEE_INACTIVE", "message": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } },
         "where": {
           "is-active": true,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
           "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
-        },
-        "computed": [
-          { "name": "severity", "expression": "'P1'" },
-          { "name": "code", "expression": "'HOLDER_EMPLOYEE_INACTIVE'" },
-          {
-            "name": "message",
-            "expression": "'HOLDER_EMPLOYEE_INACTIVE'",
-            "texts": { "HOLDER_EMPLOYEE_INACTIVE": { "en": "Holder {holder} is inactive.", "fa": "دارنده‌ی سمت، {holder}، غیرفعال است." } }
-          }
-        ]
+        }
       },
       "organization-issue-primary-inactive": {
         "title": { "en": "Organization check: primary-inactive", "fa": "کنترل سازمان: سمت اصلی غیرفعال" },
-        "roles": ["SystemAdmin"],
-        "fields": ["id", "position", "employee", "start-date", "end-date"],
-        "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
-        "as": { "positionId": "position" },
+        "use": "issue",
+        "with": {
+          "severity": "P1",
+          "code": "PRIMARY_POSITION_INACTIVE",
+          "message": { "en": "Primary position of {holder} is inactive.", "fa": "سمت اصلی {holder} غیرفعال است." }
+        },
         "where": {
           "is-active": true,
           "is-primary": true,
           "position.is-active": false,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-        },
-        "computed": [
-          { "name": "severity", "expression": "'P1'" },
-          { "name": "code", "expression": "'PRIMARY_POSITION_INACTIVE'" },
-          {
-            "name": "message",
-            "expression": "'PRIMARY_POSITION_INACTIVE'",
-            "texts": { "PRIMARY_POSITION_INACTIVE": { "en": "Primary position of {holder} is inactive.", "fa": "سمت اصلی {holder} غیرفعال است." } }
-          }
-        ]
+        }
       },
       "team-assignment-history-base": {
         "title": { "en": "Assignment history of a team, all rows", "fa": "تاریخچه‌ی تخصیص تیم، همه‌ی ردیف‌ها" },
@@ -454,11 +426,11 @@
         "where": { "position.team": "param:teamId" },
         "sort": ["-start-date"],
         "lookups": { "positionTitle": "position.title", "employeeName": "employee.{first-name} {last-name}" },
-        "as": { "position": "positionTitle", "employee": "employeeName" },
         "computed": [
           { "name": "started", "expression": "left(text(row['start-date']), 10)" },
           { "name": "ended", "expression": "row['end-date'] == null ? '' : left(text(row['end-date']), 10)" }
-        ]
+        ],
+        "as": { "position": "positionTitle", "employee": "employeeName" }
       },
       "team-assignment-history": {
         "title": { "en": "Assignment history", "fa": "تاریخچه تخصیص" },

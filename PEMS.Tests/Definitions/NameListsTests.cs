@@ -60,6 +60,16 @@ public class NameListsTests
     }
 
     [Fact]
+    public void A_converted_model_names_only_the_old_names_that_are_not_the_camel_case_of_the_field()
+    {
+        var model = Model.Replace("\"slug\": \"order\"", """
+            "slug": "order", "legacy": { "recordType": "shop-order", "columns": { "no": "number" }, "choices": [ { "column": "kindId", "field": "order-kind" } ] }
+            """, StringComparison.Ordinal).Replace("[ {", """[ { "slug": "order-kind", "type": "choice" }, {""", StringComparison.Ordinal);
+        var head = DefinitionSections.Expand("model", "shop.order", O($$"""{ {{model}} }""")).Definitions.Single(d => d.Kind == "model");
+        Same("""{ "no": "number", "issueDate": "issue-date", "supplierId": "supplier" }""", O(head.PayloadJson)["legacy"]!["columns"]);
+    }
+
+    [Fact]
     public void The_designer_writes_the_maps_of_an_entry_out_before_it_changes_them()
     {
         var entry = O("""{ "save": { "steps": [ { "handler": "record.create", "parameters": { "map": ["issueDate"] } } ] }, "edit": { "save": { "map": ["number"] } } }""");

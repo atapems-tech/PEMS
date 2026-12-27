@@ -27,12 +27,6 @@
       { "slug": "display-order", "type": "number", "default": 0 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
-    },
     "list": {
       "mmd-maintenance-types": {
         "title": { "en": "Maintenance types", "fa": "انواع نگهداری" },
@@ -51,12 +45,12 @@
         "buttonsWidth": 160,
         "args": { "id": "g-maintenance-types", "idField": "maintenanceTypeId" },
         "rows": {
-          "fields": ["code", "name", "name-fa", "is-active", "display-order"],
-          "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceTypeId": "id" },
+          "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],
           "sort": ["display-order", "name"],
           "where": { "is-active": true },
-          "asStored": true
+          "asStored": true,
+          "as": { "maintenanceTypeId": "id" }
         }
       }
     },
@@ -70,7 +64,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+          "map": ["code", "name", "nameFa", "description"],
           "required": ["code", "name"]
         },
         "columns": 1,
@@ -82,16 +76,9 @@
         ]
       },
       "mmd-toggle-maintenance-type-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate maintenance type", "fa": "فعال یا غیرفعال کردن نوع تعمیرات" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Maintenance type status updated.", "fa": "وضعیت نوع نگهداری به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Maintenance type status updated.", "fa": "وضعیت نوع نگهداری به‌روزرسانی شد." } }
       }
     }
   }

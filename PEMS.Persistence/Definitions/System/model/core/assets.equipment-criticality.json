@@ -25,23 +25,11 @@
       {
         "slug": "criticality-class",
         "title": { "fa": "کلاس بحرانیت", "en": "Criticality class" },
-        "choices": [
-          { "slug": "a", "value": "A", "title": { "fa": "A - بحرانی", "en": "A - critical" } },
-          { "slug": "b", "value": "B", "title": { "fa": "B - مهم", "en": "B - important" } },
-          { "slug": "c", "value": "C", "title": { "fa": "C - عادی", "en": "C - normal" } }
-        ],
+        "choices": [{ "use": "assets.criticality-classes" }],
         "maxLength": 10,
         "required": true
       },
-      {
-        "slug": "risk-level",
-        "choices": [
-          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
-          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
-          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
-        ],
-        "maxLength": 50
-      },
+      { "slug": "risk-level", "choices": [{ "use": "assets.risk-levels" }], "maxLength": 50 },
       { "slug": "safety-impact", "title": { "en": "Safety impact", "fa": "اثر ایمنی" }, "multiline": true, "maxLength": 4000 },
       { "slug": "production-impact", "title": { "en": "Production impact", "fa": "اثر تولید" }, "multiline": true, "maxLength": 4000 },
       { "slug": "environment-impact", "title": { "en": "Environment impact", "fa": "اثر محیط‌زیست" }, "multiline": true, "maxLength": 4000 },
@@ -85,7 +73,7 @@
               "as": "new",
               "handler": "record.create",
               "writes": ["criticality-class", "risk-level", "safety-impact", "production-impact", "environment-impact", "description"],
-              "parameters": { "gate": "assess", "map": { "equipment": "equipment" } },
+              "parameters": { "gate": "assess", "map": ["equipment"] },
               "values": { "id": "literal:", "equipment": "field:equipmentId" }
             }
           ]
@@ -185,24 +173,17 @@
                   }
                 }
               },
-              { "join": { "source": "equipment-criticality-equipment-total", "columns": { "total": "total" }, "default": 0 } },
+              { "join": { "source": "equipment-criticality-equipment-total", "columns": ["total"], "default": 0 } },
               { "compute": { "id": "1", "unassessed": "row.total - row.assessed" } }
             ]
           },
           "equipment-criticality-rows": {
             "title": { "en": "Active criticality of the equipment, as stored", "fa": "بحرانیت فعال تجهیزها، چنان‌که ذخیره شده" },
             "permission": "EquipmentCriticality.View",
-            "fields": ["criticality-class", "risk-level", "safety-impact", "production-impact", "environment-impact", { "name": "equipment", "hidden": true }],
+            "fields": ["criticalityClass", "riskLevel", "safetyImpact", "productionImpact", "environmentImpact", { "name": "equipment", "hidden": true }],
             "where": { "is-active": true },
             "sort": ["criticality-class"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentActive": "is-active" } }],
-            "as": {
-              "riskLevel": "risk-level",
-              "criticalityClass": "criticality-class",
-              "safetyImpact": "safety-impact",
-              "productionImpact": "production-impact",
-              "environmentImpact": "environment-impact"
-            }
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentActive": "is-active" } }]
           },
           "equipment-criticality-equipment-total": {
             "title": { "en": "Active equipment, for the criticality counts", "fa": "تجهیزهای فعال، برای شمار بحرانیت" },

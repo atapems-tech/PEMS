@@ -54,12 +54,12 @@
         "args": { "id": "approvals", "idField": "actionDate", "texts": { "empty": { "en": "No history yet.", "fa": "هنوز سابقه‌ای ثبت نشده است." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "fields": ["action-date", "step-key", "action", "comment", { "name": "to-status", "hidden": true }, { "name": "actor", "hidden": true }],
+          "fields": ["actionDate", "stepKey", "action", "comment", { "name": "to-status", "hidden": true }, { "name": "actor", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["action-date", "id"],
           "lookups": { "actorName": "actor.{first-name} {last-name}" },
           "computed": [{ "name": "toStatus", "expression": "row['to-status']", "texts": "part-catalogue.request.status" }],
-          "as": { "actionDate": "action-date", "stepKey": "step-key", "actor": "actorName" }
+          "as": { "actor": "actorName" }
         }
       }
     }

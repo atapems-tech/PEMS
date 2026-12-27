@@ -21,13 +21,6 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
-      "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
-    },
     "list": {
       "mmd-certifications": {
         "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },
@@ -46,12 +39,12 @@
         "buttonsWidth": 160,
         "args": { "id": "g-certifications", "idField": "certificationId" },
         "rows": {
-          "fields": ["name", "discipline", "is-active"],
-          "as": { "disciplineId": "discipline", "isActive": "is-active", "certificationId": "id" },
+          "fields": ["name", "disciplineId", "isActive"],
           "search": ["name"],
           "sort": ["name"],
           "where": { "is-active": true },
-          "lookups": { "detail": "discipline.name" }
+          "lookups": { "detail": "discipline.name" },
+          "as": { "certificationId": "id" }
         }
       }
     },
@@ -65,7 +58,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+          "map": ["name", "disciplineId", "description"],
           "required": ["name"]
         },
         "columns": 1,
@@ -76,16 +69,9 @@
         ]
       },
       "mmd-toggle-certification-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate certification", "fa": "فعال یا غیرفعال کردن گواهینامه" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "Certification status updated.", "fa": "وضعیت گواهینامه به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "Certification status updated.", "fa": "وضعیت گواهینامه به‌روزرسانی شد." } }
       }
     }
   }

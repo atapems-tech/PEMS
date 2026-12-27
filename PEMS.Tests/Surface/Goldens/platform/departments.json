@@ -16,27 +16,7 @@
         "required": [
           "name"
         ],
-        "unique": [
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A department with this name already exists.",
-              "fa": "دپارتمانی با همین نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "code"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "A department with this code already exists.",
-              "fa": "دپارتمانی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "rules": "form"
       },
       "redirect": "/p/departments",
       "success": {
@@ -60,27 +40,7 @@
         "required": [
           "name"
         ],
-        "unique": [
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A department with this name already exists.",
-              "fa": "دپارتمانی با همین نام از قبل وجود دارد."
-            }
-          },
-          {
-            "fields": [
-              "code"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "A department with this code already exists.",
-              "fa": "دپارتمانی با همین کد از قبل وجود دارد."
-            }
-          }
-        ]
+        "rules": "form"
       },
       "redirect": "/p/departments",
       "success": {

@@ -5,22 +5,7 @@
   "version": 1,
   "title": { "fa": "نیاز سالانه‌ی واحد", "en": "Unit annual demand" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "demand-line",
-      "titleField": "item",
-      "legacy": {
-        "recordType": "supply-demand-line",
-        "columns": {
-          "planId": "plan",
-          "unitName": "unit-name",
-          "unitOfMeasure": "unit-of-measure",
-          "needDate": "need-date",
-          "estimatedValue": "estimated-value",
-          "packageId": "package"
-        }
-      }
-    },
+    "model": { "module": "supply", "slug": "demand-line", "titleField": "item", "legacy": { "recordType": "supply-demand-line" } },
     "menu": { "in": "sourcing", "order": 15 },
     "fields": [
       { "slug": "plan", "type": "lookup", "title": { "fa": "برنامه", "en": "Plan" }, "target": "supply.annual-plan", "required": true },
@@ -62,15 +47,7 @@
           "description": null,
           "search": ["unit-name", "item", "unit-of-measure"],
           "lookups": { "planIdName": "plan.title", "packageIdName": "package.title" },
-          "as": {
-            "planId": "plan",
-            "unitName": "unit-name",
-            "unitOfMeasure": "unit-of-measure",
-            "needDate": "need-date",
-            "estimatedValue": "estimated-value",
-            "packageId": "package",
-            "isActive": "is-active"
-          }
+          "as": ["planId", "unitName", "unitOfMeasure", "needDate", "estimatedValue", "packageId", "isActive"]
         }
       },
       "supply-demand-line-grid": {

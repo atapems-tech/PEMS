@@ -91,17 +91,11 @@
         "args": { "id": "findings", "title": null },
         "rows": {
           "permission": "WorkOrder.View",
-          "fields": ["cycle", "decision", "findings", "failure-mode-code", "failure-cause-code", "responded-date", { "name": "discipline", "hidden": true }],
+          "fields": ["cycle", "decision", "findings", "failureModeCode", "failureCauseCode", "respondedDate", { "name": "discipline", "hidden": true }],
           "where": { "work-order": "param:id" },
           "sort": ["-responded-date"],
           "lookups": [{ "name": "disciplineName", "field": "discipline", "label": "name", "labelAccess": "grid" }],
-          "as": {
-            "discipline": "disciplineName",
-            "cycleNumber": "cycle",
-            "failureModeCode": "failure-mode-code",
-            "failureCauseCode": "failure-cause-code",
-            "respondedDate": "responded-date"
-          }
+          "as": { "discipline": "disciplineName", "cycleNumber": "cycle" }
         }
       }
     },
@@ -160,7 +154,7 @@
             {
               "handler": "record.create",
               "writes": ["findings"],
-              "parameters": { "map": { "order": "work-order", "discipline": "discipline", "decision": "decision", "mode": "failure-mode-code", "cause": "failure-cause-code" } },
+              "parameters": { "map": ["discipline", "decision", { "order": "work-order", "mode": "failure-mode-code", "cause": "failure-cause-code" }] },
               "values": {
                 "order": "field:workOrderId",
                 "discipline": "step:me.discipline",

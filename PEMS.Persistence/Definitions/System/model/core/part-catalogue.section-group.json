@@ -28,7 +28,7 @@
         "target": "part-catalogue.commodity-group",
         "required": true
       },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["section", "commodity-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
     "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
@@ -37,16 +37,16 @@
         "title": { "en": "Part Catalogue admin: Section commodity groups", "fa": "مدیریت کاتالوگ قطعه: Section commodity groups" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 420 },
-        "columns": ["section", { "key": "group", "width": 320 }, { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" } }],
+        "columns": ["section", { "key": "group", "width": 320 }, { "key": "needsConfirmation" }],
         "buttons": [{ "key": "remove", "url": "/f/pc-admin-remove-section-group?id={id}" }],
         "buttonsWidth": 120,
         "args": { "id": "section-groups", "idField": "mapId" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": [{ "name": "section", "hidden": true }, { "name": "commodity-group", "hidden": true }, "needs-confirmation", "id"],
+          "fields": [{ "name": "section", "hidden": true }, { "name": "commodity-group", "hidden": true }, "needsConfirmation", "id"],
           "sort": ["section", "id"],
           "lookups": { "sectionCode": "section.code", "group": "commodity-group.{description}-{code}" },
-          "as": { "mapId": "id", "section": "sectionCode", "needsConfirmation": "needs-confirmation" }
+          "as": { "mapId": "id", "section": "sectionCode" }
         }
       }
     },
@@ -59,7 +59,7 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/pc-admin",
           "handler": "record.create",
-          "map": { "sectionId": "section", "commodityGroupId": "commodity-group" }
+          "map": ["sectionId", "commodityGroupId"]
         },
         "columns": 1,
         "fields": [
@@ -71,7 +71,7 @@
         "title": { "en": "Remove a commodity group from a section", "fa": "حذف گروه کالا از بخش" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.delete" },
-        "fields": [{ "name": "id", "label": { "en": "Map id", "fa": "شناسه‌ی نگاشت" }, "kind": "number", "required": true, "hidden": true }],
+        "fields": ["id"],
         "columns": 1
       }
     }

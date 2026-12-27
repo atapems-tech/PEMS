@@ -134,7 +134,7 @@
               "component": "def:report-cmms-top-equipment",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Equipment (by Work Order count)", "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)" } },
-              "inputs": { "asked": "?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}" },
+              "inputs": { "asked": "?" },
               "filtered": true
             }
           ]

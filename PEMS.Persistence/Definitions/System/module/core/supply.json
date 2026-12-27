@@ -28,15 +28,49 @@
         "missing": { "fa": "مناقصه یافت نشد.", "en": "Tender not found." },
         "values": { "tenderKey": "field:tenderId" }
       },
-      "quotation-names": {
-        "mrqId": "id",
-        "mrqNumber": "mrq-number",
-        "mrId": "requisition",
-        "vendor": "vendor-name",
-        "inquiryDate": "inquiry-date",
-        "quotedAmount": "quoted-amount",
-        "status": "quotation-status"
-      }
+      "tender-gates": {
+        "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "approve": { "permission": "Tender.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      },
+      "communication-gates": {
+        "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+        "clarify": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+      },
+      "package-in-period": {
+        "inRows": {
+          "model": "core.procurement-package",
+          "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
+        }
+      },
+      "quotation-rows": {
+        "permission": "MaterialRequisition.View",
+        "fields": [{ "use": "supply.quotation-fields" }],
+        "lookups": { "mrNumber": "requisition.mr-number" },
+        "as": {
+          "mrqId": "id",
+          "mrqNumber": "mrq-number",
+          "mrId": "requisition",
+          "vendor": "vendor-name",
+          "inquiryDate": "inquiry-date",
+          "quotedAmount": "quoted-amount",
+          "status": "quotation-status"
+        }
+      },
+      "quotation-fields": [
+        "id",
+        "mrq-number",
+        "requisition",
+        "vendor-name",
+        "inquiry-date",
+        "quoted-amount",
+        "currency",
+        "quotation-status",
+        "technical",
+        "commercial",
+        "approval",
+        "notes"
+      ],
+      "mr-id": { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true }
     },
     "contents": {
       "models": [
@@ -81,6 +115,30 @@
         "supply.purchase-order-approval"
       ],
       "screens": ["core.report-procurement"]
+    },
+    "access": {
+      "suppliers": {
+        "models": ["supply.audit-finding", "supply.blocked-supplier", "supply.supplier-audit", "supply.supplier-level"],
+        "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },
+        "derived": "read"
+      },
+      "settings": {
+        "models": ["supply.code", "supply.deal-level", "supply.progress-step", "supply.purchase-model"],
+        "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },
+        "derived": "read"
+      },
+      "opening": {
+        "models": ["supply.award", "supply.opening-envelope", "supply.opening-minutes"],
+        "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" },
+        "derived": "read"
+      },
+      "tender-parts": {
+        "models": ["core.bid-evaluation", "core.tender-invitation-dispatch", "core.tender-invited-vendor"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
+        "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
+      }
     },
     "permissions": {
       "supply-defaults": {

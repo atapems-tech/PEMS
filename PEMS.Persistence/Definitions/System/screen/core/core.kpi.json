@@ -312,9 +312,8 @@
         "parameters": {
           "recordType": "work.work-order",
           "permission": "Reliability.View",
-          "fields": ["id", "created-at", "due-date"],
-          "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } },
-          "as": { "createdAt": "created-at", "dueDate": "due-date" }
+          "fields": ["id", "createdAt", "dueDate"],
+          "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } }
         }
       },
       "kpi-backlog-totals": {
@@ -345,12 +344,7 @@
           "maxRows": 50000,
           "stages": [
             {
-              "join": {
-                "source": "kpi-cost-places",
-                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
-                "match": { "equipment": "id" },
-                "columns": { "place": "place" }
-              }
+              "join": { "source": "kpi-cost-places", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "match": { "equipment": "id" }, "columns": ["place"] }
             },
             { "compute": { "name": "if(isEmpty(row.place), 'Unassigned', row.place)" } },
             { "group": { "by": ["name"], "measures": { "number": { "calc": "sum", "of": "number" } } } },
@@ -401,7 +395,7 @@
                 "source": "kpi-maintained-orders",
                 "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
                 "match": { "work-order": "id" },
-                "columns": { "orderType": "orderType", "contractorCost": "contractorCost" }
+                "columns": ["orderType", "contractorCost"]
               }
             },
             { "compute": { "orderType": "if(isEmpty(row.orderType), 'Unknown', row.orderType)", "contractor": "coalesce(row.contractorCost, 0) * row.times" } },
@@ -667,9 +661,9 @@
         "parameters": {
           "recordType": "work.work-order",
           "permission": "Reliability.View",
-          "fields": ["id", "work-order-type", "contractor-cost"],
+          "fields": ["id", "work-order-type", "contractorCost"],
           "where": { "id": { "use": "closed-orders" } },
-          "as": { "orderType": "work-order-type", "contractorCost": "contractor-cost" }
+          "as": { "orderType": "work-order-type" }
         }
       },
       "kpi-material-totals": {
@@ -754,31 +748,19 @@
           "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
           "maxRows": 50000,
           "stages": [
-            { "join": { "source": "kpi-labor-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "columns": { "laborCost": "laborCost" } } },
+            { "join": { "source": "kpi-labor-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "columns": ["laborCost"] } },
+            { "join": { "source": "kpi-material-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "columns": ["materialCost"] } },
             {
-              "join": { "source": "kpi-material-totals", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "columns": { "materialCost": "materialCost" } }
+              "join": { "source": "kpi-cost-parts", "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" }, "columns": ["contractorCost", "correctiveCost"] }
             },
-            {
-              "join": {
-                "source": "kpi-cost-parts",
-                "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
-                "columns": { "contractorCost": "contractorCost", "correctiveCost": "correctiveCost" }
-              }
-            },
-            { "join": { "source": "kpi-plan-totals", "columns": { "plans": "plans", "plansOverdue": "plansOverdue" } } },
-            { "join": { "source": "kpi-backlog-totals", "columns": { "backlog": "backlog", "backlogLate": "backlogLate", "agingDays": "agingDays" } } },
-            { "join": { "source": "kpi-backlog-hours", "columns": { "backlogHours": "backlogHours" } } },
+            { "join": { "source": "kpi-plan-totals", "columns": ["plans", "plansOverdue"] } },
+            { "join": { "source": "kpi-backlog-totals", "columns": ["backlog", "backlogLate", "agingDays"] } },
+            { "join": { "source": "kpi-backlog-hours", "columns": ["backlogHours"] } },
             {
               "join": {
                 "source": "kpi-order-totals",
                 "args": { "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
-                "columns": {
-                  "orders": "orders",
-                  "ordersDone": "ordersDone",
-                  "ordersPlanned": "ordersPlanned",
-                  "ordersUnplanned": "ordersUnplanned",
-                  "ordersEmergency": "ordersEmergency"
-                }
+                "columns": ["orders", "ordersDone", "ordersPlanned", "ordersUnplanned", "ordersEmergency"]
               }
             },
             {

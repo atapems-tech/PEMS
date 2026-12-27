@@ -177,17 +177,6 @@
         "required": [
           "equipment",
           "instrument-type"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "equipment"
-            ],
-            "message": {
-              "en": "This equipment already has an instrument profile.",
-              "fa": "این تجهیز از قبل پروفایل ابزار دارد."
-            }
-          }
         ]
       },
       "redirect": "/p/instruments",

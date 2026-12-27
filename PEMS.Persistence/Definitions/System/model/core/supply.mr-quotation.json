@@ -95,25 +95,9 @@
         "rows": {
           "key": "mrq-grid",
           "title": { "en": "All quotations (MRQ)", "fa": "همه‌ی استعلام‌ها (MRQ)" },
-          "permission": "MaterialRequisition.View",
-          "fields": [
-            "id",
-            "mrq-number",
-            "requisition",
-            "vendor-name",
-            "inquiry-date",
-            "quoted-amount",
-            "currency",
-            "quotation-status",
-            "technical",
-            "commercial",
-            "approval",
-            "notes",
-            { "name": "created-at", "hidden": true }
-          ],
           "sort": ["-created-at", "-id"],
-          "lookups": { "mrNumber": "requisition.mr-number" },
-          "as": { "use": "supply.quotation-names" }
+          "use": "supply.quotation-rows",
+          "fields": [{ "use": "supply.quotation-fields" }, { "name": "created-at", "hidden": true }]
         }
       },
       "mr-details-quotations": {
@@ -167,20 +151,7 @@
           "parameters": {
             "permission": "ProcurementPackage.View",
             "groupBy": "vendor-name",
-            "where": {
-              "package": {
-                "inRows": {
-                  "model": "core.procurement-package",
-                  "where": {
-                    "is-active": true,
-                    "project": "param:projectId?",
-                    "discipline": "param:disciplineId?",
-                    "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                  }
-                }
-              },
-              "$expr": "!isEmpty(row['vendor-name'])"
-            },
+            "where": { "package": { "use": "supply.package-in-period" }, "$expr": "!isEmpty(row['vendor-name'])" },
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"],
             "limit": 10
@@ -200,13 +171,13 @@
               "as": "evaluation",
               "handler": "record.update",
               "writes": ["technical", "commercial", "approval"],
-              "parameters": { "map": { "quotationStatus": "quotation-status" } },
+              "parameters": { "map": ["quotationStatus"] },
               "values": { "id": "field:mrqId", "quotationStatus": "literal:Evaluated" }
             }
           ]
         },
         "fields": [
-          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          { "use": "supply.mr-id" },
           { "name": "mrqId", "kind": "number", "label": { "en": "Quotation id", "fa": "شناسه‌ی استعلام" }, "required": true },
           { "field": "technical", "required": true, "maxLength": null },
           { "field": "commercial", "required": true, "maxLength": null },
@@ -221,19 +192,11 @@
           "success": { "en": "The quotation was added.", "fa": "استعلام افزوده شد." },
           "redirect": "/p/mr-details?id={mrId}",
           "handler": "record.create",
-          "map": {
-            "mrId": "requisition",
-            "mrqNumber": "mrq-number",
-            "vendorName": "vendor-name",
-            "inquiryDate": "inquiry-date",
-            "quotedAmount": "quoted-amount",
-            "currency": "currency",
-            "notes": "notes"
-          },
+          "map": ["mrqNumber", "vendorName", "inquiryDate", "quotedAmount", "currency", "notes", { "mrId": "requisition" }],
           "defaults": { "quotation-status": "Sent" }
         },
         "fields": [
-          { "name": "mrId", "kind": "number", "label": { "en": "MR id", "fa": "شناسه‌ی MR" }, "required": true },
+          { "use": "supply.mr-id" },
           { "field": "mrq-number" },
           { "field": "vendor-name", "label": { "en": "Vendor", "fa": "فروشنده" } },
           { "field": "inquiry-date", "kind": "date" },

@@ -54,11 +54,11 @@
         "args": { "id": "notes", "idField": "createdDate", "texts": { "empty": { "en": "No notes.", "fa": "یادداشتی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "fields": ["created-at", "step-key", "text", { "name": "author", "hidden": true }],
+          "fields": ["created-at", "stepKey", "text", { "name": "author", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["created-at", "id"],
           "lookups": { "authorName": "author.{first-name} {last-name}" },
-          "as": { "createdDate": "created-at", "stepKey": "step-key", "author": "authorName" }
+          "as": { "createdDate": "created-at", "author": "authorName" }
         }
       }
     },
@@ -89,14 +89,14 @@
             {
               "as": "note",
               "handler": "record.create",
-              "parameters": { "gate": "create", "map": { "request": "request", "text": "text", "author": "author", "step": "step-key" } },
+              "parameters": { "gate": "create", "map": ["request", "text", "author", { "step": "step-key" }] },
               "values": { "id": "literal:", "request": "field:id", "text": "step:v.text", "author": "context:employeeId", "step": "step:req.current-step-key" }
             }
           ]
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Request id", "fa": "شناسه‌ی درخواست" }, "required": true },
+          { "use": "part-catalogue.request-id" },
           {
             "field": "text",
             "label": { "en": "Note", "fa": "یادداشت" },

@@ -63,6 +63,12 @@
           "fields": ["asset-number"],
           "where": { "is-active": true },
           "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
+        },
+        {
+          "fields": ["equipment"],
+          "where": { "is-active": true },
+          "whenChanged": true,
+          "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
         }
       ]
     },
@@ -87,7 +93,7 @@
         "args": { "newUrl": "/f/asset", "newLabel": { "en": "New asset", "fa": "دارایی جدید" } },
         "rows": {
           "key": "asset-grid",
-          "fields": ["id", "asset-number", "equipment", "maintenance-class", "status", "commissioning-date", "functional-location"],
+          "fields": ["id", "assetNumber", "equipment", "maintenanceClass", "status", "commissioningDate", "functional-location"],
           "where": { "is-active": true },
           "sort": ["asset-number", "id"],
           "lookups": [
@@ -106,7 +112,6 @@
               "everyRow": true
             }
           ],
-          "as": { "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" },
           "search": ["asset-number", "maintenance-class", "status", "equipment.tag-number", "equipment.name"]
         },
         "actions": {
@@ -133,14 +138,14 @@
         ],
         "args": { "id": "asset", "idField": "assetNumber" },
         "rows": {
-          "fields": ["id", "asset-number", "functional-location", "maintenance-class", "commissioning-date", "status", "equipment"],
+          "fields": ["id", "assetNumber", "functional-location", "maintenanceClass", "commissioningDate", "status", "equipment"],
           "where": { "equipment": "param:id", "is-active": true },
           "sort": ["id"],
           "limit": 1,
           "lookups": [{ "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }],
           "counts": [{ "use": "criticality" }],
           "allRows": true,
-          "as": { "assetId": "id", "assetNumber": "asset-number", "maintenanceClass": "maintenance-class", "commissioningDate": "commissioning-date" }
+          "as": { "assetId": "id" }
         }
       }
     },
@@ -157,24 +162,17 @@
             "success": { "en": "Asset created.", "fa": "دارایی ایجاد شد." },
             "redirect": "/p/assets",
             "handler": "record.create",
-            "map": {
-              "assetNumber": "asset-number",
-              "status": "status",
-              "functionalLocationId": "functional-location",
-              "maintenanceClass": "maintenance-class",
-              "functionalLocation": "location-text",
-              "commissioningDate": "commissioning-date",
-              "description": "description",
-              "equipmentId": "equipment"
-            },
-            "required": ["equipment", "asset-number"],
-            "unique": [
-              {
-                "fields": ["equipment"],
-                "where": { "is-active": true },
-                "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
-              }
-            ]
+            "map": [
+              "assetNumber",
+              "status",
+              "functionalLocationId",
+              "maintenanceClass",
+              "commissioningDate",
+              "description",
+              "equipmentId",
+              { "functionalLocation": "location-text" }
+            ],
+            "required": ["equipment", "asset-number"]
           }
         },
         "edit": {
@@ -185,15 +183,7 @@
             "success": { "en": "Asset updated.", "fa": "دارایی به‌روز شد." },
             "redirect": "/p/assets",
             "handler": "record.update",
-            "map": {
-              "assetNumber": "asset-number",
-              "status": "status",
-              "functionalLocationId": "functional-location",
-              "maintenanceClass": "maintenance-class",
-              "functionalLocation": "location-text",
-              "commissioningDate": "commissioning-date",
-              "description": "description"
-            },
+            "map": ["assetNumber", "status", "functionalLocationId", "maintenanceClass", "commissioningDate", "description", { "functionalLocation": "location-text" }],
             "required": ["asset-number"]
           }
         },
@@ -256,21 +246,21 @@
           "asset-failures": {
             "title": { "en": "Failures of the asset", "fa": "خرابی‌های دارایی" },
             "recordType": "reliability.failure-record",
-            "fields": ["id", "failure-date", "mode-text", "cause-text", "downtime-hours"],
+            "fields": ["id", "failureDate", "mode-text", "cause-text", "downtime-hours"],
             "where": { "use": "failures" },
             "sort": ["-failure-date"],
-            "as": { "failureDate": "failure-date", "failureMode": "mode-text", "failureCause": "cause-text" },
             "computed": [
               {
                 "let": { "hours": "text(round(number(row['downtime-hours']), 1))" },
                 "name": "downtimeHours",
                 "expression": "isEmpty(row['downtime-hours']) ? '' : (contains(let.hours, '.') ? let.hours : let.hours + '.0')"
               }
-            ]
+            ],
+            "as": { "failureMode": "mode-text", "failureCause": "cause-text" }
           },
           "asset-head": {
             "title": { "en": "Asset", "fa": "دارایی" },
-            "fields": ["id", "asset-number", "equipment", "location-text", "functional-location", "maintenance-class", "commissioning-date", "status", "is-active", "description"],
+            "fields": ["id", "assetNumber", "equipment", "location-text", "functional-location", "maintenanceClass", "commissioningDate", "status", "isActive", "description"],
             "where": { "id": "param:id" },
             "limit": 1,
             "lookups": [
@@ -373,13 +363,7 @@
                 "expression": "isEmpty(row.latestHours) ? '' : (contains(text(round(number(row.latestHours), 1)), '.') ? text(round(number(row.latestHours), 1)) : text(round(number(row.latestHours), 1)) + '.0')"
               }
             ],
-            "as": {
-              "assetNumber": "asset-number",
-              "functionalLocationText": "location-text",
-              "maintenanceClass": "maintenance-class",
-              "commissioningDate": "commissioning-date",
-              "isActive": "is-active"
-            }
+            "as": { "functionalLocationText": "location-text" }
           }
         }
       }
@@ -388,10 +372,9 @@
       "asset-inspections": {
         "title": { "en": "Inspections of the asset", "fa": "بازرسی‌های دارایی" },
         "recordType": "assets.inspection",
-        "fields": ["id", "inspection-type", "inspection-date", "inspector", "result"],
+        "fields": ["id", "inspectionType", "inspectionDate", "inspector", "result"],
         "where": { "use": "failures" },
         "sort": ["-inspection-date"],
-        "as": { "inspectionType": "inspection-type", "inspectionDate": "inspection-date" },
         "allRows": true
       },
       "asset-work-orders": {

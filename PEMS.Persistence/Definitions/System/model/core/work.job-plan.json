@@ -90,16 +90,7 @@
           "key": "job-plan-list",
           "title": { "en": "Job plans", "fa": "طرح‌های کار" },
           "parameters": {
-            "fields": ["job-plan-number", "title", "equipment-class", "estimated-duration-hours", "permit-required", "loto-required", "is-active"],
-            "as": {
-              "jobPlanNumber": "job-plan-number",
-              "equipmentClassId": "equipment-class",
-              "estimatedDurationHours": "estimated-duration-hours",
-              "permitRequired": "permit-required",
-              "lOTORequired": "loto-required",
-              "isActive": "is-active",
-              "jobPlanId": "id"
-            },
+            "fields": ["jobPlanNumber", "title", "equipmentClassId", "estimatedDurationHours", "permitRequired", "loto-required", "isActive"],
             "sort": ["job-plan-number"],
             "where": { "is-active": true },
             "lookups": { "equipmentClass": "equipment-class.name" },
@@ -107,7 +98,8 @@
               { "name": "taskCount", "recordType": "work.job-plan-task", "parent": "job-plan", "where": { "is-active": true } },
               { "name": "planUsageCount", "recordType": "work.pm-plan", "parent": "job-plan", "on": "id", "everyRow": true, "where": { "is-active": true } }
             ],
-            "permission": "JobPlan.View"
+            "permission": "JobPlan.View",
+            "as": { "lOTORequired": "loto-required", "jobPlanId": "id" }
           }
         }
       }
@@ -156,16 +148,9 @@
             "title": { "fa": "طرح کار", "en": "Job plan" },
             "description": { "fa": "مقادیر ذخیره‌شده‌ی یک طرح کار برای فرم ویرایش", "en": "The saved values of one job plan for its edit form" },
             "permission": "JobPlan.Edit",
-            "fields": ["title", "scope", "estimated-duration-hours", "safety-requirements", "equipment-class", "permit-required", "loto-required"],
+            "fields": ["title", "scope", "estimatedDurationHours", "safetyRequirements", "equipmentClassId", "permitRequired", "lotoRequired"],
             "where": { "id": "param:id" },
-            "asStored": true,
-            "as": {
-              "estimatedDurationHours": "estimated-duration-hours",
-              "safetyRequirements": "safety-requirements",
-              "equipmentClassId": "equipment-class",
-              "permitRequired": "permit-required",
-              "lotoRequired": "loto-required"
-            }
+            "asStored": true
           }
         },
         "fields": [
@@ -225,16 +210,15 @@
           "job-plan-head": {
             "title": { "en": "Job plan: Job plan", "fa": "طرح کار: Job plan" },
             "parameters": {
-              "as": {
-                "jobPlanNumber": "job-plan-number",
-                "estimatedDurationHours": "estimated-duration-hours",
-                "safetyRequirements": "safety-requirements",
-                "equipmentClassId": "equipment-class",
-                "permitRequired": "permit-required",
-                "lOTORequired": "loto-required",
-                "isActive": "is-active",
-                "jobPlanId": "id"
-              },
+              "as": [
+                "jobPlanNumber",
+                "estimatedDurationHours",
+                "safetyRequirements",
+                "equipmentClassId",
+                "permitRequired",
+                "isActive",
+                { "lOTORequired": "loto-required", "jobPlanId": "id" }
+              ],
               "lookups": { "equipmentClass": "equipment-class.name" },
               "permission": "JobPlan.View"
             }

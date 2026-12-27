@@ -34,12 +34,6 @@
       { "slug": "notes", "maxLength": 1000 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Create" } }
-    },
     "list": {
       "production-products": {
         "title": { "en": "Production Products (Operations)", "fa": "محصولات تولیدی (بهره‌برداری)" },
@@ -87,10 +81,10 @@
           "key": "production-products",
           "title": { "en": "Production products", "fa": "محصولات تولیدی (بهره‌برداری)" },
           "description": { "en": "Operations-owned catalog of manufactured products", "fa": "کاتالوگ محصولات تولیدی تعریف‌شده توسط بهره‌برداری" },
-          "fields": ["code", "name", "grade", "category", "default-unit", "is-active", "notes", "created-at"],
-          "as": { "defaultUnit": "default-unit", "isActive": "is-active", "createdDate": "created-at", "productionProductId": "id" },
+          "fields": ["code", "name", "grade", "category", "defaultUnit", "isActive", "notes", "created-at"],
           "search": ["code", "name", "grade"],
-          "sort": ["code"]
+          "sort": ["code"],
+          "as": { "createdDate": "created-at", "productionProductId": "id" }
         }
       }
     },
@@ -105,7 +99,7 @@
           "redirect": "/p/production-products",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "grade": "grade", "category": "category", "defaultUnit": "default-unit", "notes": "notes" },
+          "map": ["code", "name", "grade", "category", "defaultUnit", "notes"],
           "required": ["code", "name"]
         },
         "fields": ["code", "name", "grade", "category", { "field": "default-unit" }, "notes"]

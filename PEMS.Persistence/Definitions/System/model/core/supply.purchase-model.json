@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "مدل خرید", "en": "Purchase model" },
   "payload": {
-    "model": {
-      "module": "supply",
-      "slug": "purchase-model",
-      "titleField": "title",
-      "legacy": { "recordType": "supply-purchase-model", "columns": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order" } }
-    },
+    "model": { "module": "supply", "slug": "purchase-model", "titleField": "title", "legacy": { "recordType": "supply-purchase-model" } },
     "menu": { "in": "sourcing", "order": 17 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
@@ -20,7 +15,6 @@
       { "slug": "documents-fa", "title": { "fa": "مدارک لازم (فارسی)", "en": "Required documents (fa)" }, "maxLength": 400 },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-purchase-models",
       "supply-purchase-models": {
@@ -38,7 +32,7 @@
           "description": null,
           "search": ["code", "title", "title-fa"],
           "sort": ["-code"],
-          "as": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order", "isActive": "is-active" }
+          "as": ["titleFa", "documentsFa", "sortOrder", "isActive"]
         }
       }
     },

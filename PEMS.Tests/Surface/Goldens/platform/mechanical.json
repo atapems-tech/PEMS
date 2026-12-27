@@ -75,18 +75,6 @@
         "required": [
           "tag-number",
           "equipment-type"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "equipment"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "This equipment already has a mechanical equipment profile.",
-              "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد."
-            }
-          }
         ]
       },
       "redirect": "/p/mechanical-equipments",

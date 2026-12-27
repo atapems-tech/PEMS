@@ -50,9 +50,9 @@
         "rows": {
           "title": { "en": "Package approvals", "fa": "تأییدهای بسته" },
           "permission": "ProcurementPackage.View",
-          "fields": ["package", "approver-name", "decision", "comment", "approval-date"],
-          "as": { "procurementPackageId": "package", "approverName": "approver-name", "approvalDate": "approval-date", "procurementApprovalId": "id" },
-          "sort": ["-approval-date"]
+          "fields": ["package", "approverName", "decision", "comment", "approvalDate"],
+          "sort": ["-approval-date"],
+          "as": { "procurementPackageId": "package", "procurementApprovalId": "id" }
         }
       }
     }

@@ -70,10 +70,10 @@
         "rows": {
           "title": { "en": "Contract: Discipline reviews", "fa": "قرارداد: بازبینی‌های رشته‌ای" },
           "permission": "Contracts.View",
-          "fields": ["discipline", "is-required", "decision", "comment", "review-date", { "name": "reviewer", "hidden": true }],
+          "fields": ["discipline", "isRequired", "decision", "comment", "reviewDate", { "name": "reviewer", "hidden": true }],
           "where": { "contract": "param:id" },
           "lookups": { "reviewerName": "reviewer.{first-name} {last-name}" },
-          "as": { "disciplineRole": "discipline", "isRequired": "is-required", "reviewDate": "review-date" }
+          "as": { "disciplineRole": "discipline" }
         }
       }
     }

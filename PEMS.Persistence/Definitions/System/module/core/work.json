@@ -22,7 +22,30 @@
           "where": { "is-active": true },
           "everyRow": true
         }
-      ]
+      ],
+      "low-to-critical": [
+        { "slug": "low", "value": "Low", "title": { "fa": "کم", "en": "Low" } },
+        { "slug": "medium", "value": "Medium", "title": { "fa": "متوسط", "en": "Medium" } },
+        { "slug": "high", "value": "High", "title": { "fa": "زیاد", "en": "High" } },
+        { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
+      ],
+      "material": {
+        "slug": "material-item",
+        "type": "lookup",
+        "title": { "en": "Material", "fa": "قلم کالا" },
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
+        "labelWith": "model",
+        "required": true
+      },
+      "changed-by": {
+        "slug": "changed-by",
+        "type": "lookup",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
+        "labelWith": "model",
+        "default": "$employee"
+      }
     },
     "contents": {
       "models": [
@@ -53,6 +76,15 @@
       ],
       "flows": ["work.work-order", "work.work-order-review", "work.work-request"],
       "screens": ["core.cmms-operations", "core.cmms-readiness", "core.kpi", "core.report-cmms"]
+    },
+    "access": {
+      "job-plan-parts": {
+        "models": ["work.job-plan-material", "work.job-plan-skill", "work.job-plan-task"],
+        "everyone": ["read", "create", "delete"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
+        "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
+      }
     },
     "sources": {
       "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }

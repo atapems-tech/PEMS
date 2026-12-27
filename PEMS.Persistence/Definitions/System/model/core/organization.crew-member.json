@@ -135,7 +135,7 @@
                     "message": { "en": "This employee is already an active member of this crew.", "fa": "این کارمند از قبل عضو فعال این Crew است." }
                   }
                 ],
-                "map": { "isActive": "is-active" }
+                "map": ["isActive"]
               },
               "values": { "isActive": "literal:true", "crewActive": "step:crew.is-active", "active": "step:m.active" }
             },

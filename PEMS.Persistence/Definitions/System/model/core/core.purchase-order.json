@@ -103,7 +103,7 @@
             "lookups": [{ "name": "demandWarehouse", "field": "demand", "label": "warehouse-id", "permission": "PurchaseOrder.{right}" }],
             "permission": "PurchaseOrder.{right}"
           },
-          "map": { "unit": "unit", "part-number": "part-number", "material-item": "material-item", "catalogue-request": "catalogue-request" },
+          "map": ["unit", "part-number", "material-item", "catalogue-request"],
           "values": { "use": "line-of-requisition" },
           "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
         },
@@ -241,7 +241,7 @@
           "permission": "PurchaseOrder.View",
           "fields": [
             "id",
-            "po-number",
+            "poNumber",
             "description",
             "value",
             { "name": "created-at", "hidden": true },
@@ -255,7 +255,7 @@
           "counts": [{ "name": "vdrItems", "recordType": "vdr.item", "parent": "po", "on": "id", "everyRow": true }],
           "lookups": { "project": "project-id.project-name", "vendor": "vendor-id.name", "contract": "contract-id.contract-no" },
           "computed": [{ "name": "status", "expression": "row.state", "texts": "core.purchase-order.state" }],
-          "as": { "poId": "id", "poNumber": "po-number" }
+          "as": { "poId": "id" }
         }
       }
     },
@@ -271,17 +271,7 @@
             {
               "as": "po",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "poNumber": "po-number",
-                  "projectId": "project-id",
-                  "vendorId": "vendor-id",
-                  "contractId": "contract-id",
-                  "description": "description",
-                  "value": "value"
-                }
-              }
+              "parameters": { "gate": "create", "map": ["poNumber", "projectId", "vendorId", "contractId", "description", "value"] }
             },
             {
               "as": "made",
@@ -351,17 +341,7 @@
             {
               "as": "po",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "poNumber": "po-number",
-                  "projectId": "project-id",
-                  "vendorId": "vendor-id",
-                  "description": "description",
-                  "currency": "currency",
-                  "mrId": "requisition-id"
-                }
-              },
+              "parameters": { "gate": "create", "map": ["poNumber", "projectId", "vendorId", "description", "currency", { "mrId": "requisition-id" }] },
               "values": { "projectId": "step:mr.project-id", "description": "step:c.description", "currency": "step:c.currency" }
             },
             { "use": "award-of-requisition", "with": { "right": "Create" } },
@@ -750,7 +730,28 @@
             { "use": "ask-approver" }
           ]
         },
-        "fields": [{ "use": "order" }]
+        "fields": [{ "use": "order" }],
+        "reads": {
+          "po-stock-material": {
+            "title": { "en": "Stock material of a part code", "fa": "کالای انبار یک کد قطعه" },
+            "permission": "PurchaseOrder.View",
+            "parameters": {
+              "recordType": "supply.material-part",
+              "fields": ["id", "material-code"],
+              "sort": ["id"],
+              "limit": 1,
+              "where": {
+                "is-active": true,
+                "is-stock-item": true,
+                "$or": [
+                  { "material-code": "param:code" },
+                  { "exists": { "model": "supply.catalogue-part", "match": { "part-number": "material-code" }, "where": { "id": "param:request" } } }
+                ]
+              },
+              "permission": "PurchaseOrder.View"
+            }
+          }
+        }
       }
     },
     "detail": {
@@ -892,17 +893,17 @@
             "permission": "PurchaseOrder.View",
             "fields": [
               "id",
-              "po-number",
+              "poNumber",
               "description",
               "value",
               "currency",
-              "approver-role",
-              "submitted-at",
-              "submitted-by",
-              "approved-at",
-              "approved-by",
-              "rejection-reason",
-              "created-by",
+              "approverRole",
+              "submittedAt",
+              "submittedBy",
+              "approvedAt",
+              "approvedBy",
+              "rejectionReason",
+              "createdBy",
               { "name": "state", "hidden": true },
               { "name": "is-active", "hidden": true },
               { "name": "project-id", "hidden": true },
@@ -949,18 +950,7 @@
               { "name": "canIssue", "expression": "row.state == 'approved' && hasPermission('PurchaseOrder.Approve')" },
               { "name": "ownOrderNote", "expression": "row.state == 'submitted' && let.approver && let.own" }
             ],
-            "as": {
-              "poId": "id",
-              "poNumber": "po-number",
-              "materialRequisitionId": "requisition-id",
-              "approverRole": "approver-role",
-              "submittedAt": "submitted-at",
-              "submittedBy": "submitted-by",
-              "approvedAt": "approved-at",
-              "approvedBy": "approved-by",
-              "rejectionReason": "rejection-reason",
-              "createdBy": "created-by"
-            }
+            "as": { "poId": "id", "materialRequisitionId": "requisition-id" }
           }
         }
       }
@@ -972,15 +962,15 @@
         "recordType": "core.po-line",
         "fields": [
           "id",
-          "line-no",
+          "lineNo",
           "description",
-          "part-number",
+          "partNumber",
           "quantity",
           "unit",
-          "unit-price",
-          "required-date",
-          "is-stock-line",
-          "free-text-reason",
+          "unitPrice",
+          "requiredDate",
+          "isStockLine",
+          "freeTextReason",
           { "name": "material-item", "hidden": true },
           { "name": "catalogue-request", "hidden": true },
           { "name": "commodity-group-id", "hidden": true },
@@ -993,34 +983,7 @@
           { "name": "inCatalogue", "expression": "row['material-item'] != null || row['catalogue-request'] != null" },
           { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }
         ],
-        "as": {
-          "purchaseOrderLineId": "id",
-          "lineNo": "line-no",
-          "partNumber": "part-number",
-          "unitPrice": "unit-price",
-          "requiredDate": "required-date",
-          "isStockLine": "is-stock-line",
-          "freeTextReason": "free-text-reason"
-        }
-      },
-      "po-stock-material": {
-        "title": { "en": "Stock material of a part code", "fa": "کالای انبار یک کد قطعه" },
-        "permission": "PurchaseOrder.View",
-        "parameters": {
-          "recordType": "supply.material-part",
-          "fields": ["id", "material-code"],
-          "sort": ["id"],
-          "limit": 1,
-          "where": {
-            "is-active": true,
-            "is-stock-item": true,
-            "$or": [
-              { "material-code": "param:code" },
-              { "exists": { "model": "supply.catalogue-part", "match": { "part-number": "material-code" }, "where": { "id": "param:request" } } }
-            ]
-          },
-          "permission": "PurchaseOrder.View"
-        }
+        "as": { "purchaseOrderLineId": "id" }
       },
       "po-requisitions": {
         "title": { "en": "Requisitions that may feed an order", "fa": "MRهای قابل تبدیل به سفارش" },
@@ -1083,14 +1046,7 @@
             "handler": "record.update",
             "recordType": "core.po-line",
             "id": "field:lineId",
-            "map": {
-              "quantity": "quantity",
-              "unitPrice": "unit-price",
-              "requiredDate": "required-date",
-              "isStockLine": "is-stock-line",
-              "commodityGroupId": "commodity-group-id",
-              "reason": "free-text-reason"
-            },
+            "map": ["quantity", "unitPrice", "requiredDate", "isStockLine", "commodityGroupId", { "reason": "free-text-reason" }],
             "values": { "reason": "step:c.reason" }
           },
           {
@@ -1099,7 +1055,7 @@
             "when": "!isEmpty(values.warehouseId)",
             "recordType": "core.po-line",
             "id": "field:lineId",
-            "map": { "warehouseId": "warehouse-id" }
+            "map": ["warehouseId"]
           }
         ]
       },

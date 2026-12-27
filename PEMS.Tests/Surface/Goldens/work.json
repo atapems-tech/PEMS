@@ -425,18 +425,7 @@
                 "workOrderId": "work-order"
               },
               "recordType": "work.work-order-material",
-              "unique": [
-                {
-                  "fields": [
-                    "work-order",
-                    "material-item"
-                  ],
-                  "message": {
-                    "en": "This material is already a required material of this work order.",
-                    "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده."
-                  }
-                }
-              ]
+              "rules": "form"
             },
             "values": {
               "materialItemId": "field:materialItemId",
@@ -500,18 +489,7 @@
                 "workOrderId": "work-order"
               },
               "recordType": "work.order-skill",
-              "unique": [
-                {
-                  "fields": [
-                    "work-order",
-                    "skill"
-                  ],
-                  "message": {
-                    "en": "This skill is already a required skill of this work order.",
-                    "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده."
-                  }
-                }
-              ]
+              "rules": "form"
             },
             "values": {
               "minimumProficiencyLevel": "field:minimumProficiencyLevel",

@@ -73,7 +73,6 @@
         }
       ]
     },
-    "access": { "use": "production.access" },
     "list": {
       "production-order-runs": {
         "title": { "en": "Runs", "fa": "اجراها" },
@@ -94,7 +93,7 @@
           "title": { "fa": "اجراهای سفارش", "en": "Runs of the order" },
           "description": { "fa": "اجراهای یک سفارش با جمع خروجی و افت هر کدام، تازه‌ترین اول.", "en": "The runs of one order with the total output and loss of each, newest first." },
           "permission": "Production.View",
-          "fields": ["order", "run-number", "status", "start-date", "end-date", "created-at"],
+          "fields": ["order", "runNumber", "status", "startDate", "endDate", "created-at"],
           "where": { "order": "param:id" },
           "sort": ["-created-at"],
           "lookups": [{ "name": "orderNumber", "field": "order", "label": "order-number" }, { "name": "statusName", "field": "status" }],
@@ -102,7 +101,7 @@
             { "name": "totalOutputQuantity", "recordType": "production.output", "parent": "run", "measure": "sum", "field": "quantity" },
             { "name": "totalLossQuantity", "recordType": "production.loss", "parent": "run", "measure": "sum", "field": "quantity" }
           ],
-          "as": { "productionRunId": "id", "runNumber": "run-number", "status": "statusName", "startDate": "start-date", "endDate": "end-date" }
+          "as": { "productionRunId": "id", "status": "statusName" }
         }
       },
       "production-run-variance": {
@@ -275,10 +274,7 @@
               "as": "new",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "gate": "create",
-                "map": { "productionOrderId": "order", "equipmentId": "equipment", "operatorEmployeeId": "operator", "shiftDefinitionId": "shift", "notes": "notes" }
-              }
+              "parameters": { "gate": "create", "map": ["equipmentId", "notes", { "productionOrderId": "order", "operatorEmployeeId": "operator", "shiftDefinitionId": "shift" }] }
             }
           ]
         },
@@ -289,7 +285,17 @@
           { "field": "operator", "name": "operatorEmployeeId", "optionsFrom": "production-employees", "searched": true },
           { "field": "shift", "name": "shiftDefinitionId", "optionsFrom": "production-shifts" },
           { "field": "notes", "kind": "text", "span": null }
-        ]
+        ],
+        "reads": {
+          "production-shifts": {
+            "title": { "en": "Shifts", "fa": "شیفت‌ها" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "production.shift",
+            "label": "{code} {name}",
+            "order": "code"
+          }
+        }
       },
       "production-run-start": {
         "title": { "en": "Start the run", "fa": "شروع اجرا" },
@@ -420,7 +426,7 @@
               "en": "One run with its order, work center, equipment, operator and shift, and the reconciliation of input, output and loss."
             },
             "permission": "Production.View",
-            "fields": ["order", "run-number", "status", "start-date", "end-date", "work-center", "equipment", "operator", "shift", "notes", "hold-reason"],
+            "fields": ["order", "runNumber", "status", "startDate", "endDate", "work-center", "equipment", "operator", "shift", "notes", "holdReason"],
             "lookups": [
               { "name": "orderNumber", "field": "order", "label": "order-number" },
               { "name": "statusName", "field": "status" },
@@ -468,15 +474,11 @@
             "as": {
               "productionRunId": "id",
               "productionOrderId": "order",
-              "runNumber": "run-number",
               "status": "statusName",
-              "startDate": "start-date",
-              "endDate": "end-date",
               "workCenter": "workCenterCode",
               "equipment": "equipmentName",
               "operator": "operatorName",
-              "shift": "shiftName",
-              "holdReason": "hold-reason"
+              "shift": "shiftName"
             }
           }
         }
@@ -515,12 +517,7 @@
                 }
               ]
             },
-            {
-              "id": "oee",
-              "component": "def:production-oee-oee",
-              "inputs": { "asked": "?f.from={{params.from|url}}&f.to={{params.to|url}}&f.workCenterId={{params.workCenterId|url}}" },
-              "filtered": true
-            }
+            { "id": "oee", "component": "def:production-oee-oee", "inputs": { "asked": "?" }, "filtered": ["from", "to", "workCenterId"] }
           ]
         },
         "reads": {
@@ -649,14 +646,6 @@
       }
     },
     "sources": {
-      "production-shifts": {
-        "title": { "en": "Shifts", "fa": "شیفت‌ها" },
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "production.shift",
-        "label": "{code} {name}",
-        "order": "code"
-      },
       "production-materials": {
         "title": { "en": "Materials", "fa": "مواد" },
         "kind": "provider",

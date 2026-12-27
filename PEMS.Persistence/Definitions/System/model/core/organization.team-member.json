@@ -120,7 +120,7 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["team", "employee", "role"],
-              "parameters": { "key": ["team", "employee"], "onExisting": "update", "deny": { "use": "refusals" }, "map": { "isActive": "is-active" } },
+              "parameters": { "key": ["team", "employee"], "onExisting": "update", "deny": { "use": "refusals" }, "map": ["isActive"] },
               "values": { "isActive": "literal:true", "teamActive": "step:team.is-active", "personActive": "step:person.is-active", "active": "step:m.active" }
             },
             {
@@ -164,7 +164,7 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["employee", "role"],
-              "parameters": { "key": ["team", "employee"], "onExisting": "update", "deny": { "use": "refusals" }, "map": { "teamId": "team", "isActive": "is-active" } },
+              "parameters": { "key": ["team", "employee"], "onExisting": "update", "deny": { "use": "refusals" }, "map": ["teamId", "isActive"] },
               "values": {
                 "teamId": "field:toTeamId",
                 "isActive": "literal:true",
@@ -198,7 +198,6 @@
         "fields": ["team", "role", "joined-date", "left-date", "is-active"],
         "where": { "employee": "param:id" },
         "sort": ["-joined-date"],
-        "as": { "team": "teamName", "role": "roleName" },
         "lookups": [
           { "name": "teamName", "field": "team", "label": "name" },
           { "name": "roleName", "field": "role", "label": "name" },
@@ -208,7 +207,8 @@
           { "name": "joinedDate", "expression": "row['joined-date'] == null ? '' : left(text(row['joined-date']), 10)" },
           { "name": "leftDate", "expression": "row['left-date'] == null ? '' : left(text(row['left-date']), 10)" },
           { "name": "status", "expression": "row['is-active'] ? 'Active' : 'Left'" }
-        ]
+        ],
+        "as": { "team": "teamName", "role": "roleName" }
       },
       "employee-team-history": {
         "title": { "en": "Employee team history", "fa": "تاریخچه تیم کارمند" },

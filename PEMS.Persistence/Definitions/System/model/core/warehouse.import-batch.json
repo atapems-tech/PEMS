@@ -56,8 +56,7 @@
         "width": 100,
         "args": { "id": "earlier", "idField": "mrsImportBatchId" },
         "rows": {
-          "fields": ["source-file-name", "source-sheet", "status", "total-rows", "import-date"],
-          "as": { "sourceFileName": "source-file-name", "sourceSheet": "source-sheet", "totalRows": "total-rows", "importDate": "import-date", "mrsImportBatchId": "id" },
+          "fields": ["sourceFileName", "sourceSheet", "status", "totalRows", "importDate"],
           "sort": ["-import-date"],
           "counts": [
             {
@@ -100,7 +99,8 @@
               "where": { "review-status": "Approved" },
               "permission": "MrsImport.View"
             }
-          ]
+          ],
+          "as": { "mrsImportBatchId": "id" }
         }
       }
     }

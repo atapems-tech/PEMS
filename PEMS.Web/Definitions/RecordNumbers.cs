@@ -221,7 +221,7 @@ public static class RecordNumbers
     internal static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, string field, string number, int? self, string? userName,
         CancellationToken ct)
     {
-        var rules = (type.UniqueRules ?? []).Where(u => EntityJson.Names(u["fields"]) is [var only] && only == field).Select(u => u["where"] as JsonObject)
+        var rules = type.AlwaysUnique.Where(u => EntityJson.Names(u["fields"]) is [var only] && only == field).Select(u => u["where"] as JsonObject)
             .ToList();
         if (rules.Count == 0) rules.Add(null);
         foreach (var where in rules)

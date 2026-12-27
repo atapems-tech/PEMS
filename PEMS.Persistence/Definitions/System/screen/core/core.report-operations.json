@@ -236,7 +236,7 @@
                 "productionWorkCenterId": "param:productionWorkCenterId?"
               },
               "match": { "one": "one" },
-              "columns": { "loss": "loss" },
+              "columns": ["loss"],
               "default": 0
             }
           },
@@ -251,7 +251,7 @@
                 "materialItemId": "param:materialItemId?"
               },
               "match": { "one": "one" },
-              "columns": { "target": "target" },
+              "columns": ["target"],
               "default": 0
             }
           },

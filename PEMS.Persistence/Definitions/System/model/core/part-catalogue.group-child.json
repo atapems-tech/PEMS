@@ -34,7 +34,7 @@
         "target": "part-catalogue.commodity-group",
         "required": true
       },
-      { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
+      { "slug": "needs-confirmation", "type": "bool", "title": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["parent-group", "child-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
     "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
@@ -46,7 +46,7 @@
         "columns": [
           { "key": "parent", "header": { "en": "Group 1", "fa": "گروه ۱" } },
           { "key": "child", "header": { "en": "Group 2", "fa": "گروه ۲" } },
-          { "key": "needsConfirmation", "header": { "en": "Needs confirmation", "fa": "نیازمند تأیید" }, "width": 140 }
+          { "key": "needsConfirmation", "width": 140 }
         ],
         "width": 260,
         "buttons": [{ "key": "remove", "url": "/f/pc-admin-remove-group-child?id={id}" }],
@@ -54,10 +54,10 @@
         "args": { "id": "group2-maps", "idField": "commodityGroupChildId" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": [{ "name": "parent-group", "hidden": true }, { "name": "child-group", "hidden": true }, "needs-confirmation", "id"],
+          "fields": [{ "name": "parent-group", "hidden": true }, { "name": "child-group", "hidden": true }, "needsConfirmation", "id"],
           "sort": ["id"],
           "lookups": { "parent": "parent-group.{description}-{code}", "child": "child-group.{description}-{code}" },
-          "as": { "commodityGroupChildId": "id", "needsConfirmation": "needs-confirmation" }
+          "as": { "commodityGroupChildId": "id" }
         }
       }
     },
@@ -70,7 +70,7 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/pc-admin",
           "handler": "record.create",
-          "map": { "parentGroupId": "parent-group", "childGroupId": "child-group" }
+          "map": ["parentGroupId", "childGroupId"]
         },
         "fields": [
           { "name": "parentGroupId", "label": { "en": "Group 1 id", "fa": "شناسه‌ی گروه ۱" }, "kind": "number", "required": true },
@@ -82,7 +82,7 @@
         "title": { "en": "Remove a group map", "fa": "حذف نگاشت گروه" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "save": { "permission": "PartCatalogue.Admin", "success": { "en": "Saved.", "fa": "ذخیره شد." }, "redirect": "/p/pc-admin", "handler": "record.delete" },
-        "fields": [{ "name": "id", "label": { "en": "Map id", "fa": "شناسه‌ی نگاشت" }, "kind": "number", "required": true, "hidden": true }],
+        "fields": ["id"],
         "columns": 1
       }
     }

@@ -20,15 +20,7 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
-      {
-        "slug": "material-item",
-        "type": "lookup",
-        "title": { "en": "Material", "fa": "قلم کالا" },
-        "target": "supply.material-part",
-        "targetLabel": "material-code",
-        "labelWith": "model",
-        "required": true
-      },
+      { "slug": "material-item", "use": "work.material" },
       { "scale": 3, "slug": "quantity", "type": "decimal", "required": true },
       { "slug": "unit-cost", "type": "decimal", "title": { "en": "Unit cost", "fa": "هزینه واحد" } },
       { "slug": "total-cost", "type": "decimal", "title": { "en": "Total cost", "fa": "هزینه کل" } },
@@ -65,23 +57,15 @@
         "buttonsWidth": 160,
         "args": { "id": "spares", "idField": "maintenanceSpareUsageId", "title": null },
         "rows": {
-          "fields": ["work-order", "material-item", "quantity", "unit-cost", "total-cost", "returned-quantity", "usage-date"],
-          "as": {
-            "workOrderId": "work-order",
-            "materialItemId": "material-item",
-            "unitCost": "unit-cost",
-            "totalCost": "total-cost",
-            "returnedQuantity": "returned-quantity",
-            "usageDate": "usage-date",
-            "maintenanceSpareUsageId": "id"
-          },
+          "fields": ["workOrderId", "materialItemId", "quantity", "unitCost", "totalCost", "returnedQuantity", "usageDate"],
           "where": { "work-order": "param:workOrderId", "is-active": true },
           "lookups": { "material": "material-item.{material-code} - {description}" },
           "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canIssue": "controls:SpareParts" } },
           "computed": [
             { "name": "returned", "expression": "coalesce(row['returned-quantity'], 0)" },
             { "name": "canReturn", "expression": "row.canIssue && coalesce(row['returned-quantity'], 0) < row.quantity" }
-          ]
+          ],
+          "as": { "maintenanceSpareUsageId": "id" }
         }
       }
     },
@@ -181,17 +165,7 @@
             {
               "as": "usage",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "workOrderId": "work-order",
-                  "materialItemId": "material-item",
-                  "quantity": "quantity",
-                  "unitCost": "unit-cost",
-                  "total": "total-cost",
-                  "at": "usage-date"
-                }
-              },
+              "parameters": { "gate": "create", "map": ["workOrderId", "materialItemId", "quantity", "unitCost", { "total": "total-cost", "at": "usage-date" }] },
               "values": { "total": "step:v.total", "at": "step:v.at" }
             },
             {

@@ -695,19 +695,7 @@
           "positionCode": "position-code",
           "title": "title"
         },
-        "recordType": "organization.position",
-        "unique": [
-          {
-            "fields": [
-              "position-code"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "Another position already uses this code.",
-              "fa": "سمت دیگری از این کد استفاده می‌کند."
-            }
-          }
-        ]
+        "recordType": "organization.position"
       },
       "redirect": "/p/organization-positions",
       "success": {
@@ -791,19 +779,7 @@
           "positionCode": "position-code",
           "title": "title"
         },
-        "recordType": "organization.position",
-        "unique": [
-          {
-            "fields": [
-              "position-code"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "Another position already uses this code.",
-              "fa": "سمت دیگری از این کد استفاده می‌کند."
-            }
-          }
-        ]
+        "recordType": "organization.position"
       },
       "redirect": "/p/organization-positions",
       "success": {
@@ -821,19 +797,7 @@
           "parentPositionId": "parent-position",
           "positionCode": "position-code"
         },
-        "recordType": "organization.position",
-        "unique": [
-          {
-            "fields": [
-              "position-code"
-            ],
-            "ignoreEmpty": true,
-            "message": {
-              "en": "Another position already uses this code.",
-              "fa": "سمت دیگری از این کد استفاده می‌کند."
-            }
-          }
-        ]
+        "recordType": "organization.position"
       },
       "redirect": "/p/organization-positions",
       "success": {
@@ -8144,10 +8108,10 @@
       "parent": "admin.sub.org",
       "rule": "Always",
       "title": {
-        "en": "Organization Structure",
+        "en": "Organization structure",
         "fa": "ساختار سازمانی"
       },
-      "titleKey": "Organization Structure",
+      "titleKey": "Organization structure",
       "url": "/p/organization-chart"
     },
     "admin.positions": {

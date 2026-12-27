@@ -27,7 +27,7 @@
         "type": "choice",
         "title": { "fa": "به", "en": "To" },
         "choices": [
-          { "slug": "not-qualified", "value": "NotQualified", "title": { "fa": "فاقد صلاحیت", "en": "NotQualified" } },
+          { "slug": "not-qualified", "value": "NotQualified", "title": { "fa": "فاقد صلاحیت", "en": "Not qualified" } },
           { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
           { "slug": "qualified", "value": "Qualified", "title": { "fa": "واجد صلاحیت", "en": "Qualified" } },
           { "slug": "suspended", "value": "Suspended", "title": { "fa": "معلق", "en": "Suspended" } },

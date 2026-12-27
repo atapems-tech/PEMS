@@ -38,27 +38,7 @@
                 "shift": "shift",
                 "supervisorEmployeeId": "supervisor"
               },
-              "recordType": "organization.team",
-              "unique": [
-                {
-                  "fields": [
-                    "code"
-                  ],
-                  "message": {
-                    "en": "A team with the same code or name already exists.",
-                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
-                  }
-                },
-                {
-                  "fields": [
-                    "name"
-                  ],
-                  "message": {
-                    "en": "A team with the same code or name already exists.",
-                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
-                  }
-                }
-              ]
+              "recordType": "organization.team"
             },
             "values": {
               "id": "literal:"
@@ -1165,27 +1145,7 @@
                 "parentTeamId": "parent-team",
                 "supervisorEmployeeId": "supervisor"
               },
-              "recordType": "organization.team",
-              "unique": [
-                {
-                  "fields": [
-                    "code"
-                  ],
-                  "message": {
-                    "en": "A team with the same code or name already exists.",
-                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
-                  }
-                },
-                {
-                  "fields": [
-                    "name"
-                  ],
-                  "message": {
-                    "en": "A team with the same code or name already exists.",
-                    "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
-                  }
-                }
-              ]
+              "recordType": "organization.team"
             },
             "values": {
               "id": "literal:",

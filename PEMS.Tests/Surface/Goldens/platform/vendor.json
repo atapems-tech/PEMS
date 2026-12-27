@@ -18,17 +18,6 @@
         "recordType": "core.vendor",
         "required": [
           "name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A vendor with this name already exists.",
-              "fa": "فروشنده‌ای با این نام وجود دارد."
-            }
-          }
         ]
       },
       "redirect": "/p/vendors",
@@ -55,17 +44,6 @@
         "recordType": "core.vendor",
         "required": [
           "name"
-        ],
-        "unique": [
-          {
-            "fields": [
-              "name"
-            ],
-            "message": {
-              "en": "A vendor with this name already exists.",
-              "fa": "فروشنده‌ای با این نام وجود دارد."
-            }
-          }
         ]
       },
       "redirect": "/p/vendors",

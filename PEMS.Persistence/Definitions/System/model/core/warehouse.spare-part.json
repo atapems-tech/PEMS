@@ -31,14 +31,14 @@
         "description": "description"
       },
       "columns": [
-        { "key": "partNumber", "header": { "en": "Part number", "fa": "شماره‌ی قطعه" } },
+        { "key": "partNumber" },
         { "key": "partName", "width": 240 },
         "manufacturer",
         { "key": "model", "width": 140 },
         { "key": "unit", "width": 90 },
         { "key": "quantityOnHand", "header": { "en": "On hand", "fa": "موجودی" }, "width": 110 },
         { "key": "minStockLevel", "header": { "en": "Minimum", "fa": "حداقل" }, "width": 100 },
-        { "key": "reorderPoint", "header": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" }, "width": 120 },
+        { "key": "reorderPoint", "width": 120 },
         { "key": "storageLocation", "header": { "en": "Location", "fa": "محل نگهداری" } }
       ]
     },
@@ -61,12 +61,12 @@
       }
     },
     "fields": [
-      { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره قطعه" }, "multiline": true, "required": true },
+      { "slug": "part-number", "title": { "en": "Part number", "fa": "شماره‌ی قطعه" }, "multiline": true, "required": true },
       { "slug": "part-name", "title": { "en": "Name", "fa": "نام" }, "multiline": true, "required": true },
       { "slug": "manufacturer", "multiline": true },
       { "slug": "storage-location", "title": { "en": "Storage location", "fa": "محل نگهداری" }, "multiline": true },
       { "slug": "quantity-on-hand", "type": "decimal", "title": { "en": "Quantity on hand", "fa": "موجودی" }, "default": 0 },
-      { "slug": "reorder-point", "type": "decimal", "title": { "en": "Reorder point", "fa": "نقطه سفارش" } },
+      { "slug": "reorder-point", "type": "decimal", "title": { "en": "Reorder point", "fa": "نقطه‌ی سفارش" } },
       { "slug": "description", "multiline": true },
       { "slug": "min-stock-level", "type": "decimal", "title": { "en": "Minimum stock level", "fa": "حداقل موجودی" } },
       { "slug": "model", "multiline": true },
@@ -171,7 +171,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "part-number", "kind": "text", "label": { "en": "Part number", "fa": "شماره‌ی قطعه" }, "maxLength": 100, "span": null },
+          { "field": "part-number", "kind": "text", "maxLength": 100, "span": null },
           { "field": "part-name", "kind": "text", "maxLength": 200, "span": null },
           { "field": "manufacturer", "kind": "text", "maxLength": 200, "span": null },
           { "field": "model", "kind": "text", "maxLength": 200, "span": null },

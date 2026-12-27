@@ -12,7 +12,7 @@
     "flow": { "slug": "run", "model": "run" },
     "statuses": [
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
-      { "slug": "in-progress", "title": { "fa": "در حال انجام", "en": "InProgress" } },
+      { "slug": "in-progress", "title": { "fa": "در حال انجام", "en": "In progress" } },
       { "slug": "paused", "title": { "fa": "متوقف", "en": "Paused" } },
       { "slug": "on-hold", "title": { "fa": "معلق", "en": "OnHold" } },
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },

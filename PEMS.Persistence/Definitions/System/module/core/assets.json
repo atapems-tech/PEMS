@@ -10,6 +10,18 @@
   },
   "payload": {
     "module": { "slug": "assets", "enabled": true },
+    "shared": {
+      "criticality-classes": [
+        { "slug": "a", "value": "A", "title": { "fa": "A - بحرانی", "en": "A - critical" } },
+        { "slug": "b", "value": "B", "title": { "fa": "B - مهم", "en": "B - important" } },
+        { "slug": "c", "value": "C", "title": { "fa": "C - عادی", "en": "C - normal" } }
+      ],
+      "risk-levels": [
+        { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
+        { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
+        { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
+      ]
+    },
     "contents": {
       "models": [
         "assets.alarm",

@@ -94,14 +94,7 @@
         "buttonsWidth": 160,
         "args": { "id": "g-pm-templates", "idField": "pMTemplateId" },
         "rows": {
-          "fields": ["code", "name", "equipment-class", "maintenance-strategy-type", "is-active", "display-order"],
-          "as": {
-            "equipmentClassId": "equipment-class",
-            "maintenanceStrategyTypeId": "maintenance-strategy-type",
-            "isActive": "is-active",
-            "displayOrder": "display-order",
-            "pMTemplateId": "id"
-          },
+          "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder"],
           "search": ["code", "name"],
           "sort": ["equipment-class", "display-order", "name"],
           "where": { "is-active": true },
@@ -109,22 +102,16 @@
             { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
             { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }
           ],
-          "asStored": true
+          "asStored": true,
+          "as": { "pMTemplateId": "id" }
         }
       }
     },
     "form": {
       "mmd-toggle-p-m-template-active": {
+        "use": "maintenance.toggle",
         "title": { "en": "Activate or deactivate PM template", "fa": "فعال یا غیرفعال کردن قالب نگهداری پیشگیرانه" },
-        "submitLabel": { "en": "Submit", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "PM template status updated.", "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد." },
-          "redirect": "/p/maintenance-master-data",
-          "handler": "record.toggle",
-          "parameters": { "permission": "MaintenanceMasterData.Edit" }
-        },
-        "fields": [{ "name": "id", "label": { "en": "Record", "fa": "رکورد" }, "kind": "number", "required": true }],
-        "columns": 1
+        "save": { "success": { "en": "PM template status updated.", "fa": "وضعیت قالب نگهداری پیشگیرانه به‌روزرسانی شد." } }
       }
     }
   }

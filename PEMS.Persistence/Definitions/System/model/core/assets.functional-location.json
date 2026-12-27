@@ -77,15 +77,14 @@
           "key": "functional-location-grid",
           "title": { "en": "functional location grid", "fa": "فهرست محل‌های عملکردی" },
           "permission": "FunctionalLocation.View",
-          "fields": ["id", "code", "name", "plant", "area", "unit", "parent", "is-active"],
+          "fields": ["id", "code", "name", "plant", "area", "unit", "parent", "isActive"],
           "where": { "is-active": true },
           "sort": ["path"],
           "lookups": [{ "name": "parentCode", "field": "parent", "label": "code" }, { "name": "path", "field": "id", "label": "code", "path": true }],
           "counts": [
             { "name": "equipmentCount", "recordType": "assets.equipment", "parent": "functional-location", "where": { "is-active": true } },
             { "name": "assetCount", "recordType": "assets.asset", "parent": "functional-location", "where": { "is-active": true } }
-          ],
-          "as": { "isActive": "is-active" }
+          ]
         }
       }
     },

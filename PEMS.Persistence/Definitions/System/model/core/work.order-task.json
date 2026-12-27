@@ -95,7 +95,7 @@
           "permission": "WorkOrder.View",
           "parameters": {
             "permission": "WorkOrder.View",
-            "fields": ["work-order", "task-number", "title", "description", "is-completed", "completed-by", "completed-at"],
+            "fields": ["workOrderId", "taskNumber", "title", "description", "isCompleted", "completedBy", "completed-at"],
             "where": { "work-order": "param:workOrderId" },
             "sort": ["task-number"],
             "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canCheck": "controls:JobPlanTasks" } },
@@ -103,15 +103,7 @@
               { "name": "canComplete", "expression": "row.canCheck and not row['is-completed']" },
               { "name": "canReopen", "expression": "row.canCheck and row['is-completed']" }
             ],
-            "as": {
-              "workOrderTaskId": "id",
-              "workOrderId": "work-order",
-              "taskNumber": "task-number",
-              "number": "task-number",
-              "isCompleted": "is-completed",
-              "completedBy": "completed-by",
-              "completedDate": "completed-at"
-            }
+            "as": { "workOrderTaskId": "id", "number": "task-number", "completedDate": "completed-at" }
           }
         }
       }

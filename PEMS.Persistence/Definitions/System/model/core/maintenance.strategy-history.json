@@ -40,9 +40,7 @@
       },
       "log": {
         "handler": "record.create",
-        "parameters": {
-          "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "assignment": "assignment", "summary": "changes-summary", "note": "comment" }
-        },
+        "parameters": { "map": ["action", "assignment", { "strategyKey": "strategy", "version": "version-number", "summary": "changes-summary", "note": "comment" }] },
         "values": {
           "action": "literal:OverrideApproved",
           "version": "step:s.version-number",
@@ -128,10 +126,10 @@
         "args": { "id": "strategy-history", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
-          "fields": ["timestamp", "actor-name", "action", "from-status", "to-status", "changes-summary", "comment", { "name": "strategy", "hidden": true }],
+          "fields": ["timestamp", "actor-name", "action", "fromStatus", "toStatus", "changes-summary", "comment", { "name": "strategy", "hidden": true }],
           "where": { "strategy.exists": { "model": "maintenance.strategy", "match": { "family-id": "family-id" }, "where": { "id": "param:id" } } },
           "sort": ["-timestamp"],
-          "as": { "when": "timestamp", "who": "actor-name", "fromStatus": "from-status", "toStatus": "to-status", "summary": "changes-summary" }
+          "as": { "when": "timestamp", "who": "actor-name", "summary": "changes-summary" }
         }
       }
     },
@@ -316,9 +314,7 @@
             },
             {
               "handler": "record.create",
-              "parameters": {
-                "map": { "strategyKey": "strategy", "version": "version-number", "action": "action", "fromStatus": "from-status", "toStatus": "to-status", "note": "comment" }
-              },
+              "parameters": { "map": ["action", "fromStatus", "toStatus", { "strategyKey": "strategy", "version": "version-number", "note": "comment" }] },
               "values": {
                 "action": "literal:Retired",
                 "version": "step:s.version-number",
