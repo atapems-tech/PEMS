@@ -10,6 +10,29 @@
   },
   "payload": {
     "module": { "slug": "maintenance" },
+    "shared": {
+      "strategy-type-words": {
+        "preventive": "Preventive",
+        "پیشگیرانه": "Preventive",
+        "pm": "Preventive",
+        "predictive": "Predictive",
+        "پیشبینانه": "Predictive",
+        "پیشبینی": "Predictive",
+        "pdm": "Predictive",
+        "cbm": "CBM",
+        "مبتنیبروضعیت": "CBM",
+        "پایشوضعیت": "CBM",
+        "corrective": "Corrective",
+        "اصلاحی": "Corrective",
+        "cm": "Corrective",
+        "runtofailure": "RunToFailure",
+        "rtf": "RunToFailure",
+        "اجراتاخرابی": "RunToFailure",
+        "failurefinding": "FailureFinding",
+        "redesign": "Redesign",
+        "بازطراحی": "Redesign"
+      }
+    },
     "permissions": {
       "maintenance-defaults": {
         "version": 1,

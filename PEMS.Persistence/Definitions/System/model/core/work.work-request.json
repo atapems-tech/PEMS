@@ -856,18 +856,7 @@
               { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "name", "labelAccess": "grid" },
               { "name": "convertedTo", "field": "linked-work-order", "label": "work-order-number", "labelAccess": "grid" }
             ],
-            "counts": [
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "min",
-                "field": "criticality-class",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
+            "counts": { "use": "work.criticality-of-equipment" },
             "computed": [
               {
                 "name": "risk",

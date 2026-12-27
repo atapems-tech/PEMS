@@ -1503,27 +1503,7 @@
             "estimated-duration-hours": "number"
           },
           "values": {
-            "strategy-type": {
-              "preventive": "Preventive",
-              "پیشگیرانه": "Preventive",
-              "pm": "Preventive",
-              "predictive": "Predictive",
-              "پیشبینانه": "Predictive",
-              "پیشبینی": "Predictive",
-              "pdm": "Predictive",
-              "cbm": "CBM",
-              "مبتنیبروضعیت": "CBM",
-              "پایشوضعیت": "CBM",
-              "corrective": "Corrective",
-              "اصلاحی": "Corrective",
-              "cm": "Corrective",
-              "runtofailure": "RunToFailure",
-              "rtf": "RunToFailure",
-              "اجراتاخرابی": "RunToFailure",
-              "failurefinding": "FailureFinding",
-              "redesign": "Redesign",
-              "بازطراحی": "Redesign"
-            },
+            "strategy-type": { "use": "maintenance.strategy-type-words" },
             "consequence-category": {
               "safety": "Safety",
               "ایمنی": "Safety",

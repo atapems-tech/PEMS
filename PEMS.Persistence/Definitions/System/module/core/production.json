@@ -10,6 +10,82 @@
   },
   "payload": {
     "module": { "slug": "production" },
+    "shared": {
+      "access": {
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": {
+          "default": "none",
+          "rules": [
+            { "permission": "Production.View" },
+            { "permission": "Production.Create" },
+            { "permission": "Production.Edit" },
+            { "permission": "Production.Approve" },
+            { "permission": "Production.Hold" },
+            { "permission": "Production.ReleaseHold" },
+            { "permission": "Production.Delete" }
+          ]
+        },
+        "gates": {
+          "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+        }
+      },
+      "cancel-with-reason": [
+        {
+          "as": "reason",
+          "handler": "record.update",
+          "parameters": {
+            "gate": "delete",
+            "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
+            "map": { "reason": "cancellation-reason" }
+          },
+          "values": { "reason": "field:reason" }
+        }
+      ],
+      "hold-with-reason": [
+        {
+          "as": "reason",
+          "handler": "record.update",
+          "parameters": {
+            "gate": "hold",
+            "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
+            "map": { "reason": "hold-reason" }
+          },
+          "values": { "reason": "field:reason" }
+        }
+      ],
+      "active-recipe": {
+        "model": "production.recipe",
+        "fields": { "id": "id", "code": "code", "product": "product-code", "version": "version-number", "base": "base-output-quantity" },
+        "where": { "is-active": true },
+        "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
+        "sort": ["-version", "code"],
+        "limit": 1
+      },
+      "recipe-item-fields": {
+        "id": "id",
+        "sequence": "sequence-no",
+        "material": "material-code",
+        "name": "material-name",
+        "unit": "unit",
+        "per": "standard-quantity-per-base",
+        "scrap": "scrap-allowance-percent",
+        "critical": "is-critical"
+      },
+      "material-choice": {
+        "name": "materialItemId",
+        "kind": "select",
+        "label": { "en": "Material", "fa": "ماده" },
+        "required": true,
+        "optionsFrom": "production-materials",
+        "searched": true
+      }
+    },
     "permissions": {
       "production-defaults": {
         "version": 1,
