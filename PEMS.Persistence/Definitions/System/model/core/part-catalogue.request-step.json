@@ -24,7 +24,19 @@
       { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
       { "slug": "step-key", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50, "required": true },
       { "slug": "step-order", "type": "number", "title": { "fa": "ترتیب", "en": "Order" }, "default": 0 },
-      { "slug": "status", "maxLength": 20, "default": "Pending" },
+      {
+        "slug": "status",
+        "maxLength": 20,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+          { "slug": "active", "value": "Active", "title": { "fa": "در جریان", "en": "Active" } },
+          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
+          { "slug": "skipped", "value": "Skipped", "title": { "fa": "ردشده از گام", "en": "Skipped" } },
+          { "slug": "returned", "value": "Returned", "title": { "fa": "برگشت‌خورده", "en": "Returned" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "fa": "لغوشده", "en": "Cancelled" } }
+        ]
+      },
       { "slug": "skip-reason", "title": { "fa": "دلیل رد شدن", "en": "Skip reason" }, "maxLength": 200 },
       {
         "slug": "assigned-employee",

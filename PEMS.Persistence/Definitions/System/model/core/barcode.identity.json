@@ -73,9 +73,32 @@
         "required": true,
         "default": "Code128"
       },
-      { "slug": "target-type", "title": { "en": "Target type", "fa": "نوع هدف" }, "required": true, "maxLength": 50 },
+      {
+        "slug": "target-type",
+        "title": { "en": "Target type", "fa": "نوع هدف" },
+        "required": true,
+        "maxLength": 50,
+        "choices": [
+          { "slug": "equipment", "value": "Equipment", "title": { "fa": "تجهیز", "en": "Equipment" } },
+          { "slug": "material-item", "value": "MaterialItem", "title": { "fa": "متریال", "en": "Material" } },
+          { "slug": "warehouse", "value": "Warehouse", "title": { "fa": "انبار", "en": "Warehouse" } },
+          { "slug": "storage-location", "value": "StorageLocation", "title": { "fa": "محل نگهداری", "en": "Storage location" } },
+          { "slug": "production-batch", "value": "ProductionBatch", "title": { "fa": "بچ تولید", "en": "Production batch" } }
+        ]
+      },
       { "slug": "target-id", "type": "number", "title": { "en": "Target id", "fa": "شناسه‌ی هدف" }, "required": true },
-      { "slug": "status", "required": true, "maxLength": 20, "default": "Active" },
+      {
+        "slug": "status",
+        "required": true,
+        "maxLength": 20,
+        "default": "Active",
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "disabled", "value": "Disabled", "title": { "fa": "غیرفعال", "en": "Disabled" } },
+          { "slug": "revoked", "value": "Revoked", "title": { "fa": "باطل‌شده", "en": "Revoked" } },
+          { "slug": "replaced", "value": "Replaced", "title": { "fa": "جایگزین‌شده", "en": "Replaced" } }
+        ]
+      },
       {
         "slug": "generated-by",
         "type": "lookup",
@@ -318,7 +341,7 @@
               "handler": "values.compute",
               "refuse": [
                 {
-                  "when": "not (values.targetType in ['Equipment', 'MaterialItem', 'Warehouse', 'StorageLocation', 'ProductionBatch'])",
+                  "when": "not (values.targetType in choices['barcode.identity.target-type'])",
                   "message": { "en": "The target type \"{targetType}\" is not supported.", "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود." }
                 }
               ],

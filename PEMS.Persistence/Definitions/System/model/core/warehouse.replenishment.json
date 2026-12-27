@@ -983,10 +983,11 @@
                     "unit": "isEmpty(material.uom) ? 'UnitUnknown' : not isEmpty(row.uom) and row.uom != material.uom ? 'UnitIncompatible' : ''",
                     "use": "coalesce(usage.wrong, 0) > 0 ? 'InvalidQuantity' : row.remaining <= 0 ? 'Settled' : let.unit",
                     "amount": "row.required < 0 ? 'InvalidQuantity' : row.required == 0 ? 'Settled' : not isEmpty(overlap) ? 'AmbiguousOverlapWithStoreRequisition' : let.use",
-                    "item": "isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : let.amount"
+                    "item": "isEmpty(material) ? 'MaterialNotFound' : not material.active ? 'InactiveMaterial' : not material.stockItem ? 'NotStockItem' : let.amount",
+                    "line": "row.supply == 'DirectPurchase' ? 'DirectPurchaseNotStockDemand' : let.item"
                   },
                   "remaining": "row.required - max(coalesce(usage.consumed, 0), coalesce(sourcing.sourced, 0))",
-                  "fault": "order.status == 'Open' ? 'PotentialDemandNotCommitted' : not (order.status in ['Assigned', 'InProgress', 'OnHold']) ? 'UnknownLifecycleStatus' : row.supply == 'DirectPurchase' ? 'DirectPurchaseNotStockDemand' : let.item",
+                  "fault": "order.status == 'Open' ? 'PotentialDemandNotCommitted' : not (order.status in ['Assigned', 'InProgress', 'OnHold']) ? 'UnknownLifecycleStatus' : let.line",
                   "inherited": "row.fault in ['PotentialDemandNotCommitted', 'DirectPurchaseNotStockDemand'] ? '' : row.fault == '' or startsWith(row.fault, 'Unit') ? 'WorkOrderDemandNotAttributableToWarehouse' : row.fault"
                 },
                 "when": "row.fault != 'Settled'"

@@ -187,14 +187,6 @@
           }
         ],
         "values": { "reason": "field:reason" }
-      },
-      "supplies": {
-        "add": {
-          "let": {
-            "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
-          },
-          "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)"
-        }
       }
     },
     "menu": {
@@ -446,23 +438,7 @@
           "permission": "StoreRequisition.Create",
           "success": { "en": "The store requisition was raised.", "fa": "درخواست انبار ثبت شد." },
           "redirect": "/p/warehouse-intake?id={workOrderId}",
-          "steps": [
-            {
-              "use": "intake",
-              "sets": {
-                "supplies": {
-                  "use": "supplies",
-                  "add": {
-                    "let": {
-                      "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
-                    },
-                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)"
-                  }
-                }
-              }
-            },
-            { "use": "finish-intake" }
-          ]
+          "steps": [{ "use": "intake" }, { "use": "finish-intake" }]
         },
         "columns": 1,
         "reads": {
@@ -489,18 +465,7 @@
           "steps": [
             {
               "use": "intake",
-              "sets": {
-                "supplies": {
-                  "use": "supplies",
-                  "add": {
-                    "let": {
-                      "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
-                    },
-                    "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)"
-                  }
-                },
-                "picked": { "add": { "pick": "coalesce(number(posted.quantity), 0)" }, "when": "text(row.id) == posted.workOrderMaterialId" }
-              },
+              "sets": { "picked": { "add": { "pick": "coalesce(number(posted.quantity), 0)" }, "when": "text(row.id) == posted.workOrderMaterialId" } },
               "refuse": [
                 { "when": "isEmpty(user.employee)", "message": { "fa": "هیچ کارمندی به حساب کاربری شما وصل نیست.", "en": "No employee is linked to your user account." } },
                 { "when": "sets.site.size == 0", "message": { "fa": "یک انبار فعال انتخاب کنید.", "en": "Pick an active warehouse." } },

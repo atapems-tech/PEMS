@@ -277,14 +277,15 @@
           "message": { "fa": "ارز: برای قیمت یک ارز انتخاب کنید.", "en": "Currency: Select a currency for the price." }
         },
         {
-          "when": "let.open and (values['asset-type'] == 'LowValueAsset' and values['part-price'] != null and values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR' and values['part-price'] > settings['low-value-up-to'])",
+          "when": "let.open and values['asset-type'] == 'LowValueAsset' and let.in-rial and values['part-price'] != null and values['part-price'] > settings['low-value-up-to']",
           "field": "asset-type",
           "message": {
             "fa": "نوع دارایی: دارایی کم‌ارزش فقط زیر آستانه قیمتی تنظیم‌شده مجاز است. ({settings.low-value-up-to})",
             "en": "Asset Type: Low Value Asset applies only below the configured price threshold. ({settings.low-value-up-to})"
           },
           "lookups": { "currency": "currency" },
-          "settings": "part-catalogue.limits"
+          "settings": "part-catalogue.limits",
+          "let": { "in-rial": "values.currency != null and upper(coalesce(lookups.currency.code, '')) == 'IRR'" }
         },
         {
           "when": "let.open and (values['is-new-manufacturer'] == true and isEmpty(values['new-manufacturer-name']))",
@@ -711,8 +712,9 @@
               "as": "v",
               "handler": "values.compute",
               "compute": {
-                "manufacturerId": "if((lower(text(coalesce(values.isNewManufacturer, ''))) == 'true' or lower(text(coalesce(values.isNewManufacturer, ''))) == 'on'), '', coalesce(values.manufacturerId, ''))",
-                "newName": "if((lower(text(coalesce(values.isNewManufacturer, ''))) == 'true' or lower(text(coalesce(values.isNewManufacturer, ''))) == 'on'), upper(collapse(coalesce(values.newManufacturerName, ''))), '')",
+                "let": { "new-maker": "lower(text(coalesce(values.isNewManufacturer, ''))) in ['true', 'on']" },
+                "manufacturerId": "if(let.new-maker, '', coalesce(values.manufacturerId, ''))",
+                "newName": "if(let.new-maker, upper(collapse(coalesce(values.newManufacturerName, ''))), '')",
                 "number": "if(lower(coalesce(values.local, '')) == 'true', 'NO_PART_NR', trim(coalesce(values.manufacturerPartNumber, '')))",
                 "minimum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.minimumStock, ''))",
                 "maximum": "if(upper(trim(coalesce(values.method, ''))) == 'A', '0', coalesce(values.maxConsumptionRate, ''))",
