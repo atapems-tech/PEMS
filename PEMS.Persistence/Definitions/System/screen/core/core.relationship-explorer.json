@@ -6,6 +6,60 @@
   "title": { "en": "Engineering Relationship Explorer", "fa": "کاوشگر روابط مهندسی" },
   "payload": {
     "screen": { "module": "core", "slug": "relationship-explorer" },
+    "shared": {
+      "open-record": { "width": 100, "actions": [{ "key": "open", "url": "{page}" }] },
+      "linked-columns": [
+        { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
+        { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
+        { "field": "relationshipText", "width": 130 },
+        { "key": "priority", "width": 90 },
+        { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
+        { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
+        { "key": "isConfirmed", "width": 100, "type": "bool" },
+        { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
+      ],
+      "linked-list": {
+        "id": "{list}",
+        "table": "/d/relationship-{list}?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
+        "idField": "nodeId",
+        "columns": [{ "use": "linked-columns" }]
+      },
+      "from-the-start": {
+        "permission": "Relationship.View",
+        "parameters": { "source": "relationship-start", "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" }, "maxRows": 50000, "permission": "Relationship.View" }
+      },
+      "proposed-by-ai": {
+        "union": {
+          "source": "relationship-ai-nodes",
+          "args": { "sourceType": "literal:{type}", "source": "row:{record}" },
+          "columns": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" }
+        }
+      },
+      "contracts-of-the-package": [
+        { "union": { "source": "relationship-tender-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedContract": "contract" } } },
+        { "compute": { "linkedContract": "coalesce(row.linkedContract, row.contractId)" } }
+      ],
+      "about-the-equipment": [
+        {
+          "union": {
+            "source": "{rows}",
+            "args": { "id": "row:equipmentId" },
+            "columns": { "nodeId": "nodeId", "nodeType": "nodeType", "label": "label", "subLabel": "subLabel", "priority": "priority", "plannedOrDueDate": "plannedOrDueDate" }
+          }
+        },
+        { "compute": { "priority": "if(row.priority == 'Urgent', 'Urgent', null)", "nodeType": "coalesce(row.nodeType, '{type}')" } }
+      ],
+      "suggestion-columns": {
+        "id": "id",
+        "equipmentId": "equipmentId",
+        "equipmentTag": "equipmentTag",
+        "nodeType": "nodeType",
+        "targetId": "targetId",
+        "label": "label",
+        "rawValue": "rawValue",
+        "subLabel": "subLabel"
+      }
+    },
     "menu": { "in": "admin.sub.ai", "order": 50, "key": "admin.relationship", "title": { "en": "Relationship Explorer", "fa": "کاوشگر روابط" }, "icon": "bi-diagram-3" },
     "pages": {
       "relationship-explorer": {
@@ -64,7 +118,7 @@
               "columns": [
                 { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
                 { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+                { "use": "open-record", "with": { "page": "/p/eng-doc-details?id={id}" } }
               ]
             },
             {
@@ -91,305 +145,87 @@
               ]
             },
             {
-              "id": "documents",
-              "table": "/d/relationship-documents?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
+              "use": "linked-list",
+              "with": { "list": "documents" },
               "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
-              ]
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/eng-doc-details?id={id}" } }]
             },
             {
-              "id": "vendor-documents",
-              "table": "/d/relationship-vendor-documents?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/vdr-details?id={id}" }] }
-              ],
-              "title": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشنده (VDR)" }
+              "use": "linked-list",
+              "with": { "list": "vendor-documents" },
+              "title": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشنده (VDR)" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/vdr-details?id={id}" } }]
             },
             {
-              "id": "equipment",
-              "table": "/d/relationship-equipment?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/equipment-passport?id={id}" }] }
-              ],
-              "title": { "en": "Related equipment", "fa": "تجهیزات مرتبط" }
+              "use": "linked-list",
+              "with": { "list": "equipment" },
+              "title": { "en": "Related equipment", "fa": "تجهیزات مرتبط" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/equipment-passport?id={id}" } }]
             },
             {
-              "id": "vendors",
-              "table": "/d/relationship-vendors?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/vendor-details?id={id}" }] }
-              ],
-              "title": { "en": "Vendors", "fa": "فروشندگان" }
+              "use": "linked-list",
+              "with": { "list": "vendors" },
+              "title": { "en": "Vendors", "fa": "فروشندگان" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/vendor-details?id={id}" } }]
             },
             {
-              "id": "contracts",
-              "table": "/d/relationship-contracts?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/contract-details?id={id}" }] }
-              ],
-              "title": { "en": "Contracts", "fa": "قراردادها" }
+              "use": "linked-list",
+              "with": { "list": "contracts" },
+              "title": { "en": "Contracts", "fa": "قراردادها" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/contract-details?id={id}" } }]
             },
             {
-              "id": "packages",
-              "table": "/d/relationship-packages?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/procurement-package-details?id={id}" }] }
-              ],
-              "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" }
+              "use": "linked-list",
+              "with": { "list": "packages" },
+              "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/procurement-package-details?id={id}" } }]
+            },
+            { "use": "linked-list", "with": { "list": "purchase-orders" }, "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" } },
+            {
+              "use": "linked-list",
+              "with": { "list": "tenders" },
+              "title": { "en": "Tenders", "fa": "مناقصه‌ها" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/tender-details?id={id}" } }]
+            },
+            { "use": "linked-list", "with": { "list": "bids" }, "title": { "en": "Bids", "fa": "پیشنهادها" } },
+            { "use": "linked-list", "with": { "list": "ntps" }, "title": { "en": "Notice to proceed (NTP)", "fa": "ابلاغ شروع کار (NTP)" } },
+            {
+              "use": "linked-list",
+              "with": { "list": "kickoffs" },
+              "title": { "en": "Kick-off meetings", "fa": "جلسات شروع" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/meeting-details?id={id}" } }]
             },
             {
-              "id": "purchase-orders",
-              "table": "/d/relationship-purchase-orders?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
-              ],
-              "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" }
+              "use": "linked-list",
+              "with": { "list": "itps" },
+              "title": { "en": "Inspection / ITP", "fa": "بازرسی / ITP" },
+              "columns": [{ "use": "linked-columns" }, { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-itp-details?id={id}", "permission": "Inspection.View" }] }]
             },
             {
-              "id": "tenders",
-              "table": "/d/relationship-tenders?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/tender-details?id={id}" }] }
-              ],
-              "title": { "en": "Tenders", "fa": "مناقصه‌ها" }
+              "use": "linked-list",
+              "with": { "list": "mrs" },
+              "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/mr-details?id={id}" } }]
+            },
+            { "use": "linked-list", "with": { "list": "quotations" }, "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" } },
+            { "use": "linked-list", "with": { "list": "work-orders" }, "title": { "en": "Maintenance / work orders", "fa": "نگهداری / دستورهای کار" } },
+            {
+              "use": "linked-list",
+              "with": { "list": "ncrs" },
+              "title": { "en": "NCR", "fa": "NCR" },
+              "columns": [{ "use": "linked-columns" }, { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}", "permission": "Inspection.View" }] }]
             },
             {
-              "id": "bids",
-              "table": "/d/relationship-bids?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
-              ],
-              "title": { "en": "Bids", "fa": "پیشنهادها" }
+              "use": "linked-list",
+              "with": { "list": "mocs" },
+              "title": { "en": "MOC", "fa": "MOC" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/moc/change/{id}" } }]
             },
             {
-              "id": "ntps",
-              "table": "/d/relationship-ntps?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
-              ],
-              "title": { "en": "Notice to proceed (NTP)", "fa": "ابلاغ شروع کار (NTP)" }
-            },
-            {
-              "id": "kickoffs",
-              "table": "/d/relationship-kickoffs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/meeting-details?id={id}" }] }
-              ],
-              "title": { "en": "Kick-off meetings", "fa": "جلسات شروع" }
-            },
-            {
-              "id": "itps",
-              "table": "/d/relationship-itps?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-itp-details?id={id}", "permission": "Inspection.View" }] }
-              ],
-              "title": { "en": "Inspection / ITP", "fa": "بازرسی / ITP" }
-            },
-            {
-              "id": "mrs",
-              "table": "/d/relationship-mrs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/mr-details?id={id}" }] }
-              ],
-              "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" }
-            },
-            {
-              "id": "quotations",
-              "table": "/d/relationship-quotations?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
-              ],
-              "title": { "en": "Quotations (MRQ)", "fa": "استعلام‌ها (MRQ)" }
-            },
-            {
-              "id": "work-orders",
-              "table": "/d/relationship-work-orders?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" }
-              ],
-              "title": { "en": "Maintenance / work orders", "fa": "نگهداری / دستورهای کار" }
-            },
-            {
-              "id": "ncrs",
-              "table": "/d/relationship-ncrs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}", "permission": "Inspection.View" }] }
-              ],
-              "title": { "en": "NCR", "fa": "NCR" }
-            },
-            {
-              "id": "mocs",
-              "table": "/d/relationship-mocs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/moc/change/{id}" }] }
-              ],
-              "title": { "en": "MOC", "fa": "MOC" }
-            },
-            {
-              "id": "tqs",
-              "table": "/d/relationship-tqs?f.kind={{params.kind|url}}&f.id={{params.id|url}}&f.q={{params.q|url}}",
-              "idField": "nodeId",
-              "columns": [
-                { "key": "label", "header": { "en": "Item", "fa": "مورد" }, "width": 240 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 240 },
-                { "field": "relationshipText", "width": 130 },
-                { "key": "priority", "width": 90 },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "delayDays", "header": { "en": "Delay (days)", "fa": "تاخیر (روز)" }, "width": 100, "type": "number" },
-                { "key": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "isAIProposed", "header": { "en": "AI", "fa": "هوش مصنوعی" }, "width": 90, "type": "bool" },
-                { "width": 100, "actions": [{ "key": "open", "url": "/p/technical-query-details?id={id}" }] }
-              ],
-              "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" }
+              "use": "linked-list",
+              "with": { "list": "tqs" },
+              "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },
+              "columns": [{ "use": "linked-columns" }, { "use": "open-record", "with": { "page": "/p/technical-query-details?id={id}" } }]
             }
           ]
         },
@@ -403,11 +239,8 @@
           "fa": "مرحله‌های پایانی هر فهرست کاوشگر: فقط ردیف‌های دارای مورد، هر مورد یک بار. فهرست‌ها این مرحله‌ها را با «stages» می‌گیرند.",
           "en": "The last stages of every list of the explorer: only rows with an item, each item once. The lists take these stages with \"stages\"."
         },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             { "where": "not isEmpty(row.nodeId)" },
             { "compute": { "relationshipType": "'RelatesTo'", "isConfirmed": "isEmpty(row.tagStatus)", "isAIProposed": "coalesce(row.isAIProposed, false)" } },
@@ -427,76 +260,57 @@
               }
             },
             { "texts": { "relationshipText": { "of": "relationshipType", "texts": "reliability.engineering-relationship.relationship-type" } } }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-bids": {
         "title": { "en": "The bids linked to the start point", "fa": "پیشنهادهای مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
-              "union": { "source": "relationship-bid-nodes", "args": { "vendor": "row:vendorId" }, "columns": { "nodeId": "id", "label": "bid-number", "subLabel": "bid-status" } }
-            },
-            {
-              "union": {
-                "source": "relationship-bid-nodes",
-                "args": { "package": "row:packageId" },
-                "columns": { "nodeId": "id", "label": "bid-number", "subLabel": "bid-status" }
+              "each": [{ "filter": "vendor", "column": "vendorId" }, { "filter": "package", "column": "packageId" }, { "filter": "tender", "column": "tenderId" }],
+              "part": {
+                "union": {
+                  "source": "relationship-bid-nodes",
+                  "args": { "{filter}": "row:{column}" },
+                  "columns": { "nodeId": "id", "label": "bid-number", "subLabel": "bid-status" }
+                }
               }
-            },
-            {
-              "union": { "source": "relationship-bid-nodes", "args": { "tender": "row:tenderId" }, "columns": { "nodeId": "id", "label": "bid-number", "subLabel": "bid-status" } }
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'Bid')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-contracts": {
         "title": { "en": "The contracts linked to the start point", "fa": "قراردادهای مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             { "union": { "source": "relationship-equipment-orders", "args": { "equipment": "row:equipmentId" }, "columns": { "linkedContract": "contract-id" } } },
             { "union": { "source": "relationship-order-nodes", "args": { "id": "row:vdrOrder" }, "columns": { "linkedContract": "contract-id" } } },
             { "union": { "source": "relationship-tender-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedContract": "contract" } } },
             { "compute": { "linkedContract": "coalesce(row.linkedContract, row.documentContract)" } },
             {
-              "union": {
-                "source": "relationship-contract-nodes",
-                "args": { "id": "row:linkedContract" },
-                "columns": { "nodeId": "id", "label": "contract-no", "subLabel": "statusText" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-contract-nodes",
-                "args": { "vendor": "row:vendorId" },
-                "columns": { "nodeId": "id", "label": "contract-no", "subLabel": "statusText" }
+              "each": [{ "filter": "id", "column": "linkedContract" }, { "filter": "vendor", "column": "vendorId" }],
+              "part": {
+                "union": {
+                  "source": "relationship-contract-nodes",
+                  "args": { "{filter}": "row:{column}" },
+                  "columns": { "nodeId": "id", "label": "contract-no", "subLabel": "statusText" }
+                }
               }
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'Contract')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-documents": {
         "title": { "en": "The engineering documents linked to the start point", "fa": "مدارک مهندسی مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -505,13 +319,7 @@
                 "columns": { "nodeId": "id", "number": "document-no", "title": "title", "subLabel": "status", "plannedOrDueDate": "planned-date", "actualDate": "actual-date" }
               }
             },
-            {
-              "union": {
-                "source": "relationship-ai-nodes",
-                "args": { "sourceType": "literal:Equipment", "source": "row:equipmentId" },
-                "columns": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" }
-              }
-            },
+            { "use": "proposed-by-ai", "with": { "type": "Equipment", "record": "equipmentId" } },
             {
               "union": {
                 "source": "relationship-document-nodes",
@@ -519,13 +327,7 @@
                 "columns": { "nodeId": "id", "number": "document-no", "title": "title", "subLabel": "status" }
               }
             },
-            {
-              "union": {
-                "source": "relationship-ai-nodes",
-                "args": { "sourceType": "literal:Document", "source": "row:linkedDocument" },
-                "columns": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" }
-              }
-            },
+            { "use": "proposed-by-ai", "with": { "type": "Document", "record": "linkedDocument" } },
             {
               "compute": {
                 "until": "if(isEmpty(row.plannedOrDueDate), null, coalesce(row.actualDate, if(row.plannedOrDueDate < now(), now(), null)))",
@@ -541,39 +343,23 @@
               }
             },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-equipment": {
         "title": { "en": "The equipment linked to the start point", "fa": "تجهیزات مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": { "source": "relationship-equipment-nodes", "args": { "id": "row:equipmentId" }, "columns": { "nodeId": "id", "label": "tag-number", "subLabel": "name" } }
             },
-            {
-              "union": {
-                "source": "relationship-ai-nodes",
-                "args": { "sourceType": "literal:Equipment", "source": "row:equipmentId" },
-                "columns": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" }
-              }
-            },
+            { "use": "proposed-by-ai", "with": { "type": "Equipment", "record": "equipmentId" } },
             { "union": { "source": "relationship-document-tags", "args": { "document": "row:documentId" }, "columns": { "tagEquipment": "equipment" } } },
             {
               "union": { "source": "relationship-equipment-nodes", "args": { "id": "row:tagEquipment" }, "columns": { "nodeId": "id", "label": "tag-number", "subLabel": "name" } }
             },
-            {
-              "union": {
-                "source": "relationship-ai-nodes",
-                "args": { "sourceType": "literal:Document", "source": "row:linkedDocument" },
-                "columns": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" }
-              }
-            },
+            { "use": "proposed-by-ai", "with": { "type": "Document", "record": "linkedDocument" } },
             {
               "union": {
                 "source": "relationship-vendor-equipment",
@@ -584,28 +370,18 @@
             { "where": "isEmpty(row.list) or row.list == 'equipment'" },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'Equipment')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-head": {
         "title": { "en": "The start point of the explorer", "fa": "نقطه‌ی شروع کاوشگر" },
-        "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
-          "stages": [{ "select": { "rootType": "rootType", "rootId": "rootId", "rootLabel": "rootLabel", "rootArea": "rootArea", "rootIsActive": "rootIsActive" } }],
-          "permission": "Relationship.View"
-        }
+        "use": "from-the-start",
+        "parameters": { "stages": [{ "select": { "rootType": "rootType", "rootId": "rootId", "rootLabel": "rootLabel", "rootArea": "rootArea", "rootIsActive": "rootIsActive" } }] }
       },
       "relationship-itps": {
         "title": { "en": "The inspection and test plans linked to the start point", "fa": "برنامه‌های بازرسی و آزمون مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -614,8 +390,7 @@
                 "columns": { "nodeId": "id", "label": "itp-number", "subLabel": "statusText" }
               }
             },
-            { "union": { "source": "relationship-tender-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedContract": "contract" } } },
-            { "compute": { "linkedContract": "coalesce(row.linkedContract, row.contractId)" } },
+            { "use": "contracts-of-the-package" },
             {
               "union": {
                 "source": "relationship-itp-nodes",
@@ -625,23 +400,18 @@
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'InspectionTestPlan')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-kickoffs": {
         "title": { "en": "The kick-off meetings linked to the start point", "fa": "جلسه‌های آغاز به کار مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": { "source": "relationship-vendor-kickoffs", "args": { "vendor": "row:vendorId" }, "columns": { "nodeId": "id", "label": "title", "subLabel": "status" } }
             },
-            { "union": { "source": "relationship-tender-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedContract": "contract" } } },
-            { "compute": { "linkedContract": "coalesce(row.linkedContract, row.contractId)" } },
+            { "use": "contracts-of-the-package" },
             {
               "union": {
                 "source": "relationship-kickoff-nodes",
@@ -651,38 +421,18 @@
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'Meeting')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-mocs": {
         "title": { "en": "The changes of the start equipment", "fa": "تغییرهای تجهیز نقطه‌ی شروع" },
-        "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
-          "stages": [
-            {
-              "union": {
-                "source": "equipment-mocs",
-                "args": { "id": "row:equipmentId" },
-                "columns": { "nodeId": "nodeId", "nodeType": "nodeType", "label": "label", "subLabel": "subLabel", "priority": "priority", "plannedOrDueDate": "plannedOrDueDate" }
-              }
-            },
-            { "compute": { "priority": "if(row.priority == 'Urgent', 'Urgent', null)", "nodeType": "coalesce(row.nodeType, 'MOC')" } },
-            { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
-        }
+        "use": "from-the-start",
+        "parameters": { "stages": [{ "use": "about-the-equipment", "with": { "rows": "equipment-mocs", "type": "MOC" } }, { "stages": "relationship-links" }] }
       },
       "relationship-mrs": {
         "title": { "en": "The requisitions linked to the start point", "fa": "درخواست‌های خرید مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -699,17 +449,13 @@
               }
             },
             {
-              "union": {
-                "source": "relationship-requisition-nodes",
-                "args": { "id": "row:documentRequisition" },
-                "columns": { "nodeId": "id", "label": "mr-number", "subLabel": "statusText" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-requisition-nodes",
-                "args": { "package": "row:packageId" },
-                "columns": { "nodeId": "id", "label": "mr-number", "subLabel": "statusText" }
+              "each": [{ "filter": "id", "column": "documentRequisition" }, { "filter": "package", "column": "packageId" }],
+              "part": {
+                "union": {
+                  "source": "relationship-requisition-nodes",
+                  "args": { "{filter}": "row:{column}" },
+                  "columns": { "nodeId": "id", "label": "mr-number", "subLabel": "statusText" }
+                }
               }
             },
             { "compute": { "tagNote": "if(isEmpty(row.tagStatus), '', 'likely')" } },
@@ -720,44 +466,23 @@
             },
             { "compute": { "subLabel": "if(isEmpty(row.tagStatus), row.subLabel, row.tagStatus + row.tagNote)", "nodeType": "coalesce(row.nodeType, 'MR')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-ncrs": {
         "title": { "en": "The non-conformances of the start equipment", "fa": "عدم انطباق‌های تجهیز نقطه‌ی شروع" },
-        "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
-          "stages": [
-            {
-              "union": {
-                "source": "equipment-ncrs",
-                "args": { "id": "row:equipmentId" },
-                "columns": { "nodeId": "nodeId", "nodeType": "nodeType", "label": "label", "subLabel": "subLabel", "priority": "priority", "plannedOrDueDate": "plannedOrDueDate" }
-              }
-            },
-            { "compute": { "priority": "if(row.priority == 'Urgent', 'Urgent', null)", "nodeType": "coalesce(row.nodeType, 'NCR')" } },
-            { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
-        }
+        "use": "from-the-start",
+        "parameters": { "stages": [{ "use": "about-the-equipment", "with": { "rows": "equipment-ncrs", "type": "NCR" } }, { "stages": "relationship-links" }] }
       },
       "relationship-ntps": {
         "title": { "en": "The notices to proceed linked to the start point", "fa": "ابلاغ‌های شروع به کار مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": { "source": "relationship-ntp-nodes", "args": { "vendor": "row:vendorId" }, "columns": { "nodeId": "id", "label": "ntp-number", "subLabel": "status" } }
             },
-            { "union": { "source": "relationship-tender-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedContract": "contract" } } },
-            { "compute": { "linkedContract": "coalesce(row.linkedContract, row.contractId)" } },
+            { "use": "contracts-of-the-package" },
             {
               "union": {
                 "source": "relationship-ntp-nodes",
@@ -767,17 +492,13 @@
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'ContractNTP')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-packages": {
         "title": { "en": "The procurement package of the start contract", "fa": "بسته‌ی تدارکاتی قرارداد نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -788,17 +509,13 @@
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'ProcurementPackage')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-pid": {
         "title": { "en": "The P&ID of the start equipment by its nearest number", "fa": "P&ID تجهیز نقطه‌ی شروع با نزدیک‌ترین شماره" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "join": {
@@ -814,17 +531,13 @@
             { "where": "not isEmpty(row.nodeId)" },
             { "compute": { "nodeType": "'Document'" } },
             { "select": { "nodeId": "nodeId", "nodeType": "nodeType", "label": "label", "subLabel": "subLabel" } }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-purchase-orders": {
         "title": { "en": "The purchase orders linked to the start point", "fa": "سفارش‌های خرید مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -834,17 +547,16 @@
               }
             },
             {
-              "union": { "source": "relationship-order-nodes", "args": { "id": "row:vdrOrder" }, "columns": { "nodeId": "id", "label": "po-number", "subLabel": "statusText" } }
-            },
-            {
-              "union": {
-                "source": "relationship-order-nodes",
-                "args": { "vendor": "row:vendorId" },
-                "columns": { "nodeId": "id", "label": "po-number", "subLabel": "statusText" }
+              "each": [{ "filter": "id", "column": "vdrOrder" }, { "filter": "vendor", "column": "vendorId" }],
+              "part": {
+                "union": {
+                  "source": "relationship-order-nodes",
+                  "args": { "{filter}": "row:{column}" },
+                  "columns": { "nodeId": "id", "label": "po-number", "subLabel": "statusText" }
+                }
               }
             },
-            { "union": { "source": "relationship-tender-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedContract": "contract" } } },
-            { "compute": { "linkedContract": "coalesce(row.linkedContract, row.contractId)" } },
+            { "use": "contracts-of-the-package" },
             {
               "union": {
                 "source": "relationship-order-nodes",
@@ -854,47 +566,31 @@
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'PurchaseOrder')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-quotations": {
         "title": { "en": "The quotations linked to the start point", "fa": "استعلام‌های مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             { "union": { "source": "relationship-requisition-nodes", "args": { "id": "row:relatedRequisition" }, "columns": { "requisition": "id" } } },
             {
               "union": { "source": "relationship-requisition-nodes", "args": { "tag": "row:tagNumber", "project": "row:projectId" }, "columns": { "requisition": "id" } }
             },
             {
-              "union": {
-                "source": "relationship-quotation-nodes",
-                "args": { "requisition": "row:requisition" },
-                "columns": { "nodeId": "id", "label": "mrq-number", "subLabel": "quotation-status" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-quotation-nodes",
-                "args": { "package": "row:packageId" },
-                "columns": { "nodeId": "id", "label": "mrq-number", "subLabel": "quotation-status" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-quotation-nodes",
-                "args": { "vendorName": "row:vendorName" },
-                "columns": { "nodeId": "id", "label": "mrq-number", "subLabel": "quotation-status" }
+              "each": [{ "filter": "requisition", "column": "requisition" }, { "filter": "package", "column": "packageId" }, { "filter": "vendorName", "column": "vendorName" }],
+              "part": {
+                "union": {
+                  "source": "relationship-quotation-nodes",
+                  "args": { "{filter}": "row:{column}" },
+                  "columns": { "nodeId": "id", "label": "mrq-number", "subLabel": "quotation-status" }
+                }
               }
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'MRQ')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-suggested": {
@@ -906,7 +602,8 @@
           "stages": [
             { "where": "row.shown != true" },
             {
-              "where": "if((param.kind in ['equipment', 'document', 'vendor', 'package', 'contract'] and not isEmpty(param.id)), param.kind == 'equipment' and text(row.equipmentId) == param.id, not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)))"
+              "let": { "asked-by-id": "param.kind in ['equipment', 'document', 'vendor', 'package', 'contract'] and not isEmpty(param.id)" },
+              "where": "if(let.asked-by-id, param.kind == 'equipment' and text(row.equipmentId) == param.id, not isEmpty(param.q) and contains(upper(text(param.q)), upper(row.equipmentTag)))"
             },
             { "compute": { "link": "row.id", "tagLength": "len(row.equipmentTag)" } },
             { "window": { "order": ["-tagLength", "equipmentId"], "columns": { "place": { "calc": "rank" } } } },
@@ -919,11 +616,8 @@
       },
       "relationship-tenders": {
         "title": { "en": "The tenders linked to the start point", "fa": "مناقصه‌های مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -933,53 +627,29 @@
               }
             },
             {
-              "union": {
-                "source": "relationship-tender-nodes",
-                "args": { "package": "row:packageId" },
-                "columns": { "nodeId": "id", "label": "tender-number", "subLabel": "tender-status" }
-              }
-            },
-            {
-              "union": {
-                "source": "relationship-tender-nodes",
-                "args": { "id": "row:tenderId" },
-                "columns": { "nodeId": "id", "label": "tender-number", "subLabel": "tender-status" }
+              "each": [{ "filter": "package", "column": "packageId" }, { "filter": "id", "column": "tenderId" }],
+              "part": {
+                "union": {
+                  "source": "relationship-tender-nodes",
+                  "args": { "{filter}": "row:{column}" },
+                  "columns": { "nodeId": "id", "label": "tender-number", "subLabel": "tender-status" }
+                }
               }
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'Tender')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-tqs": {
         "title": { "en": "The technical queries of the start equipment", "fa": "پرسش‌های فنی تجهیز نقطه‌ی شروع" },
-        "permission": "Relationship.View",
-        "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
-          "stages": [
-            {
-              "union": {
-                "source": "equipment-tqs",
-                "args": { "id": "row:equipmentId" },
-                "columns": { "nodeId": "nodeId", "nodeType": "nodeType", "label": "label", "subLabel": "subLabel", "priority": "priority", "plannedOrDueDate": "plannedOrDueDate" }
-              }
-            },
-            { "compute": { "priority": "if(row.priority == 'Urgent', 'Urgent', null)", "nodeType": "coalesce(row.nodeType, 'TechnicalQuery')" } },
-            { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
-        }
+        "use": "from-the-start",
+        "parameters": { "stages": [{ "use": "about-the-equipment", "with": { "rows": "equipment-tqs", "type": "TechnicalQuery" } }, { "stages": "relationship-links" }] }
       },
       "relationship-vendor-documents": {
         "title": { "en": "The vendor documents linked to the start point", "fa": "مدارک فروشنده‌ی مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -988,13 +658,7 @@
                 "columns": { "nodeId": "id", "label": "document-number", "subLabel": "workflow-status", "plannedOrDueDate": "planned-date" }
               }
             },
-            {
-              "union": {
-                "source": "relationship-ai-nodes",
-                "args": { "sourceType": "literal:Equipment", "source": "row:equipmentId" },
-                "columns": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" }
-              }
-            },
+            { "use": "proposed-by-ai", "with": { "type": "Equipment", "record": "equipmentId" } },
             {
               "union": {
                 "source": "relationship-vdr-nodes",
@@ -1002,13 +666,7 @@
                 "columns": { "nodeId": "id", "label": "document-number", "subLabel": "workflow-status" }
               }
             },
-            {
-              "union": {
-                "source": "relationship-ai-nodes",
-                "args": { "sourceType": "literal:Document", "source": "row:linkedDocument" },
-                "columns": { "list": "list", "nodeType": "nodeType", "nodeId": "nodeId", "label": "label", "subLabel": "subLabel", "isAIProposed": "isAIProposed" }
-              }
-            },
+            { "use": "proposed-by-ai", "with": { "type": "Document", "record": "linkedDocument" } },
             {
               "union": {
                 "source": "relationship-active-vdr",
@@ -1019,17 +677,13 @@
             { "where": "isEmpty(row.list) or row.list == 'vendor-documents'" },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'VDR')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-vendors": {
         "title": { "en": "The vendors linked to the start point", "fa": "فروشندگان مرتبط با نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -1045,17 +699,13 @@
             },
             { "compute": { "nodeType": "coalesce(row.nodeType, 'Vendor')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-work-orders": {
         "title": { "en": "The work orders of the start equipment", "fa": "دستورکارهای تجهیز نقطه‌ی شروع" },
-        "permission": "Relationship.View",
+        "use": "from-the-start",
         "parameters": {
-          "source": "relationship-start",
-          "args": { "kind": "param:kind?", "id": "param:id?", "q": "param:q?" },
-          "maxRows": 50000,
           "stages": [
             {
               "union": {
@@ -1066,8 +716,7 @@
             },
             { "compute": { "label": "if(isEmpty(row.label), 'WO-' + text(row.nodeId), row.label)", "nodeType": "coalesce(row.nodeType, 'WorkOrder')" } },
             { "stages": "relationship-links" }
-          ],
-          "permission": "Relationship.View"
+          ]
         }
       },
       "relationship-equipment-rows": {
@@ -1156,19 +805,7 @@
               }
             }
           },
-          {
-            "select": {
-              "id": "id",
-              "equipmentId": "equipmentId",
-              "equipmentTag": "equipmentTag",
-              "nodeType": "nodeType",
-              "targetId": "targetId",
-              "label": "label",
-              "rawValue": "rawValue",
-              "subLabel": "subLabel",
-              "shown": "shown"
-            }
-          }
+          { "select": { "use": "suggestion-columns", "shown": "shown" } }
         ]
       },
       "relationship-suggested-documents": {
@@ -1199,18 +836,7 @@
               }
             }
           },
-          {
-            "select": {
-              "id": "id",
-              "equipmentId": "equipmentId",
-              "equipmentTag": "equipmentTag",
-              "nodeType": "nodeType",
-              "targetId": "targetId",
-              "label": "label",
-              "rawValue": "rawValue",
-              "subLabel": "subLabel"
-            }
-          }
+          { "select": { "use": "suggestion-columns" } }
         ]
       },
       "relationship-suggestions": {
@@ -1221,22 +847,7 @@
           "args": { "projectId": "param:projectId?" },
           "maxRows": 50000,
           "stages": [
-            {
-              "union": {
-                "source": "relationship-suggested-documents",
-                "columns": {
-                  "id": "id",
-                  "equipmentId": "equipmentId",
-                  "equipmentTag": "equipmentTag",
-                  "nodeType": "nodeType",
-                  "targetId": "targetId",
-                  "label": "label",
-                  "rawValue": "rawValue",
-                  "subLabel": "subLabel"
-                },
-                "args": { "projectId": "param:projectId?" }
-              }
-            },
+            { "union": { "source": "relationship-suggested-documents", "columns": { "use": "suggestion-columns" }, "args": { "projectId": "param:projectId?" } } },
             { "where": "isEmpty(param.id) or text(row.id) == param.id" },
             { "sort": ["equipmentTag", "id"] }
           ],
@@ -1496,9 +1107,10 @@
             "handler": "values.compute",
             "id": "field:id",
             "compute": {
-              "chosen": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), lower(text(values.kind)), '')",
-              "text": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(values.q))",
-              "tag": "if(lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}'), '', text(firstMatch(text(values.q), '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')))"
+              "let": { "asked-by-id": "lower(text(values.kind)) in ['equipment', 'document', 'vendor', 'package', 'contract'] and matches(text(values.id), '\\\\d{1,9}')" },
+              "chosen": "if(let.asked-by-id, lower(text(values.kind)), '')",
+              "text": "if(let.asked-by-id, '', text(values.q))",
+              "tag": "if(let.asked-by-id, '', text(firstMatch(text(values.q), '\\\\b[A-Za-z0-9]{1,6}-[A-Za-z0-9]{1,6}(?:-[A-Za-z0-9]{1,6})?\\\\b')))"
             },
             "values": { "kind": "field:kind", "q": "field:q" }
           }
@@ -1610,10 +1222,18 @@
             { "join": { "source": "relationship-tender-nodes", "args": { "contract": "row:contractId" }, "columns": { "tenderId": "id", "tenderPackage": "package" } } },
             {
               "compute": {
+                "let": {
+                  "record-type": "if(not isEmpty(row.linkedDocument), 'Document', if(not isEmpty(row.equipmentId), 'Equipment', null))",
+                  "partner-type": "if(not isEmpty(row.vendorId), 'Vendor', if(not isEmpty(row.packageId), 'ProcurementPackage', if(not isEmpty(row.contractId), 'Contract', null)))",
+                  "document-label": "text(row.documentNumber) + ' - ' + text(row.documentTitle)",
+                  "vdr-label": "text(row.vdrNumber) + ' - ' + text(row.vdrDescription)",
+                  "equipment-label": "text(row.tagNumber) + ' - ' + text(row.equipmentName)",
+                  "partner-label": "if(not isEmpty(row.vendorId), row.vendorName, if(not isEmpty(row.packageId), text(row.packageNumber) + ' - ' + text(row.packageTitle), row.contractNumber))"
+                },
                 "linkedDocument": "coalesce(row.documentId, row.vdrId)",
-                "rootType": "if(not isEmpty(row.linkedDocument), 'Document', if(not isEmpty(row.equipmentId), 'Equipment', if(not isEmpty(row.vendorId), 'Vendor', if(not isEmpty(row.packageId), 'ProcurementPackage', if(not isEmpty(row.contractId), 'Contract', null)))))",
+                "rootType": "coalesce(let.record-type, let.partner-type)",
                 "rootId": "coalesce(row.linkedDocument, row.equipmentId, row.vendorId, row.packageId, row.contractId)",
-                "rootLabel": "if(not isEmpty(row.documentId), text(row.documentNumber) + ' - ' + text(row.documentTitle), if(not isEmpty(row.vdrId), text(row.vdrNumber) + ' - ' + text(row.vdrDescription), if(not isEmpty(row.equipmentId), text(row.tagNumber) + ' - ' + text(row.equipmentName), if(not isEmpty(row.vendorId), row.vendorName, if(not isEmpty(row.packageId), text(row.packageNumber) + ' - ' + text(row.packageTitle), row.contractNumber)))))",
+                "rootLabel": "if(not isEmpty(row.documentId), let.document-label, if(not isEmpty(row.vdrId), let.vdr-label, if(not isEmpty(row.equipmentId), let.equipment-label, let.partner-label)))",
                 "rootArea": "row.equipmentArea",
                 "rootIsActive": "if(not isEmpty(row.equipmentId), row.equipmentActive, if(not isEmpty(row.packageId), row.packageActive, true))"
               }
