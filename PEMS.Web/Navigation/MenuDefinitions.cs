@@ -182,23 +182,31 @@ public static class MenuDefinitions
 /// </summary>
 public static class SidebarMenuSync
 {
-    public static async Task<int> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
+    /// <summary><paramref name="changed"/>: what a publish changed; its edits of the menu win over an older change of an administrator.</summary>
+    public static async Task<int> ApplyAsync(IServiceProvider services, CancellationToken ct = default, IReadOnlyList<ChangedDefinition>? changed = null)
     {
-        var items = await ItemsAsync(services.GetRequiredService<IDefinitionStore>(), services.GetService<ModuleSwitch>(), ct);
+        var (store, modules) = (services.GetRequiredService<IDefinitionStore>(), services.GetService<ModuleSwitch>());
+        var items = await ItemsAsync(store, modules, ct);
         if (items.Count == 0) return 0;   // no definition was read: what the menu shows stays
-        return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, whole: true);
+        return await services.GetRequiredService<PEMS.Application.Interfaces.INavigationMenuService>().SyncDefaultsAsync(items, ct, whole: true, before: changed is null ? null : await ItemsAsync(store, modules, ct, changed));
     }
 
     /// <summary>
     /// The sidebar items the sync writes: those of every published menu (the submenus of the modules, the places of the models and screens; a menu row an administrator changed wins). A switched-off
-    /// module has none: its pages are hidden, and so is its menu.
+    /// module has none: its pages are hidden, and so is its menu. With <paramref name="undo"/>: the items as they were before those changes.
     /// </summary>
-    public static async Task<IReadOnlyList<NavigationMenuItemDefinition>> ItemsAsync(IDefinitionStore store, ModuleSwitch? modules, CancellationToken ct = default)
+    public static async Task<IReadOnlyList<NavigationMenuItemDefinition>> ItemsAsync(IDefinitionStore store, ModuleSwitch? modules, CancellationToken ct = default, IReadOnlyList<ChangedDefinition>? undo = null)
     {
+        var old = (undo ?? []).GroupBy(c => (c.Kind, c.Key)).ToDictionary(g => g.Key, g => g.Select(c => c.Before).FirstOrDefault(b => b is not null));
         var menus = new List<PublishedDefinition>();
         foreach (var menu in await store.ListPublishedAsync(MenuSection.Kind, ct: ct))
-            if (modules?.IsDisabled(menu) != true)
-                menus.Add(await MenuDefinitions.WithTitlesAsync(menu, async (kind, key) => await TitleAsync(store, kind, key, ct)));
+        {
+            if (modules?.IsDisabled(menu) == true) continue;
+            if (!old.TryGetValue((menu.Kind, menu.Key), out var was)) was = null;
+            else if (was is null) continue;   // the change added it
+            menus.Add(await MenuDefinitions.WithTitlesAsync(was is null ? menu : menu with { PayloadJson = was.PayloadJson },
+                async (kind, key) => old.TryGetValue((kind, key), out var target) ? target?.TitleJson : await TitleAsync(store, kind, key, ct)));
+        }
         return MenuDefinitions.From(menus);
     }
 
