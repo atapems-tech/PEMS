@@ -15,11 +15,13 @@ namespace PEMS.Application.Definitions;
 /// <item>The buttons of the rows stand in <c>buttons</c>, as in a list; one that names no method posts to an action (<c>/a/</c>) and opens anything
 /// else.</item>
 /// </list>
-/// The same holds for the parts of a component and of the page of a screen. A part that names its component stays as it is. tools/unify/part_shapes.py holds the same rules.
+/// The same holds for the parts of a component and of the page of a screen. A part that names its component stays as it is.
+/// tools/unify/part_shapes.py holds the same rules.
 /// </summary>
 public static class PartShapes
 {
-    private const string Component = "component", Components = "components", Settings = "settings", Inputs = "inputs", Bindings = "bindings", Id = "id", Columns = "columns",
+    private const string Component = "component", Components = "components", Settings = "settings", Inputs = "inputs", Bindings = "bindings",
+        Id = "id", Columns = "columns",
         Method = "method";
     private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth", InputId = "inputId";
     private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";

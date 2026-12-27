@@ -252,7 +252,8 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
         var byId = selection.Ids.Count > 0;
         var parameters = new List<object?> { invocation.UserName, batchId };
         parameters.AddRange(byId ? selection.Ids.Cast<object?>() : [selection.Status]);
-        var which = byId ? $"{staged["id"]} IN ({string.Join(", ", Enumerable.Range(2, selection.Ids.Count).Select(i => "@p" + Text(i)))})" : $"{staged["row-status"]} = @p2";
+        var which = byId ? $"{staged["id"]} IN ({string.Join(", ", Enumerable.Range(2, selection.Ids.Count).Select(i => "@p" + Text(i)))})"
+            : $"{staged["row-status"]} = @p2";
         var count = await RecordDb.ExecuteAsync(db,
             $"UPDATE {staged.Name} SET {staged["decision"]} = 'Rejected', {staged["row-action"]} = 'Reject', {staged["reviewed-by"]} = @p0, "
                 + $"{staged["reviewed-at"]} = SYSUTCDATETIME(), {staged.Stamp("@p0")} "
@@ -297,7 +298,7 @@ public static class StagedImportGate
 }
 
 /// <summary>
-/// the row grant <c>staged-import.read</c> of staged-import-batch (its <c>profileKey</c>) and staged-import-row (through its <c>batchId</c>): the
+/// the row grant <c>staged-import.read</c> of staged-import-batch (its <c>profile-key</c>) and staged-import-row (through its <c>batch</c>): the
 /// <c>profileKey</c> of every published <c>record.import.stage</c> action (<see cref="StagedImportProfile.BatchKey"/>, the key the stage writes on its batch)
 /// whose batches the roles may read (<see cref="StagedImportGate.MayReadAsync"/>). A batch of a profile that is no longer published is read by the roles the
 /// row access names only.

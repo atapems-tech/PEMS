@@ -15,7 +15,7 @@ public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string 
 }
 
 /// <summary>
-/// SCRUM-1455: the basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages. They are the
+/// The basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages. They are the
 /// same in every version of a definition: a draft that changes one is refused with the reason (<see cref="Changed"/>), and a platform model is served with
 /// them as the product gives them (<see cref="Over"/>). Everything else is edited and served as stored.
 /// </summary>
@@ -24,7 +24,7 @@ public static class ReadOnlyParts
     private const string Every = "*", Slug = "slug";
 
     public static IReadOnlyList<ReadOnlyPart> All { get; } = (DefinitionCatalog.Root["readOnly"] as JsonArray ?? []).OfType<JsonObject>()
-        .Select(p => new ReadOnlyPart(Text(p["kind"]), Text(p["at"]), p["platform"] is not null, Text(p["reason"]?["en"]), Text(p["reason"]?["fa"]))).ToList();
+        .Select(p => new ReadOnlyPart(Str(p["kind"])!, Str(p["at"])!, p["platform"] is not null, Str(p["reason"]?["en"])!, Str(p["reason"]?["fa"])!)).ToList();
 
     /// <summary>The same between two versions of one row, in the shape both have; an old flat document of the head is compared as that.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, string key, string publishedJson, string draftJson)
@@ -89,7 +89,7 @@ public static class ReadOnlyParts
         if (star < 0) return [at];
         var names = At(given, at[..star]) switch
         {
-            JsonArray list => list.Select(i => Text(i?[Slug])),
+            JsonArray list => list.Select(i => AsText(i?[Slug]) ?? ""),
             JsonObject entries => entries.Select(e => e.Key),
             _ => [],
         };
@@ -102,7 +102,7 @@ public static class ReadOnlyParts
     private static JsonNode? Step(JsonNode? node, string name) => node switch
     {
         JsonObject o => o[name],
-        JsonArray list => list.FirstOrDefault(i => Text((i as JsonObject)?[Slug]) == name),
+        JsonArray list => list.FirstOrDefault(i => AsText((i as JsonObject)?[Slug]) == name),
         _ => null,
     };
 
@@ -137,6 +137,4 @@ public static class ReadOnlyParts
         }
         return JsonPointer.Of(found);
     }
-
-    private static string Text(JsonNode? node) => node is JsonValue value ? value.ToString() : "";
 }

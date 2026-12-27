@@ -63,8 +63,10 @@ public static partial class ModelSchemaApplier
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Models: skipped, the database is not SQL Server."); return new SchemaRun([], [], []); }
         if (onlyModules is { Count: 0 }) return new SchemaRun([], [], []);
 
-        // the admin module first, so the ledger exists before anything else is written; a model of it the store does not hold yet is read from the shipped files (the bootstrap)
-        // SCRUM-1257: a draft model (the plan of a change set) stands in for the published model of its key; SCRUM-1455: each with the read-only parts of the package, so a table of the platform keeps its columns
+        // the admin module first, so the ledger exists before anything else is written; a model of it the store does not hold yet is read from
+        // the shipped files (the bootstrap)
+        // a draft model (the plan of a change set) stands in for the published model of its key; each with the read-only parts of the package, so a table of
+        // the platform keeps its columns
         var draftModels = drafts.Where(d => d.Kind == SlugKinds.Model).Select(FixedModels.Shipped.Over);
         var stored = await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct);
         var models = draftModels.Concat(stored.Select(FixedModels.Shipped.Over)).Concat(Bootstrap(services)).DistinctBy(m => m.Key)

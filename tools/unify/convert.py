@@ -340,7 +340,7 @@ def check_containers(files: dict[str, str]) -> list[str]:
                 for old in unpack(doc):
                     held[(old["kind"], old["key"])].append(path)
                     problems += region_problems(path, old) if old["kind"] == "page" else []
-                problems += button_problems(path, payload.get("list"))
+                problems += button_problems(path, shared_pieces.whole(doc)["payload"].get("list"))
             except (KeyError, TypeError, AttributeError, IndexError) as ex:
                 problems.append(f"{path}: the head does not give back its old document by origin.props, or an entry of a section its page or form ({ex!r})")
     for (kind, key), paths in sorted(held.items()):

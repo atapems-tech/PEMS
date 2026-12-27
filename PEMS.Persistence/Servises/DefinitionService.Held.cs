@@ -311,4 +311,11 @@ public sealed partial class DefinitionService
             ? Told(u.Pointer, "unread-section", "Def_Err_UnreadSection", "workbench.unreadSection", u.Name, kind)
             : Told(u.Pointer, "unknown-property", "Def_Err_UnknownProperty", "workbench.unreadProperty", u.Name, u.Pointer.Split('/')[1], kind)).ToList();
     }
+
+    /// <summary>What a container shows and the program would lose (<see cref="LostParts"/>), as far as the published version did not. In a change set the
+    /// action of another container may be new too, so nothing is said of a form that uses it.</summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> LostErrorsAsync(Definition def, string payloadJson, bool inSet, CancellationToken ct)
+        => ContainerOf(def.Kind, payloadJson) is not { } payload ? []
+            : await LostParts.FindAsync(def.Kind, def.Key, payload, def.PublishedVersion is { } now ? ContainerOf(def.Kind, now.PayloadJson) : null,
+                async (kind, key) => inSet && kind == "action" ? null : (await _store.GetPublishedAsync(kind, key, def.AppKey, ct))?.PayloadJson);
 }

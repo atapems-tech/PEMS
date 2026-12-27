@@ -23,8 +23,8 @@ namespace PEMS.Web.Definitions;
 // a row is seen when a row of docs.recipient points to it (each match entry: member field = this row's field), names the user in its user field (a user field:
 // the user name) and, with the optional where (E2 IB3's rank gate), holds those values. No user, or a member model that is missing at start (Problems), sees no
 // row. the object form may also name a grant, a row gate keyed by a right that a named source resolves for the user's roles:
-//   "rowAccess": { "default": "none", "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "profileKey", "source": "staged-import.read" } }
-//   "rowAccess": { "default": "none", "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "batchId", "through": "profileKey", "source":
+//   "rowAccess": { "default": "none", "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "profile-key", "source": "staged-import.read" } }
+//   "rowAccess": { "default": "none", "rules": [ { "roles": ["SystemAdmin"] } ], "grant": { "field": "batch", "through": "profile-key", "source":
 //   "staged-import.read" } }
 // A user also sees a row whose field (or, with through, the field of the row its lookup points to) holds one of the values the source (IRowGrantSource) grants
 // the user. The values are asked once per read (BindAsync, in the read gate and the write gate, so the gate and the run decide alike); a type that is not bound
