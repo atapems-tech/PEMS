@@ -161,7 +161,9 @@
       },
       {
         "let": {
-          "level": "values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : (values['risk-score'] >= settings['risk-high-from'] ? 'High' : (values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low'))"
+          "below-high": "values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low'",
+          "below-critical": "values['risk-score'] >= settings['risk-high-from'] ? 'High' : let.below-high",
+          "level": "values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : let.below-critical"
         },
         "slug": "risk-level",
         "choices": [

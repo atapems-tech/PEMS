@@ -29,7 +29,8 @@
             "monthly": "text(settings['maintenance.settings']['monthly-days'])",
             "quarterly": "text(settings['maintenance.settings']['quarterly-days'])",
             "semi-annual": "text(settings['maintenance.settings']['semi-annual-days'])",
-            "yearly": "text(settings['maintenance.settings']['yearly-days'])"
+            "yearly": "text(settings['maintenance.settings']['yearly-days'])",
+            "by-frequency": "pick(values.frequency, 'Daily', let.daily, 'Weekly', let.weekly, 'Monthly', let.monthly, 'Quarterly', let.quarterly, 'SemiAnnual', let.semi-annual, 'Yearly', let.yearly, '')"
           },
           "strategyType": "if(isEmpty(values.strategyType), '', trim(values.strategyType))",
           "consequenceCategory": "if(isEmpty(values.consequenceCategory), '', trim(values.consequenceCategory))",
@@ -38,7 +39,7 @@
           "title": "if(isEmpty(values.title), '', trim(values.title))",
           "description": "if(isEmpty(values.description), '', trim(values.description))",
           "recommendedTriggerType": "if(isEmpty(values.recommendedTriggerType), 'Calendar', trim(values.recommendedTriggerType))",
-          "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), pick(values.frequency, 'Daily', let.daily, 'Weekly', let.weekly, 'Monthly', let.monthly, 'Quarterly', let.quarterly, 'SemiAnnual', let.semi-annual, 'Yearly', let.yearly, ''), values.defaultIntervalDays)",
+          "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), let.by-frequency, values.defaultIntervalDays)",
           "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', 'PM', 'Predictive', 'PDM', 'CBM', 'CBM', 'Corrective', 'CM', 'RunToFailure', 'RTF', '')"
         }
       },
