@@ -965,7 +965,6 @@
               "parameters": {
                 "gate": "create",
                 "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
-                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
                 "after": [
                   {
                     "kind": "notify",
@@ -1127,16 +1126,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "archive": "tm-archive" },
+              "pass": { "archived": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:archive", "value": "field:value" }
             }
           ]
@@ -1158,16 +1155,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "assign": "tm-assign" },
+              "pass": { "assigneeEmployeeId": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:assign", "value": "field:value" }
             }
           ]
@@ -1189,16 +1184,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "sprint": "tm-set-sprint" },
+              "pass": { "sprintId": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:sprint", "value": "field:value" }
             }
           ]
@@ -1220,16 +1213,14 @@
             {
               "handler": "record.bulk",
               "ids": "ids",
-              "max": 200,
               "choose": "bulkAction",
-              "actions": { "assign": "tm-assign", "status": "tm-bulk-move", "sprint": "tm-set-sprint", "archive": "tm-archive" },
-              "pass": { "assigneeEmployeeId": "value", "sprintId": "value", "to": "value" },
+              "actions": { "status": "tm-bulk-move" },
+              "pass": { "status": "value" },
               "label": { "recordType": "tasks.item", "field": "item-key" },
               "result": {
                 "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
                 "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
               },
-              "unknown": { "fa": "عملیات نامعتبر است.", "en": "Invalid action." },
               "values": { "ids": "field:ids", "bulkAction": "literal:status", "value": "field:value" }
             }
           ]
@@ -1254,7 +1245,6 @@
               "parameters": {
                 "gate": "create-personal",
                 "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
-                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
                 "after": [
                   {
                     "kind": "notify",
@@ -1325,7 +1315,10 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
-          "steps": [{ "handler": "record.toggle", "gate": "archive" }]
+          "steps": [
+            { "as": "task", "handler": "record.read" },
+            { "handler": "record.toggle", "gate": "archive", "when": "steps.task['is-active'] == if(lower(coalesce(values.archived, '')) == 'false', 'false', 'true')" }
+          ]
         },
         "fields": [
           { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
@@ -1437,7 +1430,6 @@
                   "storyPoints": "story-points"
                 },
                 "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
-                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
                 "after": [
                   {
                     "kind": "notify",
@@ -1496,7 +1488,6 @@
                   "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.",
                   "en": "Someone else changed this task. Reload and try again."
                 },
-                "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
                 "map": {
                   "title": "title",
                   "description": "description",
@@ -1725,7 +1716,7 @@
       "tm-bulk-move": {
         "title": { "fa": "انتقال وظیفه", "en": "Move a task" },
         "success": { "fa": "تغییر ذخیره شد.", "en": "The change was saved." },
-        "steps": [{ "handler": "workflow.transition", "values": { "to": "field:to" } }]
+        "steps": [{ "handler": "workflow.transition", "values": { "to": "field:status" } }]
       },
       "task-add-meeting-item": {
         "title": { "en": "Add an action item to a meeting", "fa": "افزودن اقدام به جلسه" },
@@ -1737,7 +1728,6 @@
             "handler": "record.create",
             "id": "literal:",
             "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user", "related-type": "Meeting" },
-            "deny": [{ "when": "isEmpty(trim(values.title))", "message": { "fa": "عنوان الزامی است.", "en": "Title is required." } }],
             "after": [
               {
                 "kind": "notify",

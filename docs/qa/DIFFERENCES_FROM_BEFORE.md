@@ -682,3 +682,11 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ET4 | Improvement | The same status had two Persian words: one in the list, one in its flow (for example a closed receipt, a contract under review) | The word of the list stands everywhere. The part catalogue list takes the words of its report for "In approval" and "Organization resolution required"; the tender report takes those of the contract list; the relationship explorer shows "Under review" for "UnderReview" | The same lists, the steps and the history of a record |
 | ET5 | Improvement | The choices of some fields were English codes in the forms and filters, also for a Persian reader: strategy (type, consequence, task, interval, source, trigger), plan (trigger, meter), alarm, calibration, asset status, risk level, cause and effect, findings of a discipline, attachments of a part request | A Persian reader sees Persian words; a strategy shows the same words as its page in both languages; the stored values are the same | Maintenance strategies and plans, assets, instruments, work orders, part catalogue |
 | ET6 | Improvement | The page Supply dashboard opened empty | It shows its eight figures and two tables (SCRUM-1465) | Procurement, Dashboard |
+
+## Shorter definitions, group tasks (SCRUM-1468)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NT1 | Improvement | "Archive" and "Restore" of tasks turned the state round: a task that was archived already came back when it was archived again, also from the bulk form of a list, where the choice "restore" was not read at all | The state asked for is set, one that is there already stays, and the bulk form does what its choice says | Page of a task, bulk forms of the task lists |
+| NT2 | Improvement | A name left empty or too long gave one general sentence above the form of a space, a sprint, a status or a type, the same for both cases | The sentence stands at the field and says which of the two it is. Lengths and rules are the same | Forms of spaces, sprints, statuses and types |
+| NT3 | Improvement | The rules "start before end" of a sprint, the category and the name of a status and the role of a member stood in each form | They stand once, in the model, so every way to save obeys them | Sprints, statuses, members |
