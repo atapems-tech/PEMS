@@ -101,16 +101,16 @@ public sealed partial class FileExportAction
         for (var page = 1; ; page++)
         {
             var result = await data.QueryAsync(key, Page(narrowing, page, size), invocation.Culture, invocation.Roles, invocation.UserName, ct: ct);
+            var (most, found) = (Number(maxRows), Number(result.Total));
             var refused = result.Status switch
             {
                 DataStatus.NotFound => Msg("The data is not set up.", "منبع داده درست تنظیم نشده است."),
                 DataStatus.Forbidden => RefusalTexts.NotPermitted,
                 DataStatus.Invalid => TranslatableText.Literal(result.Error ?? "The request is not valid."),
                 // a filter that matches more rows than maxRows is refused, never cut silently
-                _ when result.Total > maxRows => Msg(
-                    $"Export limited to {Number(maxRows)} rows; the current filter matches {Number(result.Total)}. Narrow the filter and try again.",
-                    $"خروجی حداکثر {Number(maxRows)} ردیف است؛ فیلتر فعلی {Number(result.Total)} ردیف را شامل می‌شود. "
-                        + "فیلتر را محدودتر کنید و دوباره تلاش کنید."),
+                _ when result.Total > maxRows => TranslatableText.Of(
+                    ("en", $"Export limited to {most} rows; the current filter matches {found}. Narrow the filter and try again."),
+                    ("fa", $"خروجی حداکثر {most} ردیف است؛ فیلتر فعلی {found} ردیف را شامل می‌شود. فیلتر را محدودتر کنید و دوباره تلاش کنید.")),
                 _ => null,
             };
             if (refused is not null) { refuse(ActionOutcome.Refused(refused)); yield break; }

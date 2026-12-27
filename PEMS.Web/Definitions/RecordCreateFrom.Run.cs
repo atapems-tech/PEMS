@@ -49,8 +49,8 @@ public sealed partial class RecordCreateFromAction
         {
             var value = RecordValues.Convert(RecordFields.Of(type, name)!, invocation.Values.GetValueOrDefault(Str(valueName) ?? ""), invocation.UserName);
             if (value is EntityJson.NotConvertible)
-                return ([], ActionOutcome.Refused(Msg("The value that selects the template rows is not valid.",
-                    "مقداری که ردیف‌های الگو را انتخاب می‌کند معتبر نیست.")));
+                return ([], ActionOutcome.Refused(Msg(
+                    "The value that selects the template rows is not valid.", "مقداری که ردیف‌های الگو را انتخاب می‌کند معتبر نیست.")));
             filter.Add(RecordSql.Column(type, name) + (value is null ? " IS NULL" : " = " + filter.Param(value)));
         }
         // a step that works its rows out reads every field of the source (its expressions name them), else only the mapped ones
@@ -84,8 +84,8 @@ public sealed partial class RecordCreateFromAction
             if (MapRow(type, map, source, invocation.UserName, row) is { } bad)
                 return ActionOutcome.Refused(Msg($"The template value '{bad}' does not fit the record.", $"مقدار «{bad}» الگو با رکورد جور نیست."));
             if (RecordCreateFromValues.Work(type, p, source, invocation.Values, invocation.UserName, row, Clock.Now) is { } unworked)
-                return ActionOutcome.Refused(Msg($"The value of '{unworked}' could not be worked out for the record.",
-                    $"مقدار «{unworked}» برای رکورد قابل محاسبه نبود."));
+                return ActionOutcome.Refused(Msg(
+                    $"The value of '{unworked}' could not be worked out for the record.", $"مقدار «{unworked}» برای رکورد قابل محاسبه نبود."));
             if (Str(p["parent"]) is { } parent) row[parent] = parentId;
             var refused = await RecordWrites.CreateRowAsync(services, db, type, row, invocation.UserName, invocation.Roles, null, flow, p, rollups: false, ct);
             if (refused is not null) return refused;

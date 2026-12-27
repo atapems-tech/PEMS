@@ -84,8 +84,8 @@ public static partial class RecordPosting
             + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
         var rows = await RecordDb.RowsAsync(run.Db, sql, parameters, names, run.Ct);
         if (rows.Count > MaxLines)
-            return ([], ActionOutcome.Refused(Msg($"This posting has more than {MaxLines} lines; it is refused.",
-                $"این ثبت بیش از {MaxLines} ردیف دارد؛ پذیرفته نشد.")));
+            return ([], ActionOutcome.Refused(Msg(
+                $"This posting has more than {MaxLines} lines; it is refused.", $"این ثبت بیش از {MaxLines} ردیف دارد؛ پذیرفته نشد.")));
         return (rows.Cast<Dictionary<string, object?>?>().ToList(), null);
     }
 
