@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "برنامه‌ی غذایی", "en": "Menu plan" },
-  "description": { "en": "Menu plan.", "fa": "برنامه‌ی غذایی." },
   "payload": {
     "model": {
       "module": "services",

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مورد چک‌لیست آبدارخانه", "en": "Pantry checklist item" },
-  "description": { "en": "Pantry checklist item.", "fa": "مورد چک‌لیست آبدارخانه." },
   "payload": {
     "model": {
       "module": "services",

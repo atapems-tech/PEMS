@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "هدف راهبردی", "en": "Strategic objective" },
-  "description": { "fa": "جدول هدف راهبردی", "en": "Table of strategic objective records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -64,7 +63,6 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-objective": {
-        "description": { "fa": "فهرست هدف راهبردی (تعریف صفحه)", "en": "Strategic objective list (page definition)" },
         "columns": [
           { "key": "code" },
           "perspectiveName",
@@ -81,7 +79,6 @@
         "new": { "fa": "هدف راهبردی جدید", "en": "New strategic objective" },
         "rows": {
           "title": { "fa": "ردیف‌های هدف راهبردی", "en": "Strategic objective rows" },
-          "description": { "fa": "خواندن جدول هدف راهبردی", "en": "Reads the strategic objective table" },
           "search": ["code", "title", "title-fa", "indicator-code"],
           "sort": ["code"],
           "lookups": { "perspectiveName": "perspective.title", "macroStrategyName": "macro-strategy.title", "indicatorName": "indicator.name", "directionName": "direction.title" },
@@ -128,7 +125,6 @@
         "args": { "idField": "code", "id": "corp-strategy-objective-weights" },
         "rows": {
           "title": { "fa": "وزن اهداف راهبردی", "en": "Strategic objective weights" },
-          "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
           "measures": [
             { "name": "swot", "fn": "sum", "field": "swot-importance" },
             { "name": "swotShare", "fn": "share", "of": "swot" },
@@ -149,19 +145,11 @@
     },
     "form": {
       "corp-strategy-objective": {
-        "description": {
-          "en": "New strategic objective / Edit: Strategic objective (one form, create and edit modes)",
-          "fa": "هدف راهبردی جدید / ویرایش: هدف راهبردی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": {
           "title": { "fa": "هدف راهبردی جدید", "en": "New strategic objective" },
           "submitLabel": { "fa": "ثبت", "en": "Save" },
-          "save": {
-            "title": { "fa": "ثبت هدف راهبردی", "en": "Add strategic objective" },
-            "description": { "fa": "ذخیره‌ی هدف راهبردی جدید", "en": "Saves a new strategic objective" },
-            "redirect": "/p/corp-strategy-objective"
-          }
+          "save": { "title": { "fa": "ثبت هدف راهبردی", "en": "Add strategic objective" }, "redirect": "/p/corp-strategy-objective" }
         },
         "edit": { "title": { "fa": "ویرایش: هدف راهبردی", "en": "Edit: Strategic objective" }, "actionKey": "corp-strategy-objective-update", "warnOnLeave": true },
         "fields": [
@@ -183,7 +171,6 @@
     "detail": {
       "corp-strategy-objective-details": {
         "title": { "fa": "جزئیات هدف راهبردی", "en": "Strategic objective: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -300,17 +287,11 @@
           ]
         },
         "reads": {
-          "corp-strategy-objective-workflow": {
-            "title": { "fa": "گردش کار هدف راهبردی", "en": "Strategic objective workflow" },
-            "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
-            "provider": "model-workflow",
-            "recordType": "corp-strategy.objective"
-          }
+          "corp-strategy-objective-workflow": { "title": { "fa": "گردش کار هدف راهبردی", "en": "Strategic objective workflow" }, "provider": "model-workflow", "recordType": "corp-strategy.objective" }
         },
         "actions": {
           "corp-strategy-objective-workflow-execute": {
             "title": { "fa": "اقدام گردش کار: هدف راهبردی", "en": "Workflow action: Strategic objective" },
-            "description": { "fa": "تأیید یا رد در گردش کار رکورد", "en": "Approve or reject in the record's workflow" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
             "recordType": "corp-strategy.objective"
@@ -354,15 +335,9 @@
         "lookups": { "perspectiveCode": "perspective.code" },
         "as": { "titleFa": "title-fa", "isActive": "is-active" }
       },
-      "corp-strategy-total-objectives": {
-        "title": { "fa": "تعداد اهداف راهبردی", "en": "Strategic objectives count" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "measures": [{ "name": "value", "fn": "count" }],
-        "where": { "is-active": true }
-      },
+      "corp-strategy-total-objectives": { "title": { "fa": "تعداد اهداف راهبردی", "en": "Strategic objectives count" }, "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } },
       "corp-strategy-weight-by-objective": {
         "title": { "fa": "سهم وزن هر هدف", "en": "Weight share of each objective" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
         "measures": [{ "name": "weight", "fn": "sum", "field": "approved-weight" }, { "name": "share", "fn": "share", "of": "weight" }],
         "where": { "is-active": true },
         "groupBy": ["code"]

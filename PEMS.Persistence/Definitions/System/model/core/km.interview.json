@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview" },
-  "description": { "fa": "مصاحبه‌ی دانش ضمنی (مدیریت دانش، SCRUM-959).", "en": "Tacit knowledge interview (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -39,7 +38,6 @@
       "page": "/p/km-interviews",
       "km-interviews": {
         "title": { "fa": "مصاحبه‌های دانش ضمنی", "en": "Tacit knowledge interviews" },
-        "description": { "fa": "مصاحبه‌های دانش ضمنی (مدیریت دانش).", "en": "Tacit knowledge interviews (knowledge management)." },
         "columns": [
           { "key": "code" },
           { "key": "keyEmployeeLabel", "width": 200 },
@@ -60,7 +58,6 @@
         "rows": {
           "key": "km-interview-grid",
           "title": { "fa": "ردیف‌های مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview rows" },
-          "description": { "fa": "ردیف‌های جدول مصاحبه‌ی دانش ضمنی.", "en": "Grid rows of tacit knowledge interview." },
           "fields": ["code", "key-employee", "critical-item", "interviewer", "interview-date", "recording-consent", "status", "is-active"],
           "search": ["code"],
           "sort": ["-code"],
@@ -77,10 +74,6 @@
     },
     "form": {
       "km-interview": {
-        "description": {
-          "en": "New tacit knowledge interview / Edit tacit knowledge interview (one form, create and edit modes)",
-          "fa": "ثبت مصاحبه‌ی دانش ضمنی / ویرایش مصاحبه‌ی دانش ضمنی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت مصاحبه‌ی دانش ضمنی", "en": "New tacit knowledge interview" } },
@@ -89,7 +82,6 @@
           "fields": { "code": null },
           "save": {
             "title": { "fa": "ویرایش مصاحبه‌ی دانش ضمنی", "en": "Edit tacit knowledge interview" },
-            "description": { "fa": "مصاحبه‌ی دانش ضمنی را ذخیره می‌کند.", "en": "Saves a tacit knowledge interview." },
             "deny": [
               {
                 "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
@@ -111,7 +103,6 @@
     },
     "detail": {
       "km-interview-view": {
-        "description": { "fa": "جزئیات مصاحبه‌ی دانش ضمنی همراه با ردیف‌های آن.", "en": "Details of a tacit knowledge interview with its rows." },
         "parts": {
           "content": [
             {
@@ -146,17 +137,11 @@
           ]
         },
         "reads": {
-          "km-interview-workflow": {
-            "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" },
-            "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک مصاحبه.", "en": "Stages, waiting actions and history of the workflow of one interview." },
-            "provider": "model-workflow",
-            "recordType": "km.interview"
-          }
+          "km-interview-workflow": { "title": { "fa": "گردش‌کار مصاحبه", "en": "Workflow of the interview" }, "provider": "model-workflow", "recordType": "km.interview" }
         },
         "actions": {
           "km-interview-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار مصاحبه", "en": "Workflow action on the interview" },
-            "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
             "recordType": "km.interview"

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "کارگر روزمزد", "en": "Day labourer" },
-  "description": { "en": "Day labourer.", "fa": "کارگر روزمزد." },
   "payload": {
     "model": {
       "module": "services",

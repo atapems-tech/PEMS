@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link" },
-  "description": { "fa": "جدول پیوند هدف راهبردی و هدف کلان", "en": "Table of objective and macro goal link records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -20,14 +19,12 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-objective-goal": {
-        "description": { "fa": "فهرست پیوند هدف راهبردی و هدف کلان (تعریف صفحه)", "en": "Objective and macro goal link list (page definition)" },
         "columns": ["objectiveName", "macroGoalName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "پیوند هدف راهبردی و هدف کلان جدید", "en": "New objective and macro goal link" },
         "rows": {
           "title": { "fa": "ردیف‌های پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link rows" },
-          "description": { "fa": "خواندن جدول پیوند هدف راهبردی و هدف کلان", "en": "Reads the objective and macro goal link table" },
           "search": ["objective"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title", "macroGoalName": "macro-goal.title" },
@@ -49,10 +46,6 @@
     },
     "form": {
       "corp-strategy-objective-goal": {
-        "description": {
-          "en": "New objective and macro goal link / Edit: Objective and macro goal link (one form, create and edit modes)",
-          "fa": "پیوند هدف راهبردی و هدف کلان جدید / ویرایش: پیوند هدف راهبردی و هدف کلان (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "پیوند هدف راهبردی و هدف کلان جدید", "en": "New objective and macro goal link" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": {
@@ -66,7 +59,6 @@
     "detail": {
       "corp-strategy-objective-goal-details": {
         "title": { "fa": "جزئیات پیوند هدف راهبردی و هدف کلان", "en": "Objective and macro goal link: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["objectiveName", "macroGoalName", "isActive"]
       }
     }

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
-  "description": { "fa": "جدول عامل SWOT", "en": "Table of swot factor records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -50,7 +49,6 @@
         "width": 120,
         "args": { "idField": "code" },
         "rows": {
-          "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
           "measures": [
             { "name": "confirmations", "fn": "sum", "field": "confirmations" },
             { "name": "weight", "fn": "share", "of": "confirmations" },
@@ -62,7 +60,6 @@
         }
       },
       "mean-rating": {
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
         "measures": [
           { "name": "score", "fn": "sum", "field": "weighted-base" },
           { "name": "confirmations", "fn": "sum", "field": "confirmations" },
@@ -160,14 +157,12 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-factor": {
-        "description": { "fa": "فهرست عامل SWOT (تعریف صفحه)", "en": "SWOT factor list (page definition)" },
         "columns": [{ "key": "code" }, "swotTypeName", "sideName", "perspectiveName", "title", { "key": "titleFa" }, "confirmations", "rating", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "عامل SWOT جدید", "en": "New swot factor" },
         "rows": {
           "title": { "fa": "ردیف‌های عامل SWOT", "en": "SWOT factor rows" },
-          "description": { "fa": "خواندن جدول عامل SWOT", "en": "Reads the swot factor table" },
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": { "swotTypeName": "swot-type.title", "sideName": "side.title", "cycleName": "cycle.title", "perspectiveName": "perspective.title" },
@@ -245,7 +240,6 @@
     },
     "form": {
       "corp-strategy-factor": {
-        "description": { "en": "New swot factor / Edit: SWOT factor (one form, create and edit modes)", "fa": "عامل SWOT جدید / ویرایش: عامل SWOT (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "عامل SWOT جدید", "en": "New swot factor" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: عامل SWOT", "en": "Edit: SWOT factor" }, "actionKey": "corp-strategy-factor-update", "warnOnLeave": true },
@@ -270,7 +264,6 @@
     "detail": {
       "corp-strategy-factor-details": {
         "title": { "fa": "جزئیات عامل SWOT", "en": "SWOT factor: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

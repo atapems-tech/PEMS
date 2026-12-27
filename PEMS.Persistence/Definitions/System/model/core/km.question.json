@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پرسش‌های مصاحبه", "en": "Interview questions" },
-  "description": { "fa": "فهرست مقادیر ماژول مدیریت دانش: پرسش‌های مصاحبه.", "en": "Value list of the knowledge management module: interview questions." },
   "payload": {
     "model": {
       "module": "km",
@@ -24,14 +23,12 @@
     "list": {
       "page": "/p/km-question-list",
       "km-question-list": {
-        "description": { "fa": "پرسش‌های مصاحبه (مدیریت دانش).", "en": "Interview questions (knowledge management)." },
         "columns": [{ "key": "code", "width": 150 }, { "key": "title", "width": 220 }, { "key": "displayOrder", "width": 120 }, { "key": "isActive", "width": 90 }],
         "buttons": [{ "key": "edit", "url": "/f/km-question/{id}" }, { "key": "toggle", "url": "/a/km-question-toggle" }],
         "args": { "newUrl": "/f/km-question", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": {
           "key": "km-question-grid",
           "title": { "fa": "ردیف‌های پرسش‌های مصاحبه", "en": "Interview questions rows" },
-          "description": { "fa": "ردیف‌های جدول پرسش‌های مصاحبه.", "en": "Grid rows of interview questions." },
           "fields": ["code", "title", "display-order", "is-active"],
           "search": ["code", "title"],
           "sort": ["-code"],
@@ -41,10 +38,6 @@
     },
     "form": {
       "km-question": {
-        "description": {
-          "en": "New interview questions / Edit interview questions (one form, create and edit modes)",
-          "fa": "ثبت پرسش‌های مصاحبه / ویرایش پرسش‌های مصاحبه (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت پرسش‌های مصاحبه", "en": "New interview questions" } },

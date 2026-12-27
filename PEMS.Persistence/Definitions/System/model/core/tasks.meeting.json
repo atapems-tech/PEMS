@@ -70,7 +70,7 @@
     "list": {
       "meetings": {
         "title": { "en": "Meetings", "fa": "جلسات" },
-        "description": { "en": "Meetings with their attendees and action items (page definition)", "fa": "جلسات با حاضران و اقدام‌ها (تعریف صفحه)" },
+        "description": { "en": "Meetings with their attendees and action items", "fa": "جلسات با حاضران و اقدام‌ها" },
         "layout": "detail-page",
         "columns": [
           { "key": "title", "width": 280 },
@@ -219,7 +219,7 @@
     },
     "detail": {
       "meeting-details": {
-        "description": { "en": "One meeting: agenda, minutes, attendees and action items (page definition)", "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها (تعریف صفحه)" },
+        "description": { "en": "One meeting: agenda, minutes, attendees and action items", "fa": "یک جلسه: دستور، صورتجلسه، حاضران و اقدام‌ها" },
         "parts": {
           "content": [
             {

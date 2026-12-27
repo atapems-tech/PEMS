@@ -78,8 +78,8 @@
         "version": 1,
         "title": { "fa": "خدمات و پشتیبانی: مجوزها", "en": "Services and support: permissions" },
         "description": {
-          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، Request، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود (SCRUM-1308).",
-          "en": "Services and support: the roles and what each may do, through the permissions the services models, flows and screens derive (services.x.read, write, delete, one per flow step, and services.s.read of the dashboards and the report). Grants of the old Services.View, Request, Vehicle, Travel, Manage, Catering, Accommodation, General and Sport, to any role, are carried to them (SCRUM-1308)."
+          "fa": "خدمات و پشتیبانی: نقش‌ها و آنچه هر کدام می‌تواند، با مجوزهایی که مدل‌ها، جریان‌ها و صفحه‌های خدمات می‌سازند (services.x.read، write، delete، مجوز هر گام جریان و services.s.read داشبوردها و گزارش). دسترسی‌هایی که پیش‌تر با Services.View، Request، Vehicle، Travel، Manage، Catering، Accommodation، General و Sport داده شده بود، به هر نقشی، به این مجوزها منتقل می‌شود.",
+          "en": "Services and support: the roles and what each may do, through the permissions the services models, flows and screens derive (services.x.read, write, delete, one per flow step, and services.s.read of the dashboards and the report). Grants of the old Services.View, Request, Vehicle, Travel, Manage, Catering, Accommodation, General and Sport, to any role, are carried to them."
         },
         "payload": {
           "module": "Services",
@@ -429,8 +429,8 @@
         "version": 1,
         "title": { "fa": "داده‌های مرجع خدمات", "en": "Services reference data" },
         "description": {
-          "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)، هر ردیف با کد خود، و ردیف‌های نمونه‌ی نمایشی ۲۸ مدل دیگر (sample، فقط با Definitions:Samples:Apply) با کلید سیستمی record-key؛ هر فهرست و هر ردیف کلید قدیم خود را نگه می‌دارد (SCRUM-1308).",
-          "en": "The catalogue rows the product ships into the seven services list models (accommodation, cleaning, kitchen and pantry items, person groups, staff criteria, work times), each keyed by its code, and the demo sample rows of 28 other models (sample, applied only with Definitions:Samples:Apply), keyed by the system column record-key; every list and row keeps its old key (SCRUM-1308)."
+          "fa": "ردیف‌های شناسنامه‌ای که محصول در هفت مدل فهرستی خدمات می‌گذارد (اقلام اقامتگاه، نظافت، آشپزخانه و آبدارخانه، گروه‌های افراد، معیارهای ارزیابی کارکنان، زمان‌های کاری)، هر ردیف با کد خود، و ردیف‌های نمونه‌ی نمایشی ۲۸ مدل دیگر (sample، فقط با Definitions:Samples:Apply) با کلید سیستمی record-key؛ هر فهرست و هر ردیف کلید قدیم خود را نگه می‌دارد.",
+          "en": "The catalogue rows the product ships into the seven services list models (accommodation, cleaning, kitchen and pantry items, person groups, staff criteria, work times), each keyed by its code, and the demo sample rows of 28 other models (sample, applied only with Definitions:Samples:Apply), keyed by the system column record-key; every list and row keeps its old key."
         },
         "payload": {
           "lists": [

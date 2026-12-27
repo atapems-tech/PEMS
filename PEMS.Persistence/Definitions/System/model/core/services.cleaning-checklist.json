@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" },
-  "description": { "en": "Cleaning checklist.", "fa": "چک‌لیست نظافت." },
   "payload": {
     "model": {
       "module": "services",

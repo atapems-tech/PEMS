@@ -45,7 +45,6 @@
         "new": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
         "rows": {
           "title": { "fa": "فهرست فهرست گزارش‌های ریسک", "en": "Risk report register list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "fields": ["code", "title", "title-fa", "report-date", "author", "framework", "validity", "remark", "line-count", "high-count", "is-active"],
           "search": ["code", "title", "framework", "title-fa"],
           "sort": ["code"],
@@ -55,17 +54,12 @@
     },
     "form": {
       "erm-report": {
-        "description": {
-          "en": "New: Risk report register / Edit: Risk report register (one form, create and edit modes)",
-          "fa": "جدید: فهرست گزارش‌های ریسک / ویرایش: فهرست گزارش‌های ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: فهرست گزارش‌های ریسک", "en": "New: Risk report register" },
           "save": {
             "title": { "fa": "ثبت: فهرست گزارش‌های ریسک", "en": "Create: Risk report register" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-report",
             "steps": [
@@ -132,7 +126,6 @@
     "detail": {
       "erm-report-details": {
         "title": { "fa": "جزئیات فهرست گزارش‌های ریسک", "en": "Risk report register: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

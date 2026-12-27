@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
-  "description": { "fa": "کارمند کلیدی (مدیریت دانش، SCRUM-959).", "en": "Key employee (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -79,7 +78,6 @@
       "page": "/p/km-key-employees",
       "km-key-employees": {
         "title": { "fa": "کارکنان کلیدی", "en": "Key employees" },
-        "description": { "fa": "کارکنان کلیدی (مدیریت دانش).", "en": "Key employees (knowledge management)." },
         "columns": [
           { "key": "code" },
           "jobTitle",
@@ -100,7 +98,6 @@
         "rows": {
           "key": "km-key-employee-grid",
           "title": { "fa": "ردیف‌های کارمند کلیدی", "en": "Key employee rows" },
-          "description": { "fa": "ردیف‌های جدول کارمند کلیدی.", "en": "Grid rows of key employee." },
           "fields": ["code", "job-title", "unit", "exit-year", "remaining-years", "transfer-priority", "transfer-status", "is-active"],
           "search": ["code", "job-title", "unit"],
           "sort": ["-code"],
@@ -121,7 +118,6 @@
         "args": { "idField": "transferStatus", "id": "transfer-status" },
         "rows": {
           "title": { "fa": "انتقال دانش به تفکیک وضعیت", "en": "Knowledge transfer by status" },
-          "description": { "fa": "انتقال دانش به تفکیک وضعیت (داشبورد).", "en": "Knowledge transfer by status (dashboard)." },
           "groupBy": "transfer-status",
           "measures": [{ "name": "employees", "fn": "count" }],
           "where": { "is-active": true },
@@ -131,7 +127,6 @@
     },
     "form": {
       "km-key-employee": {
-        "description": { "en": "New key employee / Edit key employee (one form, create and edit modes)", "fa": "ثبت کارمند کلیدی / ویرایش کارمند کلیدی (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت کارمند کلیدی", "en": "New key employee" } },
@@ -161,7 +156,6 @@
     },
     "detail": {
       "km-key-employee-view": {
-        "description": { "fa": "جزئیات کارمند کلیدی همراه با ردیف‌های آن.", "en": "Details of a key employee with its rows." },
         "parts": {
           "content": [
             {

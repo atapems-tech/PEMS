@@ -129,7 +129,7 @@
     "list": {
       "letter-rules": {
         "title": { "en": "Routing rules", "fa": "قوانین مسیریابی" },
-        "description": { "en": "Rules that tag, star or refer the letters arriving in my cartable (SCRUM-845)", "fa": "قوانینی که نامه‌های رسیده را برچسب، ستاره یا ارجاع می‌دهند" },
+        "description": { "en": "Rules that tag, star or refer the letters arriving in my cartable", "fa": "قوانینی که نامه‌های رسیده را برچسب، ستاره یا ارجاع می‌دهند" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "columns": [
@@ -202,7 +202,6 @@
         },
         "rows": {
           "key": "cartable-rule-list",
-          "description": { "en": "Routing rules (SCRUM-845)", "fa": "قوانین مسیریابی" },
           "permission": "Correspondence.View",
           "fields": [
             "id",
@@ -280,7 +279,7 @@
     "form": {
       "cartable-rule-edit": {
         "title": { "en": "Routing rule", "fa": "قانون مسیریابی" },
-        "description": { "en": "Add or edit a routing rule of my cartable (SCRUM-845)", "fa": "افزودن یا ویرایش قانون مسیریابی کارتابل" },
+        "description": { "en": "Add or edit a routing rule of my cartable", "fa": "افزودن یا ویرایش قانون مسیریابی کارتابل" },
         "permission": "Correspondence.View",
         "load": { "source": "cartable-rule-row", "args": { "id": "param:id" } },
         "actionKey": "cartable-rule-save",

@@ -94,7 +94,6 @@
       "erm-access": {
         "version": 1,
         "title": { "fa": "دسترسی مدیریت ریسک‌های سازمانی", "en": "Enterprise risk management access" },
-        "description": { "fa": "مجوزها، نقش‌ها و اعطاهای پیش‌فرض ماژول مدیریت ریسک‌های سازمانی.", "en": "Permissions, roles and default grants of the enterprise risk module." },
         "payload": {
           "module": "Erm",
           "permissions": [
@@ -127,10 +126,6 @@
       "erm-reference-data": {
         "version": 1,
         "title": { "fa": "داده‌های مرجع مدیریت ریسک سازمانی", "en": "Enterprise risk management reference data" },
-        "description": {
-          "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
-          "en": "The value lists and sample rows of this module; each list keeps its own key"
-        },
         "payload": {
           "lists": [
             {

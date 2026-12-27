@@ -270,10 +270,7 @@
       },
       "ai-extraction": {
         "title": { "en": "AI Extraction", "fa": "استخراج هوش مصنوعی" },
-        "description": {
-          "en": "Files analysed by AI: review the extracted tags and specifications (page definition)",
-          "fa": "فایل‌های تحلیل‌شده: بازبینی تگ‌ها و مشخصات استخراج‌شده (تعریف صفحه)"
-        },
+        "description": { "en": "Files analysed by AI: review the extracted tags and specifications", "fa": "فایل‌های تحلیل‌شده: بازبینی تگ‌ها و مشخصات استخراج‌شده" },
         "layout": "detail-page",
         "permission": "AIExtraction.View",
         "columns": [
@@ -318,8 +315,8 @@
       "intake": {
         "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوشمند" },
         "description": {
-          "en": "Uploaded files that are not classified or routed yet, or wait for a human decision (page definition)",
-          "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
+          "en": "Uploaded files that are not classified or routed yet, or wait for a human decision",
+          "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند"
         },
         "layout": "detail-page",
         "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
@@ -388,10 +385,7 @@
       },
       "ocr-processing": {
         "title": { "en": "OCR Processing", "fa": "پردازش OCR" },
-        "description": {
-          "en": "The OCR and AI queue of the attachments with the retry of a failed one (page definition)",
-          "fa": "صف OCR و AI پیوست‌ها با امکان تحلیل مجدد (تعریف صفحه)"
-        },
+        "description": { "en": "The OCR and AI queue of the attachments with the retry of a failed one", "fa": "صف OCR و AI پیوست‌ها با امکان تحلیل مجدد" },
         "layout": "detail-page",
         "permission": "OCRProcessing.View",
         "columns": [
@@ -744,17 +738,7 @@
                 "handler": "action.queue",
                 "when": "steps.v.level == 'High' and lower(steps.r['auto-route']) == 'true' and steps.v.target in ['MDR', 'VDR'] and not isEmpty(steps.h.documentNo)",
                 "action": "intake-route",
-                "pass": [
-                  "attachmentId",
-                  "targetModule",
-                  "documentType",
-                  "disciplineCode",
-                  "projectId",
-                  "area",
-                  "revisionNo",
-                  "issuePurpose",
-                  "vendorName"
-                ],
+                "pass": ["attachmentId", "targetModule", "documentType", "disciplineCode", "projectId", "area", "revisionNo", "issuePurpose", "vendorName"],
                 "values": {
                   "attachmentId": "field:id",
                   "targetModule": "step:v.target",
@@ -1294,10 +1278,7 @@
       },
       "ai-extraction-review": {
         "title": { "en": "Review AI extracted data", "fa": "بازبینی داده‌های استخراج‌شده" },
-        "description": {
-          "en": "Approve or reject the tags and specifications AI extracted from one file (page definition)",
-          "fa": "تأیید یا رد تگ‌ها و مشخصات استخراج‌شده از یک فایل (تعریف صفحه)"
-        },
+        "description": { "en": "Approve or reject the tags and specifications AI extracted from one file", "fa": "تأیید یا رد تگ‌ها و مشخصات استخراج‌شده از یک فایل" },
         "permission": "AIExtraction.View",
         "parts": {
           "content": [
@@ -1345,8 +1326,8 @@
       "intake-review": {
         "title": { "en": "Review an intake file", "fa": "بررسی فایل دریافتی" },
         "description": {
-          "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it (page definition)",
-          "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
+          "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it",
+          "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد"
         },
         "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
         "parts": {

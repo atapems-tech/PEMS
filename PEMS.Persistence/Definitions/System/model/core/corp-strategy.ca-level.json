@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "سطح اقدام اصلاحی", "en": "Corrective action level" },
-  "description": { "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک", "en": "Value list table of the strategic management module" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -33,7 +32,6 @@
     "sources": {
       "corp-strategy-ca-level-options": {
         "title": { "fa": "گزینه‌های سطح اقدام اصلاحی", "en": "Corrective action level options" },
-        "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
         "kind": "provider",
         "provider": "record-options",
         "label": "title",

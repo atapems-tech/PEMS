@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پرسش‌های دوره", "en": "Campaign questions" },
-  "description": { "en": "Campaign questions.", "fa": "پرسش‌های دوره." },
   "payload": {
     "model": {
       "module": "survey",

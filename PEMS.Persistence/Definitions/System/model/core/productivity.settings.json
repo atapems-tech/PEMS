@@ -145,8 +145,8 @@
       "productivity.settings.list": {
         "title": { "fa": "تنظیمات بهره‌وری", "en": "Productivity settings" },
         "description": {
-          "en": "Criterion points, confidence factors and thresholds used by the productivity computations (page definition)",
-          "fa": "امتیاز معیارها، ضریب‌های اطمینان و آستانه‌های محاسبات بهره‌وری (تعریف صفحه)"
+          "en": "Criterion points, confidence factors and thresholds used by the productivity computations",
+          "fa": "امتیاز معیارها، ضریب‌های اطمینان و آستانه‌های محاسبات بهره‌وری"
         },
         "new": { "fa": "ردیف تنظیمات جدید", "en": "New settings row" },
         "columns": [

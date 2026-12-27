@@ -6158,7 +6158,7 @@
       },
       "report-correspondence": {
         "title": { "en": "Correspondence reports", "fa": "گزارش‌های مکاتبات" },
-        "description": { "en": "Letters, referrals and senders (page definition)", "fa": "نامه‌ها، ارجاع‌ها و فرستندگان (تعریف صفحه)" },
+        "description": { "en": "Letters, referrals and senders", "fa": "نامه‌ها، ارجاع‌ها و فرستندگان" },
         "layout": "detail-page",
         "parts": {
           "content": [

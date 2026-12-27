@@ -407,10 +407,7 @@
       },
       "permits": {
         "title": { "en": "Permits to Work", "fa": "مجوزهای کار" },
-        "description": {
-          "en": "Permits with a status filter, or only those waiting for my approval (page definition)",
-          "fa": "مجوزها با فیلتر وضعیت، یا فقط منتظر تأیید من (تعریف صفحه)"
-        },
+        "description": { "en": "Permits with a status filter, or only those waiting for my approval", "fa": "مجوزها با فیلتر وضعیت، یا فقط منتظر تأیید من" },
         "layout": "detail-page",
         "permission": "Permit.View",
         "columns": [
@@ -973,8 +970,8 @@
     "detail": {
       "permit-details": {
         "description": {
-          "en": "One permit with its approval chain, isolation, gas tests, SIMOPS and execution gate (page definition)",
-          "fa": "یک مجوز کار با زنجیره‌ی تأیید، ایزوله‌سازی، تست گاز، SIMOPS و دروازه‌ی اجرا (تعریف صفحه)"
+          "en": "One permit with its approval chain, isolation, gas tests, SIMOPS and execution gate",
+          "fa": "یک مجوز کار با زنجیره‌ی تأیید، ایزوله‌سازی، تست گاز، SIMOPS و دروازه‌ی اجرا"
         },
         "parts": {
           "header": [

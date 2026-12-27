@@ -42,7 +42,6 @@
         "new": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" },
         "rows": {
           "title": { "fa": "فهرست ارزیابی‌ها", "en": "Assessments list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": [],
           "sort": ["entry"],
           "lookups": { "entryCode": "entry.code" },
@@ -58,7 +57,6 @@
     },
     "form": {
       "erm-assessment": {
-        "description": { "en": "New: Assessments / Edit: Assessments (one form, create and edit modes)", "fa": "جدید: ارزیابی‌ها / ویرایش: ارزیابی‌ها (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: ارزیابی‌ها", "en": "New: Assessments" } },

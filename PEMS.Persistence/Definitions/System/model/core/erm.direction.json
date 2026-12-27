@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
-  "description": { "fa": "فهرست مقادیر: جهت شاخص.", "en": "Value list: Indicator direction." },
   "payload": {
     "model": {
       "module": "erm",
@@ -33,7 +32,6 @@
     "sources": {
       "erm-direction-options": {
         "title": { "fa": "گزینه‌های جهت شاخص", "en": "Indicator direction options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
         "kind": "provider",
         "provider": "record-options",
         "value": "code",

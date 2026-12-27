@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "درخواست آژانس", "en": "Taxi request" },
-  "description": { "en": "Taxi request.", "fa": "درخواست آژانس." },
   "payload": {
     "model": {
       "module": "services",

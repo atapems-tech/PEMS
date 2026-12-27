@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "قلم بانک دانش", "en": "Knowledge bank item" },
-  "description": { "fa": "قلم بانک دانش (مدیریت دانش، SCRUM-963).", "en": "Knowledge bank item (knowledge management, SCRUM-963)." },
   "payload": {
     "model": {
       "module": "km",
@@ -137,7 +136,6 @@
       },
       "km-bank": {
         "title": { "fa": "بانک دانش", "en": "Knowledge bank" },
-        "description": { "fa": "بانک دانش (مدیریت دانش).", "en": "Knowledge bank (knowledge management)." },
         "columns": [
           { "key": "code" },
           { "key": "title", "width": 220 },
@@ -163,7 +161,6 @@
         "rows": {
           "key": "km-bank-item-grid",
           "title": { "fa": "ردیف‌های قلم بانک دانش", "en": "Knowledge bank item rows" },
-          "description": { "fa": "ردیف‌های جدول قلم بانک دانش.", "en": "Grid rows of knowledge bank item." },
           "fields": [
             "code",
             "title",
@@ -197,10 +194,6 @@
     },
     "form": {
       "km-bank-item": {
-        "description": {
-          "en": "New knowledge bank item / Edit knowledge bank item (one form, create and edit modes)",
-          "fa": "ثبت قلم بانک دانش / ویرایش قلم بانک دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت قلم بانک دانش", "en": "New knowledge bank item" } },
@@ -270,7 +263,6 @@
     "sources": {
       "km-total-bank": {
         "title": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" },
-        "description": { "fa": "اقلام بانک دانش (داشبورد).", "en": "Knowledge bank items (dashboard)." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },

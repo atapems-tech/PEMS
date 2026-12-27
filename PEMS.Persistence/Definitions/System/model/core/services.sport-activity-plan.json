@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "برنامه و گزارش فعالیت ورزشی", "en": "Sport activity plan and log" },
-  "description": { "en": "Sport activity plan and log.", "fa": "برنامه و گزارش فعالیت ورزشی." },
   "payload": {
     "model": {
       "module": "services",

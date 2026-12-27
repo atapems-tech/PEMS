@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "بند چک‌لیست خروج", "en": "Exit checklist item" },
-  "description": { "fa": "بند چک‌لیست خروج (مدیریت دانش، SCRUM-959).", "en": "Exit checklist item (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -23,10 +22,6 @@
     "list": { "page": "/p/km-key-employees" },
     "form": {
       "km-exit-item": {
-        "description": {
-          "en": "New exit checklist item / Edit exit checklist item (one form, create and edit modes)",
-          "fa": "ثبت بند چک‌لیست خروج / ویرایش بند چک‌لیست خروج (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت بند چک‌لیست خروج", "en": "New exit checklist item" } },
@@ -43,7 +38,6 @@
     "sources": {
       "km-exit-item-grid": {
         "title": { "fa": "ردیف‌های بند چک‌لیست خروج", "en": "Exit checklist item rows" },
-        "description": { "fa": "ردیف‌های جدول بند چک‌لیست خروج.", "en": "Grid rows of exit checklist item." },
         "search": [],
         "sort": ["key-employee"],
         "lookups": { "keyEmployeeLabel": "key-employee.code", "checkLabel": "check.title" },

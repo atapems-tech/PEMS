@@ -39,7 +39,6 @@
         "new": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" },
         "rows": {
           "title": { "fa": "فهرست ردیف‌های چک‌لیست ممیزی", "en": "Audit checklist rows list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["area", "question", "guide", "area-fa"],
           "sort": ["audit"],
           "lookups": { "auditCode": "audit.code" },
@@ -55,10 +54,6 @@
     },
     "form": {
       "erm-audit-check": {
-        "description": {
-          "en": "New: Audit checklist rows / Edit: Audit checklist rows (one form, create and edit modes)",
-          "fa": "جدید: ردیف‌های چک‌لیست ممیزی / ویرایش: ردیف‌های چک‌لیست ممیزی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" } },

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "طبقه‌ی یافته", "en": "Finding classes" },
-  "description": { "fa": "فهرست مقادیر: طبقه‌ی یافته.", "en": "Value list: Finding classes." },
   "payload": {
     "model": {
       "module": "erm",
@@ -33,7 +32,6 @@
     "sources": {
       "erm-finding-class-options": {
         "title": { "fa": "گزینه‌های طبقه‌ی یافته", "en": "Finding classes options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
         "kind": "provider",
         "provider": "record-options",
         "value": "code",

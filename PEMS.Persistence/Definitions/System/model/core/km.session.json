@@ -76,7 +76,6 @@
         "rows": {
           "key": "km-session-grid",
           "title": { "fa": "ردیف‌های جلسه‌های تسهیم دانش", "en": "Knowledge-sharing session rows" },
-          "description": { "fa": "ردیف‌های جدول جلسه‌های تسهیم دانش با عنوان جلسه.", "en": "Grid rows of knowledge-sharing sessions with the meeting title." },
           "fields": ["code", "meeting", "topic", "presenter", "category", "unit", "attendee-count", "feedback-score", "follow-up-owner", "is-active"],
           "search": ["code", "topic", "unit"],
           "sort": ["-code"],
@@ -94,10 +93,6 @@
     },
     "form": {
       "km-session": {
-        "description": {
-          "en": "New knowledge-sharing session / Edit knowledge-sharing session (one form, create and edit modes)",
-          "fa": "ثبت جلسه‌ی تسهیم دانش / ویرایش جلسه‌ی تسهیم دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت جلسه‌ی تسهیم دانش", "en": "New knowledge-sharing session" } },

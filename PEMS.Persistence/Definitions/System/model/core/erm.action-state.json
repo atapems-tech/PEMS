@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "وضعیت اقدام", "en": "Action states" },
-  "description": { "fa": "فهرست مقادیر: وضعیت اقدام.", "en": "Value list: Action states." },
   "payload": {
     "model": {
       "module": "erm",
@@ -31,14 +30,7 @@
       }
     },
     "sources": {
-      "erm-action-state-options": {
-        "title": { "fa": "گزینه‌های وضعیت اقدام", "en": "Action states options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
+      "erm-action-state-options": { "title": { "fa": "گزینه‌های وضعیت اقدام", "en": "Action states options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
     }
   }
 }

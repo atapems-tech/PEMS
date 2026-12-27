@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "اعتبار گزارش", "en": "Report validity" },
-  "description": { "fa": "فهرست مقادیر: اعتبار گزارش.", "en": "Value list: Report validity." },
   "payload": {
     "model": {
       "module": "erm",
@@ -33,7 +32,6 @@
     "sources": {
       "erm-report-validity-options": {
         "title": { "fa": "گزینه‌های اعتبار گزارش", "en": "Report validity options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
         "kind": "provider",
         "provider": "record-options",
         "value": "code",

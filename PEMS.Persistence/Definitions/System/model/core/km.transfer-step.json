@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گام انتقال", "en": "Transfer step" },
-  "description": { "fa": "گام انتقال (مدیریت دانش، SCRUM-959).", "en": "Transfer step (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -65,7 +64,6 @@
     "list": { "page": "/p/km-transfer-plans" },
     "form": {
       "km-transfer-step": {
-        "description": { "en": "New transfer step / Edit transfer step (one form, create and edit modes)", "fa": "ثبت گام انتقال / ویرایش گام انتقال (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت گام انتقال", "en": "New transfer step" } },
@@ -76,7 +74,6 @@
     "sources": {
       "km-transfer-step-grid": {
         "title": { "fa": "ردیف‌های گام انتقال", "en": "Transfer step rows" },
-        "description": { "fa": "ردیف‌های جدول گام انتقال.", "en": "Grid rows of transfer step." },
         "fields": ["plan", "topic", "method", "due-date", "learning-check", "progress", "evidence-note", "is-active"],
         "search": ["topic"],
         "sort": ["plan"],

@@ -285,7 +285,6 @@
     "sources": {
       "productivity.saving.by-status": {
         "title": { "en": "Savings by status", "fa": "صرفه‌ها به تفکیک وضعیت" },
-        "description": { "en": "Savings by status (dashboard).", "fa": "صرفه‌ها به تفکیک وضعیت (داشبورد)." },
         "permission": "productivity.saving.read",
         "groupBy": "status",
         "measures": [{ "name": "savings", "fn": "count" }, { "name": "adjusted", "fn": "sum", "field": "adjusted" }],
@@ -294,7 +293,6 @@
       },
       "productivity.saving.total": {
         "title": { "en": "Saving totals", "fa": "جمع صرفه‌ها" },
-        "description": { "en": "Saving totals (dashboard).", "fa": "جمع صرفه‌ها (داشبورد)." },
         "permission": "productivity.saving.read",
         "groupBy": "is-active",
         "measures": [{ "name": "adjusted", "fn": "sum", "field": "adjusted" }, { "name": "confirmed", "fn": "sum", "field": "confirmed-amount" }],

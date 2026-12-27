@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "جلسه‌ی نهاد", "en": "Body meeting" },
-  "description": { "fa": "جدول جلسه‌ی نهاد", "en": "Table of body meeting records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -22,14 +21,12 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-body-meeting": {
-        "description": { "fa": "فهرست جلسه‌ی نهاد (تعریف صفحه)", "en": "Body meeting list (page definition)" },
         "columns": ["bodyName", "meetingName", "decision", "decisionFa", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جلسه‌ی نهاد جدید", "en": "New body meeting" },
         "rows": {
           "title": { "fa": "ردیف‌های جلسه‌ی نهاد", "en": "Body meeting rows" },
-          "description": { "fa": "خواندن جدول جلسه‌ی نهاد", "en": "Reads the body meeting table" },
           "search": ["body"],
           "sort": ["body"],
           "lookups": { "bodyName": "body.title", "meetingName": "meeting.title" },
@@ -39,7 +36,6 @@
     },
     "form": {
       "corp-strategy-body-meeting": {
-        "description": { "en": "New body meeting / Edit: Body meeting (one form, create and edit modes)", "fa": "جلسه‌ی نهاد جدید / ویرایش: جلسه‌ی نهاد (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "جلسه‌ی نهاد جدید", "en": "New body meeting" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: جلسه‌ی نهاد", "en": "Edit: Body meeting" }, "actionKey": "corp-strategy-body-meeting-update", "warnOnLeave": true },
@@ -52,11 +48,7 @@
       }
     },
     "detail": {
-      "corp-strategy-body-meeting-details": {
-        "title": { "fa": "جزئیات جلسه‌ی نهاد", "en": "Body meeting: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
-        "record": ["bodyName", "meetingName", "decision", "decisionFa", "isActive"]
-      }
+      "corp-strategy-body-meeting-details": { "title": { "fa": "جزئیات جلسه‌ی نهاد", "en": "Body meeting: details" }, "record": ["bodyName", "meetingName", "decision", "decisionFa", "isActive"] }
     }
   }
 }

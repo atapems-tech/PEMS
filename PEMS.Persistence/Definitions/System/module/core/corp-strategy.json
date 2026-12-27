@@ -156,7 +156,6 @@
       "corp-strategy-access": {
         "version": 1,
         "title": { "fa": "دسترسی‌های مدیریت استراتژیک", "en": "Strategic management access" },
-        "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول", "en": "Permissions, roles and default grants of the module" },
         "payload": {
           "module": "CorpStrategy",
           "permissions": [
@@ -197,10 +196,6 @@
       "corp-strategy-reference-data": {
         "version": 1,
         "title": { "fa": "داده‌های مرجع راهبرد سازمانی", "en": "Corporate strategy reference data" },
-        "description": {
-          "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
-          "en": "The value lists and sample rows of this module; each list keeps its own key"
-        },
         "payload": {
           "lists": [
             {

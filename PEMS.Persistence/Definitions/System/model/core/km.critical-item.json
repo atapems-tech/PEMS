@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دانش حیاتی", "en": "Critical knowledge item" },
-  "description": { "fa": "دانش حیاتی (مدیریت دانش، SCRUM-958).", "en": "Critical knowledge item (knowledge management, SCRUM-958)." },
   "payload": {
     "model": {
       "module": "km",
@@ -109,7 +108,6 @@
       "page": "/p/km-critical-map",
       "km-critical-map": {
         "title": { "fa": "نقشه‌ی دانش حیاتی", "en": "Critical knowledge map" },
-        "description": { "fa": "نقشه‌ی دانش حیاتی (مدیریت دانش).", "en": "Critical knowledge map (knowledge management)." },
         "columns": [
           { "key": "code" },
           { "key": "unit" },
@@ -129,7 +127,6 @@
         "rows": {
           "key": "km-critical-item-grid",
           "title": { "fa": "ردیف‌های دانش حیاتی", "en": "Critical knowledge item rows" },
-          "description": { "fa": "ردیف‌های جدول دانش حیاتی.", "en": "Grid rows of critical knowledge item." },
           "fields": ["code", "unit", "category", "title", "knowledge-type", "importance", "loss-probability", "loss-risk", "priority", "map-status", "is-active"],
           "search": ["code", "unit", "title"],
           "sort": ["-code"],
@@ -156,7 +153,6 @@
         "width": 110,
         "args": { "idField": "unit", "id": "by-unit" },
         "rows": {
-          "description": { "fa": "دانش حیاتی به تفکیک واحد (داشبورد).", "en": "Critical knowledge by unit (dashboard)." },
           "groupBy": "unit",
           "measures": [{ "name": "items", "fn": "count" }, { "name": "averageRisk", "fn": "avg", "field": "loss-risk" }, { "name": "maxRisk", "fn": "max", "field": "loss-risk" }],
           "where": { "is-active": true }
@@ -167,20 +163,11 @@
         "table": "def:related-table",
         "columns": [{ "key": "priority", "width": 110, "header": null }, { "key": "items", "header": { "fa": "تعداد", "en": "Items" }, "width": 90, "type": "number" }],
         "args": { "idField": "priority", "id": "by-priority" },
-        "rows": {
-          "description": { "fa": "دانش حیاتی به تفکیک اولویت (داشبورد).", "en": "Critical knowledge by priority (dashboard)." },
-          "groupBy": "priority",
-          "measures": [{ "name": "items", "fn": "count" }],
-          "where": { "is-active": true }
-        }
+        "rows": { "groupBy": "priority", "measures": [{ "name": "items", "fn": "count" }], "where": { "is-active": true } }
       }
     },
     "form": {
       "km-critical-item": {
-        "description": {
-          "en": "New critical knowledge item / Edit critical knowledge item (one form, create and edit modes)",
-          "fa": "ثبت دانش حیاتی / ویرایش دانش حیاتی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت دانش حیاتی", "en": "New critical knowledge item" } },
@@ -204,7 +191,6 @@
     "sources": {
       "km-total-critical": {
         "title": { "fa": "اقلام دانش حیاتی", "en": "Critical knowledge items" },
-        "description": { "fa": "اقلام دانش حیاتی (داشبورد).", "en": "Critical knowledge items (dashboard)." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },

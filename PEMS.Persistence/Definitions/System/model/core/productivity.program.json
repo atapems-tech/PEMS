@@ -148,7 +148,6 @@
     "sources": {
       "productivity.program.by-status": {
         "title": { "en": "Transformation programs by status", "fa": "برنامه‌های تحول به تفکیک وضعیت" },
-        "description": { "en": "Transformation programs by status (dashboard).", "fa": "برنامه‌های تحول به تفکیک وضعیت (داشبورد)." },
         "permission": "productivity.program.read",
         "groupBy": "status",
         "measures": [{ "name": "programs", "fn": "count" }],

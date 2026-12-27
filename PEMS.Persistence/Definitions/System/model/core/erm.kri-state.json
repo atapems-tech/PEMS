@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "وضعیت شاخص", "en": "KRI states" },
-  "description": { "fa": "فهرست مقادیر: وضعیت شاخص.", "en": "Value list: KRI states." },
   "payload": {
     "model": {
       "module": "erm",

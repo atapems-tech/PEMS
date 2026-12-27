@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گروه پاسخ‌دهنده", "en": "Respondent group" },
-  "description": { "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک", "en": "Value list table of the strategic management module" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -33,7 +32,6 @@
     "sources": {
       "corp-strategy-respondent-group-options": {
         "title": { "fa": "گزینه‌های گروه پاسخ‌دهنده", "en": "Respondent group options" },
-        "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
         "kind": "provider",
         "provider": "record-options",
         "label": "title",

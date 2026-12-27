@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "آمار غذای واحد", "en": "Meal count of a unit" },
-  "description": { "en": "Meal count of a unit.", "fa": "آمار غذای واحد." },
   "payload": {
     "model": {
       "module": "services",

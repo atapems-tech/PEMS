@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan" },
-  "description": { "fa": "برنامه‌ی انتقال دانش (مدیریت دانش، SCRUM-959).", "en": "Knowledge transfer plan (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -41,7 +40,6 @@
       "page": "/p/km-transfer-plans",
       "km-transfer-plans": {
         "title": { "fa": "برنامه‌های انتقال دانش", "en": "Knowledge transfer plans" },
-        "description": { "fa": "برنامه‌های انتقال دانش (مدیریت دانش).", "en": "Knowledge transfer plans (knowledge management)." },
         "columns": [
           { "key": "code" },
           { "key": "keyEmployeeLabel", "width": 200 },
@@ -60,7 +58,6 @@
         "rows": {
           "key": "km-transfer-plan-grid",
           "title": { "fa": "ردیف‌های برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan rows" },
-          "description": { "fa": "ردیف‌های جدول برنامه‌ی انتقال دانش.", "en": "Grid rows of knowledge transfer plan." },
           "fields": ["code", "key-employee", "successor", "start-date", "plan-status", "is-active"],
           "search": ["code"],
           "sort": ["-code"],
@@ -71,10 +68,6 @@
     },
     "form": {
       "km-transfer-plan": {
-        "description": {
-          "en": "New knowledge transfer plan / Edit knowledge transfer plan (one form, create and edit modes)",
-          "fa": "ثبت برنامه‌ی انتقال دانش / ویرایش برنامه‌ی انتقال دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت برنامه‌ی انتقال دانش", "en": "New knowledge transfer plan" } },
@@ -90,7 +83,6 @@
     },
     "detail": {
       "km-transfer-plan-view": {
-        "description": { "fa": "جزئیات برنامه‌ی انتقال دانش همراه با ردیف‌های آن.", "en": "Details of a knowledge transfer plan with its rows." },
         "parts": {
           "content": [
             {

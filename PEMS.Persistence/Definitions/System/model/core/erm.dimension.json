@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ابعاد بلوغ", "en": "Maturity dimensions" },
-  "description": { "fa": "فهرست مقادیر: ابعاد بلوغ.", "en": "Value list: Maturity dimensions." },
   "payload": {
     "model": {
       "module": "erm",
@@ -33,7 +32,6 @@
     "sources": {
       "erm-dimension-options": {
         "title": { "fa": "گزینه‌های ابعاد بلوغ", "en": "Maturity dimensions options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
         "kind": "provider",
         "provider": "record-options",
         "value": "code",

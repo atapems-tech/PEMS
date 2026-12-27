@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "هدف سالانه", "en": "Yearly target" },
-  "description": { "fa": "جدول هدف سالانه", "en": "Table of yearly target records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -21,14 +20,12 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-objective-target": {
-        "description": { "fa": "فهرست هدف سالانه (تعریف صفحه)", "en": "Yearly target list (page definition)" },
         "columns": ["objectiveName", "planYear", "target", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هدف سالانه جدید", "en": "New yearly target" },
         "rows": {
           "title": { "fa": "ردیف‌های هدف سالانه", "en": "Yearly target rows" },
-          "description": { "fa": "خواندن جدول هدف سالانه", "en": "Reads the yearly target table" },
           "search": ["objective"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title" },
@@ -45,7 +42,6 @@
     },
     "form": {
       "corp-strategy-objective-target": {
-        "description": { "en": "New yearly target / Edit: Yearly target (one form, create and edit modes)", "fa": "هدف سالانه جدید / ویرایش: هدف سالانه (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "create": { "title": { "fa": "هدف سالانه جدید", "en": "New yearly target" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هدف سالانه", "en": "Edit: Yearly target" }, "actionKey": "corp-strategy-objective-target-update", "warnOnLeave": true },
@@ -53,11 +49,7 @@
       }
     },
     "detail": {
-      "corp-strategy-objective-target-details": {
-        "title": { "fa": "جزئیات هدف سالانه", "en": "Yearly target: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
-        "record": ["objectiveName", "planYear", "target", "isActive"]
-      }
+      "corp-strategy-objective-target-details": { "title": { "fa": "جزئیات هدف سالانه", "en": "Yearly target: details" }, "record": ["objectiveName", "planYear", "target", "isActive"] }
     }
   }
 }

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "نوع ردیف", "en": "Entry types" },
-  "description": { "fa": "فهرست مقادیر: نوع ردیف.", "en": "Value list: Entry types." },
   "payload": {
     "model": {
       "module": "erm",
@@ -27,14 +26,7 @@
       "erm.entry-type.list": { "title": { "fa": "نوع ردیف", "en": "Entry types" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "sources": {
-      "erm-entry-type-options": {
-        "title": { "fa": "گزینه‌های نوع ردیف", "en": "Entry types options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
+      "erm-entry-type-options": { "title": { "fa": "گزینه‌های نوع ردیف", "en": "Entry types options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
     }
   }
 }

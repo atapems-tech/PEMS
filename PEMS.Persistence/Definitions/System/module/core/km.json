@@ -43,7 +43,6 @@
       "km-access": {
         "version": 1,
         "title": { "fa": "مجوزها و نقش‌های مدیریت دانش", "en": "Knowledge management permissions and roles" },
-        "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول مدیریت دانش.", "en": "Permissions, roles and default grants of the knowledge management module." },
         "payload": {
           "module": "Knowledge",
           "permissions": [
@@ -121,10 +120,6 @@
       "km-reference-data": {
         "version": 1,
         "title": { "fa": "داده‌های مرجع مدیریت دانش", "en": "Knowledge management reference data" },
-        "description": {
-          "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
-          "en": "The value lists and sample rows of this module; each list keeps its own key"
-        },
         "payload": {
           "lists": [
             {

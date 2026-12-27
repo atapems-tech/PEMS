@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
-  "description": { "fa": "جدول اقدام اصلاحی", "en": "Table of corrective action records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -72,14 +71,12 @@
     "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-corrective-action": {
-        "description": { "fa": "فهرست اقدام اصلاحی (تعریف صفحه)", "en": "Corrective action list (page definition)" },
         "columns": [{ "key": "code" }, "levelName", "objectiveName", "unitCode", "caOwner", "dueDate", { "key": "status" }, { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "اقدام اصلاحی جدید", "en": "New corrective action" },
         "rows": {
           "title": { "fa": "ردیف‌های اقدام اصلاحی", "en": "Corrective action rows" },
-          "description": { "fa": "خواندن جدول اقدام اصلاحی", "en": "Reads the corrective action table" },
           "search": ["code", "unit-code"],
           "sort": ["code"],
           "lookups": {
@@ -137,19 +134,11 @@
     },
     "form": {
       "corp-strategy-corrective-action": {
-        "description": {
-          "en": "New corrective action / Edit: Corrective action (one form, create and edit modes)",
-          "fa": "اقدام اصلاحی جدید / ویرایش: اقدام اصلاحی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": {
           "title": { "fa": "اقدام اصلاحی جدید", "en": "New corrective action" },
           "submitLabel": { "fa": "ثبت", "en": "Save" },
-          "save": {
-            "title": { "fa": "ثبت اقدام اصلاحی", "en": "Add corrective action" },
-            "description": { "fa": "ذخیره‌ی اقدام اصلاحی جدید", "en": "Saves a new corrective action" },
-            "redirect": "/p/corp-strategy-corrective-action"
-          }
+          "save": { "title": { "fa": "ثبت اقدام اصلاحی", "en": "Add corrective action" }, "redirect": "/p/corp-strategy-corrective-action" }
         },
         "edit": { "title": { "fa": "ویرایش: اقدام اصلاحی", "en": "Edit: Corrective action" }, "actionKey": "corp-strategy-corrective-action-update", "warnOnLeave": true },
         "fields": [
@@ -176,7 +165,6 @@
     "detail": {
       "corp-strategy-corrective-action-details": {
         "title": { "fa": "جزئیات اقدام اصلاحی", "en": "Corrective action: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -226,7 +214,6 @@
         "reads": {
           "corp-strategy-corrective-action-workflow": {
             "title": { "fa": "گردش کار اقدام اصلاحی", "en": "Corrective action workflow" },
-            "description": { "fa": "مراحل، اقدام‌ها و تاریخچه‌ی گردش کار یک رکورد", "en": "A record's workflow stages, actions and history" },
             "provider": "model-workflow",
             "recordType": "corp-strategy.corrective-action"
           }
@@ -234,7 +221,6 @@
         "actions": {
           "corp-strategy-corrective-action-workflow-execute": {
             "title": { "fa": "اقدام گردش کار: اقدام اصلاحی", "en": "Workflow action: Corrective action" },
-            "description": { "fa": "تأیید یا رد در گردش کار رکورد", "en": "Approve or reject in the record's workflow" },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
             "recordType": "corp-strategy.corrective-action"
@@ -243,12 +229,7 @@
       }
     },
     "sources": {
-      "corp-strategy-total-corrective-actions": {
-        "title": { "fa": "تعداد اقدامات اصلاحی", "en": "Corrective actions count" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "measures": [{ "name": "value", "fn": "count" }],
-        "where": { "is-active": true }
-      }
+      "corp-strategy-total-corrective-actions": { "title": { "fa": "تعداد اقدامات اصلاحی", "en": "Corrective actions count" }, "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } }
     }
   }
 }

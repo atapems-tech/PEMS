@@ -22,7 +22,6 @@
         "new": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" },
         "rows": {
           "title": { "fa": "فهرست مقادیر شاخص‌ها", "en": "KRI values list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["period"],
           "sort": ["kri"],
           "lookups": { "kriCode": "kri.code" },
@@ -38,10 +37,6 @@
     },
     "form": {
       "erm-kri-value": {
-        "description": {
-          "en": "New: KRI values / Edit: KRI values (one form, create and edit modes)",
-          "fa": "جدید: مقادیر شاخص‌ها / ویرایش: مقادیر شاخص‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" } },

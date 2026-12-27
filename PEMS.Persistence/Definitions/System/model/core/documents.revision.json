@@ -113,7 +113,7 @@
     "list": {
       "document-revisions": {
         "title": { "en": "Document Revision", "fa": "Revision مدارک" },
-        "description": { "en": "The revision history of the engineering documents (page definition)", "fa": "تاریخچه‌ی Revision مدارک مهندسی (تعریف صفحه)" },
+        "description": { "en": "The revision history of the engineering documents", "fa": "تاریخچه‌ی Revision مدارک مهندسی" },
         "layout": "detail-page",
         "columns": [
           "documentNo",

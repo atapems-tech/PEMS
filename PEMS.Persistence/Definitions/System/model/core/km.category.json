@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دسته‌های دانش", "en": "Knowledge categories" },
-  "description": { "fa": "فهرست مقادیر ماژول مدیریت دانش: دسته‌های دانش.", "en": "Value list of the knowledge management module: knowledge categories." },
   "payload": {
     "model": { "module": "km", "slug": "category", "titleField": "title", "legacy": { "recordType": "km-category", "columns": { "titleFa": "title-fa" } } },
     "menu": { "in": "km", "order": 130, "icon": "bi-tags" },
@@ -19,14 +18,12 @@
     "list": {
       "page": "/p/km-category-list",
       "km-category-list": {
-        "description": { "fa": "دسته‌های دانش (مدیریت دانش).", "en": "Knowledge categories (knowledge management)." },
         "columns": [{ "key": "code", "width": 150 }, { "key": "title", "width": 220 }, { "key": "priority", "width": 120 }, { "key": "isActive", "width": 90 }],
         "buttons": [{ "key": "edit", "url": "/f/km-category/{id}" }, { "key": "toggle", "url": "/a/km-category-toggle" }],
         "args": { "newUrl": "/f/km-category", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": {
           "key": "km-category-grid",
           "title": { "fa": "ردیف‌های دسته‌های دانش", "en": "Knowledge categories rows" },
-          "description": { "fa": "ردیف‌های جدول دسته‌های دانش.", "en": "Grid rows of knowledge categories." },
           "fields": ["code", "title", "priority", "is-active"],
           "search": ["code", "title"],
           "sort": ["-code"],
@@ -36,10 +33,6 @@
     },
     "form": {
       "km-category": {
-        "description": {
-          "en": "New knowledge categories / Edit knowledge categories (one form, create and edit modes)",
-          "fa": "ثبت دسته‌های دانش / ویرایش دسته‌های دانش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت دسته‌های دانش", "en": "New knowledge categories" } },

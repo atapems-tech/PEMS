@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "سمت عامل", "en": "Factor side" },
-  "description": { "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک", "en": "Value list table of the strategic management module" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -29,7 +28,6 @@
     "sources": {
       "corp-strategy-factor-side-options": {
         "title": { "fa": "گزینه‌های سمت عامل", "en": "Factor side options" },
-        "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
         "kind": "provider",
         "provider": "record-options",
         "label": "title",

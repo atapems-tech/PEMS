@@ -127,7 +127,6 @@
     "sources": {
       "productivity.readiness.by-gap": {
         "title": { "en": "Readiness assessments by main ADKAR gap", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR" },
-        "description": { "en": "Readiness assessments by main ADKAR gap (dashboard).", "fa": "ارزیابی‌های آمادگی به تفکیک شکاف اصلی ADKAR (داشبورد)." },
         "permission": "productivity.readiness.read",
         "groupBy": "main-gap",
         "measures": [{ "name": "assessments", "fn": "count" }],

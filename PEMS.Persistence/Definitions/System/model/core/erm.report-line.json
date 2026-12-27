@@ -39,7 +39,6 @@
         "new": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" },
         "rows": {
           "title": { "fa": "فهرست عکس فوری ثبت ریسک در گزارش", "en": "Report register snapshot list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "description", "entry-status", "description-fa"],
           "sort": ["report"],
           "lookups": { "unitName": "unit.title" },
@@ -64,17 +63,12 @@
     },
     "form": {
       "erm-report-line": {
-        "description": {
-          "en": "New: Report register snapshot / Edit: Report register snapshot (one form, create and edit modes)",
-          "fa": "جدید: عکس فوری ثبت ریسک در گزارش / ویرایش: عکس فوری ثبت ریسک در گزارش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" },
           "save": {
             "title": { "fa": "ثبت: عکس فوری ثبت ریسک در گزارش", "en": "Create: Report register snapshot" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
           }
         },
@@ -83,7 +77,6 @@
           "actionKey": "erm-report-line-update",
           "save": {
             "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" },
-            "description": { "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).", "en": "Updates a row (the posted id names it)." },
             "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
           }
         },

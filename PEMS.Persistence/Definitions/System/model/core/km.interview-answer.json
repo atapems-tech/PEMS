@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پاسخ مصاحبه", "en": "Interview answer" },
-  "description": { "fa": "پاسخ مصاحبه (مدیریت دانش، SCRUM-959).", "en": "Interview answer (knowledge management, SCRUM-959)." },
   "payload": {
     "model": {
       "module": "km",
@@ -21,10 +20,6 @@
     "list": { "page": "/p/km-interviews" },
     "form": {
       "km-interview-answer": {
-        "description": {
-          "en": "New interview answer / Edit interview answer (one form, create and edit modes)",
-          "fa": "ثبت پاسخ مصاحبه / ویرایش پاسخ مصاحبه (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت پاسخ مصاحبه", "en": "New interview answer" } },
@@ -35,7 +30,6 @@
     "sources": {
       "km-interview-answer-grid": {
         "title": { "fa": "ردیف‌های پاسخ مصاحبه", "en": "Interview answer rows" },
-        "description": { "fa": "ردیف‌های جدول پاسخ مصاحبه.", "en": "Grid rows of interview answer." },
         "fields": ["interview", "question", "is-active"],
         "search": [],
         "sort": ["interview"],

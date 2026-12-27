@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
-  "description": { "fa": "جدول هزینه‌ی اقدام", "en": "Table of action cost line records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -26,14 +25,12 @@
     },
     "list": {
       "corp-strategy-action-cost": {
-        "description": { "fa": "فهرست هزینه‌ی اقدام (تعریف صفحه)", "en": "Action cost line list (page definition)" },
         "columns": ["actionName", "costTypeName", "amount", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "هزینه‌ی اقدام جدید", "en": "New action cost line" },
         "rows": {
           "title": { "fa": "ردیف‌های هزینه‌ی اقدام", "en": "Action cost line rows" },
-          "description": { "fa": "خواندن جدول هزینه‌ی اقدام", "en": "Reads the action cost line table" },
           "search": ["action"],
           "sort": ["action"],
           "lookups": { "actionName": "action.title", "costTypeName": "cost-type.title" },
@@ -50,10 +47,6 @@
     },
     "form": {
       "corp-strategy-action-cost": {
-        "description": {
-          "en": "New action cost line / Edit: Action cost line (one form, create and edit modes)",
-          "fa": "هزینه‌ی اقدام جدید / ویرایش: هزینه‌ی اقدام (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "هزینه‌ی اقدام جدید", "en": "New action cost line" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: هزینه‌ی اقدام", "en": "Edit: Action cost line" }, "actionKey": "corp-strategy-action-cost-update", "warnOnLeave": true },
@@ -61,11 +54,7 @@
       }
     },
     "detail": {
-      "corp-strategy-action-cost-details": {
-        "title": { "fa": "جزئیات هزینه‌ی اقدام", "en": "Action cost line: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
-        "record": ["actionName", "costTypeName", "amount", "note", "noteFa", "isActive"]
-      }
+      "corp-strategy-action-cost-details": { "title": { "fa": "جزئیات هزینه‌ی اقدام", "en": "Action cost line: details" }, "record": ["actionName", "costTypeName", "amount", "note", "noteFa", "isActive"] }
     }
   }
 }

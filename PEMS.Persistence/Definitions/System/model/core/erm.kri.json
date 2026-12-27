@@ -79,7 +79,6 @@
         "new": { "fa": "جدید: شاخص‌های کلیدی ریسک", "en": "New: Key risk indicators" },
         "rows": {
           "title": { "fa": "فهرست شاخص‌های کلیدی ریسک", "en": "Key risk indicators list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "bank-code", "title-fa"],
           "sort": ["code"],
           "lookups": { "unitName": "unit.title", "entryCode": "entry.code", "indicatorName": "indicator.name" },
@@ -120,10 +119,6 @@
     },
     "form": {
       "erm-kri": {
-        "description": {
-          "en": "New: Key risk indicators / Edit: Key risk indicators (one form, create and edit modes)",
-          "fa": "جدید: شاخص‌های کلیدی ریسک / ویرایش: شاخص‌های کلیدی ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: شاخص‌های کلیدی ریسک", "en": "New: Key risk indicators" } },
@@ -134,7 +129,6 @@
     "detail": {
       "erm-kri-details": {
         "title": { "fa": "جزئیات شاخص‌های کلیدی ریسک", "en": "Key risk indicators: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

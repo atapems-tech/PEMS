@@ -47,7 +47,6 @@
         "new": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
         "rows": {
           "title": { "fa": "فهرست رخدادها و زیان‌ها", "en": "Risk events and losses list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "description", "consequence", "description-fa"],
           "sort": ["code"],
           "lookups": { "entryCode": "entry.code" },
@@ -83,7 +82,6 @@
         ],
         "args": { "idField": "entryId", "id": "events-by-risk" },
         "rows": {
-          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
           "groupBy": "entry",
           "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
           "where": { "is-active": true },
@@ -94,17 +92,12 @@
     },
     "form": {
       "erm-event": {
-        "description": {
-          "en": "New: Risk events and losses / Edit: Risk events and losses (one form, create and edit modes)",
-          "fa": "جدید: رخدادها و زیان‌ها / ویرایش: رخدادها و زیان‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: رخدادها و زیان‌ها", "en": "New: Risk events and losses" },
           "save": {
             "title": { "fa": "ثبت: رخدادها و زیان‌ها", "en": "Create: Risk events and losses" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-event"
           }
@@ -128,7 +121,6 @@
     "sources": {
       "erm-total-events": {
         "title": { "fa": "رخدادها و زیان‌ها", "en": "Events and losses" },
-        "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
         "where": { "is-active": true },

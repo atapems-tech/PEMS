@@ -85,7 +85,6 @@
         "new": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
         "rows": {
           "title": { "fa": "فهرست ممیزی‌های ریسک", "en": "Risk audits list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "fields": [
             "code",
             "audit-kind",
@@ -122,17 +121,12 @@
     },
     "form": {
       "erm-audit": {
-        "description": {
-          "en": "New: Risk audits / Edit: Risk audits (one form, create and edit modes)",
-          "fa": "جدید: ممیزی‌های ریسک / ویرایش: ممیزی‌های ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: ممیزی‌های ریسک", "en": "New: Risk audits" },
           "save": {
             "title": { "fa": "ثبت: ممیزی‌های ریسک", "en": "Create: Risk audits" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "success": { "fa": "ذخیره شد.", "en": "Saved." },
             "redirect": "/p/erm-audit",
             "steps": [
@@ -203,7 +197,6 @@
     "detail": {
       "erm-audit-details": {
         "title": { "fa": "جزئیات ممیزی‌های ریسک", "en": "Risk audits: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

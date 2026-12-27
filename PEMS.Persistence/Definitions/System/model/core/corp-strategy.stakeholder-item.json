@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
-  "description": { "fa": "جدول مورد ذی‌نفع", "en": "Table of stakeholder item records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -29,7 +28,6 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-stakeholder-item": {
-        "description": { "fa": "فهرست مورد ذی‌نفع (تعریف صفحه)", "en": "Stakeholder item list (page definition)" },
         "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", { "key": "priority" }, { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
@@ -46,7 +44,6 @@
         },
         "rows": {
           "title": { "fa": "ردیف‌های مورد ذی‌نفع", "en": "Stakeholder item rows" },
-          "description": { "fa": "خواندن جدول مورد ذی‌نفع", "en": "Reads the stakeholder item table" },
           "search": ["stakeholder"],
           "sort": ["stakeholder"],
           "lookups": { "stakeholderName": "stakeholder.title", "itemTypeName": "item-type.title", "reviewPeriodName": "review-period.title" },
@@ -62,7 +59,6 @@
         "actions": {
           "corp-strategy-stakeholder-item-export": {
             "title": { "fa": "خروجی اکسل: مورد ذی‌نفع", "en": "Excel export: Stakeholder item" },
-            "description": { "fa": "فایل اکسل فهرست مورد ذی‌نفع", "en": "Excel file of the stakeholder item list" },
             "handler": "file.export",
             "dataSource": "corp-strategy-stakeholder-item-grid",
             "format": "xlsx",
@@ -86,10 +82,6 @@
     },
     "form": {
       "corp-strategy-stakeholder-item": {
-        "description": {
-          "en": "New stakeholder item / Edit: Stakeholder item (one form, create and edit modes)",
-          "fa": "مورد ذی‌نفع جدید / ویرایش: مورد ذی‌نفع (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "مورد ذی‌نفع جدید", "en": "New stakeholder item" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: مورد ذی‌نفع", "en": "Edit: Stakeholder item" }, "actionKey": "corp-strategy-stakeholder-item-update", "warnOnLeave": true },
@@ -108,7 +100,6 @@
     "detail": {
       "corp-strategy-stakeholder-item-details": {
         "title": { "fa": "جزئیات مورد ذی‌نفع", "en": "Stakeholder item: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["stakeholderName", "itemTypeName", "text", "textFa", "itemOwner", "reviewPeriodName", "mechanism", "priority", "isActive"]
       }
     }

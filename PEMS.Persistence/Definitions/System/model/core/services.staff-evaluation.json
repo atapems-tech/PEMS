@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ارزیابی ماهانه‌ی نیروی خدماتی", "en": "Service-staff monthly evaluation" },
-  "description": { "en": "Service-staff monthly evaluation.", "fa": "ارزیابی ماهانه‌ی نیروی خدماتی." },
   "payload": {
     "model": {
       "module": "services",

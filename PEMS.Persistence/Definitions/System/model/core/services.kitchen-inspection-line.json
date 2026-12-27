@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مورد بازرسی", "en": "Inspection item" },
-  "description": { "en": "Inspection item.", "fa": "مورد بازرسی." },
   "payload": {
     "model": {
       "module": "services",

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "اقلام بازرسی اسکان", "en": "Accommodation inspection items" },
-  "description": { "en": "Accommodation inspection items.", "fa": "اقلام بازرسی اسکان." },
   "payload": {
     "model": {
       "module": "services",

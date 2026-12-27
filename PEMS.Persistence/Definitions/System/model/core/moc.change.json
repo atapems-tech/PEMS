@@ -150,7 +150,7 @@
     "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "none" },
     "list": {
       "moc.change": {
-        "description": { "en": "Change requests with their counts and filters (page definition)", "fa": "درخواست‌های تغییر با شمارش و فیلتر (تعریف صفحه)" },
+        "description": { "en": "Change requests with their counts and filters", "fa": "درخواست‌های تغییر با شمارش و فیلتر" },
         "layout": "detail-page",
         "route": null,
         "columns": [
@@ -461,7 +461,7 @@
       "page": "/p/moc.change-details?id={id}",
       "moc.change-details": {
         "title": { "en": "Management of change", "fa": "مدیریت تغییر" },
-        "description": { "en": "One MOC with its workflow commands (page definition)", "fa": "یک MOC با دستورهای گردش کار (تعریف صفحه)" },
+        "description": { "en": "One MOC with its workflow commands", "fa": "یک MOC با دستورهای گردش کار" },
         "route": null,
         "parts": {
           "content": [

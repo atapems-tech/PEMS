@@ -117,7 +117,7 @@
     "list": {
       "technical-queries": {
         "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },
-        "description": { "en": "Technical queries with their counts and filters (page definition)", "fa": "پرسش‌های فنی با شمارش و فیلتر (تعریف صفحه)" },
+        "description": { "en": "Technical queries with their counts and filters", "fa": "پرسش‌های فنی با شمارش و فیلتر" },
         "layout": "detail-page",
         "columns": [
           "queryNumber",
@@ -399,7 +399,7 @@
     "detail": {
       "technical-query-details": {
         "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },
-        "description": { "en": "One technical query with the response workflow commands (page definition)", "fa": "یک پرسش فنی با دستورهای گردش پاسخ (تعریف صفحه)" },
+        "description": { "en": "One technical query with the response workflow commands", "fa": "یک پرسش فنی با دستورهای گردش پاسخ" },
         "parts": {
           "content": [
             {

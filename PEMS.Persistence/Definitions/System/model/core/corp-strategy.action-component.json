@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "جزء اقدام", "en": "Action component" },
-  "description": { "fa": "جدول جزء اقدام", "en": "Table of action component records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -54,14 +53,12 @@
     },
     "list": {
       "corp-strategy-action-component": {
-        "description": { "fa": "فهرست جزء اقدام (تعریف صفحه)", "en": "Action component list (page definition)" },
         "columns": ["actionName", "componentTypeName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "جزء اقدام جدید", "en": "New action component" },
         "rows": {
           "title": { "fa": "ردیف‌های جزء اقدام", "en": "Action component rows" },
-          "description": { "fa": "خواندن جدول جزء اقدام", "en": "Reads the action component table" },
           "search": ["action"],
           "sort": ["action"],
           "lookups": { "actionName": "action.title", "componentTypeName": "component-type.title" },
@@ -77,10 +74,6 @@
     },
     "form": {
       "corp-strategy-action-component": {
-        "description": {
-          "en": "New action component / Edit: Action component (one form, create and edit modes)",
-          "fa": "جزء اقدام جدید / ویرایش: جزء اقدام (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "جزء اقدام جدید", "en": "New action component" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: جزء اقدام", "en": "Edit: Action component" }, "actionKey": "corp-strategy-action-component-update", "warnOnLeave": true },
@@ -90,7 +83,6 @@
     "detail": {
       "corp-strategy-action-component-details": {
         "title": { "fa": "جزئیات جزء اقدام", "en": "Action component: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["actionName", "componentTypeName", "description", "descriptionFa", "detail", "detailFa", "isActive"]
       }
     }

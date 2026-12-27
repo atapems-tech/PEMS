@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دوره", "en": "Periods" },
-  "description": { "fa": "فهرست مقادیر: دوره.", "en": "Value list: Periods." },
   "payload": {
     "model": {
       "module": "erm",
@@ -27,14 +26,7 @@
       "erm.period.list": { "title": { "fa": "دوره", "en": "Periods" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "sources": {
-      "erm-period-options": {
-        "title": { "fa": "گزینه‌های دوره", "en": "Periods options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
+      "erm-period-options": { "title": { "fa": "گزینه‌های دوره", "en": "Periods options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
     }
   }
 }

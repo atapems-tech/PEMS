@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "نوع ممیزی", "en": "Audit kinds" },
-  "description": { "fa": "فهرست مقادیر: نوع ممیزی.", "en": "Value list: Audit kinds." },
   "payload": {
     "model": {
       "module": "erm",
@@ -31,14 +30,7 @@
       }
     },
     "sources": {
-      "erm-audit-kind-options": {
-        "title": { "fa": "گزینه‌های نوع ممیزی", "en": "Audit kinds options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
+      "erm-audit-kind-options": { "title": { "fa": "گزینه‌های نوع ممیزی", "en": "Audit kinds options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
     }
   }
 }

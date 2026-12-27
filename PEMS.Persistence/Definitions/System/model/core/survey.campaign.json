@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دوره‌های نظرسنجی", "en": "Survey campaigns" },
-  "description": { "en": "Survey campaigns.", "fa": "دوره‌های نظرسنجی." },
   "payload": {
     "model": {
       "module": "survey",

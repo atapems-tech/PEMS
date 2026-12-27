@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "اعلام برنامه به ریسک", "en": "Programme risk notice" },
-  "description": { "fa": "جدول اعلام برنامه به ریسک", "en": "Table of programme risk notice records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -54,14 +53,12 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-risk-notice": {
-        "description": { "fa": "فهرست اعلام برنامه به ریسک (تعریف صفحه)", "en": "Programme risk notice list (page definition)" },
         "columns": ["unitStrategyName", "total", "scorecardShare", "mandatory", "watch", "sentOn", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "اعلام برنامه به ریسک جدید", "en": "New programme risk notice" },
         "rows": {
           "title": { "fa": "ردیف‌های اعلام برنامه به ریسک", "en": "Programme risk notice rows" },
-          "description": { "fa": "خواندن جدول اعلام برنامه به ریسک", "en": "Reads the programme risk notice table" },
           "search": ["unit-strategy"],
           "sort": ["unit-strategy"],
           "lookups": { "unitStrategyName": "unit-strategy.title" },
@@ -84,10 +81,6 @@
     },
     "form": {
       "corp-strategy-risk-notice": {
-        "description": {
-          "en": "New programme risk notice / Edit: Programme risk notice (one form, create and edit modes)",
-          "fa": "اعلام برنامه به ریسک جدید / ویرایش: اعلام برنامه به ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "اعلام برنامه به ریسک جدید", "en": "New programme risk notice" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: اعلام برنامه به ریسک", "en": "Edit: Programme risk notice" }, "actionKey": "corp-strategy-risk-notice-update", "warnOnLeave": true },
@@ -97,7 +90,6 @@
     "detail": {
       "corp-strategy-risk-notice-details": {
         "title": { "fa": "جزئیات اعلام برنامه به ریسک", "en": "Programme risk notice: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": [
           "unitStrategyName",
           "factor1",
@@ -119,14 +111,12 @@
     "sources": {
       "corp-strategy-notice-matrix": {
         "title": { "fa": "ماتریس وابستگی بیرونی و پیامد شکست", "en": "External dependency by consequence of failure" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
         "measures": [{ "name": "count", "fn": "count" }],
         "where": { "is-active": true },
         "groupBy": ["factor6", "factor7"]
       },
       "corp-strategy-total-mandatory-notices": {
         "title": { "fa": "تعداد اعلام‌های الزامی", "en": "Mandatory notices count" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true, "mandatory": true }
       }

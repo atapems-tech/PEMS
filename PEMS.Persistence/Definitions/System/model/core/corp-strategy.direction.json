@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
-  "description": { "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک", "en": "Value list table of the strategic management module" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -33,7 +32,6 @@
     "sources": {
       "corp-strategy-direction-options": {
         "title": { "fa": "گزینه‌های جهت شاخص", "en": "Indicator direction options" },
-        "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
         "kind": "provider",
         "provider": "record-options",
         "label": "title",

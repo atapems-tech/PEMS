@@ -133,7 +133,7 @@
       },
       "letter-tags": {
         "title": { "en": "Correspondence tags", "fa": "برچسب‌های مکاتبات" },
-        "description": { "en": "Manage the tags of the correspondence cartable (SCRUM-845)", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
+        "description": { "en": "Manage the tags of the correspondence cartable", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "columns": [
@@ -190,7 +190,7 @@
         },
         "rows": {
           "key": "cartable-tag-list",
-          "description": { "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
+          "description": { "en": "The tag tree of the signed-in user with letter counts", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
           "permission": "Correspondence.View",
           "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
           "where": { "is-active": true },
@@ -229,7 +229,7 @@
     "form": {
       "cartable-tag-edit": {
         "title": { "en": "Tag", "fa": "برچسب" },
-        "description": { "en": "Add or edit a correspondence tag (SCRUM-845)", "fa": "افزودن یا ویرایش برچسب مکاتبات" },
+        "description": { "en": "Add or edit a correspondence tag", "fa": "افزودن یا ویرایش برچسب مکاتبات" },
         "permission": "Correspondence.View",
         "load": { "source": "cartable-tag-row", "args": { "id": "param:id" } },
         "actionKey": "cartable-tag-save",
@@ -319,7 +319,7 @@
     "sources": {
       "cartable-tag-options": {
         "title": { "en": "Parent tag options", "fa": "گزینه‌های برچسب والد" },
-        "description": { "en": "Tags the user can see, as options for a parent tag (SCRUM-845)", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },
+        "description": { "en": "Tags the user can see, as options for a parent tag", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },
         "permission": "Correspondence.View",
         "kind": "provider",
         "provider": "record-options",

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "درخواست نیروی روزمزد", "en": "Day-labour request" },
-  "description": { "en": "Day-labour request.", "fa": "درخواست نیروی روزمزد." },
   "payload": {
     "model": {
       "module": "services",

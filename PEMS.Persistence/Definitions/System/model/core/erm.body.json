@@ -34,7 +34,6 @@
         "new": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" },
         "rows": {
           "title": { "fa": "فهرست ارکان حاکمیتی", "en": "Governance bodies list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "chair-role", "title-fa"],
           "sort": ["code"],
           "as": {
@@ -50,10 +49,6 @@
     },
     "form": {
       "erm-body": {
-        "description": {
-          "en": "New: Governance bodies / Edit: Governance bodies (one form, create and edit modes)",
-          "fa": "جدید: ارکان حاکمیتی / ویرایش: ارکان حاکمیتی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: ارکان حاکمیتی", "en": "New: Governance bodies" } },
@@ -64,7 +59,6 @@
     "detail": {
       "erm-body-details": {
         "title": { "fa": "جزئیات ارکان حاکمیتی", "en": "Governance bodies: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

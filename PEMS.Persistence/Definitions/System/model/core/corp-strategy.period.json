@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دوره", "en": "Period" },
-  "description": { "fa": "جدول فهرست مقادیر ماژول مدیریت استراتژیک", "en": "Value list table of the strategic management module" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -27,14 +26,7 @@
       "corp-strategy.period.list": { "title": { "fa": "دوره", "en": "Period" }, "buttons": ["new", "edit", "toggle"], "columns": ["code", "title", "title-fa", "display-order", "is-active"] }
     },
     "sources": {
-      "corp-strategy-period-options": {
-        "title": { "fa": "گزینه‌های دوره", "en": "Period options" },
-        "description": { "fa": "گزینه‌های فهرست مقادیر", "en": "Choices of a value list" },
-        "kind": "provider",
-        "provider": "record-options",
-        "label": "title",
-        "order": "display-order"
-      }
+      "corp-strategy-period-options": { "title": { "fa": "گزینه‌های دوره", "en": "Period options" }, "kind": "provider", "provider": "record-options", "label": "title", "order": "display-order" }
     }
   }
 }

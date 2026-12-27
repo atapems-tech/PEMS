@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "طبقه‌ی نتیجه‌ی ممیزی", "en": "Audit result classes" },
-  "description": { "fa": "فهرست مقادیر: طبقه‌ی نتیجه‌ی ممیزی.", "en": "Value list: Audit result classes." },
   "payload": {
     "model": {
       "module": "erm",

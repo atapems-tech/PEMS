@@ -238,7 +238,6 @@
     "sources": {
       "productivity.assessment.by-criterion": {
         "title": { "en": "Self-assessment score by criterion", "fa": "امتیاز خودارزیابی به تفکیک معیار" },
-        "description": { "en": "Self-assessment score by criterion (dashboard).", "fa": "امتیاز خودارزیابی به تفکیک معیار (داشبورد)." },
         "permission": "productivity.assessment.read",
         "groupBy": "criterion",
         "measures": [{ "name": "finalPct", "fn": "avg", "field": "final-pct" }, { "name": "points", "fn": "sum", "field": "points" }],

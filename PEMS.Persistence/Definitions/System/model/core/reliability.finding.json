@@ -62,10 +62,7 @@
     "list": {
       "findings": {
         "title": { "en": "Findings", "fa": "یافته‌ها" },
-        "description": {
-          "en": "Condition findings of the equipment with the work request and close commands (page definition)",
-          "fa": "یافته‌های وضعیت تجهیزات با دستورهای درخواست کار و بستن (تعریف صفحه)"
-        },
+        "description": { "en": "Condition findings of the equipment with the work request and close commands", "fa": "یافته‌های وضعیت تجهیزات با دستورهای درخواست کار و بستن" },
         "layout": "detail-page",
         "permission": "CMFinding.View",
         "columns": [

@@ -841,10 +841,7 @@
       },
       "document-workflow": {
         "title": { "en": "Document Workflow", "fa": "گردش‌کار مدارک" },
-        "description": {
-          "en": "The documents waiting for the check or the approval, and the recent workflow history (page definition)",
-          "fa": "مدارک در انتظار بررسی یا تأیید و تاریخچه‌ی اخیر گردش‌کار (تعریف صفحه)"
-        },
+        "description": { "en": "The documents waiting for the check or the approval, and the recent workflow history", "fa": "مدارک در انتظار بررسی یا تأیید و تاریخچه‌ی اخیر گردش‌کار" },
         "layout": "detail-page",
         "columns": [
           { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 150 },
@@ -954,7 +951,7 @@
       },
       "report-engineering": {
         "title": { "en": "Engineering documents report", "fa": "گزارش مدارک مهندسی" },
-        "description": { "en": "Documents, approvals and revisions (page definition)", "fa": "مدارک، تأییدها و بازنگری‌ها (تعریف صفحه)" },
+        "description": { "en": "Documents, approvals and revisions", "fa": "مدارک، تأییدها و بازنگری‌ها" },
         "layout": "detail-page",
         "columns": [{ "key": "name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }],
         "args": {
@@ -1737,7 +1734,7 @@
       },
       "ai-search": {
         "title": { "en": "AI search", "fa": "جستجوی هوشمند" },
-        "description": { "en": "Search the engineering documents with the help of the AI model (page definition)", "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی (تعریف صفحه)" },
+        "description": { "en": "Search the engineering documents with the help of the AI model", "fa": "جستجوی مدارک مهندسی با کمک مدل هوش مصنوعی" },
         "layout": "detail-page",
         "permission": "EngineeringDocuments.View",
         "columns": [
@@ -3981,10 +3978,7 @@
       "engineering-dashboard": {
         "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
         "layout": "detail-page",
-        "description": {
-          "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)",
-          "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)"
-        },
+        "description": { "en": "Engineering documents: summary, quality, revision pressure and risk", "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک" },
         "permission": "EngineeringDocuments.View",
         "parts": {
           "content": [

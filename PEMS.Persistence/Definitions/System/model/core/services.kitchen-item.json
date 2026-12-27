@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "اقلام چک‌لیست آشپزخانه و سالن", "en": "Kitchen and dining-hall checklist items" },
-  "description": { "en": "Kitchen and dining-hall checklist items.", "fa": "اقلام چک‌لیست آشپزخانه و سالن." },
   "payload": {
     "model": {
       "module": "services",

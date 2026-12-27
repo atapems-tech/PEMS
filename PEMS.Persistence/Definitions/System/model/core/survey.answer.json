@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پاسخ پرسش‌ها", "en": "Survey answers" },
-  "description": { "en": "Survey answers.", "fa": "پاسخ پرسش‌ها." },
   "payload": {
     "model": {
       "module": "survey",

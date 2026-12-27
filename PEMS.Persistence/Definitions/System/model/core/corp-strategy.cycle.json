@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
-  "description": { "fa": "جدول دوره‌ی برنامه‌ریزی", "en": "Table of planning cycle records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -112,14 +111,12 @@
     "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-cycle": {
-        "description": { "fa": "فهرست دوره‌ی برنامه‌ریزی (تعریف صفحه)", "en": "Planning cycle list (page definition)" },
         "columns": [{ "key": "code" }, "title", { "key": "titleFa" }, "startYear", "endYear", "ife", "efe", "ieCell", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "دوره‌ی برنامه‌ریزی جدید", "en": "New planning cycle" },
         "rows": {
           "title": { "fa": "ردیف‌های دوره‌ی برنامه‌ریزی", "en": "Planning cycle rows" },
-          "description": { "fa": "خواندن جدول دوره‌ی برنامه‌ریزی", "en": "Reads the planning cycle table" },
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "as": {
@@ -141,10 +138,6 @@
     },
     "form": {
       "corp-strategy-cycle": {
-        "description": {
-          "en": "New planning cycle / Edit: Planning cycle (one form, create and edit modes)",
-          "fa": "دوره‌ی برنامه‌ریزی جدید / ویرایش: دوره‌ی برنامه‌ریزی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "دوره‌ی برنامه‌ریزی جدید", "en": "New planning cycle" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: دوره‌ی برنامه‌ریزی", "en": "Edit: Planning cycle" }, "actionKey": "corp-strategy-cycle-update", "warnOnLeave": true },
@@ -154,7 +147,6 @@
     "detail": {
       "corp-strategy-cycle-details": {
         "title": { "fa": "جزئیات دوره‌ی برنامه‌ریزی", "en": "Planning cycle: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {

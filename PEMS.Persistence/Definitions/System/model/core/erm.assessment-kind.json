@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "نوع ارزیابی", "en": "Assessment kinds" },
-  "description": { "fa": "فهرست مقادیر: نوع ارزیابی.", "en": "Value list: Assessment kinds." },
   "payload": {
     "model": {
       "module": "erm",
@@ -33,7 +32,6 @@
     "sources": {
       "erm-assessment-kind-options": {
         "title": { "fa": "گزینه‌های نوع ارزیابی", "en": "Assessment kinds options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
         "kind": "provider",
         "provider": "record-options",
         "value": "code",

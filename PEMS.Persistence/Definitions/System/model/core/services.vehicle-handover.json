@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تحویل خودرو", "en": "Vehicle handover" },
-  "description": { "en": "Vehicle handover.", "fa": "تحویل خودرو." },
   "payload": {
     "model": {
       "module": "services",

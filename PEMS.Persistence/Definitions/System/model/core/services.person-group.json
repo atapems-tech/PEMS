@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گروه پرسنلی (سهمیه)", "en": "Person groups (quota)" },
-  "description": { "en": "Person groups (quota).", "fa": "گروه پرسنلی (سهمیه)." },
   "payload": {
     "model": {
       "module": "services",

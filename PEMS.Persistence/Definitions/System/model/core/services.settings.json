@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تنظیمات خدمات", "en": "Services settings" },
-  "description": { "en": "Services settings.", "fa": "تنظیمات خدمات." },
   "payload": {
     "model": {
       "module": "services",

@@ -221,7 +221,6 @@
     "list": {
       "numbering-vdr": {
         "title": { "en": "VDR document numbers", "fa": "شماره‌ی مدارک VDR" },
-        "description": { "en": "VDR document numbers (page definition)", "fa": "شماره‌ی مدارک VDR (تعریف صفحه)" },
         "columns": [
           { "key": "search", "header": { "en": "Search (type document number, description or vendor)", "fa": "جستجو" }, "width": 340 },
           { "key": "documentNumber", "header": { "en": "Document number", "fa": "شماره‌ی مدرک" }, "filterable": false, "sortable": false },
@@ -398,7 +397,7 @@
       },
       "report-vdr": {
         "title": { "en": "VDR report", "fa": "گزارش VDR" },
-        "description": { "en": "Vendor data requirement items and submissions (page definition)", "fa": "آیتم‌ها و ارسال‌های داده‌های وندور (تعریف صفحه)" },
+        "description": { "en": "Vendor data requirement items and submissions", "fa": "آیتم‌ها و ارسال‌های داده‌های وندور" },
         "layout": "detail-page",
         "columns": [{ "key": "name", "width": 320 }, { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }],
         "args": {

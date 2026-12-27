@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "آمار روزانه‌ی غذا", "en": "Daily meal count" },
-  "description": { "en": "Daily meal count.", "fa": "آمار روزانه‌ی غذا." },
   "payload": {
     "model": {
       "module": "services",

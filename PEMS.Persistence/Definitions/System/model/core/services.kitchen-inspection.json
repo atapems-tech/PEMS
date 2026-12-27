@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "بازرسی آشپزخانه و سالن", "en": "Kitchen and dining-hall inspection" },
-  "description": { "en": "Kitchen and dining-hall inspection.", "fa": "بازرسی آشپزخانه و سالن." },
   "payload": {
     "model": {
       "module": "services",

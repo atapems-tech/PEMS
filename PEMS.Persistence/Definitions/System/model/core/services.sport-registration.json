@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ثبت‌نام مسابقات و کلاس‌ها", "en": "Contest and class registration" },
-  "description": { "en": "Contest and class registration.", "fa": "ثبت‌نام مسابقات و کلاس‌ها." },
   "payload": {
     "model": {
       "module": "services",

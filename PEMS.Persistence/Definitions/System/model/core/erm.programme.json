@@ -47,7 +47,6 @@
         "new": { "fa": "جدید: اعلام ریسک برنامه‌ها", "en": "New: Programme risk declarations" },
         "rows": {
           "title": { "fa": "فهرست اعلام ریسک برنامه‌ها", "en": "Programme risk declarations list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "perspective", "title-fa"],
           "sort": ["code"],
           "as": {
@@ -64,10 +63,6 @@
     },
     "form": {
       "erm-programme": {
-        "description": {
-          "en": "New: Programme risk declarations / Edit: Programme risk declarations (one form, create and edit modes)",
-          "fa": "جدید: اعلام ریسک برنامه‌ها / ویرایش: اعلام ریسک برنامه‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: اعلام ریسک برنامه‌ها", "en": "New: Programme risk declarations" } },

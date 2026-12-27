@@ -50,7 +50,6 @@
         "new": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های ارتقای بلوغ", "en": "Maturity improvement initiatives list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": { "unitName": "unit.title" },
@@ -69,10 +68,6 @@
     },
     "form": {
       "erm-initiative": {
-        "description": {
-          "en": "New: Maturity improvement initiatives / Edit: Maturity improvement initiatives (one form, create and edit modes)",
-          "fa": "جدید: اقدام‌های ارتقای بلوغ / ویرایش: اقدام‌های ارتقای بلوغ (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: اقدام‌های ارتقای بلوغ", "en": "New: Maturity improvement initiatives" } },

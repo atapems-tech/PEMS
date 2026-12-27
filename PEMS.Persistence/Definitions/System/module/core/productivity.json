@@ -301,10 +301,6 @@
       "productivity-reference-data": {
         "version": 2,
         "title": { "fa": "داده‌های مرجع بهره‌وری", "en": "Productivity reference data" },
-        "description": {
-          "fa": "مراحل پروژه، ردیف پیش‌فرض تنظیمات و ردیف‌های نمونه‌ی این ماژول، در مدل‌های آن (SCRUM-1307، G-RD)؛ ردیف‌های مدل‌های بدون فیلد یکتا با کلید ردیف (record-key)؛ فهرست‌های مقادیر اکنون گزینه‌های خود مدل‌ها هستند (F8)",
-          "en": "The project stages, the default settings row and the sample rows of this module, in its models (SCRUM-1307, G-RD); the rows of models with no unique field are keyed by record-key; the value lists are now the models' own choices (F8)"
-        },
         "payload": {
           "lists": [
             {

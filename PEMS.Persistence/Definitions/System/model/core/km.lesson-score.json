@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "امتیاز خبره", "en": "Expert score" },
-  "description": { "fa": "امتیاز خبره (مدیریت دانش، SCRUM-961).", "en": "Expert score (knowledge management, SCRUM-961)." },
   "payload": {
     "model": { "module": "km", "slug": "lesson-score", "titleField": "comment", "legacy": { "recordType": "km-lesson-score", "columns": { "lessonId": "lesson" } } },
     "fields": [
@@ -16,7 +15,6 @@
     "list": { "page": "/p/km-lesson-review" },
     "form": {
       "km-lesson-score": {
-        "description": { "en": "New expert score / Edit expert score (one form, create and edit modes)", "fa": "ثبت امتیاز خبره / ویرایش امتیاز خبره (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت امتیاز خبره", "en": "New expert score" } },
@@ -27,7 +25,6 @@
     "sources": {
       "km-lesson-score-grid": {
         "title": { "fa": "ردیف‌های امتیاز خبره", "en": "Expert score rows" },
-        "description": { "fa": "ردیف‌های جدول امتیاز خبره.", "en": "Grid rows of expert score." },
         "search": [],
         "sort": ["lesson"],
         "lookups": { "lessonLabel": "lesson.subject" },

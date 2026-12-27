@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
-  "description": { "en": "Monthly quota delivery.", "fa": "تحویل سهمیه‌ی ماهانه." },
   "payload": {
     "model": {
       "module": "services",

@@ -90,7 +90,6 @@
     "sources": {
       "productivity.input.by-decision": {
         "title": { "en": "Improvement inputs by decision", "fa": "ورودی‌های بهبود به تفکیک تصمیم" },
-        "description": { "en": "Improvement inputs by decision (dashboard).", "fa": "ورودی‌های بهبود به تفکیک تصمیم (داشبورد)." },
         "permission": "productivity.input.read",
         "groupBy": "decision",
         "measures": [{ "name": "inputs", "fn": "count" }],
@@ -99,7 +98,6 @@
       },
       "productivity.input.by-unit": {
         "title": { "en": "Improvement inputs by unit", "fa": "ورودی‌های بهبود به تفکیک واحد" },
-        "description": { "en": "Improvement inputs by unit (dashboard).", "fa": "ورودی‌های بهبود به تفکیک واحد (داشبورد)." },
         "permission": "productivity.input.read",
         "groupBy": "unit",
         "measures": [{ "name": "inputs", "fn": "count" }],
@@ -107,7 +105,6 @@
       },
       "productivity.input.total": {
         "title": { "en": "Improvement input count", "fa": "تعداد ورودی‌های بهبود" },
-        "description": { "en": "Improvement input count (dashboard).", "fa": "تعداد ورودی‌های بهبود (داشبورد)." },
         "permission": "productivity.input.read",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],

@@ -51,7 +51,6 @@
     "list": {
       "routing-rules": {
         "title": { "en": "AI routing rules", "fa": "قواعد مسیریابی هوش مصنوعی" },
-        "description": { "en": "AI routing rules list (page definition)", "fa": "فهرست قواعد مسیریابی هوش مصنوعی (تعریف صفحه)" },
         "columns": [
           { "key": "documentCategory", "width": 220 },
           { "key": "targetModuleText", "width": 160, "header": { "fa": "ماژول مقصد", "en": "Target module" } },
@@ -79,7 +78,6 @@
         },
         "rows": {
           "title": { "en": "AI routing rules rows", "fa": "ردیف‌های قواعد مسیریابی هوش مصنوعی" },
-          "description": { "en": "The rows of the ai routing rules grid", "fa": "ردیف‌های جدول قواعد مسیریابی هوش مصنوعی" },
           "fields": ["id", "category", "target-module", "auto-route", "description"],
           "where": { "is-active": true },
           "search": ["category", "target-module", "description"],
@@ -114,7 +112,6 @@
     "detail": {
       "routing-rules-details": {
         "title": { "en": "AI routing rules details", "fa": "جزئیات قواعد مسیریابی هوش مصنوعی" },
-        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
         "template": "entity-details",
         "route": null,
         "args": {

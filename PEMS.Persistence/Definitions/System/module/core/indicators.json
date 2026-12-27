@@ -45,10 +45,6 @@
       "indicators-reference-data": {
         "version": 1,
         "title": { "fa": "داده‌های مرجع شاخص‌ها", "en": "Indicators reference data" },
-        "description": {
-          "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
-          "en": "The value lists and sample rows of this module; each list keeps its own key"
-        },
         "payload": {
           "lists": [
             {

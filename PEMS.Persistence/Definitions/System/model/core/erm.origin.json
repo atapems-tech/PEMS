@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "منشأ ریسک", "en": "Risk origins" },
-  "description": { "fa": "فهرست مقادیر: منشأ ریسک.", "en": "Value list: Risk origins." },
   "payload": {
     "model": {
       "module": "erm",
@@ -31,14 +30,7 @@
       }
     },
     "sources": {
-      "erm-origin-options": {
-        "title": { "fa": "گزینه‌های منشأ ریسک", "en": "Risk origins options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
+      "erm-origin-options": { "title": { "fa": "گزینه‌های منشأ ریسک", "en": "Risk origins options" }, "kind": "provider", "provider": "record-options", "value": "code", "label": "title" }
     }
   }
 }

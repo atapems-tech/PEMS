@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "قلم سهمیه‌ی تحویلی", "en": "Quota item delivered" },
-  "description": { "en": "Quota item delivered.", "fa": "قلم سهمیه‌ی تحویلی." },
   "payload": {
     "model": {
       "module": "services",

@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مسیر آژانس", "en": "Taxi route leg" },
-  "description": { "en": "Taxi route leg.", "fa": "مسیر آژانس." },
   "payload": {
     "model": {
       "module": "services",

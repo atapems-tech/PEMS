@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "درس‌آموخته", "en": "Lesson learned" },
-  "description": { "fa": "درس‌آموخته (مدیریت دانش، SCRUM-961).", "en": "Lesson learned (knowledge management, SCRUM-961)." },
   "payload": {
     "model": {
       "module": "km",
@@ -169,7 +168,6 @@
       },
       "km-lessons": {
         "title": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" },
-        "description": { "fa": "درس‌آموخته‌ها (مدیریت دانش).", "en": "Lessons learned (knowledge management)." },
         "columns": [
           { "key": "code" },
           { "key": "subject", "width": 220 },
@@ -196,7 +194,6 @@
         "rows": {
           "key": "km-lesson-grid",
           "title": { "fa": "ردیف‌های درس‌آموخته", "en": "Lesson learned rows" },
-          "description": { "fa": "ردیف‌های جدول درس‌آموخته.", "en": "Grid rows of lesson learned." },
           "fields": [
             "code",
             "subject",
@@ -229,7 +226,6 @@
         ],
         "args": { "idField": "status", "id": "lessons-status" },
         "rows": {
-          "description": { "fa": "درس‌آموخته‌ها به تفکیک وضعیت (داشبورد).", "en": "Lessons by status (dashboard)." },
           "groupBy": "status",
           "measures": [{ "name": "lessons", "fn": "count" }, { "name": "averageRank", "fn": "avg", "field": "rank" }],
           "where": { "is-active": true }
@@ -238,7 +234,6 @@
     },
     "form": {
       "km-lesson": {
-        "description": { "en": "New lesson learned / Edit lesson learned (one form, create and edit modes)", "fa": "ثبت درس‌آموخته / ویرایش درس‌آموخته (یک فرم، حالت ایجاد و ویرایش)" },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت درس‌آموخته", "en": "New lesson learned" } },
@@ -247,7 +242,6 @@
           "fields": { "code": null },
           "save": {
             "title": { "fa": "ویرایش درس‌آموخته", "en": "Edit lesson learned" },
-            "description": { "fa": "درس‌آموخته را ذخیره می‌کند.", "en": "Saves a lesson learned." },
             "deny": [
               {
                 "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
@@ -279,7 +273,6 @@
     },
     "detail": {
       "km-lesson-view": {
-        "description": { "fa": "جزئیات درس‌آموخته همراه با ردیف‌های آن.", "en": "Details of a lesson learned with its rows." },
         "parts": {
           "content": [
             {
@@ -321,17 +314,11 @@
           ]
         },
         "reads": {
-          "km-lesson-workflow": {
-            "title": { "fa": "گردش‌کار درس‌آموخته", "en": "Workflow of the lesson learned" },
-            "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک درس‌آموخته.", "en": "Stages, waiting actions and history of the workflow of one lesson learned." },
-            "provider": "model-workflow",
-            "recordType": "km.lesson"
-          }
+          "km-lesson-workflow": { "title": { "fa": "گردش‌کار درس‌آموخته", "en": "Workflow of the lesson learned" }, "provider": "model-workflow", "recordType": "km.lesson" }
         },
         "actions": {
           "km-lesson-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار درس‌آموخته", "en": "Workflow action on the lesson learned" },
-            "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
             "recordType": "km.lesson"
@@ -342,7 +329,6 @@
     "sources": {
       "km-total-lessons": {
         "title": { "fa": "درس‌آموخته‌ها", "en": "Lessons learned" },
-        "description": { "fa": "درس‌آموخته‌ها (داشبورد).", "en": "Lessons learned (dashboard)." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },

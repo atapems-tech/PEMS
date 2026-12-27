@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مقدار شاخص", "en": "Indicator value" },
-  "description": { "fa": "جدول مقدار شاخص", "en": "Table of indicator value records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
@@ -28,7 +27,6 @@
     },
     "shared": {
       "scores-of-the-year": {
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }, { "name": "score", "fn": "avg", "field": "weighted-score" }],
         "where": { "is-active": true },
         "filterable": ["period-year", "quarter"]
@@ -116,14 +114,12 @@
     "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-measurement": {
-        "description": { "fa": "فهرست مقدار شاخص (تعریف صفحه)", "en": "Indicator value list (page definition)" },
         "columns": ["indicatorCode", "objectiveName", "periodYear", "quarter", "achievement", "weightedScore", "result", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "مقدار شاخص جدید", "en": "New indicator value" },
         "rows": {
           "title": { "fa": "ردیف‌های مقدار شاخص", "en": "Indicator value rows" },
-          "description": { "fa": "خواندن جدول مقدار شاخص", "en": "Reads the indicator value table" },
           "search": ["indicator-code"],
           "sort": ["indicator-code"],
           "lookups": { "indicatorName": "indicator.name", "objectiveName": "objective.title", "microObjectiveName": "micro-objective.code", "unitName": "unit.name" },
@@ -242,10 +238,6 @@
     },
     "form": {
       "corp-strategy-measurement": {
-        "description": {
-          "en": "New indicator value / Edit: Indicator value (one form, create and edit modes)",
-          "fa": "مقدار شاخص جدید / ویرایش: مقدار شاخص (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "مقدار شاخص جدید", "en": "New indicator value" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: مقدار شاخص", "en": "Edit: Indicator value" }, "actionKey": "corp-strategy-measurement-update", "warnOnLeave": true },
@@ -268,7 +260,6 @@
     "detail": {
       "corp-strategy-measurement-details": {
         "title": { "fa": "جزئیات مقدار شاخص", "en": "Indicator value: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "parts": {
           "content": [
             {
@@ -364,7 +355,6 @@
         "reads": {
           "corp-strategy-scorecard-by-period": {
             "title": { "fa": "امتیاز کارت امتیازی شرکت به تفکیک دوره", "en": "Company scorecard by period" },
-            "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
             "measures": [{ "name": "score", "fn": "sum", "field": "weighted-score" }],
             "where": { "is-active": true },
             "filterable": ["period-year", "quarter"],
@@ -391,7 +381,6 @@
     "sources": {
       "corp-strategy-achievement-by-indicator": {
         "title": { "fa": "میانگین تحقق به تفکیک شاخص", "en": "Average achievement by indicator" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }],
         "where": { "is-active": true },
         "groupBy": ["indicator-code"],

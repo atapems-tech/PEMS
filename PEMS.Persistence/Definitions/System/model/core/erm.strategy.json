@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "راهبرد تیمار", "en": "Treatment strategies" },
-  "description": { "fa": "فهرست مقادیر: راهبرد تیمار.", "en": "Value list: Treatment strategies." },
   "payload": {
     "model": {
       "module": "erm",
@@ -33,7 +32,6 @@
     "sources": {
       "erm-strategy-options": {
         "title": { "fa": "گزینه‌های راهبرد تیمار", "en": "Treatment strategies options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
         "kind": "provider",
         "provider": "record-options",
         "value": "code",

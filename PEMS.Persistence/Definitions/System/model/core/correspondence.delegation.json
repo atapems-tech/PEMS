@@ -157,7 +157,6 @@
         "buttonsWidth": 120,
         "args": { "id": "given", "idField": "letterDelegationId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
         "rows": {
-          "description": { "en": "Delegations I gave (SCRUM-845)", "fa": "تفویض‌های من" },
           "permission": "Correspondence.View",
           "fields": ["id", "delegate", "from-date", "to-date", "note", "active"],
           "where": { "delegator": "$userId" },
@@ -196,7 +195,6 @@
         "width": 200,
         "args": { "id": "received", "idField": "letterDelegationId" },
         "rows": {
-          "description": { "en": "Delegations to me (SCRUM-845)", "fa": "تفویض‌های دریافتی" },
           "permission": "Correspondence.View",
           "fields": ["id", "delegator", "from-date", "to-date", "note", "active"],
           "sort": ["-from-date"],
@@ -210,7 +208,7 @@
     "form": {
       "cartable-delegation-create": {
         "title": { "en": "Delegate my cartable", "fa": "تفویض کارتابل" },
-        "description": { "en": "Give my cartable to a colleague for a period (SCRUM-845)", "fa": "سپردن کارتابل به همکار برای یک بازه" },
+        "description": { "en": "Give my cartable to a colleague for a period", "fa": "سپردن کارتابل به همکار برای یک بازه" },
         "permission": "Correspondence.View",
         "save": {
           "title": { "en": "Delegate the cartable", "fa": "تفویض کارتابل" },
@@ -232,7 +230,7 @@
         "reads": {
           "cartable-delegate-options": {
             "title": { "en": "Delegate candidates", "fa": "گزینه‌های جانشین" },
-            "description": { "en": "Colleagues the cartable can be delegated to (SCRUM-845)", "fa": "همکارانی که کارتابل به آنان تفویض می‌شود" },
+            "description": { "en": "Colleagues the cartable can be delegated to", "fa": "همکارانی که کارتابل به آنان تفویض می‌شود" },
             "kind": "provider",
             "provider": "user-options",
             "value": "id",
@@ -258,7 +256,7 @@
     },
     "views": {
       "letter-delegations": {
-        "description": { "en": "Give my cartable to a colleague for a period, and revoke it (SCRUM-845)", "fa": "سپردن کارتابل به همکار و لغو آن" },
+        "description": { "en": "Give my cartable to a colleague for a period, and revoke it", "fa": "سپردن کارتابل به همکار و لغو آن" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "parts": {

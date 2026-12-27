@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مورد نظافت هفته", "en": "Cleaning item of the week" },
-  "description": { "en": "Cleaning item of the week.", "fa": "مورد نظافت هفته." },
   "payload": {
     "model": {
       "module": "services",

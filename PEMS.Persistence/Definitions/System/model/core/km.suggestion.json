@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پیشنهاد یا انتقاد", "en": "Suggestion or critique" },
-  "description": { "fa": "پیشنهاد یا انتقاد (مدیریت دانش، SCRUM-966).", "en": "Suggestion or critique (knowledge management, SCRUM-966)." },
   "payload": {
     "model": {
       "module": "km",
@@ -201,7 +200,6 @@
       },
       "km-suggestions": {
         "title": { "fa": "پیشنهادها و انتقادها", "en": "Suggestions and critiques" },
-        "description": { "fa": "پیشنهادها و انتقادها (مدیریت دانش).", "en": "Suggestions and critiques (knowledge management)." },
         "columns": [
           { "key": "code", "width": 150 },
           { "key": "kind", "width": 150 },
@@ -244,7 +242,6 @@
         "rows": {
           "key": "km-suggestion-grid",
           "title": { "fa": "ردیف‌های پیشنهاد یا انتقاد", "en": "Suggestion or critique rows" },
-          "description": { "fa": "ردیف‌های جدول پیشنهاد یا انتقاد.", "en": "Grid rows of suggestion or critique." },
           "fields": [
             "code",
             "kind",
@@ -312,7 +309,6 @@
         ],
         "args": { "idField": "status", "id": "suggestions-status" },
         "rows": {
-          "description": { "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).", "en": "Suggestions by status (dashboard)." },
           "groupBy": "status",
           "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjusted-saving" }],
           "where": { "is-active": true }
@@ -321,10 +317,6 @@
     },
     "form": {
       "km-suggestion": {
-        "description": {
-          "en": "New suggestion or critique / Edit suggestion or critique (one form, create and edit modes)",
-          "fa": "ثبت پیشنهاد یا انتقاد / ویرایش پیشنهاد یا انتقاد (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "ثبت پیشنهاد یا انتقاد", "en": "New suggestion or critique" } },
@@ -333,7 +325,6 @@
           "fields": { "code": null },
           "save": {
             "title": { "fa": "ویرایش پیشنهاد یا انتقاد", "en": "Edit suggestion or critique" },
-            "description": { "fa": "پیشنهاد یا انتقاد را ذخیره می‌کند.", "en": "Saves a suggestion or critique." },
             "deny": [
               {
                 "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
@@ -378,7 +369,6 @@
     },
     "detail": {
       "km-suggestion-view": {
-        "description": { "fa": "جزئیات پیشنهاد یا انتقاد همراه با ردیف‌های آن.", "en": "Details of a suggestion or critique with its rows." },
         "parts": {
           "content": [
             {
@@ -438,17 +428,11 @@
           ]
         },
         "reads": {
-          "km-suggestion-workflow": {
-            "title": { "fa": "گردش‌کار پیشنهاد", "en": "Workflow of the suggestion" },
-            "description": { "fa": "مراحل، اقدام‌های در انتظار و تاریخچه‌ی گردش‌کار یک پیشنهاد.", "en": "Stages, waiting actions and history of the workflow of one suggestion." },
-            "provider": "model-workflow",
-            "recordType": "km.suggestion"
-          }
+          "km-suggestion-workflow": { "title": { "fa": "گردش‌کار پیشنهاد", "en": "Workflow of the suggestion" }, "provider": "model-workflow", "recordType": "km.suggestion" }
         },
         "actions": {
           "km-suggestion-workflow-execute": {
             "title": { "fa": "اقدام گردش‌کار پیشنهاد", "en": "Workflow action on the suggestion" },
-            "description": { "fa": "یک اقدام (تأیید، برگشت، رد) را روی گردش‌کار رکورد اجرا می‌کند.", "en": "Runs one action (approve, return, reject) on the workflow of the record." },
             "success": { "fa": "اقدام ثبت شد.", "en": "Action recorded." },
             "handler": "workflow.transition",
             "recordType": "km.suggestion"
@@ -459,7 +443,6 @@
     "sources": {
       "km-total-suggestions": {
         "title": { "fa": "پیشنهادها", "en": "Suggestions" },
-        "description": { "fa": "پیشنهادها (داشبورد).", "en": "Suggestions (dashboard)." },
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "saving", "fn": "sum", "field": "adjusted-saving" }],
         "where": { "is-active": true },

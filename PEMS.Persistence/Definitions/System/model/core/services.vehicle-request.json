@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },
-  "description": { "en": "Vehicle request.", "fa": "درخواست خودرو." },
   "payload": {
     "model": {
       "module": "services",

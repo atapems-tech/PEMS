@@ -275,7 +275,7 @@
       "chat-assistant": {
         "title": { "en": "Engineering Chat Assistant", "fa": "دستیار گفتگوی مهندسی" },
         "layout": "detail-page",
-        "description": { "en": "Ask about the real data of the system (page definition)", "fa": "پرسش درباره داده‌های واقعی سیستم (تعریف صفحه)" },
+        "description": { "en": "Ask about the real data of the system", "fa": "پرسش درباره داده‌های واقعی سیستم" },
         "parts": {
           "content": [
             {

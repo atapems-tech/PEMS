@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گزارش سرویس", "en": "Shuttle log" },
-  "description": { "en": "Shuttle log.", "fa": "گزارش سرویس." },
   "payload": {
     "model": {
       "module": "services",

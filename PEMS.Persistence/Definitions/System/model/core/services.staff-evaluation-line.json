@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "امتیاز معیار ارزیابی", "en": "Evaluation criterion score" },
-  "description": { "en": "Evaluation criterion score.", "fa": "امتیاز معیار ارزیابی." },
   "payload": {
     "model": {
       "module": "services",

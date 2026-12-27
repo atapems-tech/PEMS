@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ثبت پرواز", "en": "Flight register" },
-  "description": { "en": "Flight register.", "fa": "ثبت پرواز." },
   "payload": {
     "model": {
       "module": "services",

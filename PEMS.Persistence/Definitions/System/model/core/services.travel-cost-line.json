@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ردیف هزینه‌ی ایاب‌وذهاب", "en": "Travel cost row" },
-  "description": { "en": "Travel cost row.", "fa": "ردیف هزینه‌ی ایاب‌وذهاب." },
   "payload": {
     "model": {
       "module": "services",
