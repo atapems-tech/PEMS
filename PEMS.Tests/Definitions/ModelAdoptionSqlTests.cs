@@ -109,48 +109,52 @@ public sealed class ModelAdoptionSqlTests
         public Task<bool> CanOpenAsync(string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default) => Task.FromResult(true);
     }
 
-    [Fact]
-    public async Task The_record_engine_writes_a_writable_adoption()
+    /// <summary>SCRUM-1446: the columns hold four decimals; a definition that leaves the size out (18 and 2) rounds no value on the way to them.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task The_record_engine_writes_a_writable_adoption(bool sizeWritten)
     {
+        var definition = sizeWritten ? Kpi : Kpi.Replace(" \"precision\": 18, \"scale\": 4,", "", StringComparison.Ordinal);
         var catalog = new EntityCatalog().Add<KpiTarget>("KpiTargetId", b => b.Read("Kpi.Read").Readable("KpiKey", "TargetValue", "WarnValue", "IsActive", "CreatedDate"));
-        Assert.Empty(new ModelDefinitionKind(catalog).Validate(Kpi, new DefinitionLimits()));
+        Assert.Empty(new ModelDefinitionKind(catalog).Validate(definition, new DefinitionLimits()));
         var module = "qa" + Guid.NewGuid().ToString("N")[..12];
         var key = Slug.Address(module, "kpi");
         await using var services = new ServiceCollection()
             .AddScoped(_ => PemsDbContextFactory.CreateSqlServerOrThrow())
-            .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition(SlugKinds.Model, key, "core", 1, Kpi, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
+            .AddSingleton<IDefinitionStore>(new Store(new PublishedDefinition(SlugKinds.Model, key, "core", 1, definition, "h-kpi", """{ "fa": "هدف شاخص", "en": "KPI target" }""")))
             .AddSingleton<IDefinitionAccess>(new Access())
             .AddScoped<RecordTypeRegistry>()
             .AddScoped<PEMS.Application.Interfaces.IRichTextSanitizerService, PEMS.Persistence.Services.RichTextSanitizerService>()
             .BuildServiceProvider();
         var scopes = services.GetRequiredService<IServiceScopeFactory>();
         await using var db = PemsDbContextFactory.CreateSqlServerOrThrow();
-        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", Kpi), catalog, db.Model));
+        Assert.Empty(ModelAdoptions.Register(ModelRecords.Parse(module, "kpi", definition), catalog, db.Model));
         var kpiKey = "qa_" + Guid.NewGuid().ToString("N")[..12];
         int? id = null;
         try
         {
-            var created = await new RecordCreateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["key"] = kpiKey, ["target"] = "12.5", ["warn"] = null }, "en", ["Tester"], "tester",
+            var created = await new RecordCreateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["key"] = kpiKey, ["target"] = "12.345", ["warn"] = null }, "en", ["Tester"], "tester",
                 new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["key"] = "key", ["target"] = "target", ["warn"] = "warn" } }), CancellationToken.None);
             Assert.True(created.Ok);
             id = int.Parse(created.Returned!["id"]!, CultureInfo.InvariantCulture);
             var row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
-            Assert.Equal((kpiKey, 12.5m, true, "tester"), (row.KpiKey, row.TargetValue, row.IsActive, row.CreatedBy));   // active and stamped by the engine
+            Assert.Equal((kpiKey, 12.345m, true, "tester"), (row.KpiKey, row.TargetValue, row.IsActive, row.CreatedBy));   // active and stamped by the engine
             Assert.InRange((DateTime.Now - row.CreatedDate).TotalMinutes, -1, 5);   // SCRUM-1250: local time, as the entity's own services stamp it
             Assert.Null(row.ModifiedDate);
 
-            var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "15" }, "en", ["Tester"], "tester",
+            var updated = await new RecordUpdateAction(scopes).ExecuteAsync(new ActionInvocation(new Dictionary<string, string?> { ["id"] = id.Value.ToString(CultureInfo.InvariantCulture), ["target"] = "15.678" }, "en", ["Tester"], "tester",
                 new JsonObject { ["recordType"] = key, ["map"] = new JsonObject { ["target"] = "target" } }), CancellationToken.None);
             Assert.True(updated.Ok);
             row = await db.KpiTargets.AsNoTracking().SingleAsync(k => k.KpiTargetId == id);
-            Assert.Equal((15m, "tester", kpiKey), (row.TargetValue, row.ModifiedBy, row.KpiKey));
+            Assert.Equal((15.678m, "tester", kpiKey), (row.TargetValue, row.ModifiedBy, row.KpiKey));
             Assert.InRange((DateTime.Now - row.ModifiedDate!.Value).TotalMinutes, -1, 5);
 
             // SCRUM-1250: the audit rows carry the entity's name and its property names, so they continue its old history
             var entityKey = id.Value.ToString(CultureInfo.InvariantCulture);
             var audit = await db.AuditLogs.AsNoTracking().Where(a => a.EntityName == nameof(KpiTarget) && a.EntityKeyValue == entityKey).OrderBy(a => a.AuditLogId).ToListAsync();
             Assert.Equal([("Insert", "tester"), ("Update", "tester")], audit.Select(a => (a.Action, a.UserName!)));
-            Assert.StartsWith("TargetValue: 12.5000 -> 15 | ModifiedDate: null -> ", audit[1].ChangedFieldsSummary, StringComparison.Ordinal);
+            Assert.StartsWith("TargetValue: 12.3450 -> 15.678 | ModifiedDate: null -> ", audit[1].ChangedFieldsSummary, StringComparison.Ordinal);
             Assert.EndsWith("ModifiedBy: null -> tester", audit[1].ChangedFieldsSummary, StringComparison.Ordinal);
         }
         finally
