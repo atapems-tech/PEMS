@@ -113,7 +113,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
             else if (Str(entry) is { } name && RecordFields.Of(type, name.TrimStart('-')) is not null)
                 order.Add(RecordFields.Shown(type, name.TrimStart('-'), culture) + (name.StartsWith('-') ? " DESC" : " ASC"));
         }
-        return string.Join(", ", RecordGridProvider.WithId(order, RecordSql.Sys(type, "id")));
+        return string.Join(", ", RecordGridProvider.WithId(order, RecordSql.Column(type, "id")));
     }
 
     /// <summary>An added text: <c>$language</c> is the reader's language; <c>{field}</c> the row's value, <c>{field|url}</c> the value escaped for an
@@ -154,7 +154,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         var columns = names.Where(n => n != "id")
             .Select(n => hidden.Contains(n) || RecordFields.Of(type, n) is null ? "NULL" : RecordFields.Shown(type, n, request.Culture));
         var orderBy = order(filter);
-        var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", new[] { RecordSql.Sys(type, "id") }.Concat(columns))} FROM "
+        var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", new[] { RecordSql.Column(type, "id") }.Concat(columns))} FROM "
             + $"{RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {orderBy};";
         return await RecordDb.RowsAsync(db, sql, parameters, ["id", .. names.Where(n => n != "id")], ct);
     }
@@ -200,7 +200,7 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
                 .Distinct(StringComparer.Ordinal).ToList();
             var top = WholeNumber(list["limit"]) ?? DefaultListRows;
             foreach (var linked in await RowsAsync(services, db, type, where, n => n == "record-object-id" ? id.ToString(CultureInfo.InvariantCulture)
-                : Query(n), _ => RecordSql.Sys(type, "id") + " ASC", top, listNames, request, ct))
+                : Query(n), _ => RecordSql.Column(type, "id") + " ASC", top, listNames, request, ct))
                 items.Add(Mapped(listMap, linked));
             result[name] = items;
         }
@@ -224,6 +224,6 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         {
             [parent] = id,
         };
-        return (await RowsAsync(services, db, child, where, query, _ => RecordSql.Sys(child, "id") + " ASC", 1, [], request, ct)).Count > 0;
+        return (await RowsAsync(services, db, child, where, query, _ => RecordSql.Column(child, "id") + " ASC", 1, [], request, ct)).Count > 0;
     }
 }

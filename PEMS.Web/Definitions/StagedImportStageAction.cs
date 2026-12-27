@@ -165,18 +165,17 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     {
         string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && list.Field(name) is not null ? name : null;
         var (code, title, aliases, parent) = (Named("code", "code"), Named("name", list.TitleField), Named("aliases", null), Named("parent", null));
-        var (id, active) = (RecordSql.SystemName(list, "id"), RecordSql.SystemName(list, "isActive"));
         var agree = StagedImportConfirm.AgreeNames(spec);
-        var names = new[] { id, active, code, title, aliases, parent }.Concat(agree).OfType<string>().Distinct().ToList();
+        var names = new[] { "id", "is-active", code, title, aliases, parent }.Concat(agree).OfType<string>().Distinct().ToList();
         var rows = await RecordDb.RowsAsync(db, $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(list, n)))} FROM {RecordSql.Quoted(list.Key)};",
             [], names, ct);
         return rows.Select(r => new StagedImportClassifier.LookupCandidate(
-            Convert.ToInt32(r[id], CultureInfo.InvariantCulture),
+            Convert.ToInt32(r["id"], CultureInfo.InvariantCulture),
             code is null ? null : EntityJson.Show(r[code]),
             title is null ? null : EntityJson.Show(r[title]),
             aliases is null ? null : EntityJson.Show(r[aliases])
                 .Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-            r[active] is not false,
+            r["is-active"] is not false,
             parent is not null && r[parent] is { } above ? Convert.ToInt32(above, CultureInfo.InvariantCulture) : null,
             Compared: StagedImportConfirm.AgreeValues(agree, r))).ToList();
     }
@@ -220,21 +219,19 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         var rows = await RecordDb.RowsAsync(db,
             $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(targetType, n)))} FROM {RecordSql.Quoted(targetType.Key)}{filter.Sql};", parameters,
             names, ct);
-        var idName = RecordSql.SystemName(targetType, "id");
         var stored = IdentityField(targetType);
         foreach (var r in rows)
         {
             var key = stored is not null ? r.GetValueOrDefault(stored) as string : StagedImportClassifier.IdentityKeyOf(p, r);
-            var existingTarget = new StagedImportClassifier.ExistingTarget(Convert.ToInt32(r[idName], CultureInfo.InvariantCulture), r);
+            var existingTarget = new StagedImportClassifier.ExistingTarget(Convert.ToInt32(r["id"], CultureInfo.InvariantCulture), r);
             if ((string.IsNullOrEmpty(key) || !result.TryAdd(key, existingTarget)) && matched)
                 result[StagedImportUse.Unkeyed(existingTarget.Id)] = existingTarget;
         }
         return result;
     }
 
-    /// <summary>The field that keeps a row's identity key: <c>identityKey</c> of a record type, <c>identity-key</c> of a model (slugs); null when the target
-    /// keeps none.</summary>
-    public static string? IdentityField(RecordType type) => (type.Field("identityKey") ?? type.Field("identity-key"))?.Name;
+    /// <summary>The field that keeps a row's identity key; null when the target keeps none.</summary>
+    public static string? IdentityField(RecordType type) => type.Field("identity-key")?.Name;
 
     /// <summary>Whether one of <paramref name="names"/> is a field the user may not write.</summary>
     public static bool Locked(RecordType type, IEnumerable<string?> names, IReadOnlyCollection<string> roles)

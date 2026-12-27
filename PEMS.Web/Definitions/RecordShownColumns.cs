@@ -54,7 +54,7 @@ public static class RecordShownColumns
         var types = services.GetRequiredService<RecordTypeRegistry>();
         if (await types.GetAsync(Str(count["recordType"]), ct) is not { } child) return null;
         var measure = Str(count["measure"]) ?? "count";
-        var number = RecordFields.Of(child, RecordSql.SystemName(child, "id"))!;
+        var number = RecordFields.Of(child, "id")!;
         var field = Str(count["field"]);
         // the sum of an expression may have a fraction
         var valued = count["expr"] is not null ? number with { Type = "decimal" } : measure == "count" || field is null ? number
@@ -76,7 +76,7 @@ public static class RecordShownColumns
             .Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))) { ["where"] = where?.DeepClone() };
         var between = await RecordCountThrough.BetweenAsync(child, Str(count["parent"]), key => types.GetAsync(key, ct));
         var sql = RecordReadColumns.CountSql(child, bound, null, roles, userName, sqlParameters, probe.Targets, between);
-        return new Column(CountValue(sql, on is null ? RecordSql.Sys(type, "id") : RecordSql.Column(type, on), measure), valued);
+        return new Column(CountValue(sql, on is null ? RecordSql.Column(type, "id") : RecordSql.Column(type, on), measure), valued);
     }
 
     /// <summary>The value of the row whose key is <paramref name="key"/> in the read of a count over every parent (<see cref="RecordReadColumns.CountSql"/>
@@ -103,7 +103,7 @@ public static class RecordShownColumns
         string Param(object? value) => RecordDb.Param(sqlParameters, value);
         var visible = RecordRowAccess.Condition(target, roles, userName, Param);
         return new Column(PathValue(target, parent, label, culture, visible, Param(RecordLookupPaths.Separator(lookup[RecordLookupPaths.Property])),
-            field == "id" ? RecordSql.Sys(type, "id") : RecordSql.Column(type, field)), shown);
+            field == "id" ? RecordSql.Column(type, "id") : RecordSql.Column(type, field)), shown);
     }
 
     /// <summary>
@@ -114,7 +114,7 @@ public static class RecordShownColumns
     public static string PathValue(RecordType target, RecordField parent, string label, string? culture, string? visible, string separator, string key)
     {
         var levels = parent.TreeDepth ?? RecordTrees.DefaultDepth;
-        var rows = $"(SELECT {RecordSql.Sys(target, "id")} AS [i], COALESCE(CONVERT(nvarchar({LabelLength}), {RecordFields.Shown(target, label, culture)}), "
+        var rows = $"(SELECT {RecordSql.Column(target, "id")} AS [i], COALESCE(CONVERT(nvarchar({LabelLength}), {RecordFields.Shown(target, label, culture)}), "
             + $"N'') AS [v], {RecordSql.Column(target, parent.Name)} AS [u] FROM {RecordSql.Quoted(target.Key)}{(visible is null ? "" : " WHERE " + visible)})";
         var above = Enumerable.Range(1, Math.Max(levels - 1, 0)).ToList();
         var texts = string.Concat(above.AsEnumerable().Reverse().Select(n => $"CASE WHEN n{n}.[i] IS NULL THEN N'' ELSE n{n}.[v] + {separator} END + "));

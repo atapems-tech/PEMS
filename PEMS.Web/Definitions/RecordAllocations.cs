@@ -158,7 +158,7 @@ public static partial class RecordAllocations
     }
 
     private static async Task<RecordType?> ModelAsync(Run run, JsonNode? spec)
-        => await run.Registry.GetAsync(Str(spec?["model"]), run.Ct) is { IsModel: true } model ? model : null;
+        => await run.Registry.GetAsync(Str(spec?["model"]), run.Ct) is { } model ? model : null;
 
     /// <summary>The child rows of the record (their where, by id), at most <see cref="MaxLines"/>; null when the lines are not set up or too many.</summary>
     private static async Task<(RecordType Model, List<Dictionary<string, object?>> Rows)?> LinesAsync(Run run, JsonObject? spec, bool filtered = true)
@@ -177,7 +177,7 @@ public static partial class RecordAllocations
         var names = RecordFields.All(model);
         var rows = await RecordDb.RowsAsync(run.Db,
             $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {string.Join(", ", names.Select(n => RecordSql.Column(model, n)))} FROM "
-            + $"{RecordSql.Quoted(model.Key)}{where} ORDER BY {RecordSql.Sys(model, "id")};",
+            + $"{RecordSql.Quoted(model.Key)}{where} ORDER BY {RecordSql.Column(model, "id")};",
             parameters, names, run.Ct);
         foreach (var r in rows)
             foreach (var name in r.Keys.ToList())

@@ -81,7 +81,7 @@ public static partial class RecordPosting
         var names = RecordFields.All(type);
         var columns = string.Join(", ", names.Select(n => RecordSql.Column(type, n)));
         var sql = $"SELECT TOP ({(MaxLines + 1).ToString(CultureInfo.InvariantCulture)}) {columns} "
-            + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
+            + $"FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")};";
         var rows = await RecordDb.RowsAsync(run.Db, sql, parameters, names, run.Ct);
         if (rows.Count > MaxLines)
             return ([], ActionOutcome.Refused(EngineText("record.postingMoreThanLinesRefused", MaxLines)));
@@ -123,7 +123,7 @@ public static partial class RecordPosting
         var allowed = roots.Keys.ToList();
         var context = new ExpressionContext(roots, run.Now);
         if (Str(leg["when"]) is { } when && !ExpressionCompiler.Compile(when, allowed).EvaluateCondition(context)) return null;
-        if (await run.Registry.GetAsync(Str(leg["balance"]), run.Ct) is not { IsModel: true } type) return NotSetUp();
+        if (await run.Registry.GetAsync(Str(leg["balance"]), run.Ct) is not { } type) return NotSetUp();
         var (key, badKey) = KeyOf(leg, type, allowed, context, user);
         if (badKey is not null) return badKey;
         var (id, balance, notFound) = await BalanceAsync(run, leg, type, key);
@@ -201,7 +201,7 @@ public static partial class RecordPosting
     private static async Task<ActionOutcome?> LedgerAsync(Run run, JsonObject ledger, Dictionary<string, object?> legRoots)
     {
         var user = run.Invocation.UserName;
-        if (await run.Registry.GetAsync(Str(ledger["model"]), run.Ct) is not { IsModel: true } type) return NotSetUp();
+        if (await run.Registry.GetAsync(Str(ledger["model"]), run.Ct) is not { } type) return NotSetUp();
         var entry = WithDefaults(type, user);
         var context = new ExpressionContext(legRoots, run.Now);
         var allowed = legRoots.Keys.ToList();

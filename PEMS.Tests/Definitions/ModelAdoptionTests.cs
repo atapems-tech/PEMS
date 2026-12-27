@@ -66,8 +66,8 @@ public sealed class ModelAdoptionTests
             ["id"] = "[ProjectId]", ["title"] = "[ProjectName]", ["meeting-date"] = "[StartDate]", ["is-active"] = "[IsActive]", ["created-at"] = "[CreatedDate]",
         }));
         Assert.Equal("[dbo].[Projects]", RecordSql.Quoted(type.Key));
-        Assert.Equal(("[ProjectName]", "[ProjectId]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Sys(type, "id"), RecordSql.Sys(type, "isActive")));
-        Assert.Throws<ArgumentException>(() => RecordSql.Sys(type, "createdBy"));   // not mapped
+        Assert.Equal(("[ProjectName]", "[ProjectId]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "id"), RecordSql.Column(type, "is-active")));
+        Assert.Throws<ArgumentException>(() => RecordSql.Column(type, "created-by"));   // not mapped
     }
 
     [Fact]

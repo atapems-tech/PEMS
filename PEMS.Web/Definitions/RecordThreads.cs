@@ -74,7 +74,7 @@ public static class RecordThreads
     private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids,
         CancellationToken ct, bool upOnly = false)
     {
-        var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Sys(type, "id"), RecordSql.Column(type, parent), RecordSql.Sys(type, "isActive"));
+        var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Column(type, "id"), RecordSql.Column(type, parent), RecordSql.Column(type, "is-active"));
         async Task<List<Dictionary<string, object?>>> Rows(string column, IReadOnlyCollection<int> of)
         {
             var parameters = of.Select(o => (object?)o).ToList();
@@ -128,8 +128,8 @@ public static class RecordThreads
             var parameters = new List<object?>();
             var filter = new RecordFilter(type, parameters);
             RecordRowAccess.Apply(filter, type, roles, userName);
-            filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", part.Select(i => filter.Param(i)))})");
-            foreach (var row in await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")} AS [k] FROM {RecordSql.Quoted(type.Key)}{filter.Sql};",
+            filter.Add($"{RecordSql.Column(type, "id")} IN ({string.Join(", ", part.Select(i => filter.Param(i)))})");
+            foreach (var row in await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(type, "id")} AS [k] FROM {RecordSql.Quoted(type.Key)}{filter.Sql};",
                 parameters, ["k"], ct))
                 if (RecordLookups.Id(row["k"]) is { } id) seen.Add(id);
         }

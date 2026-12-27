@@ -32,7 +32,7 @@ public static class RecordCountThrough
         var keyColumn = RecordSql.Column(between, key);
         return $"SELECT m.[k], {aggregate} AS [v] FROM (SELECT {RecordSql.Column(child, lookup)} AS [l], "
             + $"{(field is null ? "1" : RecordSql.Column(child, field))} AS [v] FROM {RecordSql.Quoted(child.Key)}{childFilter}) c"
-            + $" JOIN (SELECT {RecordSql.Sys(between, "id")} AS [i], {keyColumn} AS [k] FROM {RecordSql.Quoted(between.Key)} WHERE {keyColumn} "
+            + $" JOIN (SELECT {RecordSql.Column(between, "id")} AS [i], {keyColumn} AS [k] FROM {RecordSql.Quoted(between.Key)} WHERE {keyColumn} "
                 + $"{(ids is null ? "IS NOT NULL" : $"IN ({string.Join(", ", ids.Select(id => param(id)))})")}) m ON m.[i] = c.[l] GROUP BY m.[k];";
     }
 }

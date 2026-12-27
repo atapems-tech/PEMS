@@ -36,7 +36,7 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
         if (await EmbeddingAsync(question.Text) is not { } asked) return [];
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var near = new List<(int Entry, double Score)>();
-        foreach (var kept in Keepers((await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))
+        foreach (var kept in Keepers(await registry.ModelsAsync(ct))
             .Where(k => question.Types.Count == 0 || question.Types.Contains(k.Key)))
             foreach (var row in await FoundAsync(kept.Key, kept.ToList(), new RecordFinder(question.Roles, question.UserName), ct))
                 if (Read((string)row["embedding"]!) is { } embedding && embedding.Length == asked.Length && Similarity(asked, embedding) is var score

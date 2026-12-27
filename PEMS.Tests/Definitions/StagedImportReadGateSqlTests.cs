@@ -13,8 +13,8 @@ public sealed class StagedImportReadGateSqlTests
     private const string Tool = """
         { "titleField": "name",
           "fields": [
-            { "name": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
-            { "name": "name", "type": "text", "maxLength": 100, "required": true, "title": { "fa": "نام", "en": "Name" } } ] }
+            { "slug": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
+            { "slug": "name", "type": "text", "maxLength": 100, "required": true, "title": { "fa": "نام", "en": "Name" } } ] }
         """;
 
     private const string StagePermission = "QA.Import";

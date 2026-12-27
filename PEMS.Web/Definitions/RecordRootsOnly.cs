@@ -32,6 +32,6 @@ public static class RecordRootsOnly
         if (!string.Equals(parameter(param)?.Trim(), Str(roots["equals"]) ?? "true", StringComparison.OrdinalIgnoreCase)) return;
         if (Str(roots["parent"]) is not { } parent || RecordFields.Of(type, parent) is null) { filter.Add("1 = 0"); return; }
         var column = RecordSql.Column(type, parent);
-        filter.Add($"({column} IS NULL OR {column} NOT IN (SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)}{filter.Sql}))");
+        filter.Add($"({column} IS NULL OR {column} NOT IN (SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)}{filter.Sql}))");
     }
 }

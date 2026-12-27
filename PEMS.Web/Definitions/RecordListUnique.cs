@@ -43,7 +43,7 @@ public static class RecordListUnique
             against.SelectMany(name => entries
                 .Select(entry => $"CHARINDEX({filter.Param(entry.ToLowerInvariant())}, LOWER({RecordSql.Column(type, name)})) > 0"))) + ")");
         filter.Fixed(rule["where"] as JsonObject, userName);
-        if (self is { } id) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(id)}");
+        if (self is { } id) filter.Add($"{RecordSql.Column(type, "id")} <> {filter.Param(id)}");
         var sql = $"SELECT {string.Join(", ", against.Select(name => RecordSql.Column(type, name)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
         var list = EntityJson.Names(rule["fields"])[0];
         return (await RecordDb.RowsAsync(db, sql, parameters, against, ct)).Any(row => against.Any(name => Holds(row, name, list, entries, separator)));

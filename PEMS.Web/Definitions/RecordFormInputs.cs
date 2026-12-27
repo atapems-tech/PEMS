@@ -31,7 +31,7 @@ public static class RecordFormInputs
     public static async Task<(ActionOutcome? Refusal, ActionInvocation Invocation)> StoreFilesAsync(IServiceProvider services, RecordType type,
         ActionInvocation invocation, bool update, CancellationToken ct)
     {
-        if (!type.IsModel || invocation.Parameters?["map"] is not JsonObject map) return (null, invocation);
+        if (invocation.Parameters?["map"] is not JsonObject map) return (null, invocation);
         var files = map.Where(m => type.Field(Str(m.Value)) is { Type: RecordFiles.FileType }).ToList();
         if (files.Count == 0) return (null, invocation);
         var upload = services.GetServices<IActionHandler>().First(h => h.Key == FileUploadAction.HandlerKey);

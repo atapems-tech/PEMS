@@ -209,8 +209,8 @@ public static partial class ModelAdoptions
     /// </summary>
     public static bool HasSystem(RecordType type, string name)
         // a constant is no column
-        => type.Adopt is null || TableOf(type.Key) is { } table && table.Columns.ContainsKey(RecordSql.SystemName(type, name))
-            && !table.Constants.Contains(RecordSql.SystemName(type, name));
+        => type.Adopt is null || TableOf(type.Key) is { } table && table.Columns.ContainsKey(name)
+            && !table.Constants.Contains(name);
 
     /// <summary>
     /// the time of a stamp, as SQL: UTC on the engine's own tables; the local time of the application on an adopted table, as the EF services stamp it
@@ -226,8 +226,8 @@ public static partial class ModelAdoptions
     /// not empty.
     /// </summary>
     public static string Stamp(RecordType type, string user)
-        => (HasSystem(type, "updatedAtUtc") ? $", {RecordSql.Sys(type, "updatedAtUtc")} = {Now(type)}" : "")
-            + (HasSystem(type, "updatedBy") ? $", {RecordSql.Sys(type, "updatedBy")} = {user}" : "");
+        => (HasSystem(type, "updated-at") ? $", {RecordSql.Column(type, "updated-at")} = {Now(type)}" : "")
+            + (HasSystem(type, "updated-by") ? $", {RecordSql.Column(type, "updated-by")} = {user}" : "");
 
     /// <summary>Whether a field type fits a property's CLR type (nullable or not).</summary>
     public static bool Fits(string? type, Type clr)

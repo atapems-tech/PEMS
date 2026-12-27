@@ -62,8 +62,8 @@ public sealed class PilotPagesTests
         var package = SystemDefinitionSeeder.LoadPackage(kinds, new DefinitionLimits(), Package);
         var shipped = package.Select(d => (d.Kind, d.Key)).ToHashSet();
         // what ships without a file of its own is resolved the way the product resolves it: the definitions registered in code (SCRUM-1245, 1246), the lists of a reference data bundle
-        // (SCRUM-1230), the {recordType}-options data sources (SCRUM-1235), the conventional actions of a record type or model (SCRUM-1236, 1260) and the defaults of a model (SCRUM-1258)
-        var store = new DerivedModelStore(new DerivedDataSourceStore(new PackageStore(package)));
+        // (SCRUM-1230), the conventional actions of a record type or model (SCRUM-1236, 1260) and the defaults of a model (SCRUM-1258)
+        var store = new DerivedModelStore(new PackageStore(package));
         var conventions = new ActionConventions(store);
         bool Resolves(string kind, string key) => kind switch
         {

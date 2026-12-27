@@ -50,7 +50,7 @@ public static partial class RecordReminders
         if (ids.Count == 0) return new();
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        filter.Among(RecordSql.Sys(type, "id"), ids);
+        filter.Among(RecordSql.Column(type, "id"), ids);
         var names = RecordFields.All(type);
         var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};";
         return (await RecordDb.RowsAsync(db, sql, parameters, names, ct)).ToDictionary(RecordDb.IdOf);

@@ -94,7 +94,7 @@ public static class RecordRowsIn
         if (rows.None) { filter.Add("1 = 0"); return true; }
         var inner = rows.Filter.Branch();   // the conditions are written each time the entry is read, over the parameters of the whole read
         inner.Fixed(rows.Where, userName);
-        var taken = rows.Take == "id" ? RecordSql.Sys(rows.Type, "id") : RecordSql.Column(rows.Type, rows.Take);
+        var taken = rows.Take == "id" ? RecordSql.Column(rows.Type, "id") : RecordSql.Column(rows.Type, rows.Take);
         filter.Add($"{RecordSql.Column(type, name)} IN (SELECT {taken} FROM {RecordSql.Quoted(rows.Type.Key)} "
             + $"WHERE {taken} IS NOT NULL AND {inner.Condition})");
         return true;

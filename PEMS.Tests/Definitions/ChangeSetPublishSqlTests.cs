@@ -21,20 +21,13 @@ public sealed class ChangeSetPublishSqlTests
 {
     private const string User = HeldMemberWorld.User;
 
-    /// <summary>What follows a publish in the product, here only the tables of the record types, on its own connection as the product does it: it would wait for ever inside the transaction of a set.</summary>
-    private sealed class RecordTables(DisposableSqlDatabase sql) : IDefinitionsChanged
+    /// <summary>What follows a publish in the product runs on its own connection: inside the transaction of a set it would wait for ever.</summary>
+    private sealed class OutsideTheSet : IDefinitionsChanged
     {
-        public int Runs { get; private set; }
-
-        public async Task ChangedAsync(IReadOnlyList<ChangedDefinition> changed, string actor, CancellationToken ct = default)
+        public Task ChangedAsync(IReadOnlyList<ChangedDefinition> changed, string actor, CancellationToken ct = default)
         {
             Assert.Null(DefinitionPublishScope.Current);
-            if (changed.All(c => c.Kind != "record-type")) return;
-            Runs++;
-            await using var db = sql.NewContext();
-            var store = new DefinitionStore(db, new MemoryCache(new MemoryCacheOptions()));
-            var services = new ServiceCollection().AddSingleton(db).AddSingleton(store).AddSingleton<IDefinitionStore>(store).BuildServiceProvider();
-            Assert.Empty(await RecordSchemaApplier.ApplyAsync(services, ct));
+            return Task.CompletedTask;
         }
     }
 
@@ -57,10 +50,10 @@ public sealed class ChangeSetPublishSqlTests
         return new Request(db, store, definitions, sets, workbench, new DefinitionDesigner(definitions, workbench), services);
     }
 
-    private static async Task<(DisposableSqlDatabase Sql, IMemoryCache Cache, RecordTables Follows)> ShippedAsync()
+    private static async Task<(DisposableSqlDatabase Sql, IMemoryCache Cache, OutsideTheSet Follows)> ShippedAsync()
     {
         var sql = await DisposableSqlDatabase.CreateAsync();
-        var (cache, follows) = (new MemoryCache(new MemoryCacheOptions()), new RecordTables(sql));
+        var (cache, follows) = (new MemoryCache(new MemoryCacheOptions()), new OutsideTheSet());
         await using var r = New(sql, cache, follows);
         await r.Db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema("admin"));
         foreach (var table in AdminModule.ShippedModels().Select(ModelTable.From).OfType<ModelTable>())
@@ -69,7 +62,6 @@ public sealed class ChangeSetPublishSqlTests
         var shipped = await r.Definitions.ShipAsync(HeldMemberWorld.Package(), "system");
         Assert.True(shipped.Ok, string.Join(" | ", shipped.Problems));
         Assert.Empty(await AdminDefinitionSync.SyncAsync(r.Services));
-        Assert.Empty(await RecordSchemaApplier.ApplyAsync(r.Services));
         return (sql, cache, follows);
     }
 
@@ -123,12 +115,6 @@ public sealed class ChangeSetPublishSqlTests
         {
             var edited = await r.Designer.SetTextAsync(reference, pointer, "Edited", "ویرایش‌شده", User);
             Assert.True(edited.Success, edited.Error);
-            if (oldKind == "record-type")
-            {
-                var added = await r.Designer.SetValueAsync(reference, "/fields",
-                    """[{"name":"name","type":"text","maxLength":80,"title":{"en":"Edited","fa":"ویرایش‌شده"}},{"name":"note","type":"text","maxLength":60,"title":{"en":"Note","fa":"یادداشت"}}]""", User);
-                Assert.True(added.Success, added.Error);
-            }
             var valid = await r.Workbench.ValidateAsync(reference, User);
             Assert.True(valid.Success, valid.Error);
             set = await ChangeSetTables.OpenSetOfAsync(r.Db, User, default);
@@ -142,12 +128,6 @@ public sealed class ChangeSetPublishSqlTests
         // a container that is not served as itself has its history only: a row in its kind's table would be served
         if (reference != "core:model:desk.task")
             Assert.Equal(0, await sql.ScalarIntAsync($"SELECT COUNT(*) FROM [admin].[{kind}] WHERE [module] = N'desk' AND [slug] = @s AND [is-active] = 1", ("@s", key[(key.IndexOf('.') + 1)..])));
-        if (oldKind == "record-type")
-        {
-            Assert.Equal(1, follows.Runs);
-            Assert.Equal(1, await sql.ScalarIntAsync("SELECT COUNT(*) FROM sys.columns WHERE [object_id] = OBJECT_ID(@t) AND [name] = N'note'", ("@t", RecordSql.Schema + "." + RecordSql.TableName("desk-item"))));
-        }
-        else Assert.Equal(0, follows.Runs);
 
         await using (var r = New(sql, cache, follows))
         {

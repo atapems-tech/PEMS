@@ -58,7 +58,7 @@ public static class RecordRollups
         if (r["order"] is { } order && (measure != "latest" || !RecordSql.IsName(Str(order))))
             errors.WrongType($"{at}/order", "order names the child field that picks the newest row, and only a latest has it.");
         if (r["where"] is { } w && w is not JsonObject) errors.WrongType($"{at}/where", "where is an object: child field to value.");
-        foreach (var other in new[] { "compute", "formula", "numbering", "default", "required", "unique" })
+        foreach (var other in new[] { "formula", "numbering", "default", "required", "unique" })
             if (field[other] is not null) errors.Overlap($"{at}", $"A rollup field is worked out by the engine, so it has no {other}.");
     }
 
@@ -90,7 +90,7 @@ public static class RecordRollups
         var r = field.Rollup!;
         var filter = new RecordFilter(child, parameters);
         filter.Fixed(r.Where, userName);
-        var parentId = "p." + RecordSql.Sys(parent, "id");   // [Id] of a record type, [id] of a model
+        var parentId = "p." + RecordSql.Column(parent, "id");   // [Id] of a record type, [id] of a model
         filter.Add($"c.{RecordSql.Column(child, r.Parent)} = {parentId}");
         var column = r.Field is null ? null : "c." + RecordSql.Column(child, r.Field);
         var aggregate = r.Measure switch
@@ -107,7 +107,7 @@ public static class RecordRollups
         {
             var order = r.Order is null ? "" : $"c.{RecordSql.Column(child, r.Order)} DESC, ";
             return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT TOP (1) {column} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql} ORDER "
-                + $"BY {order}c.{RecordSql.Sys(child, "id")} DESC){output} FROM {RecordSql.Quoted(parent.Key)} p{where};";
+                + $"BY {order}c.{RecordSql.Column(child, "id")} DESC){output} FROM {RecordSql.Quoted(parent.Key)} p{where};";
         }
         return $"UPDATE p SET p.{RecordSql.Column(parent, field.Name)} = (SELECT {aggregate} FROM {RecordSql.Quoted(child.Key)} c{filter.Sql}){output} FROM "
             + $"{RecordSql.Quoted(parent.Key)} p{where};";
@@ -127,7 +127,7 @@ public static class RecordRollups
     {
         if (depth >= MaxDepth || rows.Count == 0) return;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        foreach (var parent in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))   // a model totals its child rows too
+        foreach (var parent in await registry.ModelsAsync(ct))   // a model totals its child rows too
         {
             // a total whose column is not there yet
             var fields = parent.Fields.Where(f => f.Rollup?.RecordType == child.Key && !ModelAdoptions.Waits(parent, f.Name)).ToList();
@@ -169,7 +169,7 @@ public static class RecordRollups
         {
             sets.Add($"{RecordSql.Column(type, f.Name)} = {RecordDb.Param(parameters, row.GetValueOrDefault(f.Name))}");
         }
-        await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p0", parameters,
+        await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Column(type, "id")} = @p0", parameters,
             computed.ToDictionary(f => f.Name, f => row.GetValueOrDefault(f.Name), StringComparer.Ordinal), userName, ct);
     }
 
@@ -183,11 +183,8 @@ public static class RecordRollups
         var problems = new List<string>();
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return problems;
-        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
-        var models = (await registry.ModelsAsync(ct)).Where(m => m.Fields.Any(f => f.Rollup is not null)).ToList();
-        if (models.Count == 0) return problems;
-        var types = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)).ToDictionary(t => t.Key, StringComparer.Ordinal);
-        foreach (var type in models)
+        var types = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).ToDictionary(t => t.Key, StringComparer.Ordinal);
+        foreach (var type in types.Values)
             foreach (var field in type.Fields.Where(f => f.Rollup is not null && !ModelAdoptions.Waits(type, f.Name)))
             {
                 if (!types.TryGetValue(field.Rollup!.RecordType, out var child)
@@ -200,19 +197,5 @@ public static class RecordRollups
                 catch (DbException ex) { problems.Add($"model {type.Key}: the rollup '{field.Name}' could not be worked out: {ex.Message}"); }
             }
         return problems;
-    }
-
-    /// <summary>Works out every rollup field of <paramref name="type"/> named in <paramref name="names"/> for all its rows (a rollup field just added to a type
-    /// that has rows).</summary>
-    internal static async Task RecomputeAsync(PEMSDbContext db, RecordType type, IReadOnlyCollection<string> names,
-        IReadOnlyDictionary<string, RecordType> types, CancellationToken ct)
-    {
-        foreach (var field in type.Fields.Where(f => f.Rollup is not null && names.Contains(f.Name)))
-        {
-            if (!types.TryGetValue(field.Rollup!.RecordType, out var child)
-                || Problems(type, types).Any(p => p.Contains($"'{field.Name}'", StringComparison.Ordinal))) continue;
-            var parameters = new List<object?>();
-            await RecordDb.ExecuteAsync(db, RefreshSql(type, field, child, parameters, null, null), parameters, ct);
-        }
     }
 }

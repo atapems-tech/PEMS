@@ -86,20 +86,18 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
         if (!TryParse(key, out var typeKey, out var verb)) return null;
         // only an action a screen uses exists by convention: a record type never gets a delete (or a toggle) that no form or page offers
         if (stored is null && !(await IndexAsync(appKey, ct)).Referenced.Contains(key)) return null;
-        var published = await store.GetPublishedAsync(RecordSql.IsModelKey(typeKey, out _, out _) ? "model" : "record-type", typeKey, appKey, ct)
+        var published = await store.GetPublishedAsync(SlugKinds.Model, typeKey, appKey, ct)
             ?? await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct);
-        if (published is null) return null;
-        var isModel = RecordSql.IsModelKey(published.Key, out var module, out var model);
-        var type = isModel ? ModelRecords.Parse(module, model, published.PayloadJson) : RecordTypeKind.Parse(published.Key, published.PayloadJson);
-        var isActive = RecordSql.SystemName(type, "isActive");
+        if (published is null || !RecordSql.IsModelKey(published.Key, out var module, out var model)) return null;
+        var type = ModelRecords.Parse(module, model, published.PayloadJson);
 
         var parameters = new JsonObject { ["recordType"] = published.Key };
         if (verb is "create" or "edit" or "update")
         {
             var map = new JsonObject();
             foreach (var name in await FormFieldsAsync(key, appKey, ct))
-                // what a record write may set: a field (not a rollup) or isActive (is-active of a model)
-                if ((type.Field(name) is { Rollup: null } || name == isActive) && !map.ContainsKey(name)) map[name] = name;
+                // what a record write may set: a field (not a rollup) or is-active
+                if ((type.Field(name) is { Rollup: null } || name == "is-active") && !map.ContainsKey(name)) map[name] = name;
             parameters["map"] = map;
         }
         var root = new JsonObject
@@ -108,7 +106,7 @@ public sealed class ActionConventions(IDefinitionStore store, ActionConventions.
             ["handler"] = HandlerOf(verb),
             ["parameters"] = parameters,
             ["success"] = Success(verb, published.TitleJson),
-            ["redirect"] = type.ListPage ?? (isModel ? ModelRecords.Address(module, model) : "/p/" + published.Key),
+            ["redirect"] = type.ListPage ?? ModelRecords.Address(module, model),
         };
         if (stored is null) return root;
         foreach (var (name, value) in stored)

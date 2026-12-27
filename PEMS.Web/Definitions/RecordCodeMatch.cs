@@ -190,7 +190,7 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
             && await RecordAccess.CanReadAsync(services, holderType, request.Roles, ct))
         {
             var sql = $"SELECT TOP (1) {RecordSql.Column(holderType, nameField)} FROM {RecordSql.Quoted(holderType.Key)} WHERE "
-                + $"{RecordSql.Sys(holderType, "id")} = @p0;";
+                + $"{RecordSql.Column(holderType, "id")} = @p0;";
             var found = await RecordDb.RowsAsync(db, sql, new List<object?> { holderId }, ["name"], ct);
             if (found.Count > 0) typedHolder = EntityJson.Show(RecordValues.Shown(found[0]["name"]));
         }
@@ -273,7 +273,7 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
             : Math.Max(look.Max, 100), ct, filter =>
         {
             filter.Add("(" + string.Join(" OR ", Narrow(filter, source, look)) + ")");
-            if (look.Except is { } except && On(s["except"])) filter.Add($"{RecordSql.Sys(type, "id")} <> {filter.Param(except)}");
+            if (look.Except is { } except && On(s["except"])) filter.Add($"{RecordSql.Column(type, "id")} <> {filter.Param(except)}");
         }, On(s["allRows"]), order);
         if (source.Lookups.Count > 0)
             await RecordLookups.ApplyAsync(services, db, type, read, s["lookups"]!.ToJsonString(), request.Roles, request.UserName, request.Culture, ct);

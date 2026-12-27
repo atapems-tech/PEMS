@@ -110,7 +110,7 @@ public static class RecordTreeWhere
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         await filter.WhereAsync(services, (JsonObject)of["where"]!.DeepClone(), parameter, null, ct);
-        var sql = $"SELECT TOP (1) {RecordSql.Column(type, field)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")};";
+        var sql = $"SELECT TOP (1) {RecordSql.Column(type, field)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")};";
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, ["node"], ct);
         return rows.Count == 0 ? null : RecordLookups.Id(rows[0]["node"]);
     }

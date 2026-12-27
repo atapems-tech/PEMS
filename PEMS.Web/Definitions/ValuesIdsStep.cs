@@ -100,7 +100,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         var label = Str(p!["targetLabel"])!;
         if (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["target"]), ct) is not { } target)
             return ActionOutcome.Refused(Unknown);
-        var key = RecordSql.Sys(target, "id");
+        var key = RecordSql.Column(target, "id");
         var active = RecordFields.Of(target, "is-active") is null ? "1 = 1" : $"{RecordSql.Column(target, "is-active")} = 1";
 
         async Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> fields, string where, IReadOnlyList<object?> values)

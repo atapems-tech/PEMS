@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -13,17 +14,17 @@ using PEMS.Web.Definitions;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1296 (E2 IB4a), heavy: the GET route <c>GET /a/{key}</c> over a real table and the record engine's row access. A synthetic record type <c>desk-ticket</c> whose rows a
+/// SCRUM-1296 (E2 IB4a), heavy: the GET route <c>GET /a/{key}</c> over a real table and the record engine's row access. A synthetic model <c>desk.ticket</c> whose rows a
 /// <c>Staff</c> user sees only when he owns them; its file field holds keys of the folder <c>m/desk/ticket</c>. Runs on a throwaway database (after R17, with the other SQL classes).
 /// </summary>
 public sealed class RecordFilesSqlTests
 {
     private const string TypeJson = """
     { "titleField": "title",
-      "fields": [ { "name": "title", "type": "text", "maxLength": 100 }, { "name": "evidence", "type": "file" }, { "name": "owner", "type": "user" } ],
+      "fields": [ { "slug": "title", "type": "text", "maxLength": 100 }, { "slug": "evidence", "type": "file" }, { "slug": "owner", "type": "user" } ],
       "rowAccess": [ { "roles": ["Staff"], "where": { "owner": "$user" } } ] }
     """;
-    private const string GridJson = """{ "kind": "grid", "provider": "record", "parameters": { "recordType": "desk-ticket", "fields": ["title", "evidence", "owner"] } }""";
+    private const string GridJson = """{ "kind": "grid", "provider": "record", "parameters": { "recordType": "desk.ticket", "fields": ["title", "evidence", "owner"] } }""";
 
     private sealed class Store(params (string Kind, string Key, string Payload)[] items) : IDefinitionStore
     {
@@ -51,16 +52,15 @@ public sealed class RecordFilesSqlTests
     public async Task The_get_route_previews_a_pdf_of_a_readable_row_and_refuses_an_unreadable_one()
     {
         await using var sql = await DisposableSqlDatabase.CreateAsync();
-        var type = RecordTypeKind.Parse("desk-ticket", TypeJson);
         const string mine = "m/desk/ticket/mine.pdf", theirs = "m/desk/ticket/theirs.pdf";
         await using (var db = sql.NewContext())
         {
-            await db.Database.ExecuteSqlRawAsync(RecordSql.EnsureSchema);
-            await db.Database.ExecuteSqlRawAsync(RecordSql.CreateTable(type));
+            await db.Database.ExecuteSqlRawAsync(ModelSql.EnsureSchema("desk"));
+            await db.Database.ExecuteSqlRawAsync(ModelSql.CreateTable(ModelTable.Parse("desk", "ticket", JsonNode.Parse(TypeJson)!.AsObject())));
             await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted("desk-ticket")} ([title], [evidence], [owner]) VALUES (N'Mine', {{0}}, N'hamid'), (N'Theirs', {{1}}, N'sara')", mine, theirs);
         }
 
-        var store = new Store(("record-type", "desk-ticket", TypeJson), ("data-source", "desk.ticket", GridJson), ("action", "desk.ticket.file", RecordFilesTests.DownloadAction("desk", "ticket", "evidence").ToJsonString()));
+        var store = new Store(("model", "desk.ticket", TypeJson), ("data-source", "desk.ticket", GridJson), ("action", "desk.ticket.file", RecordFilesTests.DownloadAction("desk", "ticket", "evidence").ToJsonString()));
         var access = new Allow();
         var services = new ServiceCollection();
         services.AddScoped<PEMSDbContext>(_ => sql.NewContext());

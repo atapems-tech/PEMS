@@ -9,17 +9,17 @@ public sealed class RecordSettingsLookupsTests
 {
     private const string Quota = """
         { "titleField": "title", "fields": [
-            { "name": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "name": "hours", "type": "decimal", "title": { "fa": "ساعت", "en": "Hours" } },
-            { "name": "cost", "type": "decimal", "compute": "values.hours * settings.hourRate", "settings": "svc-settings", "title": { "fa": "هزینه", "en": "Cost" } },
-            { "name": "groupId", "type": "lookup", "target": "svc-group", "title": { "fa": "گروه", "en": "Group" } } ],
-          "rules": [ { "when": "counts.mine >= lookups.group.quota", "lookups": { "group": "groupId" },
-                       "counts": { "mine": { "recordType": "svc-request", "match": { "groupId": "groupId" } } },
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "hours", "type": "decimal", "title": { "fa": "ساعت", "en": "Hours" } },
+            { "slug": "cost", "type": "decimal", "formula": "values.hours * settings['hour-rate']", "settings": "svc.settings", "title": { "fa": "هزینه", "en": "Cost" } },
+            { "slug": "group-id", "type": "lookup", "target": "svc.group", "title": { "fa": "گروه", "en": "Group" } } ],
+          "rules": [ { "when": "counts.mine >= lookups.group.quota", "lookups": { "group": "group-id" },
+                       "counts": { "mine": { "recordType": "svc.request", "match": { "group-id": "group-id" } } },
                        "message": { "fa": "سهمیه‌ی گروه پر شده است.", "en": "The group's quota is used up." } } ] }
         """;
 
-    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new RecordTypeKind().Validate(payload, new DefinitionLimits());
-    private static RecordType Type(string payload = Quota) => RecordTypeKind.Parse("svc-request", payload);
+    private static IReadOnlyList<DefinitionFieldError> Check(string payload) => new ModelDefinitionKind().Validate(payload, new DefinitionLimits());
+    private static RecordType Type(string payload = Quota) => ModelRecords.Parse("svc", "request", payload);
     private static RecordType Model(string slug) => ModelRecords.Parse("supply", slug, ShippedDefinitions.Payload("model", "supply." + slug).ToJsonString());
 
     [Fact]
@@ -27,8 +27,8 @@ public sealed class RecordSettingsLookupsTests
     {
         Assert.Empty(Check(Quota));
         var type = Type();
-        Assert.Equal("svc-settings", type.Field("cost")!.ComputeSettings!.Key);
-        var settings = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["svc-settings"] = new Dictionary<string, object?> { ["hourRate"] = 120m } };
+        Assert.Equal("svc.settings", type.Field("cost")!.ComputeSettings!.Key);
+        var settings = new Dictionary<string, IReadOnlyDictionary<string, object?>> { ["svc.settings"] = new Dictionary<string, object?> { ["hour-rate"] = 120m } };
         var row = new Dictionary<string, object?>(StringComparer.Ordinal) { ["hours"] = 2.5m };
         Assert.Null(RecordComputed.Apply(type, row, "u", new DateTime(2026, 12, 3), settings));
         Assert.Equal(300m, row["cost"]);
@@ -38,11 +38,11 @@ public sealed class RecordSettingsLookupsTests
     }
 
     [Theory]
-    [InlineData("\"settings\": \"svc-settings\", ", "", "/fields/2/settings")]                       // reads settings without naming them
-    [InlineData("\"compute\": \"values.hours * settings.hourRate\", ", "", "/fields/2/settings")]    // settings without compute
-    [InlineData("\"svc-settings\"", "\"Bad Key\"", "/fields/2/settings")]
-    [InlineData("\"lookups\": { \"group\": \"groupId\" }", "\"lookups\": { \"group\": \"title\" }", "/rules/0/lookups/group")]   // not a lookup field
-    [InlineData(", \"lookups\": { \"group\": \"groupId\" }", "", "/rules/0/lookups")]                // reads lookups without declaring them
+    [InlineData("\"settings\": \"svc.settings\", ", "", "/fields/2/settings")]                       // reads settings without naming them
+    [InlineData("\"formula\": \"values.hours * settings['hour-rate']\", ", "", "/fields/2/settings")]    // settings without compute
+    [InlineData("\"svc.settings\"", "\"Bad Key\"", "/fields/2/settings")]
+    [InlineData("\"lookups\": { \"group\": \"group-id\" }", "\"lookups\": { \"group\": \"title\" }", "/rules/0/lookups/group")]   // not a lookup field
+    [InlineData(", \"lookups\": { \"group\": \"group-id\" }", "", "/rules/0/lookups")]                // reads lookups without declaring them
     public void A_wrong_settings_or_lookups_is_refused_at_its_pointer(string from, string to, string pointer)
         => Assert.Contains(Check(Quota.Replace(from, to)), e => e.Pointer == pointer);
 
@@ -66,13 +66,13 @@ public sealed class RecordSettingsLookupsTests
     }
 
     [Theory]
-    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit", "of": "nothing" }""", "/fields/2/settings/of")]
-    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit" }""", "/fields/2/settings")]
-    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit", "of": "hours", "more": 1 }""", "/fields/2/settings/more")]
-    [InlineData("""{ "recordType": "svc-settings", "upTo": "limit", "of": "hours" }""", null)]
+    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit", "of": "nothing" }""", "/fields/2/settings/of")]
+    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit" }""", "/fields/2/settings")]
+    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit", "of": "hours", "more": 1 }""", "/fields/2/settings/more")]
+    [InlineData("""{ "recordType": "svc.settings", "upTo": "limit", "of": "hours" }""", null)]
     public void The_step_settings_are_checked(string settings, string? pointer)
     {
-        var errors = Check(Quota.Replace("\"svc-settings\"", settings, StringComparison.Ordinal));
+        var errors = Check(Quota.Replace("\"svc.settings\"", settings, StringComparison.Ordinal));
         if (pointer is null) Assert.Empty(errors);
         else Assert.Contains(errors, e => e.Pointer == pointer);
     }
@@ -80,8 +80,8 @@ public sealed class RecordSettingsLookupsTests
     [Fact]
     public void The_start_check_names_a_missing_settings_record_type()
     {
-        var types = new Dictionary<string, RecordType> { ["svc-request"] = Type(), ["svc-group"] = RecordTypeKind.Parse("svc-group", Quota) };
-        Assert.Contains(RecordRules.Problems(Type(), types), p => p.Contains("'svc-settings' of the computed field 'cost'", StringComparison.Ordinal));
+        var types = new Dictionary<string, RecordType> { ["svc.request"] = Type(), ["svc.group"] = ModelRecords.Parse("svc", "group", Quota) };
+        Assert.Contains(RecordRules.Problems(Type(), types), p => p.Contains("'svc.settings' of the computed field 'cost'", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -89,8 +89,8 @@ public sealed class RecordSettingsLookupsTests
     {
         var type = Type();
         var rule = type.Rules!.Single();
-        Assert.Equal("groupId", rule.Lookups["group"]);
-        var values = new Dictionary<string, object?> { ["groupId"] = 4 };
+        Assert.Equal("group-id", rule.Lookups["group"]);
+        var values = new Dictionary<string, object?> { ["group-id"] = 4 };
         var none = new Dictionary<string, IReadOnlyDictionary<string, object?>>();
         IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, object?>> Counts(double n) => new Dictionary<RecordRule, IReadOnlyDictionary<string, object?>> { [rule] = new Dictionary<string, object?> { ["mine"] = n } };
         IReadOnlyDictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> Group(int quota) => new Dictionary<RecordRule, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>>
@@ -107,14 +107,14 @@ public sealed class RecordSettingsLookupsTests
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(Type(), parameters);
-        filter.Fixed(new System.Text.Json.Nodes.JsonObject { ["groupId"] = "STAFF", ["title"] = "A" }, "u");
-        Assert.Contains("[groupId] = (SELECT TOP (1) [Id] FROM [mod].", filter.Sql);
-        Assert.Contains("WHERE [RecordKey] = @p0)", filter.Sql);
+        filter.Fixed(new System.Text.Json.Nodes.JsonObject { ["group-id"] = "STAFF", ["title"] = "A" }, "u");
+        Assert.Contains("[group-id] = (SELECT TOP (1) [id] FROM [svc].[group]", filter.Sql);
+        Assert.Contains("WHERE [record-key] = @p0)", filter.Sql);
         Assert.Equal(["STAFF", "A"], parameters);
         var byId = new List<object?>();
         var direct = new RecordFilter(Type(), byId);
-        direct.Fixed(new System.Text.Json.Nodes.JsonObject { ["groupId"] = "7" }, "u");
-        Assert.Equal("[groupId] = @p0", direct.Sql.Replace(" WHERE ", ""));
+        direct.Fixed(new System.Text.Json.Nodes.JsonObject { ["group-id"] = "7" }, "u");
+        Assert.Equal("[group-id] = @p0", direct.Sql.Replace(" WHERE ", ""));
         Assert.Equal([7], byId);
     }
 }

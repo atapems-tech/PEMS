@@ -302,23 +302,6 @@ public sealed class ModelViewsTests
         Assert.Equal(ModelViews.MoveSteps("lane"), ran);
     }
 
-    // ---- record types are unchanged (E1 §1 rule 4)
-
-    [Fact]
-    public async Task A_record_type_is_unchanged_it_gets_no_gate_and_asks_nothing()
-    {
-        // a record type keeps RecordWorkflow (workflow.start/execute); the model views serve models only
-        var type = RecordTypeKind.Parse("desk-ticket", """
-            { "fields": [ { "name": "title", "type": "text", "title": { "fa": "عنوان", "en": "Title" } }, { "name": "status", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } } ] }
-            """);
-        Assert.False(type.IsModel);
-        var access = new CountingAccess();
-        await using var services = new ServiceCollection().AddSingleton<IDefinitionAccess>(access).BuildServiceProvider();
-        Assert.Empty(await ModelViews.GateAsync(services, type, Flow(), Agent, CancellationToken.None));
-        Assert.Equal(0, access.Calls);
-        Assert.Null(ModelFlow.Parse("ticket", Workflow));
-    }
-
     // ---- SCRUM-1294 (IB1b): test 8, the model-view rows and the registration
 
     [Fact]

@@ -50,10 +50,9 @@ public static partial class RecordReferenceDataApplier
     /// does.</summary>
     private static string? Unfit(RecordType type, string? key, IReadOnlyList<ShippedRow> rows, SeedOptions options)
     {
-        var isActive = RecordSql.SystemName(type, "isActive");
         var named = rows.SelectMany(r => r.Values.Keys.Concat(r.Fill.Keys)).Concat(options.Defaults.Keys)
             .Concat(options.RetireField is null ? [] : [options.RetireField]);
-        if (named.FirstOrDefault(n => (type.Field(n) is null && n != isActive) || (n == key && options.AddMissing is null)) is { } unknown)
+        if (named.FirstOrDefault(n => (type.Field(n) is null && n != "is-active") || (n == key && options.AddMissing is null)) is { } unknown)
             return $"'{unknown}' is not a field of {type.Key}{(unknown == key ? " to set (the row key fills it)" : "")}.";
         if (rows.SelectMany(r => r.Links.Keys).FirstOrDefault(n => type.Adopt?.Links.ContainsKey(n) != true) is { } notLinks)
             return $"'{notLinks}' is not a link-list field of {type.Key}.";
@@ -109,10 +108,10 @@ public static partial class RecordReferenceDataApplier
             {
                 var target = await registry.GetAsync(field.Target, ct);
                 // a model with no unique field: its record-key
-                var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, RecordSql.SystemName(target, "recordKey"));
+                var targetKey = target is null ? null : KeyName(target, null) ?? KeyName(target, "record-key");
                 var id = targetKey is null ? null
                     : await RecordDb.ScalarAsync(db,
-                    $"SELECT {RecordSql.Sys(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;",
+                    $"SELECT {RecordSql.Column(target!, "id")} FROM {RecordSql.Quoted(target!.Key)} WHERE {RecordSql.Column(target!, targetKey)} = @p0;",
                     [KeyValue(target!, targetKey, text)], ct);
                 if (id is null) problems.Add($"reference-data {list}: row {row.Key}: '{text}' is not a row key of {field.Target}.");
                 values[name] = id is null ? null : Canon(id);
@@ -143,7 +142,7 @@ public static partial class RecordReferenceDataApplier
     private static async Task<List<StoredRow>> StoredAsync(PEMSDbContext db, RecordTypeRegistry registry, RecordType type, string keyName, string list,
         IReadOnlyList<string> names, SeedOptions options, IReadOnlySet<string> shippedKeys, CancellationToken ct)
     {
-        var flag = options.RetireField ?? RecordSql.SystemName(type, "isActive");
+        var flag = options.RetireField ?? "is-active";
         var columns = names.Concat(options.Legacy?.Names.Keys ?? []).Append(keyName).Append(flag).Distinct(StringComparer.Ordinal).ToList();
         var rows = await RecordDb.RowsAsync(db,
             $"SELECT {string.Join(", ", columns.Select(c => RecordSql.Column(type, c)))} FROM {RecordSql.Quoted(type.Key)} WHERE "
@@ -182,7 +181,7 @@ public static partial class RecordReferenceDataApplier
             var targetKey = target is null ? null : KeyName(target, null);
             if (target is null || targetKey is null) continue;
             var pairs = await RecordDb.RowsAsync(db,
-                $"SELECT {RecordSql.Sys(target, "id")}, {RecordSql.Column(target, targetKey)} FROM {RecordSql.Quoted(target.Key)};", [], ["id", "key"], ct);
+                $"SELECT {RecordSql.Column(target, "id")}, {RecordSql.Column(target, targetKey)} FROM {RecordSql.Quoted(target.Key)};", [], ["id", "key"], ct);
             keyOf[lookup] = pairs.Where(p => p["key"] is not null).ToDictionary(p => Canon(p["id"])!, p => Canon(p["key"])!, StringComparer.Ordinal);
         }
         var byKey = rows.ToDictionary(r => Canon(r[keyName])!, StringComparer.Ordinal);
@@ -233,7 +232,7 @@ public static partial class RecordReferenceDataApplier
         if (ensure.Values.Keys.FirstOrDefault(n => target.Field(n) is null || n == targetKey) is { } unknown)
             { problems.Add($"reference-data {list}: ensure {ensure.RecordType}: '{unknown}' is not a field to set."); return; }
         if (await RecordDb.ScalarAsync(db,
-            $"SELECT TOP (1) {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, targetKey)} = @p0;",
+            $"SELECT TOP (1) {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, targetKey)} = @p0;",
             [KeyValue(target, targetKey, ensure.Key)], ct) is not null) return;
         var row = new ShippedRow(ensure.Key, DataOwners.Platform, ensure.Values);
         await InsertAsync(db, target, targetKey, row with { Values = await CanonicalAsync(db, registry, target, row, problems, list, ct) }, null, ct);
@@ -288,8 +287,7 @@ public static partial class RecordReferenceDataApplier
     /// </summary>
     public static string? KeyName(RecordType type, string? keyField)
     {
-        if (!type.IsModel) return "recordKey";
-        if (keyField == RecordSql.SystemName(type, "recordKey")) return keyField;
+        if (keyField == "record-key") return keyField;
         var alone = type.AlwaysUnique.Select(r => r["fields"] is JsonArray { Count: 1 } one ? (string?)one[0] : null).ToList();
         var unique = type.Fields.Where(f => f.Unique || alone.Contains(f.Name)).Select(f => f.Name).ToList();
         if (keyField is not null) return unique.Contains(keyField, StringComparer.Ordinal) ? keyField : null;

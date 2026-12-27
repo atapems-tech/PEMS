@@ -57,7 +57,7 @@ public sealed class OrganizationEmployeeRecordsShippedTests
 
         var all = RecordUpdateWhereAction.FirstOrder(type, []);
         Assert.Equal("", all.Top);
-        Assert.Equal(RecordSql.Sys(type, "id"), all.Order);
+        Assert.Equal(RecordSql.Column(type, "id"), all.Order);
         var (top, order) = RecordUpdateWhereAction.FirstOrder(type, JsonNode.Parse("""{ "first": { "order": "valid-from", "desc": true } }""")!.AsObject());
         Assert.Equal("TOP (1) ", top);
         Assert.StartsWith("[valid-from] DESC, ", order);

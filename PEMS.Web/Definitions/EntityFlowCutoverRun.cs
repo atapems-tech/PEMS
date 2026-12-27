@@ -97,7 +97,7 @@ public static class EntityFlowCutoverRun
             var field = ModelFlow.StatusField(type)!.Name;
             // the cases read the stored value as the table holds it (the raw column, before an adopted model's value map)
             var rawColumn = ModelAdoptions.WriteColumn(type, field, null).Column;
-            var select = $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field)}, {rawColumn} FROM {RecordSql.Quoted(type.Key)};";
+            var select = $"SELECT {RecordSql.Column(type, "id")}, {RecordSql.Column(type, field)}, {rawColumn} FROM {RecordSql.Quoted(type.Key)};";
             var rows = await RecordDb.RowsAsync(db, select, [], ["id", "status", "raw"], ct);
             var users = await db.Users.AsNoTracking().Where(u => u.EmployeeId != null && u.UserName != null)
                 .Select(u => new { Employee = u.EmployeeId!.Value, u.UserName }).ToListAsync(ct);

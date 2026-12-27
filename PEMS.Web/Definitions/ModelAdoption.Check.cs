@@ -183,7 +183,7 @@ public static partial class ModelAdoptions
         private void SideUse(string slug, string at)
         {
             var field = Objects(root["fields"]).FirstOrDefault(f => Str(f["slug"]) == slug);
-            foreach (var use in new[] { "unique", "numbering", "rollup", "rank", "compute", "filter", "tree" })
+            foreach (var use in new[] { "unique", "numbering", "rollup", "rank", "filter", "tree" })
                 if (field?[use] is { } used && (On(used) || !IsYesNo(used)))
                     NotAllowed(at, EngineBoth("model.fieldStoredOutsideRecordS", slug, use));
             foreach (var _ in Objects(root["unique"]).Where(rule => EntityJson.Names(rule["fields"]).Contains(slug)))

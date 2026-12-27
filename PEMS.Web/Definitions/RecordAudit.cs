@@ -50,8 +50,8 @@ public static class RecordAudit
             for (var i = 0; i < written.Count; i++) Add(written[i].Column, names[i], written[i].Value, type.Field(field)?.ReadRoles is not null);
         }
         if (type.Adopt is { } adopt)
-            foreach (var (system, slug) in new[] { ("updatedAtUtc", "updated-at"), ("updatedBy", "updated-by") })
-                if (ModelAdoptions.HasSystem(type, system)) Add(RecordSql.Sys(type, system), adopt.System.GetValueOrDefault(slug) ?? slug, AsStored, false);
+            foreach (var slug in new[] { "updated-at", "updated-by" })
+                if (ModelAdoptions.HasSystem(type, slug)) Add(RecordSql.Column(type, slug), adopt.System.GetValueOrDefault(slug) ?? slug, AsStored, false);
         return columns;
     }
 
@@ -74,7 +74,7 @@ public static class RecordAudit
 
     /// <summary>The OUTPUT clause of an audited UPDATE: the id, then the old and the new value of each column.</summary>
     public static string Output(RecordType type, IReadOnlyList<RecordAuditColumn> columns)
-        => $" OUTPUT INSERTED.{RecordSql.Sys(type, "id")}{string.Concat(columns.Select(c => $", DELETED.{c.Column}, INSERTED.{c.Column}"))}";
+        => $" OUTPUT INSERTED.{RecordSql.Column(type, "id")}{string.Concat(columns.Select(c => $", DELETED.{c.Column}, INSERTED.{c.Column}"))}";
 
     /// <summary>
     /// The changed fields of one row as the EF audit writes them (<c>Prop: old -> new | Prop: old -> new</c>, "null" for no value); null when nothing changed,
@@ -192,7 +192,7 @@ public static class RecordAudit
         string? userName, CancellationToken ct)
         => TogetherAsync(db, async () =>
         {
-            var met = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {where};",
+            var met = await RecordDb.RowsAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {where};",
                 parameters, ["id"], ct);
             var ids = met.Select(r => RecordDb.IdOf(r)).ToList();
             if (ids.Count == 0) return 0;
@@ -287,7 +287,7 @@ public static class RecordAudit
                 deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Child} WHERE {parts.Key} = @p0;", [id], ct);
                 if (deleted > 0) await RecordDb.ExecuteAsync(db, $"DELETE FROM {parts.Base} WHERE {parts.BaseKey} = @p0;", [id], ct);
             }
-            else deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id], ct);
+            else deleted = await RecordDb.ExecuteAsync(db, $"DELETE FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0;", [id], ct);
             if (deleted > 0) await WriteAsync(db, [new RecordAuditRow(EntityOf(type), Text(id), "Delete", null)], userName, ct);
             return deleted;
         }, ct);

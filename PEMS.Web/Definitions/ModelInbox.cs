@@ -195,7 +195,7 @@ public static class ModelInbox
             any.Add($"({place} {In(voting)} AND EXISTS (SELECT 1 FROM [admin].[workflow-vote] AS v WHERE v.[task] = t.[inbox:task] AND v.[decision] = "
                 + $"N'Pending' AND v.[participant] {In(roles.Select(r => "role:" + r))}))");
         if (any.Count == 0 && candidateRecords.Count == 0) return [];
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var mine = candidateRecords.Count > 0 ? $"{id} IN ({string.Join(", ", candidateRecords.Select(r => Param(r)))})" : null;
         if (mine is not null) any.Add(mine);
         var starts = string.Concat(flow.Transitions.Where(t => t.Start).Select((t, i) => (i == 0 ? " OR [transition] IN (" : ", ") + Param(t.Slug)));

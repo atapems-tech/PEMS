@@ -155,8 +155,6 @@ public static class RecordComputed
 /// </summary>
 public static class RecordNumbering
 {
-    public static readonly Regex Pattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
-
     /// <summary>
     /// a model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points to); since the
     /// counter counts by prefix, a token gives a sequence of its own per value (per space) with no table of its own.

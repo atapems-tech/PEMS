@@ -113,7 +113,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var unknown = _read.Sheets.Where(s => s.UnrecognisedColumns.Count > 0).Select(s => s.Name + ": " + string.Join(", ", s.UnrecognisedColumns)).ToList();
         var staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordType, ct);
         var batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
-        var batch = batches.Named(new Dictionary<string, object?>
+        var batch = new Dictionary<string, object?>
         {
             // the profile (the stage action's own key) when given, else the target as before
             ["profile-key"] = StagedImportProfile.BatchKey(p, target.KeptKey),
@@ -136,10 +136,10 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
             ["sheet-name"] = Cut(string.Join(", ", _read.Sheets.Select(s => s.Name)), 200),
             ["header-warnings"] = unknown.Count > 0 ? string.Join("\n", unknown) : null,
             ["notes"] = invocation.Values.GetValueOrDefault("notes"),
-        });
+        };
         await RecordWrites.InsertAsync(_db, batches.Type, batch, invocation.UserName, ct);
         var batchId = Convert.ToInt32(batch["id"], CultureInfo.InvariantCulture);
-        await RecordWrites.InsertWorkRowsAsync(_db, staged.Type, StagedRows(batchId).ConvertAll(staged.Named), invocation.UserName, ct);
+        await RecordWrites.InsertWorkRowsAsync(_db, staged.Type, StagedRows(batchId), invocation.UserName, ct);
 
         static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
         var returned = new Dictionary<string, string?>(StringComparer.Ordinal)

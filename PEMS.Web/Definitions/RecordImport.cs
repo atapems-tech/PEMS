@@ -153,7 +153,7 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
         var read = import.Columns.Where(c => c != RecordImportLookups.Unread).Concat(import.Worked.Keys).Concat(import.Restore.Keys).Concat(import.Settle.Keys)
             .Append("id").Distinct(StringComparer.Ordinal).ToList();
         var columns = string.Join(", ", read.Select(n => RecordSql.Column(type, n)));
-        var sql = $"SELECT {columns} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Sys(type, "id")};";
+        var sql = $"SELECT {columns} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Column(type, "id")};";
         foreach (var row in await RecordDb.RowsAsync(import.Db, sql, [], read, ct))
             import.Held.TryAdd(EntityJson.Show(RecordValues.Shown(row[import.Key])).Trim(), new Dictionary<string, object?>(row, StringComparer.Ordinal));
     }

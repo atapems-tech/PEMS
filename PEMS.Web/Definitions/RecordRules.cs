@@ -221,7 +221,7 @@ public static partial class RecordRules
         }
         if (c.Parent is not null) filter.Add(RecordSql.Column(counted, c.Parent) + " = " + filter.Param(id));
         // the record itself is not counted
-        if (id is not null && counted.Key == type.Key) filter.Add(RecordSql.Sys(counted, "id") + " <> " + filter.Param(id));
+        if (id is not null && counted.Key == type.Key) filter.Add(RecordSql.Column(counted, "id") + " <> " + filter.Param(id));
         if (c.Measure == "list") return await ListedAsync(services, db, counted, c.Of, filter, parameters, userName, ct);
         var from = RecordSql.Quoted(counted.Key) + filter.Sql;
         if (c.Measure is null) return (double)await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {from};", parameters, ct);
@@ -375,8 +375,8 @@ public static partial class RecordRules
             if (await registry.GetAsync(key, ct) is not { } st) continue;
             var names = RecordFields.All(st);
             var columns = string.Join(", ", names.Select(n => RecordSql.Column(st, n)));
-            var newest = $"SELECT TOP (1) {columns} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Sys(st, "isActive")} = 1 ORDER BY "
-                + $"{RecordSql.Sys(st, "id")} DESC;";
+            var newest = $"SELECT TOP (1) {columns} FROM {RecordSql.Quoted(st.Key)} WHERE {RecordSql.Column(st, "is-active")} = 1 ORDER BY "
+                + $"{RecordSql.Column(st, "id")} DESC;";
             // without SQL Server there is no table of a model, so nobody has saved these settings
             var found = db.Database.IsSqlServer() ? await RecordDb.RowsAsync(db, newest, [], names, ct) : [];
             if (found.Count == 1) settings[key] = Filled(st, found[0]);

@@ -315,7 +315,7 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        filter.Add($"{RecordSql.Sys(type, "id")} = {filter.Param(id)}");
+        filter.Add($"{RecordSql.Column(type, "id")} = {filter.Param(id)}");
         var hidden = type.HiddenFrom(request.Roles);
         var inputs = table.Inputs.Where(i => RecordFields.Of(type, i) is not null && !hidden.Contains(i)).ToList();
         if (inputs.Count != table.Inputs.Count) return ([], 0);   // a reader who may not see what is compared is not told the outcome

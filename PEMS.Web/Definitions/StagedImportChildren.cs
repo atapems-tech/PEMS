@@ -101,10 +101,9 @@ public static class StagedImportChildren
     {
         var fields = EntityJson.Names(rule["fields"]);
         if (fields.Any(f => !values.ContainsKey(f) || Key(values[f]).Length == 0) || Under(rule["where"] as JsonObject, values) != true) return false;
-        var id = RecordSql.SystemName(type, "id");
-        var ownKey = own is null ? null : Key(own.GetValueOrDefault(id));
+        var ownKey = own is null ? null : Key(own.GetValueOrDefault("id"));
         return !inFile.Add(string.Join("\u001f", fields.Select(f => Key(values[f]))))
-            || saved.Any(o => Key(o.GetValueOrDefault(id)) != ownKey && fields.All(f => Key(o.GetValueOrDefault(f)) == Key(values[f])));
+            || saved.Any(o => Key(o.GetValueOrDefault("id")) != ownKey && fields.All(f => Key(o.GetValueOrDefault(f)) == Key(values[f])));
     }
 
     /// <summary>The line as it is committed: one that is skipped as unchanged is written when the child of it is new or changes.</summary>
@@ -162,7 +161,7 @@ public static class StagedImportChildren
             await filter.WhereAsync(services, where, null, userName, ct);
             found.AddRange(await RecordDb.RowsAsync(db,
                 $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY "
-                + $"{RecordSql.Sys(type, "id")};", parameters, names, ct));
+                + $"{RecordSql.Column(type, "id")};", parameters, names, ct));
         }
         return found;
     }

@@ -101,8 +101,8 @@ public static class StagedImportRelations
     internal static async Task<int?> LineIdAsync(PEMSDbContext db, RecordType target, JsonObject? lookups, string field, string text, CancellationToken ct)
         => target.Field(CodeOf(lookups?[field])) is not { } code ? null
             : await RecordDb.ScalarAsync(db,
-                $"SELECT TOP 1 {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, code.Name)} = @p0 ORDER BY "
-                + $"{RecordSql.Sys(target, "id")};", [text.Trim()], ct) is { } id and not DBNull
+                $"SELECT TOP 1 {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, code.Name)} = @p0 ORDER BY "
+                + $"{RecordSql.Column(target, "id")};", [text.Trim()], ct) is { } id and not DBNull
                 ? Convert.ToInt32(id, CultureInfo.InvariantCulture) : null;
 
     // ---- refusals
@@ -165,7 +165,7 @@ public static class StagedImportRelations
         var names = RecordFields.All(child);
         return await RecordDb.RowsAsync(db,
             $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(child, n)))} FROM {RecordSql.Quoted(child.Key)}{filter.Sql} ORDER BY "
-            + $"{RecordSql.Sys(child, "id")};", parameters, names, ct);
+            + $"{RecordSql.Column(child, "id")};", parameters, names, ct);
     }
 
     // ---- who uses the import

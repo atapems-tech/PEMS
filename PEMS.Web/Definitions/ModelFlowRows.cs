@@ -176,7 +176,7 @@ public static class ModelFlowRows
                 return null;
             filter.Add($"{RecordSql.Column(model, theirs)} = {filter.Param(value)}");
         }
-        var key = RecordSql.Sys(model, "id");
+        var key = RecordSql.Column(model, "id");
         var columns = string.Join(", ", new[] { key }.Concat(names.Select(n => RecordSql.Column(model, n))));
         return ($"SELECT {columns} FROM {RecordSql.Quoted(model.Key)}{filter.Sql} "
             + $"ORDER BY {(order is null ? "" : RecordSql.Column(model, order) + ", ")}{key};", parameters);
@@ -261,7 +261,7 @@ public static class ModelFlowRows
             var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = {Param(stored)}";
             var moved = await RecordAudit.UpdateAsync(db, type,
                 set + ModelAdoptions.Stamp(type, Param(PEMS.Application.Common.ActorName.Resolve(invocation.UserName))),
-                $"{RecordSql.Sys(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);
+                $"{RecordSql.Column(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);
             if (moved == 0) return ActionOutcome.Refused(RefusalTexts.Stale);
             var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
             foreach (var (name, value) in changes) row[name] = value;

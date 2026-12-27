@@ -245,7 +245,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             $"{_batches["id"]} = @p6",
             [pending ? StagedImportCommit.InReview
                 : "Committed", _total.Created + _total.Updated, _total.Created, _total.Updated, _total.Skipped + _total.Refused, _user, batchId],
-            _batches.Named(written.Select(n => KeyValuePair.Create(n, (object?)RecordAudit.AsStored))),
+            written.ToDictionary(n => n, _ => (object?)RecordAudit.AsStored, StringComparer.Ordinal),
             _user, ct);
     }
 

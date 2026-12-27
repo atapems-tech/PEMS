@@ -120,7 +120,8 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
             errors.Add(new("/detailPage", "invalid-redirect", "Def_Err_Redirect",
                 "detailPage is a path of this site with {id} where the record id goes, for example /p/x-details?id={id}."));
         ModelRights.Validate(root, errors);
-        RecordTypeKind.ValidateListPage(root, errors);
+        if (root["listPage"] is { } list && !IsLocalPath(list))
+            errors.Add(new("/listPage", "invalid-redirect", "Def_Err_Redirect", EngineBoth("record.listpagePathSite")));
         ModelOpenAccess.Validate(root, errors);
         ModelDerivedOff.Validate(root, errors);
         RecordFieldGrants.Validate(root, errors);
@@ -130,7 +131,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         ModelLinks.Validate(root[ModelLinks.Property], "/" + ModelLinks.Property, errors);
         ModelLinks.ValidatePalette(root[ModelLinks.PaletteProperty], "/" + ModelLinks.PaletteProperty, errors);
         ModelSystemTables.Validate(root, errors);
-        RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // the unique rules over several fields (system columns included), as a record type's
+        ValidateUnique(root["unique"], parsed, errors);
         ModelLegacy.Validate(root["legacy"], BySlug(fields.OfType<JsonObject>(), f => Str(f["type"])), errors);
     }
 

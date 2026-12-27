@@ -114,13 +114,12 @@ public static class RecordAccess
     }
 
     /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or <c>model</c> for a model of the redesign.</summary>
-    internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : DerivedDataSources.RecordTypeKind;
 
     /// <summary>The permission with the grants of the type; a deny stored for the record type a model was converted from closes it too.</summary>
     internal static Task<bool> OpensAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        (string Kind, string Key)? former = t.IsModel && t.KeptKey != t.Key ? (DerivedDataSources.RecordTypeKind, t.KeptKey) : null;
-        return scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync((KindOf(t), t.Key), former, permission, roles, ct);
+        (string Kind, string Key)? former = t.KeptKey != t.Key ? (DerivedDataSources.RecordTypeKind, t.KeptKey) : null;
+        return scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync((SlugKinds.Model, t.Key), former, permission, roles, ct);
     }
 }
 
@@ -207,27 +206,22 @@ public static class RecordFields
             : RecordSql.Column(type, name);
 
     private static Dictionary<string, RecordField> Columns(params (string Name, string Type)[] columns)
-        => columns.ToDictionary(c => c.Name, c => new RecordField(c.Name, c.Type, null, false, 18, 2, false, false, null, null, null, null, null, null),
-            StringComparer.Ordinal);
+        => columns.ToDictionary(c => c.Name, c => new RecordField(c.Name, c.Type), StringComparer.Ordinal);
 
-    private static readonly Dictionary<string, RecordField> SystemFields = Columns(("id", "number"), ("recordKey", "choice"), ("isActive", "bool"),
-        ("createdAtUtc", "datetime"), ("createdBy", "user"), ("updatedAtUtc", "datetime"), ("updatedBy", "user"));
-
-    /// <summary>The system columns of a model by their slugs (<see cref="RecordSql.ModelSystemColumns"/>); Record-key as a record type's recordKey.</summary>
-    private static readonly Dictionary<string, RecordField> ModelSystemFields = Columns(("id", "number"), ("record-key", "choice"), ("is-active", "bool"),
+    private static readonly Dictionary<string, RecordField> SystemFields = Columns(("id", "number"), ("record-key", "choice"), ("is-active", "bool"),
         ("created-at", "datetime"), ("created-by", "user"), ("updated-at", "datetime"), ("updated-by", "user"));
 
     private static Dictionary<string, RecordField> SystemOf(RecordType type)
         => type.Adopt is { } adopt   // an adopted model has its id and the system columns it maps
             // read as a constant
-            ? ModelSystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key)
+            ? SystemFields.Where(s => s.Key == "id" || adopt.System.ContainsKey(s.Key)
                 || (adopt.Absent.Contains(s.Key) && ModelAdoptions.Required.Contains(s.Key)))
                 .ToDictionary(s => s.Key, s => s.Value, StringComparer.Ordinal)
-            : type.IsModel ? ModelSystemFields : SystemFields;
+            : SystemFields;
 
     /// <summary>Whether a column is kept in UTC: the stamps of a table the engine made. An adopted table keeps local time (guideline 14).</summary>
     public static bool IsUtc(RecordType type, string name)
-        => type.Adopt is null && type.Field(name) is null && name is ("created-at" or "updated-at" or "createdAtUtc" or "updatedAtUtc");
+        => type.Adopt is null && type.Field(name) is null && name is ("created-at" or "updated-at");
 
     public static RecordField? Of(RecordType type, string? name) => name is null ? null : type.Field(name) ?? SystemOf(type).GetValueOrDefault(name);
 
@@ -239,7 +233,7 @@ public static class RecordFields
     {
         var names = All(type);
         var sql = $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} WHERE "
-            + $"{RecordSql.Sys(type, "id")} = @p0;";
+            + $"{RecordSql.Column(type, "id")} = @p0;";
         return (await RecordDb.RowsAsync(db, sql, [id], names, ct)).FirstOrDefault();
     }
 

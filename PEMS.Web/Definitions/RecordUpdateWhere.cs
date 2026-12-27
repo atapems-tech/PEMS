@@ -77,7 +77,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
     /// Server refuses a column that stands twice).</summary>
     public static (string Top, string Order) OrderOf(RecordType type, JsonObject? first)
     {
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         if (first is null || RecordFields.Of(type, Str(first["order"])) is not { } field) return ("", id);
         var (column, down) = (RecordSql.Column(type, field.Name), On(first["desc"]) ? " DESC" : "");
         return ("TOP (1) ", column == id ? id + down : $"{column}{down}, {id}{down}");
@@ -98,13 +98,12 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
             [RecordRowFind.Found] = found ?? new Dictionary<string, object?>(StringComparer.Ordinal),
         }, Clock.Now);
         var changes = new Dictionary<string, object?>(StringComparer.Ordinal);
-        var active = RecordSql.SystemName(type, "isActive");
         foreach (var (name, node) in set)
         {
             object? result;
             try { result = ExpressionCompiler.Compile(Str(node) ?? "", Roots).Evaluate(context); }
             catch (ExpressionException) { return (null, EngineText("engine.valueCouldNotWorkedOut", name)); }
-            if (name == active)
+            if (name == "is-active")
             {
                 if (result is not bool flag) return (null, EngineText("engine.valueDoesNotFitIts", name));
                 changes[name] = flag;
@@ -132,7 +131,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["recordType"]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));
-        if (ModelAdoptions.LacksActive(type) && set.ContainsKey(RecordSql.SystemName(type, "isActive")))
+        if (ModelAdoptions.LacksActive(type) && set.ContainsKey("is-active"))
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (!await RecordAccess.CanWriteAsync(services, type, deletes ? type.DeletePermission : type.EditPermission, invocation.Roles, ct))
             return (null, GateResult.Deny(ActionOutcome.NotPermitted));
@@ -165,7 +164,7 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
         await filter.WhereAsync(services, where, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         var table = RecordSql.Quoted(type.Key);
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var (top, order) = FirstOrder(type, p);
         var count = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {table}{filter.Sql};", parameters, ct);
         var most = IsRows(p["maxRows"], out var asked) ? asked : MaxRows;

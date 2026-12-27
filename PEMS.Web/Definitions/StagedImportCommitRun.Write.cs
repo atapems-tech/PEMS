@@ -149,8 +149,8 @@ internal sealed partial class StagedImportCommitRun
             || StagedImportCommit.StagedRow.FromStaged(row.Stored).ParentKey is not { } code) return;
         if (parentRowId is { } parent && (_unit.Ids.TryGetValue(parent, out var id) || _total.Ids.TryGetValue(parent, out id))) values[link] = id;
         else values[link] = _splitField is null ? null : await RecordDb.ScalarAsync(_db,
-            $"SELECT TOP 1 {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, _splitField)} = @p0 ORDER BY "
-                + $"{RecordSql.Sys(target, "id")};", [code], ct);
+            $"SELECT TOP 1 {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, _splitField)} = @p0 ORDER BY "
+                + $"{RecordSql.Column(target, "id")};", [code], ct);
     }
 
     /// <summary>The posting of a committed line (profile post): record = the written or used record, posted = the staged values, the batch and the staged

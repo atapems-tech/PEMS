@@ -62,7 +62,7 @@ public static partial class RecordRowAccess
         => userName is null || !RecordSql.IsModelKey(type.FlowKey, out var module, out var model) ? "1 = 0"
             : $"EXISTS (SELECT 1 FROM [admin].[workflow-task] c_t INNER JOIN [admin].[workflow-candidate] c_c ON c_c.[task] = c_t.[id] INNER JOIN "
                 + $"[AspNetUsers] c_u ON c_u.[EmployeeId] = c_c.[employee] WHERE c_t.[module] = {param(module)} AND c_t.[model] = {param(model)} AND "
-                + $"c_t.[record] = {RecordSql.Sys(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
+                + $"c_t.[record] = {RecordSql.Column(type, "id")} AND c_t.[closed-at] IS NULL AND c_c.[selected] = 1 AND c_u.[UserName] = {param(userName)})";
 
     /// <summary>The condition "the user's employee is active" (no user or no employee: false).</summary>
     public static string ActiveEmployeeCondition(string? userName, Func<object?, string> param)
@@ -102,7 +102,7 @@ public static partial class RecordRowAccess
         if (parts.Length is < 2 or > RecordPathHops.MaxParts || BoundTarget(type, parts[0]) is not { } target) return "1 = 0";
         // lookup.lookup.field asks the next model the same way
         var inner = WhereCondition(target, new JsonObject { [string.Join('.', parts[1..])] = value?.DeepClone() }, userName, param);
-        return $"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner})";
+        return $"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {inner})";
     }
 
     /// <summary>The other type a lookup points to, as it was bound to the reader with this one; null when the field is no lookup, or its target is not bound or
@@ -204,7 +204,7 @@ public static partial class RecordRowAccess
     {
         if (BoundTarget(type, from) is not { } target) return "1 = 0";
         var inner = Condition(target, roles, userName, param);
-        return $"{RecordSql.Column(type, from)} IN (SELECT {RecordSql.Sys(target, "id")} FROM "
+        return $"{RecordSql.Column(type, from)} IN (SELECT {RecordSql.Column(target, "id")} FROM "
             + $"{RecordSql.Quoted(target.Key)}{(inner is null ? "" : " WHERE " + inner)})";
     }
 
@@ -230,7 +230,7 @@ public static partial class RecordRowAccess
         var column = RecordSql.Column(type, grant.Field);
         return ReferenceEquals(on, type)
             ? $"({column} IN ({inList}))"
-            : $"({column} IN (SELECT g_t.{RecordSql.Sys(on, "id")} FROM {RecordSql.Quoted(on.Key)} g_t WHERE g_t.{RecordSql.Column(on, grant.Through!)} IN "
+            : $"({column} IN (SELECT g_t.{RecordSql.Column(on, "id")} FROM {RecordSql.Quoted(on.Key)} g_t WHERE g_t.{RecordSql.Column(on, grant.Through!)} IN "
                 + $"({inList})))";
     }
 
@@ -366,7 +366,7 @@ public static partial class RecordRowAccess
         string Param(object? v) => RecordDb.Param(parameters, v);
         var condition = Condition(type, roles, userName, Param);
         if (condition is null) return true;
-        var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition}) THEN 1 ELSE 0 "
+        var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0 AND {condition}) THEN 1 ELSE 0 "
             + "END;";
         return await RecordDb.CountAsync(db, sql, parameters, ct) == 1;
     }

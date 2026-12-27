@@ -19,7 +19,7 @@ public sealed class DerivedDefinitions(DefinitionStore store) : IDerivedDefiniti
     {
         var drafted = new DraftedDefinitionStore(store, drafts);
         if (kind is not ("page" or "form" or "data-source" or "action")) return false;   // the kinds the two engines derive
-        var definitions = new DerivedModelStore(new DerivedDataSourceStore(drafted), offers: _offers);
+        var definitions = new DerivedModelStore(drafted, offers: _offers);
         try
         {
             if (await definitions.GetPublishedAsync(kind, key, "core", ct) is not null) return true;

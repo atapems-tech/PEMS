@@ -20,7 +20,7 @@ public sealed partial class DefinitionCatalogInputsTests
         "WhereWords.cs:Operators", "WhereWords.cs:Narrowing", "FileActions.cs:Folders", "OperationDefinitions.cs:ContextNames",
         "LayoutDefinitionKind.cs:Tags", "ModelAttachments.cs:NotLinks", "ModelDefinitionKind.cs:Types", "ModelOpenAccess.cs:None", "ModuleDataAppliers.cs:ApplierKinds",
         "ModuleDataAppliers.cs:SidebarKinds", "RecordFilter.cs:WhereOperators", "RecordAggregate.cs:Functions", "RecordAggregate.cs:Derived", "RecordRanks.cs:WhereOperators",
-        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "RecordTypeKind.cs:FieldTypes", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
+        "RecordReadColumns.cs:Measures", "RecordRollups.cs:Measures", "RecordShownColumns.cs:Measures", "ModelWorkflowProvider.cs:Parts", "StepsRowProvider.cs:ReadHandlers", "RowsPipelineStages.cs:Names", "RowsPipelineStages.cs:ComputeFunctions", "RowsPipelineStages.cs:MeasureFunctions",
         "RowsPipelineStages.cs:WindowFunctions", "RowsPipelineSeries.cs:Measures", "RowsPipelineBatches.cs:Each", "RowsPipelineBatches.cs:Kept",
     };
 

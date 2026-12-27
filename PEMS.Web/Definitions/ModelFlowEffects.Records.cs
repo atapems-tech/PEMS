@@ -21,14 +21,14 @@ public static partial class ModelFlows
         var (services, db, type, id, _, _, invocation) = on;
         IReadOnlyDictionary<string, object?> record = on.Row;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
+        if (await registry.GetAsync(effect.Model, ct) is not { } target) return NotSetUp();
         if (effect.Each is { } each)   // one new record for each matched row of a model
         {
-            if (await registry.GetAsync(Str(each["model"]), ct) is not { IsModel: true } source) return NotSetUp();
+            if (await registry.GetAsync(Str(each["model"]), ct) is not { } source) return NotSetUp();
             var found = new List<object?>();
             var of = UpdateRecordsFilter(type, id, record, source, effect with { Where = each["where"] as JsonObject, Match = each["match"] as JsonObject },
                 invocation.UserName, found, invocation.Values);
-            var key = RecordSql.Sys(source, "id");
+            var key = RecordSql.Column(source, "id");
             var rows = await RecordDb.RowsAsync(db, $"SELECT TOP ({MaxUpdatedRecords + 1}) {key} FROM {RecordSql.Quoted(source.Key)}{of} ORDER BY {key};",
                 found, ["id"], ct);
             if (TooManyRecords(rows.Count) is { } many) return many;
@@ -69,7 +69,7 @@ public static partial class ModelFlows
             if (target.Field(name) is null || row.GetValueOrDefault(name) is not { } value) return null;
             same.Add($"{RecordSql.Column(target, name)} = {RecordDb.Param(parameters, value)}");
         }
-        var id = RecordSql.Sys(target, "id");
+        var id = RecordSql.Column(target, "id");
         var found = await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id} FROM {RecordSql.Quoted(target.Key)} WHERE {string.Join(" AND ", same)} ORDER BY {id};",
             parameters, ct);
         return found is null or DBNull ? null : await RecordFields.RowAsync(db, target, Convert.ToInt32(found, CultureInfo.InvariantCulture), ct);
@@ -115,7 +115,7 @@ public static partial class ModelFlows
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         foreach (var (model, parent, skip) in effect.Children)
         {
-            if (await registry.GetAsync(model, ct) is not { IsModel: true } child || child.Field(parent) is not { Type: "lookup" }) return NotSetUp();
+            if (await registry.GetAsync(model, ct) is not { } child || child.Field(parent) is not { Type: "lookup" }) return NotSetUp();
             var where = $" WHERE {RecordSql.Column(child, parent)} = @p0";
             var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(child.Key)}{where};", [id], ct),
                 CultureInfo.InvariantCulture);
@@ -123,7 +123,7 @@ public static partial class ModelFlows
             var names = RecordFields.All(child);
             var columns = string.Join(", ", names.Select(n => RecordSql.Column(child, n)));
             foreach (var source in await RecordDb.RowsAsync(db,
-                $"SELECT {columns} FROM {RecordSql.Quoted(child.Key)}{where} ORDER BY {RecordSql.Sys(child, "id")};", [id], names, ct))
+                $"SELECT {columns} FROM {RecordSql.Quoted(child.Key)}{where} ORDER BY {RecordSql.Column(child, "id")};", [id], names, ct))
             {
                 var childCopy = Copied(child, source);
                 // a copy does not carry what the child names in skip (a transmittal recipient's acknowledgement)
@@ -173,7 +173,7 @@ public static partial class ModelFlows
             var column = RecordSql.Column(target, theirs);
             filter.Add(value is null or DBNull ? column + " IS NULL" : column + " = " + filter.Param(value));
         }
-        if (effect.ExceptSelf && target.Key == type.Key) filter.Add(RecordSql.Sys(target, "id") + " <> " + filter.Param(id));
+        if (effect.ExceptSelf && target.Key == type.Key) filter.Add(RecordSql.Column(target, "id") + " <> " + filter.Param(id));
         return filter.Sql;
     }
 
@@ -192,14 +192,14 @@ public static partial class ModelFlows
         CancellationToken ct)
     {
         var (services, db, type, id, row, _, invocation) = on;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { IsModel: true } target) return NotSetUp();
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(effect.Model, ct) is not { } target) return NotSetUp();
         var parameters = new List<object?>();
         var where = UpdateRecordsFilter(type, id, row, target, effect, invocation.UserName, parameters, invocation.Values);
         var count = Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)}{where};", parameters, ct),
             CultureInfo.InvariantCulture);
         if (TooManyRecords(count) is { } tooMany) return tooMany;
         var (top, order) = FirstOrder(target, effect);   // first: { order, desc } keeps one row, the first in that order
-        var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)}{where} ORDER BY {order};",
+        var ids = (await RecordDb.RowsAsync(db, $"SELECT {top}{RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)}{where} ORDER BY {order};",
             parameters, ["id"], ct))
             .Select(r => Convert.ToInt32(r["id"], CultureInfo.InvariantCulture)).ToList();
         foreach (var matched in ids)

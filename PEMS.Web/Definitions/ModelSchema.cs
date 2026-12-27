@@ -163,52 +163,6 @@ public static partial class ModelSchemaApplier
     }
 
     /// <summary>
-    /// the record table a model takes over: its columns and whether it is already in the module's schema under its old name (a half move); null when there is
-    /// none to take (never there, already moved, or, when the model's table exists, empty). <see cref="LegacySource.Blocked"/>: the model's table exists and
-    /// both have rows, so nothing is moved.
-    /// </summary>
-    private sealed record LegacySource(IReadOnlyCollection<string> Columns, bool Transferred, bool Blocked = false);
-
-    private static async Task<LegacySource?> LegacySourceAsync(PEMSDbContext db, ModelTable model, ModelLegacy legacy, bool targetExists, CancellationToken ct)
-    {
-        var transferred = ModelSchemaPlanner.TransferredName(model.Module, legacy);
-        var columns = await ColumnsOfAsync(db, transferred, ct);
-        var table = transferred;
-        if (columns.Count == 0) { table = RecordSql.Quoted(legacy.RecordType); columns = await ColumnsOfAsync(db, table, ct); }
-        if (columns.Count == 0) return null;
-        var source = new LegacySource(columns, table == transferred);
-        if (!targetExists) return source;
-        // the model's table exists too: an empty one made over a half move gives way to the old rows; an empty old table (made again by the record schema) is
-        // left alone
-        if (!await HasRowsAsync(db, table, ct)) return null;
-        return await HasRowsAsync(db, ModelSql.Table(model.Module, model.Slug), ct) ? source with { Blocked = true } : source;
-    }
-
-    /// <summary>The columns of a table (a bracketed two-part name built from checked keys); empty when the table does not exist.</summary>
-    private static async Task<List<string>> ColumnsOfAsync(PEMSDbContext db, string table, CancellationToken ct)
-    {
-        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) == 0)
-            return [];
-        return (await RecordDb.RowsAsync(db, ModelSql.Columns.Replace("@table", "@p0"), [table], ["name", "type", "max", "precision", "scale"], ct))
-            .Select(r => (string)r["name"]!).ToList();
-    }
-
-    private static async Task<bool> HasRowsAsync(PEMSDbContext db, string table, CancellationToken ct)
-        => Convert.ToInt32(await RecordDb.ScalarAsync(db, $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {table}) THEN 1 ELSE 0 END;", [], ct),
-            CultureInfo.InvariantCulture) == 1;
-
-    /// <summary>Whether a row still waits for a choice fill; never when the value list's table is gone; always when the choice column is not there yet (a plan,
-    /// or just added).</summary>
-    private static async Task<bool> ChoicePendingAsync(PEMSDbContext db, ModelTable model, ModelLegacyChoice choice, ExistingTable existing,
-        CancellationToken ct)
-    {
-        if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [RecordSql.Quoted(choice.RecordType)], ct),
-            CultureInfo.InvariantCulture) == 0) return false;
-        if (!existing.Columns.ContainsKey(choice.Field)) return true;
-        return Convert.ToInt32(await RecordDb.ScalarAsync(db, ModelSchemaPlanner.ChoicePending(model, choice), [], ct), CultureInfo.InvariantCulture) == 1;
-    }
-
-    /// <summary>
     /// runs <paramref name="changes"/> as one: in a transaction of its own, or in the running one (a change set's, which fails as a whole). On a failure
     /// nothing of them stays: the ones that ran are rolled back and written to the ledger as failed. Returns whether all ran and how many were applied.
     /// </summary>

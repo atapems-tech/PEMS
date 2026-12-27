@@ -30,7 +30,7 @@ public static class RecordChoicesOf
         if (parameters.GetValueOrDefault(Model) is { Length: > 0 } modelKey && parameters.GetValueOrDefault(Field) is { Length: > 0 } fieldName)
         {
             var registry = services.GetRequiredService<RecordTypeRegistry>();
-            if (await registry.GetAsync(modelKey, ct) is { IsModel: true } model
+            if (await registry.GetAsync(modelKey, ct) is { } model
                 && await registry.GetAsync(parameters.GetValueOrDefault("recordType"), ct) is { } type
                 && Covers(model.Field(fieldName), type, own)
                     && await RecordAccess.CanReadAsync(services, model, roles, ct)) return (RecordAccess.EveryRow(type), true);

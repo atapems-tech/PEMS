@@ -133,7 +133,7 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { IsModel: true } type
+        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { } type
             && (await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, roles, ct)
                 || await RecordAccess.CanWriteAsync(services, type, type.EditPermission, roles, ct));
     }

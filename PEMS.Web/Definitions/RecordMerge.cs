@@ -136,7 +136,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (invocation.Parameters is not { } spec || await registry.GetAsync(Str(spec["recordType"]), ct) is not { IsModel: true } type)
+        if (invocation.Parameters is not { } spec || await registry.GetAsync(Str(spec["recordType"]), ct) is not { } type)
             return ActionOutcome.NotSetUp;
         if (!await RecordAccess.CanReadAsync(services, type, invocation.Roles, ct)) return ActionOutcome.NotPermitted;
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -147,7 +147,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
         var run = new Run(services, db, type, spec, invocation, head, permissions, ct);
 
         if (spec["log"] is not JsonObject log) return await run.MergeAsync(null);
-        if (await registry.GetAsync(Str(log["model"]), ct) is not { IsModel: true } logType) return ActionOutcome.NotSetUp;
+        if (await registry.GetAsync(Str(log["model"]), ct) is not { } logType) return ActionOutcome.NotSetUp;
         return await run.LoggedAsync(log, logType, Attempts);
     }
 
@@ -365,7 +365,7 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionH
 
         private async Task<ActionOutcome?> ChildAsync(JsonObject child, Dictionary<string, object?> roots, Dictionary<string, object?>? saved, RecordSets sets)
         {
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(child["model"]), ct) is not { IsModel: true } target
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(child["model"]), ct) is not { } target
                 || saved?.GetValueOrDefault("id") is not { } parent)
                 return ActionOutcome.NotSetUp;
             IEnumerable<Dictionary<string, object?>?> rows = [null];

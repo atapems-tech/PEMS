@@ -134,7 +134,7 @@ public static class RecordNotify
             if (member.Field(Str(first["order"])) is not { } by) return null;
             var down = On(first["desc"]);
             return ($"SELECT TOP (1) {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql} ORDER BY "
-                + $"{RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Sys(member, "id")};", parameters);
+                + $"{RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Column(member, "id")};", parameters);
         }
         return ($"SELECT DISTINCT {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql};", parameters);
     }

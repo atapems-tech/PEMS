@@ -116,7 +116,7 @@ public static partial class RecordRowAccess
         }
         if (name == Candidate)
         {
-            if (!On(value) || !type.IsModel)
+            if (!On(value))
                 errors.WrongType(at, "candidate is true: the user is a selected candidate of the record's open flow task (a model's rows only).");
             return true;
         }
@@ -195,7 +195,7 @@ public static partial class RecordRowAccess
         foreach (var rule in type.RowAccess ?? [])
         {
             if (rule.Where?[Exists] is not JsonObject e || e["entity"] is not null) continue;   // an entity membership is resolved when bound
-            var what = $"{(type.IsModel ? "model" : "record-type")} {type.Key}: rowAccess exists";
+            var what = $"model {type.Key}: rowAccess exists";
             var modelKey = Str(e["model"]) ?? "";
             if (!types.TryGetValue(modelKey, out var member))
             {

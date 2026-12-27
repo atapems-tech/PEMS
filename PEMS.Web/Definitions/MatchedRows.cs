@@ -23,7 +23,7 @@ internal static class MatchedRows
         if (!allRows) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
         narrow?.Invoke(filter);
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var selected = string.Concat(fields.Select(f => ", " + (hidden.Contains(f) ? "NULL" : RecordSql.Column(type, f))));
         var sql = $"SELECT TOP ({top.ToString(CultureInfo.InvariantCulture)}) {id}{selected} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY "
             + $"{order}{id};";

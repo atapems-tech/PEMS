@@ -58,8 +58,7 @@ public sealed class ModuleDataOnPublish(IServiceScopeFactory scopes,
     ILogger<ModuleDataOnPublish>? log = null) : PEMS.Application.Definitions.IDefinitionsChanged
 {
     /// <summary>The kinds whose published definitions the module-data appliers read.</summary>
-    public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "record-type",
-        "reference-data" };
+    public static readonly IReadOnlySet<string> ApplierKinds = new HashSet<string>(StringComparer.Ordinal) { "permission-set", "reference-data" };
 
     /// <summary>
     /// the kinds whose publish (or undo) runs the sidebar sync: a menu, and what the sidebar is made of besides: a module (its switch and its menu section), a

@@ -57,7 +57,7 @@ public static class RecordFollows
     /// <summary>The active rows of <paramref name="source"/> that no row of the model follows yet.</summary>
     internal static string MissingSql(RecordType type, RecordFollow follow, RecordType source, IReadOnlyList<string> fields)
     {
-        var id = RecordSql.Sys(source, "id");
+        var id = RecordSql.Column(source, "id");
         var active = RecordFields.Of(source, "is-active") is null ? "1 = 1" : RecordSql.Column(source, "is-active") + " = 1";
         var rows = $"SELECT {id} AS [id]{string.Concat(fields.Select((f, i) => $", {RecordSql.Column(source, f)} AS [v{i}]"))} FROM "
             + $"{RecordSql.Quoted(source.Key)} WHERE {active}";

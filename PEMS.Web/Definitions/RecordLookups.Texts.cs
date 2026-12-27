@@ -132,7 +132,7 @@ public static partial class RecordLookups
     {
         var p = ids.Cast<object?>().ToList();
         var visible = RecordRowAccess.AndCondition(target, roles, userName, p);
-        var id = RecordSql.Sys(target, "id");
+        var id = RecordSql.Column(target, "id");
         var columns = names.Select(n => IsPath(n) ? LookupTargets.Sql(target, n.Split('.')[0], n.Split('.')[1]) ?? "NULL"
             : RecordFields.Shown(target, n, culture)).Prepend(id);
         return ($"SELECT {string.Join(", ", columns)} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)}){visible};", p);
@@ -153,7 +153,7 @@ public static partial class RecordLookups
     private static async Task<HashSet<int>> ExistingAsync(PEMSDbContext db, RecordType target, IReadOnlyList<int> ids, CancellationToken ct)
     {
         if (ids.Count == 0) return [];
-        var id = RecordSql.Sys(target, "id");
+        var id = RecordSql.Column(target, "id");
         var found = await RecordDb.RowsAsync(db, $"SELECT {id} FROM {RecordSql.Quoted(target.Key)} WHERE {id} IN ({RecordDb.Marks(ids)});",
             ids.Cast<object?>().ToList(), ["id"], ct);
         return [.. found.Select(f => (int)f["id"]!)];

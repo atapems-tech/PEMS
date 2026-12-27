@@ -89,7 +89,7 @@ public static class RecordCascade
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         // a record type may point to a model, and a model to a record type
-        var pointing = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));
+        var pointing = await registry.ModelsAsync(ct);
         foreach (var other in pointing)
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name))))
                 if (await RecordDb.CountAsync(db,
@@ -115,7 +115,7 @@ public static class RecordCascade
                 || parent.Target != type.Key)
                 return false;
             var rows = await RecordDb.RowsAsync(db,
-                $"SELECT TOP ({(MaxChildRows + 1).ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(child, "id")} FROM {RecordSql.Quoted(child.Key)} "
+                $"SELECT TOP ({(MaxChildRows + 1).ToString(CultureInfo.InvariantCulture)}) {RecordSql.Column(child, "id")} FROM {RecordSql.Quoted(child.Key)} "
                 + $"WHERE {RecordSql.Column(child, parent.Name)} = @p0;", [id], ["id"], ct);
             if (rows.Count > MaxChildRows) return false;
             foreach (var row in rows)

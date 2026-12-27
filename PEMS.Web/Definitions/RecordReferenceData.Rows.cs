@@ -21,7 +21,7 @@ public static partial class RecordReferenceDataApplier
         var type = pending[0].Type;
         if (ModelAdoptions.TableOf(type.Key) is not { } table) return 0;
         var ids = (await RecordDb.RowsAsync(db,
-            $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, pending[0].KeyName)} FROM {RecordSql.Quoted(type.Key)} WHERE "
+            $"SELECT {RecordSql.Column(type, "id")}, {RecordSql.Column(type, pending[0].KeyName)} FROM {RecordSql.Quoted(type.Key)} WHERE "
             + $"{RecordSql.Column(type, pending[0].KeyName)} IS NOT NULL;", [], ["id", "key"], ct))
             .ToDictionary(r => Canon(r["key"])!, r => RecordDb.IdOf(r), StringComparer.Ordinal);
         var changed = 0;
@@ -52,9 +52,9 @@ public static partial class RecordReferenceDataApplier
     {
         if (options.RetireField is { } field)
             return UpdateAsync(db, type, keyName, key, new Dictionary<string, string?> { [field] = options.RetireValue }, ct);
-        return RecordAudit.UpdateAsync(db, type, $"{RecordSql.Sys(type, "isActive")} = 0{ModelAdoptions.Stamp(type, "N'system'")}",
+        return RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, "is-active")} = 0{ModelAdoptions.Stamp(type, "N'system'")}",
             $"{RecordSql.Column(type, keyName)} = @p0", [KeyValue(type, keyName, key)],
-            new Dictionary<string, object?>(StringComparer.Ordinal) { [RecordSql.SystemName(type, "isActive")] = false }, "system", ct);
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["is-active"] = false }, "system", ct);
     }
 
     private static async Task InsertAsync(PEMSDbContext db, RecordType type, string? keyName, ShippedRow row, IReadOnlyDictionary<string, string?>? extra,
@@ -75,14 +75,14 @@ public static partial class RecordReferenceDataApplier
         var parameters = new List<object?> { KeyValue(type, keyName!, row.Key) };
         var columns = new List<string> { RecordSql.Column(type, keyName!) };
         var values = new List<string> { "@p0" };
-        if (ModelAdoptions.HasSystem(type, "createdBy")) { columns.Add(RecordSql.Sys(type, "createdBy")); values.Add("N'system'"); }
+        if (ModelAdoptions.HasSystem(type, "created-by")) { columns.Add(RecordSql.Column(type, "created-by")); values.Add("N'system'"); }
         foreach (var (name, text) in all)
         {
             columns.Add(RecordSql.Column(type, name));
             values.Add(RecordDb.Param(parameters, Value(type, name, text)));
         }
         await RecordAudit.InsertAsync(db, type,
-            $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT INSERTED.{RecordSql.Sys(type, "id")} VALUES "
+            $"INSERT INTO {RecordSql.Quoted(type.Key)} ({string.Join(", ", columns)}) OUTPUT INSERTED.{RecordSql.Column(type, "id")} VALUES "
             + $"({string.Join(", ", values)});",
             parameters, ["id"], "system", ct);
     }
@@ -106,7 +106,7 @@ public static partial class RecordReferenceDataApplier
         if (sets.Count > 0)
             await RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Column(type, keyName)} = @p0", parameters, changes, "system", ct);
         if (side.Count > 0 && await RecordDb.ScalarAsync(db,
-            $"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, keyName)} = @p0;",
+            $"SELECT TOP (1) {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, keyName)} = @p0;",
             [KeyValue(type, keyName, key)], ct) is { } id)
             await RecordSideRows.WriteAsync(db, type, Convert.ToInt32(id, CultureInfo.InvariantCulture), side, "system", ct);
     }

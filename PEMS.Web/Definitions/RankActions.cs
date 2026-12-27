@@ -46,12 +46,12 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
             var held = spec.Scope.Select(s => RecordDb.Holds(Column(type, s), scope.GetValueOrDefault(s), parameters)).ToList();
             any.Add(held.Count == 0 ? "1 = 1" : "(" + string.Join(" AND ", held) + ")");
         }
-        foreach (var id in ids) any.Add($"{RecordSql.Sys(type, "id")} = {RecordDb.Param(parameters, id)}");
+        foreach (var id in ids) any.Add($"{RecordSql.Column(type, "id")} = {RecordDb.Param(parameters, id)}");
         if (any.Count == 0) return [];
         var names = new List<string> { "id", "rank", "active" };
         names.AddRange(spec.Scope);
         var active = spec.Active is { } a ? Column(type, a) : "1";
-        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {Column(type, field.Name)}, {active}{string.Concat(spec.Scope.Select(s => ", " + Column(type, s)))} "
+        var sql = $"SELECT {RecordSql.Column(type, "id")}, {Column(type, field.Name)}, {active}{string.Concat(spec.Scope.Select(s => ", " + Column(type, s)))} "
             + $"FROM {RecordSql.Quoted(type.Key)} WHERE {string.Join(" OR ", any)};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
         return rows.Select(r => new RankedRow(RecordDb.IdOf(r), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture),
@@ -70,7 +70,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         // a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
         var condition = spec.GateName is { } named ? RecordGates.Sql(type, named, userName, Param)
             : RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, userName, Param);
-        var found = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition};",
+        var found = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0 AND {condition};",
             parameters, ct) > 0;
         return spec.GateName is not null ? found : RecordRanks.Gate(true, spec, _ => found);
     }
@@ -84,7 +84,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         {
             foreach (var write in writes)
                 await RecordAudit.UpdateAsync(db, type, $"{Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")}",
-                    $"{RecordSql.Sys(type, "id")} = @p2",
+                    $"{RecordSql.Column(type, "id")} = @p2",
                     [write.Rank, PEMS.Application.Common.ActorName.Resolve(userName), write.Id],
                         new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = write.Rank }, userName, ct);
             return true;

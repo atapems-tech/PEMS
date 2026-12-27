@@ -43,8 +43,8 @@ public static class ModelSingletons
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(key, ct) is not { Singleton: true } type) return (false, null);
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return (true, null);   // no tables of models, so nobody has saved these settings
-        var sql = $"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "isActive")} = 1 ORDER BY "
-            + $"{RecordSql.Sys(type, "createdAtUtc")} DESC, {RecordSql.Sys(type, "id")} DESC;";
+        var sql = $"SELECT TOP (1) {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "is-active")} = 1 ORDER BY "
+            + $"{RecordSql.Column(type, "created-at")} DESC, {RecordSql.Column(type, "id")} DESC;";
         var id = await RecordDb.ScalarAsync(db, sql, [], ct);
         return (true, id is null or DBNull ? null : Convert.ToInt32(id, CultureInfo.InvariantCulture));
     }

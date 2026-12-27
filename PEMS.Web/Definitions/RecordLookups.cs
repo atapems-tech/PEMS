@@ -37,7 +37,7 @@ public static partial class RecordLookups
     /// and <c>target</c>.</summary>
     public static RecordField? SourceOf(RecordType type, JsonObject lookup)
         => Str(lookup["from"]) is { } from
-            ? new RecordField(from, "lookup", null, false, 18, 2, false, false, Str(lookup["target"]), null, null, null, null, null)
+            ? new RecordField(from, "lookup", Target: Str(lookup["target"]))
             : type.Field(Str(lookup["field"]));
 
     /// <summary>A label of a lookup: a field of the target record type, or a readable property of a platform entity such as Name.</summary>

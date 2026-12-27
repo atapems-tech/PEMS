@@ -195,7 +195,7 @@ public static class ModelAttachments
         CancellationToken ct)
     {
         var (type, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles, ct);
-        if (type is not { IsModel: true } || !may) return false;
+        if (type is not { } || !may) return false;
         var db = services.GetRequiredService<PEMSDbContext>();
         return IsThere(await RecordFields.RowAsync(db, type, id, ct)) && await RecordRowAccess.CanSeeAsync(db, type, id, roles, userName, ct);
     }
@@ -221,8 +221,8 @@ public static class ModelAttachments
     {
         if (access is null)
             return await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles,
-                ct) is ({ IsModel: true } read, true) ? read : null;
-        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(modelKey, ct) is { IsModel: true } type
+                ct) is ({ } read, true) ? read : null;
+        return await services.GetRequiredService<RecordTypeRegistry>().GetAsync(modelKey, ct) is { } type
             ? await RecordRowAccess.BindAsync(services, RecordRowAccess.With(type, access), roles, ct) : null;
     }
 
@@ -233,7 +233,7 @@ public static class ModelAttachments
     public static async Task<(bool Held, bool May)> HeldAsync(IServiceProvider services, ModelFileHolder holder, int id, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {
-        if (holder.Fields.Count == 0 || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(holder.Model, ct) is not { IsModel: true } type)
+        if (holder.Fields.Count == 0 || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(holder.Model, ct) is not { } type)
             return (false, false);
         var db = services.GetRequiredService<PEMSDbContext>();
         var holds = new JsonObject { [RecordRowAccess.Or] = new JsonArray(holder.Fields.Select(f => (JsonNode)new JsonObject { [f] = id }).ToArray()) };

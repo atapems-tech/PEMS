@@ -35,7 +35,7 @@ public static partial class RecordWrites
         var values = new List<string>();
         void Set(string column, string value) { columns.Add(column); values.Add(value); }
         // only where the table has it (an adopted table may not)
-        if (ModelAdoptions.HasSystem(type, "createdBy")) Set(RecordSql.Sys(type, "createdBy"), "@p0");
+        if (ModelAdoptions.HasSystem(type, "created-by")) Set(RecordSql.Column(type, "created-by"), "@p0");
         foreach (var (name, value) in writable)
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // a reference on an adopted table fills two columns
                 if (named.Add(column)) Set(column, RecordDb.Param(parameters, stored));
@@ -43,12 +43,12 @@ public static partial class RecordWrites
         if (type.Adopt is { Write: true })
         {
             // only the columns the table has
-            if (ModelAdoptions.HasSystem(type, "isActive") && !row.ContainsKey(RecordSql.SystemName(type, "isActive")))
-                Set(RecordSql.Sys(type, "isActive"), "1");
+            if (ModelAdoptions.HasSystem(type, "is-active") && !row.ContainsKey("is-active"))
+                Set(RecordSql.Column(type, "is-active"), "1");
             // local time, as the entity's own services
-            if (ModelAdoptions.HasSystem(type, "createdAtUtc")) Set(RecordSql.Sys(type, "createdAtUtc"), ModelAdoptions.Now(type));
+            if (ModelAdoptions.HasSystem(type, "created-at")) Set(RecordSql.Column(type, "created-at"), ModelAdoptions.Now(type));
         }
-        var output = "INSERTED." + RecordSql.Sys(type, "id");
+        var output = "INSERTED." + RecordSql.Column(type, "id");
         if (numbered is not null)
         {
             var prefix = tokens is null ? RecordNumbering.Prefix(numbered.Numbering!, Clock.Now)
@@ -81,7 +81,7 @@ public static partial class RecordWrites
         if (rows.Count == 0) return;
         // a customer's own definition of a work table may not have the newest field yet
         var names = rows[0].Keys.Where(n => RecordFields.Of(type, n) is not null).ToList();
-        var columns = string.Join(", ", names.Select(n => RecordSql.Column(type, n)).Prepend(RecordSql.Sys(type, "createdBy")));
+        var columns = string.Join(", ", names.Select(n => RecordSql.Column(type, n)).Prepend(RecordSql.Column(type, "created-by")));
         foreach (var part in rows.Chunk(2000 / names.Count))   // SQL Server takes at most 2100 parameters
         {
             var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName) };
@@ -194,7 +194,7 @@ public static partial class RecordWrites
             var scope = RecordRanks.ScopeOf(spec, row);
             var parameters = new List<object?>();
             var where = spec.Scope.Select(s => RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)).ToList();
-            var sql = $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field.Name)} FROM "
+            var sql = $"SELECT {RecordSql.Column(type, "id")}, {RecordSql.Column(type, field.Name)} FROM "
                 + $"{RecordSql.Quoted(type.Key)}{(where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where))};";
             var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "rank"], ct);
             var ranked = rows.Select(r => new RankedRow(RecordDb.IdOf(r), Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture), true, scope)).ToList();
@@ -223,8 +223,8 @@ public static partial class RecordWrites
         var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(userName), id };
         var sets = new List<string>();   // the change stamp, only the columns the table has
         // local time on an adopted table
-        if (ModelAdoptions.HasSystem(type, "updatedAtUtc")) sets.Add(RecordSql.Sys(type, "updatedAtUtc") + " = " + ModelAdoptions.Now(type));
-        if (ModelAdoptions.HasSystem(type, "updatedBy")) sets.Add(RecordSql.Sys(type, "updatedBy") + " = @p0");
+        if (ModelAdoptions.HasSystem(type, "updated-at")) sets.Add(RecordSql.Column(type, "updated-at") + " = " + ModelAdoptions.Now(type));
+        if (ModelAdoptions.HasSystem(type, "updated-by")) sets.Add(RecordSql.Column(type, "updated-by") + " = @p0");
         foreach (var (name, value) in changes.Where(c => c.Key != "id"))
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // a reference on an adopted table fills two columns
                 sets.Add($"{column} = {RecordDb.Param(parameters, stored)}");
@@ -233,10 +233,10 @@ public static partial class RecordWrites
             ? $" AND {versionColumn} = {RecordDb.Param(parameters, version)}" : "";
         // nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it
         if (sets.Count == 0)
-            return RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p1{still};", parameters,
+            return RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p1{still};", parameters,
                 ct);
         // with its audit row
-        return RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Sys(type, "id")} = @p1{still}", parameters, changes, userName, ct);
+        return RecordAudit.UpdateAsync(db, type, string.Join(", ", sets), $"{RecordSql.Column(type, "id")} = @p1{still}", parameters, changes, userName, ct);
     }
 
     /// <summary>The rollups of the parents of <paramref name="rows"/>. Never refuses (null).</summary>

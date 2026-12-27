@@ -49,7 +49,7 @@ public static class ModelViews
         CancellationToken ct)
     {
         var open = new HashSet<string>(StringComparer.Ordinal);
-        if (!type.IsModel || !RecordSql.IsModelKey(type.Key, out var module, out var model)) return open;
+        if (!RecordSql.IsModelKey(type.Key, out var module, out var model)) return open;
         foreach (var t in flow.Transitions.Where(t => !t.Retired))
         {
             if (t.Roles.Count > 0 && !t.Roles.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase))) continue;
@@ -202,7 +202,7 @@ public static class ModelViews
         string ownerValue, string culture, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         var (owned, may) = await RecordAccess.ReadGateAsync(services, new Dictionary<string, string?> { ["recordType"] = modelKey }, roles, ct);
-        if (owned is not { IsModel: true }) throw new GridQueryException("unknown model");
+        if (owned is null) throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         var parameters = await GridOfAsync(services, owned, null, ct);
         var rows = new List<Dictionary<string, object?>>();
@@ -254,8 +254,7 @@ public static class ModelViews
     /// adopts an entity's table the column its adoption maps as <c>row-version</c> (null when it maps none: the model offers no version).
     /// </summary>
     public static string? VersionColumnOf(RecordType type)
-        => type.Adopt is not null ? ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(ModelAdoptions.VersionSlug) : type.IsModel ? VersionColumn
-            : "[RowVersion]";
+        => type.Adopt is not null ? ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(ModelAdoptions.VersionSlug) : VersionColumn;
 
     /// <summary>A card that was changed since it was loaded (the text of the model workflow's own compare-and-swap).</summary>
     public static readonly TranslatableText Stale = RefusalTexts.Stale;
@@ -275,8 +274,8 @@ public static class ModelViews
     {
         var versions = new Dictionary<int, string?>();
         // an adopted table without a mapped version offers none
-        if (ids.Count == 0 || !type.IsModel || VersionColumnOf(type) is not { } versionColumn) return versions;
-        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} IN "
+        if (ids.Count == 0 || VersionColumnOf(type) is not { } versionColumn) return versions;
+        var sql = $"SELECT {RecordSql.Column(type, "id")}, {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} IN "
             + $"({RecordDb.Marks(ids)});";
         foreach (var row in await RecordDb.RowsAsync(db, sql, ids.Cast<object?>().ToList(), ["id", "version"], ct))
             if (RecordLookups.Id(row.GetValueOrDefault("id")) is { } id) versions[id] = Version(row.GetValueOrDefault("version"));
@@ -304,7 +303,7 @@ public static class ModelViews
         var (transition, refusal) = Pick(flow, row.GetValueOrDefault(field.Name), values.GetValueOrDefault("to")?.Trim());
         if (transition is null) return ActionOutcome.Refused(refusal ?? NotAllowed);
         var current = VersionColumnOf(type) is { } versionColumn   // an adopted table without a mapped version has none; a posted version is then stale
-            ? Version(await RecordDb.ScalarAsync(db, $"SELECT {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0;", [id],
+            ? Version(await RecordDb.ScalarAsync(db, $"SELECT {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0;", [id],
                 ct))
             : null;
         if (IsStale(values.GetValueOrDefault("version"), current)) return ActionOutcome.Refused(Stale);

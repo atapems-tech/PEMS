@@ -34,7 +34,7 @@ public sealed class ModelAdoptionSqlTests
         {
             await db.Database.OpenConnectionAsync();
             await using var command = db.Database.GetDbConnection().CreateCommand();
-            command.CommandText = $"SELECT {RecordSql.Column(type, "title")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = {meeting.ProjectId.ToString(CultureInfo.InvariantCulture)};";
+            command.CommandText = $"SELECT {RecordSql.Column(type, "title")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = {meeting.ProjectId.ToString(CultureInfo.InvariantCulture)};";
             Assert.Equal(meeting.ProjectName, (string?)await command.ExecuteScalarAsync());
         }
         finally
@@ -72,7 +72,7 @@ public sealed class ModelAdoptionSqlTests
             async Task<object?> Related(int id)
             {
                 await using var command = db.Database.GetDbConnection().CreateCommand();
-                command.CommandText = $"SELECT {RecordSql.Column(type, "related")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = {id.ToString(CultureInfo.InvariantCulture)};";
+                command.CommandText = $"SELECT {RecordSql.Column(type, "related")} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = {id.ToString(CultureInfo.InvariantCulture)};";
                 return await command.ExecuteScalarAsync();
             }
             Assert.Equal("desk.minute/5", await Related(minute.NotificationId));

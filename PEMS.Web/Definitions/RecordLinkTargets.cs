@@ -40,7 +40,7 @@ public static class RecordLinkTargets
             var known = 0;
             foreach (var part in ids.Chunk(Chunk))
                 known += await RecordDb.CountAsync(db,
-                    $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Sys(target, "id")} IN ({RecordDb.Marks(part)}){active};",
+                    $"SELECT COUNT(*) FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, "id")} IN ({RecordDb.Marks(part)}){active};",
                     part.Select(i => (object?)i).ToList(), ct);
             if (known != ids.Count) return new RecordRule("link-target", JsonSerializer.SerializeToNode(Unknown, PemsJson.Options), slug, null, []);
         }

@@ -29,7 +29,7 @@ public static partial class RecordAllocations
         var onHandColumn = ModelAdoptions.WriteColumn(model, onHandName, onHand).Column;
         var reservedColumn = ModelAdoptions.WriteColumn(model, reservedName, reserved).Column;
         var set = new List<string>();
-        var where = new List<string> { $"{RecordSql.Sys(model, "id")} = @p0" };
+        var where = new List<string> { $"{RecordSql.Column(model, "id")} = @p0" };
         if (onHandDelta != 0)
         {
             set.Add($"{onHandColumn} = {onHandColumn} + {P(onHandDelta)}");
@@ -173,7 +173,7 @@ public static partial class RecordAllocations
         if (lines.Rows.Any(line => condition.EvaluateCondition(new ExpressionContext(run.Context(line, null, null, null), Clock.Now)))) return null;
         if (row.GetValueOrDefault(statusField.Name) as string == to) return null;
         var (column, stored) = ModelAdoptions.WriteColumn(run.Type, statusField.Name, to);
-        await RecordAudit.UpdateAsync(run.Db, run.Type, $"{column} = @p0", $"{RecordSql.Sys(run.Type, "id")} = @p1", [stored, run.Id],
+        await RecordAudit.UpdateAsync(run.Db, run.Type, $"{column} = @p0", $"{RecordSql.Column(run.Type, "id")} = @p1", [stored, run.Id],
             new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = to }, run.Invocation.UserName, run.Ct);
         row[statusField.Name] = to;
         return null;

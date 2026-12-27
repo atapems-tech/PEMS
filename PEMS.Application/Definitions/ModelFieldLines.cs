@@ -49,15 +49,12 @@ public sealed class ModelFieldLines
     };
 
     private readonly Dictionary<string, JsonObject> _fields = new(StringComparer.Ordinal);
-    private readonly bool _slugs;
     private readonly string _record;
 
     public ModelFieldLines(JsonObject payload)
     {
         var head = payload[DefinitionSections.Model] as JsonObject;
-        var origin = head?["origin"] as JsonObject;
-        _slugs = Word(origin?["kind"]) != "record-type";
-        _record = !_slugs && Word(origin?["key"]) is { } old ? old : Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug
+        _record = Word(head?["module"]) is { } module && Word(head?["slug"]) is { } slug
             ? module + "." + slug : "";
         foreach (var field in (payload["fields"] as JsonArray ?? []).OfType<JsonObject>())
             if ((Word(field["slug"]) ?? Word(field["name"])) is { } name) _fields[name] = field;
@@ -133,12 +130,12 @@ public sealed class ModelFieldLines
 
     /// <summary>
     /// the field of <paramref name="record"/> a name in camel case stands for: <c>issueDate</c> is <c>issue-date</c>, and <c>supplierId</c> is the lookup
-    /// <c>supplier</c> when the record is this model (<see cref="Filled"/> the other way round). A record type from before the models keeps its own names.
+    /// <c>supplier</c> when the record is this model (<see cref="Filled"/> the other way round). An old record key keeps its names.
     /// </summary>
     private string SlugOf(string name, string? record)
     {
         var own = record == _record;
-        if (!name.Any(char.IsUpper) || record?.Contains('.', StringComparison.Ordinal) != true || own && !_slugs) return name;
+        if (!name.Any(char.IsUpper) || record?.Contains('.', StringComparison.Ordinal) != true) return name;
         var slug = string.Concat(name.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
         return own && !_fields.ContainsKey(slug) && slug.EndsWith("-id", StringComparison.Ordinal)
             && Word(_fields.GetValueOrDefault(slug[..^3])?["type"]) == "lookup" ? slug[..^3] : slug;
@@ -204,7 +201,7 @@ public sealed class ModelFieldLines
         var asked = new JsonObject();
         if (_record.Length == 0 || provider != "record" && provider?.StartsWith("record-", StringComparison.Ordinal) != true) return asked;
         asked["recordType"] = _record;
-        if (provider == "record") asked["fields"] = new JsonArray(_fields.Keys.Append(_slugs ? "is-active" : "isActive").Select(n => (JsonNode?)n).ToArray());
+        if (provider == "record") asked["fields"] = new JsonArray(_fields.Keys.Append("is-active").Select(n => (JsonNode?)n).ToArray());
         return asked;
     }
 

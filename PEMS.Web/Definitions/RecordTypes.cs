@@ -6,15 +6,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// The records of a module are a definition. A record type is a real table mod.{key} (the key with '-' as '_') with the system columns and one
-// column per field. The table is created and extended (additive only) at start by RecordSchemaApplier; rows are read by the record providers (record,
-// record-options, record-aggregate) and written by the record handlers (record.create, record.update, record.delete, record.toggle). No entity class, DbSet, EF
-// migration or catalog line is written for a module: what differs between modules is data.
-
-/// <summary>One field of a record type: a column of its table.</summary>
-public sealed record RecordField(string Name, string Type, int? MaxLength, bool Multiline, int Precision, int Scale, bool Required, bool Unique, string? Target,
-    string? List, string? Workflow,
-    JsonNode? Default, decimal? Min, decimal? Max)
+/// <summary>One field of a model: a column of its table.</summary>
+public sealed record RecordField(string Name, string Type, int? MaxLength = null, bool Multiline = false, int Precision = 18, int Scale = 2,
+    bool Required = false, bool Unique = false, string? Target = null, string? List = null, JsonNode? Default = null, decimal? Min = null, decimal? Max = null)
 {
     /// <summary>The title of the field (<c>{ "en", "fa" }</c>), as the definition gives it or the standard texts give its name.</summary>
     public JsonNode? Title { get; init; }
@@ -75,10 +69,6 @@ public sealed record RecordField(string Name, string Type, int? MaxLength, bool 
 
     /// <summary>A hint for the derived grid of the record type: the field is in the grid's search list (false = not searched).</summary>
     public bool Searchable { get; init; }
-
-    /// <summary>A hint for the derived grid of the record type: the grid's default sort, "asc" or "desc" (null = not the default sort; at most one field has
-    /// it).</summary>
-    public string? Sortable { get; init; }
 
     /// <summary>The SQL Server column type; every field column allows null (a column added later has no value in the old rows; required is the handlers'
     /// rule).</summary>
@@ -185,13 +175,11 @@ public sealed record RecordChoice(string Slug, string? En, string? Fa)
     public string Title(string? culture) => (culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa ?? En : En ?? Fa) ?? Slug;
 }
 
-/// <summary>A record type as the engines use it: its key, table, fields, title field and who may read and write it.</summary>
+/// <summary>A model as the record engine uses it: its key, fields, title field and who may read and write it.</summary>
 public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, string? TitleField, string? ReadPermission, string? CreatePermission,
     string? EditPermission, string? DeletePermission,
     IReadOnlyCollection<string>? ReadRoles, IReadOnlyCollection<string>? WriteRoles)
 {
-    public string Table => RecordSql.TableName(Key);
-
     /// <summary>The row access rules (null = the table-wide read and write roles only); see <see cref="RecordRowAccess"/>.</summary>
     public IReadOnlyList<RowAccessRule>? RowAccess { get; init; }
 
@@ -249,16 +237,8 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>The unique rules every write asks: those of no rule set.</summary>
     public IEnumerable<JsonObject> AlwaysUnique => (UniqueRules ?? []).Where(r => r[RecordRules.SetProperty] is null);
 
-    /// <summary>Defaults of the record type (field to value: a literal, "$now", "$utcnow" or "$user") for what a create leaves empty, after the action's own
-    /// defaults and before the field defaults.</summary>
-    public JsonObject? Defaults { get; init; }
-
-    /// <summary>
-    /// the module slug when this is a model of the redesign, read and written by the same engine: its key is the slug address <c>m.x</c>, its table
-    /// <c>[m].[x]</c>, its columns the field slugs and the system columns the slugs <c>id</c>, <c>is-active</c>, <c>created-at</c>, <c>created-by</c>,
-    /// <c>updated-at</c>, <c>updated-by</c>. Null for a record type of schema <c>mod</c>.
-    /// </summary>
-    public string? Module { get; init; }
+    /// <summary>The module slug of the key <c>module.model</c>.</summary>
+    public string Module => Key[..Key.IndexOf('.')];
 
     /// <summary>The verbs of a model any signed-in user may use without a permission (<see cref="ModelOpenAccess"/>); empty for a record type and most
     /// models.</summary>
@@ -286,23 +266,16 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     /// <summary>A model the engine keeps (<see cref="ModelSystemTables"/>): users only read it.</summary>
     public bool System { get; init; }
 
-    /// <summary>A model of the redesign (see <see cref="Module"/>).</summary>
-    public bool IsModel => Module is not null;
-
     /// <summary>The flow beside the record this copy is read for (<see cref="FlowPlace"/>), as <c>shop.order-approval</c>; null for the flow of the record's
     /// own status.</summary>
     public string? Beside { get; init; }
 
-    /// <summary>The address the tasks, votes and history of the record's flow are kept under: the flow beside it, the model's own key, or the flow the status
-    /// field names.</summary>
-    /// <remarks>See <see cref="StepsByRole"/> for who may take its steps.</remarks>
-    public string FlowKey => Beside ?? (IsModel ? Key : ModelFlow.StatusField(this)?.Workflow ?? Key);
+    /// <summary>The address the tasks, votes and history of the record's flow are kept under.</summary>
+    public string FlowKey => Beside ?? Key;
 
-    /// <summary>
-    /// whether the roles of a step alone decide who takes it, with the right it names: true for a record type and for a flow beside a record. A model has a
-    /// right for each of its own steps, and its row access hides a record from who may not take one.
-    /// </summary>
-    public bool StepsByRole => !IsModel || Beside is not null || NamesPermissions;
+    /// <summary>Whether the roles of a step alone decide who takes it, with the right it names: a flow beside a record, and a model that names its permissions
+    /// itself. Any other model has a right for each of its steps, and its row access hides a record from who may not take one.</summary>
+    public bool StepsByRole => Beside is not null || NamesPermissions;
 
     /// <summary>The names the fields had in the record type the model was converted from (slug to old name, <c>legacy.columns</c>): what was kept under them
     /// before is still understood.</summary>
@@ -336,16 +309,9 @@ public sealed record RecordType(string Key, IReadOnlyList<RecordField> Fields, s
     public IReadOnlySet<string> HiddenFrom(IReadOnlyCollection<string> roles)
         => Fields.Where(f => !f.CanRead(roles)).Select(f => f.Name).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>The Persian twin of a text field: the text field <c>{name}Fa</c> next to the text field <c>{name}</c> (English). The record engines show the
-    /// twin to a Persian reader when it is not empty; a shipped row that fills one fills both.</summary>
-    public RecordField? Twin(string? name)
-        // a model's text field names its twin (a slug never ends with "Fa"); a record type keeps the {name}Fa rule
-        => Field(name) is { Type: "text", TwinField: { } named } ? (Field(named) is { Type: "text" } namedTwin ? namedTwin : null)
-        : name is null || name.EndsWith("Fa", StringComparison.Ordinal) || Field(name) is not { Type: "text" }
-            || Field(name + "Fa") is not { Type: "text" } twin ? null : twin;
+    /// <summary>The Persian twin a text field names; a Persian reader sees it when it is not empty.</summary>
+    public RecordField? Twin(string? name) => Field(name) is { Type: "text", TwinField: { } named } && Field(named) is { Type: "text" } twin ? twin : null;
 
-    /// <summary>A name a definition may read: a field or a system column (by its camel-case name; By its slug for a model).</summary>
-    public bool Readable(string? name) => name is not null
-        && (Field(name) is not null || (IsModel ? RecordSql.ModelSystemColumns.Contains(name, StringComparer.Ordinal)
-        : RecordSql.SystemColumns.ContainsKey(name)));
+    /// <summary>A name a definition may read: a field or a system column.</summary>
+    public bool Readable(string? name) => name is not null && (Field(name) is not null || RecordSql.ModelSystemColumns.Contains(name, StringComparer.Ordinal));
 }

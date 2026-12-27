@@ -109,10 +109,10 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         // a definition writes fields and isActive only: the id, the record key and the stamps are the engine's
         var targets = ((p["map"] as JsonObject)?.Select(m => Str(m.Value) ?? "") ?? []).Concat((p["defaults"] as JsonObject)?.Select(d => d.Key) ?? []);
         // the engine writes a rollup; Is-active in a model
-        if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null))
+        if (targets.Any(t => (type.Field(t) is null && t != "is-active") || type.Field(t)?.Rollup is not null))
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         // the table has no active column
-        if (ModelAdoptions.LacksActive(type) && targets.Contains(RecordSql.SystemName(type, "isActive"), StringComparer.Ordinal))
+        if (ModelAdoptions.LacksActive(type) && targets.Contains("is-active", StringComparer.Ordinal))
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));   // users only read a system model
         if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct))
@@ -147,7 +147,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         {
             // a change of a model row keeps a field the form or the call does not carry (a screen that arranges a few fields, a PUT of some of them); a form
             // carries every field it declares
-            if (current is not null && type.IsModel && !invocation.Values.ContainsKey(formField)) continue;
+            if (current is not null && !invocation.Values.ContainsKey(formField)) continue;
             var field = RecordFields.Of(type, Str(target))!;
             var locked = type.Field(field.Name) is { } own && !own.CanWrite(invocation.Roles);
             if (locked && !invocation.Values.ContainsKey(formField)) continue;

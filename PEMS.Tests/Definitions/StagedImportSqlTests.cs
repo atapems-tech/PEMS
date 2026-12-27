@@ -14,7 +14,7 @@ using Xunit;
 namespace PEMS.Tests.Definitions;
 
 /// <summary>
-/// SCRUM-1305 (E2-A, IA3), heavy: the staged import v2 on SQL Server: stage, commit (one transaction), reject and discard of a throwaway record type, with the shared staged-import tables
+/// SCRUM-1305 (E2-A, IA3), heavy: the staged import v2 on SQL Server: stage, commit (one transaction), reject and discard of a throwaway model, with the shared staged-import tables
 /// brought up to the v2 fields. Written with the item, run after R17 (the runner leaves SQL classes out of the light tiers). Synthetic rows only.
 /// </summary>
 public sealed class StagedImportSqlTests
@@ -22,15 +22,15 @@ public sealed class StagedImportSqlTests
     private const string Tool = """
         { "titleField": "name",
           "fields": [
-            { "name": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
-            { "name": "name", "type": "text", "maxLength": 100, "required": true, "title": { "fa": "نام", "en": "Name" } },
-            { "name": "description", "type": "text", "maxLength": 200, "title": { "fa": "شرح", "en": "Description" } },
-            { "name": "type", "type": "text", "maxLength": 40, "title": { "fa": "نوع", "en": "Type" } },
-            { "name": "area", "type": "text", "maxLength": 40, "title": { "fa": "ناحیه", "en": "Area" } },
-            { "name": "pid", "type": "text", "maxLength": 40, "title": { "fa": "نقشه", "en": "Drawing" } },
-            { "name": "manufacturer", "type": "text", "maxLength": 100, "title": { "fa": "سازنده", "en": "Manufacturer" } },
-            { "name": "parentCode", "type": "text", "maxLength": 40, "title": { "fa": "کد والد", "en": "Parent code" } },
-            { "name": "parent", "type": "number", "title": { "fa": "والد", "en": "Parent" } } ] }
+            { "slug": "tag", "type": "text", "maxLength": 40, "title": { "fa": "برچسب", "en": "Tag" } },
+            { "slug": "name", "type": "text", "maxLength": 100, "required": true, "title": { "fa": "نام", "en": "Name" } },
+            { "slug": "description", "type": "text", "maxLength": 200, "title": { "fa": "شرح", "en": "Description" } },
+            { "slug": "type", "type": "text", "maxLength": 40, "title": { "fa": "نوع", "en": "Type" } },
+            { "slug": "area", "type": "text", "maxLength": 40, "title": { "fa": "ناحیه", "en": "Area" } },
+            { "slug": "pid", "type": "text", "maxLength": 40, "title": { "fa": "نقشه", "en": "Drawing" } },
+            { "slug": "manufacturer", "type": "text", "maxLength": 100, "title": { "fa": "سازنده", "en": "Manufacturer" } },
+            { "slug": "parent-code", "type": "text", "maxLength": 40, "title": { "fa": "کد والد", "en": "Parent code" } },
+            { "slug": "parent", "type": "number", "title": { "fa": "والد", "en": "Parent" } } ] }
         """;
 
     private const string Columns = """
@@ -57,7 +57,7 @@ public sealed class StagedImportSqlTests
     {
         await using var h = await StagedImportSqlHarness.StartAsync(Tool);
         var p = h.Profile(Columns + """
-            , "identityKey": ["tag"], "split": { "field": "tag", "separators": [","], "parent": { "tag": "{area}", "name": "{area}" }, "link": "parentCode" },
+            , "identityKey": ["tag"], "split": { "field": "tag", "separators": [","], "parent": { "tag": "{area}", "name": "{area}" }, "link": "parent-code" },
               "commit": { "parentKey": "parent" }
             """);
 
@@ -152,7 +152,7 @@ public sealed class StagedImportSqlTests
         await using var h = await StagedImportSqlHarness.StartAsync(Tool);
         var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
         var batch = await h.StageAsync(p, "Tag,Name\nT1,Same\nT2,Same\n");
-        await h.ExecuteAsync($"CREATE UNIQUE INDEX [UX_{h.Target.Replace('-', '_')}_name] ON {RecordSql.Quoted(h.Target)} ([name]);");   // the second insert fails in SQL
+        await h.ExecuteAsync($"CREATE UNIQUE INDEX [UX_qa_item_name] ON {RecordSql.Quoted(h.Target)} ([name]);");   // the second insert fails in SQL
 
         await Assert.ThrowsAnyAsync<Exception>(() => h.CommitAsync(p, batch));
 
@@ -197,8 +197,8 @@ public sealed class StagedImportSqlTests
     public async Task The_avl_commit_writes_the_same_rows_through_RecordWrites()
     {
         // SCRUM-1305 (IA6): the commit writes through the record write pipeline of a form: the field default and the unique field apply, and a refused row is skipped and counted
-        var tool = Tool.Replace("""{ "name": "name", "type": "text", "maxLength": 100, "required": true,""", """{ "name": "name", "type": "text", "maxLength": 100, "required": true, "unique": true,""", StringComparison.Ordinal)
-            .Replace("""{ "name": "type", "type": "text", "maxLength": 40,""", """{ "name": "type", "type": "text", "maxLength": 40, "default": "General",""", StringComparison.Ordinal);
+        var tool = Tool.Replace("""{ "slug": "name", "type": "text", "maxLength": 100, "required": true,""", """{ "slug": "name", "type": "text", "maxLength": 100, "required": true, "unique": true,""", StringComparison.Ordinal)
+            .Replace("""{ "slug": "type", "type": "text", "maxLength": 40,""", """{ "slug": "type", "type": "text", "maxLength": 40, "default": "General",""", StringComparison.Ordinal);
         await using var h = await StagedImportSqlHarness.StartAsync(tool);
         var p = h.Profile(Columns + """, "identityKey": ["tag"] """);
         var batch = await h.StageAsync(p, "Tag,Name\nT1,Same\nT2,Same\nT3,Other\n");
@@ -224,7 +224,8 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
     private readonly List<PublishedDefinition> _definitions = [];
     private readonly ServiceProvider _provider;
 
-    public string Target { get; } = "qa-import-" + Guid.NewGuid().ToString("N")[..10];
+    private string Module { get; } = "qa-" + Guid.NewGuid().ToString("N")[..10];
+    public string Target => Module + ".item";
     public IServiceScopeFactory Scopes => _provider.GetRequiredService<IServiceScopeFactory>();
 
     private sealed class Store(List<PublishedDefinition> definitions) : IDefinitionStore
@@ -276,10 +277,9 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         var h = new StagedImportSqlHarness();
         foreach (var shipped in new[] { Batches, Rows })
             h._definitions.Add(new PublishedDefinition("model", shipped, "core", 1, PEMS.Tests.TestSupport.ShippedDefinitions.Load("model", shipped)["payload"]!.ToJsonString(), "h-" + shipped));
-        h._definitions.Add(new PublishedDefinition("record-type", h.Target, "core", 1, targetPayload, "h-target"));
+        h._definitions.Add(new PublishedDefinition("model", h.Target, "core", 1, targetPayload, "h-target"));
         using var scope = h.Scopes.CreateScope();
-        await RecordSchemaApplier.ApplyAsync(scope.ServiceProvider);   // makes the target table
-        foreach (var module in new[] { "admin", "core" })   // the ledger, then the staged-import tables (an old one is moved, as at a start)
+        foreach (var module in new[] { "admin", "core", h.Module })   // the ledger, the staged-import tables (an old one is moved, as at a start), the target
             Assert.Empty(await ModelSchemaApplier.ApplyModuleAsync(scope.ServiceProvider, module, "tester"));
         return h;
     }
@@ -319,11 +319,11 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
         var texts = string.Join(", ", values.Select((_, i) => "{" + i.ToString(System.Globalization.CultureInfo.InvariantCulture) + "}"));
         using var scope = Scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
-        await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted(Target)} ({columns}, [CreatedAtUtc], [CreatedBy]) VALUES ({texts}, SYSUTCDATETIME(), 'tester');",
+        await db.Database.ExecuteSqlRawAsync($"INSERT INTO {RecordSql.Quoted(Target)} ({columns}, [created-at], [created-by]) VALUES ({texts}, SYSUTCDATETIME(), 'tester');",
             values.Select(v => (object)(v.Value ?? (object)DBNull.Value)).ToArray());
     }
 
-    private RecordType Type => RecordTypeKind.Parse(Target, (string)_definitions.Single(d => d.Key == Target).PayloadJson);
+    private RecordType Type => ModelRecords.Parse(Module, "item", (string)_definitions.Single(d => d.Key == Target).PayloadJson);
 
     public async Task ExecuteAsync(string sql)
     {
@@ -333,7 +333,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
 
     /// <summary>The values of one column of the target, in the order of the rows.</summary>
     public Task<IReadOnlyList<string?>> ColumnAsync(string field)
-        => TextsAsync($"SELECT CAST({RecordSql.Column(Type, field)} AS nvarchar(400)) FROM {RecordSql.Quoted(Target)} ORDER BY [Id];");
+        => TextsAsync($"SELECT CAST({RecordSql.Column(Type, field)} AS nvarchar(400)) FROM {RecordSql.Quoted(Target)} ORDER BY [id];");
 
     /// <summary>One value of a staged row field, in row order, for the rows of <paramref name="batch"/>.</summary>
     public Task<IReadOnlyList<string?>> StagedAsync(string batch, string field)
@@ -366,6 +366,7 @@ internal sealed class StagedImportSqlHarness : IAsyncDisposable
             await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(Rows)} WHERE [batch] IN ({batches});", Target);
             await db.Database.ExecuteSqlRawAsync($"DELETE FROM {RecordSql.Quoted(Batches)} WHERE [target-record-type] = {{0}};", Target);
             await db.Database.ExecuteSqlRawAsync($"DROP TABLE IF EXISTS {RecordSql.Quoted(Target)};");
+            await db.Database.ExecuteSqlRawAsync($"IF SCHEMA_ID(N'{Module}') IS NOT NULL EXEC(N'DROP SCHEMA {ModelSql.Name(Module)}');");
         }
         await _provider.DisposeAsync();
     }

@@ -55,7 +55,7 @@ public static partial class RecordWrites
         Rank when type.Fields.Any(f => f.Rank is not null) => [Rank],
         Index when type.Index is not null => [Index],   // the knowledge-base entry of the written row, last (the row is written and its rollups are done)
         Scheme when RecordNumberScheme.Any(type) => [Scheme],   // the number of an admin scheme of a named document type, before required
-        Numbering when type.IsModel && type.Fields.Any(f => f.Numbering is not null) => [Numbering],   // an admin scheme, else the pattern's lookup tokens
+        Numbering when type.Fields.Any(f => f.Numbering is not null) => [Numbering],   // an admin scheme, else the pattern's lookup tokens
         _ => [],
     };
 
@@ -262,8 +262,6 @@ public static partial class RecordWrites
             else if (Str(v) == UserFullName) row[name] = fullName;
             else row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee, userId));
         }
-        foreach (var (name, v) in (type.Defaults ?? []).Where(d => !ModelAdoptions.Waits(type, d.Key) && Empty(d.Key)))
-            row[name] = Fitting(RecordValues.Default(RecordFields.Of(type, name)!, v, userName, employee));
         foreach (var f in type.Fields.Where(f => f.Default is not null && !ModelAdoptions.Waits(type, f.Name) && Empty(f.Name)))
             row[f.Name] = Fitting(RecordValues.Default(f, f.Default, userName, employee));
         return null;
@@ -297,7 +295,7 @@ public static partial class RecordWrites
     /// <summary>Whether a default of the create (the action's, the record type's or a field's) is <c>"$employee"</c>, so the employee of the user is read once,
     /// and only then.</summary>
     public static bool AsksEmployee(RecordType type, JsonObject? parameters)
-        => Asks(DefaultsOf(parameters), RecordValues.EmployeeDefault) || Asks(type.Defaults, RecordValues.EmployeeDefault)
+        => Asks(DefaultsOf(parameters), RecordValues.EmployeeDefault)
             || type.Fields.Any(f => Str(f.Default) == RecordValues.EmployeeDefault);
 
     /// <summary>The default <c>"$userFullName"</c> of an action: the full name of who does it (the user name when there is none), read only when a default asks

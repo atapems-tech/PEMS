@@ -1,5 +1,4 @@
 using System.Data.Common;
-using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Definitions;
@@ -9,10 +8,8 @@ using PEMS.Persistence.Initialization;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The schema of the record types: after the system definitions are shipped, every published record type gets its table in schema <c>mod</c> and every field
-/// its column. Additive only: a missing table is created, a missing column is added; a removed field stays, a changed type or size is reported and waits for
-/// the schema-change planner (#13). Nothing is ever dropped or altered. Then the data sources and actions that name a record type are checked against it, so a
-/// misspelled field is reported at start, not when a user opens the page.
+/// What the record engine needs of a database besides the tables of the models: the adopted tables and their views, and the check of what the data sources,
+/// actions, rules and rollups name, so a misspelled field is reported at start, not when a user opens the page.
 /// </summary>
 public static class RecordSchemaApplier
 {
@@ -22,44 +19,21 @@ public static class RecordSchemaApplier
         var db = services.GetRequiredService<PEMSDbContext>();
         var problems = new List<string>();
         if (!db.Database.IsSqlServer()) { log?.LogInformation("Record types: skipped, the database is not SQL Server."); return problems; }
-        var registry = new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>());
-        var types = await registry.AllAsync(ct);
-        // the models [m].[x] (their tables are the model schema applier's) join the rules and rollups checks
-        var models = await registry.ModelsAsync(ct);
-        var catalog = services.GetService<EntityCatalog>();
-        problems.AddRange(await ResolveAsync(db, models, catalog, ct));
-        if (types.Count == 0 && models.Count == 0) return problems;
-        var all = types.Concat(models).ToList();
+        var store = services.GetRequiredService<IDefinitionStore>();
+        var models = await new RecordTypeRegistry(store).ModelsAsync(ct);
+        problems.AddRange(await ResolveAsync(db, models, services.GetService<EntityCatalog>(), ct));
+        problems.AddRange(await OldRecordTypes.UnconvertedAsync(store, () => HiddenTypesAsync(db, ct), ct));
+        if (models.Count == 0) return problems;
         foreach (var adopted in models.Where(m => m.Adopt is not null)) await ViewAsync(db, adopted, problems, ct);
-        await RecordDb.ExecuteAsync(db, RecordSql.EnsureSchema, [], ct);
-        // the record types whose table a model took over (its legacy); a table of theirs that is gone (moved) is not made again, empty, while one is still
-        // published
-        var takenOver = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var d in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct))
-            if (ModelTable.From(d)?.Legacy is { } legacy) takenOver.TryAdd(legacy.RecordType, d.Key);
-        var created = 0;
-        var added = new List<(RecordType Type, RecordField Field)>();
-        foreach (var type in types)
-        {
-            try { if (await TableAsync(db, type, takenOver, added, problems, ct)) created++; }
-            catch (DbException ex) { problems.Add($"record-type {type.Key}: {ex.Message}"); }
-        }
-        // a data source or action may name a model m.x
-        problems.AddRange(await CheckUsagesAsync(services.GetRequiredService<IDefinitionStore>(), all, ct, () => HiddenTypesAsync(db, ct)));
-        // the settings and counted record types of the save rules exist and have the names the rules use
-        var typesByKey = all.ToDictionary(t => t.Key, StringComparer.Ordinal);   // a rule or rollup may name a model, a model's a record type
-        problems.AddRange(all.SelectMany(t => RecordRules.Problems(t, typesByKey)));
-        problems.AddRange(all.SelectMany(t => LookupTargets.Problems(t, typesByKey)));   // the labels and conditions of the lookups and link lists
-        problems.AddRange(all.SelectMany(t => RecordRowAccess.Problems(t, typesByKey)));   // the member models of exists
-        problems.AddRange(all.SelectMany(t => RecordTrees.Problems(t)));   // a tree lookup points to its own model
-        // the child record types of the rollup fields exist and point back; a rollup column just added is worked out for the rows the table has
-        problems.AddRange(all.SelectMany(t => RecordRollups.Problems(t, typesByKey)));
-        foreach (var rollups in added.Where(a => a.Field.Rollup is not null).GroupBy(a => a.Type))
-        {
-            try { await RecordRollups.RecomputeAsync(db, rollups.Key, rollups.Select(a => a.Field.Name).ToList(), typesByKey, ct); }
-            catch (DbException ex) { problems.Add($"record-type {rollups.Key.Key}: the rollup fields could not be worked out: {ex.Message}"); }
-        }
-        log?.LogInformation("Record types: {Types} read, {Created} tables created, {Added} columns added.", types.Count, created, added.Count);
+        problems.AddRange(await CheckUsagesAsync(store, models, ct, () => HiddenTypesAsync(db, ct)));
+        // the settings and counted models of the save rules exist and have the names the rules use
+        var typesByKey = models.ToDictionary(t => t.Key, StringComparer.Ordinal);
+        problems.AddRange(models.SelectMany(t => RecordRules.Problems(t, typesByKey)));
+        problems.AddRange(models.SelectMany(t => LookupTargets.Problems(t, typesByKey)));   // the labels and conditions of the lookups and link lists
+        problems.AddRange(models.SelectMany(t => RecordRowAccess.Problems(t, typesByKey)));   // the member models of exists
+        problems.AddRange(models.SelectMany(t => RecordTrees.Problems(t)));   // a tree lookup points to its own model
+        problems.AddRange(models.SelectMany(t => RecordRollups.Problems(t, typesByKey)));   // their child models exist and point back
+        log?.LogInformation("Record types: {Types} read.", models.Count);
         foreach (var p in problems) log?.Log(InstallNote.Is(p) ? LogLevel.Information : LogLevel.Error, "Record types: {Problem}", p);
         return problems;
     }
@@ -130,45 +104,12 @@ public static class RecordSchemaApplier
         catch (DbException ex) { problems.Add($"model {adopted.Key}: adopt: the view over the two tables could not be made: {ex.Message}"); }
     }
 
-    /// <summary>Makes the table of a record type (true), or adds the columns it does not have yet (told in <paramref name="added"/> one by one, so a later
-    /// failure loses none).</summary>
-    private static async Task<bool> TableAsync(PEMSDbContext db, RecordType type, Dictionary<string, string> takenOver,
-        List<(RecordType Type, RecordField Field)> added, List<string> problems, CancellationToken ct)
-    {
-        var table = $"{RecordSql.Schema}.{type.Table}";
-        if (await RecordDb.CountAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct) != 1)
-        {
-            if (takenOver.TryGetValue(type.Key, out var model))
-            {
-                problems.Add($"record-type {type.Key}: the model {model} took over its table; it is not made again. Retire the record type (its module now "
-                    + "runs on models).");
-                return false;
-            }
-            await RecordDb.ExecuteAsync(db, RecordSql.CreateTable(type), [], ct);
-            await RecordDb.ExecuteAsync(db, RecordSql.CreateRecordKeyIndex(type), [], ct);
-            return true;
-        }
-        static int Number(object? value) => Convert.ToInt32(value, CultureInfo.InvariantCulture);
-        var columns = await RecordDb.RowsAsync(db, RecordSql.Columns.Replace("@table", "@p0"), [table], ["name", "type", "max", "precision", "scale"], ct);
-        var declared = columns.ToDictionary(c => (string)c["name"]!,
-            c => RecordSql.Declared((string)c["type"]!, Number(c["max"]), Number(c["precision"]), Number(c["scale"])), StringComparer.OrdinalIgnoreCase);
-        foreach (var field in type.Fields)
-            if (!declared.TryGetValue(field.Name, out var existing))
-            {
-                await RecordDb.ExecuteAsync(db, RecordSql.AddColumn(type, field), [], ct);
-                added.Add((type, field));
-            }
-            else if (!string.Equals(existing, field.SqlType, StringComparison.OrdinalIgnoreCase))
-                problems.Add(InstallNote.Kept($"record-type {type.Key}: the column '{field.Name}' is {existing}, the definition says {field.SqlType}; it is "
-                    + "kept as it is until the schema-change planner moves it."));
-        return false;
-    }
-
     /// <summary>The old record types of every published model, those of a module that is switched off too, which the definition store does not show.</summary>
     private static async Task<IReadOnlySet<string>> HiddenTypesAsync(PEMSDbContext db, CancellationToken ct)
         => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null).Select(d => d.PublishedVersion!.PayloadJson)
             .ToListAsync(ct))
-            .Select(p => Str(JsonNode.Parse(p)?["model"]?["legacy"]?["recordType"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            .Select(p => JsonNode.Parse(p)?["model"]).Where(m => Str(m?["origin"]?["kind"]) != DerivedDataSources.RecordTypeKind)
+            .Select(m => Str(m?["legacy"]?["recordType"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
     /// <summary>The record names used by data sources and actions (steps included) that the record types do not have.</summary>
     /// <param name="hidden">The record types of models the store does not show (<see cref="HiddenTypesAsync"/>), asked when a name is unknown: what names one

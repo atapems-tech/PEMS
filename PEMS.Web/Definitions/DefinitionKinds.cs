@@ -29,7 +29,6 @@ public static class DefinitionKindExtensions
         // shipped reference data (lookups, templates, numbering) with an owner per list and per row
         services.AddSingleton<IDefinitionKind, PEMS.Application.Definitions.ReferenceDataKind>();
         // the records of a module as a definition (a real table in schema mod, created and extended at start)
-        services.AddSingleton<IDefinitionKind, RecordTypeKind>();
         // the permissions, roles and default grants of a module as a definition
         services.AddSingleton<IDefinitionKind, PermissionSetKind>();
         // the process of a module (the shipped workflow document as a definition)

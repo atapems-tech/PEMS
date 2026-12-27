@@ -24,7 +24,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
         var to = invocation.Values.GetValueOrDefault("to")?.Trim();
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
-        if (type is not { IsModel: true } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
+        if (type is not { } || await ModelFlows.ForAsync(scope.ServiceProvider, type, ct) is not { } flow) return true;
         var leading = flow.Transitions.Where(t => !t.Retired && string.Equals(t.To, to, StringComparison.Ordinal)).ToList();
         if (leading.Count == 0) return true;
         foreach (var transition in leading)
@@ -44,7 +44,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
     {
         using var scope = ActionScope.Open(scopes);
         var type = await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
-        if (type is not { IsModel: true }) return ActionOutcome.NotSetUp;
+        if (type is null) return ActionOutcome.NotSetUp;
         return await ModelViews.WorkflowMoveAsync(scope.ServiceProvider, type, invocation, ct);
     }
 }
@@ -176,7 +176,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHa
     public const string HandlerKey = "preview.pin";
 
     private static async Task<RecordType?> OwnerAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is { IsModel: true } type ? type
+        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is { } type ? type
             : null;
 
     /// <summary>Owner-edit, the write right of the record the file belongs to, the run's first check.</summary>
@@ -213,7 +213,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHa
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         IReadOnlyDictionary<string, object?>? postedFile = null, previewed = null;
         int? ownerId = null;
-        if (await registry.GetAsync(Str(file["model"]), ct) is { IsModel: true } fileType && RecordLookups.Id(values.GetValueOrDefault("fileId")) is { } fileId
+        if (await registry.GetAsync(Str(file["model"]), ct) is { } fileType && RecordLookups.Id(values.GetValueOrDefault("fileId")) is { } fileId
             && await RecordFields.RowAsync(db, fileType, fileId, ct) is { } fileRow
                 && await RecordRowAccess.CanSeeAsync(db, fileType, fileId, invocation.Roles, invocation.UserName, ct)
             && RecordLookups.Id(fileRow.GetValueOrDefault(Str(file["owner"]) ?? "")) is { } owner
@@ -227,7 +227,7 @@ public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHa
         }
         var (row, refusal) = ScreenViews.PinSave(view, postedFile, previewed, true, values);
         if (refusal is not null) return ActionOutcome.Refused(refusal);
-        if (await registry.GetAsync(Str(pins["model"]), ct) is not { IsModel: true } pinType) return ActionOutcome.NotSetUp;
+        if (await registry.GetAsync(Str(pins["model"]), ct) is not { } pinType) return ActionOutcome.NotSetUp;
         foreach (var (name, value) in row!.ToList())   // the posted text as the field's value (page, x, y as numbers)
             if (value is string text && RecordFields.Of(pinType, name) is { } field) row[name] = RecordValues.Convert(field, text, invocation.UserName);
         if (row.Values.Any(v => v is EntityJson.NotConvertible)) return ActionOutcome.Refused(RefusalTexts.NotValid);

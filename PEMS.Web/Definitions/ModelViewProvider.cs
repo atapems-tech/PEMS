@@ -64,7 +64,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // the gate MayAsync asks
-        var type = gated is { IsModel: true } ? gated : throw new GridQueryException("unknown model");
+        var type = gated is { } ? gated : throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         if (request.Parameters.GetValueOrDefault("view") == "attachments") return await AttachmentsAsync(services, type, request, ct);
         if (request.Parameters.GetValueOrDefault("view") == "preview") return await PreviewAsync(services, type, request, ct);

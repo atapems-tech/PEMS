@@ -212,7 +212,7 @@ public static class RecordGates
                 if (type.Field(r.On) is not { Type: "lookup", Target: { } targetKey } || type.RowBound?.Targets.GetValueOrDefault(targetKey) is not { } target
                     || target.Key == type.Key)
                     return "1 = 0";
-                return $"{RecordSql.Column(type, r.On)} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE "
+                return $"{RecordSql.Column(type, r.On)} IN (SELECT {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE "
                     + $"{Sql(target, r.Gate, userName, param, depth + 1)})";
             })) + ")");
         return all.Count == 0 ? "1 = 1" : string.Join(" AND ", all);
@@ -238,7 +238,7 @@ public static class RecordGates
                 return "1 = 0";
             var posted = values.GetValueOrDefault(r.On);
             if (posted is null or "") return "1 = 0";
-            return $"{param(posted)} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE "
+            return $"{param(posted)} IN (SELECT {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE "
                 + $"{Sql(target, r.Gate, userName, param, 1)})";
         }
         string Of(JsonObject v)
@@ -299,7 +299,7 @@ public static class RecordGates
         string Param(object? v) => RecordDb.Param(parameters, v);
         var condition = Sql(type, gateName, userName, Param);
         if (condition == "1 = 0") return allowed;
-        var key = RecordSql.Sys(type, "id");
+        var key = RecordSql.Column(type, "id");
         var sql = $"SELECT {key} FROM {RecordSql.Quoted(type.Key)} WHERE {key} IN "
             + $"({string.Join(", ", ids.Distinct().Select(i => i.ToString(CultureInfo.InvariantCulture)))}) AND {condition};";
         foreach (var row in await RecordDb.RowsAsync(db, sql, parameters, ["id"], ct))

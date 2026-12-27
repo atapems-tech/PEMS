@@ -165,7 +165,7 @@ public static class RecordCreateManySources
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
         await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var order = Str(source["sort"]) is { } sort ? $"{RecordSql.Column(type, sort.TrimStart('-'))}{(sort.StartsWith('-') ? " DESC" : "")}, {id}" : id;
         var rows = await RecordDb.RowsAsync(db,
             $"SELECT TOP ({take.ToString(CultureInfo.InvariantCulture)}) {Select(type, names, invocation.Roles)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} "
@@ -185,7 +185,7 @@ public static class RecordCreateManySources
                 var targetParameters = new List<object?>();
                 var targetFilter = new RecordFilter(target, targetParameters);
                 RecordRowAccess.Apply(targetFilter, target, invocation.Roles, invocation.UserName);
-                targetFilter.Add($"{RecordSql.Sys(target, "id")} IN ({string.Join(", ", ids.Select(i => targetFilter.Param(i)))})");
+                targetFilter.Add($"{RecordSql.Column(target, "id")} IN ({string.Join(", ", ids.Select(i => targetFilter.Param(i)))})");
                 foreach (var row in await RecordDb.RowsAsync(db,
                     $"SELECT {Select(target, targetNames, invocation.Roles)} FROM {RecordSql.Quoted(target.Key)}{targetFilter.Sql};", targetParameters,
                     targetNames, ct))

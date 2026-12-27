@@ -53,7 +53,7 @@ public static class StartDefinitions
 
     /// <summary>
     /// Each kind comes from its one owner (files or database), without the modules that are switched off. What is not stored is derived:
-    /// the options of a record type, and the list, detail, form, sources and actions of a model. A stored definition always wins.
+    /// the list, detail, form, sources and actions of a model. A stored definition always wins.
     /// </summary>
     private static IDefinitionStore StoreOf(IServiceProvider sp)
     {
@@ -66,7 +66,7 @@ public static class StartDefinitions
             });
         var switched = new ModuleSwitchDefinitionStore(routed, sp.GetRequiredService<ModuleSwitch>());
         return new DerivedModelStore(
-            new DerivedDataSourceStore(switched), ModelTexts.FromLocalizer(sp.GetRequiredService<IStringLocalizer<SharedResource>>()));
+            switched, ModelTexts.FromLocalizer(sp.GetRequiredService<IStringLocalizer<SharedResource>>()));
     }
 
     private static void AddDefinitionPipeline(this IServiceCollection services)

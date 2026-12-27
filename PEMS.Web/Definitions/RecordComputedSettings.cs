@@ -67,7 +67,7 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
     {
         var limit = RecordSql.Column(steps, upTo);
         return $"SELECT TOP (1) {string.Join(", ", RecordFields.All(steps).Select(n => RecordSql.Column(steps, n)))} FROM {RecordSql.Quoted(steps.Key)} "
-            + $"WHERE {RecordSql.Sys(steps, "isActive")} = 1 AND ({limit} IS NULL OR {limit} >= @p0) ORDER BY CASE WHEN {limit} IS NULL THEN 1 ELSE 0 END, "
-                + $"{limit}, {RecordSql.Sys(steps, "id")};";
+            + $"WHERE {RecordSql.Column(steps, "is-active")} = 1 AND ({limit} IS NULL OR {limit} >= @p0) ORDER BY CASE WHEN {limit} IS NULL THEN 1 ELSE 0 END, "
+                + $"{limit}, {RecordSql.Column(steps, "id")};";
     }
 }

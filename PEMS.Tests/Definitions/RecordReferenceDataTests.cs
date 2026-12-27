@@ -100,7 +100,6 @@ public sealed class RecordReferenceDataTests
               "unique": [ { "fields": [ "code" ], "message": { "fa": "این کد هست.", "en": "This code exists." } } ] }
             """);
         Assert.Equal("code", RecordReferenceDataApplier.KeyName(byRule, null));
-        Assert.Equal("recordKey", RecordReferenceDataApplier.KeyName(RecordTypeKind.Parse("tool-loans-tool-category", """{ "fields": [] }"""), null));
     }
 
     [Fact]
@@ -112,7 +111,7 @@ public sealed class RecordReferenceDataTests
         Assert.Null(RecordReferenceDataApplier.KeyName(note, null));
         Assert.Equal("record-key", RecordReferenceDataApplier.KeyName(note, "record-key"));
         Assert.Equal("record-key", RecordReferenceDataApplier.KeyName(ModelRecords.Parse("desk", "ticket", Ticket), "record-key"));
-        Assert.Equal("[record-key]", RecordSql.Sys(note, "recordKey"));
+        Assert.Equal("[record-key]", RecordSql.Column(note, "record-key"));
         Assert.True(note.Readable("record-key"));
     }
 

@@ -38,7 +38,7 @@ public static class RecordLabelTemplates
             || names.Any(n => RecordFields.Of(target, n) is not { IsText: true }) || names.Any(n => target.HiddenFrom(roles).Contains(n))) return null;
         string Value(int i) => "[v" + i.ToString(CultureInfo.InvariantCulture) + "]";
         var read = string.Join(", ", names.Select((n, i) => RecordFields.Shown(target, n, culture) + " AS " + Value(i)));
-        return $"(SELECT TOP (1) {Text(column.Label, n => "t." + Value(names.ToList().IndexOf(n)))} FROM (SELECT {RecordSql.Sys(target, "id")} AS [k], {read} "
+        return $"(SELECT TOP (1) {Text(column.Label, n => "t." + Value(names.ToList().IndexOf(n)))} FROM (SELECT {RecordSql.Column(target, "id")} AS [k], {read} "
             + $"FROM {RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {own})";
     }
 

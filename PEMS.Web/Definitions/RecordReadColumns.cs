@@ -42,7 +42,7 @@ public static partial class RecordReadColumns
     /// <summary><c>"parent": "id"</c> with <c>on</c>: the row the field <c>on</c> points to itself, counted under the where (1 when it holds, else
     /// 0).</summary>
     private const string Itself = "id";
-    private static string ParentColumn(RecordType child, string parent) => parent == Itself ? RecordSql.Sys(child, "id") : RecordSql.Column(child, parent);
+    private static string ParentColumn(RecordType child, string parent) => parent == Itself ? RecordSql.Column(child, "id") : RecordSql.Column(child, parent);
     private static readonly CatalogInputs CountProperties = CatalogInputs.Of("count");
 
     /// <summary>
@@ -100,7 +100,7 @@ public static partial class RecordReadColumns
         if (nodes is null) filter.Add(ids is null ? $"{parent} IS NOT NULL" : $"{parent} IN ({string.Join(", ", ids.Select(id => filter.Param(id)))})");
         // or the sum's expression
         var column = Str(count["field"]) is { } field ? RecordSql.Column(child, field) : RecordMeasureAction.SumSql(child, Str(count["expr"]));
-        var id = RecordSql.Sys(child, "id");
+        var id = RecordSql.Column(child, "id");
         var from = RecordSql.Quoted(child.Key) + filter.Sql;
         if (measure == Running)   // a row per row of the source: k is its own id
             return $"SELECT {id} AS [k], COALESCE(SUM({column}) OVER (PARTITION BY {parent} ORDER BY {id} ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), "
@@ -150,8 +150,8 @@ public static partial class RecordReadColumns
     {
         var filter = new RecordFilter(own, parameters);
         RecordRowAccess.Apply(filter, own, roles, userName);
-        filter.Add(RecordSql.Sys(own, "isActive") + " = 1");
-        return $"WITH [n] AS (SELECT {RecordSql.Sys(own, "id")} AS [id], {RecordSql.Column(own, tree)} AS [parent] FROM "
+        filter.Add(RecordSql.Column(own, "is-active") + " = 1");
+        return $"WITH [n] AS (SELECT {RecordSql.Column(own, "id")} AS [id], {RecordSql.Column(own, tree)} AS [parent] FROM "
             + $"{RecordSql.Quoted(own.Key)}{filter.Sql}), "
             + $"[t] AS (SELECT [id] AS [root], [id] AS [node], 0 AS [level] FROM [n] WHERE [id] IN ({string.Join(", ", ids.Select(id => filter.Param(id)))}) "
             + $"UNION ALL SELECT t.[root], n.[id], t.[level] + 1 FROM [t] t INNER JOIN [n] n ON n.[parent] = t.[node] WHERE t.[level] < "

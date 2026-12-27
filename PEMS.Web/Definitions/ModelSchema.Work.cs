@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 public static partial class ModelSchemaApplier
 {
     /// <summary>One run over the modules: what is planned, what was done and what went wrong. A plan (dry run) changes nothing.</summary>
-    private sealed class Work(IServiceProvider services, PEMSDbContext db, bool dryRun, CancellationToken ct)
+    private sealed partial class Work(IServiceProvider services, PEMSDbContext db, bool dryRun, CancellationToken ct)
     {
         private readonly List<string> _problems = [];
         private readonly List<SchemaChange> _planned = [];
@@ -73,41 +73,6 @@ public static partial class ModelSchemaApplier
             catch (DbException ex) { _problems.Add($"{where}: {ex.Message}"); return (false, default); }
         }
 
-        // a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a
-        // change set publishes the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it. Recovery: the
-        // move runs as one transaction (all or nothing); a move that stopped halfway before that (the table transferred but not renamed, an empty model table
-        // made over it, a column not renamed, a choice not filled) is finished the answer: whether the columns of the model may be planned now, and the table
-        // as it stands after the move
-        private async Task<(bool GoOn, ExistingTable? Existing)> MoveAsync(ModelTable model, ModelLegacy legacy, ExistingTable? existing, string where)
-        {
-            var (asked, source) = await ReadingAsync(where, () => LegacySourceAsync(db, model, legacy, existing is not null, ct));
-            if (!asked) return (false, existing);
-            if (source is { Blocked: true })
-                { _problems.Add($"{where}: both its table and the record table of {legacy.RecordType} have rows; the record table is not moved over it, merge "
-                    + "them by hand."); source = null; }
-            if (source is { Blocked: false })
-            {
-                var move = ModelSchemaPlanner.Move(model, source.Columns, source.Transferred, replaceEmpty: existing is not null);
-                _planned.AddRange(move);
-                if (dryRun) { _planned.AddRange(ModelSchemaPlanner.FillChoices(model)); return (false, existing); }
-                if (!await AllAsync(move, model))
-                { _problems.Add($"{where}: the table of {legacy.RecordType} was not moved (the move was rolled back as a whole); the model's table waits, the "
-                    + "move runs again at the next start."); return (false, existing); }
-                (asked, existing) = await ReadingAsync(where, () => ReadAsync(db, model, ct));
-                if (!asked) return (false, null);
-                if (existing is null)
-                    { _problems.Add($"{where}: the moved table of {legacy.RecordType} is not found; the model's table waits."); return (false, null); }
-            }
-            if (existing is null || ModelSchemaPlanner.Resume(model, existing) is not { Count: > 0 } resume) return (true, existing);
-            _planned.AddRange(resume);
-            if (dryRun) return (true, existing);
-            // the slugs are not added empty next to the columns that hold their data
-            if (!await AllAsync(resume, model))
-                { _problems.Add($"{where}: the columns of the moved table were not renamed; the columns the model adds wait for the next start.");
-                    return (false, existing); }
-            return await ReadingAsync(where, () => ReadAsync(db, model, ct));
-        }
-
         private async Task<bool> AllAsync(IReadOnlyList<SchemaChange> changes, ModelTable model)
         {
             var (ok, count) = await RunAllAsync(db, changes, model.Version, _ledger, _problems, ct);
@@ -139,29 +104,5 @@ public static partial class ModelSchemaApplier
             return true;
         }
 
-        // a choice fill runs while a row waits for it, not only right after the move, so a fill that failed is done at the next start
-        private async Task FillAsync(ModelTable model, ModelLegacyChoice choice, ExistingTable existing)
-        {
-            var fill = ModelSchemaPlanner.FillChoice(model, choice);
-            try { if (!await ChoicePendingAsync(db, model, choice, existing, ct)) return; }
-            catch (DbException ex) { _problems.Add($"{fill.Change} {fill.Target}: {ex.Message}"); return; }
-            _planned.Add(fill);
-            if (!dryRun && await ModelSchemaApplier.RunAsync(db, fill, model.Version, _ledger, _problems, ct)) _applied++;
-        }
-
-        // a value a customer added to the value list is kept in the rows (the engine keeps a choice a row holds); it is reported until it is one of the field's
-        // choices
-        private async Task ReportHeldAsync(ModelTable model, ModelLegacyChoice choice)
-        {
-            List<string> held;
-            try { held = (await RecordDb.RowsAsync(db, ModelSchemaPlanner.HeldChoices(model, choice), [], ["value"], ct))
-                .Select(r => Convert.ToString(r["value"], CultureInfo.InvariantCulture) ?? "").ToList(); }
-            catch (DbException) { return; }   // the choice column is not there yet: the next start tells
-            var choices = model.Fields.First(f => f.Slug == choice.Field).Choices;
-            if (held.Where(v => v.Length > 0 && !choices.Contains(v, StringComparer.Ordinal)).ToList() is { Count: > 0 } extra)
-                _problems.Add($"model {model.Module}.{model.Slug}: the field '{choice.Field}' holds values that are not among its choices: "
-                    + $"{string.Join(", ", extra)} (rows of the value list {choice.RecordType}, whose titles stay in {RecordSql.Quoted(choice.RecordType)}). "
-                    + "The rows keep them; add them as choices of the model in the model designer.");
-        }
     }
 }

@@ -30,7 +30,7 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
         if (await ValueAsync(name, _computed.Count, added: true) is not { Kind: not SqlKind.Nothing } value) return null;
         var type = value.Kind switch { SqlKind.Text => "text", SqlKind.YesNo => "bool", _ => "decimal" };
         return new(value.Kind is SqlKind.Number or SqlKind.Whole ? $"ROUND({value.Sql}, 6)"
-            : value.Sql, new RecordField(name, type, null, false, 28, 6, false, false, null, null, null, null, null, null));
+            : value.Sql, new RecordField(name, type, Precision: 28, Scale: 6));
     }
 
     // what the row holds under a name when the computed column number `before` is worked out: the last computed column before it, else a label, else what the

@@ -76,7 +76,7 @@ public sealed class ComputedColumnsInDatabaseTests
         var parameters = ShippedDefinitions.Load("data-source", source)["payload"]!["parameters"]!;
         var columns = new RecordComputedSql(new Dictionary<string, string?> { ["computed"] = parameters["computed"]!.ToJsonString() }, "fa", name => Task.FromResult<(string, SqlKind)?>(name switch
         {
-            "planned-date" or "actual-date" => RecordComputedSql.Field(new RecordField(name, "date", null, false, 18, 2, false, false, null, null, null, null, null, null), "[" + name + "]"),
+            "planned-date" or "actual-date" => RecordComputedSql.Field(new RecordField(name, "date"), "[" + name + "]"),
             "frozen" => ("[frozen]", SqlKind.YesNo), "status" or "disciplineName" => ("[" + name + "]", SqlKind.Text), _ => null,
         }), _ => Task.FromResult(new ExpressionContext(new Dictionary<string, object?>(), Now)));
         foreach (var name in names) Assert.NotNull(await columns.OfAsync(name));

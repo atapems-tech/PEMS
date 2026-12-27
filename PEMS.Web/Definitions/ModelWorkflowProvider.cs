@@ -107,7 +107,7 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
             var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
             if (bytes is null || column is null
                 || Convert.ToInt32(await RecordDb.ScalarAsync(db,
-                    $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {column} = @p1;", [id, bytes], ct),
+                    $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0 AND {column} = @p1;", [id, bytes], ct),
                     CultureInfo.InvariantCulture) == 0)
                 return ActionOutcome.Refused(stale);
         }

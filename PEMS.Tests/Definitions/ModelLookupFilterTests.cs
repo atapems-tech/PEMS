@@ -141,22 +141,4 @@ public sealed class ModelLookupFilterTests
         Assert.Null(await store.GetPublishedAsync("data-source", "desk.approach.options-grid"));
         Assert.Null(await store.GetPublishedAsync("data-source", "desk.ticket.options-grid"));
     }
-
-    [Fact]
-    public async Task A_record_type_form_with_dependsOn_is_unchanged()
-    {
-        // a record type has no filter: its fields and rules read as before, and a stored form with dependsOn is served as it is
-        const string project = """
-            { "fields": [ { "name": "approach", "type": "text", "title": { "fa": "رویکرد", "en": "Approach" } },
-                          { "name": "stageId", "type": "lookup", "target": "desk-stage", "title": { "fa": "مرحله", "en": "Stage" } } ] }
-            """;
-        Assert.Contains(new RecordTypeKind().Validate(project.Replace("\"target\": \"desk-stage\"", "\"target\": \"desk-stage\", \"filter\": { \"approach\": \"approach\" }", StringComparison.Ordinal), new DefinitionLimits()),
-            e => e.Code == "unknown-property");
-        var type = RecordTypeKind.Parse("desk-project", project);
-        Assert.Null(type.Field("stageId")!.Filter);
-        Assert.Null(type.Rules);
-        const string form = """{ "id": "desk-project", "fields": [ { "name": "stageId", "kind": "select", "optionsFrom": "desk-stage-options", "dependsOn": "approach", "dependsSource": "desk-stage-by-approach", "dependsArg": "approach" } ] }""";
-        var stored = new PublishedDefinition("form", "desk-project", "core", 1, form, "f1");
-        Assert.Same(stored, await new DerivedModelStore(new Store(stored)).GetPublishedAsync("form", "desk-project"));
-    }
 }

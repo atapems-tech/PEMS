@@ -45,10 +45,8 @@ class Model:
 
     def __init__(self, key: str, doc: dict):
         head = doc["payload"].get("model") or {}
-        origin = head.get("origin") or {}
-        self.record = (None if "model" not in doc["payload"] else origin["key"] if origin.get("kind") == "record-type" else f"{head['module']}.{head['slug']}"
+        self.record = (None if "model" not in doc["payload"] else f"{head['module']}.{head['slug']}"
             if head.get("module") and head.get("slug") else key)
-        self.slugs = origin.get("kind") != "record-type"
         self.fields = {f.get("slug") or f.get("name"): whole_field(f) for f in doc["payload"].get("fields") or []}
         self.payload = doc["payload"]
         self.lists = doc["payload"].get("list") or {}
@@ -58,7 +56,7 @@ class Model:
         if self.record is None:
             return {}
         rows = {"recordType": self.record} if provider == "record" or (provider or "").startswith("record-") else {}
-        return rows | {"fields": [*self.fields, "is-active" if self.slugs else "isActive"]} if provider == "record" else rows
+        return rows | {"fields": [*self.fields, "is-active"]} if provider == "record" else rows
 
     def names(self, key: str, rows: dict | None) -> dict:
         """The names besides the fields that a page may show: those of its own rows, else of the rows of its list."""
@@ -140,9 +138,9 @@ class Model:
 
     def slug_of(self, name: str, record: str | None) -> str:
         """The field of a record a name in camel case stands for: `issueDate` is `issue-date`, and `supplierId` is the lookup `supplier` of this model (`filled` the
-        other way round). A record type from before the models keeps its own names."""
+        other way round). An old record key keeps its names."""
         own = record == self.record
-        if name == name.lower() or "." not in (record or "") or own and not self.slugs:
+        if name == name.lower() or "." not in (record or ""):
             return name
         slug = re.sub("[A-Z]", lambda c: "-" + c[0].lower(), name)
         lookup = own and slug not in self.fields and slug.endswith("-id") and (self.fields.get(slug[:-3]) or {}).get("type") == "lookup"

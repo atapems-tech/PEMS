@@ -147,7 +147,7 @@ public static class RecordSearch
                 && (Str(n) is not { } name || RecordFields.Of(type, name) is null))
                 errors.UnknownField($"/search/{k}", $"search.{k} is a field of the record type.");
         // a model's hit opens its detail /m/x/{id} when url is left out
-        if (!RecordSearchTyped.OwnAddress(o, type) && (o["url"] is not null || !type.IsModel)
+        if (!RecordSearchTyped.OwnAddress(o, type) && o["url"] is not null
             && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
             || System.Text.RegularExpressions.Regex.IsMatch(url, @"^/\{(?!id\})[^|}]*\}")
             || !(url.Contains("{id}", StringComparison.Ordinal) || UrlFields(url).Any(f => RecordFields.Of(type, f) is not null))

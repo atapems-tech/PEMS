@@ -154,7 +154,7 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
     /// reader in <paramref name="culture"/> sees it (the Persian twin for a Persian reader). The target's columns are read inside their own select, so a column
     /// of the same name in both tables stays the row's.</summary>
     public static string LabelOrderSql(RecordType type, string lookup, RecordType target, string field, string? culture)
-        => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Sys(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM "
+        => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Column(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM "
             + $"{RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {RecordSql.Column(type, lookup)})";
 
     /// <summary>

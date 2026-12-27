@@ -109,7 +109,7 @@ public static class RecordLookupPaths
                     var p = chunk.Cast<object?>().ToList();
                     var inList = RecordDb.Marks(chunk);
                     var visible = RecordRowAccess.AndCondition(target, roles, userName, p);
-                    var id = RecordSql.Sys(target, "id");
+                    var id = RecordSql.Column(target, "id");
                     var sql = $"SELECT {id}, {RecordFields.Shown(target, label, culture)}, {RecordSql.Column(target, parent.Name)} FROM "
                         + $"{RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};";
                     foreach (var found in await RecordDb.RowsAsync(db, sql, p, ["id", "label", "parent"], ct))
@@ -134,7 +134,7 @@ public static class RecordLookupPaths
         string filterSql, List<object?> parameters,
         JsonNode path, string culture, int max, CancellationToken ct)
     {
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)}, {RecordFields.Shown(type, label, culture)}, "
             + $"{RecordSql.Column(type, parent.Name)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {id};";
         var read = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value", "label", "parent"], ct);
@@ -155,7 +155,7 @@ public static class RecordLookupPaths
         string label, string filterSql,
         List<object?> parameters, DataSourceRequest request, int max, CancellationToken ct)
     {
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
             + $"{RecordFields.Shown(type, label, request.Culture)}, {id};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value"], ct);

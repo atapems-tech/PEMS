@@ -40,7 +40,7 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var (type, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // the gate MayAsync asks
-        if (type is not { IsModel: true }) throw new PEMS.Application.Grids.GridQueryException("unknown model");
+        if (type is null) throw new PEMS.Application.Grids.GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         var spec = await ModelAttachments.SpecAsync(services, type.Key, ct)
             ?? throw new PEMS.Application.Grids.GridQueryException("the model declares no attachments");

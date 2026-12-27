@@ -78,12 +78,10 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
             var field = RecordFields.Of(type, name) ?? throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
             if (v is null) { Add(RecordSql.Column(type, name) + " IS NULL"); continue; }
             if (v is JsonObject operators) { Operators(name, operators); continue; }
-            if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsTypeKey(target) && Str(v) is { } rowKey
+            if (field.Type == "lookup" && field.Target is { } target && RecordSql.IsModel(target) && Str(v) is { } rowKey
                 && RecordLookups.Id(rowKey) is null && rowKey != "$user")
             {
-                // a model has the same two columns under its own names
-                var (id, key) = RecordSql.IsModel(target) ? ("id", "record-key") : ("Id", "RecordKey");
-                Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [{id}] FROM {RecordSql.Quoted(target)} WHERE [{key}] = {Param(rowKey)})");
+                Add($"{RecordSql.Column(type, name)} = (SELECT TOP (1) [id] FROM {RecordSql.Quoted(target)} WHERE [record-key] = {Param(rowKey)})");
                 continue;
             }
             var value = RecordValues.Convert(field, AsText(v)!, userName);

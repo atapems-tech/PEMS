@@ -276,7 +276,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         await filter.WhereAsync(services, fact["where"] as JsonObject, Value, request.UserName, ct);
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         if (count) return await RecordDb.CountAsync(db, $"SELECT COUNT(*){from};", parameters, ct);
-        var (id, desc) = (RecordSql.Sys(type, "id"), On(fact["desc"]) ? " DESC" : "");
+        var (id, desc) = (RecordSql.Column(type, "id"), On(fact["desc"]) ? " DESC" : "");
         var order = Str(fact["order"]) is { } by && RecordFields.Of(type, by) is not null ? $"{RecordSql.Column(type, by)}{desc}, {id}{desc}" : id + desc;
         if (RecordLookups.Id(await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id}{from} ORDER BY {order};", parameters, ct)) is not { } first
             || await RecordFields.RowAsync(db, type, first, ct) is not { } row)

@@ -71,9 +71,8 @@ public static class ModelRecords
         {
             var slug = Str(f["slug"]);
             var type = Str(f["type"]) ?? "text";
-            // a model's reference too
             if (!Slug.IsValid(slug) || Slug.IsReserved(SlugKinds.Field, slug!) || On(f["retired"])
-                || !(RecordTypeKind.FieldTypes.Contains(type) || type == ModelReferences.Type)) continue;
+                || !ModelDefinitionKind.Types.Contains(type)) continue;
             if (titles.TryAdd(slug!, f["title"])) fields.Add(Field(slug!, type, f));
         }
         KeepOwnFilters(fields, titles.Keys);
@@ -101,7 +100,6 @@ public static class ModelRecords
             OldNames = (legacy?.Columns ?? new Dictionary<string, string>()).DistinctBy(c => c.Value)
                 .ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal),
             ListPage = Str(root["listPage"]),   // where the conventional actions of its old key lead (ActionConventions)
-            Module = module,
             Adopt = FieldChange.Adoption(root),
             Singleton = ModelSingletons.IsSingleton(root),
             DetailPage = detailPage,
@@ -119,8 +117,7 @@ public static class ModelRecords
             Reminders = RecordReminders.Parse(root["reminders"], detail),
             Follows = RecordFollows.Parse(root["follows"]),
             Index = RecordIndex.Parse(root["index"], fields),
-            // the model's unique rules over several fields, read by the engine's unique check as a record type's
-            UniqueRules = RecordTypeKind.ParseUnique(root["unique"]),
+            UniqueRules = ModelDefinitionKind.ParseUnique(root["unique"]),
         }, root);   // the roles of a fixed access
     }
 
@@ -143,9 +140,7 @@ public static class ModelRecords
         var numbering = text ? Str(f["numbering"]) : null;
         var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            // unique
-            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"])
-                : null, null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
+            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
         {
             Title = ModelFieldLines.TitleOf(slug, f),
             Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))

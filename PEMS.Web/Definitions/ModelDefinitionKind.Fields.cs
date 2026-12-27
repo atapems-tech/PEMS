@@ -113,9 +113,8 @@ public sealed partial class ModelDefinitionKind
         }
         foreach (var access in new[] { "read", "write" }) errors.Expect(f[access], IsRoleNames, at + "/" + access, access + " is a list of role names.");
         if (type is not null) RecordRollups.Validate(f, type, at, errors);   // a total of child rows, as a record type's rollup field
-        // a field that is unique among the rows (true or false), and a numbered text field (not with a formula), as a record type's
-        RecordTypeKind.ValidateUniqueField(f, at, errors);
-        RecordTypeKind.ValidateNumbering(f, type, at, "formula", errors, tokens: true);   // a model's pattern may hold lookup tokens
+        errors.Expect(f["unique"], IsYesNo, $"{at}/unique", EngineBoth("record.uniqueTrueOrFalse"));
+        ValidateNumbering(f, type, at, errors);
     }
 
     private static bool IsRoleNames(JsonNode node) => node is JsonArray { Count: > 0 } roles && roles.All(r => Str(r) is { Length: > 0 and <= 256 });

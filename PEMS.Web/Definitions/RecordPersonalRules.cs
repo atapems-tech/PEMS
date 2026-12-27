@@ -107,7 +107,7 @@ public static class RecordPersonalRules
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (spec["rules"] is not JsonObject rules || await registry.GetAsync(Str(spec["model"]), ct) is not { IsModel: true } ruleType
+        if (spec["rules"] is not JsonObject rules || await registry.GetAsync(Str(spec["model"]), ct) is not { } ruleType
             || ruleType.Field(Str(rules["owner"])) is not { } owner) return;
         var people = await RecordNotify.FindAsync(services, db, type, id, record, (rules["to"] as JsonArray ?? []).OfType<JsonObject>(), ct);
         var bound = await RecordRowAccess.BindAsync(services, type, [], ct);
@@ -118,7 +118,7 @@ public static class RecordPersonalRules
             var mine = new RecordFilter(ruleType, parameters);
             mine.Fixed(spec["where"] as JsonObject, name);
             mine.Add($"{RecordSql.Column(ruleType, owner.Name)} = {mine.Param(personId)}");
-            var ruleId = RecordSql.Sys(ruleType, "id");
+            var ruleId = RecordSql.Column(ruleType, "id");
             var order = Str(rules["order"]) is { } by && ruleType.Field(by) is not null ? RecordSql.Column(ruleType, by) + ", " + ruleId : ruleId;
             var ids = (await RecordDb.RowsAsync(db, $"SELECT TOP ({MaxRules}) {ruleId} FROM {RecordSql.Quoted(ruleType.Key)}{mine.Sql} ORDER BY {order};",
                 parameters, ["id"], ct)).Select(r => RecordLookups.Id(r["id"])).OfType<int>().ToList();
@@ -128,7 +128,7 @@ public static class RecordPersonalRules
             var seenBy = new List<object?>();
             var seen = new RecordFilter(bound, seenBy);
             RecordRowAccess.Apply(seen, bound, [], name);
-            seen.Add($"{RecordSql.Sys(type, "id")} = {seen.Param(id)}");
+            seen.Add($"{RecordSql.Column(type, "id")} = {seen.Param(id)}");
             if (await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{seen.Sql};", seenBy, ct) == 0) continue;
 
             var person = await FlowUser.WithNameAsync(db, await FlowUser.OfAsync(db, name, [], ct), ct);

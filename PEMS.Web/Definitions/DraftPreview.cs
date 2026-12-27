@@ -28,7 +28,7 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
     IEnumerable<string> gridKeys,
     IEnumerable<string> optionKeys, Func<string, string, string?>? texts = null)
 {
-    private readonly IDefinitionStore _store = new DerivedModelStore(new DerivedDataSourceStore(new DraftedDefinitionStore(published, drafts)), texts,
+    private readonly IDefinitionStore _store = new DerivedModelStore(new DraftedDefinitionStore(published, drafts), texts,
         new DerivedModelStore.OfferCache());
     private readonly IReadOnlyCollection<PublishedDefinition> _given = drafts.All;
     private readonly List<string> _gridKeys = gridKeys.ToList();

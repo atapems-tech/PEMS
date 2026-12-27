@@ -159,7 +159,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
     /// <summary>Ruling 1: a never-started record whose initial status is responsible starts as record.create starts it, by its creator.</summary>
     private async Task StartAsync(Dictionary<string, object?> row, int id, string status, CancellationToken ct)
     {
-        var creator = row.GetValueOrDefault(RecordSql.SystemName(type, "createdBy")) as string;
+        var creator = row.GetValueOrDefault("created-by") as string;
         if (await ModelFlowActors.EmployeeOfAsync(db, creator, ct) is null)
         {
             _report.Unknown.Add($"record {id}: its creator '{creator}' has no employee to start the flow");
@@ -221,7 +221,7 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
     {
         var names = RecordFields.All(type);
         return await RecordDb.RowsAsync(db,
-            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Sys(type, "id")};",
+            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Column(type, "id")};",
             [], names, ct);
     }
 

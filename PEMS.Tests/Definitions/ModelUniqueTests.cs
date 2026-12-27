@@ -93,25 +93,4 @@ public sealed class ModelUniqueTests
         Assert.Empty(Check(WithRules("""[ { "fields": ["created-by", "code"] } ]""")));
         Assert.Equal(new[] { "created-by", "code" }, Names(Assert.Single(Parse(WithRules("""[ { "fields": ["created-by", "code"] } ]""")).UniqueRules!)["fields"]));
     }
-
-    [Fact]
-    public void A_record_type_reads_unique_as_before()
-    {
-        const string loan = """
-            { "fields": [
-                { "name": "code", "type": "text", "maxLength": 30, "unique": true, "title": { "fa": "کد", "en": "Code" } },
-                { "name": "toolName", "type": "text", "maxLength": 100, "title": { "fa": "ابزار", "en": "Tool" } } ],
-              "unique": [ { "fields": ["toolName", "createdBy"], "ignoreEmpty": false, "message": { "fa": "تکراری", "en": "Exists" } } ] }
-            """;
-        Assert.Empty(new RecordTypeKind().Validate(loan, new DefinitionLimits()));
-        var type = RecordTypeKind.Parse("desk-loan", loan);
-        Assert.True(type.Field("code")!.Unique);
-        var rule = Assert.Single(type.UniqueRules!);
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse("""{ "fields": ["toolName", "createdBy"], "ignoreEmpty": false, "message": { "fa": "تکراری", "en": "Exists" } }"""), rule));
-        var bad = new RecordTypeKind().Validate(loan.Replace("\"createdBy\"", "\"nope\"", StringComparison.Ordinal), new DefinitionLimits());
-        var error = Assert.Single(bad, e => e.Pointer == "/unique/0/fields");
-        Assert.Equal("unknown-field", error.Code);
-        Assert.Contains("of the record type", error.Message, StringComparison.Ordinal);
-        Assert.Contains(new RecordTypeKind().Validate(loan.Replace("\"unique\": true", "\"unique\": \"yes\"", StringComparison.Ordinal), new DefinitionLimits()), e => e.Pointer == "/fields/0/unique" && e.Code == "wrong-type");
-    }
 }

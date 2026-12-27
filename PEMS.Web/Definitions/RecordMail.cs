@@ -201,7 +201,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
         await filter.WhereAsync(services, where, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         // only rows that wait: a sent, failed or skipped row is never queued by a where that is too wide
         filter.Add(RecordSql.Column(type, spec.Status) + " = " + filter.Param(spec.Queued));
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var rows = await RecordDb.RowsAsync(db,
             $"SELECT TOP ({(MaxRows + 1).ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {id};",
             parameters, ["id"], ct);

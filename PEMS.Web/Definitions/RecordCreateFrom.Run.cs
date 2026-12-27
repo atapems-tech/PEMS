@@ -42,7 +42,7 @@ public sealed partial class RecordCreateFromAction
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-        filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
+        filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         // the where is prepared, so it may hold a value of the step (param:name), exists / notExists and paths
         await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         foreach (var (name, valueName) in source["match"] as JsonObject ?? [])
@@ -56,7 +56,7 @@ public sealed partial class RecordCreateFromAction
         var names = RecordCreateFromValues.Has(p) ? type.Fields.Select(f => f.Name).Prepend("id").ToList()
             : ((JsonObject)p["map"]!).Select(m => m.Key).Distinct(StringComparer.Ordinal).ToList();
         var limit = Limit(p);
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var order = Str(source["order"]) is { } o ? RecordSql.Column(type, o) + ", " + id : id;
         var columns = string.Join(", ", names.Select(n => n == "id" ? id : RecordSql.Column(type, n)));
         var sql = $"SELECT TOP ({(limit + 1).ToString(CultureInfo.InvariantCulture)}) {columns} "

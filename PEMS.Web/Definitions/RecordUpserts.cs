@@ -76,8 +76,8 @@ public static class RecordUpserts
         var fixedWhere = where is null ? null : RecordRowAccess.WhereCondition(type, where, null, v => RecordDb.Param(parameters, v));   // keyWhere
         var conditions = key.Select(k => RecordDb.Holds(RecordSql.Column(type, k), values.GetValueOrDefault(k), parameters))
             .Concat(fixedWhere is null ? [] : [fixedWhere]);
-        return ($"SELECT TOP (1) {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE "
-            + $"{string.Join(" AND ", conditions)} ORDER BY {RecordSql.Sys(type, "id")};", parameters);
+        return ($"SELECT TOP (1) {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE "
+            + $"{string.Join(" AND ", conditions)} ORDER BY {RecordSql.Column(type, "id")};", parameters);
     }
 
     /// <summary>The key values of the post: each key field's posted value through <c>map</c>, converted as the write converts it; null when a key field is not
@@ -323,7 +323,7 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
         RecordFilter filter, List<object?> parameters)
     {
         if (!filter.Match(p["match"] as JsonObject, values, userName)) return null;
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var desc = On(p["desc"]) ? " DESC" : "";
         var order = RecordReadPick.Order(type, p, desc.Length > 0) is { } byExpression ? byExpression : Str(p["order"]) is { } o
             && RecordFields.Of(type, o) is not null ? $"{RecordSql.Column(type, o)}{desc}, {id}{desc}" : id + desc;

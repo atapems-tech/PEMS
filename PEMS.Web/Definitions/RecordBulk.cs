@@ -203,9 +203,9 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
                 var parameters = new List<object?>();
                 var filter = new RecordFilter(type, parameters);
                 RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
-                filter.Add($"{RecordSql.Sys(type, "id")} IN ({string.Join(", ", failed.Select(i => i.ToString(CultureInfo.InvariantCulture)))})");
+                filter.Add($"{RecordSql.Column(type, "id")} IN ({string.Join(", ", failed.Select(i => i.ToString(CultureInfo.InvariantCulture)))})");
                 foreach (var row in await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
-                    $"SELECT {RecordSql.Sys(type, "id")}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters,
+                    $"SELECT {RecordSql.Column(type, "id")}, {RecordSql.Column(type, field.Name)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql};", parameters,
                     ["id", "label"], ct))
                     if (RecordLookups.Id(row["id"]) is { } id && EntityJson.Show(RecordValues.Shown(row["label"])) is { Length: > 0 } text) names[id] = text;
             }

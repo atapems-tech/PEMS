@@ -145,7 +145,7 @@ internal sealed class RecordGridRead
         if (Text("gate") is { } gate) _filter.Add(RecordGates.Sql(_type, gate, _request.UserName, _filter.Param));
         // "inactiveParam": the rows are the active ones, unless the request's parameter of that name (the url filter "f.name=true", or the query) says "true"
         if (Text("inactiveParam") is { Length: > 0 } inactive && !string.Equals(Consumed(inactive)?.Trim(), "true", StringComparison.OrdinalIgnoreCase))
-            _filter.Add(RecordSql.Sys(_type, "isActive") + " = 1");
+            _filter.Add(RecordSql.Column(_type, "is-active") + " = 1");
         // the url filter "f.name=text" of the search parameter is the search text, no column filter
         if (Text("searchParam") is { Length: > 0 } search) _consumed.Add(search);
         _where = await RecordWhere.PrepareAsync(_services, _filter, _type, Json("where") as JsonObject, Consumed, _ct);
@@ -239,7 +239,7 @@ internal sealed class RecordGridRead
                 : await SortedAsync(s.Field, asked);
             if (sql is not null) order.Add(sql + Direction(s.Descending));
         }
-        return RecordGridProvider.WithId(order, RecordSql.Sys(_type, "id"));
+        return RecordGridProvider.WithId(order, RecordSql.Column(_type, "id"));
     }
 
     /// <summary>The order by a field of the row a lookup points to ("employee.first-name"); null when the reader may not read that field.</summary>
@@ -269,7 +269,7 @@ internal sealed class RecordGridRead
     /// <summary>The order that says which rows a cap keeps: the default one by the fields.</summary>
     private string CapOrder()
         => string.Join(", ", RecordGridProvider.WithId(_defaultOrder.Concat(EntityJson.Names(Json("sort")).Where(s => _open.Contains(s.TrimStart('-')))
-            .Select(s => Read(s.TrimStart('-')) + Direction(s.StartsWith('-')))), RecordSql.Sys(_type, "id")));
+            .Select(s => Read(s.TrimStart('-')) + Direction(s.StartsWith('-')))), RecordSql.Column(_type, "id")));
 
     // ---- the rows
 

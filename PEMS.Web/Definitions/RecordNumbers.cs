@@ -319,7 +319,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
             var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id, number };
             await RecordAudit.UpdateAsync(db, type,
                 string.Join(", ", into.Select(n => RecordSql.Column(type, n) + " = @p2")) + ModelAdoptions.Stamp(type, "@p0"),
-                $"{RecordSql.Sys(type, "id")} = @p1", parameters, changes, invocation.UserName, ct);
+                $"{RecordSql.Column(type, "id")} = @p1", parameters, changes, invocation.UserName, ct);
             return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["number"] = number });
         }, ct);
     }

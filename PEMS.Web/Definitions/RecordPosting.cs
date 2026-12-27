@@ -242,8 +242,8 @@ public static partial class RecordPosting
     {
         var parameters = new List<object?>();
         var conditions = key.Select(k => RecordDb.Holds(RecordSql.Column(type, k.Key), k.Value, parameters)).ToList();
-        if (activeOnly && RecordFields.Of(type, RecordSql.SystemName(type, "isActive")) is not null) conditions.Add(RecordSql.Sys(type, "isActive") + " = 1");
-        var id = RecordSql.Sys(type, "id");
+        if (activeOnly && RecordFields.Of(type, "is-active") is not null) conditions.Add(RecordSql.Column(type, "is-active") + " = 1");
+        var id = RecordSql.Column(type, "id");
         return ($"SELECT TOP ({MaxCandidates.ToString(CultureInfo.InvariantCulture)}) {id} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK, HOLDLOCK) WHERE "
             + $"{string.Join(" AND ", conditions)} ORDER BY {id};", parameters);
     }

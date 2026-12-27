@@ -158,7 +158,7 @@
         "fields": {
           "type": "array",
           "description": { "en": "The fields of the model; every input of a field is set here.", "fa": "فیلدهای مدل؛ هر ورودیِ فیلد همین‌جا تنظیم می‌شود." },
-          "items": { "$ref": "#/inputs/model.stored.field" }
+          "items": { "$ref": "#/inputs/model.field" }
         },
         "rules": {
           "type": "object",
@@ -1058,7 +1058,7 @@
       "changed": { "type": "object", "additionalProperties": { "$ref": "#/inputs/model.changed" }, "description": { "en": "The fields whose type changed after they were published, and what becomes of their values.", "fa": "فیلدهایی که نوعشان پس از انتشار عوض شده و سرنوشت مقدارهایشان." } },
       "singleton": { "description": { "en": "The model has exactly one row.", "fa": "مدل دقیقاً یک ردیف دارد." } },
       "rights": { "type": "array", "items": { "type": "string" }, "description": { "en": "The write rights that get a permission of their own: create, edit.", "fa": "حق‌های نوشتن که مجوز جدای خود را می‌گیرند: create و edit." } },
-      "permissions": { "$ref": "#/inputs/record-type.permissions", "description": { "en": "The permissions the model names itself, one for each right, in place of its own.", "fa": "مجوزهایی که مدل خودش نام می‌برد، یکی برای هر حق، به جای مجوزهای خود مدل." } },
+      "permissions": { "$ref": "#/inputs/model.permissions", "description": { "en": "The permissions the model names itself, one for each right, in place of its own.", "fa": "مجوزهایی که مدل خودش نام می‌برد، یکی برای هر حق، به جای مجوزهای خود مدل." } },
       "listPage": { "description": { "en": "The address of the list page, when it is not that of the model.", "fa": "نشانی صفحه فهرست، وقتی نشانی خود مدل نیست." } },
       "system": { "description": { "en": "A platform part, or the system columns of an adopted table.", "fa": "بخش سکویی، یا ستون‌های سیستمی جدول پذیرفته‌شده." } },
       "detailPage": { "description": { "en": "The address of a record's page, with {id}.", "fa": "نشانی صفحه رکورد، با {id}." } },
@@ -1910,53 +1910,11 @@
       "when": { "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } },
       "permission": { "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } }
     } },
-    "record-type.field": { "type": "object", "description": { "en": "The inputs of record-type.field.", "fa": "ورودی‌های record-type.field." }, "properties": {
-      "name": { "type": "string", "description": { "en": "The field's name (a converted record type).", "fa": "نام فیلد (نوع رکورد تبدیل‌شده)." } },
-      "type": { "type": "string", "description": { "en": "The value type: text, number, date, bool, choice, lookup and the others the model engine knows.", "fa": "نوع مقدار: text، number، date، bool، choice، lookup و انواع دیگری که موتور مدل می‌شناسد." } },
-      "title": { "$ref": "#/definitions/texts", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
-      "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } },
-      "maxLength": { "type": "integer", "description": { "en": "The longest text, in characters.", "fa": "بیشترین طول متن به نویسه." } },
-      "multiline": { "type": "boolean", "description": { "en": "A text of several lines.", "fa": "متن چندخطی." } },
-      "precision": { "type": "integer", "description": { "en": "The number of digits of a decimal.", "fa": "تعداد رقم‌های عدد اعشاری." } },
-      "scale": { "type": "integer", "description": { "en": "The digits after the decimal point.", "fa": "رقم‌های پس از ممیز." } },
-      "required": { "type": "boolean", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
-      "unique": { "type": "boolean", "description": { "en": "Fields, or a rule, whose values may not repeat.", "fa": "فیلدها یا قاعده‌ای که مقدارشان نباید تکرار شود." } },
-      "target": { "of": "models", "type": "string", "description": { "en": "A lookup's target: a model (module.slug) or a platform entity.", "fa": "مقصد جست‌وجو: یک مدل (module.slug) یا موجودیت سکو." } },
-      "list": { "description": { "en": "The name of the list the choices come from.", "fa": "نام فهرستی که گزینه‌ها از آن می‌آیند." } },
-      "workflow": { "description": { "en": "The flow or workflow this part belongs to or starts.", "fa": "گردش‌کاری که این بخش به آن تعلق دارد یا آن را آغاز می‌کند." } },
-      "default": { "description": { "en": "The value used when none is given.", "fa": "مقداری که هنگام نبودن مقدار به‌کار می‌رود." } },
-      "min": { "type": "number", "description": { "en": "The smallest value allowed.", "fa": "کمترین مقدار مجاز." } },
-      "max": { "type": "number", "description": { "en": "The largest value or count allowed.", "fa": "بیشترین مقدار یا تعداد مجاز." } },
-      "searchable": { "type": "boolean", "description": { "en": "The field is searched by the quick search.", "fa": "فیلد در جست‌وجوی سریع جست‌وجو می‌شود." } },
-      "sortable": { "type": "boolean", "description": { "en": "The list may be ordered by the field.", "fa": "فهرست می‌تواند با این فیلد مرتب شود." } },
-      "compute": { "description": { "en": "An expression that gives the value on save.", "fa": "عبارتی که هنگام ذخیره مقدار را می‌دهد." } },
-      "numbering": { "description": { "en": "The number pattern of the field, for example C-{seq:3}; given on create.", "fa": "الگوی شماره فیلد، مانند C-{seq:3}؛ هنگام ایجاد داده می‌شود." } },
-      "rollup": { "type": "object", "description": { "en": "A value counted from child rows: recordType, parent, measure, where, field.", "fa": "مقداری که از ردیف‌های فرزند حساب می‌شود: recordType، parent، measure، where، field." } },
-      "settings": { "description": { "en": "The row a computed field reads as settings: the key of a model, or { recordType, upTo, of } for the step of a table a value falls in.", "fa": "ردیفی که فیلد محاسبه‌ای به نام settings می‌خواند: کلید یک مدل، یا { recordType, upTo, of } برای پله‌ای از یک جدول که مقدار در آن است." } }
-    } },
-    "record-type": { "type": "object", "description": { "en": "The inputs of record-type.", "fa": "ورودی‌های record-type." }, "properties": {
-      "$schema": { "description": { "en": "The schema address of the file; not read by the engine.", "fa": "نشانی شِمای فایل؛ موتور آن را نمی‌خواند." } },
-      "titleField": { "description": { "en": "The field whose value names a record.", "fa": "فیلدی که مقدارش نام رکورد است." } },
-      "fields": { "type": "array", "items": { "$ref": "#/inputs/record-type.field" }, "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
-      "permissions": { "$ref": "#/inputs/record-type.permissions", "description": { "en": "The permissions: declared, or needed per step.", "fa": "مجوزها: اعلام‌شده، یا لازم برای هر گام." } },
-      "roles": { "$ref": "#/inputs/record-type.roles", "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." } },
-      "rowAccess": { "description": { "en": "Which rows a reader sees.", "fa": "خواننده کدام ردیف‌ها را می‌بیند." } },
-      "rules": { "description": { "en": "The rules: conditions checked on a record or on access.", "fa": "قاعده‌ها: شرط‌هایی که روی رکورد یا دسترسی بررسی می‌شوند." } },
-      "search": { "description": { "en": "How records are searched: the fields, or the global search entry.", "fa": "شیوه جست‌وجوی رکوردها: فیلدها، یا مدخل جست‌وجوی سراسری." } },
-      "reminders": { "description": { "en": "Reminders sent for a record by a date field.", "fa": "یادآورهایی که بر پایه یک فیلد تاریخ برای رکورد فرستاده می‌شوند." } },
-      "listPage": { "description": { "en": "The address of the list page.", "fa": "نشانی صفحه فهرست." } },
-      "unique": { "description": { "en": "Fields, or a rule, whose values may not repeat.", "fa": "فیلدها یا قاعده‌ای که مقدارشان نباید تکرار شود." } },
-      "defaults": { "description": { "en": "Values a new row gets when none is posted: field to value.", "fa": "مقدارهایی که ردیف جدید بدون مقدار ارسالی می‌گیرد: فیلد به مقدار." } }
-    } },
-    "record-type.permissions": { "type": "object", "description": { "en": "The inputs of record-type.permissions.", "fa": "ورودی‌های record-type.permissions." }, "properties": {
+    "model.permissions": { "type": "object", "description": { "en": "The inputs of model.permissions.", "fa": "ورودی‌های model.permissions." }, "properties": {
       "read": { "description": { "en": "Who, or which permission, may read.", "fa": "چه کسی یا کدام مجوز می‌تواند بخواند." } },
       "create": { "description": { "en": "Creates the row when it is missing, or the permission to create.", "fa": "ردیف را هنگام نبودن می‌سازد، یا مجوز ایجاد." } },
       "edit": { "description": { "en": "The permission to edit.", "fa": "مجوز ویرایش." } },
       "delete": { "description": { "en": "The permission to delete.", "fa": "مجوز حذف." } }
-    } },
-    "record-type.roles": { "type": "object", "description": { "en": "The inputs of record-type.roles.", "fa": "ورودی‌های record-type.roles." }, "properties": {
-      "read": { "description": { "en": "Who, or which permission, may read.", "fa": "چه کسی یا کدام مجوز می‌تواند بخواند." } },
-      "write": { "description": { "en": "Whether, or who, may write.", "fa": "اینکه نوشتن مجاز است یا چه کسی می‌تواند بنویسد." } }
     } },
     "action:record.read": { "type": "object", "description": { "en": "The parameters of the action handler record.read.", "fa": "پارامترهای هندلر کنش record.read." }, "properties": {
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
@@ -2443,7 +2401,6 @@
       "icon": { "description": { "en": "A bootstrap icon name, bi-....", "fa": "نام یک نماد bootstrap، ‏bi-...." } },
       "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } }
     } },
-    "model.stored.field": { "type": "object", "description": { "en": "The inputs of model.stored.field.", "fa": "ورودی‌های model.stored.field." }, "include": ["model.field", "record-type.field"] },
     "action:action.steps": { "type": "object", "description": { "en": "The parameters of the action handler action.steps.", "fa": "پارامترهای هندلر کنش action.steps." }, "properties": {
       "steps": { "type": "array", "items": { "$ref": "#/inputs/action:action.steps.step" }, "description": { "en": "The steps, run in order.", "fa": "گام‌ها، به ترتیب اجرا." } },
       "transaction": { "type": "boolean", "description": { "en": "All steps run in one transaction.", "fa": "همه گام‌ها در یک تراکنش اجرا می‌شوند." } },

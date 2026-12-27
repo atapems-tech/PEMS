@@ -77,7 +77,7 @@ public sealed class RecordPairsProvider(IServiceScopeFactory scopes) : Definitio
         await filter.WhereAsync(services, Json("where"), request.Asked, request.UserName, ct);
         var sort = request.Parameters.Json("sort") as JsonArray;
         var shown = type.HiddenFrom(request.Roles).Contains(label) ? "NULL" : RecordFields.Shown(type, label, request.Culture);
-        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Sys(type, "id")}, {shown} FROM "
+        var sql = $"SELECT TOP ({MaxRows.ToString(CultureInfo.InvariantCulture)}) {RecordSql.Column(type, "id")}, {shown} FROM "
             + $"{RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordObjectProvider.OrderSql(type, sort, filter, request.Culture)};";
         var rows = (await RecordDb.RowsAsync(db, sql, parameters, ["id", "label"], ct))
             .Select(r => (Id: RecordLookups.Id(r["id"]), Label: EntityJson.Show(RecordValues.Shown(r["label"])))).Where(r => r.Id is not null)

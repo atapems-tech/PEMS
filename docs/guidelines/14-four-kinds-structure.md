@@ -407,13 +407,7 @@ the platform permission sets.
 ```
 python tools/unify/convert.py --check                                    # the checks that hold forever, on the containers on disk
 python tools/unify/test_convert.py                                       # the self-test
-python tools/unify/slugs.py --left                                       # SCRUM-1420: the models whose fields are still written by `name`, per module
-python tools/unify/slugs.py --convert <model key> ...                    # gives them slugs, with the seeds of their rows
 ```
-
-`slugs.py` turns a model that was a record type (fields by `name`) into the style of the other models: the fields get slugs, `legacy.columns` moves the columns of the table once, `access.permissions` and
-`list.page` keep rights and menu places, and the old record key goes on answering (`ConvertedKeys`). The columns of a list keep their names (`as`), so saved views and links work on. It proves that pages and
-forms stay as they were, refuses a property it does not know, and prints `STILL NAMED` for a reference in another file, which is changed by hand. A record type without permissions stays open to every signed-in user (`everyone`), its `rowAccess` says to whom; the shared pieces of the file stay. Self-test: `test_slugs.py`.
 
 `--check` (SCRUM-1318, W0-3) reads the containers as they are and proves: each file is a container of the four kinds at its path, with only
 the sections of this chapter and member sections of old documents by old key; each head gives back its old document by `origin.props`; each

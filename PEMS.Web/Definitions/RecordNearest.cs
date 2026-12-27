@@ -93,9 +93,9 @@ public static class RecordNearest
                 filter.Fixed(column["where"] as JsonObject, userName);
                 foreach (var (other, own) in same) filter.Add($"{RecordSql.Column(seen, other)} = {filter.Param(group.First().GetValueOrDefault(own))}");
                 var found = await RecordDb.RowsAsync(db,
-                    $"SELECT {RecordSql.Sys(seen, "id")}, {RecordSql.Column(seen, code)}, {RecordSql.Column(seen, list ?? code)} FROM "
+                    $"SELECT {RecordSql.Column(seen, "id")}, {RecordSql.Column(seen, code)}, {RecordSql.Column(seen, list ?? code)} FROM "
                     + $"{RecordSql.Quoted(seen.Key)}{filter.Sql} "
-                    + $"ORDER BY {RecordSql.Sys(seen, "id")};", p, ["id", "code", "text"], ct);
+                    + $"ORDER BY {RecordSql.Column(seen, "id")};", p, ["id", "code", "text"], ct);
                 var candidates = found.Select(f => new Candidate(RecordDb.IdOf(f), f["code"] as string, f["text"] as string)).ToList();
                 foreach (var row in group)
                 {

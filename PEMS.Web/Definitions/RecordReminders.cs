@@ -128,14 +128,13 @@ public static partial class RecordReminders
             foreach (var k in new[] { "title", "message" })
                 if (o[k] is null) errors.Required($"{at}/{k}", $"A reminder has a {k} in fa and en.");
                 else DataSourceDefinitionKind.CheckLabel(o[k], $"{at}/{k}", errors);
-            // a model's reminder leads to /m/x/{id} by default
-            if ((o["url"] is not null || !type.IsModel)
+            if (o["url"] is not null   // without one it leads to the record
                 && (Str(o["url"]) is not { } url || !url.StartsWith('/') || url.StartsWith("//", StringComparison.Ordinal) || url.Contains('\\')
                 || url.Length > 300))
                 errors.Required($"{at}/url", "url is a local address; {field} is the row's value, for example /p/x-details?id={id}.");
             MessageValues.Validate(o[MessageValues.Property], at, Roots, errors);
             foreach (var k in new[] { "title", "message", "url" })
-                foreach (var n in Placeholders(o[k], type.IsModel).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
+                foreach (var n in Placeholders(o[k]).Where(x => k == "url" || (o[MessageValues.Property] as JsonObject)?.ContainsKey(x) != true))
                     if (!(n.Split('.') is [var lookup, _] ? type.Field(lookup) is { Type: "lookup" } l && RecordSql.IsModel(l.Target) : type.Readable(n)))
                         errors.UnknownField($"{at}/{k}", $"'{{{n}}}' is not a field of the record type.");
             if (o["where"] is null) continue;
@@ -155,13 +154,12 @@ public static partial class RecordReminders
 
     private const string EmployeeEntity = "Employee";
 
-    /// <summary>The {field} names of a text or of the fa and en of a label; A model's names are slugs ({due-date}).</summary>
-    private static IEnumerable<string> Placeholders(JsonNode? node, bool slugs = false)
+    /// <summary>The {field} names of a text or of the fa and en of a label.</summary>
+    private static IEnumerable<string> Placeholders(JsonNode? node)
     {
         IEnumerable<string?> texts = node is JsonObject o ? o.Select(p => Str(p.Value)).ToList() : new List<string?> { Str(node) };
         foreach (var text in texts.OfType<string>())
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, slugs ? Name
-                : @"\{([a-zA-Z][a-zA-Z0-9]{0,63})\}"))
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, Name))
                 yield return m.Groups[1].Value;
     }
 
@@ -220,14 +218,14 @@ public static partial class RecordReminders
         return shown;
     }
 
-    /// <summary>{field} in <paramref name="text"/> replaced by the row's value (a date as yyyy-MM-dd; the Persian twin for a Persian reader);
+    /// <summary>{field} in <paramref name="text"/> replaced by the row's value (a date as yyyy-MM-dd);
     /// <paramref name="escape"/> for an address. Pure.</summary>
     public static string Fill(string text, IReadOnlyDictionary<string, object?> row, CultureInfo culture, bool escape = false)
         => System.Text.RegularExpressions.Regex.Replace(text, Name, m =>
         {
             var name = m.Groups[1].Value;
             if (!row.ContainsKey(name)) return m.Value;
-            var value = culture.TwoLetterISOLanguageName == "fa" && row.GetValueOrDefault(name + "Fa") is string fa && fa.Trim().Length > 0 ? fa : row[name];
+            var value = row[name];
             var shown = value is DateTime d ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : value is DBNull ? "" : EntityJson.Show(value);
             return escape ? Uri.EscapeDataString(shown) : shown;
         });
@@ -239,7 +237,7 @@ public static partial class RecordReminders
     public static async Task<IReadOnlyList<TimeSpan>> TimesAsync(IServiceProvider services, TimeSpan setting, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        var types = (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct));
+        var types = await registry.ModelsAsync(ct);
         return [.. types.SelectMany(t => t.Reminders ?? []).Select(r => r.Time).OfType<TimeSpan>().Append(setting).Distinct()];
     }
 
@@ -259,7 +257,7 @@ public static partial class RecordReminders
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var sent = 0;
         // the models [m].[x] that declare reminders too
-        foreach (var type in (await registry.AllAsync(ct)).Concat(await registry.ModelsAsync(ct)))
+        foreach (var type in await registry.ModelsAsync(ct))
             foreach (var reminder in (type.Reminders ?? []).Where(r => r.At is not null == timed && wanted(type, r)))
             {
                 try { await foreach (var count in SendAsync(services, type, reminder, now, culture, ct)) sent += count; }
@@ -279,14 +277,14 @@ public static partial class RecordReminders
     {
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
-        filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
+        filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         await filter.WhereAsync(services, reminder.Where, null, null, ct);
         if (reminder.At is { } at)
         {
             filter.Add($"{RecordSql.Column(type, at)} <= {filter.Param(now)}");
             filter.Add($"{RecordSql.Column(type, reminder.Stamp!)} IS NULL");
         }
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         filter.Add($"{id} > {filter.Param(0)}");   // the last parameter: the last id of the batch before
         var names = type.Fields.Select(f => f.Name).Prepend("id").ToList();
         var sql = $"SELECT TOP ({ScheduledRuns.Batch}) {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM "
@@ -329,7 +327,7 @@ public static partial class RecordReminders
                 Fill(reminder.Message.Resolve(culture), row, culture),
                 Fill(reminder.Url, row, culture, escape: true), related, id);
             if (reminder.Stamp is { } stamp && reminder.At is not null)
-                await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, stamp)} = @p0", $"{RecordSql.Sys(type, "id")} = @p1", [now, id],
+                await RecordAudit.UpdateAsync(db, type, $"{RecordSql.Column(type, stamp)} = @p0", $"{RecordSql.Column(type, "id")} = @p1", [now, id],
                     new Dictionary<string, object?>(StringComparer.Ordinal) { [stamp] = now }, null, ct);
             return told.Count;
         }, _ => true, ct), ct);

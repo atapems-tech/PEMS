@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 
@@ -8,48 +7,19 @@ namespace PEMS.Web.Definitions;
 /// parameter.</summary>
 public static class RecordSql
 {
-    public const string Schema = "mod";
     public static readonly Regex TypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
     public static readonly Regex FieldName = new("^[a-z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
     public static readonly Regex Permission = new("^[A-Za-z][A-Za-z0-9]*(\\.[A-Za-z][A-Za-z0-9]*)+$", RegexOptions.Compiled);
 
-    /// <summary>The system columns of every record table, by the camel-case name a definition uses.</summary>
-    public static readonly IReadOnlyDictionary<string, string> SystemColumns = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["id"] = "Id", ["recordKey"] = "RecordKey", ["isActive"] = "IsActive", ["createdAtUtc"] = "CreatedAtUtc", ["createdBy"] = "CreatedBy",
-            ["updatedAtUtc"] = "UpdatedAtUtc", ["updatedBy"] = "UpdatedBy",
-    };
-
     /// <summary>The name of a property of an entity: a letter, then letters and digits.</summary>
     public static bool IsProperty(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0]) && name.All(char.IsAsciiLetterOrDigit);
 
-    public static bool IsReserved(string name) => SystemColumns.Keys.Any(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase))
-        || string.Equals(name, "rowVersion", StringComparison.OrdinalIgnoreCase);
+    /// <summary>The system columns a definition of a model may name; <c>row-version</c> is never read.</summary>
+    public static readonly IReadOnlyList<string> ModelSystemColumns = Slug.SystemColumns.Where(c => c != "row-version").ToList();
 
-    /// <summary>
-    /// the system columns of a model table, by the slug a definition uses (the column has the same name); <c>row-version</c> is never read.
-    /// <c>record-key</c> is a model's <c>recordKey</c>, the stable key of a shipped row.
-    /// </summary>
-    public static readonly IReadOnlyList<string> ModelSystemColumns = ["id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by"];
-
-    /// <summary>The engine's own name of a system column (the camel-case name of a record type) to the slug of the same column in a model table.</summary>
-    private static readonly IReadOnlyDictionary<string, string> ModelSystemNames = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["id"] = "id", ["recordKey"] = "record-key", ["isActive"] = "is-active", ["createdAtUtc"] = "created-at", ["createdBy"] = "created-by",
-            ["updatedAtUtc"] = "updated-at", ["updatedBy"] = "updated-by",
-    };
-
-    public static string TableName(string key)
-    {
-        if (!TypeKey.IsMatch(key) || key.Length > 100) throw new ArgumentException($"'{key}' is not a record type key.", nameof(key));
-        return key.Replace('-', '_');
-    }
-
-    /// <summary>The table of a record type key: <c>[mod].[key_with_underscores]</c>; Of a model address <c>m.x</c>, its table <c>[m].[x]</c>
-    /// (<see cref="ModelSql.Table"/>).</summary>
-    public static string Quoted(string key) => IsModelKey(key, out var module, out var model)
-        ? ModelAdoptions.TableOf(key)?.Table ?? ModelSql.Table(module, model)   // an adopted model reads the entity's dbo table
-        : $"[{Schema}].[{TableName(key)}]";
+    /// <summary>The table of a model address <c>m.x</c>: <c>[m].[x]</c>, or the table or view an adopted model reads.</summary>
+    public static string Quoted(string key) => ModelAdoptions.TableOf(key)?.Table ?? (IsModelKey(key, out var module, out var model)
+        ? ModelSql.Table(module, model) : throw new ArgumentException($"'{key}' is not a model.", nameof(key)));
 
     /// <summary>True when <paramref name="key"/> is the slug address of a model, <c>m.x</c> (two valid slugs); a record type key never has a dot.</summary>
     public static bool IsModelKey(string? key, out string module, out string model)
@@ -69,41 +39,20 @@ public static class RecordSql
     /// <summary>A name a definition may use for a field: a record field name (camel case) or a slug (a field of a model).</summary>
     public static bool IsName(string? name) => name is not null && (FieldName.IsMatch(name) || Slug.IsValid(name));
 
-    /// <summary>The column of a name a definition uses: a field keeps its name, a system column its Pascal-case name; anything else is refused. In a model
-    /// every name is a slug and so is its column.</summary>
+    /// <summary>The column of a field or a system column; anything else is refused.</summary>
     public static string Column(RecordType type, string name)
     {
-        // the column of the entity's property, as resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
+        // resolved from the EF metadata at start; unresolved or unmapped is refused (fail closed)
         if (type.Adopt is not null)
             return ModelAdoptions.TableOf(type.Key)?.Columns.GetValueOrDefault(name)
                 ?? throw new ArgumentException($"'{name}' is not a mapped column of the adopted model {type.Key}.", nameof(name));
-        if (type.IsModel)
-        {
-            if (ModelSystemColumns.Contains(name, StringComparer.Ordinal) || (type.Field(name) is not null && Slug.IsValid(name))) return $"[{name}]";
-            throw new ArgumentException($"'{name}' is not a field of {type.Key}.", nameof(name));
-        }
-        if (SystemColumns.TryGetValue(name, out var system)) return $"[{system}]";
-        if (type.Field(name) is not null && FieldName.IsMatch(name)) return $"[{name}]";
-        throw new ArgumentException($"'{name}' is not a field of {type.Key}.", nameof(name));
+        return ModelSystemColumns.Contains(name, StringComparer.Ordinal) || (type.Field(name) is not null && Slug.IsValid(name)) ? $"[{name}]"
+            : throw new ArgumentException($"'{name}' is not a field of {type.Key}.", nameof(name));
     }
 
     /// <summary>
-    /// the name a definition uses for a system column the engine names in camel case (<c>id</c>, <c>isActive</c>, <c>createdAtUtc</c>, <c>createdBy</c>,
-    /// <c>updatedAtUtc</c>, <c>updatedBy</c>): the same name for a record type, the slug (<c>is-active</c> ...) for a model. A model has no <c>recordKey</c>.
-    /// </summary>
-    public static string SystemName(RecordType type, string name)
-        => !type.IsModel ? name : ModelSystemNames.TryGetValue(name, out var slug) ? slug
-            : throw new ArgumentException($"A model has no system column '{name}'.", nameof(name));
-
-    /// <summary>The bracketed column of a system column the engine names in camel case (<see cref="SystemName"/>): <c>[IsActive]</c> in a record type,
-    /// <c>[is-active]</c> in a model.</summary>
-    public static string Sys(RecordType type, string name) => Column(type, SystemName(type, name));
-
-    public static string EnsureSchema => $"IF SCHEMA_ID(N'{Schema}') IS NULL EXEC(N'CREATE SCHEMA [{Schema}]');";
-
-    /// <summary>
     /// The SQL Server column type of a field type; every field column allows null (a column added later has no value in the old rows; required is the engine's
-    /// rule). One mapping for the record types (schema mod) and the models of the modules.
+    /// rule).
     /// </summary>
     public static string SqlTypeOf(string type, int? maxLength, bool multiline, int precision, int scale) => type switch
     {
@@ -118,26 +67,6 @@ public static class RecordSql
         "file" => "nvarchar(400)",
         _ => "nvarchar(100)",   // choice, status
     };
-
-    public static string CreateTable(RecordType type)
-    {
-        var sb = new StringBuilder();
-        sb.Append("CREATE TABLE ").Append(Quoted(type.Key)).Append(" (")
-          .Append("[Id] int IDENTITY(1,1) NOT NULL CONSTRAINT [PK_").Append(TableName(type.Key)).Append("] PRIMARY KEY, ")
-          .Append("[RecordKey] nvarchar(100) NULL, [IsActive] bit NOT NULL CONSTRAINT [DF_").Append(TableName(type.Key)).Append("_IsActive] DEFAULT (1), ")
-          .Append("[CreatedAtUtc] datetime2 NOT NULL CONSTRAINT [DF_").Append(TableName(type.Key))
-              .Append("_CreatedAtUtc] DEFAULT (SYSUTCDATETIME()), [CreatedBy] nvarchar(256) NULL, ")
-          .Append("[UpdatedAtUtc] datetime2 NULL, [UpdatedBy] nvarchar(256) NULL, [RowVersion] rowversion NOT NULL");
-        foreach (var f in type.Fields) sb.Append(", [").Append(f.Name).Append("] ").Append(f.SqlType).Append(" NULL");
-        sb.Append(");");
-        return sb.ToString();
-    }
-
-    /// <summary>A shipped row is found again by its stable key: unique where it is set.</summary>
-    public static string CreateRecordKeyIndex(RecordType type)
-        => $"CREATE UNIQUE INDEX [UX_{TableName(type.Key)}_RecordKey] ON {Quoted(type.Key)} ([RecordKey]) WHERE [RecordKey] IS NOT NULL;";
-
-    public static string AddColumn(RecordType type, RecordField field) => $"ALTER TABLE {Quoted(type.Key)} ADD [{field.Name}] {field.SqlType} NULL;";
 
     public const string TableExists = "SELECT CASE WHEN OBJECT_ID(@table, N'U') IS NULL THEN 0 ELSE 1 END;";
 

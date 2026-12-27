@@ -31,8 +31,8 @@ public sealed class ActionConventionsTests
 
     private static PublishedDefinition Def(string kind, string key, string payload, string? title = null) => new(kind, key, "core", 1, payload, key + ":" + payload.GetHashCode(), title);
 
-    private static readonly PublishedDefinition Type = Def("record-type", "test-conv-item",
-        """{"titleField":"name","listPage":"/p/test-conv-items","fields":[{"name":"name","type":"text","title":"Name","required":true},{"name":"note","type":"text","title":"Note"}],"permissions":{"read":"A","create":"A","edit":"A","delete":"A"}}""",
+    private static readonly PublishedDefinition Type = Def("model", "test.conv-item",
+        """{"titleField":"name","listPage":"/p/test-conv-items","legacy":{"recordType":"test-conv-item"},"fields":[{"slug":"name","type":"text","title":"Name","required":true},{"slug":"note","type":"text","title":"Note"}],"permissions":{"read":"A","create":"A","edit":"A","delete":"A"}}""",
         """{"en":"Item","fa":"قلم"}""");
 
     private static readonly PublishedDefinition Form = Def("form", "test-conv-item",
@@ -52,14 +52,14 @@ public sealed class ActionConventionsTests
     }
 
     [Fact]
-    public async Task A_used_key_of_a_record_type_is_derived_from_the_record_type_and_its_form()
+    public async Task A_used_key_is_derived_from_the_model_and_its_form()
     {
         var conventions = new ActionConventions(new Store(Type, Form, List));
 
         var create = await conventions.ResolveAsync("test-conv-item-create", null);
         Assert.NotNull(create);
         Assert.Equal("record.create", create!["handler"]!.GetValue<string>());
-        Assert.Equal("test-conv-item", create["parameters"]!["recordType"]!.GetValue<string>());
+        Assert.Equal("test.conv-item", create["parameters"]!["recordType"]!.GetValue<string>());
         Assert.Equal(["name", "note"], ((JsonObject)create["parameters"]!["map"]!).Select(p => p.Key));   // the form's fields the record type has; "preview" is not one
         Assert.Equal("Item saved.", create["success"]!["en"]!.GetValue<string>());
         Assert.Equal("قلم ثبت شد.", create["success"]!["fa"]!.GetValue<string>());
@@ -125,9 +125,9 @@ public sealed class ActionConventionsTests
         var executor = new ActionExecutor(store, new Allow(), [handler, new Handler("record.update"), new Handler("record.toggle"), new Handler("record.delete")]);
         var result = await executor.RunAsync("test-conv-item-create", new ActionInvocation(new Dictionary<string, string?> { ["name"] = "a" }, "fa", ["A"], "u"));
         Assert.Equal(ActionStatus.Ok, result.Status);
-        Assert.Equal("test-conv-item", handler.Last!.Parameters!["recordType"]!.GetValue<string>());
+        Assert.Equal("test.conv-item", handler.Last!.Parameters!["recordType"]!.GetValue<string>());
         Assert.Equal("/p/test-conv-items", result.Redirect);
-        Assert.Equal("test-conv-item", (await executor.ParametersAsync("test-conv-item-edit"))!["recordType"]!.GetValue<string>());
+        Assert.Equal("test.conv-item", (await executor.ParametersAsync("test-conv-item-edit"))!["recordType"]!.GetValue<string>());
         Assert.Equal(ActionStatus.NotFound, (await executor.RunAsync("test-conv-item-delete", new ActionInvocation(new Dictionary<string, string?>(), "fa", ["A"], "u"))).Status);
     }
 

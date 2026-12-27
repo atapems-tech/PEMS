@@ -34,14 +34,14 @@ public static class RecordFindable
     public static async Task<string> IdsAsync(IServiceProvider services, RecordType type, RecordFinder finder, List<object?> parameters, CancellationToken ct)
         => Ids(type, await ConditionAsync(services, new RecordFilter(type, parameters), type, finder, ct, 0));
 
-    private static string Ids(RecordType type, string condition) => $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {condition}";
+    private static string Ids(RecordType type, string condition) => $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WHERE {condition}";
 
     private static IReadOnlyList<RecordIndexParent> Parents(RecordType type) => type.Index?.Parents ?? [];
 
     private static async Task OwnAsync(IServiceProvider services, RecordFilter filter, RecordType type, RecordFinder finder, bool open, CancellationToken ct)
     {
         if (!open) RecordRowAccess.Apply(filter, await RecordRowAccess.BindAsync(services, type, finder.Roles, ct), finder.Roles, finder.UserName);
-        filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
+        filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         await filter.WhereAsync(services, type.Search?.Where, null, finder.UserName, ct);
     }
 
@@ -76,7 +76,7 @@ public static class RecordFindable
                 ? Ids(model, await ConditionAsync(services, over.Branch(model), model, finder, ct, depth + 1)) : null;
             hidden.Add(found is null ? $"WHEN {held[^1]} THEN 0" : $"WHEN {held[^1]} AND {column} NOT IN ({found}) THEN 0");
         }
-        return $"{RecordSql.Sys(type, "isActive")} = 1 AND CASE {string.Join(" ", hidden)} WHEN {string.Join(" OR ", held)} THEN 1 WHEN {own} THEN 1 ELSE 0 "
+        return $"{RecordSql.Column(type, "is-active")} = 1 AND CASE {string.Join(" ", hidden)} WHEN {string.Join(" OR ", held)} THEN 1 WHEN {own} THEN 1 ELSE 0 "
             + "END = 1";
     }
 }

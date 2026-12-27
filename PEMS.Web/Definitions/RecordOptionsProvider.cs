@@ -71,7 +71,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
     {
         // the database takes a column once in an order; a distinct read orders by what it selects only
         var ordered = order.Where(o => !distinct || columns.Contains(o.Column, StringComparer.Ordinal))
-            .Concat(labelColumns.Concat(distinct ? columns : [RecordSql.Sys(type, "id")]).Select(c => (Column: c, Descending: false)))
+            .Concat(labelColumns.Concat(distinct ? columns : [RecordSql.Column(type, "id")]).Select(c => (Column: c, Descending: false)))
             .Where(o => o.Column != "NULL").DistinctBy(o => o.Column, StringComparer.Ordinal).Select(o => o.Column + (o.Descending ? " DESC" : ""));
         return $"SELECT {(distinct ? "DISTINCT " : "")}TOP ({limit}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
             + $"{string.Join(", ", ordered)};";
@@ -131,7 +131,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         var parameters = new List<object?>();
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
-        if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Sys(type, "isActive") + " = 1");
+        if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         // the parameters of the request; (wave 2, P7): exclude
         await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);
         var db = services.GetRequiredService<PEMSDbContext>();

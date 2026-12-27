@@ -86,7 +86,7 @@ internal sealed partial class StagedImportCommitRun
         if (saved.Count > 1 || StagedImportRelations.ChildChanges(existing, saved[0], values) is not { } changes)
             return StagedImportRelations.Refused(new JsonArray(new JsonObject { ["when"] = "true", ["message"] = existing["message"]?.DeepClone() }),
                 ("values", values)) ?? EngineText("stagedImport.recordAlreadyAnotherRow");
-        return changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, type, Number(saved[0][RecordSql.SystemName(type, "id")]), saved[0], changes,
+        return changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, type, Number(saved[0]["id"]), saved[0], changes,
             _user, ct, rules) is { } refused ? StagedImportRuns.Reason(refused) : null;
     }
 

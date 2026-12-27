@@ -55,7 +55,7 @@ public static class RecordReadPick
         var (sql, _) = ExpressionCompiler.Compile(source, Roots).ToSql(
             n => RecordFields.Of(type, n) is { } f ? (RecordSql.Column(type, n), f.Type == "bool")
                 : throw new GridQueryException($"'{n}' is not a field of {type.Key}."), Clock.Now);
-        return $"{sql}{(desc ? " DESC" : "")}, {RecordSql.Sys(type, "id")}";
+        return $"{sql}{(desc ? " DESC" : "")}, {RecordSql.Column(type, "id")}";
     }
 
     /// <summary>The question "does a row of the match hold other values than the picked row in the fields of agree": the number of such rows. Null when a field

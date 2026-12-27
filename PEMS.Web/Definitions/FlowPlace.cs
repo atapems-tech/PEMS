@@ -77,7 +77,7 @@ public static class FlowPlace
 
     /// <summary>Holds the record for the caller's transaction, so of two starts of one flow at the same moment the second waits and finds it running.</summary>
     public static Task HoldAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
-        => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Sys(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {RecordSql.Sys(type, "id")} = "
+        => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {RecordSql.Column(type, "id")} = "
             + "@p0;", [id], ct);
 
     /// <summary>
@@ -98,7 +98,7 @@ public static class FlowPlace
         var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = @p3";
         if (stored is not null) parameters.Add(stored);
         // with its audit row
-        return await RecordAudit.UpdateAsync(db, type, $"{column} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Sys(type, "id")} = @p2 AND {still}",
+        return await RecordAudit.UpdateAsync(db, type, $"{column} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Column(type, "id")} = @p2 AND {still}",
             parameters,
             new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = to }, userName, ct) > 0;
     }
@@ -111,7 +111,7 @@ public static class FlowPlace
     public static async Task<RecordType?> TypeAsync(RecordTypeRegistry registry, string flowKey, string? payloadJson, CancellationToken ct)
     {
         if (Parent(payloadJson) is { } parent) return await registry.GetAsync(parent, ct) is { } beside ? beside with { Beside = flowKey } : null;
-        return await registry.GetAsync(flowKey, ct) ?? (await registry.AllAsync(ct)).FirstOrDefault(t => t.FlowKey == flowKey);
+        return await registry.GetAsync(flowKey, ct);
     }
 
     /// <summary>Every type with a flow it runs by: the models and record types with one for their status, and once more for each flow beside them.</summary>
@@ -119,7 +119,7 @@ public static class FlowPlace
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         var found = new List<(RecordType, ModelFlow)>();
-        foreach (var type in (await registry.ModelsAsync(ct)).Concat(await registry.AllAsync(ct)))
+        foreach (var type in await registry.ModelsAsync(ct))
             if (await ModelFlows.ForAsync(services, type, ct) is { } flow) found.Add((type, flow));
         foreach (var published in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Workflow, "core", ct))
             if (Parent(published.PayloadJson) is not null && ModelFlow.Parse(published.Key, published.PayloadJson) is { } beside

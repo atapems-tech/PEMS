@@ -10,33 +10,33 @@ public sealed class RecordSearchTests
     private static string Payload(string search) => $$"""
         { "titleField": "title",
           "fields": [
-            { "name": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
-            { "name": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-            { "name": "titleFa", "type": "text", "maxLength": 200, "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" } },
-            { "name": "keywords", "type": "text", "maxLength": 400, "title": { "fa": "کلیدواژه‌ها", "en": "Keywords" } },
-            { "name": "itemStatus", "type": "text", "maxLength": 40, "title": { "fa": "وضعیت", "en": "Status" } },
-            { "name": "rank", "type": "number", "title": { "fa": "رتبه", "en": "Rank" } } ],
+            { "slug": "code", "type": "text", "maxLength": 30, "title": { "fa": "کد", "en": "Code" } },
+            { "slug": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
+            { "slug": "title-fa", "type": "text", "maxLength": 200, "title": { "fa": "عنوان (فارسی)", "en": "Title (Persian)" } },
+            { "slug": "keywords", "type": "text", "maxLength": 400, "title": { "fa": "کلیدواژه‌ها", "en": "Keywords" } },
+            { "slug": "item-status", "type": "text", "maxLength": 40, "title": { "fa": "وضعیت", "en": "Status" } },
+            { "slug": "rank", "type": "number", "title": { "fa": "رتبه", "en": "Rank" } } ],
           "search": {{search}} }
         """;
 
     private const string Search = """
-        { "fields": ["title", "titleFa", "keywords"], "subLabel": "code", "where": { "itemStatus": "Published" }, "url": "/p/x-bank-view?id={id}",
+        { "fields": ["title", "title-fa", "keywords"], "subLabel": "code", "where": { "item-status": "Published" }, "url": "/p/x-bank-view?id={id}",
           "title": { "fa": "بانک دانش", "en": "Knowledge bank" } }
         """;
 
-    private static IReadOnlyList<DefinitionFieldError> Validate(string search) => new RecordTypeKind().Validate(Payload(search), new DefinitionLimits());
+    private static IReadOnlyList<DefinitionFieldError> Validate(string search) => new ModelDefinitionKind().Validate(Payload(search), new DefinitionLimits());
 
     [Fact]
     public void A_record_type_may_declare_how_its_rows_are_searched()
     {
         Assert.Empty(Validate(Search));
-        var spec = RecordTypeKind.Parse("x-bank-item", Payload(Search)).Search!;
-        Assert.Equal(new[] { "title", "titleFa", "keywords" }, spec.Fields);
+        var spec = ModelRecords.Parse("x", "bank-item", Payload(Search)).Search!;
+        Assert.Equal(new[] { "title", "title-fa", "keywords" }, spec.Fields);
         Assert.Equal("title", spec.Label);   // the title field when no label is named
         Assert.Equal("code", spec.SubLabel);
-        Assert.Equal("Published", spec.Where!["itemStatus"]!.GetValue<string>());
+        Assert.Equal("Published", spec.Where!["item-status"]!.GetValue<string>());
         Assert.Equal("/p/x-bank-view?id=42", RecordSearch.Url(spec, 42));
-        Assert.Null(RecordTypeKind.Parse("x-bank-item", Payload("null")).Search);
+        Assert.Null(ModelRecords.Parse("x", "bank-item", Payload("null")).Search);
     }
 
     [Theory]
@@ -51,7 +51,7 @@ public sealed class RecordSearchTests
     [InlineData("{ \"fields\": [\"title\"], \"url\": \"/p/x?id={id}\", \"label\": \"nope\" }", "/search/label")]
     [InlineData("{ \"fields\": [\"title\"], \"url\": \"/p/x?id={id}\", \"where\": { \"nope\": 1 } }", "/search/where/nope")]
     [InlineData("{ \"fields\": [\"title\"], \"url\": \"/p/x?id={id}\", \"where\": { \"rank\": \"high\" } }", "/search/where/rank")]
-    [InlineData("{ \"fields\": [\"title\"], \"url\": \"/p/x?id={id}\", \"where\": { \"itemStatus\": { \"in\": [\"A\"] } } }", "/search/where/itemStatus")]
+    [InlineData("{ \"fields\": [\"title\"], \"url\": \"/p/x?id={id}\", \"where\": { \"item-status\": { \"in\": [\"A\"] } } }", "/search/where/item-status")]
     [InlineData("{ \"fields\": [\"title\"], \"url\": \"/p/x?id={id}\", \"sql\": \"1=1\" }", "/search/sql")]
     public void A_bad_search_input_is_refused_at_its_pointer(string search, string pointer)
         => Assert.Contains(Validate(search), e => e.Pointer == pointer);
