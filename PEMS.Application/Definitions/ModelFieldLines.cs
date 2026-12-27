@@ -53,6 +53,9 @@ public sealed class ModelFieldLines
             if ((Word(field["slug"]) ?? Word(field["name"])) is { } name) _fields[name] = field;
     }
 
+    /// <summary>The address of the model (module.slug); null in a container that is no model.</summary>
+    public string? Model => _record.Length == 0 ? null : _record;
+
     public static JsonObject Text(string fa, string en) => new() { ["fa"] = fa, ["en"] = en };
 
     /// <summary>What is written wins over the default, property by property; null takes a default away.</summary>

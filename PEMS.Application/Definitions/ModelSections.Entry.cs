@@ -191,9 +191,13 @@ public static partial class ModelSections
 
         private static JsonObject Link(string address, JsonObject text) => new() { ["type"] = "link", ["href"] = address, ["text"] = text };
 
+        // the page of one record: the first of the section detail (an entry under the key of the model is a screen)
+        private string? RecordPage => Entries(payload["detail"])
+            .FirstOrDefault(e => !IsTable(e.Value) && !e.Key.StartsWith(fields.Model + ".", StringComparison.Ordinal)).Key;
+
         private JsonObject FormOf(JsonObject said, List<(string Key, JsonObject Written)> saves)
         {
-            var entry = FormSteps.Whole(said, Word(fields.Named()["recordType"]));
+            var entry = FormSteps.Whole(said, fields, RecordPage);
             var form = Lines.Over(new() { ["id"] = key, ["columns"] = 2 }, entry.Where(p => !FormOwn.Contains(p.Key)));
             JsonObject Save(IEnumerable<KeyValuePair<string, JsonNode?>> written, string action, JsonNode? save)
             {
@@ -246,7 +250,7 @@ public static partial class ModelSections
 
         private JsonObject Action(JsonObject said, IReadOnlyDictionary<string, string>? filled = null)
         {
-            var written = FormSteps.WholeAction(said, Word(fields.Named()["recordType"]));
+            var written = FormSteps.WholeAction(said, fields);
             var parameters = Parameters(written, ActionOwn);
             var handler = Word(written["handler"]) ?? (parameters.ContainsKey("steps") ? "action.steps" : null);
             var action = Lines.Over(new() { ["kind"] = handler is null ? "convention" : "handler", ["handler"] = handler },
