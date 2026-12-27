@@ -47,14 +47,6 @@ public sealed partial class PageRenderer
         public List<JsonObject> Instances { get; } = [];
     }
 
-    /// <summary>
-    /// Renders all instances of a region. Instances without a <c>tab</c> property render directly;
-    /// instances with <c>"tab": { "key": "...", "label": { "en": "...", "fa": "..." } }</c> are grouped
-    /// by key into a standard <c>[data-pems-tabs]</c> tablist/tabpanel container.
-    /// Typed Baseline: the group has the baseline tab look; <c>"tab": { "variant": "minimal" }</c> on any tab of the group gives the whole group that look
-    /// (the first valid variant other than <c>default</c> wins; A legacy <c>type</c> is read as the variant), and a tab shows the live row count badge only
-    /// with <c>"showCount": true</c> (F-03, opt-in; the baseline tabs had no counters).
-    /// </summary>
     private async Task WriteRegionInstancesAsync(string regionName, JsonArray instances, PageRender render, StringBuilder html)
     {
         var tabs = new List<Tab>();
@@ -121,8 +113,6 @@ public sealed partial class PageRenderer
     public async Task<string?> SearchedFilterAsync(ResolvedDefinition page, string field, string appKey, CancellationToken ct)
         => page.Payload is JsonObject root ? PageFilterChoices.SearchedSource(await ResolveRegionsAsync(root, appKey, [], ct, page.Source.Key), field) : null;
 
-    /// <summary>The regions of the page: those of its template (a component definition) with the template's arguments, then the page's own regions added after
-    /// them.</summary>
     private async Task<JsonObject> ResolveRegionsAsync(JsonObject root, string appKey, List<string> problems, CancellationToken ct, string? pageKey = null)
     {
         var regions = new JsonObject();
@@ -149,11 +139,6 @@ public sealed partial class PageRenderer
         return regions;
     }
 
-    /// <summary>
-    /// consecutive instances with <c>"col": { "sm": 6, "md": 2, "lg": 8 }</c> share one registered <c>row</c>, each in a
-    /// registered <c>col</c> with those widths; <c>"row": "new"</c> starts a new row. An instance without <c>col</c> is written as before, so a page without
-    /// them is unchanged.
-    /// </summary>
     private async Task WriteInstanceListAsync(IReadOnlyList<JsonObject> instances, PageRender render, StringBuilder html)
     {
         var cells = new StringBuilder();
@@ -172,7 +157,7 @@ public sealed partial class PageRenderer
                 if (col[name] is JsonValue width) widths[name == "xs" ? "span" : name] = AsText(width)!;
             if ((instance["bindings"] as JsonObject)?["each"] is JsonObject)
             {
-                // R6 (D-944-09): a part repeated per row with a col is a grid of tiles: every row in its own column
+                // a part repeated per row with a col is a grid of tiles: every row in its own column
                 var pieces = new List<string>();
                 await WritePartAsync(instance, render, new StringBuilder(), 0, pieces);
                 foreach (var piece in pieces)
@@ -190,8 +175,6 @@ public sealed partial class PageRenderer
     /// <summary>The breakpoints of <c>col</c>: xs is the width on the smallest screens.</summary>
     internal static readonly string[] ColWidths = ["xs", "sm", "md", "lg", "xl", "xxl"];
 
-    /// <summary>A registered layout component (<c>row</c>, <c>col</c>, <c>content-card</c>, <c>heading</c>) around markup the renderer already produced: no
-    /// hand-written frame markup.</summary>
     private async Task<string> FrameAsync(string component, JsonObject options, string inner, CultureInfo culture)
     {
         var parameters = catalog.ToParameters(component, options.ToJsonString());

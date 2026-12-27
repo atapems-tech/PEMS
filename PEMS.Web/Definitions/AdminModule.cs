@@ -7,12 +7,8 @@ using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>admin</c> is a module like any other. Its models are shipped definitions (<c>model/core/admin.*.json</c>: module, model, screen, workflow,
-/// definition-version, definition-reference, definition-grant, change-set, schema-ledger; Workflow-history) and the same <see cref="ModelSchemaApplier"/> that
-/// makes every module's tables makes <c>[admin].[...]</c>: no EF migration and no special code for the definition tables. At start the admin module's own
-/// models are read from the shipped files (the bootstrap), because the store that reads <c>[admin]</c> needs them first.
-/// </summary>
+/// <summary><c>admin</c> is a module like any other. At start the admin module's own models are read from the shipped files (the bootstrap), because the store
+/// that reads <c>[admin]</c> needs them first.</summary>
 public static class AdminModule
 {
     /// <summary>The admin module's own models from the shipped package (<c>definitions-system</c> next to the application); a file the model kind refuses is

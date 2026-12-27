@@ -5,16 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the user's filter and sort of a record grid by a computed column or a composed label, in the database, so they work on a list of any size; no input to
-/// write. The value is the one the column shows: what its expression gives over the fields, lookups and counts of the row and the columns before it, then its
-/// <c>texts</c>. A column the database cannot work out (a gate, a function without a SQL form) is null here, and the list is narrowed after it is read
-/// (<see cref="RecordWholeList"/>).
-/// </summary>
-/// <param name="parameters">The parameters of the grid: its <c>computed</c> columns and its <c>labels</c>.</param>
-/// <param name="given">The value of a field, a lookup or a count of the row, or null when the row has no such name that the database knows.</param>
-/// <param name="contextAsync">The user, the site, the clock and the permissions the expressions ask (<see cref="ContextAsync"/>), read once and only when a
-/// computed column is asked.</param>
+/// <summary>The user's filter and sort of a record grid by a computed column or a composed label, in the database, so they work on a list of any size; no input
+/// to write.</summary>
 public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> parameters, string? culture, Func<string, Task<(string Sql, SqlKind Kind)?>> given,
     Func<IEnumerable<JsonObject>, Task<ExpressionContext>> contextAsync)
 {
@@ -33,7 +25,7 @@ public sealed class RecordComputedSql(IReadOnlyDictionary<string, string?> param
             : value.Sql, new RecordField(name, type, Precision: 28, Scale: 6));
     }
 
-    // what the row holds under a name when the computed column number `before` is worked out: the last computed column before it, else a label, else what the
+    // What the row holds under a name when the computed column number `before` is worked out: the last computed column before it, else a label, else what the
     // row was read with
     private async Task<(string Sql, SqlKind Kind)?> ValueAsync(string name, int before, bool added = false)
     {

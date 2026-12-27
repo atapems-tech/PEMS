@@ -4,15 +4,10 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Application.Definitions;
 
 /// <summary>One difference between the published version and the draft, as a sentence.</summary>
-/// <param name="List">The part it is in (<c>fields</c>, <c>statuses</c>, <c>access</c>).</param>
-/// <param name="Slug">The item of the list; empty for a part that is no list of slugs.</param>
-/// <param name="Kind"><c>added</c>, <c>changed</c>, <c>removed</c> or <c>moved</c>.</param>
 public sealed record DefinitionChange(string List, string Slug, string Kind, string Text);
 
-/// <summary>
-/// what a publish changes, in sentences for people who do not read JSON: every item of a list with slugs is found again by its slug, so a new, changed or
-/// removed field, status or step is named by its title. What has no words here is named as it is written in the definition. Pure.
-/// </summary>
+/// <summary>What a publish changes, in sentences for people who do not read JSON: every item of a list with slugs is found again by its slug, so a new, changed
+/// or removed field, status or step is named by its title. Pure.</summary>
 public static class DefinitionChanges
 {
     public static IReadOnlyList<DefinitionChange> Of(JsonObject? published, JsonObject current, string? culture)
@@ -59,7 +54,6 @@ public static class DefinitionChanges
     private static IEnumerable<string> Differing(JsonObject was, JsonObject now)
         => was.Select(p => p.Key).Union(now.Select(p => p.Key), StringComparer.Ordinal).Where(p => !JsonNode.DeepEquals(was[p], now[p]));
 
-    /// <summary>A list whose items all have a slug of their own (nothing is an empty one); null for anything else.</summary>
     private static List<JsonObject>? Items(JsonNode? node)
     {
         if (node is null) return [];

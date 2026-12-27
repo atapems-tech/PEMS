@@ -7,16 +7,12 @@ public enum SearchAccessKind
     AnyUser,
     /// <summary>The user needs a permission-matrix grant (module + action), the same check the target page makes.</summary>
     Permission,
-    /// <summary>The user needs one of the listed roles, the same <c>[Authorize(Roles = ...)]</c> the target page has.</summary>
+    /// <summary>The user needs one of the listed roles, the same <c>[Authorize(Roles =...)]</c> the target page has.</summary>
     Roles,
 }
 
-/// <summary>
-/// the security contract of an <c>ISearchableEntityProvider</c>. Every provider states the rule of the page
-/// its results open (list or details page), and the central <c>GlobalSearchService</c> checks it before the provider
-/// runs, so a module the user cannot open never answers a search. Row-level limits (confidential letters, own
-/// discipline, own notifications) stay inside the provider's query and are named in <see cref="RowScope"/>.
-/// </summary>
+/// <summary>The security contract of an <c>ISearchableEntityProvider</c>. Every provider states the rule of the page its results open (list or details page),
+/// and the central <c>GlobalSearchService</c> checks it before the provider runs, so a module the user cannot open never answers a search.</summary>
 public sealed record SearchAccessRule
 {
     public SearchAccessKind Kind { get; private init; }

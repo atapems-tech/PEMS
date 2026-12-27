@@ -3,10 +3,8 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The permissions the conditions of a definition ask about (<c>hasPermission</c>, the permission of a part) and the roles hold, each asked once. It lets
-/// nobody in: a part of an answer is shown or left out by it, and a run is refused by its gate (<see cref="IAccessGate{TRequest}"/>).
-/// </summary>
+/// <summary>The permissions the conditions of a definition ask about (<c>hasPermission</c>, the permission of a part) and the roles hold, each asked
+/// once.</summary>
 public static class HeldPermissions
 {
     public static IEnumerable<string> AskedBy(IEnumerable<string?> expressions, IReadOnlyCollection<string>? roots = null)

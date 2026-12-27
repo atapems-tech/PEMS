@@ -6,12 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The options of a <c>user</c> field: <c>{ "kind": "provider", "provider": "user-options", "parameters": { "activeOnly": true } }</c>. The value is the user
-/// name a user field stores, the label the user's full name (the user name when it is empty). <c>"value": "id"</c> gives the user id (for a field that stores
-/// one), <c>"exceptSelf": true</c> leaves the signed-in user out, <c>"withEmployee": true</c> keeps only the users with an active employee; inactive users are
-/// left out unless <c>activeOnly</c> is false. Any signed-in user may read it, as an assignment picker needs.
-/// </summary>
+/// <summary>The options of a <c>user</c> field: <c>{ "kind": "provider", "provider": "user-options", "parameters": { "activeOnly": true } }</c>.</summary>
 public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-options"), IDataSourceProvider
 {
     public const int MaxOptions = 2000;

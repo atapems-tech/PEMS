@@ -36,7 +36,7 @@ public static partial class ModelSections
             return _given;
         }
 
-        // a definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it
+        // A definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it
         // out
         private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode? fallback)
         {
@@ -261,7 +261,7 @@ public static partial class ModelSections
             return action;
         }
 
-        // a step on the rows of the model names no model; the fields in "writes" take the values of the form fields that fill them, and "map" and "values" say
+        // A step on the rows of the model names no model; the fields in "writes" take the values of the form fields that fill them, and "map" and "values" say
         // what differs
         private JsonNode? Step(JsonNode? written, IReadOnlyDictionary<string, string>? filled)
         {

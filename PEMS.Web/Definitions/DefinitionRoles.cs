@@ -3,21 +3,19 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// "roles": ["SystemAdmin"] on a data source or an action, beside "permission": only a user in one of the roles may read or run it. Both must hold when both are
-// written. It is for a part that no permission of the matrix describes (an administration page that belongs to a role). It never widens anything: a list that
-// cannot be read lets nobody in.
+// "roles": ["SystemAdmin"] on a data source or an action, beside "permission": only a user in one of the roles may read or run it. It never widens anything: a
+// list that cannot be read lets nobody in.
 public static class DefinitionRoles
 {
     public const string Property = "roles";
     public const int MaxRoles = 10;
 
-    /// <summary>The role names of a payload; null when it names none.</summary>
     private static IReadOnlyList<string>? Of(JsonObject root)
         => root[Property] is not { } node ? null : node is JsonArray list ? list.Select(Str).Where(r => !string.IsNullOrWhiteSpace(r)).Select(r => r!).ToList()
             : [];
 
-    /// <summary>The definition check: a list of 1 to <see cref="MaxRoles"/> role names; the conventional action of a key takes its rights from its record
-    /// type.</summary>
+    /// <summary>The definition check: a list of 1 to <see cref="MaxRoles"/> role names; the conventional action of a key takes its rights from its
+    /// model.</summary>
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root[Property] is not { } node) return;
@@ -28,7 +26,7 @@ public static class DefinitionRoles
     }
 
     /// <summary>What a data source and an action (<paramref name="what"/>) are checked for first: the settings as they are read, the property names and the
-    /// roles. Returns the payload as it is read.</summary>
+    /// roles.</summary>
     internal static JsonObject CheckHead(JsonObject root, CatalogInputs allowed, string what, List<DefinitionFieldError> errors)
     {
         root = ParameterSettings.Checked(root);
@@ -40,7 +38,6 @@ public static class DefinitionRoles
     /// <summary>Whether a user with these roles may use the part: it names no role, or the user has one of them.</summary>
     public static bool Allow(JsonObject root, IReadOnlyCollection<string> roles) => HasOne(Of(root), roles);
 
-    /// <summary>Whether the user has one of the roles that are <paramref name="wanted"/>; null wants none.</summary>
     internal static bool HasOne(IEnumerable<string>? wanted, IReadOnlyCollection<string> roles) => wanted is null
         || wanted.Any(r => roles.Contains(r, StringComparer.OrdinalIgnoreCase));
 

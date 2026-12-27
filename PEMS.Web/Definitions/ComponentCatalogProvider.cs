@@ -2,12 +2,9 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
 
-// the component catalog is data too. Every registered component describes itself (key, category, icon, options schema, a sample); this provider serves those
-// descriptions as grid rows, so the catalog list and its details are stored pages over a data source (entity-list and entity-details), not a compiled host. A
-// designer reads the same rows to build its palette.
+// The component catalog is data too. Every registered component describes itself (key, category, icon, options schema, a sample).
 
-/// <summary>Grid rows of the registered components: <c>key, component, category, icon, nameKey, parameters, sample, options</c>. Read-only; any signed-in user
-/// may read it (it is the vocabulary of the product, no customer data).</summary>
+/// <summary>Grid rows of the registered components: <c>key, component, category, icon, nameKey, parameters, sample, options</c>.</summary>
 public sealed class ComponentCatalogGridProvider(ComponentManifestCatalog catalog) : DefinitionHandler("components"), IGridDataProvider
 {
     public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

@@ -14,14 +14,13 @@ public static partial class RecordRules
     /// <summary>Whether <paramref name="name"/> can name a rule set: small letters, digits and -, a letter first.</summary>
     public static bool IsSetName(string? name) => name is not null && SetName.IsMatch(name);
 
-    /// <summary>The check of the parameter <see cref="SetParameter"/> of a write.</summary>
     public static void CheckSetParameter(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         if (parameters[SetParameter] is { } set && !IsSetName(Str(set)))
             errors.InvalidName("/" + SetParameter, "rules names a rule set of the model: small letters, digits and -.");
     }
 
-    /// <summary>The definition check of <c>rules</c> (the names of other record types are checked at start, <see cref="Problems"/>).</summary>
+    /// <summary>The definition check of <c>rules</c> (the names of other models are checked at start, <see cref="Problems"/>).</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
@@ -52,7 +51,7 @@ public static partial class RecordRules
             if (ComputedSettings.Asked(when) && r["settings"] is null)
                 errors.Required($"{at}/settings", "The rule reads settings, so it names the settings record type.");
             RecordRuleHolds.Validate(r[RecordRuleHolds.Root], type, when, at, errors);
-            // lookups, name to a lookup field of this record type that points to a record type
+            // lookups, name to a lookup field of this model that points to a model
             if (r["lookups"] is { } lookupsNode)
                 ValidateLookups(lookupsNode, type, at, errors);
             else if (when is not null && when.Contains("lookups.", StringComparison.Ordinal))
@@ -136,7 +135,7 @@ public static partial class RecordRules
                     errors.UnknownField($"{cat}/match/{countField}", "A match names a field of this record.");
     }
 
-    /// <summary>The start check: the settings and counted record types exist and have the names the rules use.</summary>
+    /// <summary>The start check: the settings and counted models exist and have the names the rules use.</summary>
     public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
     {
         foreach (var f in type.Fields.Where(f => f.ComputeSettings is not null && !types.ContainsKey(f.ComputeSettings.RecordType)))

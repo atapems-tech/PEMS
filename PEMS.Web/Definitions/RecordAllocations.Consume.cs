@@ -58,7 +58,6 @@ public static partial class RecordAllocations
         return null;
     }
 
-    /// <summary>The one line and the amount the request names (<c>only</c>, <c>amount</c>); no line when it names none.</summary>
     private static (int? Line, decimal Amount, ActionOutcome? Refused) PostedLine(Run run, List<Dictionary<string, object?>> lines)
     {
         if (Posted(run, "only") is not { } only) return (null, 0m, null);
@@ -69,9 +68,6 @@ public static partial class RecordAllocations
         return (id, amount, null);
     }
 
-    /// <summary>
-    /// The posted value an effect names as <c>"only": "param:line"</c> / <c>"amount": "param:quantity"</c>; null when it names none or nothing was posted.
-    /// </summary>
     private static string? Posted(Run run, string property)
     {
         if (Str(run.Effect[property]) is not { } named || !named.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)) return null;
@@ -79,7 +75,6 @@ public static partial class RecordAllocations
             ? text.Trim() : null;
     }
 
-    /// <summary>Takes <paramref name="take"/> of one allocation of a line: from the balance, onto what the allocation consumed, and into the ledger.</summary>
     private static async Task<ActionOutcome?> TakeAsync(Run run, AllocationSpec spec, Dictionary<string, object?> line,
         Dictionary<string, object?> allocation, Held taken, decimal take)
     {

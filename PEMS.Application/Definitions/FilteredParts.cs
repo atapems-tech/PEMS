@@ -2,13 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// A part that says <c>"filtered": true</c> shows what the filters of its page ask: every address of rows (<c>/d/key</c>) in it asks <c>f.{name}</c> for each
-/// filter, with the value of the page. A list names the filters it follows; a filter the address asks already stays as it is written.
-/// The <c>exportUrl</c> of a list and what a table is <c>asked</c> (<c>"asked": "?"</c>) follow them too, and the <c>args</c> of a list page say
-/// <c>filtered</c> as a part does.
-/// tools/unify/filtered_parts.py holds the same rule.
-/// </summary>
+/// <summary>A part that says <c>"filtered": true</c> shows what the filters of its page ask: every address of rows (<c>/d/key</c>) in it asks <c>f.{name}</c>
+/// for each filter, with the value of the page.</summary>
 public static class FilteredParts
 {
     public const string Filtered = "filtered";

@@ -96,8 +96,6 @@ public static partial class ExpressionCompiler
             return Count(new Ternary(test, a, b));
         }
 
-        /// <summary>Parts of one strength from left to right: <paramref name="side"/>, then as long as <paramref name="next"/> names an operator, that operator
-        /// and another side.</summary>
         private Node Chain(Func<Node> side, Func<string?> next)
         {
             var l = side();
@@ -200,7 +198,6 @@ public static partial class ExpressionCompiler
             return picked;
         }
 
-        /// <summary>The parts between commas up to <paramref name="end"/>, which is read too.</summary>
         private List<Node> Items(string end)
         {
             var items = new List<Node>();

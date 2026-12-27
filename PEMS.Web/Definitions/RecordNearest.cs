@@ -6,15 +6,9 @@ using PEMS.Shared.Search;
 
 namespace PEMS.Web.Definitions;
 
-// the "nearest" columns of a record grid: the id of the record whose number is nearest to a number typed on the row, so a page can link to it although
-// the two were never joined and the typed one may carry a revision or another ending:
-//   "nearest": [ { "name": "drawingId", "field": "drawing-no", "recordType": "shop.drawing", "code": "number", "match": { "site": "site" }, "where": {
-//   "is-active": true }, "everyRow": true } ]
-// field: the text of the row. code: the number of the looked-for record. match: its fields that must equal a field of the row. The nearest is the same number,
-// else the same one without its revision ending, else the longest one that starts the other (DocumentNumberMatcher). everyRow: also a record the reader may not
-// see (its id only; the read right of its model is asked anyway).
-// "list": "<field of the other record>" gives the texts of that field of every record whose number fits, joined with ", " (the equipment drawn on a P&ID), in
-// place of the one id. For a page of one record or a short list: the candidates of each group of same values are read at once, for at most MaxGroups groups.
+// The "nearest" columns of a record grid: the id of the record whose number is nearest to a number typed on the row, so a page can link to it although the two
+// were never joined and the typed one may carry a revision or another ending. The nearest is the same number, else the same one without its revision ending,
+// else the longest one that starts the other (DocumentNumberMatcher). everyRow.
 public static class RecordNearest
 {
     public const string Property = "nearest";
@@ -45,7 +39,7 @@ public static class RecordNearest
         errors.Expect(nearest["everyRow"], IsYesNo, at + "/everyRow", "everyRow is true or false.");
     }
 
-    /// <summary>What an entry names that the record types do not have.</summary>
+    /// <summary>What an entry names that the models do not have.</summary>
     public static IEnumerable<string> Problems(string at, JsonObject nearest, IReadOnlyDictionary<string, RecordType> types)
     {
         if (!types.TryGetValue(Str(nearest["recordType"]) ?? "", out var other))

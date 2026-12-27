@@ -10,16 +10,6 @@ namespace PEMS.Web.Definitions;
 
 // values.ids (a step): one list of the ids of a model out of several posted ones and a typed or imported list of names, for the write steps after it (a link
 // list of a model).
-//   { "as": "to", "handler": "values.ids", "values": { "group": "step:group.employees" },
-//     "parameters": { "target": "plant.person", "targetLabel": "{first-name} {last-name}", "from": [ "toEmployeeIds", "group" ],
-//       "typed": { "file": "recipientList", "by": [ "personnel-code", "email", "{first-name} {last-name}" ], "unmatched": { "fa": "...{count}...{names}", "en":
-//       "..." } },
-//       "except": [ "ownerId" ], "notIn": [ "ccEmployeeIds" ], "repeated": { "fa": "...{names}", "en": "..." }, "max": 500 } }
-// from: the values that hold ids ("3,7"), each id once, in that order. typed: a posted text file with one name a line (also ; , and tab part them); a name is a
-// row when exactly one active row has it in one of the forms of by (any case); a name of none or of more refuses the action with unmatched ({count}, {names}:
-// the first twenty). except: other posted lists whose ids are left out. notIn: other posted lists that may not hold one of the ids (repeated, {names}). Every
-// id is an active row of the target. The step returns ids, count, first (the first id) and names (the labels, in order). It writes nothing and has no right of
-// its own.
 
 public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.ids")), IActionHandler,
     IStepResultKeys

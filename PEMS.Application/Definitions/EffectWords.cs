@@ -2,8 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>What an effect of a step does, as a sentence, with the names of the fields of the model. A kind without a sentence is named as it is
-/// written.</summary>
+/// <summary>What an effect of a step does, as a sentence, with the names of the fields of the model.</summary>
 public sealed class EffectWords(JsonObject? model, string? culture)
 {
     private readonly bool _fa = DefinitionChanges.IsPersian(culture);

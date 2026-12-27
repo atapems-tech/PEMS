@@ -6,10 +6,7 @@ namespace PEMS.Web.Definitions;
 
 public static partial class EntityFlowCutover
 {
-    /// <summary>
-    /// The keyed check of an EF block against the statuses of the flow it names. A block without <c>entity</c> is not checked here (C2's), unless it has
-    /// <c>businessObjectType</c>, which needs <c>entity</c>. No four ends are demanded: the column is the truth (G12).
-    /// </summary>
+    /// <summary>The keyed check of an EF block against the statuses of the flow it names.</summary>
     public static IReadOnlyList<DefinitionFieldError> Check(JsonNode? legacy, IReadOnlyCollection<string> flowStatuses)
     {
         var errors = new List<DefinitionFieldError>();
@@ -68,8 +65,6 @@ public static partial class EntityFlowCutover
                 UnknownStatus(errors, Root + "/stages/" + JsonPointer.Escape(stage), $"legacy.stages '{stage}' maps to a status that is not in the flow.");
     }
 
-    /// <summary>Each case is an object with a flow <c>status</c>, an optional text (or null) <c>value</c> and <c>stage</c>, and an optional list of role texts
-    /// <c>open</c>.</summary>
     private static void CheckCases(JsonNode? node, IReadOnlySet<string> flow, bool hasType, List<DefinitionFieldError> errors)
     {
         errors.Expect(node, n => n is JsonArray, Root + "/cases", "legacy.cases is a list of { value, stage, open, status }.");
@@ -89,16 +84,12 @@ public static partial class EntityFlowCutover
         }
     }
 
-    /// <summary>The entries of a list, each with its place in the definition.</summary>
     private static IEnumerable<(JsonNode? Entry, string At)> Entries(JsonNode? list, string at)
         => (list as JsonArray ?? []).Select((entry, i) => (entry, at + "/" + i.ToString(CultureInfo.InvariantCulture)));
 }
 
-/// <summary>
-/// the keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind
-/// <c>workflow</c>. A block without <c>entity</c> is C2's (its four ends), except one with <c>businessObjectType</c>, which needs <c>entity</c> and is refused
-/// here. The flow's own statuses are those of its payload.
-/// </summary>
+/// <summary>The keyed check of a model flow's EF <c>legacy</c> block (one with <c>entity</c>), run on validate and publish with the other checks of kind
+/// <c>workflow</c>.</summary>
 public sealed class EntityFlowCheck : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Workflow;

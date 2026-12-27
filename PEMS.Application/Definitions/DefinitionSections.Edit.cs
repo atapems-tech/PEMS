@@ -5,10 +5,8 @@ namespace PEMS.Application.Definitions;
 /// <summary>The places of a container: which documents it holds, what a change of one of them writes, and what no reader knows.</summary>
 public static partial class DefinitionSections
 {
-    /// <summary>
-    /// Claims (kind, key) for <paramref name="source"/> in <paramref name="owners"/>: false, with the other source, when another file or container already
-    /// holds it (one owner per definition; the loader reports it as a start problem).
-    /// </summary>
+    /// <summary>Claims (kind, key) for <paramref name="source"/> in <paramref name="owners"/>: false, with the other source, when another file or container
+    /// already holds it.</summary>
     public static bool Claim(IDictionary<(string Kind, string Key), string> owners, string kind, string key, string source, out string? other)
     {
         if (owners.TryGetValue((kind, key), out other) && other != source) return false;
@@ -28,11 +26,8 @@ public static partial class DefinitionSections
         return duplicates;
     }
 
-    /// <summary>
-    /// what a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own payload; a
-    /// sectioned container is not served as itself but by the definitions it gives, so it gives back its head when that head is the same kind and key (a model,
-    /// a screen or a module kept under its old key), else null.
-    /// </summary>
+    /// <summary>What a stored row of <paramref name="kind"/> serves as itself. A row of an old kind, or a container of today's flat shape, is its own
+    /// payload.</summary>
     public static string? FlatOf(string kind, string key, string payloadJson)
     {
         if (!IsContainerKind(kind)) return payloadJson;
@@ -55,13 +50,8 @@ public static partial class DefinitionSections
     public static SectionedDefinition? Locate(string containerKind, string containerKey, JsonObject payload, string kind, string key)
         => Expand(containerKind, containerKey, payload).Definitions.FirstOrDefault(d => d.Kind == kind && d.Key == key);
 
-    /// <summary>
-    /// puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>: a member's payload in
-    /// its section (its version, title and description stay), or the head spread over the sections by the mapping table <see cref="Heads"/>, with
-    /// <c>origin.props</c> following its property names. A property of the old document that a place no longer has is removed from it; what the converter added
-    /// (<c>module</c>, <c>slug</c>, <c>origin</c>, a record type's <c>model.legacy</c>, a record workflow's <c>legacy</c>) stays. Answers the problem, or null.
-    /// The old-key edit path uses it, so an edit of an old key lands in its container.
-    /// </summary>
+    /// <summary>Puts the old document <paramref name="flat"/> back where <paramref name="held"/> came from, the reverse of <see cref="Expand"/>. The old-key
+    /// edit path uses it, so an edit of an old key lands in its container.</summary>
     public static string? Replace(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
         if (MenuSection.Holds(held)) return MenuSection.Replace(containerKind, held, payload, flat);
@@ -95,7 +85,6 @@ public static partial class DefinitionSections
         return null;
     }
 
-    /// <summary>The edit of a member goes into its section, or into the entry that gives it.</summary>
     private static string? ReplaceMember(string containerKind, JsonObject payload, SectionedDefinition held, JsonObject flat)
     {
         if (held.Made)   // the edited document no longer follows from the entry
@@ -109,7 +98,6 @@ public static partial class DefinitionSections
         return null;
     }
 
-    /// <summary>One section, or one property of it, takes what the edited document says under one of the <paramref name="place"/> names.</summary>
     private static void ReplaceSection(JsonObject payload, IGrouping<(string Section, string? Property), string> place, SectionedDefinition held,
         JsonObject before, JsonObject flat, bool isModel, HashSet<string?>? named)
     {
@@ -141,8 +129,6 @@ public static partial class DefinitionSections
         }
     }
 
-    /// <summary>A section that is one shared piece, or that the module gives, and is edited no longer is that piece: it is written out, property by property,
-    /// before the edit goes in.</summary>
     private static void WriteOutPieces(JsonObject payload, IReadOnlyDictionary<string, (string Section, string? Property)> rows, JsonObject before,
         JsonObject flat)
     {
@@ -156,11 +142,8 @@ public static partial class DefinitionSections
         }
     }
 
-    /// <summary>
-    /// changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>: <paramref name="change"/>
-    /// gets its old document and answers a problem or null; the changed document is put back by <see cref="Replace"/>. The designers edit an old key held by a
-    /// container through this.
-    /// </summary>
+    /// <summary>Changes the old definition (<paramref name="kind"/>, <paramref name="key"/>) inside the container <paramref name="payload"/>:
+    /// <paramref name="change"/> gets its old document and answers a problem or null.</summary>
     public static string? Edit(string containerKind, string containerKey, JsonObject payload, string kind, string key, Func<JsonObject, string?> change)
     {
         if (Locate(containerKind, containerKey, payload, kind, key) is not { } held)
@@ -169,14 +152,8 @@ public static partial class DefinitionSections
         return change(flat) ?? Replace(containerKind, payload, held, flat);
     }
 
-    /// <summary>
-    /// the places of a sectioned container that nothing reads: a filled section no row of <see cref="Heads"/> (for the head's old kind) and no member section
-    /// reads (<c>Section</c> true; for example a model's <c>numbering</c>, a flow's <c>actors</c>, a module's <c>settings</c>), and an unknown property inside
-    /// a section that is read (<c>Section</c> false; in the head section, a section read property by property, the <c>menu</c> and its entries, the module's
-    /// <c>contents</c>). A place whose value is the same in
-    /// <paramref name="published"/> is not named: a row already stored is never refused for it (the start only logs it). The module's <c>contents</c> is the
-    /// converter's list of the module's models, flows and screens (chapter 14): kept, only its shape is asked.
-    /// </summary>
+    /// <summary>The places of a sectioned container that nothing reads. A place whose value is the same in <paramref name="published"/> is not named: a row
+    /// already stored is never refused for it (the start only logs it).</summary>
     public static IReadOnlyList<UnreadPlace> Unread(string kind, JsonObject payload, JsonObject? published = null)
     {
         var found = new List<UnreadPlace>();
@@ -232,7 +209,6 @@ public static partial class DefinitionSections
         return found;
     }
 
-    /// <summary>The old kind the head of a container stands for; null when its origin is broken, which <see cref="Expand"/> tells.</summary>
     private static string? HeadKind(string kind, JsonObject payload)
         => (payload[kind] as JsonObject)?["origin"] is not { } origin ? DefaultOrigin[kind]
             : Word((origin as JsonObject)?["kind"]) is { } named && (Heads.ContainsKey(named) || named == "page") ? named : null;

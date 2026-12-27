@@ -9,15 +9,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>record.import.stage</c>: stages an uploaded XLSX or CSV file into <c>staged-import-batch</c> and <c>staged-import-row</c>,
-/// preserving the raw file + SHA-256 checksum, validating every row against the target <c>recordType</c>, and classifying duplicates
-/// without writing directly into the target register.
-/// v2. The file is read by <see cref="StagedImportReader"/> (sheets, header detection, aliases, dates) and the rows are classified by
-/// <see cref="StagedImportClassifier"/> (lookups by text, legacy values, split rows, identity keys, in-file repeats, the existing-row mode, the pipeline's
-/// status texts); the stage writes the row and batch fields the review shows. Its parameters are the import
-/// profile (<see cref="StagedImportProfile"/>). Without the new properties a profile stages exactly as before (the AVL stage).
-/// </summary>
+/// <summary><c>record.import.stage</c>: stages an uploaded XLSX or CSV file into <c>staged-import-batch</c> and <c>staged-import-row</c>, preserving the raw
+/// file + SHA-256 checksum, validating every row against the target <c>recordType</c>, and classifying duplicates without writing directly into the target
+/// register. v2.</summary>
 public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUploadGuard guard) : StagedImportAction(scopes, HandlerKey, StagedImportGate.Stage)
 {
     public const string HandlerKey = "record.import.stage";
@@ -30,7 +24,6 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
 
     internal static TranslatableText LockedFields => EngineText("stagedImport.youMayNotFillSome");
 
-    /// <summary><c>permissions.stage</c>. The parameters of this action are the profile itself.</summary>
     public override async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         using var scope = ActionScope.Open(Scopes);
@@ -114,14 +107,8 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         };
     }
 
-    /// <summary>
-    /// the rows each <c>lookups</c> field may resolve to: the active and inactive rows of the record type or model its lookup field points to, read with that
-    /// type's own read right (a user who may not read the list cannot import by its text). <c>code</c> (default the field <c>code</c>), <c>name</c> (default
-    /// the title field), <c>aliases</c> (a text field, values separated by , ; or a new line) and <c>parent</c> (for <c>within</c>) name its fields.
-    /// a lookup of a group (a repeated column block) is read for the group's record type under the key <c>group.field</c>; a lookup field that points to the
-    /// model over a platform table is read from the catalog entity with the profile's own permission (<see cref="StagedImportEntities"/>), by the entity
-    /// properties <c>code</c>, <c>name</c>, <c>aliases</c>, <c>parent</c> and the <c>scope</c> (entity property to a context field).
-    /// </summary>
+    /// <summary>The rows each <c>lookups</c> field may resolve to: the active and inactive rows of the model its lookup field points to, read with that type's
+    /// own read right (a user who may not read the list cannot import by its text).</summary>
     internal static async Task<(Dictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>>? Lookups,
         TranslatableText? Refusal)> LookupsAsync(IServiceProvider services, PEMSDbContext db,
         RecordTypeRegistry registry, RecordType target, IReadOnlyDictionary<string, RecordType> groupTypes, JsonObject p,
@@ -160,7 +147,6 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
     private static List<(string Key, RecordType Type, string Name, JsonObject Spec)> Specs(JsonNode? lookups, RecordType type, string prefix)
         => (lookups as JsonObject ?? []).Where(l => l.Value is JsonObject).Select(l => (prefix + l.Key, type, l.Key, (JsonObject)l.Value!)).ToList();
 
-    /// <summary>The rows of a list as the candidates of a lookup.</summary>
     private static async Task<List<StagedImportClassifier.LookupCandidate>> ListAsync(PEMSDbContext db, RecordType list, JsonObject spec, CancellationToken ct)
     {
         string? Named(string key, string? fallback) => (Str(spec[key]) ?? fallback) is { } name && list.Field(name) is not null ? name : null;
@@ -180,7 +166,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             Compared: StagedImportConfirm.AgreeValues(agree, r))).ToList();
     }
 
-    /// <summary>The record type each group of the profile writes its child rows into (its <c>recordType</c>), or a refusal when one is not available.</summary>
+    /// <summary>The model each group of the profile writes its child rows into (its <c>recordType</c>), or a refusal when one is not available.</summary>
     internal static async Task<(Dictionary<string, RecordType> Types, TranslatableText? Refusal)> GroupTypesAsync(RecordTypeRegistry registry, JsonObject p,
         CancellationToken ct)
     {
@@ -196,11 +182,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
         return (types, null);
     }
 
-    /// <summary>
-    /// the target rows that already hold an identity key (scoped by the context values, as before), by that key: the stored identity field when the target
-    /// keeps one, else the profile's <c>identityKey</c> worked out the way the classifier keys a staged row
-    /// (<see cref="StagedImportClassifier.IdentityKeyOf"/>).
-    /// </summary>
+    /// <summary>The target rows that already hold an identity key (scoped by the context values, as before), by that key.</summary>
     internal static async Task<Dictionary<string, StagedImportClassifier.ExistingTarget>> ExistingAsync(PEMSDbContext db, RecordType targetType, JsonObject p,
         IReadOnlyDictionary<string, object?> scopeValues, CancellationToken ct)
     {

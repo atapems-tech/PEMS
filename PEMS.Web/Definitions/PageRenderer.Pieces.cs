@@ -14,7 +14,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The texts of one part of a page: its piece of markup over the record, its options and its title.</summary>
 public sealed partial class PageRenderer
 {
-    /// <summary>The parts of the component definition an instance names, written in its place.</summary>
     private async Task WriteDefinitionAsync(JsonObject instance, string component, PageRender render, StringBuilder html, int depth)
     {
         if (depth >= MaxDepth) { render.Problem("component definitions are nested too deep."); return; }
@@ -27,8 +26,6 @@ public sealed partial class PageRenderer
         foreach (var child in children.OfType<JsonObject>()) await WriteInstanceAsync(child, render, html, depth + 1);
     }
 
-    /// <summary>The markup of a registered component with what the user may read: once, or once per row of an <c>each</c> binding; nothing when the part is
-    /// hidden.</summary>
     private async IAsyncEnumerable<string> PiecesAsync(JsonObject instance, string component, PageRender render, int depth)
     {
         var options = RuntimeValues.Substitute(ComponentSettings.Options(instance), render.Request) as JsonObject ?? [];   // settings, then inputs
@@ -48,7 +45,7 @@ public sealed partial class PageRenderer
             var (allowed, row) = await _bindings.RecordAsync(render, record);
             if (!allowed) yield break;
             if (row is not null) seen = WithRecord(render.Expressions, row);
-            // "showWhen" decides over the record whether the part shows at all (the baseline hid a card without failures, a block for an empty list)
+            // "showWhen" decides over the record whether the part shows at all
             if (row is not null && Str(record["showWhen"]) is { } showWhen
                 && !ExpressionCompiler.Compile(showWhen, RecordExpressionRoots).EvaluateCondition(seen)) yield break;
             ApplyRecord(options, record, row, manifest, render.Culture);
@@ -70,11 +67,6 @@ public sealed partial class PageRenderer
         }
     }
 
-    /// <summary>
-    /// The options a bound record gives: <c>map</c> feeds named options from row properties (a badge label, a number, a link); without it the whole row goes to
-    /// <c>values</c> of a component that has it (the record view). No row: the inputs of <c>empty</c> (a fa/en text in the request's language), for example "no
-    /// employee is linked".
-    /// </summary>
     private static void ApplyRecord(JsonObject options, JsonObject record, JsonObject? row, ComponentManifest manifest, CultureInfo culture)
     {
         if (row is null)
@@ -84,7 +76,6 @@ public sealed partial class PageRenderer
         else if (ComponentManifestCatalog.Declares(manifest, "values")) options["values"] = row;
     }
 
-    /// <summary>The component with its options. Typed Baseline: the variant, size and css a component does not map itself go on its root.</summary>
     private async Task<string> MarkupAsync(string component, ComponentManifest manifest, JsonObject options, CultureInfo culture)
     {
         string? Look(string option) => ComponentManifestCatalog.Declares(manifest, option) ? null : ComponentLook.Of(options, option);
@@ -108,7 +99,6 @@ public sealed partial class PageRenderer
         _ => null
     };
 
-    /// <summary>The page context with the record as <c>record</c>: numbers and true/false become values, an empty text is null.</summary>
     private static ExpressionContext WithRecord(ExpressionContext ctx, JsonObject values)
     {
         var record = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -130,11 +120,8 @@ public sealed partial class PageRenderer
         return new[] { culture.TwoLetterISOLanguageName, "fa", "en" }.Select(k => Str(texts[k])).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
     }
 
-    /// <summary>
-    /// a `map` key of a record binding names the option it feeds. A plain name sets that option (as before); a dot path sets a nested
-    /// option, an array index included, so one row can feed several parts of one option ("items.0.count" is the count of the first folder of a
-    /// rail). A path that does not exist in the options is left alone: the binding never creates items the definition did not declare.
-    /// </summary>
+    /// <summary>A `map` key of a record binding names the option it feeds. A path that does not exist in the options is left alone: the binding never creates
+    /// items the definition did not declare.</summary>
     public static void SetOption(JsonObject options, string path, JsonNode value)
     {
         if (!path.Contains('.')) { options[path] = value; return; }

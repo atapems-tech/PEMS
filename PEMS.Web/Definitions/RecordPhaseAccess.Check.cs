@@ -53,7 +53,6 @@ public sealed partial record RecordPhaseAccess
         }
         private void Flag(JsonNode? flag, string where) { if (flag is not null && !IsYesNo(flag)) errors.WrongType(where, "It is true or false."); }
 
-        /// <summary>The phases of a record: each has a key and a way in, and exactly one is the default.</summary>
         private void Phases()
         {
             if (o["phases"] is not JsonArray { Count: > 0 } phases)
@@ -89,7 +88,6 @@ public sealed partial record RecordPhaseAccess
                     "No record gets into this phase: name its status or its stage, or make it the default."));
         }
 
-        /// <summary>The parts of a record and their access in each phase; true when one is corrected in a phase.</summary>
         private bool Parts()
         {
             var corrects = false;

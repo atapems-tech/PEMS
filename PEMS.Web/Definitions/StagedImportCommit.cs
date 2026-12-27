@@ -5,11 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the pure plan of <c>record.import.commit</c>: which staged rows it writes, in which order and units, and what a refusal undoes (parity 16, 18-22).
-/// The handler follows the plan step by step in one transaction (<see cref="Steps"/>): begin, the writes (in <c>group</c> mode each group after a savepoint),
-/// the commit step, the batch update, commit.
-/// </summary>
+/// <summary>The pure plan of <c>record.import.commit</c>: which staged rows it writes, in which order and units, and what a refusal undoes (parity 16,
+/// 18-22).</summary>
 public static class StagedImportCommit
 {
     public const string Rows = "rows", AllOrNothing = "all-or-nothing", Group = "group";
@@ -31,10 +28,7 @@ public static class StagedImportCommit
         }
     }
 
-    /// <summary>
-    /// A staged row as the plan sees it. <paramref name="Outcome"/> is the classifier's (from <c>resolvedJson</c>); a row staged before v2 has none, and its
-    /// classification <c>Valid</c> reads as <c>New</c> (the AVL commit of today).
-    /// </summary>
+    /// <summary>A staged row as the plan sees it.</summary>
     public sealed record StagedRow(int Id, int RowNumber, string? Decision, string? Level, string Outcome, bool ReplaceExisting = false,
         int? TargetRecordId = null, string? GroupKey = null,
         string? ParentKey = null, bool IsSplitParent = false, string? SplitKey = null, string? Status = null)
@@ -93,18 +87,7 @@ public static class StagedImportCommit
            && (r.Outcome is StagedImportClassifier.Outcomes.New or StagedImportClassifier.Outcomes.Update
                || (r.Outcome == StagedImportClassifier.Outcomes.AlreadyAssigned && r.ReplaceExisting));
 
-    /// <summary>
-    /// The plan of a commit over the batch's rows that are not committed yet:
-    /// <list type="bullet">
-    /// <item>A partial commit takes the chosen rows (by id or status) and refuses an error row among them (MRS: invalid rows are rejected, never
-    /// committed);</item>
-    /// <item>Else the included committable rows; an included error row refuses the commit (EFLA), and so does any error row in <c>all-or-nothing</c> mode
-    /// (organization);</item>
-    /// <item>Split parents come before the other rows, then source order; a child names its parent's staged row when that is written too, else it falls back to
-    /// the existing parent (FL);</item>
-    /// <item><c>group</c> mode opens a unit per group key, in first-seen order (strategy assignments).</item>
-    /// </list>
-    /// </summary>
+    /// <summary>The plan of a commit over the batch's rows that are not committed yet.</summary>
     public static Planned Plan(IReadOnlyList<StagedRow> rows, Options options, Selection? selection)
     {
         var live = rows.Where(r => r.Decision != Rejected).ToList();
@@ -148,10 +131,6 @@ public static class StagedImportCommit
         return new(steps, options.Mode == AllOrNothing, null);
     }
 
-    /// <summary>
-    /// what the stage keeps of a classified row's values for the commit: the shown values, and under <see cref="StagedImportGroups.Marker"/> the child rows of
-    /// its groups (their shown values, and <c>$creates</c>, the lookup texts the commit creates a row for).
-    /// </summary>
     public static Dictionary<string, object?> PayloadOf(StagedImportClassifier.ClassifiedRow row)
     {
         var payload = row.Values.ToDictionary(x => x.Key, x => RecordValues.Shown(x.Value), StringComparer.Ordinal);
@@ -219,17 +198,14 @@ public static class StagedImportCommit
         public static Result Refused(TranslatableText refusal, IReadOnlyList<ImportStepError>? errors = null) => new(0, 0, 0, 0, [], refusal, errors ?? []);
     }
 
-    /// <summary>A refusal of one staged row, with its row number.</summary>
     public static TranslatableText RowReason(IReadOnlyDictionary<string, object?> stagedRow, TranslatableText reason)
     {
         var n = Convert.ToString(stagedRow.GetValueOrDefault("source-row-number") ?? stagedRow.GetValueOrDefault("row-number"), CultureInfo.InvariantCulture);
         return EngineText("stagedImport.rowReason", n, reason);
     }
 
-    /// <summary>
-    /// What one unit of a commit wrote: all of it in <c>rows</c> and <c>all-or-nothing</c> mode, one group in <c>group</c> mode (undone with its savepoint when
-    /// a row of it is refused).
-    /// </summary>
+    /// <summary>What one unit of a commit wrote: all of it in <c>rows</c> and <c>all-or-nothing</c> mode, one group in <c>group</c> mode (undone with its
+    /// savepoint when a row of it is refused).</summary>
     public sealed class Unit(string? savepoint)
     {
         public string? Savepoint { get; } = savepoint;

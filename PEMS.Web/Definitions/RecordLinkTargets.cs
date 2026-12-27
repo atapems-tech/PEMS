@@ -6,11 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// what the ids of a link-list field are. A link list (AdoptedLinks) that names its target,
-//   "employees": { "links": "GroupMember", "key": "GroupId", "value": "EmployeeId", "target": "plant.person", "targetLabel": "{first-name} {last-name}" }
-// is checked on a save (every id is an active row of the target) and is read as names by a grid lookup without a label:
-//   "lookups": [ { "name": "employeeNames", "field": "employees" } ]   -> "Sara Amini, Reza Karimi"
-// The names are read with the model's read right, as a lookup with "labelWith": "model": only the label the model's definition names is shown.
+// What the ids of a link-list field are.
 public static class RecordLinkTargets
 {
     private const int Chunk = 500;
@@ -21,8 +17,7 @@ public static class RecordLinkTargets
     public static AdoptedLinks? Of(RecordType type, string? field)
         => field is not null && type.Adopt?.Links.GetValueOrDefault(field) is { Target: not null } links ? links : null;
 
-    /// <summary>The refusal of a list that holds an id without an active target row, on that field; null when every id is known. A list the save did not change
-    /// is not asked again.</summary>
+    /// <summary>The refusal of a list that holds an id without an active target row, on that field; null when every id is known.</summary>
     internal static async Task<RecordRule?> CheckAsync(IServiceProvider services, PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? stored, CancellationToken ct)
     {
@@ -61,7 +56,6 @@ public static class RecordLinkTargets
         Fill(links, field, column, rows, names);
     }
 
-    /// <summary>The pure part of <see cref="FillAsync"/>.</summary>
     public static void Fill(AdoptedLinks links, string field, string column, IReadOnlyList<Dictionary<string, object?>> rows,
         IReadOnlyDictionary<int, string?> names)
     {

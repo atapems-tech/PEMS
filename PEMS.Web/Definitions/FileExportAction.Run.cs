@@ -63,7 +63,6 @@ public sealed partial class FileExportAction
         return ActionOutcome.Download(new FileResult(content, $"{named}.{format}", contentType));
     }
 
-    /// <summary>The name of the file from a field of the record it is about; null when the field is empty.</summary>
     private static string? NameOf(object record, string field, string? suffix)
     {
         var held = (JsonSerializer.SerializeToNode(record, Web) as JsonObject)?[field];
@@ -71,7 +70,6 @@ public sealed partial class FileExportAction
         return string.IsNullOrWhiteSpace(value) ? null : FileNamePart(value) + (suffix ?? "");
     }
 
-    /// <summary>The rows written into a temporary file as they come, as csv or xlsx.</summary>
     private static async Task<Stream> SheetAsync(string format, List<string> headers, IAsyncEnumerable<List<IReadOnlyList<string>>> pages, bool rtl)
     {
         var content = ExportFiles.Temporary();
@@ -84,14 +82,9 @@ public sealed partial class FileExportAction
         return content;
     }
 
-    /// <summary>The query of one page of a data source.</summary>
     private static IEnumerable<KeyValuePair<string, string?>> Page(IEnumerable<KeyValuePair<string, string?>> narrowing, int page, int size)
         => narrowing.Append(new("page", page.ToString(CultureInfo.InvariantCulture))).Append(new("pageSize", size.ToString(CultureInfo.InvariantCulture)));
 
-    /// <summary>
-    /// The cells of the rows, a page of the data source at a time; when the source is refused, or holds more rows than <paramref name="maxRows"/>,
-    /// <paramref name="refuse"/> is told and there are no more pages.
-    /// </summary>
     private static async IAsyncEnumerable<List<IReadOnlyList<string>>> PagesAsync(DataSourceExecutor data, string key, ActionInvocation invocation,
         List<KeyValuePair<string, string?>> narrowing, List<JsonObject> columns, CultureInfo culture, int maxRows, Action<ActionOutcome> refuse,
         [EnumeratorCancellation] CancellationToken ct)

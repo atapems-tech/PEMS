@@ -37,7 +37,7 @@ public static class EntityJson
     public static object? Convert(Type type, string? text)
     {
         var target = Plain(type);
-        // whether a text may be null the CLR cannot tell: "required" in the definition decides, and an empty text is null (SetValue writes "" where null is not
+        // Whether a text may be null the CLR cannot tell: "required" in the definition decides, and an empty text is null (SetValue writes "" where null is not
         // allowed)
         if (target == typeof(string)) return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
         if (text is "$now" && target == typeof(DateTime)) return Clock.Now;
@@ -114,9 +114,7 @@ public static class EntityJson
         _ => value,
     };
 
-    /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.
-    /// <paramref name="textRoots"/> are the roots its text may show (<see cref="RefusalTexts"/>): those of the rule, none for a table without a model (it does
-    /// not say who reads which field).</summary>
+    /// <summary>The <c>deny</c> rules of an action: <c>{ when: expression over row, values and user, message }</c>; the first that holds refuses.</summary>
     public static IReadOnlyList<DefinitionFieldError> CheckDeny(JsonNode? deny, IReadOnlyCollection<string>? textRoots = null)
     {
         var errors = new List<DefinitionFieldError>();

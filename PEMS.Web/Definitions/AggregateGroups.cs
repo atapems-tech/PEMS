@@ -11,8 +11,7 @@ public sealed record AggregateMeasure(string Name, string Function, int? ValueIn
     /// <summary>The function of a number the database counted already: it is taken as it is, 0 without a row.</summary>
     public const string Counted = "counted";
 
-    /// <summary>The measure over the one row per group the database answers with; its value is in <paramref name="index"/>. A sum, an average or a bound of one
-    /// value is that value.</summary>
+    /// <summary>The measure over the one row per group the database answers with; its value is in <paramref name="index"/>.</summary>
     public static AggregateMeasure Grouped(JsonObject node, int index)
         => new(Str(node["name"])!, Str(node["fn"]) is "count" or "countDistinct" ? Counted : Str(node["fn"])!, index);
 }
@@ -35,7 +34,6 @@ public static class AggregateGroups
 
     private static decimal? Number(object? value) => value is null ? null : Convert.ToDecimal(value, CultureInfo.InvariantCulture);
 
-    /// <summary>The measures of one group of rows; a filtered measure only sees the rows whose filter column is true.</summary>
     private static void Measure(Dictionary<string, object?> row, IReadOnlyCollection<object?[]> group, IReadOnlyList<AggregateMeasure> measures)
     {
         foreach (var m in measures)
@@ -55,8 +53,7 @@ public static class AggregateGroups
         }
     }
 
-    /// <summary>Groups the rows by their first column and computes the measures; the group column keeps the key under <paramref name="groupName"/>. A group
-    /// without a key (null) is one group with an empty key.</summary>
+    /// <summary>Groups the rows by their first column and computes the measures; the group column keeps the key under <paramref name="groupName"/>.</summary>
     public static List<Dictionary<string, object?>> Aggregate(IEnumerable<object?[]> rows, string groupName, IReadOnlyList<AggregateMeasure> measures)
     {
         var result = new List<Dictionary<string, object?>>();
@@ -69,12 +66,8 @@ public static class AggregateGroups
         return result;
     }
 
-    /// <summary>
-    /// groups by the month (<c>yyyy-MM</c>) of the date in the first column; rows without a date are left out. With <paramref name="months"/>, only the months
-    /// that end with the month of
-    /// <paramref name="now"/> are kept, each one present (a month without rows counts 0), oldest first. With <paramref name="empty"/> every month between the
-    /// first and the last one with rows is present too, so a chart over time and a running total have no gap.
-    /// </summary>
+    /// <summary>Groups by the month (<c>yyyy-MM</c>) of the date in the first column; rows without a date are left out. With <paramref name="empty"/> every
+    /// month between the first and the last one with rows is present too, so a chart over time and a running total have no gap.</summary>
     public static List<Dictionary<string, object?>> Months(IEnumerable<object?[]> rows, string groupName, IReadOnlyList<AggregateMeasure> measures, int? months,
         DateTime now, bool empty = false)
     {

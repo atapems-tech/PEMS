@@ -2,25 +2,19 @@ using PEMS.Application.Common;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// what the graphical editor of a model and a flow does beside the designers (<see cref="IKindDesigner"/>, <see cref="IDefinitionDesigner"/>): it puts, adds
-/// and takes things in the draft of <c>appKey:kind:key</c>, takes the last step back and says what a publish changes. No kind or definition is named by the
-/// pages' code: the forms and actions of the pages run these operations.
-/// </summary>
+/// <summary>What the graphical editor of a model and a flow does beside the designers (<see cref="IKindDesigner"/>,
+/// <see cref="IDefinitionDesigner"/>).</summary>
 public interface IDefinitionStudio
 {
     /// <summary>Puts an item of a list (<c>rowId</c>: <c>reference|pointer|index</c>) at the place <paramref name="to"/>, counted from 0.</summary>
     [PemsOperation("Designer", "MoveTo", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveToAsync(string rowId, int to, string actor);
 
-    /// <summary>
-    /// Takes an item of a slug list out of the draft. One that is published stays, because records may use it: it is no longer offered, and the same again
-    /// brings it back. With a status go the steps that only lead from or to it.
-    /// </summary>
+    /// <summary>Takes an item of a slug list out of the draft. One that is published stays, because records may use it: it is no longer offered, and the same
+    /// again brings it back.</summary>
     [PemsOperation("Designer", "RemoveItem", "Definitions.Edit")]
     Task<(bool Success, string? Error)> RemoveItemAsync(string reference, string list, string slug, string actor);
 
-    /// <summary>A new status and the step that leads to it from the status <paramref name="after"/>, in one save.</summary>
     [PemsOperation("Designer", "SaveNextStatus", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SaveNextStatusAsync(string reference, string after, string titleEn, string titleFa, string? final, string? tone,
         string stepEn, string stepFa, string? roles, string actor);
@@ -57,7 +51,6 @@ public interface IDefinitionStudio
     [PemsOperation("Designer", "TypeChange", "Definitions.View")]
     Task<List<TypeChangeRow>> TypeChangeAsync(string reference, string field, string to, string? target = null);
 
-    /// <summary>Whether a published field may get the type <paramref name="to"/>; changes nothing.</summary>
     [PemsOperation("Designer", "CheckTypeChange", "Definitions.Edit")]
     Task<(bool Success, string? Error)> CheckTypeChangeAsync(string reference, string field, string to, string? target = null);
 

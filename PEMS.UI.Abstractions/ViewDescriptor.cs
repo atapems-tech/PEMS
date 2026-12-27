@@ -1,6 +1,6 @@
 namespace PEMS.UI.Abstractions;
 
-/// <summary>Describes a read-only list view: a title, its columns and the text shown when there are no rows. Rows are data and are passed separately.</summary>
+/// <summary>Describes a read-only list view: a title, its columns and the text shown when there are no rows.</summary>
 public sealed record ViewDescriptor
 {
     public required string Id { get; init; }

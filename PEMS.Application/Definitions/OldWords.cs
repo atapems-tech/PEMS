@@ -3,17 +3,7 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// Reads the words of an earlier version in a definition a customer changed, as the words of today:
-/// <list type="bullet">
-/// <item><c>"class": { "inTree": { "entity": "Name", "parent": "ParentId", "of": ... } }</c> is <c>"class": { "tree": { "model": "module.model", "of": ... }
-/// }</c>;</item>
-/// <item><c>"parent": { "treeOf": { "id": ..., "active": true } }</c> is <c>"id": { "tree": { "of": ..., "side": "all", "parent": "parent", "active": true }
-/// }</c>;</item>
-/// <item><c>"parent": { "endless": true }</c> is <c>"id": { "tree": { "side": "loop", "parent": "parent" } }</c>.</item>
-/// </list>
-/// The definitions of the package use none of them. The payload is changed only where it holds one.
-/// </summary>
+/// <summary>Reads the words of an earlier version in a definition a customer changed, as the words of today.</summary>
 public static class OldWords
 {
     /// <summary>The payload in the words of today; the payload itself when it has no old word.</summary>

@@ -3,8 +3,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The current values of one row for an edit form, by form field name: from a read operation of a service (<c>load.operation</c>) or a record type,
-/// named by the form's action.</summary>
+/// <summary>The current values of one row for an edit form, by form field name: from a read operation of a service (<c>load.operation</c>) or a model, named by
+/// the form's action.</summary>
 public sealed class FormLoader(OperationReader? operations = null, RecordFormLoader? records = null)
 {
     /// <summary>Null when the row does not exist or the user may not read it.</summary>
@@ -21,7 +21,6 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
     public async Task<IReadOnlyDictionary<string, string>> OldNamesAsync(JsonObject? actionParameters, CancellationToken ct)
         => records is null ? new Dictionary<string, string>() : await records.OldNamesAsync(actionParameters, ct);
 
-    /// <summary>The values of the form from a read operation of a service (its first row); the form id is the parameter param:id.</summary>
     private static async Task<IReadOnlyDictionary<string, string?>?> ReadAsync(OperationReader operations, JsonObject operation, string id,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {

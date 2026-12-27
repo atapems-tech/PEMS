@@ -3,9 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// "searchWords": true on a record grid: the search text is read as words (split on space, dash, underscore, slash, dot, comma and the zero-width non-joiner);
-// a row is kept when every word is found in one of the searched columns, and the same separators are ignored in the column, so "pump no flow" finds the code
-// PUMP_NO_FLOW. A text without a letter or digit searches nothing (every row stays). Without the input the search is the plain "contains" of before.
+// "searchWords": true on a record grid: the search text is read as words (split on space, dash, underscore, slash, dot, comma and the zero-width non-joiner).
 public static class RecordSearchWords
 {
     public const string Key = "searchWords";

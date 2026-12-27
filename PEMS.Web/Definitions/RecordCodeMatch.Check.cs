@@ -67,7 +67,6 @@ public sealed partial class RecordCodeMatchProvider
         }
     }
 
-    /// <summary>Who holds the codes: a typed name, or the row a request parameter names.</summary>
     private static void CheckHolder(JsonNode? holderNode, List<DefinitionFieldError> errors)
     {
         if (holderNode is not null

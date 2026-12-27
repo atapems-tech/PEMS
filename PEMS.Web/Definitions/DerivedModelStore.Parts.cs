@@ -6,7 +6,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The parts of a page the store derives from a model: its source, its actions, its list, its detail, its form.</summary>
 public sealed partial class DerivedModelStore
 {
-    /// <summary>The payload of a data source of the model at one of its fixed keys; null when the model has none there.</summary>
     private async Task<JsonObject?> SourceAsync(ModelInfo model, string? last, string appKey, CancellationToken ct) => last switch
     {
         null => ModelDefaults.Grid(model, (await ScreenOfAsync(model, "list", appKey, ct)).Arrangement, await TitlesAsync(model, appKey, ct),
@@ -19,8 +18,6 @@ public sealed partial class DerivedModelStore
         _ => null,
     };
 
-    /// <summary>The payload of an action of the model at one of its fixed keys, null when the model does not offer it, and the hash of the forms a save was
-    /// read from.</summary>
     private async Task<(JsonObject? Action, string? FormsHash)> ActionAsync(ModelInfo model, string? last, string appKey, CancellationToken ct)
     {
         switch (last)
@@ -45,7 +42,6 @@ public sealed partial class DerivedModelStore
         }
     }
 
-    /// <summary>The list <c>/m/x</c>.</summary>
     private async Task<PublishedDefinition?> ListAsync(string key, ModelInfo model, string appKey, CancellationToken ct)
     {
         var (screen, arrangement) = await ScreenOfAsync(model, "list", appKey, ct);
@@ -57,7 +53,6 @@ public sealed partial class DerivedModelStore
             screen?.ContentHash + ":" + formHash + ":" + detailScreen?.ContentHash);
     }
 
-    /// <summary>The detail <c>/m/x/{id}</c>.</summary>
     private async Task<PublishedDefinition?> DetailAsync(string key, ModelInfo model, string appKey, CancellationToken ct)
     {
         var (screen, arrangement) = await ScreenOfAsync(model, "detail", appKey, ct);
@@ -68,7 +63,6 @@ public sealed partial class DerivedModelStore
             screen?.ContentHash + ":" + formHash);
     }
 
-    /// <summary>The form <c>/m/x/new</c> and <c>/m/x/{id}/edit</c>; none for a system model .</summary>
     private async Task<PublishedDefinition?> FormAsync(string key, ModelInfo model, string appKey, CancellationToken ct)
     {
         if (model.System) return null;
@@ -118,10 +112,6 @@ public sealed partial class DerivedModelStore
         return Make(kind, key, derived, model, TitleOf(screen), screen.ContentHash + ":" + formHash);
     }
 
-    /// <summary>
-    /// the fields of <paramref name="target"/> that the cascading lookups of the published models filter by (empty when no lookup to it is filtered), in model
-    /// order.
-    /// </summary>
     private async Task<IReadOnlyList<string>> FilteredByAsync(ModelInfo target, string appKey, CancellationToken ct)
     {
         var names = new List<string>();
@@ -136,6 +126,5 @@ public sealed partial class DerivedModelStore
         return names;
     }
 
-    /// <summary>The title of the written screen that arranges a derived one (its heading, as the menu shows it); null without one.</summary>
     private static JsonNode? TitleOf(PublishedDefinition? screen) => screen is null ? null : ModelTexts.Parse(screen.TitleJson);
 }

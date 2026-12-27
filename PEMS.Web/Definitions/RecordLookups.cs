@@ -7,22 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The labels of lookup fields in read rows (shared by the record grid and, the record aggregate). A data source lists
-/// <c>"lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ]</c>: every row gets a column <c>name</c> with the <c>label</c> of the
-/// row its lookup field <c>field</c> points to. The target is a model (read with its own rights; a row of it the user may not see gives no label). A value that
-/// is not a row id gives no label. A lookup may also name a <c>choice</c> field (the title, or <c>label</c>, of the option row of its value list whose
-/// <c>code</c> is the value) or a <c>status</c> field (the stage name of its workflow); for these <c>label</c> is optional and a value without a label shows
-/// itself.
-/// the label of a lookup may be a template over the target (<c>"{first-name} {last-name}"</c>; <see cref="EntityLabel"/>'s
-/// rule for an empty part) or one per language (<c>{ "fa": "{NameFa}", "en": "{NameEn}" }</c>); <c>"columns": { "statusCategory": "category" }</c> reads more
-/// columns of the target row (with the target's rights), and <c>"visibleAs": "otherVisible"</c> adds a yes/no column that is false when the target row exists
-/// and the reader may not see it. the two words of the entity grid's lookups: <c>"labelAccess": "grid"</c> reads the label and the columns of a lookup (nothing
-/// else of the target) under the permission of the source, not under the target's own rights and row access; <c>"from": "groupId", "target": "team.group"</c>
-/// in place of <c>field</c> labels a row two steps away: the id is the value an earlier lookup of the list gave (its name or one of its <c>columns</c>), and
-/// <c>target</c> says of which model. <c>from</c> may also name a field of the rows that holds a plain id (a record of any kind, with the kind in another
-/// field): one lookup per kind, and the reader of the rows takes the one of its kind.
-/// </summary>
+/// <summary>The labels of lookup fields in read rows (shared by the record grid and, the record aggregate).</summary>
 public static partial class RecordLookups
 {
     /// <summary>The value of <c>labelAccess</c>: the label is read under the source's permission.</summary>
@@ -33,18 +18,17 @@ public static partial class RecordLookups
     /// <summary>True for a lookup that names the source's permission as the right of its label.</summary>
     public static bool UnderGrid(JsonObject lookup) => Str(lookup["labelAccess"]) == GridAccess;
 
-    /// <summary>The lookup field a row's label comes through: the record type's own <c>field</c>, or for a chained lookup one made of its <c>from</c> column
-    /// and <c>target</c>.</summary>
+    /// <summary>The lookup field a row's label comes through: the model's own <c>field</c>, or for a chained lookup one made of its <c>from</c> column and
+    /// <c>target</c>.</summary>
     public static RecordField? SourceOf(RecordType type, JsonObject lookup)
         => Str(lookup["from"]) is { } from
             ? new RecordField(from, "lookup", Target: Str(lookup["target"]))
             : type.Field(Str(lookup["field"]));
 
-    /// <summary>A label of a lookup: a field of the target record type, or a readable property of a platform entity such as Name.</summary>
+    /// <summary>A label of a lookup: a field of the target model, or a readable property of a platform entity such as Name.</summary>
     public static readonly System.Text.RegularExpressions.Regex Label = new("^[A-Za-z][A-Za-z0-9]{0,63}$",
         System.Text.RegularExpressions.RegexOptions.Compiled);
 
-    /// <summary>The name of a column a lookup adds (<c>columns</c>, <c>visibleAs</c>).</summary>
     public static readonly System.Text.RegularExpressions.Regex ColumnName = new("^[A-Za-z][A-Za-z0-9]{0,63}$",
         System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -56,7 +40,7 @@ public static partial class RecordLookups
     /// <summary>A name a label or a column reads: a property (<c>Name</c>) or a field slug (<c>name-fa</c>).</summary>
     public static bool IsName(string? name) => name is not null && (Label.IsMatch(name) || Slug.IsValid(name) || IsPath(name));
 
-    /// <summary>A field of the row a lookup of the target points to: <c>employee-id.position</c> (the user's employee, then its position). One step.</summary>
+    /// <summary>A field of the row a lookup of the target points to: <c>employee-id.position</c> (the user's employee, then its position).</summary>
     public static bool IsPath(string name) => name.Split('.') is [var lookup, var field] && Slug.IsValid(lookup) && Slug.IsValid(field);
 
     /// <summary>A label without its paths, for the choices of a lookup, which read the target's own properties only.</summary>
@@ -101,7 +85,7 @@ public static partial class RecordLookups
         if (parameters?["lookups"] is not { } node) return;
         if (node is not JsonArray lookups) { errors.WrongType("/lookups", "lookups is a list."); return; }
         for (var i = 0; i < lookups.Count; i++)
-            // label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked
+            // Label may be left out; a choice field then shows its option's title and a status field its stage name (a lookup field still needs it, checked
             // when it runs)
             if (lookups[i] is not JsonObject l || string.IsNullOrWhiteSpace(Str(l["name"]))
                 || (l["from"] is null && !(RecordLookupVia.Check(l, fields) ?? fields.Contains(Str(l["field"]) ?? "")))
@@ -164,10 +148,8 @@ public static partial class RecordLookups
         return text.Length == 0 ? null : labels.TryGetValue(text, out var label) && label is not null ? label : text;
     }
 
-    /// <summary>
-    /// the titles of the statuses of a model's workflow (key <c>m.x</c>, one per model) by status slug, in the reader's language: <c>{ "statuses": [ { "slug",
-    /// "title": { fa, en } } ] }</c>. Pure, so it is tested without a database.
-    /// </summary>
+    /// <summary>The titles of the statuses of a model's workflow (key <c>m.x</c>, one per model) by status slug, in the reader's language: <c>{ "statuses": [ {
+    /// "slug", "title": { fa, en } } ] }</c>. Pure, so it is tested without a database.</summary>
     public static Dictionary<string, object?> StatusLabels(string? workflowPayloadJson, string? culture)
     {
         var labels = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -180,8 +162,8 @@ public static partial class RecordLookups
         return labels;
     }
 
-    /// <summary>The list name a value list keeps in the shared option record type: the one <c>list</c> value all its shipped rows carry, or null when the
-    /// record type holds this list alone (its rows carry none, or several). Pure, so it is tested without a database.</summary>
+    /// <summary>The list name a value list keeps in the shared option model: the one <c>list</c> value all its shipped rows carry, or null when the model holds
+    /// this list alone (its rows carry none, or several). Pure, so it is tested without a database.</summary>
     public static string? ListName(string? referencePayloadJson)
     {
         if (referencePayloadJson is null || JsonNode.Parse(referencePayloadJson) is not JsonObject payload || payload["rows"] is not JsonArray rows)
@@ -244,7 +226,6 @@ public static partial class RecordLookups
             }
             if (source?.Type != "lookup" || label.Length == 0) throw new GridQueryException($"The lookup '{column}' is not set up.");
             var ids = rows.Select(r => Id(r.GetValueOrDefault(source.Name))).OfType<int>().Distinct().Take(MaxIds).ToList();
-            // a template label, more columns or the visible flag read the target rows once, by their own rule; a plain label reads as before
             if (EntityLabel.IsTemplate(label) || l["columns"] is JsonObject || l["visibleAs"] is not null)
             {
                 await WideAsync(services, db, source, l, column, label, ids, rows, roles, userName, culture, ct);
@@ -254,7 +235,6 @@ public static partial class RecordLookups
         }
     }
 
-    /// <summary>The label of a plain field of the target; a field the reader may not read gives none.</summary>
     private static async Task PlainAsync(IServiceProvider services, PEMSDbContext db, RecordField source, JsonObject l, string column, string label,
         IReadOnlyList<int> ids,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)

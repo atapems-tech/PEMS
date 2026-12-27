@@ -5,23 +5,17 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// where a record stands in a flow. The flow of a record's own status keeps the place in the status field. A flow beside a record ("of": "shop.order" in place
-// of "model") is an approval that runs next to the status: its place is the open task under its own address, so it has no column, no page and no right of its
-// own. It is started, moved and stopped by the steps workflow.start, workflow.transition and workflow.cancel ("flow": "shop.order-approval"), and it may run
-// again after its end.
+// Where a record stands in a flow. A flow beside a record ("of": "shop.order" in place of "model") is an approval that runs next to the status: its place is
+// the open task under its own address, so it has no column, no page and no right of its own.
 
 // A step of the record's own flow that belongs to such an approval says so, and is then refused while the approval runs, by whatever path it is asked
-// (ModelFlows.CheckAsync and the move itself):
-//   "beside": { "flow": "shop.order-approval" }                              the approval does not run: it was not started, or it has ended
-//   "beside": { "flow": "shop.order-approval", "status": [ "completed" ] }   the approval stands at one of these statuses; one that was not started does not
-// So an action that moves both moves the approval first; its steps are one transaction, and a refused second step undoes the first.
+// (ModelFlows.CheckAsync and the move itself): "beside".
 
 /// <summary>Where the flow beside the record must stand before a step of the record's own flow (see the file comment of <see cref="FlowPlace"/>).</summary>
 public sealed record FlowBeside(string Flow, IReadOnlyList<string> Statuses)
 {
     private static readonly CatalogInputs Inputs = CatalogInputs.Of("flow.transition.beside");
 
-    /// <summary>The input <c>beside</c> of a transition; null for none.</summary>
     public static FlowBeside? Parse(JsonNode? node)
         => node is JsonObject beside ? new(Str(beside["flow"]) ?? "", (beside["status"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()) : null;
 
@@ -80,10 +74,8 @@ public static class FlowPlace
         => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) "
             + $"WHERE {RecordSql.Column(type, "id")} = @p0;", [id], ct);
 
-    /// <summary>
-    /// Moves the record from <paramref name="stored"/>, the place that was read (null: none yet), to <paramref name="to"/>; false when it left that place
-    /// meanwhile. Beside the record the open task is held for the caller's transaction, whose entry closes it.
-    /// </summary>
+    /// <summary>Moves the record from <paramref name="stored"/>, the place that was read (null: none yet), to <paramref name="to"/>; false when it left that
+    /// place meanwhile.</summary>
     public static async Task<bool> MoveAsync(PEMSDbContext db, RecordType type, RecordField field, int id, string? stored, string to, string? userName,
         CancellationToken ct)
     {
@@ -104,18 +96,18 @@ public static class FlowPlace
             new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = to }, userName, ct) > 0;
     }
 
-    /// <summary>The key of the record type or model a flow stands beside; null for the flow of a status.</summary>
+    /// <summary>The key of the model a flow stands beside; null for the flow of a status.</summary>
     public static string? Parent(string? payloadJson) => payloadJson is null ? null : Str((JsonNode.Parse(payloadJson) as JsonObject)?["of"]);
 
-    /// <summary>The record type <paramref name="flowKey"/> moves: the type it stands beside, the model of its address, or the record type whose status field
-    /// names it; null when none is published.</summary>
+    /// <summary>The model <paramref name="flowKey"/> moves: the type it stands beside, the model of its address, or the model whose status field names it; null
+    /// when none is published.</summary>
     public static async Task<RecordType?> TypeAsync(RecordTypeRegistry registry, string flowKey, string? payloadJson, CancellationToken ct)
     {
         if (Parent(payloadJson) is { } parent) return await registry.GetAsync(parent, ct) is { } beside ? beside with { Beside = flowKey } : null;
         return await registry.GetAsync(flowKey, ct);
     }
 
-    /// <summary>Every type with a flow it runs by: the models and record types with one for their status, and once more for each flow beside them.</summary>
+    /// <summary>Every type with a flow it runs by: the models with one for their status, and once more for each flow beside them.</summary>
     public static async Task<IReadOnlyList<(RecordType Type, ModelFlow Flow)>> AllAsync(IServiceProvider services, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
@@ -129,7 +121,7 @@ public static class FlowPlace
         return found;
     }
 
-    /// <summary>The record type a step names (<c>recordType</c>), read for the flow beside it when the step names one (<c>flow</c>); null when either is
+    /// <summary>The model a step names (<c>recordType</c>), read for the flow beside it when the step names one (<c>flow</c>); null when either is
     /// unknown.</summary>
     public static async Task<RecordType?> NamedAsync(IServiceProvider services, string? recordType, string? flow, CancellationToken ct)
         => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(recordType, ct) is { } type ? await NamedAsync(services, type, flow, ct) : null;

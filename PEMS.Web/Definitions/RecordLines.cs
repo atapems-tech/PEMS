@@ -8,20 +8,6 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // record.create with child rows typed as lines of text (one row per line, the cells split by a separator), as a form's line editor posts them.
-//
-//   "lines": { "from": "items", "recordType": "shop.order-line", "parent": "order", "separator": "|", "cells": ["description", "part", "quantity", "unit"],
-//              "find": { "source": "parts-by-code", "param": "code", "cell": "part" },
-//              "skip": "isEmpty(line.description) and isEmpty(found.description)",
-//              "values": { "description": "isEmpty(line.description) ? found.description : line.description", "quantity": "coalesce(number(line.quantity), 1)"
-//              } }
-//
-// from: the posted text. cells: the names of the cells of a line, in order (a missing cell is empty; every cell is trimmed; a line with only empty cells is
-// left out).
-// find: for a line whose cell has a text, the first row of the grid data source asked with that text as the request parameter (read as the signed-in user); it
-// is the root "found" of the expressions (empty when there is no row, or no text). skip: an expression; when it holds the line makes no row. values: a field of
-// the child model to an expression over
-// "line" and "found". The rows are written after the record, in its transaction, through the record engine (defaults, rules, audit), with parent = the new
-// record; the create right of the record decides, as for seeded rows. A refused row refuses the whole create.
 public static class RecordLines
 {
     public const string Parameter = "lines";
@@ -88,8 +74,7 @@ public static class RecordLines
         _ => value.ToString() is { Length: > 0 } s ? s : null,
     };
 
-    /// <summary>The values of one line (field to text), or null when the line is skipped. An expression that cannot be worked out gives no value; a skip that
-    /// cannot be worked out does not skip.</summary>
+    /// <summary>The values of one line (field to text), or null when the line is skipped.</summary>
     public static Dictionary<string, string?>? Work(JsonObject lines, IReadOnlyDictionary<string, object?> line, IReadOnlyDictionary<string, object?> found,
         DateTime now)
     {

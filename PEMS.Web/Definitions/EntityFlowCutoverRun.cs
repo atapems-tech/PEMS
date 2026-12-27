@@ -8,13 +8,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the cut-over of the EF entity flows, once per model whose published flow has an EF <c>legacy</c> block, at start after the module-data appliers (the admin
-/// tables exist then). In one transaction per model: the status column is mapped through <c>legacy.values</c> (the column decides first; an unmapped value or a
-/// disagreeing instance is reported and the column wins); an agreeing running instance carries its open task and candidates over unchanged; the old instance
-/// history (Map 2) becomes model history rows, in time order and not de-duplicated; the running instances of that
-/// business-object type are closed as <c>Migrated</c>; a ledger row makes it run once. SQL Server only: an in-memory world skips it.
-/// </summary>
+/// <summary>The cut-over of the EF entity flows, once per model whose published flow has an EF <c>legacy</c> block, at start after the module-data appliers
+/// (the admin tables exist then).</summary>
 public static class EntityFlowCutoverRun
 {
     /// <summary>The ledger change of a model's cut-over, and the actor of the rows it writes.</summary>
@@ -127,7 +122,6 @@ public static class EntityFlowCutoverRun
             return new OldRuns(instances, steps, stages, known);
         }
 
-        /// <summary>One record: its status, its open task and where it goes on. False when no case holds for it.</summary>
         private async Task<bool> RowAsync(int id, Dictionary<string, object?> row, OldRuns old, CancellationToken ct)
         {
             var stored = row.GetValueOrDefault("status") as string;
@@ -165,7 +159,7 @@ public static class EntityFlowCutoverRun
             if (decision.Report is { } line) report.Add($"{id}: {line}");
             if (decision.Status is { } status && !string.Equals(status, stored, StringComparison.Ordinal)) await _write.SetStatusAsync(id, status, ct);
 
-            // the open task: only from a running instance that agrees with the column (a disagreeing one would hand its candidates a status they were not
+            // The open task: only from a running instance that agrees with the column (a disagreeing one would hand its candidates a status they were not
             // resolved for)
             if (running && decision is { InstanceStep: true, Report: null, Status: { } open })
                 await CarryAsync(id, open, instance!, await OpenLinesAsync(instance!, ct), ct);
@@ -175,8 +169,6 @@ public static class EntityFlowCutoverRun
             return true;
         }
 
-        /// <summary>A record that stood on an added stage (<paramref name="before"/> is the step before it) enters its status; for any other nothing
-        /// happens.</summary>
         private async Task GoOnAsync(int id, string status, string? before, WorkflowInstance? instance, CancellationToken ct)
         {
             if (before is null || flow.Status(status) is not { Final: false }) return;
@@ -184,14 +176,11 @@ public static class EntityFlowCutoverRun
                 report.Add($"{id}: nobody can take the step '{status}'.");
         }
 
-        /// <summary>The open lines of the stage a running instance stands on, with their people.</summary>
         private Task<List<WorkflowInstanceStage>> OpenLinesAsync(WorkflowInstance instance, CancellationToken ct)
             => db.WorkflowInstanceStages.AsNoTracking().Include(s => s.Candidates)
                 .Where(s => s.WorkflowInstanceId == instance.WorkflowInstanceId && s.WorkflowStageId == instance.CurrentStageId && s.Status == "Pending")
                     .ToListAsync(ct);
 
-        /// <summary>The open lines become the open task of <paramref name="status"/>, with their people and votes; none for a final status or without a
-        /// line.</summary>
         private async Task CarryAsync(int id, string status, WorkflowInstance instance, List<WorkflowInstanceStage> lines, CancellationToken ct)
         {
             if (flow.Status(status) is not { Final: false } entered || EntityFlowCutover.Carry(lines.Select(Pending).ToList()) is not { } carried) return;
@@ -211,14 +200,13 @@ public static class EntityFlowCutoverRun
             => new(line.AssignedDate, line.ResolutionState, line.ResolutionDetails,
                 line.Candidates.OrderBy(c => c.WorkflowInstanceStageCandidateId).Select(c => new FlowCandidate(c.EmployeeId, c.IsSelected, c.Reason)).ToList());
 
-        /// <summary>The history of every record on the old flow, from its instances (Map 2), written to the history of the model.</summary>
         private async Task CarryHistoryAsync(OldRuns old, Dictionary<int, string> userNames, CancellationToken ct)
         {
             var statuses = old.Known.ToDictionary(s => s.Key, s => legacy.Stages[s.Value]);
             var byId = old.Instances.ToDictionary(i => i.WorkflowInstanceId);
             var history = old.Steps.Select(h => EntityFlowCutover.InstanceHistory(flow, legacy, h, byId[h.WorkflowInstanceId], statuses, userNames)).ToList();
 
-            // every record's carried history in time order (stable: the old order within one time), not de-duplicated (G13)
+            // every record's carried history in time order (stable: the old order within one time), not de-duplicated
             foreach (var h in history.GroupBy(h => h.Record).SelectMany(record => record.OrderBy(h => h.At)))
                 await _write.AddHistoryAsync(h with { Comment = h.Comment is { Length: > ModelFlows.MaxComment } text ? text[..ModelFlows.MaxComment]
                     : h.Comment }, ct);

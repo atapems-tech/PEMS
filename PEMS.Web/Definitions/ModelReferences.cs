@@ -4,10 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// a polymorphic reference of a model, a field that points to a row of one of several targets:
-//   { "slug": "related", "type": "reference", "targets": [ "example.task", "work.work-order" ], "title": { ... } }
-// The value is "<target>/<id>" (desk.ticket/12), stored as nvarchar(160). A target is a model (m.x). The lists label it through the lookup engine
-// (RecordLookups), one read per target by its title field, each with its own read rights.
+// A polymorphic reference of a model, a field that points to a row of one of several targets.
 
 /// <summary>The value of a reference field: its target and the row id.</summary>
 public readonly record struct ReferenceValue(string Target, int Id)
@@ -21,7 +18,6 @@ public static class ModelReferences
     public const int MaxTargets = 10;
     public const int MaxLength = 160;
 
-    /// <summary>Whether a target is a model key m.x.</summary>
     public static bool IsTarget(string? target)
         => target is not null && Slug.TryParseKey(SlugKinds.Model, target, out _, out _, out _);
 
@@ -48,7 +44,6 @@ public static class ModelReferences
                 errors.Add(new($"{at}/targets/{i}", "unknown-target", "Def_Err_Type", EngineBoth("model.targetIsModelOnce")));
     }
 
-    /// <summary>The targets of a valid reference field node.</summary>
     public static IReadOnlyList<string>? TargetsOf(JsonObject field)
         => Str(field["type"]) == Type && field["targets"] is JsonArray targets
             ? targets.Select(Str).OfType<string>().Where(IsTarget).Distinct(StringComparer.Ordinal).ToList() : null;

@@ -1,6 +1,6 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>The registrations of stream B (flow). Moved from Program.cs as they were, in the same order.</summary>
+/// <summary>The registrations of stream B (flow).</summary>
 public static partial class EngineRegistrations
 {
     static partial void AddFlow(IServiceCollection services)

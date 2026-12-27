@@ -8,23 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. A certain match fills fields of the record, a likely one
-// only makes a suggestion a person decides on. Two parts read one definition:
-//   the action record.apply-rules (with "start": true also run once at every start, for the rows that came in since):
-//   { "kind": "handler", "handler": "record.apply-rules", "permission": "X.Edit", "parameters": {
-//       "recordType": "shop.item", "start": true, "where": { "is-active": true, "kind": null }, "result": { "recordType": "shop.kind", "code": "code" },
-//       "tiers": [ { "name": "EXACT", "do": "fill", "label": "EXACT", "match": { "type-text": "equals" }, "rules": [ { "when": ["pump"], "result": "PUMP",
-//       "reason": "..." } ] },
-//                  { "name": "MEDIUM", "do": "suggest", "match": { "type-text": "equals", "title": "starts" }, "rules": [ ... ] } ],
-//       "fill": { "kind": "result", "kind-from": "tier", "kind-source": "literal:RULE" },
-//       "suggest": { "recordType": "shop.kind-suggestion", "once": ["item", "kind"], "set": { "item": "record", "kind": "result", "reason": "reason", "status":
-//       "literal:PENDING" } } } }
-//   the grid source record-rule-match, which says which rule fits one record today: { "provider": "record-rule-match", "parameters": { "action":
-//   "item-kind-rules", "record": "id", "labels": { "title": { "fa": "...", "en": "Title" } } } }
-//     one row: id, tier (its label), input (what was compared), reason, result (the code); a record no rule fits has the row with empty cells.
-// where names the rows still to be decided (a decided row is never overwritten). when holds one text for each field of match, in its order; texts are compared
-// trimmed and without case. The tiers are tried in order; a rule whose code is not in the list is passed over. once: no second suggestion with the same values,
-// whatever became of the first (a rejected one stays rejected).
+// A rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. Two parts read one definition: the action record.apply-rules
+// (with "start": true also run once at every start, for the rows that came in since).
 
 /// <summary>One rule of a tier: the texts it wants, the code it gives and why.</summary>
 public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, string? Reason);
@@ -38,7 +23,6 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
 {
     public static readonly IReadOnlyCollection<string> Values = ["record", "result", "tier", "reason", "code"];
 
-    /// <summary>The fields the rules read.</summary>
     public IReadOnlyList<string> Inputs => Tiers.SelectMany(t => t.Match).Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList();
 
     public static RuleTable? Of(JsonObject? p)
@@ -151,8 +135,7 @@ public static class RuleTableRun
         return (filled, suggested, problems);
     }
 
-    /// <summary>The rule tables with <c>start: true</c>, run once at the start of the application. A failure of one is logged and stops neither the others nor
-    /// the start.</summary>
+    /// <summary>The rule tables with <c>start: true</c>, run once at the start of the application.</summary>
     public static async Task<int> StartAsync(IServiceProvider services, ILogger logger, CancellationToken ct = default)
     {
         var changed = 0;

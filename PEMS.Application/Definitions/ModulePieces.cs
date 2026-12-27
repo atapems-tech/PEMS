@@ -3,21 +3,14 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// The pieces a module writes once for all its models, flows and screens (the section <c>shared</c> of the module): any container says
-/// <c>{ "use": "module.name" }</c>. Inside such a piece another piece is named with its module too. A reader that has the modules at hand gives them; else the
-/// published ones count, and a piece no published module has is the one the program ships, so an update may bring a piece and its first use together.
-/// <para>The section <c>access</c> of a module says who may use its models:
-/// <c>{ "settings": { "models": ["shop.unit", "shop.kind"], "permissions": {...} } }</c>.
-/// A model named there that writes no <c>access</c> has that one. A model no group names keeps what it has without an access, so nothing is opened by a word
-/// that is missing.</para>
-/// </summary>
+/// <summary>The pieces a module writes once for all its models, flows and screens (the section <c>shared</c> of the module): any container says <c>{ "use":
+/// "module.name" }</c>. A reader that has the modules at hand gives them; else the published ones count, and a piece no published module has is the one the
+/// program ships, so an update may bring a piece and its first use together.</summary>
 public sealed class ModulePieces
 {
     /// <summary>The section of a module, and of a model, that says who may do what.</summary>
     public const string Access = "access";
 
-    /// <summary>The property of a group of <see cref="Access"/> that names its models.</summary>
     public const string Models = "models";
 
     private static readonly ConcurrentDictionary<string, string> Shipped = new(StringComparer.Ordinal);
@@ -27,7 +20,6 @@ public sealed class ModulePieces
     private readonly HashSet<string> _deciding = new(StringComparer.Ordinal);   // the modules that say an access for their models
     private readonly Dictionary<string, string> _pieces = new(StringComparer.Ordinal);   // as text: a parsed node is not safe for several readers
 
-    /// <summary>The pieces of the <paramref name="payload"/> of a module container.</summary>
     public void Add(string module, JsonObject payload)
     {
         foreach (var (name, piece) in payload[SharedPieces.Section] as JsonObject ?? [])
@@ -52,14 +44,14 @@ public sealed class ModulePieces
         foreach (var (model, access) in _access) ShippedAccess[model] = access;
     }
 
-    /// <summary>The piece <paramref name="name"/> (<c>module.name</c>): of <paramref name="given"/>, else published, else shipped; null when no module
-    /// has it.</summary>
+    /// <summary>The piece <paramref name="name"/> (<c>module.name</c>): of <paramref name="given"/>, else published, else shipped; null when no module has
+    /// it.</summary>
     public static JsonNode? Find(string name, ModulePieces? given)
         => (given?._pieces.GetValueOrDefault(name) ?? _published._pieces.GetValueOrDefault(name) ?? Shipped.GetValueOrDefault(name)) is { } text
             ? JsonNode.Parse(text) : null;
 
     /// <summary>The access the module gives the model whose container has the sections <paramref name="payload"/>; null when the container is no model, writes
-    /// an access itself or is named by no group. A published module that says an access decides alone: the shipped one counts only until it does.</summary>
+    /// an access itself or is named by no group.</summary>
     public static JsonNode? AccessOf(JsonObject payload, ModulePieces? given)
     {
         if (payload.ContainsKey(Access) || payload[DefinitionSections.Model] is not JsonObject head) return null;

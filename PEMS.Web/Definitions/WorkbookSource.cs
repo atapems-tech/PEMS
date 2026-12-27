@@ -11,21 +11,8 @@ using PEMS.Web.Helpers;
 
 namespace PEMS.Web.Definitions;
 
-// files made from the rows of grid data sources, served by GET /x/{key} like the PDF layouts.
-//   a dataset of a file:  "datasets": { "order": { "source": "shop-order-print", "args": { "id": "param:id" }, "required": true } }
-//       the rows of a grid data source, read as the signed-in user with its own permission, gate and row access; args hands its filters over (param:x from the
-//       address, param:x? optional, literal:x);
-//       required: no row = no file (not found). The provider pdf takes the same dataset.
-//   the provider workbook, an Excel file of several sheets, or a shipped form filled in:
-//     { "kind": "provider", "provider": "workbook", "parameters": { "fileName": "orders", "datasets": { ... }, "sheetParam": "sheet",
-//         "sheets": [ { "key": "lines", "name": { "fa": "...", "en": "Lines" }, "dataset": "lines", "columns": [ { "field": "no", "header": { "fa": "...",
-//         "en": "No." } } ] } ] } }
-//     { "kind": "provider", "provider": "workbook", "parameters": { "fileName": "order-{{order.no}}", "datasets": { ... }, "template": "shop.order-form.xlsx",
-//         "clear": [ "D10:F35" ], "cells": { "B7": "{{order.customer}}", "D9": "Date: {{order.date}}" } } }
-//       fileName may also read {{file.sheet}} (the key of the one sheet asked for, else all) and {{file.date}} (yyyyMMdd).
-//       sheetParam: a request parameter that names one sheet by its key; none, or a name no sheet has, gives every sheet. template: a file of
-//       PEMS.Persistence/Definitions/Data; only the named cells of its first sheet are written, its looks stay. A date column is a date cell, a number a
-//       number, everything else text (nothing in a cell is evaluated).
+// Files made from the rows of grid data sources, served by GET /x/{key} like the PDF layouts. a dataset of a file: "datasets". The provider pdf takes the same
+// dataset. the provider workbook, an Excel file of several sheets, or a shipped form filled in.
 
 /// <summary>The datasets of a file that are grid data sources.</summary>
 public static class FileDatasets
@@ -35,8 +22,7 @@ public static class FileDatasets
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:file.dataset");
 
     /// <summary>The dataset every PDF has without naming it: the organisation that runs the installation, from the letterhead settings of the server (name,
-    /// address, phone, website, and
-    /// contact: phone and website together), so a layout may print <c>{{site.name}}</c>.</summary>
+    /// address, phone, website, and contact: phone and website together), so a layout may print <c>{{site.name}}</c>.</summary>
     public const string Site = "site";
 
     public static JsonArray SiteRow(IConfiguration configuration)
@@ -173,10 +159,8 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
         return (DataStatus.Ok, bytes, (string.IsNullOrWhiteSpace(file) ? "workbook" : file) + ".xlsx");
     }
 
-    /// <summary>
-    /// the datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else <c>all</c>) and
-    /// <c>date</c> (the day as yyyyMMdd), unless the workbook has a dataset of that name.
-    /// </summary>
+    /// <summary>The datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else
+    /// <c>all</c>) and <c>date</c> (the day as yyyyMMdd), unless the workbook has a dataset of that name.</summary>
     public static IReadOnlyDictionary<string, JsonArray> Named(IReadOnlyDictionary<string, JsonArray> data, JsonArray? all, IReadOnlyList<JsonObject>? chosen,
         DateTime now)
     {
@@ -230,7 +214,6 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
     private static string Text(JsonNode? node, CultureInfo culture) => node is JsonObject o
         ? o.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? "" : Str(node) ?? "";
 
-    /// <summary>A sheet name Excel takes: at most 31 characters, none of []:*?/\, once in the file.</summary>
     private static string SheetName(string text, XLWorkbook workbook)
     {
         var clean = new string(text.Where(c => !"[]:*?/\\".Contains(c)).ToArray()).Trim();

@@ -6,11 +6,7 @@ using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the fixed access of a model (<see cref="FixedModels"/>). Its read roles decide every read and its write roles every write: a permission, all rows or open
-/// counts that another definition names lift nothing (<see cref="RecordAccess.RowsForAsync"/>), and only a record action that passed the write roles writes it
-/// (<see cref="RecordWrites.ReadOnly"/>).
-/// </summary>
+/// <summary>The fixed access of a model (<see cref="FixedModels"/>).</summary>
 public static class FixedAccess
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("model.fixed");
@@ -71,7 +67,6 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
 /// <see cref="RecordAccess.RowsForAsync"/>).</summary>
 public sealed class FixedPartCheck(string kind, FixedModels package) : IDefinitionKeyedCheck
 {
-    /// <summary>The kinds whose parts read or write a model.</summary>
     public static readonly IReadOnlyList<string> Kinds = ["model", "workflow", "screen", "page", "form", "data-source", "action"];
 
     private static readonly string[] Lifts = [RecordAccess.Permission, "allRows", "everyRow", OpenCounts.Key];

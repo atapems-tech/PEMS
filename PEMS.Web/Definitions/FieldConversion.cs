@@ -4,11 +4,8 @@ namespace PEMS.Web.Definitions;
 /// (null: not known).</summary>
 public sealed record StoredValue(string Sql, string Declared, string? Type);
 
-/// <summary>
-/// the SQL that turns a stored value into the value of a field of another type, or into NULL when it does not fit. A value goes through one text form first
-/// (<see cref="Text"/>), so every type has one way in and one way out. Only what comes back whole fits: 12.7 is no whole number, a text longer than the field
-/// is not cut, and a date is a day of the Gregorian calendar written year first (a Persian year would be read as another day). Pure.
-/// </summary>
+/// <summary>The SQL that turns a stored value into the value of a field of another type, or into NULL when it does not fit. A value goes through one text form
+/// first (<see cref="Text"/>), so every type has one way in and one way out. Pure.</summary>
 public static class FieldConversion
 {
     // the digits and the decimal point of the Persian and then the Arabic keyboard, each in the place of its twin
@@ -31,11 +28,9 @@ public static class FieldConversion
     private static string Trimmed(string text)
         => $"NULLIF(LTRIM(RTRIM(TRANSLATE(CONVERT(nvarchar(4000), {text}) COLLATE Latin1_General_100_BIN2, N'{DigitsFa}', N'{Digits}'))), N'')";
 
-    /// <summary>
-    /// The value of <paramref name="field"/> out of the text form <paramref name="text"/> (a column name: it is read more than once), which was stored for a
-    /// field of type <paramref name="held"/> (null: not known).
-    /// <paramref name="target"/> is the table and key of a lookup's target (null: not there, so no id fits).
-    /// </summary>
+    /// <summary>The value of <paramref name="field"/> out of the text form <paramref name="text"/> (a column name: it is read more than once), which was stored
+    /// for a field of type <paramref name="held"/> (null: not known). <paramref name="target"/> is the table and key of a lookup's target (null: not there, so
+    /// no id fits).</summary>
     public static string To(ModelField field, string text, string? held, (string Table, string Key)? target)
     {
         var t = Trimmed(text);

@@ -25,7 +25,6 @@ public static partial class ExpressionCompiler
         public DateTime? Date(int i) => Values[i] is string { Length: >= 10 } s
             && DateTime.TryParseExact(s[..10], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
 
-        /// <summary>A date-time, or a date (midnight); null when it is none.</summary>
         public DateTime? Moment(int i, DateTimeStyles styles = DateTimeStyles.None)
             => Values[i] is string { Length: >= 10 } s && DateTime.TryParse(s, CultureInfo.InvariantCulture, styles, out var d) ? d : null;
 
@@ -36,11 +35,7 @@ public static partial class ExpressionCompiler
             return digits is < 0 or > 6 ? throw Wrong($"{name} takes 0 to 6 digits.") : digits;
         }
 
-        /// <summary>
-        /// Where the text of the first argument fits the pattern of the second, null when there is no text. The plain pattern language the browser has too (\d
-        /// and \w are ASCII), 100 ms at most;
-        /// <paramref name="whole"/>: the whole text must fit.
-        /// </summary>
+        /// <summary>Where the text of the first argument fits the pattern of the second, null when there is no text.</summary>
         public Match? Fit(bool whole)
         {
             var pattern = Text(1);
@@ -109,8 +104,8 @@ public static partial class ExpressionCompiler
             // the distinct {{name}} tokens (letters only, as the letter templates read them) of one or more texts, in order of first use; a null text has none
             ["tokens"] = new(1, Any, a => a.Values.SelectMany(v => TokenPattern.Matches(a.Text(v)).Select(m => m.Groups[1].Value))
                 .Distinct(StringComparer.Ordinal).ToList<object?>()),
-            // fillTokens(text, 'Name', value, ...): each {{Name}} of the text (any case) as its value; a token without a value (null, or not named) stays as
-            // typed. fillTokensHtml is the same for a rich text: the values are encoded, so what a user typed never becomes a tag
+            // fillTokens(text, 'Name', value,...): each {{Name}} of the text (any case) as its value; a token without a value (null, or not named) stays as
+            // typed. fillTokensHtml is the same for a rich text.
             ["fillTokens"] = new(3, Any, a => FillTokens(a, value => value)),
             ["fillTokensHtml"] = new(3, Any,
                 a => FillTokens(a, value => value.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;")
@@ -149,8 +144,6 @@ public static partial class ExpressionCompiler
 
         private static readonly Regex TokenPattern = new(@"\{\{\s*([A-Za-z]+)\s*\}\}", RegexOptions.CultureInvariant);
 
-        /// <summary>A function of one text; null gives null.</summary>
-        /// <summary>The state of a due date: its day is past, comes within the days of the second argument, or later.</summary>
         private static object DueState(FunctionArgs a)
         {
             if (a.Date(0) is not { } due) return "Unknown";
@@ -185,7 +178,6 @@ public static partial class ExpressionCompiler
             return toEven ? Math.Round(x * scale, MidpointRounding.ToEven) / scale : Math.Sign(x) * Math.Floor(Math.Abs(x) * scale + 0.5) / scale;
         }
 
-        /// <summary>1234567.5 -> "1,234,568"; the second argument is the number of decimals, rounded as round does.</summary>
         private static string? Grouped(FunctionArgs a)
         {
             if (a[0] is null) return null;
@@ -194,7 +186,7 @@ public static partial class ExpressionCompiler
             return (Rounded(a) + 0d).ToString("N" + places.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);   // + 0: no "-0"
         }
 
-        /// <summary>Of texts, so of dates too, the first or the last in the order "&lt;" uses; else of numbers. Nulls are passed over.</summary>
+        /// <summary>Of texts, so of dates too, the first or the last in the order "&lt;" uses; else of numbers.</summary>
         private static object? Extreme(FunctionArgs a, Func<IEnumerable<string>, string> ofTexts, Func<List<double>, double> ofNumbers)
         {
             var given = a.Values.Where(v => v is not null).ToList();
@@ -203,7 +195,6 @@ public static partial class ExpressionCompiler
                 : ofNumbers(given.Select(v => a.Number(v)).ToList());
         }
 
-        /// <summary>The items of the first list that are not in the second (== equality; null is an empty list): "the tokens that are not allowed".</summary>
         private static object Except(FunctionArgs a)
         {
             if (a[0] is not (null or IList) || a[1] is not (null or IList))
@@ -211,7 +202,6 @@ public static partial class ExpressionCompiler
             return Items(a[0]).Where(e => !Items(a[1]).Any(k => Eval.Equal(e, k))).ToList();
         }
 
-        /// <summary>Every day counts but the weekly day off (the third argument, 'friday' when left out); the day itself is not counted.</summary>
         private static string? AddWorkingDays(FunctionArgs a)
         {
             var off = a.Values.Count > 2 && a[2] is not null ? a.Text(2) : "friday";
@@ -227,7 +217,6 @@ public static partial class ExpressionCompiler
             return Iso(day);
         }
 
-        /// <summary>How many characters left and right take: the second argument, at most the whole text.</summary>
         private static int Taken(FunctionArgs a) => (int)Math.Clamp(Math.Floor(a.Number(1)), 0, a.Text(0).Length);
 
         private static string? PadLeft(FunctionArgs a)
@@ -240,7 +229,6 @@ public static partial class ExpressionCompiler
             return a.Text(0).PadLeft((int)width, pad[0]);
         }
 
-        /// <summary>Every occurrence of the second text in the first becomes the third (ordinal, case counts); an empty search text changes nothing.</summary>
         private static string? Replace(FunctionArgs a)
         {
             if (a[0] is null) return null;
@@ -248,8 +236,6 @@ public static partial class ExpressionCompiler
             return find.Length == 0 ? whole : whole.Replace(find, a.Text(2), StringComparison.Ordinal);
         }
 
-        /// <summary>A part of the first argument from where its first separator (the second argument) is, -1 when it has none, and the length of the
-        /// separator.</summary>
         private static string? Parted(FunctionArgs a, Func<string, int, int, string> part)
         {
             if (a[0] is null) return null;
@@ -257,7 +243,6 @@ public static partial class ExpressionCompiler
             return part(whole, separator.Length == 0 ? -1 : whole.IndexOf(separator, StringComparison.Ordinal), separator.Length);
         }
 
-        /// <summary>The text without every part from a start mark to its end mark (a part inside a part belongs to it), each replaced by a space.</summary>
         private static string? Without(FunctionArgs a)
         {
             if (a[0] is null) return null;
@@ -296,8 +281,6 @@ public static partial class ExpressionCompiler
             return (end < 0 ? name : name[..end]).ToString();
         }
 
-        /// <summary>The words of a rich text: a block tag (p, div, li, br ...) is a space and a tag inside a line (b, span, a ...) is nothing, the entities an
-        /// editor writes are their characters, white space is one space.</summary>
         private static string HtmlText(string html)
         {
             var text = new StringBuilder(html.Length);

@@ -1,9 +1,5 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture بخش ۱۶: Authorize(User, Resource, Action,
-/// ResourceId, Context) - درخواست تصمیم مجوزدهی کامل (آگاه از کاربر، شامل Scope/SoD/Workflow).
-/// </summary>
 public class AccessControlRequest
 {
     public int UserId { get; set; }
@@ -14,10 +10,6 @@ public class AccessControlRequest
     public string? IpAddress { get; set; }
 }
 
-/// <summary>
-/// طبق بخش ۱۶ سند: نتیجه باید دلیل رد را هم مشخص کند - Allow/DeniedByRole/DeniedByScope/
-/// DeniedBySoD/DeniedByWorkflowState/DeniedByOwnership/DeniedByPolicy.
-/// </summary>
 public enum AccessDecisionReason
 {
     Allow,

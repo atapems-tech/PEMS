@@ -107,7 +107,6 @@ public static class ExportFiles
         xml.WriteEndElement(); xml.WriteEndElement();
     }
 
-    /// <summary>The letters of a column: A, B, ... Z, AA.</summary>
     private static string Column(int index) => (index >= 26 ? Column(index / 26 - 1) : "") + (char)('A' + index % 26);
 
     // a character XML does not know is left out; a text longer than a cell may hold ends with a mark

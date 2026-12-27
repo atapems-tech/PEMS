@@ -5,36 +5,21 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// record-code-match, the rows of one or more models that carry a typed code (a part number, a drawing number, a tag), compared without its separators and case,
-// so a form can show what already exists under that code before a second row is made, and a search can find a row by any of its codes.
-//   { "kind": "grid", "provider": "record-code-match", "parameters": {
-//       "probes": { "code": "q" },                       a name for each typed code and the request parameter that carries it
-//       "mode": "has", "is" (default): a stored code is the typed one; "has": a stored code holds the typed one, or a text of the row holds the typed text
-//       "min": 2, "max": 20, "ignore": ["NA", "TBD"], the least length of a compared code (default 2), the most rows (1 to 200, default 20), compared forms
-//       that are never a code
-//       "anyOf": ["Example.View", "Example.Create"],     the source answers only for a user who holds one of these permissions
-//       "except": "excludeId", the request parameter of a row id that the sources marked "except": true leave out (the row being edited)
-//       "holder": { "text": "makerName", "id": "makerId", "recordType": "example.maker", "field": "name" }, whose code it is: a typed name, or the row of a
-//       model a typed id names
-//       "sources": [ { "name": "Catalogue", "recordType": "example.part", "where": { "state": "done" }, "allRows": true, "except": true,
-//                      "code": "part-number", the row's own code: a later source does not repeat a row of the same code
-//                      "codes": { "PartNumber": "part-number", "MakerPartNumber": "maker-part-number" }, the compared code fields, by the name a hit is
-//                      reported under
-//                      "compare": { "code": ["PartNumber", "MakerPartNumber"] }, which codes a probe is compared with (default: every code; an empty list:
-//                      none)
-//                      "texts": { "Description": "description" },                         mode "has": text fields searched for the typed text
-//                      "lookups": [ { "name": "makerName", "field": "maker", "label": "name" } ],   label columns, as in a record grid
-//                      "holder": ["makerName", "new-maker-name"], the row's holder: the first of these (fields or lookup names) that has a value
-//                      "columns": { "description": "description", "maker": ["makerName", "new-maker-name"] },   more columns of the answer
-//                      "order": "completed-at", "descending": true } ] } }
-//   A code is compared by its letters and digits in upper case (SimilarNames.Key): "6ES7 214-1AG40" is "6ES72141AG40". The rows are narrowed in the database
-//   (the stored code without space - / . _ in upper case) and compared again after the read. "allRows" reads past the model's row access (its read right
-//   stays): the rows are always bound by the typed code.
-//                      a column is a field or lookup name, a list (the first that has a value) or { "join": ["part-number", "description"], "separator": " - "
-//                      }
-//   Rows: source, id, code, matchedOn (the name of the code or text that hit), match ("Exact" | "Partial"), holder ("Same" | "Other" | "Unknown", with a top
-//   "holder") and the columns.
-//   Order: mode "has": exact rows, then by code; mode "is" with a holder: same, unknown, other, then by code; else the sources in their order.
+// Record-code-match, the rows of one or more models that carry a typed code (a part number, a drawing number, a tag), compared without its separators and case,
+// so a form can show what already exists under that code before a second row is made, and a search can find a row by any of its codes. { "kind": "grid",
+// "provider": "record-code-match", "parameters": { "probes": { "code": "q" }, a name for each typed code and the request parameter that carries it "mode":
+// "has", "is" (default): a stored code is the typed one; "has": a stored code holds the typed one, or a text of the row holds the typed text "min": 2, "max":
+// 20, "ignore": ["NA", "TBD"], the least length of a compared code (default 2), the most rows (1 to 200, default 20), compared forms that are never a code
+// "anyOf": ["Example.View", "Example.Create"], the source answers only for a user who holds one of these permissions "except": "excludeId", the request
+// parameter of a row id that the sources marked "except": true leave out (the row being edited) "holder": { "text": "makerName", "id": "makerId", "recordType":
+// "example.maker", "field": "name" }, whose code it is: a typed name, or the row of a model a typed id names "sources": [ { "name": "Catalogue", "recordType":
+// "example.part", "where": { "state": "done" }, "allRows": true, "except": true, "code": "part-number", the row's own code: a later source does not repeat a
+// row of the same code "codes": { "PartNumber": "part-number", "MakerPartNumber": "maker-part-number" }, the compared code fields, by the name a hit is
+// reported under "compare": { "code": ["PartNumber", "MakerPartNumber"] }, which codes a probe is compared with (default: every code; an empty list: none)
+// "texts": { "Description": "description" }, mode "has": text fields searched for the typed text "lookups": [ { "name": "makerName", "field": "maker", "label":
+// "name" } ], label columns, as in a record grid "holder": ["makerName", "new-maker-name"], the row's holder: the first of these (fields or lookup names) that
+// has a value "columns": { "description": "description", "maker": ["makerName", "new-maker-name"] }, more columns of the answer "order": "completed-at",
+// "descending": true } ] } } A code is compared by its letters and digits in upper case (SimilarNames.Key).
 
 /// <summary>The comparison of <c>record-code-match</c>. Pure.</summary>
 public static class CodeMatches
@@ -48,11 +33,7 @@ public static class CodeMatches
     /// <summary>Whether a compared form may be matched: long enough and not one of the ignored forms (place holders such as "NA").</summary>
     public static bool Usable(string key, int min, IReadOnlyCollection<string> ignore) => key.Length >= min && !ignore.Contains(key);
 
-    /// <summary>
-    /// The code (or text) of a row that hit and how. <paramref name="probes"/>: the typed codes by probe name, in their compared form;
-    /// <paramref name="compare"/>: the code names a probe is compared with (a probe without an entry: every code); <paramref name="typedText"/>: the typed text
-    /// in upper case (mode has). Null: the row is not a match.
-    /// </summary>
+    /// <summary>The code (or text) of a row that hit and how. Null: the row is not a match.</summary>
     public static (string On, string Match)? Classify(bool has, IReadOnlyList<(string Name, string? Value)> codes, IReadOnlyDictionary<string, string> probes,
         IReadOnlyDictionary<string, IReadOnlyCollection<string>>? compare, IReadOnlyList<(string Name, string? Value)> texts, string? typedText)
     {
@@ -105,8 +86,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     private static bool IsParameter(JsonNode? node) => Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
     private static bool IsType(JsonNode? node) => RecordSql.IsTypeKey(Str(node));
 
-    /// <summary>The names a column (or the holder) of a source reads: one name or a list of them.</summary>
-    /// <summary>The names of a column: a name, a list (the first that has a value) or { join: names, separator } (all that have a value).</summary>
     private static List<string>? ColumnNames(JsonNode? node) => node is not JsonObject join ? Names(node)
         : join["join"] is JsonArray && join.All(p => p.Key is "join" or "separator")
             && (join["separator"] is null || Str(join["separator"]) is { Length: > 0 and <= 10 }) ? Names(join["join"]) : null;
@@ -121,7 +100,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     private static JsonNode? Json(GridDataRequest request, string name) => request.Parameters.GetValueOrDefault(name) is { Length: > 0 } text
         ? JsonNode.Parse(text) : null;
 
-    /// <summary>Whether the node is an object of column names, each with a field name.</summary>
     private static bool IsFieldMap(JsonNode? node, int most)
         => node is JsonObject map && map.Count >= 1 && map.Count <= most
             && map.All(c => RecordLookups.ColumnName.IsMatch(c.Key) && RecordSql.IsName(Str(c.Value)));
@@ -179,7 +157,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
     /// <summary>What is looked for: the normalized forms of the typed codes, the typed text (mode has), the typed holder and the record left out.</summary>
     private sealed record Look(bool Has, int Max, IReadOnlyDictionary<string, string> Forms, string? Text, bool Holds, string? Holder, int? Except);
 
-    /// <summary>The holder the reader typed: a text, or the name of the record that was picked, when the reader may read it.</summary>
     private static async Task<string?> HolderAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject holder,
         CancellationToken ct)
     {
@@ -209,7 +186,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
         public Dictionary<string, List<string>> Columns { get; }
             = (Spec["columns"] as JsonObject ?? []).ToDictionary(c => c.Key, c => ColumnNames(c.Value) ?? [], StringComparer.Ordinal);
 
-        /// <summary>The columns that join their names, with their separator.</summary>
         public Dictionary<string, string> Joins { get; } = (Spec["columns"] as JsonObject ?? []).Where(c => c.Value is JsonObject)
             .ToDictionary(c => c.Key, c => Str(c.Value!["separator"]) ?? " ", StringComparer.Ordinal);
 
@@ -235,7 +211,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
         return new CodeSource(s, type, hidden, Shown("codes"), withTexts ? Shown("texts") : []);
     }
 
-    /// <summary>The rows of one source that match; a source the reader may not read gives none, the others still answer.</summary>
     private static async Task SourceAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request, JsonObject s, Look look,
         List<Dictionary<string, object?>> rows, HashSet<string> seen, CancellationToken ct)
     {
@@ -261,7 +236,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
         seen.UnionWith(own.Where(c => c.Length > 0));
     }
 
-    /// <summary>The rows of a source the reader may see that may match, in its order, with the labels of its lookups.</summary>
     private static async Task<List<Dictionary<string, object?>>> ReadAsync(IServiceProvider services, PEMSDbContext db, GridDataRequest request,
         CodeSource source, List<string> fields, Look look, CancellationToken ct)
     {
@@ -280,7 +254,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
         return read;
     }
 
-    /// <summary>The answer a row gives, with what it matched on; null when none of its codes and texts match.</summary>
     private static Dictionary<string, object?>? Answer(CodeSource source, Dictionary<string, object?> row, string code, Look look)
     {
         var codes = source.Codes.Select(c => (c.Name, Text(row, c.Field))).ToList();
@@ -296,7 +269,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
         return answer;
     }
 
-    /// <summary>The code fields of a source with the typed forms each is compared with.</summary>
     private static IEnumerable<(string Field, string Form)> Compared(CodeSource source, Look look)
         => from code in source.Codes from probe in look.Forms
            where source.Compare is null || !source.Compare.TryGetValue(probe.Key, out var names) || names.Contains(code.Name)
@@ -304,7 +276,6 @@ public sealed partial class RecordCodeMatchProvider(IServiceScopeFactory scopes)
 
     private static bool Comparable(CodeSource source, Look look) => Compared(source, look).Any() || look.Text is not null && source.Texts.Count > 0;
 
-    /// <summary>The conditions that find a row by one of its codes or, for a typed text, by one of its texts.</summary>
     private static List<string> Narrow(RecordFilter filter, CodeSource source, Look look)
     {
         var narrow = new List<string>();

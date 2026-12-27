@@ -7,15 +7,9 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the saved grid views of a converted module's old lists move to the model's list (views key <c>m.x</c>): the views key changes and the column keys of the
-/// saved state (columns, sort, filters) take the model's (old field name to field slug through <c>legacy.columns</c> and the view's own <c>columns</c>; a
-/// lookup, choice or status field is its label column, which neither sorts nor filters, so its sort and filter are dropped). A view whose name the model's list
-/// already has for the same user or role stays where it is. Runs at start, after the schema; once moved, nothing matches the old key any more.
-/// </summary>
+/// <summary>The saved grid views of a converted module's old lists move to the model's list (views key <c>m.x</c>).</summary>
 public static class ModelLegacyViews
 {
-    /// <summary>Old grid key to new grid key, for a model with its legacy and the view.</summary>
     public static Dictionary<string, (string Key, bool Label)> KeyMap(ModelTable model, ModelLegacy legacy, ModelLegacyView view)
     {
         var map = new Dictionary<string, (string Key, bool Label)>(StringComparer.Ordinal);
@@ -31,7 +25,7 @@ public static class ModelLegacyViews
         return map;
     }
 
-    /// <summary>The saved state of a grid view (<c>{ cols: [ { key, ... } ], sort: [ { key, desc } ], filters: { key: value }, search, density }</c>) with its
+    /// <summary>The saved state of a grid view (<c>{ cols: [ { key,... } ], sort: [ { key, desc } ], filters: { key: value }, search, density }</c>) with its
     /// column keys renamed; the text as it was when it does not parse.</summary>
     public static string Rename(string stateJson, IReadOnlyDictionary<string, (string Key, bool Label)> map)
     {

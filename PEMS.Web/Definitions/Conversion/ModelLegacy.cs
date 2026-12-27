@@ -3,11 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// Conversion of an existing customer database: the record type a model was converted from. Its table is moved to <c>[module].[model]</c> once, with every
-/// row, when the model's table does not exist yet: the system columns take their slugs, the <see cref="Columns"/> (old field name to field slug) are renamed,
-/// and each <see cref="Choices"/> fills a choice field from the row of a value list the old column pointed to. A column the model does not name stays.
-/// </summary>
+/// <summary>Conversion of an existing customer database: the record type a model was converted from.</summary>
 public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, string> Columns, IReadOnlyList<ModelLegacyChoice> Choices)
 {
     /// <summary>The system columns of a record table and the slug each takes in the model table.</summary>

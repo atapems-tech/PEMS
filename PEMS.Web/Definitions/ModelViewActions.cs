@@ -7,18 +7,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>workflow.move</c>, the move of a card on the board of a model's workflow (<c>m.x.move</c>). Parameters: <c>recordType</c> (the model <c>m.x</c>). Values:
-/// <c>id</c>, <c>to</c> (the status the card was dropped on), <c>version</c> (the row version the board loaded) and an optional <c>comment</c>. The run is
-/// <see cref="ModelViews.WorkflowMoveAsync"/>.
-/// </summary>
+/// <summary><c>workflow.move</c>, the move of a card on the board of a model's workflow (<c>m.x.move</c>).</summary>
 public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : DefinitionHandler(ScreenViews.WorkflowMoveHandler), IActionHandler,
     IAccessGate<ActionInvocation>
 {
-    /// <summary>
-    /// the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>, which <see cref="ModelFlows.MoveAsync"/> asks first) without a row: false
-    /// only when every live transition to the posted status is refused to these roles; true when none leads there (the run refuses that for another reason).
-    /// </summary>
+    /// <summary>The rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>, which <see cref="ModelFlows.MoveAsync"/> asks first) without a row:
+    /// false only when every live transition to the posted status is refused to these roles.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var to = invocation.Values.GetValueOrDefault("to")?.Trim();
@@ -49,13 +43,7 @@ public sealed class WorkflowMoveAction(IServiceScopeFactory scopes) : Definition
     }
 }
 
-/// <summary>
-/// <c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>): a calendar day (<c>mode: day</c>, posts <c>{ id, date, version
-/// }</c>; the time of day and the duration kept), a timeline span (<c>span</c>, <c>{ id, start, end, version }</c>) or a lane (<c>lane</c>, <c>{ id, to,
-/// version }</c>). A record write (the edit permission before the run), then the checks in the scheduler's order (<see cref="ModelViews.MoveSteps"/>, ruling
-/// 2): the duration and the row, <c>deny</c>, <c>guards</c> (B5's shape through RecordRules), <c>check</c> (a B6 named check), then the write through
-/// <see cref="RecordWrites.UpdateAsync"/> with the posted version (stale: refused, nothing written).
-/// </summary>
+/// <summary><c>view.move</c>, a field move of a screen's view (<see cref="ScreenViews.MoveAction"/>).</summary>
 public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, ScreenViews.MoveHandler)
 {
     protected override string? PermissionOf(RecordType t) => t.EditPermission;
@@ -84,8 +72,6 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         return errors;
     }
 
-    /// <summary>The new start and end of a day or span move; a span of one field (<paramref name="endField"/> is the start) moves the posted start
-    /// alone.</summary>
     private static ViewMove Moved(string? mode, IReadOnlyDictionary<string, object?>? row, string startField, string endField,
         IReadOnlyDictionary<string, string?> values)
     {
@@ -154,18 +140,13 @@ public sealed class ViewMoveAction(IServiceScopeFactory scopes) : RecordWriteAct
         return await RecordWrites.UpdateAsync(services, db, type, id, row!, changes, invocation.UserName, ct, p, version) ?? ActionOutcome.Done();
     }
 
-    /// <summary>The value of the lane a card is dropped on; none for the lane of the rows without one.</summary>
     private static object? LaneOf(RecordField field, ActionInvocation invocation)
         => string.IsNullOrWhiteSpace(invocation.Values.GetValueOrDefault("to")) ? null
             : RecordValues.Convert(field, invocation.Values.GetValueOrDefault("to"), invocation.UserName);
 }
 
-/// <summary>
-/// <c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "recordType": "m.x", "file": {...}, "pins": {...}
-/// }</c>, posts <c>{ id, fileId, page, x, y, note }</c>), in the order of the old pin saves: the write right of the record (owner-edit; the pin model's own
-/// right does not stand in for it), then the posted file must be the previewed file of a record the user sees (<see cref="ScreenViews.PinSave"/>, ruling 4),
-/// then the pin is written through the record write (a new pin, or a pin of that record).
-/// </summary>
+/// <summary><c>preview.pin</c>, the derived save of a comment pin of a preview (the action at the screen's key; <c>{ "recordType": "m.x", "file": {...},
+/// "pins": {...} }</c>, posts <c>{ id, fileId, page, x, y, note }</c>), in the order of the old pin saves.</summary>
 public sealed class PreviewPinAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "preview.pin";

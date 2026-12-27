@@ -30,16 +30,12 @@ public sealed record FieldValues(string From)
     }
 }
 
-/// <summary>
-/// a declared type change (<see cref="FieldChange"/>) of a field that has values: a new column of the new type takes the place of the old one, which stays
-/// whole beside it. In a column the engine made, the old one is renamed to an archive (<c>[due~1]</c>: no slug has a <c>~</c>); a column of an adopted table
-/// stays as it is and the field gets its own <c>[x-due]</c>. The values that fit are filled in from the column there was and, where that is empty, from the
-/// newest archive of the same type (so a change back or an undo brings back what did not fit). Pure; the applier runs the steps in one transaction.
-/// </summary>
+/// <summary>A declared type change (<see cref="FieldChange"/>) of a field that has values: a new column of the new type takes the place of the old one, which
+/// stays whole beside it. Pure; the applier runs the steps in one transaction.</summary>
 public static class FieldRetype
 {
     /// <summary>The steps of the change of <paramref name="field"/>; null when it has none to do: no entry, done already, or a column that is only made or
-    /// widened. A change that cannot be made is one step with its <see cref="SchemaChange.Refusal"/>.</summary>
+    /// widened.</summary>
     public static IReadOnlyList<SchemaChange>? Plan(ModelTable model, ExistingTable existing, ModelField field)
     {
         if (!model.Changed.TryGetValue(field.Slug, out var change)) return null;
@@ -52,7 +48,6 @@ public static class FieldRetype
         {
             var held = Held(existing, column, change, field);
             var same = SameArchive(existing, column, field);
-            // a wider column is widened in place, unless an archive holds the longer values an earlier change left out
             if (held == field.Type && (string.Equals(declared, field.SqlType, StringComparison.OrdinalIgnoreCase)
                 || (ModelSchemaPlanner.Widens(declared, field.SqlType)
                     && !(same is not null && ModelSchemaPlanner.Widens(declared, existing.Columns[same]))))) return null;
@@ -85,11 +80,8 @@ public static class FieldRetype
                 { Refusal = $"{DefaultTexts.In(text, "en")} | {DefaultTexts.In(text, "fa")}" }];
     }
 
-    /// <summary>
-    /// The values a changed field takes: from its column (named <paramref name="archive"/> once it was renamed), then from the newest archive of the same type,
-    /// then from its old column of an adopted table; null when there is none of them. Read before the change by <c>Designer.TypeChange</c>, after it by the
-    /// fill.
-    /// </summary>
+    /// <summary>The values a changed field takes: from its column (named <paramref name="archive"/> once it was renamed), then from the newest archive of the
+    /// same type, then from its old column of an adopted table.</summary>
     public static FieldValues? Values(ModelTable model, ExistingTable existing, ModelField field, string? archive = null)
     {
         if (!model.Changed.TryGetValue(field.Slug, out var change)) return null;

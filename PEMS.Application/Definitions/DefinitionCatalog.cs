@@ -4,26 +4,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the one catalog of the four definition kinds, the embedded document <c>definition-catalog.json</c> next to this file. It is read by the engines and by the
-/// definition editor:
-/// <list type="bullet">
-/// <item>The engines take the section names of every container kind, in their order, from it (<see cref="DefinitionSections.Sections"/> is
-/// <see cref="Sections"/>), so a section exists in one place;</item>
-/// <item>The editor takes the schema of a stored container (<see cref="Schema"/>), the schema of the old document a container gives back as its head
-/// (<see cref="HeadSchema"/>, made from the container schema by the mapping table <see cref="DefinitionSections.Heads"/>, so an input is described once), the
-/// names by which the examples of a part are narrowed (<see cref="Discriminators"/>: a handler's parameters are learned from the definitions of the same
-/// handler) and the descriptions in fa and en.</item>
-/// </list>
-/// The schema is partial on purpose: what it does not name is learned from the published definitions
-/// (<see cref="DefinitionSchemas.Infer(IEnumerable{JsonNode?}, string?, InferOptions?)"/>), so an input a shipped definition uses reaches the editor with no
-/// edit here; a line here adds its description, its type and its place before any definition uses it. Nothing here names a module or a model.
-/// <para><c>inputs</c> is the one place an engine input is declared. Each entry is the inputs of one engine part by its key (<c>action:file.upload</c>,
-/// <c>source:record-object</c>, <c>flow.transition</c>, <c>gate</c>): the engine part checks a name against it (<see cref="Inputs"/>,
-/// <see cref="CatalogInputs"/>), and the editor shows the same lines: a schema of <c>kinds</c> or <c>documents</c> refers to an entry by <c>$ref</c>, and a
-/// property with <c>select { by, in }</c> takes the entry of the part's own handler or provider (<see cref="Specialise"/>). An entry may <c>include</c> other
-/// entries (a flow effect includes the notify inputs), so a shared input is written once.</para>
-/// </summary>
+/// <summary>The one catalog of the four definition kinds, the embedded document <c>definition-catalog.json</c> next to this file. It is read by the engines and
+/// by the definition editor.</summary>
 public static class DefinitionCatalog
 {
     public const string Resource = "PEMS.Definitions.definition-catalog.json";
@@ -65,11 +47,8 @@ public static class DefinitionCatalog
     /// <summary>The keys of every engine part the catalog declares inputs for.</summary>
     public static IReadOnlyList<string> InputKeys { get; } = (Loaded.Value["inputs"] as JsonObject)?.Select(p => p.Key).ToList() ?? [];
 
-    /// <summary>
-    /// the inputs of the engine part <paramref name="key"/> (name, type, required, default, description). The engines check their inputs against it, so the
-    /// catalog is the one place an input is declared. A key the catalog does not declare is a programming error: it throws, and the guard test asks every key
-    /// the engines name.
-    /// </summary>
+    /// <summary>The inputs of the engine part <paramref name="key"/> (name, type, required, default, description). The engines check their inputs against it,
+    /// so the catalog is the one place an input is declared.</summary>
     public static CatalogInputs Inputs(string key) => InputSets.GetOrAdd(key, static k =>
     {
         if ((Loaded.Value["inputs"] as JsonObject)?[k] is not JsonObject entry)
@@ -91,12 +70,6 @@ public static class DefinitionCatalog
         return node;
     }
 
-    /// <summary>
-    /// <paramref name="schema"/> made exact for <paramref name="document"/>: a property that carries <c>select { by, in }</c> becomes the inputs entry <c>in +
-    /// document[by]</c> (the <c>parameters</c> of an action whose <c>handler</c> is <c>file.upload</c> become <c>inputs["action:file.upload"]</c>), also inside
-    /// the items of a list (each item under its index). The schema itself is answered when nothing is selected. Nothing here knows a handler or a provider: the
-    /// names come from the document and the catalog.
-    /// </summary>
     public static JsonNode? Specialise(JsonNode? schema, JsonNode? document)
     {
         var changed = false;
@@ -177,10 +150,8 @@ public static class DefinitionCatalog
     /// <summary>The schema of a container kind as it is stored (its sections); null for another kind.</summary>
     public static JsonNode? Schema(string kind) => (Loaded.Value["kinds"] as JsonObject)?[kind];
 
-    /// <summary>
-    /// The schema of the old document of <paramref name="oldKind"/> (record-type, model, workflow, screen, module) that a container gives back as its head:
-    /// each old property with the schema of the place the mapping table keeps it in. Null for a kind no container heads.
-    /// </summary>
+    /// <summary>The schema of the old document of <paramref name="oldKind"/> (record-type, model, workflow, screen, module) that a container gives back as its
+    /// head: each old property with the schema of the place the mapping table keeps it in. Null for a kind no container heads.</summary>
     public static JsonNode? HeadSchema(string oldKind) => HeadSchemas.GetOrAdd(oldKind, static kind =>
     {
         if ((Loaded.Value["heads"] as JsonObject)?[kind]?.ToString() is not { Length: > 0 } container
@@ -196,12 +167,8 @@ public static class DefinitionCatalog
         return new JsonObject { ["type"] = "object", ["properties"] = properties };
     });
 
-    /// <summary>
-    /// The declared schema of the document the editor shows for <paramref name="kind"/>: a stored container's sections when <paramref name="document"/> is
-    /// sectioned, else the head's old document (a flat model, screen or module, a record type, a workflow), else the document of <c>documents</c> (an action, a
-    /// data source, a page, a component, a route table, a permission set) made exact for this document (<see cref="Specialise"/>). Null when the catalog
-    /// declares nothing for it (a form: learned from the published definitions).
-    /// </summary>
+    /// <summary>The declared schema of the document the editor shows for <paramref name="kind"/>. Null when the catalog declares nothing for it (a form:
+    /// learned from the published definitions).</summary>
     public static JsonNode? SchemaFor(string kind, JsonObject? document)
         => document is not null && DefinitionSections.IsContainerKind(kind) && DefinitionSections.IsSectioned(kind, document) ? Schema(kind)
             : HeadSchema(kind) ?? Specialise((Loaded.Value["documents"] as JsonObject)?[kind], document);

@@ -3,28 +3,15 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// A form that takes a step of the flow of its model says so in <c>step</c>, and its save writes no transition:
-/// <list type="bullet">
-/// <item><c>"step": "reject"</c>: the save takes this step on the posted record (<c>field:id</c>); a list names the steps of which the first that is offered is
-/// taken;</item>
-/// <item>the field of the form called <c>comment</c> is the reason of the step;</item>
-/// <item>an object says it in <c>take</c>, with what differs: <c>id</c> and <c>comment</c> name other fields of the form, anything else (<c>deny</c>,
-/// <c>when</c>) belongs to the step;</item>
-/// <item>what follows the step (<c>success</c>, <c>redirect</c>, <c>confirm</c>, ...) stands beside <c>step</c>, not in a <c>save</c>;</item>
-/// <item>no line for the record is needed: without one it is the hidden, required number the step works on;</item>
-/// <item>a form that only takes the step and names no <c>submitLabel</c> has its title on the button.</item>
-/// </list>
-/// Steps written in the save run before it. An action without a handler takes a step the same way, after its own steps; it has no fields, so the reason is
-/// named in <c>comment</c>. tools/unify/form_steps.py holds the same rules.
-/// </summary>
+/// <summary>A form that takes a step of the flow of its model says so in <c>step</c>, and its save writes no transition. An action without a handler takes a
+/// step the same way, after its own steps; it has no fields, so the reason is named in <c>comment</c>. tools/unify/form_steps.py holds the same
+/// rules.</summary>
 public static class FormSteps
 {
     public const string Step = "step";
     private const string Take = "take", Comment = "comment", Id = "id", Save = "save", Steps = "steps", Values = "values", Transition = "transition",
         Button = "submitLabel";
 
-    /// <summary>What a form with a step says beside it for the action it saves with.</summary>
     private static readonly CatalogInputs After = CatalogInputs.Of("action.after");
 
     /// <summary>The form with the step in its save; the form itself when it names none.</summary>

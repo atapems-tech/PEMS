@@ -3,10 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The <c>workflow</c> definition kind: the flow of a model, or one beside a record (statuses and transitions by slug, <see cref="SlugWorkflowShape"/>). The
-/// document of the engine before it (stages and transitions by key) is refused; one that is stored does not run (<see cref="Runs"/>).
-/// </summary>
+/// <summary>The <c>workflow</c> definition kind: the flow of a model, or one beside a record (statuses and transitions by slug,
+/// <see cref="SlugWorkflowShape"/>).</summary>
 public sealed class WorkflowDefinitionKind : IDefinitionKind
 {
     public string Key => "workflow";

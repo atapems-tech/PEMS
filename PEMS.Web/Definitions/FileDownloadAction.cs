@@ -10,16 +10,10 @@ using QuestPDF.Infrastructure;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>file.download</c>: a stored file for the user to download, by the key the upload gave. Parameters: <c>field</c> (the posted value that holds the key,
-/// default <c>key</c>), <c>prefix</c> (the logical folder the key must be in, for example <c>docs/comments</c>: a key outside it is refused, so a definition
-/// can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c> (default 50). The
-/// action's own permission and roles decide who may run it. <c>authorizeBy</c> is the record-level decision: <c>{ "dataSource": "key", "filter": "fileKey"
-/// }</c> reads the grid data source of the owning record, filtered by the file key (<c>f.fileKey=eq:key</c>), with the rights of the user (its permission and
-/// row-level rules); the file is served only when that read returns a record, so a user who may not read the record that owns the file gets nothing.
-/// <c>inline</c> (true or false, default false) marks the produced file as one that may be shown in the page; only such an action runs on the GET route <c>GET
-/// /a/{key}</c> (<see cref="PEMS.Web.Controllers.ActionHostController.Show"/>). The POST hosts ignore the mark, so <c>POST /a/{key}</c> stays an attachment.
-/// </summary>
+/// <summary><c>file.download</c>: a stored file for the user to download, by the key the upload gave. Parameters: <c>field</c> (the posted value that holds the
+/// key, default <c>key</c>), <c>prefix</c> (the logical folder the key must be in, for example <c>docs/comments</c>: a key outside it is refused, so a
+/// definition can only serve the files of the folder it names), <c>fileName</c> (optional name shown to the user; default the stored name), <c>maxMb</c>
+/// (default 50).</summary>
 public sealed class FileDownloadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.download";

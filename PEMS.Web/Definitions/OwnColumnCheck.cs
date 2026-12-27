@@ -4,10 +4,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// two models over one old table share its columns, and so a column of their own with the same slug too. That is what both mean while they agree on its type; a
-/// draft that names another type than a published model over the same table is refused, or one of them would read the values of the other wrong.
-/// </summary>
+/// <summary>Two models over one old table share its columns, and so a column of their own with the same slug too.</summary>
 public sealed class OwnColumnCheck(EntityCatalog catalog, IDefinitionStore store) : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Model;
@@ -29,7 +26,6 @@ public sealed class OwnColumnCheck(EntityCatalog catalog, IDefinitionStore store
     private static int Place(ModelTable model, string field)
         => (model.Payload!["fields"] as JsonArray ?? []).TakeWhile(f => Str((f as JsonObject)?["slug"]) != field).Count();
 
-    /// <summary>The model with its own columns and the table they stand in; null for a model without any.</summary>
     private ModelTable? Own(PublishedDefinition definition)
     {
         if (!definition.PayloadJson.Contains("\"adopt\"", StringComparison.Ordinal) || RecordWhere.Model is not { } model) return null;

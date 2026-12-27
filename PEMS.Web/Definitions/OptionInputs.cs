@@ -5,21 +5,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the inputs of <c>record-options</c> that change the list around its rows.
-/// <c>"first": [ { "value": "", "label": { "fa": "بک‌لاگ", "en": "Backlog" } } ]</c>: 1 to 5 fixed options put before the rows ("no sprint", "all").
-/// <c>"exclude": { "model": "example.member", "match": { "employee": "EmployeeId" }, "where": { "work-space": "param:id" } }</c>: the rows for which a row of
-/// the named model (or <c>entity</c>) exists with <c>match</c> (its field to a field of the option row) and the fixed <c>where</c> are left out; the short form
-/// of a <c>notExists</c> in the where.
-/// </summary>
+/// <summary>The inputs of <c>record-options</c> that change the list around its rows.</summary>
 public static class OptionInputs
 {
-    /// <summary>The most fields an <c>order</c> names.</summary>
     public const int MaxOrder = 3;
 
-    /// <summary>
-    /// The fields an <c>order</c> names: one field, or a list of them, the next one deciding between equal values. <c>"-field"</c> puts the largest first.
-    /// </summary>
+    /// <summary>The fields an <c>order</c> names: one field, or a list of them, the next one deciding between equal values.</summary>
     public static IReadOnlyList<(string Field, bool Descending)> Order(JsonNode? order)
         => (Str(order) is { } one ? [one] : EntityJson.Names(order)).Select(n => n.StartsWith('-') ? (n[1..], true) : (n, false)).ToList();
 
@@ -27,7 +18,6 @@ public static class OptionInputs
     public static IReadOnlyList<(string Field, bool Descending)> Order(string? order)
         => Order(order?.StartsWith('[') == true ? JsonNode.Parse(order) : order is null ? null : JsonValue.Create(order));
 
-    /// <summary>The definition check of <c>order</c>.</summary>
     public static void CheckOrder(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["order"] is not { } node) return;
@@ -37,7 +27,6 @@ public static class OptionInputs
 
     public const int MaxFirst = 5;
 
-    /// <summary>The definition check of <c>first</c>.</summary>
     public static void CheckFirst(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["first"] is not { } node) return;

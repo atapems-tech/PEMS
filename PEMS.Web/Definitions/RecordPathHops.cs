@@ -1,10 +1,6 @@
 namespace PEMS.Web.Definitions;
 
-// a path of a row access where, of a gate or of a condition may take more steps: lookup.lookup.field; And lookup.lookup.lookup.field
-//   "rowAccess": { "default": "none", "rules": [ { "permission": "Member.View", "where": { "unit.group.branch": "$userDisciplines" } } ] }
-// The row's lookup points to a model, a lookup of that model points to the next one, and the field of the next one holds the value (a value of the field, a
-// $user value, null, in, notIn). The bind of the record gives the first target the model of the second step; a step that is not a lookup to a model lets no row
-// through (fail closed).
+// A path of a row access where, of a gate or of a condition may take more steps: lookup.lookup.field; And lookup.lookup.lookup.field "rowAccess".
 public static class RecordPathHops
 {
     /// <summary>The parts of the longest path: lookup.lookup.lookup.field.</summary>
@@ -20,8 +16,6 @@ public static class RecordPathHops
         targets[firstKey] = await BoundAsync(services, first, path[1..], ct);
     }
 
-    /// <summary><paramref name="first"/> with the model its lookup <c>path[0]</c> points to bound to it, and so on along the path; as it is when the step is
-    /// not a lookup to another model.</summary>
     private static async Task<RecordType> BoundAsync(IServiceProvider services, RecordType first, string[] path, CancellationToken ct)
     {
         if (first.Field(path[0]) is not { Type: "lookup", Target: { } secondKey } || secondKey == first.Key) return first;

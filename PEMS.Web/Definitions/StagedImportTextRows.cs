@@ -5,12 +5,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// a staged import whose file is a PDF instead of a workbook. The profile property <c>textRows</c> <c>{ field, pattern, upper, include }</c> says how its text
-/// becomes rows: every different text that matches the regular expression <c>pattern</c> is one row with that text in <c>field</c>, in alphabetical order
-/// (<c>upper</c>: in capitals). <c>include: false</c> stages the rows not chosen yet, so the reviewer picks the ones to commit (a scan guesses). The rest of
-/// the profile (lookups, existing rows, values of a new row, permissions) works as for a workbook.
-/// </summary>
+/// <summary>A staged import whose file is a PDF instead of a workbook. <c>include: false</c> stages the rows not chosen yet, so the reviewer picks the ones to
+/// commit (a scan guesses).</summary>
 public static class StagedImportTextRows
 {
     public const string Extension = ".pdf";

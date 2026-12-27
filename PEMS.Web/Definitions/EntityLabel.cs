@@ -1,12 +1,7 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the label of a row, one formatter for choices and lookups. A label is a property name (<c>"Name"</c>, as before) or a
-/// template with <c>{Property}</c> placeholders (<c>"{Code} - {Name}"</c>, <c>"{FirstName} {LastName}"</c>). An empty placeholder drops itself and the literal
-/// text that joins it to its neighbour, so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>; the text before the first and after the last
-/// placeholder stays only when that placeholder is shown. A label reads only the properties it names (<see cref="Fields"/>), and every one of them must be
-/// readable.
-/// </summary>
+/// <summary>The label of a row, one formatter for choices and lookups. An empty placeholder drops itself and the literal text that joins it to its neighbour,
+/// so <c>"{Code} - {Name}"</c> without a code reads <c>"Name"</c>.</summary>
 public static class EntityLabel
 {
     private static readonly System.Text.RegularExpressions.Regex Placeholder = new(@"\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\}",
@@ -28,7 +23,6 @@ public static class EntityLabel
     /// <summary>Whether a label is well formed and reads only properties <paramref name="may"/> allows.</summary>
     public static bool Reads(string? label, Func<string, bool> may) => IsWellFormed(label) && Fields(label).All(may);
 
-    /// <summary>The text of a label; <paramref name="text"/> gives the text of a property of the row.</summary>
     public static string Format(string label, Func<string, string?> text)
     {
         if (!IsTemplate(label)) return text(label) ?? "";

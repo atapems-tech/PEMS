@@ -14,8 +14,6 @@ public static partial class RecordReferenceDataApplier
 {
     private sealed record PendingLinks(RecordType Type, string KeyName, string Key, string List, IReadOnlyDictionary<string, IReadOnlyList<string>> Links);
 
-    /// <summary>The links of the shipped rows: each missing link is added (the stored ones are kept, an administrator may have linked more). The keys are the
-    /// row keys of the same model; an unknown one is reported. Returns the number of rows whose links grew.</summary>
     private static async Task<int> LinkAsync(PEMSDbContext db, IReadOnlyList<PendingLinks> pending, List<string> problems, CancellationToken ct)
     {
         var type = pending[0].Type;
@@ -46,8 +44,8 @@ public static partial class RecordReferenceDataApplier
         return changed;
     }
 
-    /// <summary>A row the product stopped shipping is switched off: the retire field set to the retire value, else the system column is-active cleared. Never
-    /// deleted.</summary>
+    /// <summary>A row the product stopped shipping is switched off: the retire field set to the retire value, else the system column is-active
+    /// cleared.</summary>
     private static Task RetireAsync(PEMSDbContext db, RecordType type, string keyName, string key, SeedOptions options, CancellationToken ct)
     {
         if (options.RetireField is { } field)

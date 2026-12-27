@@ -3,8 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// "maxRows" of a record-options source: how many options it gives at most, for a choice list longer than the usual 2000 (a tree of places):
-//   { "provider": "record-options", "parameters": { "recordType": "plant.location", "label": "code", "path": true, "maxRows": 20000 } }
+// "maxRows" of a record-options source: how many options it gives at most, for a choice list longer than the usual 2000 (a tree of places).
 public static class RecordOptionRows
 {
     public const string Key = "maxRows";

@@ -3,11 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>"rootsOnly": { "parent": "parent-letter", "param": "view", "equals": "thread" }</c> on a record grid: while the request asks for it, a row whose parent
-/// is in the list too is left out, so a conversation shows one line. "In the list" is what the fixed where and the row access keep: a row whose parent the
-/// reader cannot see stays.
-/// </summary>
+/// <summary><c>"rootsOnly": { "parent": "parent-letter", "param": "view", "equals": "thread" }</c> on a record grid: while the request asks for it, a row whose
+/// parent is in the list too is left out, so a conversation shows one line.</summary>
 public static class RecordRootsOnly
 {
     public const string Parameter = "rootsOnly";

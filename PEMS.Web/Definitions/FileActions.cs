@@ -13,18 +13,14 @@ using QuestPDF.Infrastructure;
 
 namespace PEMS.Web.Definitions;
 
-// A file that comes in and a file that goes out are settings of an action definition, not controller code. The upload pipeline is reused as it is:
-// the allow-list of the profile, the size limit, the content check and the malware-scan hook all run in IUploadGuard, and the file is stored by
-// IFileStorageService (a generated name, never the user's).
+// A file that comes in and a file that goes out are settings of an action definition, not controller code. The upload pipeline is reused as it is: the
+// allow-list of the profile, the size limit, the content check and the malware-scan hook all run in IUploadGuard, and the file is stored by IFileStorageService
+// (a generated name, never the user's).
 
 /// <summary>A file of the request, for the action to read: the form field it came in, its name, declared type and size, and a way to open it.</summary>
 public sealed record UploadedFile(string Field, string FileName, string? ContentType, long Length, Func<Stream> Open);
 
-/// <summary>
-/// A file an action produced for the user to download. <paramref name="Inline"/> marks a file that may be shown in the page (<c>file.download</c> with
-/// <c>inline: true</c>); only the GET route <c>GET /a/{key}</c> reads the mark, under the rule of <c>/Files/Preview</c>. The POST hosts (<c>POST /a/{key}</c>,
-/// the model API) ignore it and always send an attachment.
-/// </summary>
+/// <summary>A file an action produced for the user to download.</summary>
 public sealed record FileResult(Stream Content, string FileName, string ContentType, bool Inline = false)
 {
     public FileResult(byte[] bytes, string fileName, string contentType, bool inline = false)
@@ -52,12 +48,8 @@ public static class HostFiles
             : null;
 }
 
-/// <summary>
-/// <c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a following
-/// step of <c>action.steps</c> can write them to a record.
-/// Parameters: <c>field</c> (the form field of the file), <c>profile</c> (attachment, image, spreadsheet, csv or pdf), <c>folder</c> (logical folder, such as
-/// <c>docs/comments</c>), <c>maxFileMb</c> (a limit smaller than the setting), <c>required</c>.
-/// </summary>
+/// <summary><c>file.upload</c>: stores one uploaded file and returns <c>key</c>, <c>fileName</c>, <c>size</c>, <c>contentType</c> and <c>extension</c>, so a
+/// following step of <c>action.steps</c> can write them to a record.</summary>
 public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "file.upload";
@@ -131,11 +123,8 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
         });
     }
 
-    /// <summary>
-    /// The posted file of <paramref name="field"/> with its safe name, after the checks every upload action has: chosen when it is required, not over
-    /// <c>maxFileMb</c>, its content allowed by the profile. Without a file to store the answer of the action; <paramref name="none"/> is what it returns when
-    /// no file was chosen and none is required.
-    /// </summary>
+    /// <summary>The posted file of <paramref name="field"/> with its safe name, after the checks every upload action has: chosen when it is required, not over
+    /// <c>maxFileMb</c>, its content allowed by the profile.</summary>
     internal static async Task<(UploadedFile? File, string Name, ActionOutcome? Answer)> TakeAsync(IUploadGuard guard, ActionInvocation invocation,
         string field, UploadProfile profile,
         Dictionary<string, string?> none, CancellationToken ct)
@@ -153,21 +142,14 @@ public sealed class FileUploadAction(IUploadGuard guard, IServiceScopeFactory sc
     }
 }
 
-/// <summary>
-/// <c>image.save</c>: an uploaded image, or a drawn signature sent as a PNG data URL, stored in the protected image store, and its URL written to a property of
-/// the user's own row. Parameters:
-/// <list type="bullet">
-/// <item><c>field</c>: the form field (a file, or the data URL for <c>"source": "drawn"</c>);</item>
-/// <item><c>source</c>: <c>"file"</c> (default; the upload guard with the image profile) or <c>"drawn"</c> (only PNG bytes);</item>
-/// <item><c>folder</c>: a protected folder (profile-photos, signatures, letter-images);</item>
-/// <item><c>row</c>: <c>{ "entity": "Employee", "property": "PhotoPath", "owner": "EmployeeId", "user": "employee" }</c>. The row is the one whose <c>owner</c>
-/// equals the signed-in user's employee id (or user id), never an id from the input. Only the stored URL is written, to a text property that is not the key or
-/// the owner;</item>
-/// <item><c>maxFileMb</c> (1-50, default 10); <c>noRow</c>: the fa/en message when the user has no such row;</item>
-/// <item><c>inline</c>: true for a picture inside a text: it is stored and written to no row, so <c>row</c> is left out.</item>
-/// </list>
-/// Returns <c>url</c>.
-/// </summary>
+/// <summary><c>image.save</c>: an uploaded image, or a drawn signature sent as a PNG data URL, stored in the protected image store, and its URL written to a
+/// property of the user's own row. Parameters: <list type="bullet"> <item><c>field</c>: the form field (a file, or the data URL for <c>"source":
+/// "drawn"</c>);</item> <item><c>source</c>: <c>"file"</c> (default; the upload guard with the image profile) or <c>"drawn"</c> (only PNG bytes);</item>
+/// <item><c>folder</c>: a protected folder (profile-photos, signatures, letter-images);</item> <item><c>row</c>: <c>{ "entity": "Employee", "property":
+/// "PhotoPath", "owner": "EmployeeId", "user": "employee" }</c>. The row is the one whose <c>owner</c> equals the signed-in user's employee id (or user id),
+/// never an id from the input. Only the stored URL is written, to a text property that is not the key or the owner;</item> <item><c>maxFileMb</c> (1-50,
+/// default 10); <c>noRow</c>: the fa/en message when the user has no such row;</item> <item><c>inline</c>: true for a picture inside a text: it is stored and
+/// written to no row, so <c>row</c> is left out.</item> </list> Returns <c>url</c>.</summary>
 public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "image.save";
@@ -241,7 +223,6 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["url"] = url });
     }
 
-    /// <summary>The bytes of the drawing the form sent as a PNG data URL.</summary>
     private static (byte[] Bytes, string Name, ActionOutcome? Refused) Drawn(ActionInvocation invocation, string field)
     {
         var value = invocation.Values.GetValueOrDefault(field);
@@ -255,7 +236,6 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         return (bytes, "signature.png", null);
     }
 
-    /// <summary>The bytes of the image file the form sent, within its size and past the upload guard.</summary>
     private async Task<(byte[] Bytes, string Name, ActionOutcome? Refused)> UploadedAsync(JsonObject p, ActionInvocation invocation, string field,
         CancellationToken ct)
     {
@@ -273,7 +253,6 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         return (copy.ToArray(), check.FileName ?? UploadPolicy.SafeFileName(file.FileName), null);
     }
 
-    /// <summary>The row of the signed-in user that <c>row</c> describes; null when the user has none.</summary>
     private static async Task<object?> OwnRowAsync(PEMSDbContext db, Type entity, JsonObject row, string? userName, CancellationToken ct)
     {
         var user = await EntityUser.OfAsync(db, userName, ct);
@@ -282,7 +261,6 @@ public sealed class ImageSaveAction(IUploadGuard guard, IServiceScopeFactory sco
         return await (Task<object?>)ownedBy.Invoke(null, [db, Str(row["owner"])!, id, ct])!;
     }
 
-    /// <summary>The row whose owner property is the user's id (tracked, to be written).</summary>
     private static async Task<object?> OwnedByAsync<T>(PEMSDbContext db, string owner, int id, CancellationToken ct) where T : class
     {
         var x = System.Linq.Expressions.Expression.Parameter(typeof(T), "x");

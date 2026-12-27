@@ -2,12 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// what the fields of a model already say about a line of its sections (<see cref="ModelSections"/>): a column of a list, a field of a detail page or of a
-/// form, a button, a column of an export. A line is the name alone, or an object with what differs from the default of that name; a property written as null
-/// takes the default away. A name that is no field of the model has the standard text of its name (<see cref="StandardTexts"/>). tools/unify/model_sections.py
-/// holds the same rules.
-/// </summary>
+/// <summary>What the fields of a model already say about a line of its sections (<see cref="ModelSections"/>): a column of a list, a field of a detail page or
+/// of a form, a button, a column of an export.</summary>
 public sealed class ModelFieldLines
 {
     public const string DetailsSuffix = PageDetails.Suffix;
@@ -33,7 +29,7 @@ public sealed class ModelFieldLines
     /// <summary>The input a form gives a field of this type.</summary>
     public static string InputType(string? type) => InputOf.GetValueOrDefault(type ?? "", "text");
 
-    /// <summary>The columns every table has that a page may show, by the name of a record type and of a model.</summary>
+    /// <summary>The columns every table has that a page may show, by the name of a model.</summary>
     public static readonly IReadOnlyDictionary<string, (string Fa, string En, string Type)> SystemColumns =
         new Dictionary<string, (string, string, string)>(StringComparer.Ordinal)
     {
@@ -59,7 +55,6 @@ public sealed class ModelFieldLines
 
     public static JsonObject Text(string fa, string en) => new() { ["fa"] = fa, ["en"] = en };
 
-
     /// <summary>What is written wins over the default, property by property; null takes a default away.</summary>
     public static JsonObject Over(JsonObject defaults, IEnumerable<KeyValuePair<string, JsonNode?>> written)
     {
@@ -82,8 +77,6 @@ public sealed class ModelFieldLines
 
     private static readonly HashSet<string> Choosing = new(["select", "radio", "multiSelect"], StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>A line that says where its choices come from, or that offers none (a number, a file), leaves out the list its field of the model gives; a
-    /// multiSelect that searches keeps it, for the names of what is chosen.</summary>
     private static JsonObject OwnChoices(JsonObject line, JsonObject written)
     {
         var kind = Word(line["kind"]) ?? "";
@@ -93,11 +86,8 @@ public sealed class ModelFieldLines
         return line;
     }
 
-    /// <summary>
-    /// a line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it fills under a
-    /// name of its own (<see cref="Filled"/>). With <paramref name="requiredText"/> (<c>requiredText</c> of the form) a required field without messages of its
-    /// own says it, with its label in place of <c>{label}</c>.
-    /// </summary>
+    /// <summary>A line of a form: a name, an object with what differs from its default, or an object that says in <c>field</c> which field of the model it
+    /// fills under a name of its own (<see cref="Filled"/>).</summary>
     public JsonObject FormLine(JsonNode? written, JsonObject? requiredText)
     {
         if (Word(written) == Record && !_fields.ContainsKey(Record)) return RecordLine(Record);
@@ -125,10 +115,6 @@ public sealed class ModelFieldLines
         => string.Concat(slug.Split('-').Select((word, at) => at == 0 ? word : Capital(word)))
             + (Word(_fields.GetValueOrDefault(slug)?["type"]) == "lookup" ? "Id" : "");
 
-    /// <summary>
-    /// the field of <paramref name="record"/> a name in camel case stands for: <c>issueDate</c> is <c>issue-date</c>, and <c>supplierId</c> is the lookup
-    /// <c>supplier</c> when the record is this model (<see cref="Filled"/> the other way round). An old record key keeps its names.
-    /// </summary>
     private string SlugOf(string name, string? record)
     {
         var own = record == _record;
@@ -138,7 +124,6 @@ public sealed class ModelFieldLines
             && Word(_fields.GetValueOrDefault(slug[..^3])?["type"]) == "lookup" ? slug[..^3] : slug;
     }
 
-    /// <summary>Writes out the <c>map</c> of a write that is a list of names (<see cref="NameList"/>).</summary>
     public void WriteMap(JsonObject? write)
     {
         if (write?["map"] is JsonArray names && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map) write["map"] = map;
@@ -151,8 +136,8 @@ public sealed class ModelFieldLines
         foreach (var part in entry is JsonObject parts ? parts.Select(p => p.Value) : entry as JsonArray ?? []) WriteMaps(part);
     }
 
-    /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), and <c>as</c>
-    /// itself and the <c>columns</c> of a join or a union may be a list of names.</summary>
+    /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), and <c>as</c> itself and the
+    /// <c>columns</c> of a join or a union may be a list of names.</summary>
     public void WriteNames(JsonObject asked, string? provider)
     {
         if (asked["as"] is JsonArray names && NameList(names, n => SlugOf(n, Word(asked["recordType"]))) is { } seconds) asked["as"] = seconds;
@@ -176,8 +161,8 @@ public sealed class ModelFieldLines
                 other["columns"] = columns;
     }
 
-    // a list in place of an object of names: each name with what it stands for, and an object among them for those that say something else; null when it is
-    // no such list
+    // A list in place of an object of names: each name with what it stands for, and an object among them for those that say something else; null when it is no
+    // such list
     private static JsonObject? NameList(JsonArray written, Func<string, string> standsFor)
     {
         var all = new JsonObject();
@@ -235,11 +220,9 @@ public sealed class ModelFieldLines
     /// <summary>The title of a field: its own, else the standard text of its name.</summary>
     public static JsonNode? TitleOf(string slug, JsonObject field) => field.ContainsKey("title") ? field["title"]?.DeepClone() : StandardTexts.Of(slug);
 
-    /// <summary>
-    /// a column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the title and
-    /// the type of the field when the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the name; an object
-    /// with its <c>key</c> is a column as it is. One with <c>actions</c> and no <c>key</c> is the column of the buttons of a row.
-    /// </summary>
+    /// <summary>A column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the
+    /// title and the type of the field when the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the
+    /// name.</summary>
     public JsonNode? PartColumn(JsonNode? written, IReadOnlyDictionary<string, string>? names)
     {
         var line = written as JsonObject;
@@ -259,7 +242,6 @@ public sealed class ModelFieldLines
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names)
         => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? StandardTexts.Of(name) };
 
-    /// <summary>A filter of a page, with the standard text of its name.</summary>
     public static JsonObject Filter(string? name) => new() { ["name"] = name, ["label"] = StandardTexts.Of(name) };
 
     /// <summary>A column of a list; the grid heads a system column itself.</summary>

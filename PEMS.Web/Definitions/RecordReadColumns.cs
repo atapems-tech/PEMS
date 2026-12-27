@@ -9,24 +9,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the read-time columns of a record grid (data source <c>provider: record</c>), worked out for the rows of the page after they are read, in this order:
-/// <c>"counts": [ { "name": "childCount", "recordType": "example.item", "parent": "parent", "where": { "is-active": true } },
-/// { "name": "latestCategory", "recordType": "shop.review", "parent": "order", "measure": "latest", "field": "review-category", "order": "revision-no" } ]</c>:
-/// a total of the child rows of each row (the words of a stored rollup, <see cref="RecordRollups"/>: measure count (default), sum, min, max or latest), one
-/// grouped read for the ids of the page, under the child's read right and row access (a child the reader may not read gives 0 for a count and nothing for the
-/// others); a model on an adopted table has no column to keep a stored rollup in. <c>"labels": [ { "name": "assigneeName", "template": "{assigneeFirst}
-/// {assigneeLast}" } ]</c>: a text composed from the row's own columns (fields, lookup columns, counts). <c>"computed": [ { "name": "isOverdue", "expression":
-/// "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today() &amp;&amp; row['is-active']" } ]</c>: an expression over <c>row</c> (every column so far) ,
-/// <c>user</c> (name, roles, employee, department, discipline, id) and <c>site</c> (name, mail); an expression that fails on a row leaves that cell empty. A
-/// column made here is not sorted or filtered by (<c>sortable</c> is refused: a record read has no database form of an expression).
-/// <c>"on"</c> totals the child rows whose <c>parent</c> field (a lookup, or a number field) holds the value of the row's field <c>on</c> (the id when it is
-/// "id"), so a count may follow a number that names a record by its id with the kind of record in <c>where</c>.
-/// <c>"tree": "parent"</c> (the lookup of the rows' own type to itself) totals the child rows of the row and of every row below it that the reader may see
-/// (active ones), and <c>"distinct": true</c> counts the different values of <c>field</c>: how many letters carry a tag or one of its sub-tags.
-/// <c>"limit": 20</c> caps the rows the grid can reach (1 to 5000): the first rows under the fixed where and the default sort; the user's filters, sort and
-/// paging work within them. A field the reader may not read is read empty before any of this, so a template or an expression sees nothing of it.
-/// </summary>
+/// <summary>The read-time columns of a record grid (data source <c>provider: record</c>), worked out for the rows of the page after they are read, in this
+/// order. <c>"on"</c> totals the child rows whose <c>parent</c> field (a lookup, or a number field) holds the value of the row's field <c>on</c> (the id when
+/// it is "id"), so a count may follow a number that names a record by its id with the kind of record in <c>where</c>.</summary>
 public static partial class RecordReadColumns
 {
     public const int MaxColumns = 30, MaxLimit = 5000;
@@ -35,9 +20,7 @@ public static partial class RecordReadColumns
     /// <summary><c>site</c> is the installation, as in <c>values.compute</c> (<see cref="ValuesComputeStep.Site"/>): its name, and <c>site.mail</c>, whether
     /// e-mail is switched on.</summary>
     public static readonly string[] Roots = ["row", "user", "site"];
-    /// <summary><c>"measure": "running"</c>, on a source of the same record type and with <c>on</c> = the field of <c>parent</c>: for each row, the sum of
-    /// <c>field</c> over the rows before it (by id) that hold the same value there, under the where (what the earlier lines of a delivery already used of an
-    /// ordered line).</summary>
+    /// <summary><c>"measure": "running"</c>, on a source of the same model and with <c>on</c> = the field of <c>parent</c>.</summary>
     public const string Running = "running";
     /// <summary><c>"parent": "id"</c> with <c>on</c>: the row the field <c>on</c> points to itself, counted under the where (1 when it holds, else
     /// 0).</summary>
@@ -45,11 +28,8 @@ public static partial class RecordReadColumns
     private static string ParentColumn(RecordType child, string parent) => parent == Itself ? RecordSql.Column(child, "id") : RecordSql.Column(child, parent);
     private static readonly CatalogInputs CountProperties = CatalogInputs.Of("count");
 
-    /// <summary>
-    /// <c>"texts": { "Lead": { "fa": "...", "en": "..." } }</c> on a computed column: the text shown for a value of the expression, in the reader's language
-    /// (a code as its name, a flag as a word); <c>{column}</c> in it is that column of the row. A value without an entry is shown as it is; a flag that is off
-    /// and has no entry shows nothing.
-    /// </summary>
+    /// <summary><c>"texts": { "Lead": { "fa": "...", "en": "..." } }</c> on a computed column: the text shown for a value of the expression, in the reader's
+    /// language (a code as its name, a flag as a word).</summary>
     public static object? Text(JsonObject column, object? value, string? culture)
     {
         if (value is null || column["texts"] is not JsonObject texts) return value;
@@ -60,15 +40,12 @@ public static partial class RecordReadColumns
         return Str(text[fa ? "fa" : "en"]) ?? Str(text[fa ? "en" : "fa"]) ?? value;
     }
 
-    /// <summary>The text with <c>{column}</c> filled from the row: <c>"{late-days} days late"</c>. A name the row does not have stays as it is
-    /// written.</summary>
     public static object? Text(JsonObject column, object? value, string? culture, IReadOnlyDictionary<string, object?> row)
         => Text(column, value, culture) is var shown && shown is string text && !ReferenceEquals(shown, value)
             ? Slot.Replace(text, m => row.TryGetValue(m.Groups[1].Value, out var given) ? RowsPipelineStages.Text(given) ?? "" : m.Value) : shown;
 
     internal static readonly Regex Slot = new(@"\{([A-Za-z_][A-Za-z0-9_-]*)\}", RegexOptions.Compiled);
 
-    /// <summary>The field of the child that names the record of a count; Or, for "order.customer", that field of the record its lookup points to.</summary>
     private static RecordField? ParentField(RecordType child, string? named, IReadOnlyDictionary<string, RecordType> types)
     {
         if (RecordCountThrough.Of(named) is not { } path) return child.Field(named);
@@ -76,11 +53,8 @@ public static partial class RecordReadColumns
             : null;
     }
 
-    /// <summary>
-    /// The one read of a count for the parents <paramref name="ids"/>: a row per parent that has child rows (<c>k</c> the parent id, <c>v</c> the value), under
-    /// the fixed where and the row access of the child. The values go into <paramref name="parameters"/>. Without <paramref name="ids"/> it reads every parent,
-    /// for a filter or a sort by the count (<see cref="RecordShownColumns"/>); a count over a tree always names them.
-    /// </summary>
+    /// <summary>The one read of a count for the parents <paramref name="ids"/>: a row per parent that has child rows (<c>k</c> the parent id, <c>v</c> the
+    /// value), under the fixed where and the row access of the child.</summary>
     public static string CountSql(RecordType child, JsonObject count, IReadOnlyCollection<int>? ids, IReadOnlyCollection<string> roles, string? userName,
         List<object?> parameters,
         IReadOnlyDictionary<string, RecordType>? targets = null, RecordType? between = null, RecordType? own = null,
@@ -141,10 +115,6 @@ public static partial class RecordReadColumns
         return $"SELECT {parent} AS [k], {aggregate} AS [v] FROM {from} GROUP BY {parent};";
     }
 
-    /// <summary>
-    /// the two named queries of a tree count: <c>n</c>, the active rows of <paramref name="own"/> the reader may see with their parent, and <c>t</c>, each of
-    /// <paramref name="ids"/> (<c>root</c>) with itself and every row below it (<c>node</c>), at most <see cref="RecordTrees.MaxDepth"/> levels down.
-    /// </summary>
     private static string TreeSql(RecordType own, string tree, IReadOnlyCollection<int> ids, IReadOnlyCollection<string> roles, string? userName,
         List<object?> parameters)
     {
@@ -179,11 +149,7 @@ public static partial class RecordReadColumns
                 foreach (var row in rows) row[name] = RecordLookups.Compose(template, n => row.GetValueOrDefault(n));
     }
 
-    /// <summary>
-    /// Writes the computed columns into the rows, in order (a later one may read an earlier one). <paramref name="user"/> is the <c>user</c> root,
-    /// <paramref name="permissions"/> the permissions the caller resolved for the names the expressions ask. An expression that does not compile or fails on a
-    /// row leaves the cell empty.
-    /// </summary>
+    /// <summary>Writes the computed columns into the rows, in order (a later one may read an earlier one).</summary>
     public static void FillComputed(IReadOnlyList<Dictionary<string, object?>> rows, JsonArray? computed, IReadOnlyDictionary<string, object?> user,
         IReadOnlyCollection<string> permissions, DateTime now, string? culture = null,
         IReadOnlyDictionary<string, object?>? site = null)
@@ -202,8 +168,6 @@ public static partial class RecordReadColumns
         }
     }
 
-    /// <summary>What an expression gives for a cell: a flag, a text or a number (whole when it is one); nothing without an expression, for any other value and
-    /// for one that fails.</summary>
     private static object? Cell(CompiledExpression? expression, ExpressionContext context)
     {
         try
@@ -219,14 +183,11 @@ public static partial class RecordReadColumns
         catch (Exception e) when (e is ExpressionException or OverflowException) { return null; }
     }
 
-    /// <summary>The cap of a source (<c>limit</c>), or null.</summary>
     public static int? Limit(string? limit) => RecordLookups.Id(limit) is { } cap && cap is >= 1 and <= MaxLimit ? cap : null;
 
-    /// <summary>
-    /// The FROM of a capped read: the first <paramref name="cap"/> rows under the fixed conditions (<paramref name="fixedSql"/>: row access and the fixed
-    /// where) in the default order, as a table of the same name parts, so the user's filters, search, sort and paging (<paramref name="userSql"/>) work within
-    /// them.
-    /// </summary>
+    /// <summary>The FROM of a capped read: the first <paramref name="cap"/> rows under the fixed conditions (<paramref name="fixedSql"/>: row access and the
+    /// fixed where) in the default order, as a table of the same name parts, so the user's filters, search, sort and paging (<paramref name="userSql"/>) work
+    /// within them.</summary>
     public static string CappedFrom(RecordType type, int cap, string fixedSql, string defaultOrder, string userSql)
         => $" FROM (SELECT TOP ({cap.ToString(CultureInfo.InvariantCulture)}) * FROM {RecordSql.Quoted(type.Key)}{fixedSql} ORDER BY {defaultOrder}) AS "
             + $"[capped]{userSql}";
@@ -258,8 +219,7 @@ public static partial class RecordReadColumns
             var own = c["tree"] is not null && await registry.GetAsync(parameters.GetValueOrDefault("recordType"), ct) is { } rowType
                 ? await RecordRowAccess.BindAsync(services, rowType, roles, ct) : null;
             Dictionary<int, object?>? values = null;
-            // the child's own read right, row grant and field rights: a reader without them sees no total of it
-            // or the permission the count names
+            // The child's own read right, row grant and field rights: a reader without them sees no total of it or the permission the count names
             var shown = RecordListTexts.Fields(Str(c["text"])).Append(Str(c["field"])).OfType<string>();
             if (await RecordFieldGrants.ReaderAsync(services, child, c, RecordFieldGrants.CountNames(c), roles, ct) is { } seen
                 && shown.All(n => child.Field(n)?.CanRead(roles) != false))
@@ -280,7 +240,6 @@ public static partial class RecordReadColumns
             CultureInfo.CurrentUICulture.Name, (IReadOnlyDictionary<string, object?>)context.Roots["site"]!);
     }
 
-    /// <summary>The columns that name a gate, a parameter or a relation.</summary>
     private static List<JsonObject> Naming(JsonArray columns, string key) => columns.OfType<JsonObject>().Where(c => Str(c[key]) is not null).ToList();
 
     private static JsonArray Without(JsonArray columns, params string[] keys)
@@ -292,10 +251,6 @@ public static partial class RecordReadColumns
         foreach (var row in rows) row[name] = value(row);
     }
 
-    /// <summary>
-    /// a gate column asks the model's named gate for the page's rows in one query, the same question an action with that gate asks. The other columns are
-    /// returned.
-    /// </summary>
     private static async Task<JsonArray> FillGatesAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<Dictionary<string, object?>> rows,
         JsonArray computed, string? recordType, List<int> ids,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
@@ -311,8 +266,6 @@ public static partial class RecordReadColumns
         return Without(computed, "gate");
     }
 
-    /// <summary>A relation column says who the employee of another column is to the reader: "me", "manager" or "subordinate" (empty for anybody
-    /// else).</summary>
     private static async Task FillRelationsAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<Dictionary<string, object?>> rows,
         List<JsonObject> columns, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
@@ -325,7 +278,6 @@ public static partial class RecordReadColumns
             Fill(rows, c, row => Relation(RecordLookups.Id(row.GetValueOrDefault(Str(c["relation"])!)), me, chart?.ManagerEmployeeIds, chart?.SubordinateIds));
     }
 
-    /// <summary>The value of a count for every key: what the rows of <paramref name="child"/> total under its where; no value for a key without rows.</summary>
     private static async Task<Dictionary<int, object?>> TotalsAsync(IServiceProvider services, PEMSDbContext db, RecordType child, JsonObject c, List<int> keys,
         RecordType? own, IReadOnlyCollection<string> roles, string? userName,
         Func<string, string?> parameter, CancellationToken ct)

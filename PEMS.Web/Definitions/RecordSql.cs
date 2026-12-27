@@ -3,8 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The SQL of the record engine (SQL Server). Every identifier comes from a validated record type and is bracket-quoted; every value is a
-/// parameter.</summary>
+/// <summary>The SQL of the record engine (SQL Server).</summary>
 public static class RecordSql
 {
     public static readonly Regex TypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
@@ -21,7 +20,7 @@ public static class RecordSql
     public static string Quoted(string key) => ModelAdoptions.TableOf(key)?.Table ?? (IsModelKey(key, out var module, out var model)
         ? ModelSql.Table(module, model) : throw new ArgumentException($"'{key}' is not a model.", nameof(key)));
 
-    /// <summary>True when <paramref name="key"/> is the slug address of a model, <c>m.x</c> (two valid slugs); a record type key never has a dot.</summary>
+    /// <summary>True when <paramref name="key"/> is the slug address of a model, <c>m.x</c> (two valid slugs); a model key never has a dot.</summary>
     public static bool IsModelKey(string? key, out string module, out string model)
     {
         module = model = "";
@@ -30,10 +29,9 @@ public static class RecordSql
         return true;
     }
 
-    /// <summary>Whether <paramref name="key"/> is the slug address of a model.</summary>
     public static bool IsModel(string? key) => IsModelKey(key, out _, out _);
 
-    /// <summary>A key a data source or action may name as its <c>recordType</c>: a record type key or the slug address of a model.</summary>
+    /// <summary>A key a data source or action may name as its <c>recordType</c>: a model key or the slug address of a model.</summary>
     public static bool IsTypeKey(string? key) => key is not null && (TypeKey.IsMatch(key) || IsModel(key));
 
     /// <summary>A name a definition may use for a field: a record field name (camel case) or a slug (a field of a model).</summary>
@@ -50,10 +48,8 @@ public static class RecordSql
             : throw new ArgumentException($"'{name}' is not a field of {type.Key}.", nameof(name));
     }
 
-    /// <summary>
-    /// The SQL Server column type of a field type; every field column allows null (a column added later has no value in the old rows; required is the engine's
-    /// rule).
-    /// </summary>
+    /// <summary>The SQL Server column type of a field type; every field column allows null (a column added later has no value in the old rows; required is the
+    /// engine's rule).</summary>
     public static string SqlTypeOf(string type, int? maxLength, bool multiline, int precision, int scale) => type switch
     {
         "text" => maxLength is { } n ? $"nvarchar({n})" : multiline ? "nvarchar(max)" : "nvarchar(200)",
@@ -70,7 +66,7 @@ public static class RecordSql
 
     public const string TableExists = "SELECT CASE WHEN OBJECT_ID(@table, N'U') IS NULL THEN 0 ELSE 1 END;";
 
-    /// <summary>The columns of a table with their declared type as the record engine writes it (nvarchar(200), decimal(18,2), int ...).</summary>
+    /// <summary>The columns of a table with their declared type as the record engine writes it (nvarchar(200), decimal(18,2), int...).</summary>
     public const string Columns = """
         SELECT c.name, t.name, c.max_length, c.precision, c.scale FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.user_type_id
         WHERE c.object_id = OBJECT_ID(@table, N'U');
@@ -84,10 +80,8 @@ public static class RecordSql
         _ => type,
     };
 
-    /// <summary>
-    /// the items of a SET list (<c>[A] = @p0, [B] = CASE WHEN [B] = 1 THEN 0 ELSE 1 END</c>), split at the commas outside parentheses and text literals; each
-    /// item trimmed. Pure.
-    /// </summary>
+    /// <summary>The items of a SET list (<c>[A] = @p0, [B] = CASE WHEN [B] = 1 THEN 0 ELSE 1 END</c>), split at the commas outside parentheses and text
+    /// literals; each item trimmed. Pure.</summary>
     public static IReadOnlyList<string> SplitSet(string set)
     {
         var items = new List<string>();

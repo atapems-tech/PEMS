@@ -3,10 +3,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// the user's filter and sort of a record grid by a column the database cannot compare: a computed column without a SQL form (RecordComputedSql), a label two
-// lookups away, a count of the rows of another source; no input to write. The rows the other conditions keep are read page by page, with every column worked
-// out as always, then narrowed, ordered and cut to the page in memory. So the values compared are the ones the reader sees. Only while such a filter or sort is
-// on, and for at most MaxRows rows: above that the list asks for another filter first.
+// The user's filter and sort of a record grid by a column the database cannot compare: a computed column without a SQL form (RecordComputedSql), a label two
+// lookups away, a count of the rows of another source; no input to write.
 public static class RecordWholeList
 {
     public const int MaxRows = 5000;
@@ -25,11 +23,8 @@ public static class RecordWholeList
         return names;
     }
 
-    /// <summary>
-    /// The answer to <paramref name="request"/> when a column of <paramref name="worked"/> is filtered or sorted: <paramref name="read"/> answers one page of
-    /// the list without them.
-    /// <paramref name="sort"/> is the order asked, by names the rows have.
-    /// </summary>
+    /// <summary>The answer to <paramref name="request"/> when a column of <paramref name="worked"/> is filtered or sorted: <paramref name="read"/> answers one
+    /// page of the list without them.</summary>
     public static async Task<(IReadOnlyList<object> Items, int Total)> ReadAsync(GridDataRequest request, IReadOnlyCollection<string> worked,
         IReadOnlyList<GridSort> sort,
         Func<GridDataRequest, Task<(IReadOnlyList<object> Items, int Total)>> read)

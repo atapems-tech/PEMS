@@ -5,13 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// what the commit would find about the one child of a line, already told by the stage. For a group with "existing" (StagedImportRelations):
-//   - a saved child with other match fields, and a rule of "uniqueRows" that a saved row or another line of the file breaks, make the line an error with the
-//   group's own text;
-//   - a line whose record does not change but whose child is new or changes is written (without this it is skipped as unchanged);
-//   - "tally": true on one group keeps in the staged row (group-key) what happens to the child, new, changed or same, so a page can count them
-//   (record-aggregate over the rows of the batch).
-// The commit asks everything again: between the two the data may have changed.
+// What the commit would find about the one child of a line, already told by the stage. For a group with "existing" (StagedImportRelations): - a saved child
+// with other match fields, and a rule of "uniqueRows" that a saved row or another line of the file breaks, make the line an error with the group's own text.
 public static class StagedImportChildren
 {
     public const string New = "new", Changed = "changed", Same = "same", Tally = "tally";
@@ -43,12 +38,9 @@ public static class StagedImportChildren
 
     private static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
 
-    /// <summary>The fields of a child as the commit writes them: the cells that only feed a rule are not its fields.</summary>
     private static Dictionary<string, object?> Written(RecordType type, StagedImportClassifier.ChildRow child)
         => child.Values.Where(v => type.Field(v.Key) is not null).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
 
-    /// <summary>Whether a new or changed child is a row the unique rule is about; null when the where cannot be told from the values alone (the commit then
-    /// asks).</summary>
     private static bool? Under(JsonObject? where, IReadOnlyDictionary<string, object?> child)
     {
         foreach (var (name, wanted) in where ?? [])
@@ -97,8 +89,6 @@ public static class StagedImportChildren
         return new Result(errors, effects);
     }
 
-    /// <summary>Whether a rule of <c>uniqueRows</c> finds the values of a child in an earlier line of the file, or in a saved row other than its own
-    /// (<paramref name="own"/>).</summary>
     private static bool Repeats(JsonObject rule, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, object?>? own, RecordType type,
         IReadOnlyList<IReadOnlyDictionary<string, object?>> saved, HashSet<string> inFile)
     {

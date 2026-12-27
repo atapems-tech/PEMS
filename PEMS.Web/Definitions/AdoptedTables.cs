@@ -7,12 +7,7 @@ using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// which tables a model may adopt, by what a table is and never by its name: it stands in a schema of the tables of the product (<see cref="Outside"/>, asked
-/// when a definition is checked and when its table is registered), and it is a user table of this database (<see cref="NoTableAsync"/>, asked at registration).
-/// A system view (<c>sys.sql_logins</c>, <c>dbo.sysusers</c>), a view, a synonym or a table of an engine is none. Its own table, its base, its side rows and
-/// its link lists alike.
-/// </summary>
+/// <summary>Which tables a model may adopt, by what a table is and never by its name.</summary>
 public static class AdoptedTables
 {
     private const string UserTables =
@@ -35,8 +30,7 @@ public static class AdoptedTables
             .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
     }
 
-    /// <summary>Why the tables or columns of an adoption are refused; null when they are not. An old column a changed field left counts too, its values are
-    /// read once.</summary>
+    /// <summary>Why the tables or columns of an adoption are refused; null when they are not.</summary>
     public static string? Refused(string key, ModelAdoption adopt, EntityCatalog catalog, IModel model)
         => adopt.Earlier is { } earlier ? Refused(key, earlier, catalog, model)
             : AdoptedSecrets.Of(adopt, catalog, model) is { Count: > 0 } secrets ? $"a secret column is never adopted: {string.Join(", ", secrets)}."
@@ -45,8 +39,8 @@ public static class AdoptedTables
                 ? $"a table of a model with fixed access: {string.Join(", ", foreign)}."
             : null;
 
-    /// <summary>The adopted tables that are no user table of the database, by model key; none where the database is not SQL Server, which reads no model. One
-    /// query, and only for a table the EF model does not know.</summary>
+    /// <summary>The adopted tables that are no user table of the database, by model key; none where the database is not SQL Server, which reads no
+    /// model.</summary>
     public static async Task<ILookup<string, string>> NoTableAsync(PEMSDbContext db, IEnumerable<RecordType> models, EntityCatalog catalog,
         CancellationToken ct)
     {

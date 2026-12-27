@@ -7,30 +7,7 @@ using PEMS.Shared.Search;
 
 namespace PEMS.Web.Definitions;
 
-// the parts of the staged import for a file whose rows are movements of a master row, not master rows (a receipt sheet, a ledger): the same master row stands
-// on many lines, so a line is matched to the record that is already there (or that an earlier line of the file makes), nothing of that record changes, and each
-// committed line posts its own quantities. All of it is data of the import profile (the parameters of record.import.stage); no module, model, table or field
-// name is known here.
-//   existing: { mode: "use", match: [ { field, how: "same" | "near" } ] } the existing record of a line: the first target row whose field holds the line's text
-//   (same: without case and
-//                                                                           runs of spaces; near: also when one text starts with the other, the best scoring
-//                                                                           one), then the identity key. Mode use: the record is left as it is and the line is
-//                                                                           committed against it.
-//   inFileDuplicate: "use" a line that repeats an earlier one is committed against the record the first one made.
-//   post: { refuse, legs } a quantity posting (the record.post object) run for every committed line, in the line's savepoint:
-//                                                                           record = the written (or used) record, posted = the staged values plus batchId and
-//                                                                           stagedRowId.
-//   taken: { field: template } a NEW record whose field is empty, or holds a value a target row already has, takes the template
-//                                                                           ({staged.id} is the staged line, any other name a value of the line).
-//   cells: { exact: { header: name }, names: { normalised header: name }, every filled cell of a line is kept in its staged row ($cells: column, header, name,
-//   value); name is the
-//            ignore: "characters" } stable name of the header (exact text first, then the normalised header without the ignored
-//                                                                           characters), null when it has none.
-//   sheets.nameFrom: form field                                             when the form gives a sheet name, that sheet is read (else the profile's mode).
-//   lookups.<field>.codeNormalizer: normalizer the code of each candidate is normalised before it is compared (a prefix the file does not write). normalizers
-//   "capture:<regex>", "date" and "number" the first group of the pattern that matched (else empty); a date text as ISO (a y/m/d with a year
-//                                                                           between 1300 and 1500 is read as a Jalali date), empty when it is no date; a number
-//                                                                           text without group marks (1,250.5 gives 1250.5), empty when it is no number.
+// The parts of the staged import for a file whose rows are movements of a master row, not master rows (a receipt sheet, a ledger).
 public static class StagedImportUse
 {
     public const string Mode = "use";
@@ -45,7 +22,6 @@ public static class StagedImportUse
     /// only).</summary>
     public static string Unkeyed(int id) => "\u0001" + id.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary><c>sheets.nameFrom</c>: the sheet name the form gives, or null when it gives none.</summary>
     public static string? SheetFrom(JsonObject p, IReadOnlyDictionary<string, string?> values)
         => Str((p["sheets"] as JsonObject)?["nameFrom"]) is { } field && values.GetValueOrDefault(field) is { } name && !string.IsNullOrWhiteSpace(name)
             ? name.Trim() : null;
@@ -175,10 +151,8 @@ public static class StagedImportUse
             ? candidates.Select(c => c.Code is null ? c : c with { Code = StagedImportParser.Normalize(c.Code, normalizer) }).ToList()
             : candidates;
 
-    /// <summary>
-    /// <c>taken</c>: before a new record is written, a field of it that is empty, or whose value a target row already holds, takes its template. The check
-    /// reads the live table inside the commit's transaction, so a value an earlier line of the same commit wrote counts as taken.
-    /// </summary>
+    /// <summary><c>taken</c>: before a new record is written, a field of it that is empty, or whose value a target row already holds, takes its
+    /// template.</summary>
     public static async Task TakenAsync(PEMSDbContext db, RecordType target, JsonObject? taken, Dictionary<string, object?> row, Func<string, object?> token,
         CancellationToken ct)
     {

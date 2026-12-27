@@ -31,14 +31,12 @@ internal static class PageBindingCheck
             $"'{name}' is not a binding (record, chart, each, matrix, steps, filterOptions, navItems, threadItems, workflowHistory, fill)." )
     };
 
-    /// <summary>The rows of a binding come from a grid data source of this host.</summary>
     private static void Source(JsonNode? source, string at, List<DefinitionFieldError> errors)
     {
         if (!Regex.IsMatch(Str(source) ?? "", "^/d/[a-z0-9][a-z0-9._-]*([?].*)?$"))
             errors.Add(new(at + "/source", "invalid", "Def_Err_Binding", "source is /d/{key} of a grid data source."));
     }
 
-    /// <summary>The rows, columns and values of a matrix.</summary>
     private static void Matrix(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject mx) { errors.WrongType(at, "matrix is an object (source, rowField, columnField, valueField)."); return; }
@@ -48,7 +46,6 @@ internal static class PageBindingCheck
                 errors.Required(at + "/" + need, need + " names a row property.");
     }
 
-    /// <summary>The labels and states of a line of steps.</summary>
     private static void Steps(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject st) { errors.WrongType(at, "steps is an object (source, labelField, stateField)."); return; }
@@ -58,7 +55,6 @@ internal static class PageBindingCheck
                 errors.Required(at + "/" + need, need + " names a row property.");
     }
 
-    /// <summary>The items of a nav rail (the tag rail with counts beside the folders).</summary>
     private static void NavItems(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ni) { errors.WrongType(at, "navItems is an object (source, labelField, href, countField, keyField)."); return; }
@@ -71,7 +67,6 @@ internal static class PageBindingCheck
         errors.ExpectOnly(ni, CatalogInputs.Of("binding.navItems"), at, "a property of a navItems binding");
     }
 
-    /// <summary>The comments of a comments-thread (the conversation of a letter).</summary>
     private static void ThreadItems(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ti)
@@ -87,7 +82,6 @@ internal static class PageBindingCheck
         errors.ExpectOnly(ti, CatalogInputs.Of("binding.threadItems"), at, "a property of a threadItems binding");
     }
 
-    /// <summary>The entries of a workflow-history timeline.</summary>
     private static void WorkflowHistory(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject wh) { errors.WrongType(at, "workflowHistory is an object (source)."); return; }
@@ -95,7 +89,6 @@ internal static class PageBindingCheck
         errors.ExpectOnly(wh, CatalogInputs.Of("binding.workflowHistory"), at, "a property of a workflowHistory binding");
     }
 
-    /// <summary>The choices of a filter from a data source.</summary>
     private static void FilterOptions(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonArray fltList || fltList.Count == 0 || fltList.Count > 10)
@@ -113,7 +106,6 @@ internal static class PageBindingCheck
         }
     }
 
-    /// <summary>The part once per row; map feeds its options.</summary>
     private static void Each(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ea) { errors.WrongType(at, "each is an object (source, map, top, sort)."); return; }
@@ -124,7 +116,6 @@ internal static class PageBindingCheck
         errors.ExpectOnly(ea, CatalogInputs.Of("binding.each"), at, "a property of an each binding");
     }
 
-    /// <summary>The labels and series of a chart; a gauge reads one number of the first row .</summary>
     private static void Chart(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ch) { errors.WrongType(at, "chart is an object (source, labelField, series)."); return; }
@@ -147,7 +138,6 @@ internal static class PageBindingCheck
             "series is a list of { field, name, color }.");
     }
 
-    /// <summary>One row of a grid data source for a details part.</summary>
     private static void Record(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject rec) { errors.WrongType(at, "record is an object (source, idField, id)."); return; }
@@ -181,7 +171,6 @@ internal static class PageBindingCheck
         errors.ExpectOnly(rec, CatalogInputs.Of("binding.record"), at, "a property of a record binding");
     }
 
-    /// <summary><c>fill</c> names its source, and the list option its rows go into.</summary>
     private static void Fill(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject fill) { errors.WrongType(at, "fill is an object (source, into, top)."); return; }

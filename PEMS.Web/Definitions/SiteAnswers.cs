@@ -6,20 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// two answers of GET /x/{key} (FileHostController) that need no operation.
-//
-// rows-json: the rows of a grid data source as JSON, for the scripts of a page.
-//   { "kind": "provider", "provider": "rows-json", "parameters": {
-//       "source": "orders-newest", "args": { "state": "param:state?" }, "maxRows": 15, args as in rows-pipeline; at most MaxRows rows (50 when left out), the
-//       first ones of the source
-//       "first": true,                                                                       the first row as one object instead of a list (404 without a row)
-//       "texts": { "openUrl": "/p/order?id={id}" } } } more columns: a text with {column} in it, each value escaped for an address
-//   The source is read as the signed-in user, with its own permission, gate and row access; a refused source is a 403.
-//
-// link-to: leads the browser on to the page of something, a path of this site only.
-//   { "kind": "provider", "provider": "link-to", "parameters": { "target": "notification", "id": "param:id", "else": "/p/notifications" } }
-//   target: the key of a registered ILinkTarget, which finds the page of the thing with that id for the signed-in user.
-//   else: where to go when there is no such page (404 when left out). The page it leads to asks its own rights.
+// Two answers of GET /x/{key} (FileHostController) that need no operation. rows-json: the rows of a grid data source as JSON, for the scripts of a page.
 public sealed class RowsJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "rows-json";

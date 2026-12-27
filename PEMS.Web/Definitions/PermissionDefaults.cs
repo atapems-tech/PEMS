@@ -7,17 +7,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The default access rows of the permission sets, for modules whose rights are the module matrix (RolePermissions) or named actions (RoleModuleActions). Every
-/// rule only adds:
-/// <list type="bullet">
-/// <item><c>matrix</c>: what a role may do in a module, where the role has no row of that module; <c>only</c> narrows it: <c>new-module</c> (no role had a row
-/// of the module before this install) or <c>new-role</c> (the role did not exist before this install).</item>
-/// <item><c>actions</c>: the named actions of a module, while it has none: for the named <c>roles</c>, or for every role whose matrix row of the module has
-/// <c>flag</c>.</item>
-/// <item><c>viewWithAny</c>: modules where a role that may do anything may also view.</item>
-/// </list>
-/// </summary>
+/// <summary>The default access rows of the permission sets, for modules whose rights are the module matrix (RolePermissions) or named actions
+/// (RoleModuleActions).</summary>
 public static class PermissionDefaults
 {
     private const string NewModule = "new-module", NewRole = "new-role";
@@ -75,7 +66,7 @@ public static class PermissionDefaults
     }
 
     /// <summary>Adds the default rows of <paramref name="sets"/>. Called before the roles of the sets are made, so a role that is stored is an old one
-    /// (<c>new-role</c>). Returns the number of rows added or given view.</summary>
+    /// (<c>new-role</c>).</summary>
     public static async Task<int> ApplyAsync(PEMSDbContext db, IReadOnlyList<JsonObject> sets, CancellationToken ct = default)
     {
         var oldRoles = (await db.Roles.AsNoTracking().Where(r => r.Name != null).Select(r => r.Name!).ToListAsync(ct))

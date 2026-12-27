@@ -8,31 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// three optional inputs of the record writes. Without them the writes work as before.
-//
-// record.save as an upsert: "key": ["work-space", "employee"], "onExisting": "update" | "keep" | "refuse", "existsMessage": { fa, en }, "remove":
-// "values.allowed == 'false'"
-//   "keyWhere": { "is-active": true } looks for the row among the rows that hold these values only.
-//   With key and no posted id, the row whose key fields hold the posted values (through map) is the row of the save: update changes it (the default), keep
-//   answers success and writes nothing, refuse answers existsMessage; no such row is a create. remove is an expression over the posted values: when it holds,
-//   the matching row is deleted instead (record.delete with the action's recordType, gate and deny; no row = success), so one action toggles a pair.
-//
-// record.create with seeded rows: "seed": [ { "recordType": "example.status", "parent": "work-space", "as": "todo", "values": { "name": "To Do", "sort-order":
-// 1 } },
-//                                             { "recordType": "example.transition", "parent": "work-space", "values": { "from-status": "seed:todo",
-//                                             "to-status": "seed:doing" } } ],
-//                                   "seedPairs": { "recordType": "example.transition", "parent": "work-space", "of": ["todo", "doing", "done"], "from":
-//                                   "from-status", "to": "to-status" }
-//   After the record, in its transaction, each seed row is written through the record engine (defaults, rules, unique, audit) with parent = the new record;
-//   "seed:<as>" is the id of an earlier seeded row. seedPairs writes every ordered pair of the named rows (6 rows for 3). The seeded rows are the engine's part
-//   of the create: the create right decides.
-//
-// record.read (a step):   { "recordType": "shop.review", "match": { "order": "id" }, "where": { "is-active": true }, "order": "revision-no", "desc": true }
-//   Loads one row under the read right and row access and returns its readable fields, so a later step reads step:{as}.{field}. Without match the posted id
-//   names the row; with it the first row whose fields hold the named step values, in the order. No row refuses ("The record no longer exists."; the text of
-//   "missing": { fa, en } when given, with or without a match).
-//   "permission": "Module.Action" (ERP round 1): the step reads under that permission IN PLACE of the model's read right and row access, for an action of
-//   another module whose user may not open the model itself. The read roles of a field still count, and nothing else of the model opens.
+// Three optional inputs of the record writes.
 
 public static class RecordUpserts
 {
@@ -68,7 +44,7 @@ public static class RecordUpserts
     private static JsonObject MapOf(JsonObject parameters) => parameters["map"] as JsonObject ?? (parameters["create"] as JsonObject)?["map"] as JsonObject
         ?? [];
 
-    /// <summary>The question "which row holds these key values": the first such row's id. An empty value is compared as NULL.</summary>
+    /// <summary>The question "which row holds these key values": the first such row's id.</summary>
     public static (string Sql, List<object?> Parameters) FindSql(RecordType type, IReadOnlyList<string> key, IReadOnlyDictionary<string, object?> values,
         JsonObject? where = null)
     {
@@ -119,7 +95,7 @@ public static class RecordUpserts
         catch (ExpressionException) { return false; }
     }
 
-    /// <summary>The delete of the found row: the action's record type, gate and deny, on the row's id.</summary>
+    /// <summary>The delete of the found row: the action's model, gate and deny, on the row's id.</summary>
     public static ActionInvocation ForDelete(ActionInvocation invocation, int id)
     {
         var p = invocation.Parameters!;
@@ -277,8 +253,6 @@ public sealed class RecordReadAction(IServiceScopeFactory scopes) : DefinitionHa
         RecordReadPick.Check(parameters, errors);   // orderExpr, agree
         // "gate" names a row gate of the model; the row read must pass it (a read that is a right check)
         RecordGates.CheckParameter(parameters, errors);
-        // "missing": { fa, en } - what the step answers when no row of the match fits the where (a read that is a check: "a review is running")
-        // and without a match, what the step answers when the posted id names no row the user sees (in place of "The record no longer exists.")
         if (parameters["missing"] is { } missing) DataSourceDefinitionKind.CheckLabel(missing, "/missing", errors);
         if (parameters["allRows"] is { } every && (parameters["match"] is null || parameters["where"] is null || !IsYesNo(every)))
             errors.WrongType("/allRows", "allRows is true or false, on a read with match and a where that says which rows may be read.");

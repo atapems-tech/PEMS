@@ -16,7 +16,6 @@ public static class SampleData
 
     private static readonly DateTime Day = new(2026, 3, 21, 9, 30, 0, DateTimeKind.Unspecified);
 
-    /// <summary>The value of a field of <paramref name="type"/> in the sample row <paramref name="row"/> (from 1).</summary>
     public static object Value(string? type, int row, CultureInfo culture) => type switch
     {
         "number" => 10 * row,
@@ -74,10 +73,8 @@ internal sealed class SampleOptionsProvider(string key) : DefinitionHandler(key)
     }
 }
 
-/// <summary>
-/// the components of a preview. A preview runs no script, so a list, which reads its rows with one, is drawn as a table of its shown columns with sample rows,
-/// and the fields of a record that has no value get a sample one. Every other component is drawn as it is.
-/// </summary>
+/// <summary>The components of a preview. A preview runs no script, so a list, which reads its rows with one, is drawn as a table of its shown columns with
+/// sample rows, and the fields of a record that has no value get a sample one.</summary>
 public sealed class SampleComponentRenderer(IPemsComponentRenderer inner) : IPemsComponentRenderer
 {
     private static TranslatableText Caption => EngineText("sample.sampleRows");

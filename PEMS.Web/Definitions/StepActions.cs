@@ -7,11 +7,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// A step's result reaches the next steps and the redirect; step-up verification is a setting of the action.
-// An action that writes several tables is ONE definition: <c>action.steps</c> runs registered handlers in order inside one database transaction; the first
-// refusal or exception rolls everything back and later steps do not run. Handlers keep using their own services; they find the transaction because they open
-// their scope through <see cref="ActionScope"/>, which hands them the ambient scope (and so the same DbContext) while a transaction is running. No handler and
-// no controller is written per action.
+// A step's result reaches the next steps and the redirect; step-up verification is a setting of the action. Handlers keep using their own services; they find
+// the transaction because they open their scope through <see cref="ActionScope"/>, which hands them the ambient scope (and so the same DbContext) while a
+// transaction is running.
 
 /// <summary>The scope handlers work in: the ambient one of a running transaction, else a scope of their own.</summary>
 public static class ActionScope
@@ -87,7 +85,7 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
         return await strategy.ExecuteAsync(async () =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(ct);
-            // what the steps kept for the commit (the knowledge-base entries of the written rows, the queued jobs) goes out after it and is dropped with a
+            // What the steps kept for the commit (the knowledge-base entries of the written rows, the queued jobs) goes out after it and is dropped with a
             // rollback or a failed run
             try
             {
@@ -109,29 +107,21 @@ public sealed class EfActionTransaction(IServiceScopeFactory scopes) : IActionTr
     }
 }
 
-/// <summary>
-/// a handler that can say, from its parameters, which keys it returns under a prefix it owns (for example <c>before.X</c> and <c>after.X</c> of an entity
-/// update). <c>action.steps</c> refuses at load a <c>step:name.before.X</c> or <c>step:name.after.X</c> source that the named step can never return. Null = the
-/// handler cannot tell (its parameters are wrong; that is reported apart).
-/// </summary>
+/// <summary>A handler that can say, from its parameters, which keys it returns under a prefix it owns (for example <c>before.X</c> and <c>after.X</c> of an
+/// entity update). <c>action.steps</c> refuses at load a <c>step:name.before.X</c> or <c>step:name.after.X</c> source that the named step can never
+/// return.</summary>
 public interface IStepResultKeys
 {
     IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters);
 }
 
-/// <summary>
-/// <c>action.steps</c>. Parameters: <c>steps</c> (1 to 20 of <c>{ "as": "name", "handler": "key", "parameters": {...}, "values": { "target": "source" } }</c>)
-/// and <c>transaction</c> (default true). A source is <c>field:name</c> (a posted value), <c>literal:text</c> or <c>step:as.key</c> (a value an earlier step
-/// returned). The values every step returned are returned by the action as <c>as.key</c>, so the redirect of the action definition can use <c>{as.key}</c>. A
-/// definition may write a step shorter: <see cref="StepShapes"/> writes it out before it comes here.
-/// </summary>
+/// <summary><c>action.steps</c>. The values every step returned are returned by the action as <c>as.key</c>, so the redirect of the action definition can use
+/// <c>{as.key}</c>.</summary>
 public sealed partial class StepsAction(IServiceProvider services, IActionTransaction transaction) : DefinitionHandler(HandlerKey),
     IActionHandler, IAccessGate<ActionInvocation>
 {
-    /// <summary>
-    /// the gate of the run: every step's handler roles (<see cref="DefinitionRoles.HasOne"/>) and every step's own gate with that step's parameters (the check
-    /// each step's run makes first). A step that names no registered handler is refused for the definition, not the user.
-    /// </summary>
+    /// <summary>The gate of the run: every step's handler roles (<see cref="DefinitionRoles.HasOne"/>) and every step's own gate with that step's parameters
+    /// (the check each step's run makes first).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var handlers = Handlers();
@@ -158,8 +148,7 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
     /// <summary>The roots of a step's <c>when</c>: the posted values, and what the earlier steps returned (<c>steps.name.key</c>).</summary>
     public static readonly IReadOnlyCollection<string> WhenRoots = ["values", "steps"];
 
-    /// <summary>Whether a step with <paramref name="when"/> runs: no when = yes; a when that does not hold skips the step. One that cannot be worked out
-    /// throws.</summary>
+    /// <summary>Whether a step with <paramref name="when"/> runs: no when = yes; a when that does not hold skips the step.</summary>
     public static bool Runs(string? when, IReadOnlyDictionary<string, string?> posted, IReadOnlyDictionary<string, string?> returned)
     {
         if (when is null) return true;
@@ -224,7 +213,6 @@ public sealed partial class StepsAction(IServiceProvider services, IActionTransa
         }
     }
 
-    // one source of the values of a step; earlier: the named steps before it, each with the before. and after. keys it returns (null = not checked)
     private static void CheckSource(string at, string text, Dictionary<string, IReadOnlyCollection<string>?> earlier, List<DefinitionFieldError> errors)
     {
         void Wrong(string message) => errors.Add(new(at, "wrong-source", "Def_Err_Type", message));
@@ -279,10 +267,8 @@ public interface IStepUpVerifier
     Task<StepUpResult> VerifyAsync(StepUpRequest request, CancellationToken ct);
 }
 
-/// <summary>
-/// WebAuthn step-up: without an answer the host gives the challenge to run in the browser (<see cref="StepUpStatus.Challenge"/>); with an answer it is
-/// verified; a missing key, a wrong answer or an unknown user is a denial and is audited. Never an allow on an error.
-/// </summary>
+/// <summary>WebAuthn step-up: without an answer the host gives the challenge to run in the browser (<see cref="StepUpStatus.Challenge"/>); with an answer it is
+/// verified. Never an allow on an error.</summary>
 public sealed class WebAuthnStepUpVerifier(IServiceScopeFactory scopes) : IStepUpVerifier
 {
     public async Task<StepUpResult> VerifyAsync(StepUpRequest request, CancellationToken ct)
@@ -316,8 +302,6 @@ public sealed class WebAuthnStepUpVerifier(IServiceScopeFactory scopes) : IStepU
         }
     }
 
-    /// <summary>A passed confirmation is audited too (the former sensitive-action check wrote a record for every attempt, allowed or denied). A failure to
-    /// write is not an allow and not a denial: the confirmation itself stands.</summary>
     private static async Task RecordPassAsync(IServiceProvider services, int userId, StepUpRequest request)
     {
         var db = services.GetRequiredService<PEMSDbContext>();

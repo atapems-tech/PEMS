@@ -2,13 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Web.Definitions;
 
-// two where operators for a typed code (a part number, a tag, a drawing number), compared as people read it: without case and without the separators
-// space - / . _ . The same key is worked out for the typed text here and for the column in the database.
-//
-//   "part-number": { "codeEq": "param:code" }     the field holds the same code ("ab-12/3" finds "AB12.3")
-//   "part-number": { "codeHas": "param:q" }       the code of the field holds the typed code; a typed key shorter than 2 characters finds no row
-//
-// An empty typed key finds no row. Only on a text field.
+// Two where operators for a typed code (a part number, a tag, a drawing number), compared as people read it: without case and without the separators space - /.
+// _.
 public static class RecordCodeKey
 {
     public const string Equal = "codeEq", Has = "codeHas";
@@ -26,7 +21,6 @@ public static class RecordCodeKey
         return $"UPPER({sql})";
     }
 
-    /// <summary>The condition of one operator on <paramref name="column"/>; <paramref name="param"/> binds a value and gives its name.</summary>
     public static string Condition(string op, string column, JsonNode? typed, Func<object?, string> param)
     {
         var key = Of(Str(typed));

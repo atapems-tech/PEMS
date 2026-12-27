@@ -10,10 +10,7 @@ namespace PEMS.Web.Definitions;
 /// reading, under the row access of the model.</summary>
 internal static class MatchedRows
 {
-    /// <summary>
-    /// At most <paramref name="top"/> rows with their id and <paramref name="fields"/> (a field hidden from the reader reads empty). <paramref name="narrow"/>
-    /// adds a condition of the source to the where; <paramref name="order"/> is SQL that ends with a comma, before the id.
-    /// </summary>
+    /// <summary>At most <paramref name="top"/> rows with their id and <paramref name="fields"/> (a field hidden from the reader reads empty).</summary>
     public static async Task<List<Dictionary<string, object?>>> ReadAsync(IServiceProvider services, GridDataRequest request, RecordType type,
         IReadOnlyList<string> fields, JsonObject? where, int top,
         CancellationToken ct, Action<RecordFilter>? narrow = null, bool allRows = false, string order = "")

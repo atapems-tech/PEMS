@@ -18,19 +18,19 @@ public static partial class ModelFlowActors
         WHERE [module] = @p0 AND [model] = @p1 AND [record] = @p2 AND ISNULL([legacy], 0) = 0 AND ([transition] IS NULL{0}) ORDER BY [id] DESC;
         """;
 
-    /// <summary>The reason of the explicit rule, the old engine's text (WorkflowRuntimeService.cs:384).</summary>
+    /// <summary>The reason of the explicit rule.</summary>
     public static TranslatableText InitiatorMayNotTakeThisStep { get; } =
         EngineText("model.separationDutiesWorkflowInitiatorCannot");
 
-    /// <summary>An actor with no employee may not act on a responsible status, the old engine's text (WorkflowRuntimeService.cs:363).</summary>
+    /// <summary>An actor with no employee may not act on a responsible status.</summary>
     public static TranslatableText KnownEmployeeOnly { get;
         } = EngineText("model.youMustKnownEmployeeAct");
 
-    /// <summary>The actor is no selected candidate of the open task, the old engine's text (WorkflowRuntimeService.cs:373).</summary>
+    /// <summary>The actor is no selected candidate of the open task.</summary>
     public static TranslatableText NotACandidate { get;
         } = EngineText("model.youDoNotHaveRole");
 
-    /// <summary>The most skips one entry takes in a row (the old engine's guard, WorkflowRuntimeService.cs:507).</summary>
+    /// <summary>The most skips one entry takes in a row.</summary>
     public const int MaxSkips = 100;
 
     /// <summary>The step the votes take (the vote's approve or reject) (<see cref="FlowVotes.Decide"/>); null while they wait.</summary>
@@ -43,10 +43,8 @@ public static partial class ModelFlowActors
             _ => null,
         };
 
-    /// <summary>
-    /// the owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; One that cannot
-    /// be worked out throws, so the next entry never takes its place); null when none holds.
-    /// </summary>
+    /// <summary>The owner of a status from its list: the first entry whose <c>when</c> holds over the record and the user (no <c>when</c> always holds; One
+    /// that cannot be worked out throws, so the next entry never takes its place).</summary>
     public static FlowResponsible? Pick(IReadOnlyList<FlowResponsible> actors, IReadOnlyDictionary<string, object?> row, string? userName,
         IReadOnlyCollection<string> roles, FlowUser? user = null)
     {
@@ -63,14 +61,12 @@ public static partial class ModelFlowActors
         return null;
     }
 
-    /// <summary>The reason of the implicit rule on a responsible status, the old engine's text (WorkflowRuntimeService.cs:365).</summary>
+    /// <summary>The reason of the implicit rule on a responsible status.</summary>
     public static TranslatableText InitiatorMayNotActOnApproval { get; } =
         EngineText("model.separationDutiesWorkflowInitiatorCannotAct");
 
-    /// <summary>
-    /// The explicit rule: true (refused) when <paramref name="forbidInitiator"/> is set, the actor has an employee and it is the initiator's. No initiator
-    /// employee means no check, as in the old engine.
-    /// </summary>
+    /// <summary>The explicit rule: true (refused) when <paramref name="forbidInitiator"/> is set, the actor has an employee and it is the
+    /// initiator's.</summary>
     public static bool SeparationOfDuties(bool forbidInitiator, int? actorEmployee, int? initiatorEmployee)
         => forbidInitiator && Same(actorEmployee, initiatorEmployee);
 
@@ -117,26 +113,21 @@ public static partial class ModelFlowActors
         _ => false,
     };
 
-    /// <summary>The employee of a user name: the same query as the old <c>workflow.start</c> (RecordWorkflow.cs:104); null for no user name, no such user or a
-    /// user with no employee.</summary>
+    /// <summary>The employee of a user name; null for no user name, no such user or a user with no
+    /// employee.</summary>
     public static async Task<int?> EmployeeOfAsync(PEMSDbContext db, string? userName, CancellationToken ct)
         => string.IsNullOrEmpty(userName) ? null : await db.Users.Where(u => u.UserName == userName).Select(u => u.EmployeeId).FirstOrDefaultAsync(ct);
 
-    /// <summary>
-    /// Whether a SQL Server error number says the history table or one of its columns is not made yet: 208 (invalid object name) or 207 (invalid column name).
-    /// Only these mean "no initiator yet"; any other error (a timeout, a deadlock, a lost connection) is no answer, so the check fails closed and the step is
-    /// not taken.
-    /// </summary>
+    /// <summary>Whether a SQL Server error number says the history table or one of its columns is not made yet: 208 (invalid object name) or 207 (invalid
+    /// column name). Only these mean "no initiator yet"; any other error (a timeout, a deadlock, a lost connection) is no answer, so the check fails closed and
+    /// the step is not taken.</summary>
     public static bool NotMadeYet(int sqlErrorNumber) => sqlErrorNumber is 207 or 208;
 
-    /// <summary>
-    /// The initiator of one record from its history: null when the history table or its employee column is not made yet (<see cref="NotMadeYet"/>). Every other
-    /// database error propagates, so a step with separation of duties fails (nothing is written) rather than being let through unchecked.
-    /// </summary>
+    /// <summary>The initiator of one record from its history: null when the history table or its employee column is not made yet (<see cref="NotMadeYet"/>).
+    /// Every other database error propagates, so a step with separation of duties fails (nothing is written) rather than being let through unchecked.</summary>
     public static async Task<int?> InitiatorAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
         => Initiator(flow, await StartRowsAsync(db, flow, type, id, ct));
 
-    /// <summary>The start rows of a record, newest first; none when the history table or its employee column is not made yet.</summary>
     private static async Task<IReadOnlyList<Dictionary<string, object?>>> StartRowsAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id,
         CancellationToken ct)
     {
@@ -162,15 +153,12 @@ public static partial class ModelFlowActors
         _ => false,
     };
 
-    /// <summary>
-    /// whether the record has a start row in the flow's history (<see cref="IsStartRow"/>: the start, a step marked <c>start</c>, never a carried-over row).
-    /// The history table not made yet means nothing started (<see cref="NotMadeYet"/>); every other database error propagates, so the step fails closed.
-    /// </summary>
+    /// <summary>Whether the record has a start row in the flow's history (<see cref="IsStartRow"/>: the start, a step marked <c>start</c>, never a carried-over
+    /// row). The history table not made yet means nothing started (<see cref="NotMadeYet"/>); every other database error propagates, so the step fails
+    /// closed.</summary>
     public static async Task<bool> StartedAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, CancellationToken ct)
         => (await StartRowsAsync(db, flow, type, id, ct)).Any(r => IsStartRow(flow, r));
 
-    /// <summary>The parties of a step on record <paramref name="id"/> by <paramref name="userName"/>.</summary>
-    /// <param name="withTask">read the record's open task too (a step leaves a responsible status).</param>
     public static async Task<FlowParties> PartiesAsync(PEMSDbContext db, ModelFlow flow, RecordType type, int id, string? userName, CancellationToken ct,
         bool withTask = false)
         => new(await EmployeeOfAsync(db, userName, ct), await InitiatorAsync(db, flow, type, id, ct)) { Task = withTask ? await OpenTaskAsync(db, type, id, ct)
@@ -178,11 +166,8 @@ public static partial class ModelFlowActors
 
     // ---- responsible statuses
 
-    /// <summary>
-    /// Whether the actor may take a step that leaves a responsible status, in the old engine's order (WorkflowRuntimeService.cs:359-366): an actor with no
-    /// employee is refused; the initiator is refused (offered, with the reason); then only a selected candidate of the open task of a status the step leaves
-    /// may act: neither a role nor an admin passes. Null when the actor may.
-    /// </summary>
+    /// <summary>Whether the actor may take a step that leaves a responsible status: an actor with no employee is refused; the initiator is refused (offered,
+    /// with the reason). Null when the actor may.</summary>
     public static FlowCheck? MayAct(FlowTransition transition, FlowTask? openTask, int? actorEmployee, int? initiatorEmployee)
     {
         if (actorEmployee is not { } actor) return new(false, false, KnownEmployeeOnly);
@@ -198,12 +183,8 @@ public static partial class ModelFlowActors
     public static TranslatableText NoOneCanTakeThisStep(string state)
         => EngineText("model.noOneCanTakeStep", state);
 
-    /// <summary>
-    /// The entry of a record into <paramref name="status"/>, leaving <paramref name="left"/> (null on create): the open task of the status left is closed, then
-    /// a role status gets its task and a responsible status is resolved once. Resolved: its task and candidates. Skipped: its skip transition is taken and the
-    /// entry goes on in the status it reaches (at most <see cref="MaxSkips"/>).
-    /// Failed: the refusal, and the caller undoes the whole move. Null when the entry is done.
-    /// </summary>
+    /// <summary>The entry of a record into <paramref name="status"/>, leaving <paramref name="left"/> (null on create): the open task of the status left is
+    /// closed, then a role status gets its task and a responsible status is resolved once. Null when the entry is done.</summary>
     public static async Task<ActionOutcome?> EnterAsync(ModelFlow flow, string? left, string status, IFlowEntry entry, CancellationToken ct)
     {
         if (left is not null) await entry.CloseAsync(left, ct);
@@ -213,7 +194,7 @@ public static partial class ModelFlowActors
             if (s.Vote is not null)   // a vote status, its task and one pending vote per participant
             {
                 var voters = await entry.VotersAsync(s, ct);
-                // empty: approve, as the old stage with no participant was skipped
+                // empty: approve
                 if (voters.Count == 0 && s.Vote.EmptyApproves && flow.Leaving(s.Slug, s.Vote.Approve) is { } approved)
                 {
                     if (await entry.SkipAsync(s, approved, NoParticipants, ct) is { } failed) return failed;
@@ -254,8 +235,7 @@ public static partial class ModelFlowActors
         return new(FlowResolutionKind.Resolved, result.State, candidates, null, result.ToJson(), skip);
     }
 
-    /// <summary>The facts the resolver reads: <c>record.&lt;slug&gt;</c> of each field of the row, as the record facts provider gives them
-    /// (RecordWorkflowFacts).</summary>
+    /// <summary>The facts the resolver reads: <c>record.&lt;slug&gt;</c> of each field of the row, as the record facts provider gives them.</summary>
     public static Dictionary<string, string?> Facts(RecordType type, IReadOnlyDictionary<string, object?> row)
     {
         var facts = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -288,10 +268,8 @@ public static partial class ModelFlowActors
         SELECT [employee], [selected], [reason] FROM [admin].[workflow-candidate] WHERE [task] = @p0 ORDER BY [id];
         """;
 
-    /// <summary>
-    /// The open task of one record with its candidates; null when there is none or the task tables are not made yet (<see cref="NotMadeYet"/>; every other
-    /// database error propagates, so a step on a responsible status fails closed).
-    /// </summary>
+    /// <summary>The open task of one record with its candidates; null when there is none or the task tables are not made yet (<see cref="NotMadeYet"/>; every
+    /// other database error propagates, so a step on a responsible status fails closed).</summary>
     public static async Task<FlowTask?> OpenTaskAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
     {
         RecordSql.IsModelKey(type.FlowKey, out var module, out var model);

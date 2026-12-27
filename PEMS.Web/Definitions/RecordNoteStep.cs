@@ -7,13 +7,7 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // record.note (a step): one readable row in the audit trail of a record that says what an action of several steps did (how many messages were queued for a
-// tender, how many rows an import added to an order). The rows the other steps write are audited by their own writes; this is the one line a person reads on
-// the parent record.
-//   { "handler": "record.note", "values": { "id": "field:orderId", "queued": "step:rows.count" },
-//     "parameters": { "recordType": "shop.order", "action": "SendNotices", "text": "Queued: {queued}", "max": 1000 } }
-// The value id names the record. action is the name of the audit row (1 to 50 characters); {name} in the text is a value of the step, each cut to max
-// characters (1 to 4000, default 1000), as the note of a deactivation is filled (RecordAuditNote). The user needs the edit right of the record type and must
-// see the row. It changes nothing on the record itself.
+// tender, how many rows an import added to an order).
 
 public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -31,7 +25,6 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
             errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {RecordAuditNote.MaxText}."));
     }
 
-    /// <summary>The rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)

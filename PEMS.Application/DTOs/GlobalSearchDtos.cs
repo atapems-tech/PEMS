@@ -1,8 +1,6 @@
 ﻿namespace PEMS.Application.DTOs;
 
-/// <summary>
-/// یک نتیجه‌ی جستجو - مستقل از نوع موجودیت، برای نمایش یکسان در کامپوننت JS مشترک.
-/// </summary>
+/// <summary>یک نتیجه‌ی جستجو - مستقل از نوع موجودیت، برای نمایش یکسان در کامپوننت JS مشترک.</summary>
 public class GlobalSearchResultItemDto
 {
     public string EntityType { get; set; } = "";
@@ -23,7 +21,7 @@ public class GlobalSearchResultItemDto
     // امتیاز تطبیق - برای مرتب‌سازی بر اساس Relevance (Exact > StartsWith > Contains > Fuzzy)
     public int Score { get; set; }
 
-    // the icon of a hit when its record type declares one (search.icon); null = the icon of the group
+    // the icon of a hit when its model declares one (search.icon); null = the icon of the group
     public string? Icon { get; set; }
 }
 

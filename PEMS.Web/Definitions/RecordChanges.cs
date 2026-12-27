@@ -5,15 +5,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// "changes" on record.update and record.create: the step returns, as "changes" (step:{as}.changes), one line for each named field whose value differs, "label:
-// old -> new", so a later step writes them into the history row of the record.
-//   record.update: "changes": { "fields": { "title": "Title", "due-date": "DueDate" }, "empty": "null" } the row before the write with the row after it
-//   record.create: "changes": { "against": "previousId", "fields": { ... } } the row whose id the value "previousId" holds with the new row
-//                                                                                                                             (the next version of a record
-//                                                                                                                             with the version it follows)
-// fields (1 to 60) names a field and the label of its line, in the order of the lines; empty (default "-") stands for no value. No difference gives an empty
-// text. A field the user may not read is left out, and so is the whole text when "against" names no row the user may see: the text never tells more than the
-// user reads.
+// "changes" on record.update and record.create: the step returns, as "changes" (step:{as}.changes), one line for each named field whose value differs, "label.
+// A field the user may not read is left out, and so is the whole text when "against" names no row the user may see: the text never tells more than the user
+// reads.
 public static class RecordChanges
 {
     public const string Parameter = "changes", Against = "against", Fields = "fields", Empty = "empty";
@@ -22,7 +16,6 @@ public static class RecordChanges
 
     public static bool Has(JsonObject? parameters) => parameters?[Parameter] is JsonObject;
 
-    /// <summary>The definition check of <see cref="Parameter"/>.</summary>
     public static void Check(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         if (parameters[Parameter] is not { } node) return;
@@ -37,7 +30,6 @@ public static class RecordChanges
             errors.WrongType($"/{Parameter}/{Against}", "against names the value that holds the id of the row to compare with.");
     }
 
-    /// <summary>A value as a line shows it: a date without its empty time, a number without trailing zeros.</summary>
     private static string Shown(object? value) => value switch
     {
         null or DBNull => "",

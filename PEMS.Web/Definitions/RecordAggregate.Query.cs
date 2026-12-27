@@ -5,7 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// the run of record-aggregate: the checks against the record type, the columns and the filter of the read, then the grouped rows as they are answered
+// the run of record-aggregate: the checks against the model, the columns and the filter of the read, then the grouped rows as they are answered
 public sealed partial class RecordAggregateProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -57,7 +57,6 @@ public sealed partial class RecordAggregateProvider
     private static DerivedMeasure DerivedOf(JsonObject m)
         => new(Str(m["name"])!, Str(m["fn"])!, Str(m["of"]) ?? "", Str(m["by"]), Str(m["expr"]), Str(m["settings"]));
 
-    /// <summary>Refuses a group or a value that is not a field of the type, or not of the type of field its use needs.</summary>
     private static void CheckFields(RecordType type, Reads reads, MonthBucket? bucket)
     {
         var groups = reads.Groups;
@@ -70,10 +69,6 @@ public sealed partial class RecordAggregateProvider
             throw new GridQueryException($"'{notNumber}' is not a number field.");
     }
 
-    /// <summary>
-    /// The columns after the measure wheres: one for each days measure (the days from one date to another, worked out by the database) and one for each
-    /// distinct count (the field).
-    /// </summary>
     private static List<(JsonObject Node, string Sql)> WorkedColumns(RecordType type, Reads reads, List<JsonObject> measureNodes, GridDataRequest request)
     {
         var picks = RecordChildPick.Read(request.Parameters.GetValueOrDefault("with"));
@@ -95,9 +90,6 @@ public sealed partial class RecordAggregateProvider
         return worked;
     }
 
-    /// <summary>
-    /// The measures as the read asks them: each with the place of its value and of its where among the columns (groups, values, wheres, worked out ones).
-    /// </summary>
     private static List<RecordAggregateSql.Asked> AskedOf(Reads reads, List<JsonObject> measureNodes, List<string> measureWheres,
         List<(JsonObject Node, string Sql)> worked)
     {
@@ -111,9 +103,6 @@ public sealed partial class RecordAggregateProvider
             m["where"] is JsonObject where ? firstWhere + measureWheres.IndexOf(where.ToJsonString()) : null)).ToList();
     }
 
-    /// <summary>
-    /// The rows that are read: those the user may see (<c>allRows</c>: every row the where keeps), the where of the source and the filters of the page.
-    /// </summary>
     private static async Task<RecordFilter> FilterAsync(IServiceProvider services, RecordType type, Reads reads, GridDataRequest request,
         List<object?> parameters, CancellationToken ct)
     {
@@ -121,8 +110,8 @@ public sealed partial class RecordAggregateProvider
         if (!RecordAccess.AllRows(request.Parameters)) RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         var where = JsonNode.Parse(request.Parameters.GetValueOrDefault("where") ?? "{}") as JsonObject;
         await filter.WhereAsync(services, where, request.Asked, request.UserName, ct);
-        // the page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they
-        // are not applied
+        // The page filters (f.{field}) on the fields named in filterable, so a detail page totals the children of its own record; without filterable they are
+        // not applied
         if (RecordFields.Unknown(type, reads.Filterable) is { } notField) throw new GridQueryException($"'{notField}' is not a field of {type.Key}.");
         if (reads.Filterable.Count > 0) foreach (var f in PageFilters(request)) filter.Column(f, reads.Filterable);
         if (ReadsHidden(type, request.Roles, reads)) throw new UnauthorizedAccessException();   // the check MayAsync asks

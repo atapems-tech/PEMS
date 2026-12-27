@@ -6,7 +6,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The unique rules and the number patterns of a model.</summary>
 public sealed partial class ModelDefinitionKind
 {
-    /// <summary><c>[ { fields, message, ignoreEmpty, whenChanged, set, where, symmetric } ]</c>, each over fields or system columns of the model.</summary>
     private static void ValidateUnique(JsonNode? node, RecordType type, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
@@ -41,7 +40,6 @@ public sealed partial class ModelDefinitionKind
     internal static IReadOnlyList<JsonObject>? ParseUnique(JsonNode? node)
         => (node as JsonArray)?.OfType<JsonObject>().Select(r => (JsonObject)r.DeepClone()).ToList();
 
-    /// <summary>A numbered field is a text field with a pattern the engine can fill, and has no formula.</summary>
     private static void ValidateNumbering(JsonObject field, string? type, string at, List<DefinitionFieldError> errors)
     {
         if (field["numbering"] is not { } numbering) return;

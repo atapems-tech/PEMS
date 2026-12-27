@@ -3,11 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// one value of a child row inside a read of its parent, as a sub-select. A read names these picks once, by an alias, and an aggregate measure may read an alias
-// like a date field of its own row: "with": { "firstIssued": { "model": "m.child", "match": { "parent-lookup": "id" }, "pick": "min", "order": "revision-no",
-// "field": "issued-date" } } `match` ties a field of the child to a field of the row (as an exists), `pick` is the child row that comes first (`min`) or last
-// (`max`) by `order`, `field` is the value it gives (null for no child). The child is read as an exists reads its member: its own rows, not under the child's
-// row access.
+// One value of a child row inside a read of its parent, as a sub-select.
 public static class RecordChildPick
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("pick");
@@ -35,7 +31,7 @@ public static class RecordChildPick
         }
     }
 
-    /// <summary>The own fields the picks tie to (for the start-up check against the record type).</summary>
+    /// <summary>The own fields the picks tie to (for the start-up check against the model).</summary>
     public static IEnumerable<string> OwnFields(IReadOnlyDictionary<string, JsonObject> picks)
         => picks.Values.SelectMany(p => (p["match"] as JsonObject ?? []).Select(m => Str(m.Value))).OfType<string>();
 

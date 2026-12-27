@@ -3,10 +3,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the flows a help picture can be drawn from, as options: <c>{ "kind": "provider", "provider": "flow-options" }</c>. One option per published flow (value
-/// <c>module|flow</c>). It takes no parameter; the data source definition names who may read it.
-/// </summary>
+/// <summary>The flows a help picture can be drawn from, as options: <c>{ "kind": "provider", "provider": "flow-options" }</c>.</summary>
 public sealed class FlowOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-options"), IDataSourceProvider
 {
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(System.Text.Json.Nodes.JsonObject? parameters)

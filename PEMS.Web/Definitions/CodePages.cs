@@ -15,12 +15,9 @@ namespace PEMS.Web.Definitions;
 /// definition.</summary>
 public sealed record CodePageData
 {
-    /// <summary>The values of <c>{{params.name}}</c> and of <c>params.name</c> in a <c>visible</c>. Only these: the query string of the request is not
-    /// read.</summary>
     public IReadOnlyDictionary<string, string?> Values { get; init; } = new Dictionary<string, string?>();
     /// <summary>What the fields of the form hold. A password or a secret field stays empty, whatever is given here.</summary>
     public IReadOnlyDictionary<string, string?> Fields { get; init; } = new Dictionary<string, string?>();
-    /// <summary>The choices of a select, by field.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<FieldOption>> Options { get; init; } = new Dictionary<string, IReadOnlyList<FieldOption>>();
     /// <summary>Fields this request does not ask for.</summary>
     public IReadOnlyCollection<string> Without { get; init; } = [];
@@ -28,11 +25,8 @@ public sealed record CodePageData
     public IReadOnlyDictionary<string, object> Parts { get; init; } = new Dictionary<string, object>();
 }
 
-/// <summary>
-/// draws a page of <see cref="CodeDefinitions"/> for a controller that has its own logic, and reads the post of its form. The page engine and the components
-/// are those of every page; what is left out is what needs the definition store: the pipeline, data sources, permissions. Who may open the page, what a post
-/// does and which headers the answer has stay with the controller, which names the page by a constant, never by a value of the request.
-/// </summary>
+/// <summary>Draws a page of <see cref="CodeDefinitions"/> for a controller that has its own logic, and reads the post of its form. Who may open the page, what
+/// a post does and which headers the answer has stay with the controller, which names the page by a constant, never by a value of the request.</summary>
 public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IAntiforgery antiforgery, IHttpContextAccessor http,
     ILogger<CodePages> log)
 {

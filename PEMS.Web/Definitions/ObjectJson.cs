@@ -7,32 +7,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// object-json, an answer of GET /x/{key} (FileHostController): one JSON object put together from grid data sources, for a script of a page that wants all its
-// data at once.
-//   { "kind": "provider", "provider": "object-json", "parameters": {
-//       "failed": "failedSections",
-//       "object": {
-//         "orderId": "if(isEmpty(param.orderId), null, number(param.orderId))",                                       an expression
-//         "orders": { "name": "Orders", "permission": ["Order.View", "Order.Approve"], an object of its own; null without one of the permissions
-//                     "from": [ { "source": "orders-totals", "args": { "project": "param:projectId?" } } ], the columns of the first row of each source become
-//                     properties
-//                     "object": { "share": "round(figures.open * 100 / figures.total, 0)",
-//                                 "byState": { "rows": "orders-by-state", "columns": { "label": "row.state", "value": "row.number" } } } },
-//         "attention": { "list": [ { "when": "figures.orders.late > 0", "columns": { "key": "'Late'", "rank": "0", "count": "figures.orders.late" } } ],
-//         "sort": ["rank", "-count"] } } } }
-// The parts are worked out in their order. A part is
-//   a text an expression over figures (the parts before it in the same object), param, user, site (site.now: the moment of the answer) and
-//   hasPermission('Module.Action');
-//   { "object" }      an object, with "from" the first rows it starts with;
-//   { "rows" }        the rows of a grid source, "columns" (name to an expression, also over row) in place of its own columns, at most "maxRows";
-//   { "list" }        rows worked out from the figures, in the shape of the rows of the provider figures, in the order of "sort".
-// Of a part that is not a text:
-//   "when"            the part is empty (null, or no rows) while the expression does not hold;
-//   "permission" one Module.Action or several, of which the reader holds at least one; else the part is empty. The sources inside are read under that
-//   permission (as the sources of a
-//                     rows-pipeline are), so they need no permission of their own, and nobody reads them on their own without the right of their model;
-//   "name" a part that cannot be read is left empty and its name stands in the property "failed"; without a name the part around it fails, and at the top the
-//   whole answer.
+// Object-json, an answer of GET /x/{key} (FileHostController): one JSON object put together from grid data sources, for a script of a page that wants all its
+// data at once. Of a part that is not a text: "when" the part is empty (null, or no rows) while the expression does not hold; "permission" one Module.Action or
+// several, of which the reader holds at least one; else the part is empty.
 public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "object-json";
@@ -100,7 +77,6 @@ public sealed class ObjectJsonProvider() : DefinitionHandler(ProviderKey), IData
         Object(p["object"], "/object", 1);
     }
 
-    /// <summary>The sources an object starts with.</summary>
     private static void CheckFrom(JsonNode from, bool isObject, string at, List<DefinitionFieldError> errors)
     {
         if (!isObject || from is not JsonArray { Count: > 0 and <= 10 } sources)

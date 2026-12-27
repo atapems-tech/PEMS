@@ -8,13 +8,9 @@ namespace PEMS.Web.Definitions;
 // the derived list screen of a model
 public static partial class ModelDefaults
 {
-    /// <summary>
-    /// The list screen <c>/m/x</c>: the grid of the fields (or the arranged ones) with open, edit and delete in every row, the new button and the export.
-    /// Each button carries the permission of the action it calls (open <c>m.x.read</c>, new and edit <c>m.x.write</c>, delete <c>m.x.delete</c>), so the
-    /// page engine shows it only to who may use it; new and edit only while the model's form (<paramref name="form"/>, the modes the form <c>m.x</c> really
-    /// offers) offers create and edit. Open carries the permission of the detail screen it leads to (<paramref name="detail"/>: a whole page names its own,
-    /// else <c>m.x.read</c>).
-    /// </summary>
+    /// <summary>The list screen <c>/m/x</c>: the grid of the fields (or the arranged ones) with open, edit and delete in every row, the new button and the
+    /// export. Each button carries the permission of the action it calls (open <c>m.x.read</c>, new and edit <c>m.x.write</c>, delete <c>m.x.delete</c>), so
+    /// the page engine shows it only to who may use it.</summary>
     public static JsonObject ListPage(ModelInfo model, ScreenArrangement? arrangement = null, FormOffer? form = null, ScreenArrangement? detail = null)
     {
         arrangement ??= ScreenArrangement.None;
@@ -63,7 +59,6 @@ public static partial class ModelDefaults
         return columns;
     }
 
-    /// <summary>The row buttons the list screen offers, all three by default; <paramref name="open"/> is the permission of the detail screen.</summary>
     private static JsonArray RowButtons(ModelInfo model, ScreenArrangement arrangement, FormOffer form, string? open)
     {
         var rowActions = new JsonArray();

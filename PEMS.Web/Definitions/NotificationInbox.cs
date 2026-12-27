@@ -7,12 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the notifications of the signed-in user as a data source and as an action. Whose they are is always the user of the request, never a value of the request.
-//   { "kind": "grid", "provider": "notifications" } rows: notificationId, title, message, createdDate (sortable text), created (a date as the reader reads
-//                                                                                   it), status (Unread, Read, Dismissed), isRead, isUnread; the filter
-//                                                                                   "filter" is all, unread, read or dismissed
-//   { "kind": "grid", "provider": "notifications", "parameters": { "count": true } }  one row { unread }: how many active ones are not read
-//   { "kind": "handler", "handler": "notification.mark", "parameters": { "mark": "read" | "dismissed", "all": true } } without all: the one whose id was posted
+// The notifications of the signed-in user as a data source and as an action. Whose they are is always the user of the request, never a value of the request.
 public sealed class NotificationsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:notifications")),
     IGridDataProvider
 {
@@ -42,7 +37,6 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : Definit
         return GridRows.Page(rows, request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Filter });
     }
 
-    /// <summary>One notification as a row. Pure.</summary>
     public static Dictionary<string, object?> Row(NotificationDto n) => new(StringComparer.Ordinal)
     {
         ["notificationId"] = n.NotificationId,
@@ -56,8 +50,7 @@ public sealed class NotificationsProvider(IServiceScopeFactory scopes) : Definit
     };
 }
 
-/// <summary>Marks one notification of the signed-in user, or all of them, as read or dismissed (see the head of the file). The bell of the user's open pages is
-/// told by the service.</summary>
+/// <summary>Marks one notification of the signed-in user, or all of them, as read or dismissed (see the head of the file).</summary>
 public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:notification.mark")),
     IActionHandler
 {
@@ -83,7 +76,7 @@ public sealed class NotificationMarkAction(IServiceScopeFactory scopes) : Defini
     }
 }
 
-/// <summary>The page a notification of the signed-in user leads to; opening it marks it read. Someone else's is not found.</summary>
+/// <summary>The page a notification of the signed-in user leads to; opening it marks it read.</summary>
 public sealed class NotificationLinkTarget : ILinkTarget
 {
     public string Key => "notification";

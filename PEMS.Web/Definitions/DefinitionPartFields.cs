@@ -6,11 +6,7 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the fields of the form that edits one part of a definition (address values <c>ref</c>, <c>pointer</c>, <c>add</c>): the inputs of the part
-/// (<see cref="DefinitionParts"/>) from the definition catalog and the published definitions, so a new engine input shows here with no edit. A line of the
-/// catalog that names what its value comes from (<c>of</c>) takes its options from the data source the form gives for that name.
-/// </summary>
+/// <summary>The fields of the form that edits one part of a definition (address values <c>ref</c>, <c>pointer</c>, <c>add</c>).</summary>
 public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentManifestCatalog? catalog = null) : IFormFieldsSource
 {
     public string Key => "definition-part";
@@ -35,7 +31,6 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         return fields;
     }
 
-    /// <summary>The fields of a read-only part are shown with the reason and not filled in.</summary>
     private static IEnumerable<FieldDescriptor> Fixed(IEnumerable<FieldDescriptor> fields, ReadOnlyPart? part)
         => part is null ? fields : fields.Select(f => f with { ReadOnly = true, HelpText = Msg(part.Reason(persian: false), part.Reason(persian: true)) });
 

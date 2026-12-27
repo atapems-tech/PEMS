@@ -4,9 +4,8 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-// every name in the system (schema, table, column, address, permission, text key) is built from slugs only, so an engine needs nothing
-// but the slugs to find anything. This file is the one rule for a slug: its format, how it is made from the English name, the reserved words, and the free slug
-// among siblings. Pure.
+// Every name in the system (schema, table, column, address, permission, text key) is built from slugs only, so an engine needs nothing but the slugs to find
+// anything.
 
 /// <summary>The objects that carry a slug, and so the sibling scopes of the uniqueness rule.</summary>
 public static class SlugKinds
@@ -28,7 +27,7 @@ public enum SlugProblem { None, Empty, Format, Reserved, Taken, OnePerModel, NoP
 /// <summary>The answer of a slug check: the slug, whether it is free, the first free slug, and why not.</summary>
 public sealed record SlugCheck(string Slug, bool Available, string? Suggestion, SlugProblem Problem)
 {
-    /// <summary>The problem as the word the address answers (<c>taken</c>, <c>one-per-model</c> ...); null when available.</summary>
+    /// <summary>The problem as the word the address answers (<c>taken</c>, <c>one-per-model</c>...); null when available.</summary>
     public string? ProblemCode => Problem switch
     {
         SlugProblem.None => null,
@@ -37,19 +36,17 @@ public sealed record SlugCheck(string Slug, bool Available, string? Suggestion, 
         _ => Problem.ToString().ToLowerInvariant(),
     };
 
-    /// <summary>The reason in fa and en; empty when available.</summary>
     public (string Fa, string En) Message => ProblemCode is { } code && InBoth("slug." + code) is var (en, fa) ? (fa, en) : ("", "");
 }
 
-/// <summary>The slug rule (design §3.4d, owner 2026-12-11).</summary>
+/// <summary>The slug rule.</summary>
 public static class Slug
 {
     public const int MaxLength = 60;
 
     private static readonly Regex Shape = new("^[a-z](-?[a-z0-9])*$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The system columns of every table, as slugs; reserved as field slugs. <c>record-key</c>, the stable key of a shipped row (null for other
-    /// rows).</summary>
+    /// <summary>The system columns of every table, as slugs; reserved as field slugs.</summary>
     public static readonly IReadOnlyList<string> SystemColumns = ["id", "record-key", "is-active", "created-at", "created-by", "updated-at", "updated-by",
         "row-version"];
 
@@ -61,18 +58,15 @@ public static class Slug
     /// at <c>/m/x/&lt;screen&gt;</c>.</summary>
     public static readonly IReadOnlyList<string> ReservedModels = ["new", "edit"];
 
-    /// <summary>The slug of the system module.</summary>
     public const string AdminModule = "admin";
 
     /// <summary>True for a slug of the right format: lowercase letters, digits and single dashes, a letter first, no dash last, at most 60
     /// characters.</summary>
     public static bool IsValid(string? slug) => slug is { Length: > 0 and <= MaxLength } && Shape.IsMatch(slug);
 
-    /// <summary>
-    /// The slug made from an English name: A-Z lowercased (ASCII only, the same rule as <c>PemsSlug.make</c> in pems-slug.js; both run
+    /// <summary>The slug made from an English name: A-Z lowercased (ASCII only, the same rule as <c>PemsSlug.make</c> in pems-slug.js; both run
     /// <c>tools/js-tests/slug-cases.json</c>), every run of other characters becomes one dash, the dashes at the ends go, a letter is put first when it starts
-    /// with a digit, and it is cut to 60 characters (no dash left at the end). A name with no Latin letter or digit gives the empty text.
-    /// </summary>
+    /// with a digit, and it is cut to 60 characters (no dash left at the end).</summary>
     public static string FromName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return "";
@@ -89,10 +83,8 @@ public static class Slug
         return Cut(sb.ToString(), MaxLength);
     }
 
-    /// <summary>The text cut to <paramref name="max"/> characters with no dash at the end.</summary>
     private static string Cut(string slug, int max) => (slug.Length <= max ? slug : slug[..max]).TrimEnd('-');
 
-    /// <summary>The reserved slugs of a kind (empty for a kind with none).</summary>
     public static IReadOnlyList<string> Reserved(string kind) => kind switch
     {
         SlugKinds.Module => ReservedModules,
@@ -108,7 +100,7 @@ public static class Slug
     /// <c>Part2</c>.</summary>
     public static string PascalName(string slug) => string.Concat(slug.Split('-').Select(word => char.ToUpperInvariant(word[0]) + word[1..]));
 
-    /// <summary>The first free slug: the slug itself, else <c>slug-2</c>, <c>slug-3</c> ..., the base cut so the whole stays within 60 characters. Null for a
+    /// <summary>The first free slug: the slug itself, else <c>slug-2</c>, <c>slug-3</c>..., the base cut so the whole stays within 60 characters. Null for a
     /// slug that is not valid.</summary>
     public static string? Free(string kind, string slug, IReadOnlyCollection<string> taken)
     {
@@ -124,10 +116,8 @@ public static class Slug
         return null;
     }
 
-    /// <summary>
-    /// Checks a slug against the format, the reserved words of its kind and the slugs of its siblings (<paramref name="taken"/>, without the item itself).
-    /// <paramref name="workflowExists"/>: for a workflow, the model already has one (one workflow per model).
-    /// </summary>
+    /// <summary>Checks a slug against the format, the reserved words of its kind and the slugs of its siblings (<paramref name="taken"/>, without the item
+    /// itself).</summary>
     public static SlugCheck Check(string kind, string? slug, IReadOnlyCollection<string> taken, bool workflowExists = false)
     {
         slug = (slug ?? "").Trim();
@@ -158,10 +148,8 @@ public static class Slug
         _ => null,
     };
 
-    /// <summary>
-    /// The slugs of a key of the four kinds (the reverse of <see cref="KeyOf"/>): module, model (null for a module or a module screen) and the item's own slug.
-    /// False for a key that is not made of valid slugs (an old key such as a workflow <c>erm-approval</c> has no module and model).
-    /// </summary>
+    /// <summary>The slugs of a key of the four kinds (the reverse of <see cref="KeyOf"/>): module, model (null for a module or a module screen) and the item's
+    /// own slug.</summary>
     public static bool TryParseKey(string kind, string? key, out string module, out string? model, out string slug)
     {
         module = ""; model = null; slug = "";

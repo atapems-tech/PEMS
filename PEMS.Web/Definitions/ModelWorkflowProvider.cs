@@ -11,37 +11,19 @@ using PEMS.Web.Models;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// What an action asks of <see cref="ModelFlows.MoveAsync"/> besides the step: its deny rules (<c>[{ when, message }]</c> over <c>row</c>, <c>values</c> and
-/// <c>user</c>), checked on the record as it is shown before a step is chosen; the permission it reads every row under; <c>"idle": "skip"</c>, a record whose
-/// flow does not run is left as it is, and <c>"unavailable": "skip"</c>, a step the user may not take is left out and the message says that the task stays
-/// open.
-/// </summary>
+/// <summary>What an action asks of <see cref="ModelFlows.MoveAsync"/> besides the step: its deny rules (<c>[{ when, message }]</c> over <c>row</c>,
+/// <c>values</c> and <c>user</c>), checked on the record as it is shown before a step is chosen.</summary>
 public sealed record FlowAsk(JsonNode? Deny, string? Permission, bool SkipIdle, bool SkipUnavailable)
 {
     public static FlowAsk Of(JsonObject? p) => new(p?["deny"], Str(p?[RecordAccess.Permission]), Str(p?["idle"]) == "skip", Str(p?["unavailable"]) == "skip");
 }
 
-/// <summary>
-/// <c>workflow.transition</c> takes a transition of a model's workflow. Parameters: <c>recordType</c> (the model <c>m.x</c>). Values: <c>id</c> (or
-/// <c>instanceId</c>, as the <c>workflow-action-bar</c> posts it), <c>transition</c> (or <c>actionType</c>), <c>comment</c>. The checks and the move are
-/// <see cref="ModelFlows.MoveAsync"/>. Derived for every model with a workflow as the action <c>m.x.transition</c>; the API posts it as <c>POST
-/// /api/m/x/{id}/{transition}</c>.
-/// <c>transition</c> may be a comma list, of which the first the user may take now is taken (<see cref="ModelFlows.MoveAsync"/>); the parameter <c>deny</c>
-/// (<c>[{ "when": "row.status == 'closed'", "message": { "en", "fa" } }]</c>, over <c>row</c>, <c>values</c> and <c>user</c> with <c>user.employee</c> and
-/// <c>user.discipline</c>) refuses before a step is chosen, with its own message. <c>recordType</c> may be a record type, and <c>flow</c> a flow beside the
-/// record (<see cref="FlowPlace"/>); the step may be named by its act (<c>Approve</c>), the record by <c>recordId</c>; the value <c>participants</c> names who
-/// votes in the status entered; <c>idle</c>, <c>unavailable</c>: <see cref="FlowAsk"/>; <c>actAs</c>: <see cref="ActAs"/>; the value <c>voteAs</c> names the
-/// role whose vote is cast (<see cref="ModelFlowActors.VoteAs"/>).
-/// </summary>
+/// <summary><c>workflow.transition</c> takes a transition of a model's workflow.</summary>
 public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : DefinitionHandler("workflow.transition"), IActionHandler,
     IAccessGate<ActionInvocation>
 {
-    /// <summary>
-    /// the rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>) for the posted transition; true when no transition of the model's flow is
-    /// named (the run refuses that for another reason). True for a list too: the run checks each listed step with the same check, and refuses one the user may
-    /// take none of with the old engine's text.
-    /// </summary>
+    /// <summary>The rights part of the run's check (<see cref="ModelFlows.RefusalAsync"/>) for the posted transition; true when no transition of the model's
+    /// flow is named (the run refuses that for another reason).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var slug = Asked(invocation);
@@ -63,7 +45,6 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
     private static Task<RecordType?> NamedAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
         => FlowPlace.NamedAsync(services, Str(invocation.Parameters?["recordType"]), Str(invocation.Parameters?[FlowStep.Flow]), ct);
 
-    /// <summary>The step the request names.</summary>
     private static string? Asked(ActionInvocation invocation)
         => (invocation.Values.GetValueOrDefault("transition") is { Length: > 0 } transition ? transition
             : invocation.Values.GetValueOrDefault("actionType"))?.Trim();
@@ -135,17 +116,12 @@ public sealed class WorkflowTransitionAction(IServiceScopeFactory scopes) : Defi
             ? invocation with { Roles = [.. invocation.Roles, participant] } : invocation;
 }
 
-/// <summary>
-/// the workflow of one model record for its detail screen, in the rows the <c>entity-workflow</c> component reads (their parts):
-/// <c>{ "kind": "grid", "provider": "model-workflow", "parameters": { "recordType": "m.x" } }</c>, read as <c>/d/m.x.workflow?f.id=..&amp;f.part=..</c>. Parts:
-/// <c>instance</c> (instanceId is the record id, status, stage); <c>stage</c> (each live status: done when the record has been there, current, else upcoming);
-/// <c>action</c> (each transition that leaves the current status and that the user's roles and the permission <c>m.x.{transition}</c> allow; one whose
-/// condition does not hold is shown disabled with the reason); <c>history</c> (title, detail from → to, actor, comment, when, tone). Derived for every model
-/// with a workflow as the data source <c>m.x.workflow</c>.
-/// </summary>
+/// <summary>The workflow of one model record for its detail screen, in the rows the <c>entity-workflow</c> component reads (their parts). Parts:
+/// <c>instance</c> (instanceId is the record id, status, stage); <c>stage</c> (each live status: done when the record has been there, current, else
+/// upcoming).</summary>
 public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : DefinitionHandler("model-workflow"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
-    /// <summary>The read of the record type, as the run checks it once a record is named.</summary>
+    /// <summary>The read of the model, as the run checks it once a record is named.</summary>
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);
 
     /// <summary>The values <c>f.part</c> may take besides <c>votes</c>.</summary>
@@ -207,7 +183,6 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         return (rows, rows.Count);
     }
 
-    /// <summary>The steps that leave the status, each with whether the user may take it.</summary>
     private static async Task<List<(FlowTransition Transition, FlowCheck Check)>> ChecksAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow,
         RecordType type, string? status, Dictionary<string, object?> row, int id, bool gateOpen, GridDataRequest request, CancellationToken ct)
     {
@@ -223,7 +198,6 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         return checks;
     }
 
-    /// <summary>The full names of the users who wrote the lines of a history.</summary>
     private static async Task<Dictionary<string, string>> NamesOfAsync(PEMSDbContext db, List<Dictionary<string, object?>> history, CancellationToken ct)
     {
         var actors = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -245,7 +219,6 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
     private static string? TextOf(string? json, string culture)
         => string.IsNullOrWhiteSpace(json) ? null : JsonNode.Parse(json)?.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(ShownIn(culture));
 
-    /// <summary>The language of the reader's culture: Persian or English.</summary>
     private static string LanguageOf(string culture) => culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en";
 
     private static CultureInfo ShownIn(string culture) => CultureInfo.GetCultureInfo(LanguageOf(culture));
@@ -258,8 +231,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
             : (IReadOnlyList<string>)[])
             .Distinct(StringComparer.Ordinal).ToList();
 
-    /// <summary>What is wrong with the place of a record in its flow: nobody may take the next step, or the stage is past its time. None at the end of the
-    /// flow.</summary>
+    /// <summary>What is wrong with the place of a record in its flow: nobody may take the next step, or the stage is past its time.</summary>
     public static IEnumerable<TranslatableText> Warnings(FlowStatus? current, FlowInfo? info, IReadOnlyList<DateTime> openEntries, DateTime now)
     {
         if (current is not { Final: false }) yield break;
@@ -270,8 +242,6 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
     }
 
     /// <summary>The rows of one record's workflow for one part (all parts when null). Pure, so it is tested without a database.</summary>
-    /// <param name="openEntries">when the record entered its current status (the open tasks' entered-at, UTC), for the SLA of the current stage.</param>
-    /// <param name="now">The time the SLA is judged at (UTC); now when not given.</param>
     public static List<object> Rows(ModelFlow flow, int id, object? stored, string culture, string? part,
         IReadOnlyList<(FlowTransition Transition, FlowCheck Check)> checks,
         IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyDictionary<string, string>? actors = null, IReadOnlyList<DateTime>? openEntries = null,
@@ -298,10 +268,6 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
             ["warnings"] = string.Join(" | ", Warnings(flow.Status(current), info, openEntries, now ?? Clock.UtcNow).Select(w => w.Resolve(ShownIn(culture)))),
         };
 
-    /// <summary>
-    /// The statuses of the flow in their order, without the ones that say nothing of this record: retired, aside or of its other lifecycle, and never
-    /// visited.
-    /// </summary>
     private static IEnumerable<Dictionary<string, object?>> StageRows(ModelFlow flow, int id, string? current, string culture,
         IReadOnlyList<Dictionary<string, object?>> history, IReadOnlyList<DateTime> openEntries, DateTime? now, FlowInfo? info)
     {
@@ -345,8 +311,7 @@ public sealed class ModelWorkflowProvider(IServiceScopeFactory scopes) : Definit
         var from = TitleOf(flow, h.GetValueOrDefault("from-status"), culture);
         var to = TitleOf(flow, h.GetValueOrDefault("to-status"), culture);
         var by = h.GetValueOrDefault("created-by") as string;
-        // a row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip, ...); it is no start.
-        // So does a step that names its act; both are titled and toned by it
+        // A row carried over from the old engine that matches no transition keeps its old action name (Return, AutoSkip,...); it is no start.
         var act = slug is null ? h.GetValueOrDefault("legacy") is true ? h.GetValueOrDefault("action") as string ?? "" : null
             : transition?.Action is { } own ? h.GetValueOrDefault("action") as string ?? own : null;
         var (title, tone) = act is not null ? WorkflowComponents.Taken(act, LanguageOf(culture) == "fa")

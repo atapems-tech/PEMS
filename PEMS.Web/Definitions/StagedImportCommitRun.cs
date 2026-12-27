@@ -8,12 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// One commit of a staged batch: it follows the plan of <see cref="StagedImportCommit.Plan"/> step by step in one transaction. Each row goes through the write
-/// pipeline of a form (<see cref="RecordWrites"/>), with the rows its lookups make, its links, its child rows and its posting; a refusal of any part undoes the
-/// whole row (or its group, or everything, as the profile says). The staged rows are marked and the parents refreshed once, before the commit step and the
-/// update of the batch.
-/// </summary>
+/// <summary>One commit of a staged batch: it follows the plan of <see cref="StagedImportCommit.Plan"/> step by step in one transaction.</summary>
 internal sealed partial class StagedImportCommitRun(IServiceProvider services, RecordType target, int batchId, JsonObject p, ActionInvocation invocation,
     CancellationToken ct)
 {
@@ -57,10 +52,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
 
     private IDbContextTransaction Transaction => _db.Database.CurrentTransaction!;
 
-    /// <summary>
-    /// Commits the planned rows. When it opened the transaction and the commit step found row errors, the transaction is undone first and the errors are then
-    /// written on their rows.
-    /// </summary>
     public async Task<StagedImportCommit.Result> RunAsync(StagedImportCommit.Selection? selection)
     {
         _staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordType, ct);
@@ -76,7 +67,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         return result;
     }
 
-    /// <summary>Writes the last error of each row in one language on the row.</summary>
     private Task StampErrorsAsync(string field, string language, IReadOnlyList<ImportStepError> errors)
     {
         string Text(ImportStepError e)
@@ -85,7 +75,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
             errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
     }
 
-    /// <summary>One statement for many staged rows of the batch: <c>w.[value]</c> is the value of each, by its id.</summary>
     private Task StampAsync<T>(string set, IReadOnlyDictionary<int, T> values)
         => RecordDb.ExecuteAsync(_db,
             $"UPDATE r SET {set}, {_staged.Stamp("@p1")} FROM {_staged.Name} r JOIN OPENJSON(@p0) w ON r.{_staged["id"]} = CAST(w.[key] AS int) "
@@ -116,19 +105,18 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         return new(_total.Created, _total.Updated, _total.Skipped, _total.Refused, _total.Reasons, null, []);
     }
 
-    /// <summary>The rights of the committer over the planned rows, then what the writes need; a refusal when the commit may not start.</summary>
     private async Task<TranslatableText?> PrepareAsync(StagedImportCommit.Planned plan)
     {
         // the committer writes every field the staged rows fill, so none may be a field the committer may not write
         if (_rows.Values.Any(r => r.Payload is { } payload
             && StagedImportStageAction.Locked(target, payload.Where(x => x.Value is not null).Select(x => (string?)x.Key), invocation.Roles)))
             return StagedImportStageAction.LockedFields;
-        // changing existing rows needs the target's edit right, unless the profile names the commit permission (G5)
+        // changing existing rows needs the target's edit right, unless the profile names the commit permission
         if (plan.Steps.Any(s => s.Kind == StagedImportCommit.Steps.Update) && StagedImportProfile.Permission(p, StagedImportGate.Commit) is null
             && !await RecordAccess.CanWriteAsync(services, target, target.EditPermission, invocation.Roles, ct))
             return EngineText("stagedImport.youDoNotHavePermissionChange");
 
-        // a commit re-checks the live target, never the staging snapshot (parity 17), keyed the way the stage keyed the staged rows: the stored identity field,
+        // A commit re-checks the live target, never the staging snapshot (parity 17), keyed the way the stage keyed the staged rows: the stored identity field,
         // else the profile's identityKey
         if (StagedImportStageAction.IdentityField(target) is { } identity)
             _keys = (await RecordDb.RowsAsync(_db, $"SELECT {RecordSql.Column(target, identity)} FROM {RecordSql.Quoted(target.Key)};", [], [identity], ct))
@@ -170,7 +158,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         }
     }
 
-    /// <summary>Writes one row; its refusal is counted, undoes its group, or (all or nothing) is returned and undoes everything.</summary>
     private async Task<TranslatableText?> RowAsync(StagedImportCommit.Step step, bool undoAll)
     {
         _unit.Rows++;
@@ -189,7 +176,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         return null;
     }
 
-    /// <summary>A group is committed whole or not at all.</summary>
     private async Task UndoUnitAsync(TranslatableText reason)
     {
         await Transaction.RollbackToSavepointAsync(_unit.Savepoint!, ct);
@@ -198,8 +184,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         _unit.Reason = reason;
     }
 
-    /// <summary>The end of a unit; The rows of a group that wait for the action of the profile are posted to it together, and a refusal undoes the
-    /// group.</summary>
     private async Task CloseAsync()
     {
         if (_unit.Waiting.Count > 0 && !_unit.Failed && await ActAsync(_unit.Waiting) is { } refused)
@@ -208,7 +192,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         _unit = _total;
     }
 
-    /// <summary>The fields that name another line of the file, now that every line is written.</summary>
     private async Task<TranslatableText?> LinesAsync()
     {
         foreach (var (id, field, text) in _total.Lines)
@@ -222,8 +205,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         return null;
     }
 
-    /// <summary>Once, after the last row: the staged rows get the id of the record they wrote, and the parents of the new and changed rows are
-    /// refreshed.</summary>
     private async Task FinishAsync()
     {
         if (_finished) return;
@@ -232,8 +213,6 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         if (_total.Written.Count > 0) await RecordRollups.RefreshAsync(services, _db, target, _total.Written, _user, ct);
     }
 
-    /// <summary>The batch with its counts and its audit row; it stays InReview while a partial commit leaves rows that are neither committed nor rejected
-    /// (MRS).</summary>
     private async Task BatchAsync()
     {
         var pending = _options.Partial && await StagedImportAction.PendingAsync(_db, _staged, batchId, ct);

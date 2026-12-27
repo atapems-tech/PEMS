@@ -4,17 +4,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down to every
-/// answer.
-/// <para>In a where: <c>"id": { "thread": { "parent": "answers", "of": "param:id" } }</c> keeps the rows of the thread the row <c>of</c> is in. Top level of a
-/// where only.</para>
-/// <para>With <c>"up": true</c> only the row <c>of</c> and the rows above it: what it answers, what that answers, and so on.</para>
-/// <para>In the counts of a record grid: <c>{ "name": "inThread", "recordType": "m.note", "parent": "answers", "thread": true }</c>: how many rows of its
-/// thread the reader may see (at least 1).</para>
-/// Inactive rows are not walked, a loop in the data ends the walk, and at most <see cref="MaxLevels"/> levels are read each way. The rows shown or counted are
-/// always those the row access keeps.
-/// </summary>
+/// <summary>The whole thread of a record whose rows answer each other (a lookup to its own type names the row that is answered): up to the first row, then down
+/// to every answer.</summary>
 public static class RecordThreads
 {
     public const string Key = "thread";
@@ -95,8 +86,7 @@ public static class RecordThreads
             async of => (await Rows(up, of)).Select(r => (RecordLookups.Id(r["k"])!.Value, RecordLookups.Id(r["p"])!.Value)).ToList());
     }
 
-    /// <summary>The where with each thread entry replaced by the ids of its rows. A required parameter without a value, or an entry that is not set up, keeps
-    /// no row.</summary>
+    /// <summary>The where with each thread entry replaced by the ids of its rows.</summary>
     internal static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordType type, JsonObject where, Func<string, string?>? parameter,
         CancellationToken ct)
     {

@@ -12,8 +12,8 @@ namespace PEMS.Web.Definitions;
 
 // When the reminders run: their options, their times and the services that wake them.
 
-/// <summary>Appsettings <c>"RecordReminders": { "Enabled": true, "RunAtLocalTime": "07:00", "Culture": "fa" }</c>: on by default (a record type without
-/// reminders sends nothing).</summary>
+/// <summary>Appsettings <c>"RecordReminders": { "Enabled": true, "RunAtLocalTime": "07:00", "Culture": "fa" }</c>: on by default (a model without reminders
+/// sends nothing).</summary>
 public sealed class RecordReminderOptions
 {
     public bool Enabled { get; set; } = true;
@@ -88,7 +88,6 @@ public sealed class RecordReminderBackgroundService(IServiceScopeFactory scopes,
         }, stoppingToken);
     }
 
-    /// <summary>The times of the reminders; the time of the setting alone when they cannot be read.</summary>
     private async Task<IReadOnlyList<TimeSpan>> TimesAsync(TimeSpan setting, CancellationToken ct)
     {
         try

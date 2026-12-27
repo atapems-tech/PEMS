@@ -37,7 +37,6 @@ public static partial class FormEngine
 
         // ---- the rules the parts share ----
 
-        /// <summary>The items of a list, each with its place in the definition.</summary>
         private static IEnumerable<(T Item, string At)> Each<T>(IEnumerable<T>? items, string at) => (items ?? []).Select((item, i) => (item, $"{at}/{i}"));
 
         private void Expr(string? source, string at)
@@ -51,13 +50,11 @@ public static partial class FormEngine
                 errors.Add(new(at, "missing-translation", "Def_Err_Translation", "A text needs both fa and en."));
         }
 
-        /// <summary>The name of a field of this form.</summary>
         private void Known(string name, string at)
         {
             if (!names.Contains(name)) errors.UnknownField(at, $"The form has no field '{name}'.");
         }
 
-        /// <summary>The name of a value of an item or a row; a name that may be left out is not checked when it is.</summary>
         private void ItemValue(string? name, string at, string of, bool optional = true)
         {
             if (name is null && optional || ItemName.IsMatch(name ?? "")) return;
@@ -243,14 +240,13 @@ public static partial class FormEngine
             Text(messages.NotAllowed, at + "/notAllowed");
         }
 
-        /// <summary>Where the choices of a field come from, and what belongs only to a field with choices.</summary>
         private void Choices(FieldDescriptor f, string at)
         {
             var (listed, named, searched) = (f.Options is { Count: > 0 }, !string.IsNullOrEmpty(f.OptionsFrom), !string.IsNullOrEmpty(f.SearchSource));
             if (f.Kind is FieldKind.Select or FieldKind.Radio or FieldKind.MultiSelect && !listed && !named && f.OptionsSource is null && !searched)
                 errors.Required(at + "/options", "A Select or Radio field needs options, optionsFrom, optionsSource or searchSource.");
             CheckOptionsAsked(f, at, errors);
-            // a searched multiSelect may name optionsFrom: the known choices that label the chosen values (a prefilled recipient shows its name) and check the
+            // A searched multiSelect may name optionsFrom: the known choices that label the chosen values (a prefilled recipient shows its name) and check the
             // post
             var searchable = f.Kind == FieldKind.MultiSelect || f.Kind == FieldKind.Select && !named;
             if (searched && (!searchable || listed))
@@ -361,8 +357,6 @@ public static partial class FormEngine
                         errors.UnknownField(c + "/fill", $"fill maps another column of the field ('{target}') to a value of the item.");
         }
 
-        /// <summary>The kind of a column and where its values come from: a lookup reads a source by the typed text, a select has its options or reads them
-        /// .</summary>
         private void ItemColumnSource(FieldItemColumn column, string at)
         {
             if (column.Kind is not ("text" or "number" or "lookup" or "select"))

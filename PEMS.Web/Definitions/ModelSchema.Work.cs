@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 
 public static partial class ModelSchemaApplier
 {
-    /// <summary>One run over the modules: what is planned, what was done and what went wrong. A plan (dry run) changes nothing.</summary>
+    /// <summary>One run over the modules: what is planned, what was done and what went wrong.</summary>
     private sealed partial class Work(IServiceProvider services, PEMSDbContext db, bool dryRun, CancellationToken ct)
     {
         private readonly List<string> _problems = [];

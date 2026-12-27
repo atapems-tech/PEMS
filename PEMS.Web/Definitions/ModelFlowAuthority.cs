@@ -8,16 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// `authority` of a flow transition: who may take the step is decided by a rule table (a model the customer edits), not by fixed roles.
-//   "authority": { "model": "shop.approval-rule", "where": { "is-active": true }, "order": "priority",
-//                  "range": { "value": "coalesce(record['current-value'], record.value, 0)", "min": "min-value", "max": "max-value" },
-//                  "equal": { "class": "class" }, "role": "approver-role", "none": "allow",
-//                  "noMatch": { "fa": "...", "en": "..." }, "notHolder": { "fa": "... {role} ...", "en": "... {role} ..." } }
-// The rule rows `where` keeps are read in `order` (then by id). The first row fits when the value of the record (an expression over `record`) is inside its
-// range (an empty min or max is open) and each `equal` field of the row is empty or equals the named field of the record. The actor must hold the role that row
-// names (`role`); nobody is exempt, an administrator neither. No rule row at all: `none` decides (allow = the step is not limited, the default refuse = the
-// step is refused). Rows but none fits: refused with `noMatch`. Asked in ModelFlows.CheckAsync after the guards, so the screen and the move agree. The engine
-// names no model: the table, its fields and the texts are the definition's.
+// `authority` of a flow transition: who may take the step is decided by a rule table (a model the customer edits), not by fixed roles. Asked in
+// ModelFlows.CheckAsync after the guards, so the screen and the move agree.
 
 /// <summary>The parsed <c>authority</c> of a transition.</summary>
 public sealed record FlowAuthority(string Model, JsonObject? Where, string? Order, string? Value, string? Min, string? Max,
@@ -71,7 +63,6 @@ public static class ModelFlowAuthority
             if (range[name] is { } bound && !IsSlug(bound)) errors.InvalidName($"{at}/range/{name}", name + " is a number field of the rule rows.");
     }
 
-    /// <summary>The fields of a rule row the authority reads.</summary>
     public static IReadOnlyList<string> Fields(FlowAuthority authority)
         => new[] { authority.Role, authority.Min, authority.Max }.OfType<string>().Concat(authority.Equal.Keys).Distinct(StringComparer.Ordinal).ToList();
 
@@ -110,9 +101,7 @@ public static class ModelFlowAuthority
         return Number(ExpressionCompiler.Compile(authority.Value, ValueRoots).Evaluate(context));
     }
 
-    /// <summary>
-    /// The decision over the rule rows as they were read: null = the step may go on. Pure, so every case is tested without a database.
-    /// </summary>
+    /// <summary>The decision over the rule rows as they were read: null = the step may go on. Pure, so every case is tested without a database.</summary>
     public static (bool Refused, string? Role, bool NoMatch) Decide(FlowAuthority authority, IReadOnlyList<IReadOnlyDictionary<string, object?>> rules,
         IReadOnlyDictionary<string, object?> record,
         IReadOnlyCollection<string> roles)
@@ -138,8 +127,7 @@ public static class ModelFlowAuthority
         ? Message(authority.NoMatch, null, "flow.noRuleFits")
         : EngineText("model.noneFirstApprovalRulesFits", MaxRules);
 
-    /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on. A rule model or field that cannot
-    /// be read refuses (fail closed).</summary>
+    /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on.</summary>
     public static async Task<FlowCheck?> CheckAsync(IServiceProvider services, FlowAuthority authority, IReadOnlyDictionary<string, object?> row,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {

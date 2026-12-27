@@ -5,11 +5,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The row a computed field reads as <c>settings.x</c>. <c>"settings": "shop.limits"</c> is the newest active row of that model. A table of steps is
-/// <c>"settings": { "recordType": "shop.price-step", "upTo": "limit", "of": "amount" }</c>: the active row with the smallest <c>limit</c> that is not under the
-/// record's <c>amount</c>; a row without a limit is the last step. So the limits stand in a table an administrator edits, never in the expression.
-/// </summary>
+/// <summary>The row a computed field reads as <c>settings.x</c>. So the limits stand in a table an administrator edits, never in the expression.</summary>
 public sealed record ComputedSettings(string RecordType, string? UpTo, string? Of)
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("field.settings");
@@ -62,7 +58,6 @@ public sealed record ComputedSettings(string RecordType, string? UpTo, string? O
         return found;
     }
 
-    /// <summary>The read of the step a value (<c>@p0</c>) falls in.</summary>
     public static string StepSql(RecordType steps, string upTo)
     {
         var limit = RecordSql.Column(steps, upTo);

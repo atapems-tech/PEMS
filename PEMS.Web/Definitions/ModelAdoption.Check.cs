@@ -6,11 +6,7 @@ namespace PEMS.Web.Definitions;
 
 public static partial class ModelAdoptions
 {
-    /// <summary>
-    /// The definition check of <c>adopt</c> (<paramref name="fieldTypes"/>: slug to type of the model's fields): an entity of <paramref name="catalog"/>, each
-    /// field mapped to a scalar property whose CLR type fits, the system columns among <see cref="SystemSlugs"/> (is-active and created-at always; all of them
-    /// when writable), no <c>legacy</c> and no <c>indexes</c> (the table is not the model's), and no write of an entity the catalog writes.
-    /// </summary>
+    /// <summary>The definition check of <c>adopt</c> (<paramref name="fieldTypes"/>: slug to type of the model's fields).</summary>
     public static void Validate(JsonObject root, IReadOnlyDictionary<string, string?> fieldTypes, EntityCatalog catalog, List<DefinitionFieldError> errors,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? referenceTargets = null)
     {
@@ -89,7 +85,6 @@ public static partial class ModelAdoptions
         private bool Named(string? name, Func<Type, bool> fits)
             => _tableOnly ? AdoptedStore.IsIdentifier(name) : name is not null && Property(name)?.PropertyType is { } type && IsScalar(type) && fits(type);
 
-        /// <summary>One entry of <c>columns</c>: the name of a column, or an object that says where the values are.</summary>
         private void Column(string slug, string? type, JsonNode? map, IReadOnlyList<string> targets)
         {
             var at = $"{At}/columns/{slug}";
@@ -110,8 +105,6 @@ public static partial class ModelAdoptions
 
         private static bool IsColumn(JsonNode? node) => RecordSql.IsProperty(Str(node));
 
-        /// <summary>Fixed values: an object of <paramref name="least"/> to <paramref name="most"/> properties, each with a text (of 1 to
-        /// <paramref name="longest"/> characters, when that is given).</summary>
         private static bool AreFixed(JsonNode? node, int least, int most, int? longest = null)
             => node is JsonObject values && values.Count >= least && values.Count <= most
                 && values.All(v => RecordSql.IsProperty(v.Key) && Str(v.Value) is { } text && (longest is null || text.Length > 0 && text.Length <= longest));
@@ -126,7 +119,7 @@ public static partial class ModelAdoptions
             // a side table that holds at most one row per record (a one-to-one extension) names no where; the key alone picks the row
             if (map["where"] is { } where && !AreFixed(where, 1, 3, 100))
                 errors.Required(at + "/where", EngineBoth("model.whereGivesFixedTextValues"));
-            // a plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row,
+            // A plain table instead of a mapped entity: table, rowKey (its own key column) and new (fixed values of the other required columns of a new row,
             // {now} = the time of the write)
             var hasTable = map["table"] is not null;
             errors.Expect(map["table"], IsColumn, at + "/table", "table is the plain name of the side table.");
@@ -178,7 +171,7 @@ public static partial class ModelAdoptions
             => node is JsonObject line && Str(line["name"]) is { Length: > 0 and <= 100 }
                 && line.All(p => p.Key is "name" or "text" && Str(p.Value) is not null);
 
-        // what a field stored outside the record's own row may not be: unique, numbered, computed, a rollup, a rank, the model's title of a tree, or a field
+        // What a field stored outside the record's own row may not be: unique, numbered, computed, a rollup, a rank, the model's title of a tree, or a field
         // with roles of its own
         private void SideUse(string slug, string at)
         {
@@ -249,8 +242,8 @@ public static partial class ModelAdoptions
                         EngineBoth("model.systemColumnsOfEntity", string.Join(", ", SystemSlugs), VersionSlug, Label));
             }
             var write = errors.ExpectFlag(adopt["write"], $"{At}/write", "write is true or false.");
-            // a writable one names every system column, null for one its table lacks (is-active and created-at are always properties)
-            // null says the table has no such column; a name left out is still refused
+            // A writable one names every system column, null for one its table lacks (is-active and created-at are always properties) null says the table has
+            // no such column; a name left out is still refused
             foreach (var slug in (write ? SystemSlugs : Required).Where(slug => !system.ContainsKey(slug)))
                 errors.Required($"{At}/system/{slug}", EngineBoth(write ? "model.writableMapsColumn" : "model.adoptedMapsColumn", slug));
             if (write && _entity is { } entity
@@ -259,7 +252,6 @@ public static partial class ModelAdoptions
                 NotAllowed($"{At}/write", EngineBoth("model.catalogWritesAdoptionReadOnly", Label));
         }
 
-        /// <summary>The row version: a byte[] property of an entity, a plain identifier of a table.</summary>
         private bool IsVersion(string? name) => _tableOnly ? AdoptedStore.IsIdentifier(name) : name is not null
             && Property(name)?.PropertyType == typeof(byte[]);
     }

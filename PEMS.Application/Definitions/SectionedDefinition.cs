@@ -2,14 +2,8 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>One definition a sectioned container gives: an old definition it holds (a page, a form, ...) or its own head given back as the old
+/// <summary>One definition a sectioned container gives: an old definition it holds (a page, a form,...) or its own head given back as the old
 /// document.</summary>
-/// <param name="Kind">The kind the engines ask for (page, form, data-source, ..., record-type, model, workflow, screen, module).</param>
-/// <param name="Key">The key the engines ask for: the old key (a held definition's, or the head's <c>origin.key</c>).</param>
-/// <param name="TitleJson">The definition's own title; null when it has none, as the head: then it has that of the container (<see cref="TextsIn"/>).</param>
-/// <param name="Version">The held definition's own version; null for the container's version.</param>
-/// <param name="Pointer">Where the payload is inside the container's payload (a JSON Pointer), for the problems of its check; empty for the head.</param>
-/// <param name="AppKey">The held definition's own appKey when it differs from the container's; null otherwise.</param>
 public sealed record SectionedDefinition(string Kind, string Key, string PayloadJson, string? TitleJson, string? DescriptionJson, int? Version, string Pointer,
     string? AppKey = null)
 {
@@ -20,15 +14,12 @@ public sealed record SectionedDefinition(string Kind, string Key, string Payload
     /// whole entry, its document is made.</summary>
     public bool Made => !Own && !MenuSection.Holds(this) && DefinitionSections.Parts(Pointer).Count == 2;
 
-    /// <summary>
-    /// the title and the description with those of the container where the definition says none: the head and a page have both texts of the container, any
-    /// other definition is described by its title. A menu has no texts of its own to describe.
-    /// </summary>
+    /// <summary>The title and the description with those of the container where the definition says none: the head and a page have both texts of the container,
+    /// any other definition is described by its title.</summary>
     public (string? Title, string? Description) TextsIn(string? title, string? description)
         => TitleJson is not null || MenuSection.Holds(this) ? (TitleJson ?? title, DescriptionJson)
             : (title, DescriptionJson ?? (Own || Kind == "page" ? description : title));
 
-    /// <summary>The definition as an entry of a member section.</summary>
     public JsonObject Entry()
     {
         var entry = new JsonObject { ["version"] = Version ?? 1 };

@@ -6,21 +6,15 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-// A component definition is a named, parameterized fragment of component instances stored in the database: the list page, the details page, a header block
-// are definitions, not code. A page uses one as a whole-page template (`"template": "entity-list", "args": {...}`) or an instance uses one inline
-// (`"component": "def:key", "inputs": {args}`). Only the registered PEMS.UI components can render (the code owns the vocabulary); a definition only arranges
-// them. Parameters are typed and checked; `${name}` in a text is the value of the parameter (a text that is only the placeholder keeps the type of the value: a
-// list stays a list).
+// A component definition is a named, parameterized fragment of component instances stored in the database: the list page, the details page, a header block are
+// definitions, not code.
 
-/// <summary>
-/// The component definition kind: <c>{ "parameters": { "id": { "type": "string", "required": true }, "texts": { "type": "object", "default": {...} } },
-/// "regions": { "content": [ instance ], "toolbar": [ instance ] } }</c> (a page template) or <c>{ "parameters": {...}, "instances": [ instance ] }</c> (an
-/// inline component); exactly one of regions and instances.
-/// </summary>
+/// <summary>The component definition kind: <c>{ "parameters": { "id": { "type": "string", "required": true }, "texts": { "type": "object", "default": {...} }
+/// }, "regions": { "content": [ instance ], "toolbar": [ instance ] } }</c> (a page template) or <c>{ "parameters": {...}, "instances": [ instance ] }</c> (an
+/// inline component).</summary>
 public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : IDefinitionKind
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("component");
-    /// <summary><c>permission</c> (often a parameter, <c>${newPermission}</c>) shows the instance only to a user who has that permission.</summary>
     private static readonly CatalogInputs AllowedInstance = CatalogInputs.Of("component.instance");
     private static readonly CatalogInputs AllowedParameter = CatalogInputs.Of("component.parameter");
     public static readonly string[] Types = ["string", "number", "boolean", "object", "array", "text", "any"];
@@ -161,14 +155,9 @@ public static class ComponentTemplate
     /// <summary>The page key in a parameter default: <c>"default": "${page}"</c> takes the key of the page that uses the template.</summary>
     public const string PageToken = "${page}";
 
-    /// <summary>
-    /// Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default.
-    /// a text default may name <see cref="PageToken"/>; it is the key of the page (<paramref name="pageKey"/>), and with no page the default is not there.
-    /// <paramref name="registered"/> is the registered definition of the same key when a customised row of it wins (<see cref="RegisteredDefinitions"/>): a
-    /// parameter the row does not declare and the registered one does (one a later version added, such as <c>newPermission</c> of <c>entity-list</c>) is
-    /// declared as the registered one declares it, so a page written for the newer template still binds; the row's own regions and declarations stay as they
-    /// are (they do not use such a parameter, so it is never required of a use of the row).
-    /// </summary>
+    /// <summary>Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default. a text
+    /// default may name <see cref="PageToken"/>. <paramref name="registered"/> is the registered definition of the same key when a customised row of it wins
+    /// (<see cref="RegisteredDefinitions"/>).</summary>
     public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
     {
         var bound = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
@@ -286,7 +275,6 @@ public static class ComponentTemplate
         }
     }
 
-    /// <summary>A value by its name or a dotted path into an object value (tile.label).</summary>
     private static JsonNode? Resolve(IReadOnlyDictionary<string, JsonNode?> values, string path)
     {
         var parts = path.Split('.');
@@ -295,7 +283,6 @@ public static class ComponentTemplate
         return node;
     }
 
-    /// <summary>The regions of a page template for the arguments (<paramref name="registered"/> as in <see cref="Bind"/>).</summary>
     public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
     {
         var values = Bind(definition, args, pageKey, registered);
@@ -310,7 +297,7 @@ public static class ComponentTemplate
         JsonArray list;
         if (definition["instances"] is null && definition["regions"] is JsonObject)
         {
-            // a component definition written with regions (entity-list, entity-details: a toolbar and a content) used as an inline component writes its regions
+            // A component definition written with regions (entity-list, entity-details: a toolbar and a content) used as an inline component writes its regions
             // one after the other, the toolbar first
             var regions = (JsonObject?)Substitute(definition["regions"], values) ?? new JsonObject();
             list = [];

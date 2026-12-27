@@ -6,11 +6,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>"keepCurrent": { "id": "param:id", "model": "example.item", "field": "assignee", "suffix": { "fa": "...", "en": "not eligible" } }</c> of
-/// <see cref="RecordOptionsProvider"/>: the value the row of that id holds in the field stays among the options, its label marked with the suffix, when the
-/// conditions of the source left it out. A form then never loses a value it holds.
-/// </summary>
+/// <summary><c>"keepCurrent": { "id": "param:id", "model": "example.item", "field": "assignee", "suffix": { "fa": "...", "en": "not eligible" } }</c> of
+/// <see cref="RecordOptionsProvider"/>. A form then never loses a value it holds.</summary>
 public static class RecordKeptOption
 {
     public const string Key = "keepCurrent";

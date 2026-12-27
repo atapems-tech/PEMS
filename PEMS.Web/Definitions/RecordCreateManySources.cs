@@ -7,18 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the sources of record.createMany. The rows of a model (or record type):
-//   { "recordType": "shop.test", "where": { "is-active": true, "valid-until": { "gte": "$now" }, "kind": "param:kind" }, "sort": "-valid-until", "limit": 50,
-//     "map": { "parent": { "input": "id" }, "kind": { "value": "Test" }, "reference": { "from": "id" }, "text": { "text": "{order.number} - {place} - until
-//     {valid-until:yyyy-MM-dd HH:mm}" } } }
-// where is the record where (operators, $now, paths, exists; param:name is a value of the step, a missing one keeps no row). from is a field of the row or id.
-// text has the places {field},
-// {field:format} and {lookup.field} for a field of the row a lookup to a model points to; every place is replaced, an empty one by nothing. {state.stored} is a
-// status or choice of an adopted table as the table keeps it ("UnderReview", not "under-review").
-// Or the lines of a text: { "lines": "notes", "map": { "parent": { "input": "id" }, "kind": { "value": "Note" }, "text": { "from": "line" } } }: one row for
-// each line that is not empty.
-// Rights: the step's "permission" stands for the read of the rows and of the rows they point to; without it each model is read under its own read right and row
-// access. A field the user may not read is empty.
+// The sources of record.createMany.
 
 /// <summary>The sources of <c>record.createMany</c>: the rows of a model (<c>recordType</c>) or the lines of a text (<c>lines</c>).</summary>
 public static class RecordCreateManySources
@@ -40,8 +29,7 @@ public static class RecordCreateManySources
     public static string[] Lines(string? text) => string.IsNullOrWhiteSpace(text) ? []
         : text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-    /// <summary>The checks of a source that need no model: the shape of the parts and the names. A name the model does not have is refused when the step
-    /// runs.</summary>
+    /// <summary>The checks of a source that need no model: the shape of the parts and the names.</summary>
     public static IEnumerable<DefinitionFieldError> Check(JsonObject source, string at)
     {
         var lines = IsLines(source);
@@ -110,10 +98,8 @@ public static class RecordCreateManySources
         => map.Select(m => m.Value).OfType<JsonObject>().SelectMany(spec => Place.Matches(Str(spec["text"]) ?? "")).Where(p => p.Groups[2].Value == Stored)
             .Select(p => p.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
 
-    /// <summary>
-    /// The model of a source and the models its texts point to, as the reader sees them: under <paramref name="permission"/>, else each under its own read
-    /// right and row access. Not set up when a model or a field is unknown; refused when the reader may not read one of them.
-    /// </summary>
+    /// <summary>The model of a source and the models its texts point to, as the reader sees them: under <paramref name="permission"/>, else each under its own
+    /// read right and row access.</summary>
     private static async Task<(RecordType? Type, IReadOnlyDictionary<string, RecordType> Targets, GateResult Gate)> TypesAsync(IServiceProvider services,
         JsonObject source, string? permission,
         IReadOnlyCollection<string> roles, CancellationToken ct)
@@ -140,7 +126,6 @@ public static class RecordCreateManySources
         return (readable, targets, GateResult.Pass);
     }
 
-    /// <summary>The gate of a source, no row read.</summary>
     public static async Task<GateResult> GateAsync(IServiceProvider services, JsonObject source, string? permission, IReadOnlyCollection<string> roles,
         CancellationToken ct)
         => (await TypesAsync(services, source, permission, roles, ct)).Gate;

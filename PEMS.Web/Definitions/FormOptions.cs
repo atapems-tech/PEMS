@@ -5,11 +5,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The hydrate stage for forms: a field with <c>optionsFrom</c> gets its options from the data source definition of that key, read with the rights of the user.
-/// A source the user may not read, or that does not exist, gives no options and a problem the host logs; the form is never filled with data the user may not
-/// see.
-/// </summary>
+/// <summary>The hydrate stage for forms: a field with <c>optionsFrom</c> gets its options from the data source definition of that key, read with the rights of
+/// the user. A source the user may not read, or that does not exist, gives no options and a problem the host logs; the form is never filled with data the user
+/// may not see.</summary>
 public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IDataSourceProvider> providers,
     HydrationCache? cache = null) : IDefinitionHydrator
 {
@@ -68,8 +66,6 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     /// <summary>The key an inline source of options is logged and cached under: the form and the field.</summary>
     public static string InlineKey(string form, string field) => "inline:" + form + ":" + field;
 
-    /// <summary>The values the field's optionsArgs name, taken from the request (the query of the form address); nothing else of the request reaches the
-    /// source.</summary>
     private static Dictionary<string, string?> QueryOf(IReadOnlyDictionary<string, string>? map, PipelineRequest request)
     {
         var query = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -79,11 +75,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
         return query;
     }
 
-    /// <summary>
-    /// the hydrator's own decision about a data source of options, before anything is read (<see cref="LoadAsync"/> follows it): missing, not readable for the
-    /// user (its permission with its grants), not a list of options, no registered provider, or a provider whose roles the user lacks; else the source and its
-    /// provider (null for a static list).
-    /// </summary>
+    /// <summary>The hydrator's own decision about a data source of options, before anything is read (<see cref="LoadAsync"/> follows it).</summary>
     private async Task<(OptionsAccess Access, PublishedDefinition? Published, JsonObject? Root, IDataSourceProvider? Provider)> DecideAsync(string key,
         PipelineRequest request, CancellationToken ct, JsonObject? inline = null)
     {
@@ -109,11 +101,8 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     private static Dictionary<string, string?> ParametersOf(JsonObject root)
         => (root["parameters"] as JsonObject)?.ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal) ?? new Dictionary<string, string?>();
 
-    /// <summary>
-    /// whether the user of <paramref name="request"/> may read the options of the data source <paramref name="key"/>, as <see cref="HydrateAsync"/> decides it:
-    /// the hydrator's own decision (<see cref="DecideAsync"/>), then the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its load makes first:
-    /// <see cref="OptionsAccess.Denied"/>).
-    /// </summary>
+    /// <summary>Whether the user of <paramref name="request"/> may read the options of the data source <paramref name="key"/>, as <see cref="HydrateAsync"/>
+    /// decides it.</summary>
     public async Task<OptionsAccess> AccessAsync(string key, PipelineRequest request, CancellationToken ct = default)
     {
         var (decided, _, root, provider) = await DecideAsync(key, request, ct);
@@ -124,7 +113,7 @@ public sealed class FormOptionsHydrator(IDefinitionStore store, IDefinitionAcces
     }
 
     /// <summary>The options of one data source for a part that is no form field (the filters of a page), decided and read as <see cref="HydrateAsync"/> does
-    /// it; with <paramref name="search"/> only the ones it asks for .</summary>
+    /// it; with <paramref name="search"/> only the ones it asks for.</summary>
     public async Task<(OptionsAccess Access, IReadOnlyList<FieldOption> Options)> OptionsAsync(string key, PipelineRequest request,
         CancellationToken ct = default, OptionSearch? search = null)
     {

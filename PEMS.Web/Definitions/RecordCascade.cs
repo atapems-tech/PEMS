@@ -5,15 +5,6 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// what a record.delete takes with it. Without the inputs a delete works as before (a row another record points to is refused).
-//   "cascade": [ { "links": "related" },                             this record's link rows of a link-list field (P4)
-//                { "linksTo": "related" },                           the link rows of that field that point AT this record
-//                { "children": "HelpArticleTranslation" },           the side rows of a child entity of this record (P3)
-//                { "recordType": "help.visual", "parent": "article" } the rows of a child model, each deleted through the record engine with its audit row
-//                { "lookup": "article" } ]                            the row a lookup of THIS record points to, deleted after the record itself
-//   "missing": "ok"                                                  an id that does not exist answers success (default: the record no longer exists)
-// Everything runs in the delete's transaction, in the order of the list, before the row itself (lookup: after it). A failing part rolls everything back.
-
 public static class RecordCascade
 {
     public const int MaxParts = 10;
@@ -23,7 +14,6 @@ public static class RecordCascade
 
     public static bool MissingOk(JsonObject? parameters) => Str(parameters?["missing"]) == "ok";
 
-    /// <summary>The definition check of <c>cascade</c> and <c>missing</c>.</summary>
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?["missing"] is { } missing && Str(missing) != "ok")
@@ -48,10 +38,8 @@ public static class RecordCascade
         }
     }
 
-    /// <summary>
-    /// The statements of the link and side-row parts for the record <paramref name="id"/> (@p0), in the order of the list; null when a part names a field or an
-    /// entity the model does not store that way (the action is not set up). The other parts (a child model, a lookup) are deleted through the record engine.
-    /// </summary>
+    /// <summary>The statements of the link and side-row parts for the record <paramref name="id"/> (@p0), in the order of the list; null when a part names a
+    /// field or an entity the model does not store that way (the action is not set up).</summary>
     public static IReadOnlyList<string>? Statements(AdoptedTable? table, JsonArray cascade)
     {
         var statements = new List<string>();
@@ -82,13 +70,11 @@ public static class RecordCascade
     public static IReadOnlySet<(string Type, string Field)> Covered(JsonArray cascade)
         => cascade.OfType<JsonObject>().Where(p => p["recordType"] is not null).Select(p => (Str(p["recordType"]) ?? "", Str(p["parent"]) ?? "")).ToHashSet();
 
-    /// <summary>Whether a row of another record type or model points to the row <paramref name="id"/> through a lookup that is not in
-    /// <paramref name="except"/>.</summary>
+    /// <summary>Whether a row of another model points to the row <paramref name="id"/> through a lookup that is not in <paramref name="except"/>.</summary>
     internal static async Task<bool> InUseAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
         IReadOnlySet<(string Type, string Field)> except, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        // a record type may point to a model, and a model to a record type
         var pointing = await registry.ModelsAsync(ct);
         foreach (var other in pointing)
             foreach (var f in other.Fields.Where(f => f.Type == "lookup" && f.Target == type.Key && !except.Contains((other.Key, f.Name))))
@@ -99,10 +85,8 @@ public static class RecordCascade
         return false;
     }
 
-    /// <summary>
-    /// Runs the parts that come before the record's own row: the link and side-row statements, and the rows of the child models (each with its audit row and
-    /// rollups). False when a part is not set up or a child row is in use (the caller rolls back).
-    /// </summary>
+    /// <summary>Runs the parts that come before the record's own row: the link and side-row statements, and the rows of the child models (each with its audit
+    /// row and rollups). False when a part is not set up or a child row is in use (the caller rolls back).</summary>
     internal static async Task<bool> BeforeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, JsonArray cascade, string? userName,
         CancellationToken ct)
     {

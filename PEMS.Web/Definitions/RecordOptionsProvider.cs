@@ -5,14 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The options of a field from a record type: <c>{ "kind": "provider", "provider": "record-options", "parameters": { "recordType":
-/// "tool-loans-tool-category", "value": "id", "label": "title",
-/// "activeOnly": true, "where": { } } }</c>. <c>value</c> defaults to <c>id</c>, <c>label</c> to the record type's title field; inactive rows are left out
-/// unless <c>activeOnly</c> is false. <c>label</c> and <c>value</c> may be templates over the row's fields (<c>"{name} ({state})"</c>;
-/// <c>"{module}|{category}"</c> gives a composite value), <c>first</c> puts fixed options before the rows and <c>exclude</c> leaves out the rows that have a
-/// row of another model (<see cref="OptionInputs"/>), and <c>"distinct": true</c> gives one option per distinct value and label. <c>"permission":
-/// "Module.Action"</c> names the permission the rows are read under in place of the model's row access (as the step <c>record.read</c>), so a form of another
-/// module offers them and the model itself opens to nobody new.</summary>
+/// <summary>The options of a field from a model: <c>{ "kind": "provider", "provider": "record-options", "parameters": { "recordType":
+/// "tool-loans-tool-category", "value": "id", "label": "title", "activeOnly": true, "where": { } } }</c>.</summary>
 public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-options"), IDataSourceProvider,
     IAccessGate<DataSourceRequest>
 {
@@ -61,11 +55,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         return where;
     }
 
-    /// <summary>
-    /// the read of the options: the columns the value and the label read (<paramref name="columns"/>, each a field or NULL for one hidden from the reader), the
-    /// rows of <paramref name="filterSql"/>, in the order field's order, then the label's, then the id's; <paramref name="distinct"/> reads each set of values
-    /// once (its order is then the order field when the options read it, and the columns).
-    /// </summary>
+    /// <summary>The read of the options: the columns the value and the label read (<paramref name="columns"/>, each a field or NULL for one hidden from the
+    /// reader), the rows of <paramref name="filterSql"/>, in the order field's order, then the label's, then the id's.</summary>
     public static string OptionsSql(RecordType type, IReadOnlyList<string> columns, string filterSql, IReadOnlyList<(string Column, bool Descending)> order,
         IReadOnlyList<string> labelColumns, bool distinct, int limit = MaxOptions)
     {
@@ -132,7 +123,6 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         var filter = new RecordFilter(type, parameters);
         RecordRowAccess.Apply(filter, type, request.Roles, request.UserName);
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Column(type, "is-active") + " = 1");
-        // the parameters of the request; (wave 2, P7): exclude
         await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
         var distinct = request.Parameters.GetValueOrDefault("distinct") is "true";

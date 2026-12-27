@@ -7,17 +7,8 @@ public static partial class ModelSchemaPlanner
 {
     private const string RecordKeyColumn = "RecordKey";
 
-    /// <summary>
-    /// the move of the record table a model was converted from (<see cref="ModelLegacy"/>), planned when the model's table does not exist and the old table
-    /// does: transfer to the module's schema, rename to the model slug, rename the system columns and the mapped field columns that exist
-    /// (<paramref name="oldColumns"/>). Every name is checked and bracketed or quoted.
-    /// </summary>
-    /// <remarks>
-    /// <paramref name="transferred"/> is a table already in the module's schema under its old name (a move that stopped after its transfer, before the move ran
-    /// as one transaction): only the renames are planned. <paramref name="replaceEmpty"/> is a model table that exists but is empty (made over such a half
-    /// move): it is dropped first, and only when it has no row (the statement refuses otherwise, so the move as a whole fails and nothing is lost). The applier
-    /// runs the move in one transaction.
-    /// </remarks>
+    /// <summary>The move of the record table a model was converted from (<see cref="ModelLegacy"/>), planned when the model's table does not exist and the old
+    /// table does.</summary>
     public static IReadOnlyList<SchemaChange> Move(ModelTable model, IReadOnlyCollection<string> oldColumns, bool transferred = false,
         bool replaceEmpty = false)
     {
@@ -46,8 +37,6 @@ public static partial class ModelSchemaPlanner
         return changes;
     }
 
-    /// <summary>The index of the record keys names its column in its filter, and SQL Server renames no such column: it goes first, and the plan of the model
-    /// makes its own.</summary>
     private static SchemaChange FreeRecordKey(ModelTable model, ModelLegacy legacy)
     {
         var target = ModelSql.Table(model.Module, model.Slug);
@@ -58,11 +47,9 @@ public static partial class ModelSchemaPlanner
     /// <summary>The name a record table has in the module's schema after its transfer and before its rename, <c>[module].[old_name]</c>.</summary>
     public static string TransferredName(string module, ModelLegacy legacy) => ModelSql.Name(module) + ".[" + ModelLegacy.TableName(legacy.RecordType) + "]";
 
-    /// <summary>
-    /// the column renames a moved table still lacks: a system or mapped column that still has its old name while the slug is missing (a rename that failed or
-    /// did not run). Planned before the columns the model adds, so a field slug is never added empty next to the column that holds its data. A change of case
-    /// only (Id to id) is not needed again.
-    /// </summary>
+    /// <summary>The column renames a moved table still lacks: a system or mapped column that still has its old name while the slug is missing (a rename that
+    /// failed or did not run). Planned before the columns the model adds, so a field slug is never added empty next to the column that holds its
+    /// data.</summary>
     public static IReadOnlyList<SchemaChange> Resume(ModelTable model, ExistingTable existing)
     {
         if (model.Legacy is not { } legacy) return [];
@@ -76,11 +63,9 @@ public static partial class ModelSchemaPlanner
             .ToList();
     }
 
-    /// <summary>
-    /// each choice field takes the lower-case value of the value list row its old column pointed to (rows still empty only, so it is safe to run again). With
-    /// <paramref name="existing"/>, only the fills whose old column the table still has; the applier tells a fill that failed as a problem, so the next start
-    /// runs it again and it is not lost.
-    /// </summary>
+    /// <summary>Each choice field takes the lower-case value of the value list row its old column pointed to (rows still empty only, so it is safe to run
+    /// again). With <paramref name="existing"/>, only the fills whose old column the table still has; the applier tells a fill that failed as a problem, so the
+    /// next start runs it again and it is not lost.</summary>
     public static IReadOnlyList<SchemaChange> FillChoices(ModelTable model, ExistingTable? existing = null)
     {
         if (model.Legacy is null) return [];

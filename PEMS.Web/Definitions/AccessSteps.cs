@@ -10,20 +10,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the access-control decision and the access event as steps of action.steps, so an action made of record steps keeps what the `guard` of operation.invoke
-// gives an action that calls a service.
-//   { "handler": "access.check", "parameters": { "resource": "Shop", "action": "Approve", "mode": "strict", "sod": { "fa": "...", "en": "..." }, "denied": {
-//   "fa": "...", "en": "..." } },
-//     "values": { "resourceId": "field:id" } }
-//   { "handler": "access.record", "parameters": { "resource": "Shop", "action": "Edit", "reason": "Edited the order" }, "values": { "resourceId":
-//   "step:order.id" } }
-// access.check asks IAccessControlService.AuthorizeAsync for the signed-in user (permission, scope, policy and separation of duties; the service writes its own
-// audit row). mode "sod" (default) stops only a separation-of-duties refusal; mode "strict" stops everything except an explicit allow, and a user who cannot be
-// identified. `sod` and `denied` are the two refusal texts (defaults: the texts of the guard). Without a resourceId the decision is about the resource as a
-// whole (a create).
-// access.record writes one Allow event of the signed-in user for the record: the row a separation-of-duties policy reads later (who created it, who edited it).
-// A user who cannot be identified writes nothing (the event could not be attributed). resource, action and reason are data of the definition; the engine names
-// no module.
+// The access-control decision and the access event as steps of action.steps, so an action made of record steps keeps what the `guard` of operation.invoke gives
+// an action that calls a service.
 
 /// <summary>The shared parts of the two access steps.</summary>
 internal static class AccessSteps

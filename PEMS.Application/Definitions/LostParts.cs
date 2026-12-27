@@ -3,11 +3,9 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// What a container shows and the program loses: a form field the user fills in and no step of its action reads (the form says "saved"), and a part of a page
-/// in a region its layout does not have (the page stays empty there). Said at validate and publish; what is lost today too is not named, so a
-/// stored definition is never refused for it. tools/unify/lost_parts.py holds the same rules.
-/// </summary>
+/// <summary>What a container shows and the program loses: a form field the user fills in and no step of its action reads (the form says "saved"), and a part of
+/// a page in a region its layout does not have (the page stays empty there). Said at validate and publish; what is lost today too is not named, so a stored
+/// definition is never refused for it. tools/unify/lost_parts.py holds the same rules.</summary>
 public static partial class LostParts
 {
     private const string Name = "name", Handler = "handler", Run = "action.run";

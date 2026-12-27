@@ -6,13 +6,9 @@ using PEMS.Persistence.Seed;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the parts of <see cref="DefinitionInstall"/> in their one order: the definitions, then what follows from them. Whatever a new version needs in the database
-/// besides its schema is a part here or an applier a part runs; nothing else writes definitions or what follows from them at start.
-/// </summary>
+/// <summary>The parts of <see cref="DefinitionInstall"/> in their one order: the definitions, then what follows from them.</summary>
 public static class InstallParts
 {
-    /// <summary>The settings the parts read; a changed one installs again.</summary>
     private static readonly string[] Settings = [RecordReferenceDataApplier.SamplesSetting, ModuleSwitch.SettingPrefix.TrimEnd(':')];
 
     public static IServiceCollection AddPemsInstall(this IServiceCollection services, IConfiguration configuration)
@@ -29,8 +25,7 @@ public static class InstallParts
         // the definitions that ship with the product go into the definition tables (System origin); the engines read the database only
         new("definitions", async (services,
             ct) => InstallPartResult.Done(SystemDefinitionSeeder.Describe(await SystemDefinitionSeeder.SeedAsync(services, ct: ct)))),
-        // ADR-0017: the record and model tables, the permission sets, the lists with a record type or model, the workflows and the help articles; a publish of
-        // those kinds runs the same
+        // the model tables, the permission sets, the lists with a model, the workflows and the help articles; a publish of those kinds runs the same
         new("module data", async (services, ct) => new(null, await ModuleDataAppliers.ApplyAsync(services, ct))),
         // the matrix rows, named actions and user roles as grants and role assignments, which the access decision reads
         new("access", async (services, _) => { await AccessControlSeeder.SeedFromLegacyAsync(services); return InstallPartResult.Done(); }),
@@ -42,7 +37,6 @@ public static class InstallParts
         new("base", async (services, ct) => new(null, await MissingAsync(services, ct))),
     ];
 
-    /// <summary>One line for each thing of the base that is not there: the models of the admin module, the grants of the roles, the sidebar.</summary>
     private static async Task<IReadOnlyList<string>> MissingAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<PEMSDbContext>();

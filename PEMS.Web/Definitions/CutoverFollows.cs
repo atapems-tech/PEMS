@@ -4,14 +4,8 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 // `legacy.follows` of a flow beside a record: the record and its review rows say where the approval stands, not the old run, for a record whose approval went
-// on without the run.
-//   "follows": { "where": { "state": "under-review" },
-//                "votes": { "recordType": "shop.review", "match": "order", "voter": "unit", "voters": { "Money": "Finance", "Law": "Legal" }, "decision":
-//                "decision", "approve": "Approved", "reject": "Rejected", "at": "date" } }
-// A record that fits `where` runs after the move, with or without an old run: `voters` are the roles that vote in the first status, each with the decision its
-// review row holds (any other text, or no
-// row: still open), and when the votes decide, the record stands where they lead. A run that is past the vote stays where it is. For a record that does not
-// fit, a run that is still open ends (the status `cancelled` of the block), so nobody keeps a task that leads nowhere.
+// on without the run. For a record that does not fit, a run that is still open ends (the status `cancelled` of the block), so nobody keeps a task that leads
+// nowhere.
 
 /// <summary>The parsed <c>legacy.follows</c> (see the file comment).</summary>
 public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, string RecordType, string Match, string Voter,
@@ -28,7 +22,6 @@ public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, s
             Name("reject"), Str(votes["at"]));
     }
 
-    /// <summary>What is wrong with the block for <paramref name="flow"/>.</summary>
     public IEnumerable<DefinitionFieldError> Problems(ModelFlow flow, string? cancelled)
     {
         DefinitionFieldError Missing(string at, string text) => new("/legacy/follows" + at, "required", "Def_Err_Required", text);
@@ -39,7 +32,6 @@ public sealed record CutoverFollows(IReadOnlyDictionary<string, string> Where, s
         if (cancelled is null) yield return Missing("", "legacy.cancelled is the status of a run the record has left behind.");
     }
 
-    /// <summary>Whether the approval of <paramref name="record"/> runs.</summary>
     public bool Runs(IReadOnlyDictionary<string, object?> record) => Where.All(w => record.GetValueOrDefault(w.Key) as string == w.Value);
 
     /// <summary>The votes of the first status, by the review rows of the record.</summary>

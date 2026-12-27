@@ -7,13 +7,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>notification.read</c> (a step): the reader's own unread notifications about one record become read, as when the reader opens the record itself.
-/// <c>{ "handler": "notification.read", "parameters": { "relatedType": "Letter" }, "values": { "id": "field:id" } }</c>. It touches only notifications of the
-/// signed-in user, so it has no right of its own. <c>relatedType</c> may be a list of kinds; <c>"resolve": true</c> marks the notifications as done instead,
-/// those of the user of the employee in the value <c>employee</c> (a step after the work they ask for was written; without the value, those of the signed-in
-/// user).
-/// </summary>
+/// <summary><c>notification.read</c> (a step): the reader's own unread notifications about one record become read, as when the reader opens the record itself.
+/// It touches only notifications of the signed-in user, so it has no right of its own.</summary>
 public sealed class NotificationReadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "notification.read";
@@ -27,7 +22,6 @@ public sealed class NotificationReadAction(IServiceScopeFactory scopes) : Defini
         errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.read");
     }
 
-    /// <summary>The kinds of <c>relatedType</c>: one text, or a list.</summary>
     public static List<string> Kinds(JsonObject? parameters)
         => Str(parameters?["relatedType"]) is { } one ? [one] : parameters?["relatedType"] is JsonArray list ? EntityJson.Names(list).ToList() : [];
 

@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>One finding of an impact check: <c>Severity</c> is <c>safe</c>, <c>warning</c> or <c>blocked</c>; <c>Path</c> points into the payload or names the
-/// missing target; <c>MessageFa</c> is the message in Persian when the finding has one .</summary>
+/// missing target.</summary>
 public sealed record ImpactItem(string Severity, string Path, string Message, string? MessageFa = null);
 
 /// <summary>The verdict of a precheck: <c>allowed</c>, <c>warnings</c> (listed, the caller may go on) or <c>blocked</c> (reasons listed, nothing
@@ -30,48 +30,37 @@ public sealed record DefinitionTarget(string Kind, string Key, string Role, bool
 /// <summary>A published definition that points at another one: <c>Kind</c> and <c>Key</c> of the user, and the <c>Role</c> of the reference.</summary>
 public sealed record DefinitionUsage(string Kind, string Key, string Role);
 
-/// <summary>
-/// The impact of a change to a definition: references must exist and be published, a newer payload must keep what stored data needs, a retired version may be
-/// published again only if it passes the same check against today's definitions. Read-only: nothing is changed by asking.
-/// </summary>
+/// <summary>The impact of a change to a definition: references must exist and be published, a newer payload must keep what stored data needs, a retired version
+/// may be published again only if it passes the same check against today's definitions.</summary>
 public interface IDefinitionImpact
 {
     /// <summary>Who uses this definition: the published definitions whose published version points at <paramref name="kind"/>/<paramref name="key"/>.</summary>
     Task<IReadOnlyList<DefinitionUsage>> UsedByAsync(string kind, string key, CancellationToken ct = default);
 
-    /// <summary>What the published version of the definition points at, with whether each target exists and is published .</summary>
+    /// <summary>What the published version of the definition points at, with whether each target exists and is published.</summary>
     Task<IReadOnlyList<DefinitionTarget>> ReferencesAsync(int id, CancellationToken ct = default);
 
     /// <summary>The check before publishing the open draft: its references and its changes against the published version.</summary>
     Task<ImpactReport> PrecheckPublishAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// the same check for a draft that is published together with others (a change set): what any of <paramref name="drafts"/> gives counts as there, what one
-    /// of them removed counts as missing. The default: the draft alone.
-    /// </summary>
+    /// <summary>The same check for a draft that is published together with others (a change set): what any of <paramref name="drafts"/> gives counts as there,
+    /// what one of them removed counts as missing.</summary>
     Task<ImpactReport> PrecheckPublishAsync(int id, DraftedDefinitions drafts, CancellationToken ct = default) => PrecheckPublishAsync(id, ct);
 
-    /// <summary>The open drafts of the given definitions as one set, for the check above (a definition without a draft is left out). The default:
-    /// none.</summary>
+    /// <summary>The open drafts of the given definitions as one set, for the check above (a definition without a draft is left out).</summary>
     Task<DraftedDefinitions> DraftsOfAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default) => Task.FromResult(DraftedDefinitions.None);
 
     /// <summary>The check before publishing a retired version again: its references against today's definitions and its changes against the published
     /// version.</summary>
     Task<ImpactReport> PrecheckRollbackAsync(int id, int toVersion, CancellationToken ct = default);
 
-    /// <summary>
-    /// the same check for one old definition a stored container holds, when only it goes back to what <paramref name="toVersion"/> of its container holds
-    /// (<see cref="IDefinitionService.RollbackHeldAsync"/>): what its own document needs and changes. The default refuses.
-    /// </summary>
+    /// <summary>The same check for one old definition a stored container holds, when only it goes back to what <paramref name="toVersion"/> of its container
+    /// holds (<see cref="IDefinitionService.RollbackHeldAsync"/>).</summary>
     Task<ImpactReport> PrecheckHeldRollbackAsync(HeldDefinition held, int toVersion, CancellationToken ct = default)
         => Task.FromResult(ImpactReport.From([new ImpactItem("blocked", "/", "This definition cannot be rolled back on its own.")]));
 }
 
-/// <summary>
-/// The compatibility rules between two payloads of one kind: a form field that disappears is a data loss (stored values have no place), a field that changes
-/// its type or becomes required is breaking, a property of another kind that disappears is breaking, everything else is safe. A model tells in plain words what
-/// becomes of the values of a field whose type changed. Pure: JSON in, findings out, so every kind gets the rule without its own code.
-/// </summary>
+/// <summary>The compatibility rules between two payloads of one kind. Pure: JSON in, findings out, so every kind gets the rule without its own code.</summary>
 public static class DefinitionCompatibility
 {
     public static IReadOnlyList<ImpactItem> Analyze(string kind, string fromJson, string toJson)
@@ -111,8 +100,6 @@ public static class DefinitionCompatibility
 
     private static ImpactItem Warning(string path, (string En, string Fa) text) => new("warning", path, text.En, text.Fa);
 
-    /// <summary>The fields of a model whose type changed (<c>changed</c>, or without it: the column stays as it was), and new fields of a table the model only
-    /// reads.</summary>
     private static IEnumerable<ImpactItem> OfFields(JsonObject from, JsonObject to)
     {
         var (before, after) = (ByName(from["fields"] as JsonArray ?? [], "slug"), ByName(to["fields"] as JsonArray ?? [], "slug"));
@@ -150,12 +137,8 @@ public static class DefinitionCompatibility
     }
 }
 
-/// <summary>
-/// The two-person publish rule: a protected definition is published by a person other than the one who made the draft, so a critical page never changes by one
-/// person alone. Protected definitions are the setting <c>Definitions:ProtectedDefinitions</c>: a comma separated list of <c>kind:key</c> or <c>kind:*</c>
-/// (every definition of a kind). The rule is enforced by the REST publish and by the workbench alike; the permission to publish (Definitions.Approve) is still
-/// needed. Pure.
-/// </summary>
+/// <summary>The two-person publish rule: a protected definition is published by a person other than the one who made the draft, so a critical page never
+/// changes by one person alone. Pure.</summary>
 public static class TwoPersonPublish
 {
     public static bool IsProtected(string? setting, string kind, string key)
@@ -171,12 +154,8 @@ public static class TwoPersonPublish
     public const string Message = "This definition is protected: another person with the permission to publish must publish it, not the person who made the "
         + "draft.";
 
-    /// <summary>
-    /// the protected definition (<c>kind key</c>) that keeps <paramref name="publisher"/> from publishing the open draft of <paramref name="id"/>, or null. A
-    /// container holds many old definitions, so besides the row itself every definition the draft changes, adds or removes in it is tested by its old kind and
-    /// key, as before the containers; a protected one the draft does not touch is no reason. <paramref name="membersOnly"/>: a change set, where a module,
-    /// model, screen or workflow itself has no two-person rule (its administrator may publish an own edit).
-    /// </summary>
+    /// <summary>The protected definition (<c>kind key</c>) that keeps <paramref name="publisher"/> from publishing the open draft of <paramref name="id"/>, or
+    /// null.</summary>
     public static async Task<string?> WaitsForAsync(IDefinitionService definitions, string? setting, int id, string publisher, bool membersOnly = false,
         CancellationToken ct = default)
     {

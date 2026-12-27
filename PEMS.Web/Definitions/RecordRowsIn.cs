@@ -4,14 +4,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// a where part that keeps the rows whose field holds a value of another model's rows:
-//   "contract": { "inRows": { "model": "shop.order", "take": "contract", "where": { "customer.region": "param:region?", "is-active": true } } }
-// is: contract IN (SELECT contract FROM the orders the inner where keeps). "take" is the field of the other model that is compared (its id when left out). The
-// inner where is the whole where grammar over the other model: paths through a lookup, request parameters, "$or", "exists" and an "inRows" of its own (at most
-// 4 deep), so a figure may follow a chain of records (the invoices of the contracts of the orders of one region). It stands wherever a field condition stands:
-// at the top level, on a path, inside "$or" and in the where of a measure. As a path does, it filters and shows nothing of the other model, so the rows of that
-// model are not held against the reader's row access; the rows that are read still are. The other model is looked up in RecordWhere.PrepareAsync. A where that
-// was not prepared, an unknown model or an unknown field keeps no row or is refused: the part never widens a read.
+// A where part that keeps the rows whose field holds a value of another model's rows: "contract": { "inRows": { "model": "shop.order", "take": "contract",
+// "where": { "customer.region": "param:region?", "is-active": true } } } is. The inner where is the whole where grammar over the other model.
 public static class RecordRowsIn
 {
     public const string Key = "inRows";
@@ -23,7 +17,6 @@ public static class RecordRowsIn
     /// no row).</summary>
     internal sealed record Rows(RecordFilter Filter, RecordType Type, JsonObject? Where, string Take, bool None);
 
-    /// <summary>The shape of the operand of <see cref="Key"/> as a definition writes it.</summary>
     public static bool IsShape(JsonNode? operand) => IsShape(operand, 1);
 
     private static bool IsShape(JsonNode? operand, int depth)
@@ -43,11 +36,8 @@ public static class RecordRowsIn
         }
     }
 
-    /// <summary>
-    /// The where with each entry of this part looked up: its model, and its own where prepared by the same rules with the same request
-    /// (<paramref name="parameter"/>). The result is kept on
-    /// <paramref name="filter"/> and the entry leaves the where as its place there. Before the parameters are bound, since the inner where binds its own.
-    /// </summary>
+    /// <summary>The where with each entry of this part looked up: its model, and its own where prepared by the same rules with the same request
+    /// (<paramref name="parameter"/>).</summary>
     internal static async Task<JsonObject> ResolveAsync(IServiceProvider services, RecordFilter filter, JsonObject where, Func<string, string?>? parameter,
         CancellationToken ct)
         => !Nested(where).Any() ? where : (JsonObject)(await WalkAsync(services, filter, where, parameter, ct))!;
@@ -83,7 +73,7 @@ public static class RecordRowsIn
         return new JsonObject { [Slot] = filter.RowsIn.Count - 1 };
     }
 
-    /// <summary>Adds the condition of an entry of this part; false for any other entry. An entry that was not looked up keeps no row.</summary>
+    /// <summary>Adds the condition of an entry of this part; false for any other entry.</summary>
     internal static bool Add(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
     {
         if (value is not JsonObject { Count: 1 } entry || !entry.ContainsKey(Key)) return false;

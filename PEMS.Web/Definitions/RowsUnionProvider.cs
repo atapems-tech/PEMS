@@ -5,18 +5,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// the rows of several grid data sources as one list (a lookup that finds a thing kept in more than one model).
-//
-//   { "kind": "grid", "provider": "rows-union", "parameters": { "sources": ["parts-approved", "parts-stock"], "pass": ["q"], "distinct": "partNumber", "limit":
-//   20 } }
-//
-// Each source is asked as the signed-in user, with its own permission, gate, row access and filters; a source the user may not read, or one that refuses the
-// request, gives no rows.
-// pass: the request parameters handed on to every source (as they came: "q", or the filter "f.q"). The rows come in the order of the sources. distinct: a
-// column; a later row whose value of it (case and outer spaces left out) was already given is left out. limit: the most rows of the answer and of each source
-// (50 when left out).
-// require: request parameters that must hold a text of at least min characters (1 when left out), else the answer has no row (a search box that reads nothing
-// until something is typed).
+// The rows of several grid data sources as one list (a lookup that finds a thing kept in more than one model). The rows come in the order of the sources.
+// distinct: a column; a later row whose value of it (case and outer spaces left out) was already given is left out. limit.
 public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const int MaxSources = 16, MaxPass = 10, DefaultLimit = 50, MaxLimit = 500;
@@ -42,7 +32,6 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         RowsUnionList.Check(parameters, errors);   // "sort": the whole list, sorted and paged as a grid
     }
 
-    /// <summary>The names of a list parameter (it arrives as JSON text).</summary>
     public static IReadOnlyList<string> Names(string? json)
     {
         try { return json is null ? [] : (JsonNode.Parse(json) as JsonArray ?? []).Select(Str).OfType<string>().ToList(); }
@@ -103,7 +92,6 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         return (rows, rows.Count);
     }
 
-    /// <summary>The union as a whole list (see <see cref="RowsUnionList"/>).</summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> WholeAsync(GridDataRequest request, IReadOnlyList<KeyValuePair<string, string?>> passed,
         IReadOnlyList<string> sort, CancellationToken ct)
     {

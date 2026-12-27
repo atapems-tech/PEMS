@@ -4,24 +4,13 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-// a part of a record where that holds only while the request asks for it. A list page with an on/off filter ("only the rows that ...") names the conditions
-// of the filter once, and the read applies them when the request's parameter has the asked value:
-//   "$when": [ { "param": "lowOnly", "where": { "exists": { ... } } },                      applied when the parameter is "true" (the default value asked)
-//              { "param": "scope", "equals": "mine", "where": { "owner": "$userEmployee" } },
-//              { "without": "Order.ViewAll", "where": { "$or": [ { "group": "$userDepartment" }, { "group": null } ] } } ]
-// beside "equals", "not": ["all", "trash"] (the parameter is none of these values; also when the request gives none) and "given": true (any value) or false
-// (the request gives none).
-// "without": a permission; the inner where narrows the read for a user who does not hold it (also for a read without a user). "with": it narrows the read of a
-// user who holds it. A right may stand beside a param; the entry then holds when both do.
-// 1 to 30 entries; the inner where is the where grammar without "$when" and without "byParam". Entries that name the same field or part are joined ("$all"):
-// none replaces another. The parameter is read as "param:" is (the grid filter f.name or the query value). Only at the top level of a where.
+// A part of a record where that holds only while the request asks for it.
 public static class RecordWhereWhen
 {
     public const string Key = "$when";
     public const string Without = "without", With = "with";
     public const int Max = 30;
     private const string DefaultValue = "true";
-
 
     /// <summary>The shape of the entry: see the head of the file.</summary>
     public static bool Shape(JsonNode? node)
@@ -62,8 +51,6 @@ public static class RecordWhereWhen
         return held;
     }
 
-    /// <summary>Whether the entry holds for the value the request gives: any (<c>given</c>), none of <c>not</c>, or the one of <c>equals</c> ("true" when left
-    /// out).</summary>
     private static bool Asked(JsonObject entry, string? asked)
         => entry["given"] is JsonValue given ? given.GetValue<bool>() != string.IsNullOrEmpty(asked)
             : entry["not"] is JsonArray not ? !not.Any(v => string.Equals(asked, Str(v), StringComparison.OrdinalIgnoreCase))
@@ -85,7 +72,7 @@ public static class RecordWhereWhen
             if (entry["where"] is not JsonObject inner) continue;
             if (inner.Any(p => applied.ContainsKey(p.Key)))
             {
-                // bound here: an optional parameter without a value drops its own condition only, never the whole list of groups; a missing required one stays,
+                // Bound here: an optional parameter without a value drops its own condition only, never the whole list of groups; a missing required one stays,
                 // and the read then keeps no row
                 var bound = WhereWords.BindParams(inner, parameter ?? (_ => null)) ?? inner;
                 if (bound.Count > 0) joined.Add(bound.DeepClone());

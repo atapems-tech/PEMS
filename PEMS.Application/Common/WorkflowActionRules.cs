@@ -2,11 +2,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Application.Common;
 
-/// <summary>
-/// B15: تنها محل تعریف «کدام اقدام/وضعیت دلیل الزامی دارد». قبلاً هر ماژول (Work Request، Work Order، مسیر Legacy و کنترلرها) جداگانه و ناسازگار تصمیم می‌گرفت
-/// (دلیل «اختیاری» بود و رد/لغو/توقف بی‌دلیل ثبت می‌شد). حالا WorkOrderLifecycleService (هم مسیر گردش‌کار، هم Legacy) از همین قاعده استفاده می‌کنند.
-/// دلیل در WorkflowHistory (Comment) و در تاریخچه‌ی وضعیت کسب‌وکاری (Reason) ذخیره می‌شود.
-/// </summary>
+/// <summary>تنها محل تعریف «کدام اقدام/وضعیت دلیل الزامی دارد».</summary>
 public static class WorkflowActionRules
 {
     private static readonly HashSet<string> ReasonActions = new(StringComparer.Ordinal) { "Reject", "Cancel", "Hold", "Return" };
@@ -14,11 +10,9 @@ public static class WorkflowActionRules
     /// <summary>اقدام گردش‌کار (Reject/Cancel/Hold/Return) دلیل الزامی دارد.</summary>
     public static bool ActionRequiresReason(string? actionType) => actionType != null && ReasonActions.Contains(actionType);
 
-    /// <summary>null = معتبر. در غیر این صورت پیام مشخص بومی‌شده.</summary>
     public static string? ValidateAction(string? actionType, string? reason)
         => ActionRequiresReason(actionType) && string.IsNullOrWhiteSpace(reason)
             ? EngineWords.Say(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa", "workflowReason." + actionType) : null;
 
-    /// <summary>دلیل تمیزشده برای ذخیره (Trim؛ تهی → null).</summary>
     public static string? Normalize(string? reason) => string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
 }

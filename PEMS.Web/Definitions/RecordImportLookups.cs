@@ -5,12 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the lookup columns of record.import. A sheet names a row of a list by its code, its name or one of its aliases; the field keeps the id of that row:
-//   "columns": ["asset", "kind", "-", "note"], "key": "asset", "existing": "fill",
-//   "lookups": { "asset": { "name": "TagNumber" }, "department": { "code": "Code", "name": "Name", "aliases": "OtherNames" } }
-// The list is the target of the lookup field, read as the staged import reads it (StagedImportStageAction.LookupsAsync). Only an exact match of one active row
-// counts (without case and double spaces): a text that fits no row or several rows is a problem of its line, nothing is guessed. A lookup may be the key: the
-// held row is then found by the id. "-" is a column that is not read.
+// The lookup columns of record.import.
 public static class RecordImportLookups
 {
     /// <summary>The name of a column of the sheet that is not read.</summary>
@@ -40,7 +35,7 @@ public static class RecordImportLookups
         return (lists ?? new(StringComparer.Ordinal), refusal);
     }
 
-    /// <summary>The cells with the id in place of the text of each lookup column, or what is wrong with the line. An empty cell stays empty. Pure.</summary>
+    /// <summary>The cells with the id in place of the text of each lookup column, or what is wrong with the line. Pure.</summary>
     public static (string[] Cells, TranslatableText? Problem) Resolve(IReadOnlyList<string> columns, string[] cells,
         IReadOnlyDictionary<string, IReadOnlyList<StagedImportClassifier.LookupCandidate>> lists)
     {

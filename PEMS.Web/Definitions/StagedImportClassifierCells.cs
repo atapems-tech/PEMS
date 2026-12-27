@@ -3,11 +3,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The cells of a row with the names the messages give them.</summary>
 public static partial class StagedImportClassifier
 {
-    /// <summary>
-    /// The texts of one row or child as values of its record type: a field takes the converted text, a lookup field the row its text finds
-    /// (<paramref name="pool"/> is the prefix of its candidates), or the text the commit creates a row for (<see cref="Creates"/>). <paramref name="label"/>
-    /// gives the name of a field in a message: its path, and what a reader of each language sees.
-    /// </summary>
+    /// <summary>The texts of one row or child as values of its model.</summary>
     private sealed class Cells(IReadOnlyList<LookupSpec> lookups, IReadOnlySet<string> lenient, Data data, List<Message> messages, string pool,
         Func<string, FieldName> label)
     {
@@ -39,12 +35,7 @@ public static partial class StagedImportClassifier
         public void Missing(string name)
             => messages.Say(label(name).Path, "required", Levels.Error, EngineText("stagedImport.required", Msg(label(name).En, label(name).Fa)));
 
-        /// <summary>
-        /// the lookups by text, in declaration order (a lookup within a parent comes after it). A text matches the pool of its field by the spec's ways in
-        /// order: one hit is its id, several are ambiguous (an error), none is <c>missing</c> (error, warn, or <c>create</c>: the text is kept for the commit
-        /// to create a row). <c>whenBlank</c> is the text used when the cell is empty (with a warning), <c>else: first</c> takes the first active row when
-        /// there is no text or no hit.
-        /// </summary>
+        /// <summary>The lookups by text, in declaration order (a lookup within a parent comes after it).</summary>
         public void Resolve()
         {
             foreach (var spec in lookups) Resolve(spec);
@@ -78,8 +69,6 @@ public static partial class StagedImportClassifier
             else Fail(Outcomes.Unresolved, spec, "not-found", EngineText("stagedImport.valueNotFound", Msg(shown.En, shown.Fa), text));
         }
 
-        /// <summary>The rows the text finds by the first way that finds any; null when the parent the lookup depends on is not known (it is reported for the
-        /// parent).</summary>
         private List<LookupCandidate>? Hits(LookupSpec spec, List<LookupCandidate> rows, string text)
         {
             if (spec.Within is { } within)

@@ -11,8 +11,7 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary><c>Designer.TypeChange</c>; see <see cref="IFieldTypeChanges"/>. It counts with the very SQL the change fills the new column with
-/// (<see cref="FieldRetype.Values"/>).</summary>
+/// <summary><c>Designer.TypeChange</c>; see <see cref="IFieldTypeChanges"/>.</summary>
 public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionStore store,
     IDefinitionImpact impact, ICurrentUserService user) : IFieldTypeChanges
 {
@@ -45,7 +44,6 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
         catch (DbException ex) { return [answer with { Problem = ex.Message }]; }
     }
 
-    /// <summary>Whether the user may read the field in every record of the model: only then the values that do not fit are shown.</summary>
     private async Task<bool> SeesEveryValueAsync(string key, string field)
         => await new RecordTypeRegistry(store).GetAsync(key, CancellationToken.None) is { } records && records.Field(field) is { ReadRoles: null }
             && await RecordAccess.CanReadAsync(services, records, user.Roles, CancellationToken.None)
@@ -68,8 +66,6 @@ public sealed class FieldTypeChanges(IServiceProvider services, PEMSDbContext db
         return answer with { Rows = Count("rows"), Fitting = Count("fitting"), NotFitting = Count("left"), Samples = samples, Problem = problem };
     }
 
-    /// <summary>The places that name the field, in the model itself and in the published definitions that point at it: a property or a text that has its slug
-    /// as a word, titles left out.</summary>
     private async Task<IReadOnlyList<string>> PlacesAsync(string key, JsonObject model, string field)
     {
         var places = new List<string>();

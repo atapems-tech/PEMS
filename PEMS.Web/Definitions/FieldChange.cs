@@ -3,12 +3,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// what a published field was before its type changed and what becomes of its values, one entry of <c>storage.changed</c>:
-/// <c>{ "due": { "from": "text", "values": "convert" } }</c>. <c>from</c> is the old field type (<see cref="Type"/>), or, for a field that was a column of an
-/// adopted table, its old entry of <c>adopt.columns</c> (<see cref="Column"/>), so a value map or a reference is read as it always was, and <c>type</c> names
-/// its old type. Without an entry a column is never made anew; the schema only tells the difference.
-/// </summary>
+/// <summary>What a published field was before its type changed and what becomes of its values, one entry of <c>storage.changed</c>: <c>{ "due": { "from":
+/// "text", "values": "convert" } }</c>. <c>from</c> is the old field type (<see cref="Type"/>), or, for a field that was a column of an adopted table, its old
+/// entry of <c>adopt.columns</c> (<see cref="Column"/>), so a value map or a reference is read as it always was, and <c>type</c> names its old type.</summary>
 public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
 {
     public const string Property = "changed", ConvertValues = "convert", EmptyValues = "empty";
@@ -45,7 +42,6 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
         return now is null || ReferenceEquals(before, root["adopt"]) ? now : now with { Earlier = ModelAdoption.Parse(before) };
     }
 
-    /// <summary>The definition check of <c>changed</c>.</summary>
     public static void Validate(JsonObject root, IReadOnlyCollection<string> fields, List<DefinitionFieldError> errors)
     {
         if (root[Property] is not { } node) return;
@@ -77,11 +73,8 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
         }
     }
 
-    /// <summary>
-    /// What the undo of a change set adds to the model <paramref name="before"/> the set, given the model <paramref name="mine"/> it published: a field whose
-    /// type the set changed changes back as a change of its own, so what was entered since is taken over and what did not fit comes back from the archive
-    /// (<see cref="FieldRetype"/>); a field that left its old column stays out of it. True when something was added. Pure.
-    /// </summary>
+    /// <summary>What the undo of a change set adds to the model <paramref name="before"/> the set, given the model <paramref name="mine"/> it published. True
+    /// when something was added. Pure.</summary>
     public static bool Undo(JsonObject before, JsonObject mine)
     {
         static JsonObject Storage(JsonObject model)

@@ -6,22 +6,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
-// the cut-over of the approvals of the old workflow tables to a flow. The flow's `legacy` block says which they were: the object types their instances were
-// bound to, the module and context of the old workflow (left out: every instance of the types), the status of each old stage by its key or name, and the ends:
-//   "legacy": { "recordType": "<old record type>" (or "objectTypes": [..]), "module": "..", "context": "..", "stages": { "<stage>": "<status>" }, "completed":
-//   "..", "rejected": "..", "returned": "..", "cancelled": "..",
-//     "permissions": ["<a permission the old steps asked for and the delivered ones leave to their roles>"],
-//     "keepsStatus": true (the record had this approval in its own status already: only the history moves),
-//     "follows": the record and its review rows say where the approval stands (CutoverFollows) }
-// A block with `entity` is an EF entity flow (E2 IC1), cut over by its own check and step: both here skip it.
-// Each record's new status is decided by its newest instance first (running: its stage; else the instance's end), then by the stored value (Map 1: business
-// status, stage name cut to 100 or stage key of every version's stage rows), and a never-started record gets the initial status (ruling 1: on a responsible
-// initial status it is started as record.create starts it). Anything no map knows is reported and left unchanged, and the cut-over is marked incomplete. The
-// history of every instance is carried over (Map 2; ruling 2: only an old Start row is a start row, every other row keeps its old action and is marked legacy);
-// a running instance's open stage becomes an open task with its candidate snapshot and its votes unchanged, then the instance and its pending stages are
-// Migrated (a Migrate row). A flow beside a record (FlowPlace) writes no status: a record that never ran is left out, and a run that ended leaves the task of
-// its end. One run per flow, all in one transaction, recorded in [admin].[schema-ledger] (change flow-cut-over), so a second start changes nothing. What an
-// installation changed in the old workflow itself is first written into the flow (LegacyFlowChanges).
+// The cut-over of the approvals of the old workflow tables to a flow. The flow's `legacy` block says which they were: the object types their instances were
+// bound to, the module and context of the old workflow (left out: every instance of the types), the status of each old stage by its key or name, and the ends.
 
 /// <summary>The <c>legacy</c> block of a flow cut over from the old workflow tables.</summary>
 public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyDictionary<string, string> Stages, string? Completed, string? Rejected,
@@ -33,17 +19,13 @@ public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyD
     /// <summary>The permissions of the old workflow the delivered steps give to their roles alone.</summary>
     public IReadOnlyList<string> Permissions { get; init; } = [];
 
-    /// <summary>
-    /// <c>"keepsStatus": true</c>: the record carried this approval in its own status already, beside the old run. Only the history moves: the status is not
-    /// written, and a run that is still open goes on in the record.
-    /// </summary>
+    /// <summary><c>"keepsStatus": true</c>: the record carried this approval in its own status already, beside the old run.</summary>
     public bool KeepsStatus { get; init; }
 
     /// <summary>The record and its review rows say where the approval stands, not the old run; null for every other flow.</summary>
     public CutoverFollows? Follows { get; init; }
 
-    /// <summary>The block of a flow root: null when there is none, or for a block with <c>entity</c> (an EF entity flow, E2 IC1, left to its own
-    /// cut-over).</summary>
+    /// <summary>The block of a flow root: null when there is none, or for a block with <c>entity</c> (an EF entity flow left to its own cut-over).</summary>
     public static CutoverLegacy? Of(JsonNode? root)
     {
         if (root?["legacy"] is not JsonObject legacy || legacy.ContainsKey("entity")) return null;
@@ -96,14 +78,12 @@ public sealed class CutoverReport(string model)
             + $"open tasks, {Closed} instances migrated, {Unknown.Count} unknown");
 }
 
-/// <summary>What the cut-over writes on the model side, so that <see cref="ModelFlowCutoverRun.RunAsync"/> is tested over a fake (the old tables are read
-/// through EF).</summary>
+/// <summary>What the cut-over writes on the model side, so that <see cref="ModelFlowCutoverRun.RunAsync"/> is tested over a fake.</summary>
 public interface ICutoverTarget
 {
     /// <summary>Whether this model's cut-over already ran (its ledger row).</summary>
     Task<bool> DoneAsync(CancellationToken ct);
 
-    /// <summary>Every row of the model, as name to value.</summary>
     Task<IReadOnlyList<Dictionary<string, object?>>> RecordsAsync(CancellationToken ct);
 
     Task SetStatusAsync(int id, string status, CancellationToken ct);
@@ -113,7 +93,6 @@ public interface ICutoverTarget
     /// <summary>Opens the task of the record's status, with the old stage's resolution state and details; returns its id.</summary>
     Task<int> OpenTaskAsync(int id, string status, DateTime enteredAtUtc, string? state, string? details, CancellationToken ct);
 
-    /// <summary>The rows of <paramref name="recordType"/> whose field <paramref name="match"/> is the record.</summary>
     Task<IReadOnlyList<Dictionary<string, object?>>> ReviewsAsync(string recordType, string match, int id, CancellationToken ct);
 
     /// <summary>Whether the record has an open task of this flow.</summary>
@@ -121,7 +100,7 @@ public interface ICutoverTarget
 
     Task AddCandidateAsync(int task, FlowCandidate candidate, CancellationToken ct);
 
-    /// <summary>A vote of the task of a status with a vote, as the old line of that person holds it.</summary>
+    /// <summary>A vote of the task of a status with a vote.</summary>
     Task AddVoteAsync(int task, int id, string status, CarriedVote vote, CancellationToken ct);
 
     /// <summary>Ruling 1: starts a never-started record as record.create does (start row, entry into the initial status) by <paramref name="userName"/>; a
@@ -163,10 +142,8 @@ public static class ModelFlowCutover
         return map;
     }
 
-    /// <summary>
-    /// The new status of a record: by its newest instance (running: its current stage; completed, rejected, returned, cancelled: that end), else by its stored
-    /// value (Map 1), else (never started, nothing stored) the flow's initial status. Null when no map knows it.
-    /// </summary>
+    /// <summary>The new status of a record: by its newest instance (running: its current stage; completed, rejected, returned, cancelled: that end), else by
+    /// its stored value (Map 1), else (never started, nothing stored) the flow's initial status. Null when no map knows it.</summary>
     public static string? StatusOf(WorkflowInstance? newest, IReadOnlyDictionary<int, string> statuses, object? stored, IReadOnlyDictionary<string, string> map,
         CutoverLegacy legacy, ModelFlow flow)
     {
@@ -182,12 +159,8 @@ public static class ModelFlowCutover
         };
     }
 
-    /// <summary>
-    /// Map 2: one old history row as a model history row. From and to are the statuses of the stages (an instance's end by the action when there is no next
-    /// stage); the transition is the flow's only one between them, else none (a row of an instance is a step of a started record, so a transition of the legacy
-    /// lifecycle is not asked). Ruling 2: only a Start row is a start row (no transition, the instance's initiator as its employee); every other row keeps its
-    /// old action and is marked legacy. The employee's user name is the row's author; the local action date is stored as UTC.
-    /// </summary>
+    /// <summary>Map 2: one old history row as a model history row. From and to are the statuses of the stages (an instance's end by the action when there is no
+    /// next stage).</summary>
     public static CutoverHistoryRow HistoryRow(WorkflowHistory h, WorkflowInstance instance, IReadOnlyDictionary<int, string> stages, CutoverLegacy legacy,
         ModelFlow flow,
         IReadOnlyDictionary<int, string> userNames)
@@ -205,10 +178,8 @@ public static class ModelFlowCutover
                 : null, DateTime.SpecifyKind(h.ActionDate, DateTimeKind.Local).ToUniversalTime(), employee, !start, h.ActionType);
     }
 
-    /// <summary>
-    /// The problems of a flow's <c>legacy</c> block: the object types are named, and every old stage and every end it names is a status of the flow. An end
-    /// left out is one the old workflow could not reach; a record found there is reported. Empty for a flow with no block or an EF entity block (IC1).
-    /// </summary>
+    /// <summary>The problems of a flow's <c>legacy</c> block: the object types are named, and every old stage and every end it names is a status of the flow.
+    /// Empty for a flow with no block or an EF entity block (IC1).</summary>
     public static IReadOnlyList<DefinitionFieldError> Problems(JsonObject root, ModelFlow flow)
     {
         if (CutoverLegacy.Of(root) is not { } legacy) return [];

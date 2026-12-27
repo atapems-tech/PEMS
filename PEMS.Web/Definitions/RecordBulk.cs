@@ -8,20 +8,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// record.bulk runs one chosen action for each selected row and counts the answers.
-//   { "kind": "handler", "handler": "record.bulk", "parameters": {
-//       "ids": "ids",                                  the posted value with the selected ids ("3,7,12")
-//       "max": 200,                                    the most ids of one run (1 to 500; default 200)
-//       "choose": "action",                            the posted value that names the choice
-//       "actions": { "assign": "tm-assign", ... },     choice to the key of an action definition
-//       "pass": { "value": "value" },                  value of the inner action to the posted value it takes (the id is always passed as id)
-//       "label": { "recordType": "example.item", "field": "item-key" },   what a failed row is called in the answer (default: its id)
-//       "result": { "fa": "...", "en": "{done} done, {failed} failed: {failedLabels}" }, "unknown": { "fa": "...", "en": "..." } } }
-//       "results": { "assign": { fa, en } } is the answer of one choice (else result), "none" the refusal when no row was changed, and {reasons} in a text is
-//       "label: reason" of the first five rows that were refused.
-// Each row is one run of the chosen action through the action executor: its own permission, gate, checks and transaction, so one failing row does not stop the
-// others. The answer returns done, failed and failedLabels (comma separated); an unknown choice answers "unknown"; no id, or more than max, is refused. or the
-// rows come from a grid data source and one action runs for each: "source", "args", "maxRows", "action", "partial" (RecordBulkSource).
+// record.bulk runs one chosen action for each selected row and counts the answers. Each row is one run of the chosen action through the action executor: its
+// own permission, gate, checks and transaction, so one failing row does not stop the others.
 
 public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, ActionInvocation, CancellationToken, Task<bool>>? run = null,
     Func<ActionInvocation, CancellationToken, Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>>? read = null)
@@ -123,7 +111,6 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         return Answer(p, done, labels, choice, reasons);
     }
 
-    /// <summary>The source shape: the rows are read, then the one action runs for each (<see cref="RecordBulkSource"/>).</summary>
     private async Task<ActionOutcome> ExecuteSourceAsync(JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
         if (Str(p["action"]) is not { Length: > 0 } actionKey) return ActionOutcome.NotSetUp;
@@ -153,7 +140,6 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         await foreach (var batch in RowsInBatches.ReadAsync(scope.ServiceProvider, invocation, RecordBulkSource.DefaultRows, ct)) yield return batch;
     }
 
-    /// <summary>The values of <c>pass</c>, by the name the inner action takes them under.</summary>
     private static Dictionary<string, string?> Passed(JsonObject p, ActionInvocation invocation)
     {
         var passed = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -161,7 +147,6 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
         return passed;
     }
 
-    /// <summary>The post of one row: the passed values and its id.</summary>
     private static ActionInvocation Inner(ActionInvocation invocation, Dictionary<string, string?> passed, int id)
         => invocation with { Parameters = null,
             Values = new Dictionary<string, string?>(passed, StringComparer.Ordinal) { ["id"] = id.ToString(CultureInfo.InvariantCulture) } };
@@ -173,8 +158,6 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
                 ["failedLabels"] = string.Join(",", labels),
         });
 
-    /// <summary>One row: the chosen action through the executor, in a scope of its own (its own gate, checks and transaction). A row that throws counts as
-    /// failed.</summary>
     private async Task<(bool Ok, TranslatableText? Reason)> RunOneAsync(string actionKey, ActionInvocation inner, CancellationToken ct)
     {
         if (run is not null) return (await run(actionKey, inner, ct), null);

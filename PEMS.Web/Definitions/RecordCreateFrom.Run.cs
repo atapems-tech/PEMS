@@ -32,9 +32,6 @@ public sealed partial class RecordCreateFromAction
         return await RecordTransaction.RunAsync(db, () => CreateAllAsync(services, db, type, p, rows, parentId, invocation, ct), ct);
     }
 
-    /// <summary>
-    /// The template rows: active only, the fixed where, the match on the step's values, in the source's order and with the labels of its lookups.
-    /// </summary>
     private static async Task<(List<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> TemplateRowsAsync(IServiceProvider services, PEMSDbContext db,
         RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
@@ -70,7 +67,6 @@ public sealed partial class RecordCreateFromAction
         return (rows, null);
     }
 
-    /// <summary>One child for each template row, by the steps of record.create (no gate: createFrom has no deny); the first refusal stops them all.</summary>
     private static async Task<ActionOutcome> CreateAllAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p,
         List<Dictionary<string, object?>> rows, object? parentId, ActionInvocation invocation, CancellationToken ct)
     {

@@ -14,7 +14,6 @@ public static class JsonText
     /// <summary>True only for the value true; a missing value or another one is off.</summary>
     public static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
-    /// <summary>True only for the value false.</summary>
     public static bool Off(JsonNode? node) => IsYesNo(node) && !On(node);
 
     public static bool IsYesNo(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);

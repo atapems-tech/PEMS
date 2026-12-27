@@ -8,10 +8,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The form of a model and the actions that save, switch, delete and export its rows.</summary>
 public static partial class ModelDefaults
 {
-    /// <summary>
-    /// The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a platform
-    /// entity); null for a field the form does not write (a status belongs to its workflow, a file to an upload action).
-    /// </summary>
+    /// <summary>The input of a field in the derived form of the model <paramref name="model"/> (<c>m.x</c>; it names the derived options of a lookup to a
+    /// platform entity).</summary>
     public static JsonObject? FormField(ModelFieldInfo f, string? model = null)
     {
         if (f.Type is "status") return null;
@@ -24,7 +22,7 @@ public static partial class ModelDefaults
         if (f.Help is { } help) field["helpText"] = help.DeepClone();
         else if (f.Numbering is not null) field["helpText"] = EngineJson("model.givenOnSave");
         if (f.Default is { } d) field["default"] = d;
-        // a formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record
+        // A formula is the engine's, shown read-only; the field roles hide the field from who may not read it and lock it for who may not write it (the record
         // engine refuses either way)
         if (f.ByEngine || f.Numbering is not null) field["readOnly"] = true;   // a rollup too; A numbered field, given on save
         if (f.ReadRoles is { Count: > 0 } read) field["visible"] = AnyRole(read);
@@ -32,7 +30,6 @@ public static partial class ModelDefaults
         return field;
     }
 
-    /// <summary>The kind of the input of a field, with what that kind needs: its choices, its size, its step or where its options come from.</summary>
     private static void FieldKind(JsonObject field, ModelFieldInfo f, string? model)
     {
         switch (f.Type)
@@ -93,8 +90,7 @@ public static partial class ModelDefaults
             field["dependsSource"] = f.Target + "." + OptionsGridSuffix;
             field["dependsArg"] = targetField;
         }
-        // the model's own tree lookup picks its parent in the tree picker, one level at a time from m.x.tree-nodes (the options still label the chosen
-        // value)
+        // The model's own tree lookup picks its parent in the tree picker, one level at a time from m.x.tree-nodes (the options still label the chosen value)
         else if (f.Tree && model is not null && f.Target == model)
             field["tree"] = new JsonObject { ["source"] = "/d/" + model + "." + TreeNodesSuffix };
     }
@@ -103,11 +99,8 @@ public static partial class ModelDefaults
     public static JsonArray ChoiceOptions(ModelFieldInfo f)
         => new(f.Choices.Select(c => (JsonNode?)new JsonObject { ["value"] = c.Value, ["label"] = c.Label.DeepClone() }).ToArray());
 
-    /// <summary>
-    /// the option source <c>m.x.f.options</c> of a field with choices, or of the status (<see cref="Listed"/>): a form field names it (<c>optionsFrom</c>), a
-    /// page filter reads it (<c>/d/m.x.f.options</c>), so a choice changed in the model changes there too. It holds titles only, no row of the model, so it has
-    /// no permission of its own; null without choices.
-    /// </summary>
+    /// <summary>The option source <c>m.x.f.options</c> of a field with choices, or of the status (<see cref="Listed"/>). It holds titles only, no row of the
+    /// model, so it has no permission of its own; null without choices.</summary>
     public static JsonObject? ListedOptions(ModelFieldInfo f, ModelFlow? flow)
         => Listed(f, flow) is { Count: > 0 } items ? new JsonObject { ["kind"] = "static", ["items"] = items } : null;
 
@@ -117,10 +110,8 @@ public static partial class ModelDefaults
             : new((flow?.Statuses ?? []).Where(s => !s.Retired)
                 .Select(s => (JsonNode?)new JsonObject { ["value"] = s.Slug, ["label"] = T(s.Title("en"), s.Title("fa")) }).ToArray());
 
-    /// <summary>
-    /// each field of a written form that names a choice field of <paramref name="model"/> and lists no options of its own lists the
-    /// model's choices, so a choice added to the model is offered by every form at once (a value a row already holds stays chosen: the select keeps it).
-    /// </summary>
+    /// <summary>Each field of a written form that names a choice field of <paramref name="model"/> and lists no options of its own lists the model's choices,
+    /// so a choice added to the model is offered by every form at once (a value a row already holds stays chosen: the select keeps it).</summary>
     public static void FillChoices(ModelInfo model, JsonObject form)
     {
         foreach (var field in (form["fields"] as JsonArray ?? []).OfType<JsonObject>())
@@ -128,15 +119,11 @@ public static partial class ModelDefaults
                 field["options"] = ChoiceOptions(f);
     }
 
-    /// <summary>The condition "the user has one of <paramref name="roles"/>" in the expression language (ADR-0015), each role a quoted text.</summary>
+    /// <summary>The condition "the user has one of <paramref name="roles"/>" in the expression language, each role a quoted text.</summary>
     public static string AnyRole(IEnumerable<string> roles)
         => string.Join(" or ", roles.Select(r => "'" + r.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("'", "\\'", StringComparison.Ordinal)
             + "' in user.roles"));
 
-    /// <summary>
-    /// The create and edit form <c>/m/x/new</c>, <c>/m/x/{id}/edit</c>: one form with the two modes, every field the model lets a form write (or the arranged
-    /// ones), saved by <c>m.x.save</c>. a mode the form screen's <c>modes</c> leaves out is <c>false</c> (not offered).
-    /// </summary>
     public static JsonObject Form(ModelInfo model, ScreenArrangement? arrangement = null, string? id = null)
     {
         arrangement ??= ScreenArrangement.None;
@@ -172,7 +159,6 @@ public static partial class ModelDefaults
         return form;
     }
 
-    /// <summary>The sections of an arrangement as form sections (<c>key</c>, <c>title</c>, <c>fields</c>), with the names the form shows only.</summary>
     private static JsonArray? Sections(JsonArray? sections, IReadOnlySet<string?> shown)
     {
         if (sections is null) return null;
@@ -193,13 +179,7 @@ public static partial class ModelDefaults
     /// <summary>The save action <c>m.x.save</c> of a model with no form screen: every field a form can write, in both modes; then to the record.</summary>
     public static JsonObject SaveAction(ModelInfo model) => SaveAction(model, null)!;
 
-    /// <summary>
-    /// The save action <c>m.x.save</c> (<c>record.save</c>: update with an id, else create); then to the record. Without <paramref name="exposure"/> (a model
-    /// with no form screen: its derived form shows every field) it writes every field a form can write, in both modes. With it, only the fields the forms of
-    /// the model offer to <c>m.x.save</c> in each mode: a mode no form offers is refused (<c>create</c> or <c>update</c> false), a mode's map is the fields its
-    /// forms show, and <c>afterSave: list</c> goes to the list instead of the record. Null when no form offers the save in any mode: then the model has no
-    /// derived save (the API's POST and PUT find none either).
-    /// </summary>
+    /// <summary>The save action <c>m.x.save</c> (<c>record.save</c>: update with an id, else create); then to the record.</summary>
     public static JsonObject? SaveAction(ModelInfo model, SaveExposure? exposure)
     {
         static JsonObject Map(IEnumerable<ModelFieldInfo> fields)
@@ -226,11 +206,9 @@ public static partial class ModelDefaults
         return action;
     }
 
-    /// <summary>
-    /// the active switch <c>m.x.toggle</c> of one row: <c>record.toggle</c> flips the system column is-active, under the model's edit right (m.x.edit with
-    /// split rights, else m.x.write) and the row access, with the same stamps and rollups as any change of the row (RecordWrites writes no history for a
-    /// change; the flow history is the status moves').
-    /// </summary>
+    /// <summary>The active switch <c>m.x.toggle</c> of one row: <c>record.toggle</c> flips the system column is-active, under the model's edit right (m.x.edit
+    /// with split rights, else m.x.write) and the row access, with the same stamps and rollups as any change of the row (RecordWrites writes no history for a
+    /// change; the flow history is the status moves').</summary>
     public static JsonObject ToggleAction(ModelInfo model)
     {
         var action = Handler(model, "record.toggle", model.EditPermission);

@@ -11,28 +11,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// phase access of a model. A record goes through phases; each part of it (its child rows, a group of fields) is hidden, read only, editable or correctable
-// in each phase, for the holders of a permission. One decision answers the page (which controls it shows) and every write (whether it is allowed), so the two
-// cannot differ.
-//   "access": { "phaseAccess": {
-//     "status":   "status",                                           the field of the model that holds the status
-//     "phases": [ { "key": "Draft", "title": { "fa": "..", "en": ".." }, "status": "New", "default": true }, { "key": "Active", "title": {}, "stage": "In
-//     work", "status": "Open" },
-//                   { "key": "Ready", "title": {}, "stage": "Ready" }, { "key": "Done", "title": {}, "status": "Done", "final": true } ],
-//     "parts":    { "Lines": { "title": {}, "permission": "Example.Edit", "default": "read", "access": { "Draft": "edit", "Active": "correct" } } },
-//     "correct":  { "permission": "Example.Correct" },
-//     "flags":    { "canReopen": { "phases": ["Done"], "permission": "Example.Reopen" } },
-//     "messages": { "hidden": { "code": "PartHidden", "text": { "fa": "..", "en": "{part} is not available ({phase})." } }, "final": {}, "read": {},
-//     "permission": {}, "correctPermission": {},
-//                   "reason": {}, "missing": {}, "noRecord": {} },
-//     "log":      { "entity": "ExampleChangeLog", "map": { "ExampleId": "recordId", "Part": "part", "Code": "code" } },
-//     "denial":   { "resource": "Example", "action": "Change:{part}.{action}", "reason": "A {phase} example ({code})." } } }
-// The phase of a record: a final phase by its status first, then the stage by its exact name, then a stage that starts with the text (case ignored), then the
-// status of the other phases, else the default phase. Access: "hidden", "read", "edit" (the permission of the part) and "correct" (also the correction
-// permission and a reason); "default" is every phase not listed. Each refusal is one entry of "messages": its code, and its text with {part}, {phase} (titles
-// in the language) and {permission}. A refused change and an allowed one leave a row of the log entity, filled by "map" (property: value name); a refusal in a
-// final phase, or for a permission, is a security event, and one in a final phase is also an access denial ("denial"). Who asks: the steps phase.check and
-// phase.record, the "phase" columns of an entity grid, and code through IRecordPhaseAccess.
+// Phase access of a model. One decision answers the page (which controls it shows) and every write (whether it is allowed), so the two cannot differ.
 
 /// <summary>The names every object of the phase access takes: the one place of them (one list per object).</summary>
 internal static class PhaseInputs
@@ -103,7 +82,6 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     public static PhaseLevel? Level(string? word)
         => word switch { "hidden" => PhaseLevel.Hidden, "read" => PhaseLevel.Read, "edit" => PhaseLevel.Edit, "correct" => PhaseLevel.Correct, _ => null };
 
-    /// <summary>The word of an access level, as the definition writes it.</summary>
     public static string Word(PhaseLevel level)
         => level switch { PhaseLevel.Hidden => "hidden", PhaseLevel.Read => "read", PhaseLevel.Edit => "edit", _ => "correct" };
 
@@ -220,15 +198,12 @@ public sealed class RecordFlowPosition(PEMSDbContext db, IServiceProvider servic
 /// <summary>The phase access of the records of a model: the one gate of every change to a part of a record, and the flags of its page.</summary>
 public interface IRecordPhaseAccess
 {
-    /// <summary>
-    /// Decides one change: reads the phase from the database (the status and the current workflow stage) and asks the permissions. A refusal is written to the
-    /// log of the model, best effort: a log that fails never lets a change through. <paramref name="recordId"/> null: no record is named, a refusal.
-    /// </summary>
+    /// <summary>Decides one change: reads the phase from the database (the status and the current workflow stage) and asks the permissions. A refusal is
+    /// written to the log of the model, best effort: a log that fails never lets a change through.</summary>
     Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null,
         string? recordRef = null);
 
-    /// <summary>Writes the log row of a change that is saved: who, when, the phase, the values before and after, the reason. It throws when the row cannot be
-    /// saved.</summary>
+    /// <summary>Writes the log row of a change that is saved: who, when, the phase, the values before and after, the reason.</summary>
     Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before,
         string? after, string? status = null);
 
@@ -265,7 +240,7 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             if (await RecordFields.RowAsync(db, type, id, CancellationToken.None) is not { } row) return null;
             stored = status = row.GetValueOrDefault(phaseAccess.Status) as string;
         }
-        // the status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in;
+        // The status of a model with a flow: several of its statuses may share one stored value, and the open step of the record says which of them it is in;
         // the step is the stage
         if (positions is null || ModelFlow.StatusField(type)?.Name != phaseAccess.Status
             || await positions.ReadAsync(type, id, CancellationToken.None) is not { } position)
@@ -324,7 +299,6 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             AccessDecisionReason.DeniedByWorkflowState, Text(denial.Reason)));
     }
 
-    /// <summary>Writes a log row; when it cannot be written the change stays refused and the row is dropped.</summary>
     private async Task LogAsync(Func<Task> write)
     {
         if (!await SideWork.TryAsync(logs, "The log of a refused change", write)) db.ChangeTracker.Clear();
@@ -340,8 +314,6 @@ public sealed class RecordPhaseAccessService(PEMSDbContext db, IAccessControlSer
             before, after, false);
     }
 
-    /// <summary>One row of the log entity, filled by the map of the definition; a value that is null leaves the property as the entity starts it, and the
-    /// reason is cut to its column.</summary>
     private async Task WriteAsync(PhaseLog? log, int id, string part, string action, PhaseCaller caller, State? state, string outcome, string code,
         string? recordRef, string? reason, string? before, string? after, bool security)
     {

@@ -18,12 +18,7 @@ public sealed record PreviewScreen(string Kind, string Key, string AppKey, strin
     public string Reference => $"{Kind}:{Key}";
 }
 
-/// <summary>
-/// some drafts as they will look once published together, for one request: the definitions are the published ones with the drafts over them, the pages and
-/// forms are derived from those by the same engines as at run time, and every row and choice is a sample made from the field types. No row is read, nothing is
-/// written, and no shared cache is filled. The parts of a page are shown as for a user with every right: there is nothing in them but the definition, which the
-/// reader of the preview may read anyway.
-/// </summary>
+/// <summary>Some drafts as they will look once published together, for one request.</summary>
 public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions drafts, IPemsComponentRenderer renderer, ComponentManifestCatalog catalog,
     IEnumerable<string> gridKeys,
     IEnumerable<string> optionKeys, Func<string, string, string?>? texts = null)
@@ -96,7 +91,6 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
 
     private FormOptionsHydrator Options() => new(_store, EveryRight.Instance, _optionKeys.Select(k => new SampleOptionsProvider(k)));
 
-    /// <summary>The empty form in the first mode it offers, with sample choices.</summary>
     private async Task<RenderedPage> FormAsync(JsonObject payload, PipelineRequest request, CultureInfo culture, CancellationToken ct)
     {
         var parameters = new Dictionary<string, string>(request.Parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal);
@@ -127,8 +121,8 @@ public sealed class DraftPreview(IDefinitionStore published, DraftedDefinitions 
     }
 }
 
-/// <summary>Finds the drafts a preview is asked for: a definition's open draft (else what is published), one of its versions, or every draft of a change set.
-/// Scoped.</summary>
+/// <summary>Finds the drafts a preview is asked for: a definition's open draft (else what is published), one of its versions, or every draft of a change
+/// set.</summary>
 public sealed class DraftPreviews(DefinitionStore store, IDefinitionService definitions, IDefinitionImpact impact, PEMSDbContext db,
     IPemsComponentRenderer renderer, ComponentManifestCatalog catalog,
     IEnumerable<IGridDataProvider> grids, IEnumerable<IDataSourceProvider> lists,

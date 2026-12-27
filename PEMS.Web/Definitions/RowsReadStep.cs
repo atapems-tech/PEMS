@@ -9,16 +9,6 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // rows.read, a step that reads the rows of a grid data source for the steps after it.
-//   { "as": "top", "handler": "rows.read", "values": { "classId": "field:classId" }, "parameters": {
-//       "source": "top-items", "args": { "classId": "param:classId?" }, "maxRows": 20,
-//       "first": { "best": "name" },                                              a value of the first row (empty without a row)
-//       "texts": { "summary": { "row": "{name}={count} times", "separator": "; " } } } }     one text over all rows
-// "counts": { "late": "row.days > 30" } the number of rows an expression over row and values holds for; a text takes the same rows with "where", at most
-// "limit" of them, and ends with "more" when rows were left out ({more} is their number): { "row": "{tag}", "separator": ", ", "where": "row.state == 'late'",
-// "limit": 20, "more": " (+{more})" }. in place of source, "lines": { of, limit, separator, cells } reads the lines of a step value as the rows (RowsOfLines).
-// "all": true in place of maxRows counts every row, in batches (RowsInBatches.cs); a text then has no limit.
-// It returns count, the names of first, of counts and of texts. args are the args of rows-pipeline over the values of the step. The source is read as the
-// signed-in user, with its own permission, gate and row access; a refused source refuses the step, or with "optional": true gives it no rows.
 public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "rows.read";
@@ -127,11 +117,9 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
 
     internal static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));
 
-    /// <summary>A text with its {column} places filled from a row.</summary>
     internal static string Fill(string text, Dictionary<string, object?> row) => Slot.Replace(text, m => Show(row.GetValueOrDefault(m.Groups[1].Value)) ?? "");
 
-    /// <summary>What the step returns for the rows: their number, the named columns of the first one, the counts and the composed texts. An expression that
-    /// cannot be worked out for a row does not hold for it. Pure.</summary>
+    /// <summary>What the step returns for the rows: their number, the named columns of the first one, the counts and the composed texts. Pure.</summary>
     public static Dictionary<string, string?> Returned(JsonObject parameters, IReadOnlyList<Dictionary<string, object?>> rows,
         IReadOnlyDictionary<string, string?>? values = null)
     {

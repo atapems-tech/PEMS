@@ -9,7 +9,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The texts of the rows a lookup points to: titles, choices and the values of a label.</summary>
 public static partial class RecordLookups
 {
-    /// <summary>The titles of the rows a reference names, one read per target model, each with its own read rights and row access.</summary>
     private static async Task<Dictionary<string, object?>> ReferenceTextsAsync(IServiceProvider services, PEMSDbContext db, RecordField source,
         IReadOnlyList<Dictionary<string, object?>> rows,
         IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
@@ -30,8 +29,6 @@ public static partial class RecordLookups
         return texts;
     }
 
-    /// <summary>The text of each value: a choice shows the title of its option row, a status the name of its workflow stage, in the reader's
-    /// language.</summary>
     private static async Task<IReadOnlyDictionary<string, object?>> TitlesAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
         RecordField source, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
@@ -49,10 +46,6 @@ public static partial class RecordLookups
 
     private static bool IsPersian(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>The labels of choice values. The field's value list (a reference-data definition) names the option record type; the option whose <c>code</c> is
-    /// the value gives its <paramref name="label"/> field (by default the title field, the Persian twin for a Persian reader). A record type shared by several
-    /// lists is narrowed by its <c>list</c> field. Inactive options still label old values; a reader without the read right of the options gets the values
-    /// themselves.</summary>
     private static async Task<Dictionary<string, object?>> ChoiceLabelsAsync(IServiceProvider services, PEMSDbContext db, RecordField source, string label,
         IReadOnlyList<string> values,
         IReadOnlyCollection<string> roles, string culture, CancellationToken ct)
@@ -104,11 +97,7 @@ public static partial class RecordLookups
         Fill(rows, source.Name, column, label, columns, visibleAs, labelRows, columnRows, existing);
     }
 
-    /// <summary>
-    /// writes the columns of one lookup into the rows. <paramref name="labelRows"/> and <paramref name="columnRows"/> hold the target rows the reader may see
-    /// (null: the reader may not read them at all), <paramref name="existing"/> the target rows that exist. A target the reader may not see gives no label and
-    /// no column, and false in the visible column; a row without a target, or with one that does not exist, has nothing hidden (true). Pure.
-    /// </summary>
+    /// <summary>Writes the columns of one lookup into the rows. Pure.</summary>
     public static void Fill(IReadOnlyList<Dictionary<string, object?>> rows, string field, string column, string label,
         IReadOnlyDictionary<string, string> columns, string? visibleAs,
         IReadOnlyDictionary<int, Dictionary<string, object?>>? labelRows, IReadOnlyDictionary<int, Dictionary<string, object?>>? columnRows,

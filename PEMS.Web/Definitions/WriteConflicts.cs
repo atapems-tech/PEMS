@@ -5,14 +5,10 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The unique rules
-/// of a model are checked before the write and answer first; only a real race (or an index no rule tells about) comes here. The transaction of the action is
-/// rolled back when the exception leaves it, so nothing is kept.
-/// </summary>
+/// <summary>The answer of an action whose write lost to a unique index: another request saved the same thing between this one's checks and its write. The
+/// unique rules of a model are checked before the write and answer first; only a real race (or an index no rule tells about) comes here.</summary>
 public static class WriteConflicts
 {
-    /// <summary>Cannot insert a duplicate key: 2601 a unique index, 2627 a unique or primary key constraint.</summary>
     private static readonly HashSet<int> Duplicate = [2601, 2627];
 
     public static TranslatableText Lost => EngineText("write.sameRecordSavedBySomeone");

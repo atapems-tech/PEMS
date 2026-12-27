@@ -9,14 +9,8 @@ namespace PEMS.Web.Definitions;
 /// the record and that <see cref="Where"/> keeps.</summary>
 public sealed record EntityAssigned(string Model, string Match, string Employee, JsonObject? Where);
 
-/// <summary>
-/// <c>"unstarted": { "initiator": "requester", "otherwise": "blocked", "set": { "reason": "LegacyRoute" } }</c>: a row that stands on a status with a
-/// responsible but has no running instance to take a task from enters that status as a move does (its responsible is resolved, a status that is not needed is
-/// skipped), with the employee in <c>initiator</c> as the one who started it. When nobody can take the step the row gets the status <c>otherwise</c> and the
-/// texts (or null) of <c>set</c>.
-/// <c>"assigned": { "model": "shop.order-step", "match": "order", "employee": "assigned-to", "where": { "status": "Active" } }</c>: who the open step was
-/// assigned to may take it too, beside the people the rule finds, and alone when it finds nobody.
-/// </summary>
+/// <summary><c>"unstarted": { "initiator": "requester", "otherwise": "blocked", "set": { "reason": "LegacyRoute" } }</c>. When nobody can take the step the row
+/// gets the status <c>otherwise</c> and the texts (or null) of <c>set</c>.</summary>
 public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadOnlyDictionary<string, string?> Set, EntityAssigned? Assigned = null)
 {
     private const string Root = "/legacy/unstarted";
@@ -73,7 +67,6 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         }
     }
 
-    /// <summary>The active employee the open step of the record was assigned to; null when it was assigned to nobody.</summary>
     private static async Task<int?> AssignedAsync(IServiceProvider services, PEMSDbContext db, EntityAssigned step, int id, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(step.Model, ct) is not { } type) return null;

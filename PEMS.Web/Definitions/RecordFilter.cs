@@ -9,7 +9,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>A WHERE clause built from definition data and the grid request: names are checked against the record type, values are parameters.</summary>
+/// <summary>A WHERE clause built from definition data and the grid request: names are checked against the model, values are parameters.</summary>
 public sealed class RecordFilter(RecordType type, List<object?> parameters)
 {
     private readonly List<string> _conditions = [];
@@ -63,10 +63,7 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// prepared.</summary>
     internal List<RecordRowsIn.Rows> RowsIn { get; init; } = [];
 
-    /// <summary>
-    /// The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name. A text on a lookup field to a record type or
-    /// a model is the row key (RecordKey) of the target row, as in reference data (<c>"group": "STAFF"</c>); no such row matches nothing.
-    /// </summary>
+    /// <summary>The fixed filters of a definition (<c>where</c>): name to value; <c>"$user"</c> is the signed-in user name.</summary>
     public void Fixed(JsonObject? where, string? userName)
     {
         if (where is null) return;
@@ -90,11 +87,8 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         }
     }
 
-    /// <summary>
-    /// the shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>; <c>in</c>
-    /// and <c>notIn</c> a list of 1 to 50 plain values, <c>null</c> true or false, the others one plain value). <paramref name="requireEntry"/>: at least one
-    /// entry. The names are checked against the record type when it runs.
-    /// </summary>
+    /// <summary>The shape of a fixed <c>where</c>: an object of field names, each a plain value (or null) or the operator form (<see cref="WhereOperators"/>;
+    /// <c>in</c> and <c>notIn</c> a list of 1 to 50 plain values, <c>null</c> true or false, the others one plain value).</summary>
     // one grammar, with the parts of RecordWhere
     public static bool IsWhere(JsonNode? node, bool requireEntry = false) => RecordWhere.IsWhere(node, requireEntry);
 
@@ -103,7 +97,6 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         + "\"$or\" (2 to 10 groups), exists / notExists ({ model | entity, match, user | userId | employee, where }), and on a link list linkedFrom / linkedTo "
         + "({ model, field, id }).";
 
-    /// <summary>The check of the <c>where</c> of a source.</summary>
     internal static void CheckWhere(JsonObject? parameters, List<DefinitionFieldError> errors)
         => errors.Expect(parameters?["where"], w => w is JsonObject && IsWhere(w), "/where", parameters?["where"] is JsonObject ? WhereShape
             : "where is an object: field to value.");
@@ -120,12 +113,6 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
     /// <summary>The conditions so far, ANDed, without <c>WHERE</c> (<c>1 = 1</c> for none): a measure's own where inside a <c>CASE</c>.</summary>
     public string Condition => _conditions.Count == 0 ? "1 = 1" : string.Join(" AND ", _conditions);
 
-    /// <summary>
-    /// the object form of a fixed <c>where</c> entry, in the shared words of a where (<see cref="WhereWords.Filters"/>):
-    /// <c>"status": { "notIn": ["closed", "rejected"] }</c>, <c>{ "ne": "low" }</c>, <c>{ "in": [...] }</c>, <c>gt</c>, <c>gte</c>, <c>lt</c>, <c>lte</c>
-    /// (<c>"$now"</c> is the time of the read) and <c>{ "null": true }</c>. Each operator becomes the grid filter of the same name on the field
-    /// (<see cref="Column"/>); <c>notIn</c> is one <c>ne</c> per value.
-    /// </summary>
     private void Operators(string name, JsonObject operators)
     {
         foreach (var (op, value) in operators)
@@ -148,7 +135,6 @@ public sealed class RecordFilter(RecordType type, List<object?> parameters)
         }
     }
 
-    /// <summary>One column filter of the grid (the operators of <see cref="GridFilter"/>) on an exposed name.</summary>
     public void Column(GridFilter f, IReadOnlyCollection<string> exposed)
     {
         var name = exposed.FirstOrDefault(n => string.Equals(n, f.Field, StringComparison.OrdinalIgnoreCase))

@@ -10,10 +10,8 @@ using static PEMS.Web.Definitions.EntityExpressions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the writes of a table no model writes (the roles, whose audit rows hold the values of the row): <c>entity.create</c> and <c>entity.delete</c>, under the
-/// rights of its registration. Every other table is written by the record handlers.
-/// </summary>
+/// <summary>The writes of a table no model writes (the roles, whose audit rows hold the values of the row): <c>entity.create</c> and <c>entity.delete</c>,
+/// under the rights of its registration.</summary>
 public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : DefinitionHandler(key), IActionHandler,
     IAccessGate<ActionInvocation>
 {
@@ -64,7 +62,6 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         return ActionOutcome.Done(null, redirect, saved);
     }
 
-    /// <summary>Writes the posted values into the row; the refusal of the first that is missing or not valid, null when all are written.</summary>
     private static ActionOutcome? Apply(EntityRegistration entity, JsonObject p, ActionInvocation invocation, object row)
     {
         var required = EntityJson.Names(p["required"]);
@@ -81,7 +78,6 @@ public sealed class EntityCreateAction(IServiceScopeFactory scopes, EntityCatalo
         return null;
     }
 
-    /// <summary>The refusal of the first <c>unique</c> rule that another row already meets; null when none does.</summary>
     private static async Task<ActionOutcome?> TakenAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, object row, CancellationToken ct)
     {
         foreach (var rule in Objects(p["unique"]))

@@ -5,10 +5,7 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
-// the cut-over of an EF entity flow, pure. A model's `legacy` block with `entity` names an adopted dbo entity whose status is its own
-// column, written by its service. Its `values` map turns every stored value into a flow status slug (case sensitive),
-// and the column decides first: the instance only supplies the open task. A block without `entity` is a
-// record-workflow block and stays C2's. Nothing here is registered (IC1b does that).
+// The cut-over of an EF entity flow, pure.
 
 /// <summary>One stored column value and the flow status it maps to; an unmapped value keeps its stored text as its status.</summary>
 public sealed record EntityValue(string Stored, string Status, bool Mapped);
@@ -34,13 +31,8 @@ public sealed record PendingStage(DateTime Assigned, string? State, string? Deta
 /// nothing is reported).</summary>
 public sealed record EntityDecision(bool Applies, string? Status, bool InstanceStep, string? Report);
 
-/// <summary>
-/// one strict case of the cut-over, <c>{ "value": "PendingSeniorApproval", "stage": "SeniorApproval", "open": [ "SystemAdmin" ], "status": "senior-sys-left"
-/// }</c>: the row's stored status value as the table holds it (<see cref="AnyValue"/> when <c>value</c> is left out; JSON null is a stored NULL), the stage of
-/// its running instance (the <c>legacy.stages</c> key, else the stage name; <see cref="AnyStage"/> when <c>stage</c> is left out; JSON null is no running
-/// instance), the roles of that stage's open lines (<c>AssignedToRole</c> as stored, in any order, one entry per line; an entry ending in <c>*</c> matches by
-/// prefix, as <c>Discipline:*</c>; null when <c>open</c> is left out), and the flow status the row gets.
-/// </summary>
+/// <summary>One strict case of the cut-over, <c>{ "value": "PendingSeniorApproval", "stage": "SeniorApproval", "open": [ "SystemAdmin" ], "status":
+/// "senior-sys-left" }</c>.</summary>
 public sealed record EntityCase(string? Value, bool AnyValue, string? Stage, bool AnyStage, IReadOnlyList<string>? Open, string Status)
 {
     /// <summary>Whether the case holds for a row: its stored value, the stage of its running instance (null for none) and the roles of that stage's open
@@ -70,10 +62,8 @@ public sealed record EntityFlowLegacy(string Entity, string? BusinessObjectType,
     /// <summary>Only an entity that runs on WorkflowPlatform has an instance (and an open task) to carry over.</summary>
     public bool HasInstanceStep => BusinessObjectType is not null;
 
-    /// <summary>
-    /// the strict cases (<see cref="EntityCase"/>); when there are any, they alone decide each row (the first that holds wins), and a row none holds for stops
-    /// the whole cut-over of the model: it is rolled back, reported, and run again at the next start.
-    /// </summary>
+    /// <summary>The strict cases (<see cref="EntityCase"/>); when there are any, they alone decide each row (the first that holds wins), and a row none holds
+    /// for stops the whole cut-over of the model.</summary>
     public IReadOnlyList<EntityCase> Cases { get; init; } = [];
 
     /// <summary>How a row without a running instance is taken up; null: its status is mapped and nothing else.</summary>
@@ -104,7 +94,6 @@ public static partial class EntityFlowCutover
         => legacy.Unstarted is not null && !running && decision is { Applies: true, Report: null, Status: { } status }
             && flow.Status(status) is { Final: false, Responsible: true };
 
-    /// <summary>The cases of a block, in order; an entry without a status is left out (the keyed check refuses it).</summary>
     private static IReadOnlyList<EntityCase> CasesOf(JsonNode? node)
         => Objects(node).Where(c => Word(c["status"]) is not null)
             .Select(c => new EntityCase(Str(c["value"]), !c.ContainsKey("value"), Str(c["stage"]), !c.ContainsKey("stage"),
@@ -116,16 +105,10 @@ public static partial class EntityFlowCutover
     public static EntityCase? CaseOf(EntityFlowLegacy legacy, string? stored, string? stage, IReadOnlyList<string?> open)
         => legacy.Cases.FirstOrDefault(c => c.Matches(stored, stage, open));
 
-    /// <summary>The flow status of a stored value, through the explicit <c>values</c> map (ordinal: the case mapping is explicit). Unmapped: the stored value,
-    /// unchanged.</summary>
+    /// <summary>The flow status of a stored value, through the explicit <c>values</c> map (ordinal: the case mapping is explicit).</summary>
     public static EntityValue ValueOf(EntityFlowLegacy legacy, string stored)
         => legacy.Values.TryGetValue(stored, out var slug) ? new EntityValue(stored, slug, true) : new EntityValue(stored, stored, false);
 
-    /// <summary>
-    /// The column decides first. An instance of another business-object type is left alone. An unmapped value is reported and left unchanged. When the
-    /// instance's stage disagrees with the mapped status, the row is reported and the column wins; the instance then only supplies the open task
-    /// (<see cref="EntityDecision.InstanceStep"/>).
-    /// </summary>
     public static EntityDecision Decide(EntityFlowLegacy legacy, string? stored, string? instanceType, string? instanceStage)
     {
         if (instanceType is not null && !string.Equals(instanceType, legacy.BusinessObjectType, StringComparison.Ordinal))
@@ -162,11 +145,8 @@ public static partial class EntityFlowCutover
     public static string StageKey(EntityFlowLegacy legacy, string? businessStatus, string name)
         => businessStatus is not null && legacy.Stages.ContainsKey(businessStatus) ? businessStatus : name;
 
-    /// <summary>
-    /// A <c>WorkflowHistory</c> row of an old instance as a model history row, through C2's Map 2 (<see cref="ModelFlowCutover.HistoryRow"/>, one rule for both
-    /// cut-overs): the stages map through <c>legacy.stages</c> (<paramref name="statuses"/>: stage id to its status); only a Start row is a start row (the
-    /// initiator as its employee), every other row keeps its old action and is legacy. An EF block has no ends, so a row with no next stage has no <c>to</c>.
-    /// </summary>
+    /// <summary>A <c>WorkflowHistory</c> row of an old instance as a model history row, through C2's Map 2 (<see cref="ModelFlowCutover.HistoryRow"/>, one rule
+    /// for both cut-overs). An EF block has no ends, so a row with no next stage has no <c>to</c>.</summary>
     public static EntityHistoryInsert InstanceHistory(ModelFlow flow, EntityFlowLegacy legacy, WorkflowHistory h, WorkflowInstance owner,
         IReadOnlyDictionary<int, string> statuses, IReadOnlyDictionary<int, string> userNames)
     {
@@ -175,10 +155,7 @@ public static partial class EntityFlowCutover
             Cap(row.Action, 60), row.CreatedAtUtc);
     }
 
-    /// <summary>
-    /// The open task of a running instance whose stage agrees with the column: entered at its earliest pending assignment, with the resolution snapshot of that
-    /// stage and every candidate row unchanged (never resolved again, as the old engine never re-resolves an open request). Null when nothing is pending.
-    /// </summary>
+    /// <summary>The open task of a running instance whose stage agrees with the column. Null when nothing is pending.</summary>
     public static CarriedTask? Carry(IReadOnlyList<PendingStage> pending)
     {
         if (pending.Count == 0) return null;
@@ -186,12 +163,8 @@ public static partial class EntityFlowCutover
         return new CarriedTask(Time(first.Assigned), first.State, first.Details, pending.SelectMany(p => p.Candidates).ToList());
     }
 
-    /// <summary>
-    /// the votes a carried task of a vote status starts with, from every line of the old parallel stage: a line of a role is the participant
-    /// <c>role:{role}</c>, a line of one employee <c>employee:{id}</c> (a line with neither is left out); a pending line is a pending vote, a decided one keeps
-    /// its decision (a reject stays a reject, anything else approves, as a comment counts as an approval in the old outcome) and its time. Who decided is not
-    /// known from the line, so a carried decided vote blocks nobody from the votes still open.
-    /// </summary>
+    /// <summary>The votes a carried task of a vote status starts with, from every line of the old parallel stage. Who decided is not known from the line, so a
+    /// carried decided vote blocks nobody from the votes still open.</summary>
     public static IReadOnlyList<CarriedVote> Votes(IEnumerable<OldLine> lines, string? legacyRole = null)
         => lines.Select(l => (Line: l, Participant: ParticipantOf(l, legacyRole))).Where(x => x.Participant is not null)
             .Select(x => VoteOf(x.Line, x.Participant!)).ToList();
@@ -222,8 +195,6 @@ public static partial class EntityFlowCutover
 
     private static string? Cap(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
 
-    /// <summary>A stored time as UTC: a value read from SQL Server (no kind) is the server's local time, as the services wrote it (<c>Clock.Now</c>); the model
-    /// history shows UTC.</summary>
     private static DateTime Time(DateTime stored)
         => stored.Kind == DateTimeKind.Utc ? stored : DateTime.SpecifyKind(stored, DateTimeKind.Local).ToUniversalTime();
 }

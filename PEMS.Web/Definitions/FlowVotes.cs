@@ -1,12 +1,9 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>What the votes of a status decide. A comment counts as an approval (its text stays in the history) and any reject blocks.</summary>
+/// <summary>What the votes of a status decide.</summary>
 public static class FlowVotes
 {
-    /// <summary>
-    /// The outcome (Approve, Reject, or the act of the only voter), or null while the votes wait. <paramref name="strategy"/>: any (the first answer), minimum
-    /// (<paramref name="minimum"/> approvals), last (the last answer, once all answered) or all.
-    /// </summary>
+    /// <summary>The outcome (Approve, Reject, or the act of the only voter), or null while the votes wait.</summary>
     public static string? Decide(string? strategy, int? minimum, IReadOnlyList<VoteSlot> votes)
     {
         var waiting = votes.Any(v => v.Decision == "Pending");

@@ -13,7 +13,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>Who a reminder goes to and the rows its text reads.</summary>
 public static partial class RecordReminders
 {
-    /// <summary>The user id of each name the rows give: a user name, or <c>#</c> and the id itself.</summary>
     private static async Task<Dictionary<string, int>> UsersAsync(PEMSDbContext db, IEnumerable<string> people, CancellationToken ct)
     {
         var names = people.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -24,7 +23,6 @@ public static partial class RecordReminders
         return users;
     }
 
-    /// <summary>The people of <c>to</c> that are not in the row itself: a field of the row a lookup points to, and the active users of an employee.</summary>
     private static async Task PeopleAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordReminder reminder,
         IReadOnlyCollection<Dictionary<string, object?>> rows, CancellationToken ct)
     {
@@ -56,7 +54,6 @@ public static partial class RecordReminders
         return (await RecordDb.RowsAsync(db, sql, parameters, names, ct)).ToDictionary(RecordDb.IdOf);
     }
 
-    /// <summary>Adds the values of the <c>{lookup.field}</c> placeholders to the rows, under that name.</summary>
     private static async Task LookedUpAsync(IServiceProvider services, PEMSDbContext db, RecordType type, RecordReminder reminder,
         IReadOnlyCollection<Dictionary<string, object?>> rows, CancellationToken ct)
     {

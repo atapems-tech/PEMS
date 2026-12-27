@@ -4,17 +4,12 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// Reads a lookup of an earlier version, which names a table and its columns, as one that names the model over it and its fields (the same words as
-/// <c>tools/unify/model_targets.py</c>): <c>"target": "entity:Equipment", "targetLabel": "TagNumber"</c> is <c>"target": "assets.equipment", "targetLabel":
-/// "tag-number"</c>, and <c>equipment.TagNumber</c> of a list is <c>equipment.tag-number</c>. The model over each table, and the fields that are not named as
-/// their column: <c>old-targets.json</c>. The definitions of the package use none of them.
-/// </summary>
+/// <summary>Reads a lookup of an earlier version, which names a table and its columns, as one that names the model over it and its fields (the same words as
+/// <c>tools/unify/model_targets.py</c>).</summary>
 public static partial class OldTargets
 {
     private const string Old = "entity:";
 
-    /// <summary>The texts that name a field of the row a lookup points to.</summary>
     private static readonly HashSet<string> Texts = new(["sort", "search", "fields", "subLabel", "text", "label", "pattern", "require", "numbering", "title",
         "defaultSort", "order"], StringComparer.Ordinal);
 
@@ -28,7 +23,6 @@ public static partial class OldTargets
 
     private static readonly Lazy<Dictionary<string, string>> Tables = new(() => Map.Value.ToDictionary(m => m.Value.Model, m => m.Key, StringComparer.Ordinal));
 
-    /// <summary>The table a field of this name points to in a definition that does not hold the field itself (<c>vendor</c>: Vendor).</summary>
     private static readonly Lazy<Dictionary<string, string>> ByName = new(() => Map.Value.Keys.ToDictionary(k => Field(null, k), StringComparer.Ordinal));
 
     [GeneratedRegex("(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")]
@@ -61,7 +55,6 @@ public static partial class OldTargets
         return dot < 0 ? own : $"{own}.{Field(named, column[(dot + 1)..])}";
     }
 
-    /// <summary>A label: a column, or a text with columns in braces.</summary>
     public static string Label(string? table, string label)
         => label.Contains('{', StringComparison.Ordinal)
             ? Part().Replace(label, m => IsColumn(m.Groups[1].Value) ? "{" + Field(table, m.Groups[1].Value) + "}" : m.Value) : IsColumn(label)
@@ -101,7 +94,7 @@ public static partial class OldTargets
 
     private static bool Names(string label) => IsColumn(label) || Part().Matches(label).Any(m => IsColumn(m.Groups[1].Value));
 
-    /// <summary>One read of a payload. <paramref name="tables"/>: the lookups of its own fields and the table each names (null: a model).</summary>
+    /// <summary>One read of a payload.</summary>
     private sealed class Reader(Dictionary<string, string?> tables)
     {
         public void Change(JsonNode? node, string? name, bool within)
@@ -139,7 +132,6 @@ public static partial class OldTargets
             }
         }
 
-        /// <summary>What points to a table: a field, a link list, a step.</summary>
         private static void Pointing(JsonObject o, string table)
         {
             if (Model(Old + table) is not { } model) return;
@@ -174,7 +166,6 @@ public static partial class OldTargets
             else if (Str(o[name]) is { } label) o[name] = Label(table, label);
         }
 
-        /// <summary>The fields a text names through a lookup of the model itself, or of the model a part reads.</summary>
         private string Text(string text)
             => Path().Replace(text, m => TableOf(m.Groups[1].Value) is not { } table ? m.Value : m.Groups[1].Value + "."
                 + Field(table, m.Groups[3].Success ? $"{m.Groups[2].Value}Id.{m.Groups[3].Value}" : m.Groups[2].Value));

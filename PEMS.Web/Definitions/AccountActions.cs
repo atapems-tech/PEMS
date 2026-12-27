@@ -10,19 +10,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the sign-in accounts of the platform for a definition; the account tables are no model (they hold password hashes), so these two parts are the only way to
-// them.
-//
-// account.create (a step, or an action): a new account without any role for a person, with a random one-time password that is shown once and must be changed at
-// the first sign-in:
-//   { "handler": "account.create", "when": "values.wantsAccount == 'true'",
-//     "values": { "userName": "field:userName", "email": "field:email", "fullName": "step:v.fullName", "employeeId": "step:person.id" },
-//     "parameters": { "secret": { "title": { en, fa }, "label": { en, fa }, "note": { en, fa }, "backUrl": "/p/people", "backLabel": { en, fa } } } }
-// Refused: no user name, a name in use, a person who has an account, and what the account rules refuse. The password goes only into the page that shows it
-// (never into the values of a later step, a redirect or a log). It returns id.
-//
-// accounts (a grid source): the account of one person: { "provider": "accounts", "parameters": { "employeeId": "param:id" } } gives id, userName, isActive and
-// roles (their names, comma separated).
+// The sign-in accounts of the platform for a definition; the account tables are no model (they hold password hashes), so these two parts are the only way to
+// them. account.create (a step, or an action). The password goes only into the page that shows it (never into the values of a later step, a redirect or a log).
 public static class AccountRights
 {
     /// <summary>Who may use the two parts, whatever a definition says; a definition may narrow it (roles, permission), never widen it.</summary>

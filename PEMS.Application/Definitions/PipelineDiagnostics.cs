@@ -2,12 +2,9 @@ using System.Globalization;
 
 namespace PEMS.Application.Definitions;
 
-// the page and form engine is measurable before any caching work. Each stage reports its time, the pipeline and the hydrators report counts (definitions read,
-// hydrators run, option lists and options loaded), a budget per stage says when a request was too slow, and the host writes one line with the trace id so a
-// slow page can be found from the error page or the request log.
+// The page and form engine is measurable before any caching work.
 
-/// <summary>Milliseconds a stage may take for one request; settings <c>Definitions:Budgets:*</c> in env/*.env. The defaults are generous guards against a
-/// regression, not a target.</summary>
+/// <summary>Milliseconds a stage may take for one request; settings <c>Definitions:Budgets:*</c> in env/*.env.</summary>
 public sealed class PipelineBudgets
 {
     public int ResolveMs { get; init; } = 30;

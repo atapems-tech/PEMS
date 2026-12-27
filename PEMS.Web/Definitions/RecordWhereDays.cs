@@ -3,10 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// the rows of a day in a where of a record source, for a span that touches it:
-//   "planned-start": { "beforeDayEnd": "param:date?" }, "planned-finish": { "afterDayStart": "param:date?" }
-// The value is "$today", today moved by days ("$today-90d"), a date or a parameter; an optional parameter without a value is today. A text that is no day keeps
-// no row.
+// The rows of a day in a where of a record source, for a span that touches it: "planned-start": { "beforeDayEnd": "param:date?" }, "planned-finish".
 
 /// <summary>The two day operators of a record where: they become a plain comparison with the first moment of the next day, or of the day.</summary>
 public static class RecordWhereDays

@@ -7,19 +7,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// record.update-where (a step): changes every row of a record type that fits a where, each through the update pipeline (rules, unique, audit, stamps), in the
-// transaction of the action. It is the "close the open row before the new one is added" and "end the rows of this parent" of a write that touches rows it was
-// not given the id of.
-//   { "handler": "record.update-where", "as": "closed", "values": { "ownerId": "field:ownerId", "from": "field:from" },
-//     "parameters": { "recordType": "shop.price", "where": { "owner": "param:ownerId", "is-active": true, "valid-to": null },
-//                     "set": { "valid-to": "addDays(values.from, -1)" }, "first": { "order": "valid-from", "desc": true } } }
-// where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post; a
-// required parameter that is missing fits no row. set is a field (or the active flag) to an expression over values (the step's values, texts) and row (the
-// matched row as stored). first keeps one row, the first in that order. The user needs the edit right of the record type and changes only rows the row access
-// shows. No row is a success (count 0); more than maxRows (500 when left out) refuses, "all": true changes every one (RowsInBatches.cs); a refusal of any row
-// is the refusal of the step. It returns count, so a later step reads step:{as}.count.
-// "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the
-// record type, its rules "on": "delete", its log of changes and the roll-ups; a row another record still points to refuses the step.
+// record.update-where (a step): changes every row of a model that fits a where, each through the update pipeline (rules, unique, audit, stamps), in the
+// transaction of the action. It returns count, so a later step reads step:{as}.count.
 
 public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys,
     IAccessGate<ActionInvocation>
@@ -83,10 +72,8 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         return ("TOP (1) ", column == id ? id + down : $"{column}{down}, {id}{down}");
     }
 
-    /// <summary>
-    /// The changes of one matched row: each <c>set</c> expression over the step's values and the row, converted as a write converts a posted text. The reason
-    /// when a field is unknown, an expression cannot be worked out or a value does not fit its field. Pure.
-    /// </summary>
+    /// <summary>The changes of one matched row: each <c>set</c> expression over the step's values and the row, converted as a write converts a posted text.
+    /// Pure.</summary>
     public static (Dictionary<string, object?>? Changes, TranslatableText? Problem) Changes(RecordType type, JsonObject set,
         IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, object?> row, string? userName,
         IReadOnlyDictionary<string, object?>? found = null)
@@ -120,8 +107,6 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : Defin
         return (changes, null);
     }
 
-    /// <summary>The checks before the run, no row read: the parameters and the record type (else not set up), then a system model and the edit right of the
-    /// type (else denied).</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;

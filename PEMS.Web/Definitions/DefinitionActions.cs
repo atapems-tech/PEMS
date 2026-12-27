@@ -7,19 +7,17 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// Runs a stored action: resolve the definition, authorize (the definition's permission and the handler's roles), confirm with a security key when the
+/// <summary>Runs a stored action: resolve the definition, authorize (the definition's permission and the handler's roles), confirm with a security key when the
 /// definition declares <c>stepUp</c>, run the handler, return what to tell the user and where to go. A redirect may use <c>{name}</c>: a value the handler
-/// returned, else a value of the request.
-/// </summary>
+/// returned, else a value of the request.</summary>
 public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IActionHandler> handlers, IStepUpVerifier? stepUp = null,
     ActionConventions? conventions = null, ParameterSettings? settings = null)
 {
     private readonly Dictionary<string, IActionHandler> _handlers = handlers.ToDictionary(h => h.Key, StringComparer.Ordinal);
     private readonly ActionConventions _conventions = conventions ?? new ActionConventions(store);
 
-    /// <summary>The action of a key as it runs: the stored one, or the conventional one of a record type with the stored override merged over it; null when
-    /// there is none.</summary>
+    /// <summary>The action of a key as it runs: the stored one, or the conventional one of a model with the stored override merged over it; null when there is
+    /// none.</summary>
     public async Task<JsonObject?> ResolveAsync(string key, string appKey = "core", CancellationToken ct = default)
     {
         var published = await store.GetPublishedAsync("action", key, appKey, ct);
@@ -31,12 +29,9 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
     public async Task<JsonObject?> ParametersAsync(string key, string appKey = "core", CancellationToken ct = default)
         => (await ResolveAsync(key, appKey, ct))?["parameters"] as JsonObject;
 
-    /// <summary>The executor's own decision before a run: the definition's permission (with its grants) and the handler's roles. <see cref="RunAsync"/> asks
-    /// it.</summary>
     private Task<bool> AllowedAsync(string key, JsonObject root, IActionHandler handler, IReadOnlyCollection<string> roles, CancellationToken ct)
         => DefinitionRoles.MayAsync(access, "action", key, root, handler.AllowedRoles, roles, ct);
 
-    /// <summary>The refusal of a forbidden action: the right the user lacks, when it is the definition's permission.</summary>
     private async Task<ActionOutcome> ForbiddenAsync(string key, JsonObject root, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         if (Str(root["permission"]) is not { } permission || permission.LastIndexOf('.') is not (> 0 and var dot)
@@ -45,11 +40,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         return ActionOutcome.Refused(EngineText("definition.yourRoleDoesNotHave", right, module));
     }
 
-    /// <summary>
-    /// whether <paramref name="invocation"/> may run the action, as <see cref="RunAsync"/> decides it before anything is written: not found, forbidden by the
-    /// executor (<see cref="AllowedAsync"/>), refused by the handler's own gate (<see cref="IAccessGate{TRequest}"/>, the check its run makes first), else
-    /// allowed (<see cref="ActionAccess.Allowed"/>; a step-up or a refusal of the values may still follow).
-    /// </summary>
+    /// <summary>Whether <paramref name="invocation"/> may run the action, as <see cref="RunAsync"/> decides it before anything is written.</summary>
     public async Task<ActionAccess> AccessAsync(string key, ActionInvocation invocation, string appKey = "core", CancellationToken ct = default)
     {
         var root = await ResolveAsync(key, appKey, ct);
@@ -73,7 +64,7 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         // a write that lost to a unique index is a refusal, not an error page
         var outcome = await WriteConflicts.GuardAsync(() => handler.ExecuteAsync(invocation with { Parameters = parameters as JsonObject }, ct));
         var address = Str(root["redirect"]);
-        // an error brings the user back to the address the action goes to, when every {name} of it is a value that was posted (the page the form came from),
+        // An error brings the user back to the address the action goes to, when every {name} of it is a value that was posted (the page the form came from),
         // not to the home page
         if (!outcome.Ok)
             return new ActionResult(ActionStatus.Refused, outcome, null, Filled(address, name => invocation.Values.GetValueOrDefault(name), whole: true));
@@ -86,7 +77,6 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         return new ActionResult(ActionStatus.Ok, outcome, outcome.Message ?? success, redirect, null, On(root["redirectBack"]));
     }
 
-    /// <summary>The answer to a caller who has not confirmed with a security key; null when they have.</summary>
     private async Task<ActionResult?> UnconfirmedAsync(JsonObject confirmation, ActionInvocation invocation, CancellationToken ct)
     {
         var refused = ActionOutcome.Refused(EngineText("definition.confirmYourSecurityKeyContinue"));
@@ -104,7 +94,6 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
         };
     }
 
-    /// <summary>An address with every <c>{name}</c> of it filled in, escaped; <paramref name="whole"/>: null when a value is missing or empty.</summary>
     private static string? Filled(string? address, Func<string, string?> valueOf, bool whole = false)
     {
         if (address is null) return null;
@@ -120,18 +109,15 @@ public sealed class ActionExecutor(IDefinitionStore store, IDefinitionAccess acc
 }
 
 /// <summary>Reads a grid data source definition: resolve, authorize (the definition's permission and the provider's roles), query with the standard grid
-/// request. Nothing is read for a user who may not.</summary>
+/// request.</summary>
 public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess access, IEnumerable<IGridDataProvider> providers,
     ParameterSettings? settings = null)
 {
     private readonly Dictionary<string, IGridDataProvider> _providers = providers.ToDictionary(p => p.Key, StringComparer.Ordinal);
 
-    /// <summary>The executor's own decision before a read: the definition's permission (with its grants) and the provider's roles. <see cref="QueryAsync"/>
-    /// asks it.</summary>
     private Task<bool> AllowedAsync(string key, JsonObject root, IGridDataProvider provider, IReadOnlyCollection<string> roles, CancellationToken ct)
         => DefinitionRoles.MayAsync(access, "data-source", key, root, provider.AllowedRoles, roles, ct);
 
-    /// <summary>The published grid data source of a key with its provider; null when there is none (a list of options is not served as rows).</summary>
     private async Task<(JsonObject Root, IGridDataProvider Provider)?> GridAsync(string key, string appKey, CancellationToken ct)
     {
         var published = await store.GetPublishedAsync("data-source", key, appKey, ct);
@@ -139,10 +125,8 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         return Str(root["provider"]) is { } provider && _providers.TryGetValue(provider, out var registered) ? (root, registered) : null;
     }
 
-    /// <summary>
-    /// The parameters of the definition. <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a request): a
-    /// provider that asks the permission itself reads under it when its own parameters name none. The permission of the definition is asked before, as always.
-    /// </summary>
+    /// <summary>The parameters of the definition. <paramref name="under"/> is the permission of the source that reads this one (a rows-pipeline, never a
+    /// request): a provider that asks the permission itself reads under it when its own parameters name none.</summary>
     internal static Dictionary<string, string?> ParametersOf(JsonNode? given, IGridDataProvider? provider = null, string? under = null)
     {
         var parameters = (given as JsonObject ?? []).ToDictionary(p => p.Key, p => AsText(p.Value), StringComparer.Ordinal);
@@ -150,11 +134,7 @@ public sealed class DataSourceExecutor(IDefinitionStore store, IDefinitionAccess
         return parameters;
     }
 
-    /// <summary>
-    /// whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read: not found (no grid, no provider),
-    /// forbidden by the executor (<see cref="AllowedAsync"/>) or by the provider's gate (<see cref="IAccessGate{TRequest}"/>, the check its query makes first,
-    /// which the executor answers as forbidden), else ok.
-    /// </summary>
+    /// <summary>Whether these roles may read the grid data source, as <see cref="QueryAsync"/> decides it before a row is read.</summary>
     public async Task<DataStatus> AccessAsync(string key, string culture, IReadOnlyCollection<string> roles, string? userName, string appKey = "core",
         CancellationToken ct = default, string? under = null)
     {

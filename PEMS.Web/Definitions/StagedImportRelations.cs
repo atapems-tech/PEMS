@@ -7,23 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the parts of the staged import for a file whose lines form a tree and carry one related row each (a structure with its holders). All of it is data of
-// the import profile (the parameters of record.import.stage); no module, model, table or field name is known here.
-//   lookups.<field>.missing: "file" a lookup to the target itself whose text no saved row has may name another line of the same file (by the lookup's code
-//   field): the commit sets the
-//                                                field after every line is written. The stage refuses a text that neither has, and a chain (the saved rows with
-//                                                the lines over them) that closes.
-//   refuse: [ { when, message } ] a line that is an error; roots values (the converted line) and existing (the saved record of its key, empty for a new one).
-//   groups.<name>.cells: { field: cell } one child row made of the line's own cells instead of a repeated block of columns (no start and fields; emptyWhen,
-//   derive and lookups as in a block). groups.<name>.refuse as refuse, over the child: roots values and cells (its texts).
-//   groups.<name>.onCreate: { field: template }  values a NEW child takes when it has none.
-//   groups.<name>.existing: { where, match, keepWhenBlank, message } the saved child of the line's record that holds where: with the same match fields it is
-//   updated, with others the line is refused. groups.<name>.fromRepeat: true a line without a child takes the one a later line with the same identity key
-//   names.
-//   groups.<name>.uniqueRows: [ { fields, where, message } ] the unique rules of record.create, asked for every child the commit writes (so also between two
-//   lines of the file). permissions.roles: [ role ] only these roles use the import, whatever the target's rights are; a verb without its own permission is
-//   then theirs. template.references: [ { name, source, columns: [ { field, header } ] } ] sheets of the template filled from data sources, read with the
-//   user's own rights.
+// The parts of the staged import for a file whose lines form a tree and carry one related row each (a structure with its holders).
 public static class StagedImportRelations
 {
     public const string File = "file";
@@ -45,10 +29,7 @@ public static class StagedImportRelations
 
     private static string Key(object? value) => EntityJson.Show(RecordValues.Shown(value)).Trim().ToUpperInvariant();
 
-    /// <summary>
-    /// The lines whose in-file lookup names nothing, or whose chain closes. Pure. The chain of a line is the saved chain with every line of the file laid over
-    /// it; a saved row without a code ends it.
-    /// </summary>
+    /// <summary>The lines whose in-file lookup names nothing, or whose chain closes. Pure.</summary>
     public static IReadOnlyList<ImportStepError> LineErrors(JsonObject profile, IReadOnlyList<StagedImportClassifier.ClassifiedRow> rows,
         IEnumerable<StagedImportClassifier.ExistingTarget> existing)
     {
@@ -173,7 +154,6 @@ public static class StagedImportRelations
 
     // ---- who uses the import
 
-    /// <summary>The roles the profile names (<c>permissions.roles</c>), or null.</summary>
     public static IReadOnlyList<string>? Roles(JsonObject? profile) => (profile?["permissions"] as JsonObject)?["roles"] is JsonArray roles
         ? EntityJson.Names(roles) : null;
 
@@ -187,7 +167,7 @@ public static class StagedImportRelations
     public sealed record Sheet(string Name, IReadOnlyList<string> Headers, IReadOnlyList<IReadOnlyList<string>> Rows);
 
     /// <summary>The sheets with every row of their sources; a source the user may not read leaves its sheet with the headers only, one that cannot be written
-    /// whole is refused .</summary>
+    /// whole is refused.</summary>
     internal static async Task<(IReadOnlyList<Sheet> Sheets, TranslatableText? Refused)> ReferencesAsync(IServiceProvider services, JsonObject profile,
         ActionInvocation invocation, CancellationToken ct)
     {

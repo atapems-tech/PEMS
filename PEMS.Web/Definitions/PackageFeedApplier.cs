@@ -7,12 +7,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// the apply step of a data feed. FeedPlanner is the dry run; this runs the plan through the entity catalog: the same writable properties, the same create and
-// edit permissions, the same validation attributes (MaxLength, Range, Required) and the same audit (the context's SaveChanges) as the screens, with no code per
-// entity. The all-or-nothing option runs every row in one transaction and writes nothing when any row is refused; running the same package again changes
-// nothing, and every run is recorded with the package hash (table AppliedPackages).
-//
-// A data file of a package is JSON: { "keyFields": ["Code"], "rows": [ { "Code": "A-1", "Name": "Main store" } ] }.
+// The apply step of a data feed.
 
 /// <summary>What a feed run did, per data set: the plan (counts per action, rows with errors) and whether anything was written.</summary>
 public sealed record FeedDataSetResult(string Entity, string Mode, int Added, int Changed, int Skipped, IReadOnlyList<FeedRowPlan> Refused);
@@ -47,11 +42,6 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         return (keys, list);
     }
 
-    /// <summary>
-    /// Applies the data sets of a verified package. <paramref name="dryRun"/> only plans. With <paramref name="allOrNothing"/> (the default) nothing is written
-    /// when any row of any data set is refused. The caller's roles must hold the create permission of every entity that gets a new row and the edit permission
-    /// of every entity that gets a changed row.
-    /// </summary>
     public async Task<FeedApplyResult> ApplyAsync(PackageManifest manifest, IReadOnlyDictionary<string, byte[]> files, IReadOnlyCollection<string> roles,
         bool dryRun = false, bool allOrNothing = true, CancellationToken ct = default)
     {
@@ -95,7 +85,6 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
             : new FeedApplyResult(false, false, results, "The feed could not be written; nothing was changed.");
     }
 
-    /// <summary>Plans one data set against the rows of the entity and prepares the writes of the rows that are not refused.</summary>
     private async Task<(FeedPlan Plan, Func<Task> Write)> PlanAsync<T>(PEMSDbContext db, EntityRegistration entity, string mode,
         IReadOnlyList<string> keyFields, IReadOnlyList<IReadOnlyDictionary<string, string?>> rows, CancellationToken ct) where T : class
     {
@@ -121,7 +110,7 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
                 if (!props.TryGetValue(name, out var pi)) return $"'{name}' is not a field of {entity.Name}.";
                 var converted = EntityJson.Convert(pi.PropertyType, value);
                 if (converted is EntityJson.NotConvertible) return $"'{name}' has a value that does not fit.";
-                // the validation attributes of the property (MaxLength, StringLength, Range, Required) judge the value, as they do for the screens; only the
+                // The validation attributes of the property (MaxLength, StringLength, Range, Required) judge the value, as they do for the screens; only the
                 // fields the row carries are judged
                 var problems = new List<ValidationResult>();
                 if (!Validator.TryValidateProperty(converted, new ValidationContext(probe) { MemberName = name }, problems))
@@ -151,7 +140,6 @@ public sealed class PackageFeedApplier(IServiceScopeFactory scopes, EntityCatalo
         return (plan, Write);
     }
 
-    /// <summary>Writes the values of a row of the feed into an object; an empty one clears its property.</summary>
     private static void Fill(object target, IReadOnlyDictionary<string, string?> row, IReadOnlyDictionary<string, PropertyInfo> props)
     {
         foreach (var (name, value) in row)

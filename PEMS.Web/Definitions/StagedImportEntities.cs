@@ -10,14 +10,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the lookups of a staged import to platform entities, and the rows a commit creates when a lookup finds none. A model's lookup field that points to a catalog
-// entity (a model over its table) is resolved at stage by the entity's own properties (the profile's code, name, aliases and scope), and with "missing":
-// "create" the commit finds or creates the row: the profile's lookup names the entity properties to set (<c>create.values</c>, templates over the row's
-// fields), the ones that must exist first (<c>requires</c>) and the scope of the match (<c>scope</c>: entity property to a field of the row, the project of a
-// document register). Rights decision: the stage runs with the profile's stage permission and the commit with its commit permission; neither asks the entity's
-// own read or create right, because the import is the one place the profile's permission stands for them (as the old import services did), but only the
-// properties the entity catalog lists as Readable (stage) and Writable (commit) can be used, so a profile cannot reach what the catalog does not offer. Nothing
-// here names an entity or a module.
+// The lookups of a staged import to platform entities, and the rows a commit creates when a lookup finds none. Rights decision: the stage runs with the
+// profile's stage permission and the commit with its commit permission.
 
 /// <summary>The entity side of the staged import: candidates for a lookup at stage, find-or-create and links at commit.</summary>
 internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catalog)
@@ -33,8 +27,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
 
     private static bool Blank(object? v) => v is null or DBNull || v is string s && string.IsNullOrWhiteSpace(s);
 
-    /// <summary>A lookup the profile names without a model field: <c>{ entity, ... }</c> (the entity the key of the row stands for); the field of the model
-    /// when it has one.</summary>
+    /// <summary>A lookup the profile names without a model field: <c>{ entity,... }</c> (the entity the key of the row stands for); the field of the model when
+    /// it has one.</summary>
     public static RecordField? FieldOf(RecordType type, string name, JsonObject? spec)
         => type.Field(name) ?? (Str(spec?["entity"]) is { Length: > 0 } entity
             ? new RecordField(name, "lookup", Target: OldTargets.Model(ModelTargets.Platform + entity))
@@ -47,7 +41,6 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         => OldTargets.TableOf(field.Target) is not null
             && !((Str(spec["code"]) ?? Str(spec["name"])) is { Length: > 0 } name && char.IsAsciiLetterLower(name[0]));
 
-    /// <summary>The property behind the field that labels the lookup; null when the label is a template or none.</summary>
     private static string? LabelOf(EntityRegistration entity, RecordField field)
         => entity.Readable.FirstOrDefault(p => OldTargets.Field(entity.Name, p) == field.TargetLabel);
 
@@ -93,11 +86,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
             StagedImportConfirm.AgreeValues(agree, r))).ToList();
     }
 
-    /// <summary>
-    /// the rows of a catalog entity for <see cref="StagedImportFill"/>, in key order: the one of key <paramref name="id"/> (when given) that also holds the
-    /// <paramref name="where"/> values. Each row has the entity's Readable properties and its key, nothing else; null when the entity is not in the catalog or
-    /// a where name is not a Readable property.
-    /// </summary>
+    /// <summary>The rows of a catalog entity for <see cref="StagedImportFill"/>, in key order: the one of key <paramref name="id"/> (when given) that also
+    /// holds the <paramref name="where"/> values.</summary>
     public async Task<IReadOnlyList<IReadOnlyDictionary<string, object?>>?> ReadAsync(string entityName, object? id, IReadOnlyDictionary<string, object?> where,
         CancellationToken ct)
     {
@@ -115,8 +105,6 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
             .ToList();
     }
 
-    /// <summary>The scope of a lookup as entity property to value; empty when it names none; null when a scope field has no value (a Readable check applies to
-    /// each property).</summary>
     private static Dictionary<string, object?>? ScopeOf(EntityRegistration entity, JsonObject spec, Func<string, object?> value)
     {
         var scope = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -190,11 +178,9 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         }
     }
 
-    /// <summary>
-    /// The key of the row of <paramref name="field"/>'s entity that holds <paramref name="text"/> (by the spec's key property, in the spec's scope), made when
-    /// there is none with the spec's <c>create.values</c>. Id null and no refusal: a <c>requires</c> field is empty, so the field stays empty.
-    /// <paramref name="token"/> gives the value of a field of the row.
-    /// </summary>
+    /// <summary>The key of the row of <paramref name="field"/>'s entity that holds <paramref name="text"/> (by the spec's key property, in the spec's scope),
+    /// made when there is none with the spec's <c>create.values</c>. Id null and no refusal: a <c>requires</c> field is empty, so the field stays
+    /// empty.</summary>
     public async Task<(int? Id, TranslatableText? Refusal)> EnsureAsync(RecordField field, JsonObject spec, string text, Func<string, object?> token,
         CancellationToken ct)
     {
@@ -232,11 +218,7 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// row.</summary>
     public sealed record Linked(TranslatableText? Refusal, int? Id, bool Made);
 
-    /// <summary>
-    /// A row of an entity made once for a pair of values: <c>{ entity, when, unique, values }</c>. It is made only when the <c>when</c> field (or one of the
-    /// listed fields) has a value and no row of the entity already holds the <c>unique</c> properties' values (the link between a transmittal and a document);
-    /// then the row found is the answer. The key of the row is also the answer when it is made.
-    /// </summary>
+    /// <summary>A row of an entity made once for a pair of values: <c>{ entity, when, unique, values }</c>.</summary>
     public async Task<Linked> LinkAsync(JsonObject link, Func<string, object?> token, CancellationToken ct)
     {
         if (catalog.Get(Str(link["entity"])) is not { } entity)
@@ -268,8 +250,6 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
         return null;
     }
 
-    /// <summary>A new row of <paramref name="entity"/> with the properties of <paramref name="values"/> (templates over the row, <c>{field}</c> or
-    /// <c>{field:format}</c>), each a Writable property of the catalog.</summary>
     private static (object? Row, TranslatableText? Refusal) Build(EntityRegistration entity, JsonObject values, Func<string, object?> token)
     {
         var row = Activator.CreateInstance(entity.ClrType)!;

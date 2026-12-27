@@ -10,26 +10,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a staged import whose rows run an action that is already defined. A page and a workbook that do the same thing share one set of steps: the import finds the
-// rows a line talks about, says before the commit what the action would refuse, and the commit runs the action. Optional properties of the profile (the
-// parameters of record.import.stage); all data, no module, model, table, status or field name is known here.
-//   find:  { "<lookup field>": { source, args, by: [ { "<column of the file>": "<column of the source>" } ], value, messages: { blank, none, many } } }
-//          the key of a row a line names by several texts, or by one of several ways: the first way of `by` whose cells are all filled decides; one row of the
-//          grid data source must hold the texts (without case and runs of spaces), its `value` column (default id) goes into the field. The cells are read
-//          after the normalizers and values of the profile.
-//   rules: a rule set of the model ("set" of a rule): each new row that has no error is asked the rules when it is staged, so the review shows what a save
-//   would refuse. The commit names it too.
-//   check: [ { source, args, match: { "<column of the source>": "<field>" }, refuse: [ { when, message } ] } ]
-//          what a data source says of a row: the source is read once for each set of `args` (param:<field>, param:<field>?, literal:text), the row that holds
-//          the `match` values is `row` (empty when there is none), the staged values are `values`; the first `when` that holds makes the line an error row with
-//          its message, {column} filled from the row of the source.
-//   commit.action: { key, values: { "<posted name>": "<field>" }, id, done }
-//          the commit posts the staged values to this action in place of writing the target table: once for each row, or once for each group in the mode group
-//          (a field whose rows differ is posted as their values joined by commas). `id` names the returned value that is the record made (a group without it
-//          keeps the value it is grouped by), `done` the returned number of rows that were written (default all). The action keeps its own permission, gates,
-//          checks and history; what it refuses is undone and the reason stays with the row or the group. Without `existing` the stored rows are not compared:
-//          the action decides.
-//   previewTitle, previewSubtitle: `{column:text}` shows the text of the file.
+// A staged import whose rows run an action that is already defined. Optional properties of the profile (the parameters of record.import.stage); all data, no
+// module, model, table, status or field name is known here. find.
 public static class StagedImportRuns
 {
     public const string Find = "find", Check = "check", Action = "action";
@@ -132,10 +114,7 @@ public static class StagedImportRuns
 
     // ---- find
 
-    /// <summary>
-    /// The key a line names, or why there is none. The first way whose cells are all filled is taken (<paramref name="cell"/> gives the text of a column of the
-    /// file); no such way: the message <c>blank</c>, or nothing when the profile has none (a required field says so itself). Pure.
-    /// </summary>
+    /// <summary>The key a line names, or why there is none. Pure.</summary>
     public static (string? Value, TranslatableText? Problem) Found(JsonObject spec, Func<string, string> cell, IReadOnlyList<Dictionary<string, object?>> rows)
     {
         var asks = Objects(spec["by"]).SelectMany(w => w.Select(c => c.Key)).Distinct(StringComparer.Ordinal);

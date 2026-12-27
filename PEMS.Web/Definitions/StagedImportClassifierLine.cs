@@ -48,7 +48,6 @@ public static partial class StagedImportClassifier
     private static FieldName NameOf(RecordType type, string field) => RecordFields.Of(type, field) is { } known
         ? new(field, known.Named("en"), known.Named("fa")) : new(field, field, field);
 
-    /// <summary>The name of a field of the numbered child of a group.</summary>
     private static FieldName NameOf(RecordType type, string field, string group, int number)
     {
         var name = NameOf(type, field);
@@ -101,7 +100,6 @@ public static partial class StagedImportClassifier
                 _cells.Creates.Count > 0 ? _cells.Creates : null, usesFirst);
         }
 
-        /// <summary>The source text of each field: normalised, mapped through the legacy values, converted (or kept for its lookup).</summary>
         private void ReadTexts()
         {
             foreach (var (name, value) in _run.Data.Context ?? new Dictionary<string, object?>()) _values[name] = value;
@@ -122,8 +120,6 @@ public static partial class StagedImportClassifier
             }
         }
 
-        /// <summary>The child rows of the repeated column blocks (E1-a): converted by the group's record type, their lookups resolved, the profile's derived
-        /// fields worked out from them.</summary>
         private void ReadGroups()
         {
             if (_run.Groups.Count == 0) return;
@@ -139,8 +135,6 @@ public static partial class StagedImportClassifier
             foreach (var rule in _run.DeriveRules) Derive(_run.Target, rule, _values, _children, _written, _messages, _run.Data.UserName, _source.Sheet);
         }
 
-        /// <summary>A row the profile warns about: a text of the row and, perhaps, the count of a group's blocks (MDR: issued, but no revision
-        /// found).</summary>
         private void Warn(JsonObject rule)
         {
             var text = StagedImportParser.Normalize(_source.Values.GetValueOrDefault(Str(rule["field"]) ?? "") ?? "", null);
@@ -154,16 +148,14 @@ public static partial class StagedImportClassifier
                 Msg(Str(message?["en"]) ?? DefaultTexts.In(standard, "en"), Str(message?["fa"]) ?? DefaultTexts.In(standard, "fa")));
         }
 
-        /// <summary>The defaults, the identity key, the required fields and the profile's own refusals.</summary>
         private void Complete()
         {
             foreach (var (name, value) in _run.Profile["defaults"] as JsonObject ?? []) Default(name, RecordFields.Of(_run.Target, name), value);
             foreach (var field in _run.Target.Fields.Where(f => f.Default is not null)) Default(field.Name, field, field.Default);
 
             _key = KeyOf(_run.Key, _values);
-            // the record that already holds the key: a row with none is a new record and takes the profile's onCreate values (an existing row keeps its own)
-            // before the required fields are asked; a row with one may leave a required field empty when the update keeps the record's own value
-            // (keepWhenBlank, fill-blanks)
+            // The record that already holds the key: a row with none is a new record and takes the profile's onCreate values (an existing row keeps its own)
+            // before the required fields are asked.
             var held = Held();
             if (held is null)
                 foreach (var (name, value) in _run.Profile["onCreate"] as JsonObject ?? [])
@@ -199,8 +191,6 @@ public static partial class StagedImportClassifier
 
         // ---- what the commit does with the row
 
-        /// <summary>The outcome, and the field its status text names: errors first, then the in-file repeat and the existing row (in the profile's
-        /// order).</summary>
         private (string Outcome, string? Field) Decide()
         {
             if (!HasError) return ((_run.ExistingFirst ? AgainstExisting() ?? InFile() : InFile() ?? AgainstExisting()) ?? Outcomes.New, null);
@@ -284,7 +274,6 @@ public static partial class StagedImportClassifier
             => (_run.ConflictOn.Count > 0 ? _run.ConflictOn : _written).Distinct().Where(f => !Same(old.GetValueOrDefault(f), _values.GetValueOrDefault(f)))
                 .ToDictionary(f => f, f => _values.GetValueOrDefault(f), StringComparer.Ordinal);
 
-        /// <summary>Whether an update writes the field over the record's value <paramref name="before"/>.</summary>
         private bool Updates(string field, object? before)
         {
             var (mode, keepWhenBlank) = _run.Update;
@@ -296,15 +285,13 @@ public static partial class StagedImportClassifier
         }
     }
 
-    /// <summary>One child row: its texts converted by the group's record type, its lookups resolved, its required fields (but the link to the parent) checked;
-    /// its messages join the row's.</summary>
     private static ChildRow Child(GroupSpec group, IReadOnlyDictionary<string, string> values, int number, int total, Data data, List<Message> messages)
     {
         static Dictionary<string, object?> Bag(IReadOnlyDictionary<string, string> texts)
             => texts.ToDictionary(x => x.Key, x => (object?)x.Value, StringComparer.Ordinal);
         if (group.Type is not { } type)
         {
-            // a group without a record type: the block stays a bag of texts, worked out by the group's own rules; the last block says so (the links read it)
+            // a group without a model: the block stays a bag of texts, worked out by the group's own rules; the last block says so (the links read it)
             var bag = Bag(values);
             foreach (var rule in group.Derive) ChildDerive(rule, bag);
             bag["$last"] = number == total;

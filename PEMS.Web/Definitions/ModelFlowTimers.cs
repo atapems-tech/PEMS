@@ -6,16 +6,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the timers of the model flows. A record is in a status since the earliest <c>entered-at</c> of its open <c>[admin].[workflow-task]</c> rows for it
-/// (as B3 reads it); a timer is due <c>afterHours</c> later and again every <c>repeatHours</c>. A due timer notifies its roles once per window (de-duplicated
-/// by the notification's related type, as the record reminders are) or takes its transition as the system. A record that left the status has no open task
-/// there, so its timers stop.
-/// <para>A timer with a <c>where</c> does not look at a status: <c>{ "where": { "letter-date": { "lt": "param:cutoff" } }, "age": { "setting":
-/// "Letters:ArchiveAfterYears", "unit": "years" },
-/// "transition": "archive" }</c> takes the transition, as the system, on the rows of the where. <c>param:cutoff</c> is now minus the age; a setting that is
-/// missing or below 1 turns the timer off.</para>
-/// </summary>
+/// <summary>The timers of the model flows. A record that left the status has no open task there, so its timers stop.</summary>
 public static class ModelFlowTimers
 {
     /// <summary>The user name the history and the effects of a step a timer takes are written as.</summary>
@@ -27,11 +18,7 @@ public static class ModelFlowTimers
         WHERE [module] = @p0 AND [model] = @p1 AND [status] = @p2 AND [closed-at] IS NULL GROUP BY [record] HAVING MIN([entered-at]) <= @p3 ORDER BY [record];
         """;
 
-    /// <summary>
-    /// The window of <paramref name="timer"/> at <paramref name="now"/> for a record in its status since <paramref name="entered"/>: null when it is not due
-    /// (or the record is not in the status), 0 from <c>afterHours</c> on, and 1, 2, ... for each <c>repeatHours</c> after that (a timer without repeat stays in
-    /// window 0).
-    /// </summary>
+    /// <summary>The window of <paramref name="timer"/> at <paramref name="now"/> for a record in its status since <paramref name="entered"/>.</summary>
     public static int? Window(FlowTimer timer, DateTime? entered, DateTime now)
     {
         if (entered is not { } since || now < since.AddHours(timer.AfterHours)) return null;
@@ -64,7 +51,6 @@ public static class ModelFlowTimers
         return acted;
     }
 
-    /// <summary>A timer of a status: every record that is in it for long enough takes the step, or its roles are told once per window.</summary>
     private static async Task<int> StatusAsync(IServiceProvider services, RecordType type, FlowTimer timer, int index, DateTime utcNow, CultureInfo culture,
         CancellationToken ct)
     {
@@ -102,7 +88,6 @@ public static class ModelFlowTimers
         return sent;
     }
 
-    /// <summary>Takes the step on each record as the system; the number of steps taken (a record the step does not leave is passed by).</summary>
     private static Task<int> StepAsync(IServiceProvider services, RecordType type, IEnumerable<int> records, string step, CancellationToken ct)
         => ScheduledRuns.EachAsync(services, $"flow-timer:{type.Key}:{step}", records,
             async id => (await ModelFlows.TakeAsSystemAsync(services, type, id, step, ct)).Ok ? 1 : 0, ct);
@@ -112,7 +97,6 @@ public static class ModelFlowTimers
         => !int.TryParse(setting, NumberStyles.None, CultureInfo.InvariantCulture, out var age) || age is < 1 or > 10000 ? null
             : timer.AgeUnit switch { "years" => now.AddYears(-Math.Min(age, 1000)), "months" => now.AddMonths(-age), _ => now.AddDays(-age) };
 
-    /// <summary>A timer of its own <c>where</c> takes its step on every row the where keeps.</summary>
     private static async Task<int> RowsAsync(IServiceProvider services, RecordType type, FlowTimer timer, DateTime now, CancellationToken ct)
     {
         if (Cutoff(timer, timer.AgeSetting is { } key ? services.GetService<IConfiguration>()?[key] : null, now) is not { } cutoff) return 0;

@@ -5,15 +5,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>record.createMany</c> makes one record of a model for each row of one or more sources, so a snapshot of several lists into one child list
-/// is one step: <c>{ "recordType": "shop.handover-item", "permission": "Shop.Prepare", "sources": [ { "recordType": "shop.permit", "where": { "state": "open"
-/// }, "map": { "handover": { "input": "id" },
-/// "kind": { "value": "Permit" }, "reference": { "from": "id" }, "text": { "text": "{number} - {title}" } } }, { "lines": "notes", "map": { ... } } ] }</c>
-/// (<see cref="RecordCreateManySources"/>). Each row gets the defaults, computed fields, rules and unique checks of record.create; all of them are written in
-/// one transaction (the steps' one, else its own). More rows than <c>limit</c> refuse the whole step (no limit when left out). The user needs the write right
-/// of the model; the step's <c>permission</c> stands for the read of the sources. Returns <c>count</c>.
-/// </summary>
+/// <summary><c>record.createMany</c> makes one record of a model for each row of one or more sources, so a snapshot of several lists into one child list is one
+/// step. Each row gets the defaults, computed fields, rules and unique checks of record.create; all of them are written in one transaction (the steps' one,
+/// else its own).</summary>
 public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.createMany"), IStepResultKeys
 {
     public const int MaxSources = 10;
@@ -83,7 +77,6 @@ public sealed class RecordCreateManyAction(IServiceScopeFactory scopes) : Record
         }, ct);
     }
 
-    /// <summary>The new rows one source gives, or why it may not be read or a value of it does not fit.</summary>
     private static async Task<(List<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> RowsOfAsync(IServiceProvider services, PEMSDbContext db,
         RecordType type, JsonObject p, JsonObject source,
         ActionInvocation invocation, int take, CancellationToken ct)

@@ -95,8 +95,6 @@ public static partial class SlugWorkflowShape
     private static bool IsNamedLookup(JsonNode? node)
         => node is JsonObject lookup && IsSlug(lookup["field"]) && RecordLookups.IsName(Str(lookup["name"])) && Str(lookup["label"]) is { Length: > 0 };
 
-    /// <summary>The <c>values</c> of create-record, the target's field slug to an expression over record and user (the fields are checked against the target by
-    /// the keyed check).</summary>
     private static void Values(JsonNode node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject values || values.Count == 0)
@@ -118,11 +116,9 @@ public static partial class SlugWorkflowShape
         }
     }
 
-    /// <summary>
-    /// update-records, the rows of a model matched to this record (<c>match</c>: their field to a field of this record, <c>where</c>: fixed values,
+    /// <summary>Update-records, the rows of a model matched to this record (<c>match</c>: their field to a field of this record, <c>where</c>: fixed values,
     /// <c>exceptSelf</c>), each either changed by <c>set</c> (their field to an expression over record and user) or moved by its own flow's <c>transition</c>,
-    /// never both.
-    /// </summary>
+    /// never both.</summary>
     private static void UpdateRecords(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
         if (!IsModelName(effect["model"])) errors.Required(e + "/model", "An update-records effect names the model as module.model (slugs).");
@@ -145,8 +141,6 @@ public static partial class SlugWorkflowShape
             errors.InvalidName(e + "/transition", "transition is the slug of a step of the matched model's workflow.");
     }
 
-    /// <summary>Clone-record, a copy of this record (<c>set</c> over the source, <c>link</c> back to it) with the child rows of <c>children</c> under the
-    /// copy.</summary>
     private static void CloneRecord(JsonObject effect, string e, List<DefinitionFieldError> errors)
     {
         if (effect["link"] is { } link && !IsSlug(link)) errors.InvalidName(e + "/link", "link is the slug of this model's lookup to itself.");

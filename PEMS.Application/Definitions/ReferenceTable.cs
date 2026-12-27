@@ -2,14 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the platform table a reference list writes to (<c>table</c> of the list), so a new list needs no code: <c>entity</c> (the table's entity), <c>key</c> (the
-/// property that holds the row key) or <c>matchBy</c> (the values that find a row where the table has no key), <c>addOnly</c> (a missing row is added; a stored
-/// one is never changed, retired or remembered), <c>whenNone</c> (with addOnly: a row is added only while the table has no row with its value of this
-/// property), <c>onlyEmpty</c>, <c>fillEmpty</c>, <c>name</c> and <c>aliases</c> (with addOnly as well: the catalogue says what each does), <c>defaults</c>
-/// (values of a new row only), <c>lookups</c> (the values that name a row of another table by its code) and <c>links</c> (the collections a row's <c>links</c>
-/// fill, by the codes of their targets).
-/// </summary>
+/// <summary>The platform table a reference list writes to (<c>table</c> of the list), so a new list needs no code.</summary>
 public sealed record ReferenceTable(string Entity, string? Key, IReadOnlyList<string>? MatchBy, bool AddOnly, string? WhenNone,
     IReadOnlyDictionary<string, string> Defaults, IReadOnlyDictionary<string, ReferenceTarget> Lookups, IReadOnlyDictionary<string, ReferenceTarget> Links)
 {

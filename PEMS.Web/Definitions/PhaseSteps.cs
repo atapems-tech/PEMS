@@ -12,10 +12,8 @@ namespace PEMS.Web.Definitions;
 
 // The steps that ask and record a phase, and the phase columns of a grid.
 
-/// <summary>
-/// One change of a part of a record: before it <see cref="IRecordPhaseAccess"/> decides (its refusal is the answer), after it its log row is written, best
-/// effort. The texts of the row have {value} placeholders (a format can follow a colon: {start:O}).
-/// </summary>
+/// <summary>One change of a part of a record: before it <see cref="IRecordPhaseAccess"/> decides (its refusal is the answer), after it its log row is written,
+/// best effort.</summary>
 public static partial class PhaseGuard
 {
     [GeneratedRegex(@"\{(\w+)(?::(\w+))?\}")]
@@ -60,20 +58,8 @@ public static partial class PhaseGuard
         });
 }
 
-// The phase access as two steps of action.steps, for a write that is steps over models or entities:
-//   { "handler": "phase.check", "parameters": { "recordType": "shop.order", "part": "Lines", "action": "Add", "optional": true }, "values": { "recordId":
-//   "step:row.order", "recordRef": "field:id" } } ... the steps that write ...
-//   { "handler": "phase.record", "parameters": { "recordType": "shop.order", "part": "Lines", "action": "Add", "optional": true, "audit": "Code={code};
-//   Name={name}", "before": "Active=true" },
-//     "values": { "recordId": "step:row.order", "recordRef": "step:saved.id" } }
-// The step values name the record the decision is for (recordId), the row the log line is about (recordRef) and a reason (reason). "optional": a row that
-// belongs to no record is not guarded: the step passes and writes nothing; without it a missing record refuses. check: a refusal is logged and is the answer of
-// the step, in both languages; when it passes it returns "phase" (its key) and "stage" (the stage of the running workflow, empty without one) for the rules of
-// the next steps. record: one log row, best effort (a failure never undoes the change); audit and before are texts with {value} placeholders of the step's
-// values. "logAs" on both is the word the log keeps in place of the action, and the value "status" of record is the status the row names when the change itself
-// moved the record (else the status it has now).
-// The row of a refusal is kept: with "transaction": false it is written at once; inside a transaction, where it is rolled back with everything else, the
-// refusal is logged again after the rollback, in a scope of its own (ActionAfterRollback). The row of a change is written with the change.
+// The phase access as two steps of action.steps, for a write that is steps over models or entities. "optional": a row that belongs to no record is not guarded:
+// the step passes and writes nothing; without it a missing record refuses. check: a refusal is logged and is the answer of the step, in both languages.
 public abstract class PhaseGuardStep(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler
 {
     protected IServiceScopeFactory Scopes => scopes;
@@ -159,18 +145,12 @@ public sealed class PhaseRecordStep(IServiceScopeFactory scopes) : PhaseGuardSte
     }
 }
 
-/// <summary>
-/// The phase access of the record a grid row belongs to, as columns of an entity grid or of a grid over a model: <c>"phase": { "recordType": "shop.order",
-/// "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }</c>. <c>record</c> is the field of the row that holds the id of the record (or the key
-/// of the entity itself). A column is <c>controls:Part</c> (whether the reader may change the part), <c>access:Part</c> (hidden, read, edit, correct),
-/// <c>flag:name</c>, <c>phase</c>, <c>phaseTitle</c>, <c>final</c> or <c>canCorrect</c>. A computed column may read them. It is for a grid on one record or a
-/// few: each record of a page is asked once.
-/// </summary>
+/// <summary>The phase access of the record a grid row belongs to, as columns of an entity grid or of a grid over a model: <c>"phase": { "recordType":
+/// "shop.order", "record": "OrderId", "columns": { "canRemove": "controls:Lines" } }</c>.</summary>
 public static class PhaseColumns
 {
     public const string Property = "phase";
 
-    /// <summary>The names of the columns of a <c>phase</c> setting.</summary>
     public static IReadOnlyList<string> Names(JsonNode? node) => ((node as JsonObject)?["columns"] as JsonObject ?? []).Select(c => c.Key).ToList();
 
     private static bool IsColumn(string? spec)

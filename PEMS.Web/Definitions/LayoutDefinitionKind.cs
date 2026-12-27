@@ -5,12 +5,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// A layout is the frame of a page, defined as data (ADR-0011 point 3): a tree of containers with named regions in it. A page names its layout and fills
-/// the regions with component instances; the page host writes the containers around them. Only plain containers are allowed (no script, no inline style, no
-/// event handlers). <code>{ "root": { "tag": "div", "css": "lp-page", "children": [ { "region": "header" }, { "tag": "section", "children": [ { "region":
-/// "content", "required": true } ] } ] } }</code>
-/// </summary>
+/// <summary>A layout is the frame of a page, defined as data: a tree of containers with named regions in it.</summary>
 public sealed class LayoutDefinitionKind : IDefinitionKind
 {
     private const int MaxDepth = 8;

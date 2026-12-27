@@ -2,11 +2,9 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// <c>storage.adopt.same</c> lists the fields whose column of the adopted table has the name of the field itself (<c>OrderDate</c> of <c>order-date</c>,
-/// <c>SupplierId</c> of the lookup <c>supplier</c>), so <c>columns</c> names only the others. The engines are served every column in <c>columns</c>. Pure;
-/// tools/unify/adopted_columns.py holds the same rules.
-/// </summary>
+/// <summary><c>storage.adopt.same</c> lists the fields whose column of the adopted table has the name of the field itself (<c>OrderDate</c> of
+/// <c>order-date</c>, <c>SupplierId</c> of the lookup <c>supplier</c>), so <c>columns</c> names only the others. Pure; tools/unify/adopted_columns.py holds the
+/// same rules.</summary>
 public static class AdoptedColumns
 {
     public const string Same = "same";
@@ -23,11 +21,8 @@ public static class AdoptedColumns
         adopt.Remove(Same);
     }
 
-    /// <summary>
-    /// Writes the old names of a converted model into <c>columns</c> of its <paramref name="legacy"/>: a field no line names was called <c>orderDate</c> for
-    /// <c>order-date</c>, <c>supplierId</c> for the lookup <c>supplier</c>. A field that <c>choices</c> fills has no old name. A name the old table never
-    /// had renames nothing.
-    /// </summary>
+    /// <summary>Writes the old names of a converted model into <c>columns</c> of its <paramref name="legacy"/>: a field no line names was called
+    /// <c>orderDate</c> for <c>order-date</c>, <c>supplierId</c> for the lookup <c>supplier</c>. A name the old table never had renames nothing.</summary>
     public static void WriteOldNames(JsonObject? legacy, JsonNode? fields)
     {
         if (legacy?["recordType"] is null || legacy["columns"] is not (null or JsonObject)) return;

@@ -20,7 +20,6 @@ public static class LookupTargets
         => Column(model, field) is { } column && IdColumn(model!) is { } key
             ? $"(SELECT TOP (1) p_s.[v] FROM (SELECT {key} AS [k], {column} AS [v] FROM {RecordSql.Quoted(model!)}) p_s WHERE p_s.[k] = {id})" : null;
 
-    /// <summary>The value of <paramref name="field"/> of the row the lookup field of <paramref name="type"/> points to.</summary>
     public static string? Sql(RecordType type, string lookup, string field)
     {
         if (type.Field(lookup) is not { Type: "lookup", Target: { } target }) return null;
@@ -28,11 +27,7 @@ public static class LookupTargets
         return Sql(target, field, own.StartsWith('[') ? RecordSql.Quoted(type.Key) + "." + own : own);
     }
 
-    /// <summary>
-    /// The target of a lookup as the reader of <paramref name="names"/> sees it: every row when the lookup is read under the source (<c>labelAccess:
-    /// "grid"</c>) or the field gives its label with the model's own right (<c>labelWith: "model"</c>); else by the lookup's permission, a grant or the read
-    /// right of the target. Null when the reader may not read it.
-    /// </summary>
+    /// <summary>The target of a lookup as the reader of <paramref name="names"/> sees it. Null when the reader may not read it.</summary>
     public static async Task<RecordType?> SeenAsync(IServiceProvider services, RecordField? field, RecordType target, JsonObject lookup,
         IReadOnlyList<string> names, IReadOnlyCollection<string> roles, CancellationToken ct)
         => RecordLookups.UnderGrid(lookup) && !target.Fixed || ModelLabelWith.Covers(field, target, names)

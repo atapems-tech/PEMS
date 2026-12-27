@@ -6,27 +6,19 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same recordType and flow.
-//   { "handler": "workflow.start",  "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "permission": "Order.Approve" },
-//     "values": { "recordId": "step:order.id", "participants": "field:roles" } }
-//   { "handler": "workflow.cancel", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "transition": "cancel" }, "values": {
-//   "recordId": "field:id", "reason": "field:note" } }
-// start: the user needs the create (else the edit) right of the record type, and sees the row (permission: every row for its holder). participants are the role
-// names (with commas) that vote in the first status when it leaves them to the step ("participants": { "given": true }). A flow that is still running is
-// refused; one that has ended starts again. It returns instanceId, the id of the record.
-// cancel: the user needs the edit right and sees the row. It takes the named transition, which is "by": "step", without asking who may take it, with the reason
-// as its comment. A flow that does not run is left as it is. It returns cancelled (true or false).
+// The steps of an action that start and stop a flow beside a record (FlowPlace); workflow.transition moves it, with the same recordType and flow. { "handler":
+// "workflow.start", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval", "permission": "Order.Approve" }, "values": { "recordId":
+// "step:order.id", "participants": "field:roles" } } { "handler": "workflow.cancel", "parameters": { "recordType": "shop.order", "flow": "shop.order-approval",
+// "transition": "cancel" }, "values": { "recordId": "field:id", "reason": "field:note" } } start.
 
 /// <summary>What workflow.start and workflow.cancel share: their parameters, and the record they work on.</summary>
 public abstract class FlowStep(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
-    /// <summary>The parameter that names the flow beside the record.</summary>
     public const string Flow = "flow";
 
     protected abstract string Result { get; }
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => [Result];
 
-    /// <summary>The right of the record type the step asks for.</summary>
     protected abstract string? RightOf(RecordType type);
     protected abstract Task<ActionOutcome> RunAsync(IServiceProvider services, RecordType type, int id, ActionInvocation invocation, CancellationToken ct);
 
@@ -41,14 +33,12 @@ public abstract class FlowStep(IServiceScopeFactory scopes, string key) : Defini
         RecordAccess.CheckPermission(parameters?[RecordAccess.Permission], "/permission", errors);
     }
 
-    /// <summary>The check of the parameter <see cref="Flow"/>, when it is there.</summary>
     public static void CheckFlow(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Flow] is { } flow && !RecordSql.IsModelKey(Str(flow), out _, out _))
             errors.WrongType("/" + Flow, "flow is the address (module.flow) of a flow beside the record.");
     }
 
-    /// <summary>The rights part of the run, no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
@@ -101,7 +91,6 @@ public sealed class WorkflowStartAction(IServiceScopeFactory scopes) : FlowStep(
 /// <summary><c>workflow.cancel</c> (see the file comment).</summary>
 public sealed class WorkflowCancelAction(IServiceScopeFactory scopes) : FlowStep(scopes, "workflow.cancel")
 {
-    /// <summary>The parameter that names the transition the step takes.</summary>
     public const string Transition = "transition";
 
     protected override string Result => "cancelled";

@@ -1,20 +1,15 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// The designers as operations (page, form, action, data source, menu): one small set of edits of the open draft of any definition, addressed by
-/// <c>reference</c> (<c>appKey:kind:key</c>) and by JSON Pointer, plus typed helpers that build the right item for a form field, a page instance, a menu item
-/// and an action. The draft is opened when there is none; every edit goes through the definition service (If-Match, kind validation at validate and publish),
-/// so a designer is a stored page and form over these operations, never a compiled screen. The result is <c>(Success, Error)</c> with the first problem.
-/// </summary>
+/// <summary>The designers as operations (page, form, action, data source, menu). The draft is opened when there is none; every edit goes through the definition
+/// service (If-Match, kind validation at validate and publish), so a designer is a stored page and form over these operations, never a compiled
+/// screen.</summary>
 public interface IDefinitionDesigner
 {
     [PEMS.Application.Common.PemsOperation("Designer", "SetValue", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetValueAsync(string reference, string pointer, string valueJson, string actor);
 
-    /// <summary>
-    /// writes the inputs of one part of a definition into its open draft: <paramref name="valuesJson"/> is the posted fields of the part form (names to texts,
-    /// see <see cref="PEMS.Application.Definitions.DefinitionParts"/>).
-    /// </summary>
+    /// <summary>Writes the inputs of one part of a definition into its open draft: <paramref name="valuesJson"/> is the posted fields of the part form (names
+    /// to texts, see <see cref="PEMS.Application.Definitions.DefinitionParts"/>).</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SavePart", "Definitions.Edit")]
     Task<PEMS.Application.Common.OperationAnswer> SavePartAsync(string reference, string pointer, string valuesJson, string actor);
 
@@ -26,12 +21,10 @@ public interface IDefinitionDesigner
     [PEMS.Application.Common.PemsOperation("Designer", "MoveRow", "Definitions.Edit")]
     Task<(bool Success, string? Error)> MoveRowAsync(string rowId, string direction, string actor);
 
-    /// <summary>A field of a form: <c>{ name, kind, label: { en, fa }, required }</c> at the end of <c>/fields</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddFormField", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddFormFieldAsync(string reference, string name, string kind, string titleEn, string titleFa, string required,
         string actor);
 
-    /// <summary>A component instance in a region of a page: <c>{ id, component, options }</c> at the end of <c>/regions/{region}</c>.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "AddPageInstance", "Definitions.Edit")]
     Task<(bool Success, string? Error)> AddPageInstanceAsync(string reference, string region, string id, string component, string? optionsJson, string actor);
 
@@ -56,8 +49,7 @@ public interface IDefinitionDesigner
     // ---- the page designer edits a component instance by its id, wherever it is
 
     /// <summary>Sets one option of the component instance <paramref name="instanceId"/> of a page draft (any region): the value is JSON (<c>"text"</c>,
-    /// <c>12</c>, <c>true</c>, an object); an empty value removes the option. The options are checked against the manifest of the component when the draft is
-    /// validated.</summary>
+    /// <c>12</c>, <c>true</c>, an object); an empty value removes the option.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "SetInstanceOption", "Definitions.Edit")]
     Task<(bool Success, string? Error)> SetInstanceOptionAsync(string reference, string instanceId, string option, string? valueJson, string actor);
 
@@ -68,9 +60,7 @@ public interface IDefinitionDesigner
 
     // ---- the generic definition editor edits a value by its type, a fa/en text side by side, and reads the value it edits
 
-    /// <summary>The value at <paramref name="pointer"/> of the draft (otherwise the published version) as one row for the editor's forms: ref, pointer, back
-    /// (the pointer one level up), type, value (JSON), text (a single value as text), textEn and textFa (a fa/en text). A pointer that holds nothing answers
-    /// the row with type <c>empty</c>.</summary>
+    /// <summary>The value at <paramref name="pointer"/> of the draft (otherwise the published version) as one row for the editor's forms.</summary>
     [PEMS.Application.Common.PemsOperation("Designer", "Value", "Definitions.View")]
     Task<List<DefinitionValueRow>> ValueAsync(string reference, string pointer);
 

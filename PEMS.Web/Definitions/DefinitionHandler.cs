@@ -3,10 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// what every registered action handler, grid provider and options provider has: its key, who may use it and the check of its parameters. With
-/// <paramref name="inputs"/> a parameter the catalog does not declare is refused before <see cref="Check"/> looks at the values.
-/// </summary>
+/// <summary>What every registered action handler, grid provider and options provider has: its key, who may use it and the check of its parameters.</summary>
 public abstract class DefinitionHandler(string key, CatalogInputs? inputs = null)
 {
     public string Key { get; } = key;

@@ -6,39 +6,13 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a quantity posting. One object, used as the parameters of the action handler "record.post" and as the "post" of a flow effect { "kind": "post", "post": { ...
-// } }:
-//   { "recordType": "shop.order", action only: the record the posted id names (read under its read right and row access); the root `record`
-//     "refuse": [ { "when": "number(posted.quantity) <= 0", "message": { "fa": "...", "en": "..." } } ], checked before any leg, over record, posted and user
-//     "each": { "model": "shop.order-line", "match": { "order": "id" }, "where": { "is-active": true } }, the legs run once per matched row (the root `line`),
-//     in the order of their ids
-//     "legs": [ { "when": "line['accepted'] > 0",                  the leg is left out when it does not hold
-//                 "balance": "shop.stock",                         the model of the balance rows
-//                 "key": { "item": "line.item", "store": "record.store", "bin": "line.bin" }, the ONE balance row: its fields equal to these values (an empty
-//                 value: the field is empty)
-//                                                                  the name "id" is the id of the row itself (a posting on one known row; it goes with no
-//                                                                  "create")
-//                 "activeOnly": true,                              only an active row is the balance row
-//                 "create": true,                                  no such row: a new one (the model's defaults, the key values) through the create pipeline
-//                 "add": { "on-hand": "line['accepted']" },        the field becomes its value plus this number
-//                 "set": { "on-hand": "number(posted.counted)" },  the field becomes this value
-//                 "stamp": "last-updated",                         a date field of the balance row that takes the time of the posting
-//                 "refuse": [ { "when": "after['on-hand'] < after['reserved']", "message": { "fa": "... {balance.reserved}", "en": "..." } } ],
-//                 "missing": { "fa": "...", "en": "..." }, the refusal when there is no balance row and the leg does not create one (after the refuse list,
-//                 where balance is empty)
-//                 "ledger": { "model": "shop.movement", "values": { "item": "line.item", "quantity": "delta['on-hand']", "type": "'Receipt'" } } } ] }
-// Expressions read the roots record, posted (the values of the request), user (name, roles, employee, discipline), line, and inside a leg balance (the row
-// before), after (the row as it will be) and delta (after minus before, for the fields of add and set that are numbers). A message takes {root.field} and {=
-// expression}. Rules of the part: the balance row is read with an update lock that holds its key range until the commit, so two postings of one key never count
-// from the same quantity (no retry is needed) and never create two rows; several rows for one key refuse the posting and name their ids (the engine never picks
-// or sums them); a leg whose add and set change nothing writes nothing (no ledger row); every write goes through the record pipeline (rules, unique, audit);
-// the whole posting is one transaction, a refusal undoes all of it.
+// A quantity posting. Rules of the part: the balance row is read with an update lock that holds its key range until the commit, so two postings of one key
+// never count from the same quantity (no retry is needed) and never create two rows.
 
 public static partial class RecordPosting
 {
     public const string Kind = "post";
     public const int MaxLegs = 6, MaxKey = 6, MaxRefuse = 8, MaxLines = 500, MaxCandidates = 5;
-    /// <summary>The name of the row's own id in the key of a leg.</summary>
     public const string RowId = "id";
     public static readonly IReadOnlyCollection<string> HeadRoots = ["record", "posted", "user"];
     public static readonly IReadOnlyCollection<string> LineRoots = ["record", "posted", "user", "line"];
@@ -105,7 +79,6 @@ public static partial class RecordPosting
         }
     }
 
-    /// <summary>The row a leg writes for its change: a field of the ledger model to an expression.</summary>
     private static void CheckLedger(JsonNode node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject ledger || !RecordSql.IsTypeKey(Str(ledger["model"]))
@@ -173,11 +146,8 @@ public static partial class RecordPosting
         _ => result.ToString(),
     };
 
-    /// <summary>
-    /// The change of one leg: the fields of <c>add</c> (the stored number plus the value) and <c>set</c> (the value) that differ from
-    /// <paramref name="balance"/> (the row before; empty when there is none), and their numeric differences. Null with the name of the field whose value does
-    /// not fit it or is no number where one is needed.
-    /// </summary>
+    /// <summary>The change of one leg: the fields of <c>add</c> (the stored number plus the value) and <c>set</c> (the value) that differ from
+    /// <paramref name="balance"/> (the row before; empty when there is none), and their numeric differences.</summary>
     public static (Dictionary<string, object?>? Changes, Dictionary<string, object?> Delta, string? Problem) Change(JsonObject leg, RecordType type,
         IReadOnlyDictionary<string, object?> balance,
         IReadOnlyDictionary<string, object?> roots, string? userName, DateTime now)

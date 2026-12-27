@@ -12,12 +12,8 @@ public static partial class ScreenFields
 
     private static readonly string[] Shown = ["title", "subtitle", "badge", "image"];
 
-    /// <summary>
-    /// the kinds of a screen's <c>view</c> (<c>"view": { "kind": "calendar", "date": "planned-start", ... }</c>), each expanded to an existing component
-    /// (ScreenViews): board (kanban; <c>group</c>, a status field means the board of its workflow), calendar and timeline (<c>date</c>, with <c>end</c> and a
-    /// calendar's <c>lane</c>), gantt (<c>date</c>), cards, tree and org-chart (<c>parent</c>, a lookup to the same model, and <c>title</c>), and preview
-    /// (<c>file</c>, with <c>pins</c> and <c>save</c>: IB6b).
-    /// </summary>
+    /// <summary>The kinds of a screen's <c>view</c> (<c>"view": { "kind": "calendar", "date": "planned-start",... }</c>), each expanded to an existing
+    /// component (ScreenViews).</summary>
     public static readonly IReadOnlyDictionary<string, ViewKind> ViewKinds = new Dictionary<string, ViewKind>(StringComparer.Ordinal)
     {
         ["board"] = new(["group"], [.. Shown, "group", "flags", "filters", "move", "height"]),
@@ -40,14 +36,9 @@ public static partial class ScreenFields
     /// overlap).</summary>
     public static readonly IReadOnlyList<string> ViewFlags = ["overdue", "conflict"];
 
-    /// <summary>The calendars a view starts in.</summary>
     public static readonly IReadOnlyList<string> ViewCalendars = ["gregorian", "jalali"];
 
-    /// <summary>
-    /// the slugs a screen with a view may not have. Its rows are the data source of the screen's key (<c>m.x.s</c>) and its mover the action of that key, next
-    /// to the model's derived <c>m.x.options</c>, <c>m.x.workflow</c>, <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>, <c>m.x.transition</c> and
-    /// <c>m.x.move</c> (the board of a workflow).
-    /// </summary>
+    /// <summary>The slugs a screen with a view may not have.</summary>
     public static readonly IReadOnlyList<string> ViewReservedSlugs = ["options", "workflow", "save", "delete", "export", "transition", "move"];
 
     private static void ViewShape(JsonNode view, List<DefinitionFieldError> errors)
@@ -100,7 +91,6 @@ public static partial class ScreenFields
         if (v["flags"] is { } flags && kind.Allowed.Contains("flags")) FlagsShape(flags, errors);
     }
 
-    /// <summary>What a drag in a view does: nothing, or the action a move posts to.</summary>
     private static void MoveShape(JsonNode move, List<DefinitionFieldError> errors)
     {
         if (Off(move)) return;   // read only
@@ -251,8 +241,6 @@ public static partial class ScreenFields
         }
     }
 
-    /// <summary>The fields a view names, in the view's own order (the shown fields, the date, end, lane, group and parent, the filters, the flags and their
-    /// except fields).</summary>
     private static void ViewReferences(JsonObject view, List<(string, string)> found)
     {
         foreach (var (name, node) in view)
@@ -284,11 +272,8 @@ public static partial class ScreenFields
         }
     }
 
-    /// <summary>
-    /// the rules of a view that need the screen's model (<paramref name="model"/>, the payload of <paramref name="modelKey"/>) beyond its fields existing
-    /// (<see cref="UnknownAsync"/> reports a missing one): <c>date</c> and <c>end</c> are a date or a time, a tree's or a chart's <c>parent</c> is a lookup to
-    /// the same model, and the screen's slug is not one of <see cref="ViewReservedSlugs"/>.
-    /// </summary>
+    /// <summary>The rules of a view that need the screen's model (<paramref name="model"/>, the payload of <paramref name="modelKey"/>) beyond its fields
+    /// existing (<see cref="UnknownAsync"/> reports a missing one).</summary>
     public static IReadOnlyList<DefinitionFieldError> ViewOnModel(JsonObject screen, string screenSlug, string modelKey, JsonObject model)
     {
         var errors = new List<DefinitionFieldError>();

@@ -8,22 +8,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the rows of a model as an e-mail outbox. A model keeps one row per message (address, name, subject, body, a state, the attempts, the last error, the time it
-// was sent); earlier steps of the action write the rows (record.create, record.createFrom), and two steps hand them to the mail server of the organisation:
-//   { "handler": "mail.check" }
-//       refuses the action while the mail sender of the server is switched off (first step: nothing is read or written for a message that cannot leave).
-//   { "handler": "record.mail", "as": "mail", "values": { "ownerId": "field:ownerId", "stamp": "step:v.stamp" },
-//     "parameters": { "recordType": "shop.notice", "where": { "owner": "param:ownerId", "queued-at": "param:stamp" },
-//                     "fields": { "to": "to-address", "toName": "to-name", "subject": "subject", "body": "body", "status": "state", "attempts": "attempts",
-//                     "error": "last-error", "sentAt": "sent-at" },
-//                     "states": { "queued": "Queued", "sent": "Sent", "failed": "Failed" }, "maxAttempts": 3 } }
-//       queues one background job for each row the where keeps that is in the queued state (at most MaxRows; the where is the record where, "param:name" a
-//       value of the step). The jobs are queued after the commit of the action (ActionAfterCommit), so a refused action sends nothing. The user needs the edit
-//       right of the record type and sees only the rows the row access shows. toName and sentAt are optional. It returns count.
-// The job (RecordMailJob, one class for every model) sends one row: a row that is no longer queued or failed is left alone (sent rows are never sent twice);
-// attempts is raised; a sent row gets the sent state, the time and an empty error; a failure gets the failed state and the error text (cut to 1000 characters)
-// and is given back to the job runner, which tries again while attempts is below maxAttempts (1 to 10, default 3). The result is written through the update
-// pipeline of the model (rules, audit, stamps).
+// The rows of a model as an e-mail outbox. The jobs are queued after the commit of the action (ActionAfterCommit), so a refused action sends nothing.
 
 /// <summary>The mail fields and states of an outbox model, as the step names them.</summary>
 public sealed record RecordMailSpec(string To, string? ToName, string Subject, string Body, string Status, string Attempts, string Error, string? SentAt,
@@ -79,8 +64,8 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
             errors.Add(new("/maxAttempts", "out-of-range", "Def_Err_Range", "maxAttempts is a whole number from 1 to 10."));
     }
 
-    /// <summary>The mail fields the record type does not have as the kind the outbox needs (texts, a whole number of attempts, a date-time of sending); empty
-    /// when the type fits.</summary>
+    /// <summary>The mail fields the model does not have as the kind the outbox needs (texts, a whole number of attempts, a date-time of sending); empty when
+    /// the type fits.</summary>
     public IReadOnlyList<string> Misfits(RecordType type)
     {
         var bad = new List<string>();
@@ -97,12 +82,10 @@ public sealed record RecordMailSpec(string To, string? ToName, string Subject, s
     /// sent).</summary>
     public bool Sendable(IReadOnlyDictionary<string, object?> row) => Text(row.GetValueOrDefault(Status)) is var state && (state == Queued || state == Failed);
 
-    /// <summary>The message of the row, as stored.</summary>
     public EmailMessage Message(IReadOnlyDictionary<string, object?> row)
         => new(Text(row.GetValueOrDefault(To)), ToName is null || Text(row.GetValueOrDefault(ToName)) is not { Length: > 0 } name ? null
             : name, Text(row.GetValueOrDefault(Subject)), Text(row.GetValueOrDefault(Body)));
 
-    /// <summary>The attempts of the row with this one.</summary>
     public int NextAttempt(IReadOnlyDictionary<string, object?> row)
         => (int.TryParse(Text(row.GetValueOrDefault(Attempts)), NumberStyles.Integer, CultureInfo.InvariantCulture, out var made) ? made : 0) + 1;
 
@@ -159,7 +142,6 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
         RecordMailSpec.Check(parameters, errors);
     }
 
-    /// <summary>The rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)
@@ -215,8 +197,7 @@ public sealed class RecordMailStep(IServiceScopeFactory scopes) : DefinitionHand
     }
 }
 
-/// <summary>The one background job of every outbox model: sends one row and writes the result (see the head of the file). The job runner makes it in a scope of
-/// its own.</summary>
+/// <summary>The one background job of every outbox model: sends one row and writes the result (see the head of the file).</summary>
 public sealed class RecordMailJob(IServiceProvider services, IEmailSender email)
 {
     public async Task SendAsync(string recordType, int id, string carried)

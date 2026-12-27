@@ -43,7 +43,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     internal static string? TitleOf(string? en, string? fa, string? culture) => culture?.StartsWith("fa", StringComparison.OrdinalIgnoreCase) == true ? fa
         ?? en : en ?? fa;
 
-    /// <summary>A status; null without a valid slug.</summary>
     private static FlowStatus? StatusOf(JsonObject s)
     {
         if (Str(s["slug"]) is not { } slug || !PEMS.Application.Definitions.Slug.IsValid(slug)) return null;
@@ -64,7 +63,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         };
     }
 
-    /// <summary>The vote of a status; null without its approve and reject steps.</summary>
     private static FlowVote? VoteOf(JsonObject? vote)
     {
         if (Str(vote?["approve"]) is not { } approve || Str(vote!["reject"]) is null && Str(vote["strategy"]) != SlugWorkflowShape.LastVote) return null;
@@ -78,7 +76,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         };
     }
 
-    /// <summary>A step; null without a valid slug or a target. <paramref name="otherwise"/>: the steps a route ends in.</summary>
+    /// <summary><paramref name="otherwise"/>: the steps a route ends in.</summary>
     private static FlowTransition? TransitionOf(JsonObject t, IReadOnlyList<FlowStatus> statuses, IReadOnlySet<string> otherwise)
     {
         if (Str(t["slug"]) is not { } slug || !PEMS.Application.Definitions.Slug.IsValid(slug) || Str(t["to"]) is not { } to) return null;
@@ -104,7 +102,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         };
     }
 
-    /// <summary>A timer of a status after some hours, or of the rows of a where; null for any other.</summary>
     private static FlowTimer? TimerOf(JsonObject t)
     {
         var (status, after, where) = (Str(t["status"]), WholeNumber(t["afterHours"]) ?? 0, t["where"] as JsonObject);
@@ -116,7 +113,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         };
     }
 
-    /// <summary>The effects of a list (a transition's <c>effects</c>, a status's <c>enter</c>).</summary>
     internal static List<FlowEffect> EffectsOf(JsonNode? node) => Objects(node).Select(EffectOf).ToList();
 
     private static FlowEffect EffectOf(JsonObject e)
@@ -139,7 +135,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         };
     }
 
-    /// <summary>The <c>each</c> participants of a vote, or null.</summary>
     private static FlowVoteEach? EachOf(JsonObject? participants)
         => participants is not null && Str(participants["each"]) is { } field && participants["voters"] as JsonObject is { } voters
             && Str(voters["entity"]) is { } entity && Str(voters["match"]) is { } match
@@ -160,13 +155,10 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     /// <summary>The values the flow reads besides the record's own fields (<see cref="ModelFlowRouting"/>).</summary>
     public IReadOnlyList<FlowFact> Facts { get; init; } = [];
 
-    /// <summary>The timers of the flow (<see cref="ModelFlowTimers"/>).</summary>
     public IReadOnlyList<FlowTimer> Timers { get; init; } = [];
 
-    /// <summary>
-    /// when a record in <paramref name="status"/> is due, the old rule (WorkflowReadModelService.cs:92-108): the earliest entry of its open tasks plus the
-    /// status's SLA hours. Null for no SLA, a final status, or no open task (a record from before the tasks).
-    /// </summary>
+    /// <summary>When a record in <paramref name="status"/> is due: the earliest entry of its open tasks plus the status's SLA hours. Null for no
+    /// SLA, a final status, or no open task (a record from before the tasks).</summary>
     public static DateTime? Due(FlowStatus? status, IEnumerable<DateTime> openEntries)
     {
         if (status is not { SlaHours: { } hours, Final: false }) return null;
@@ -174,7 +166,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         return entries.Count == 0 ? null : entries.Min().AddHours(hours);
     }
 
-    /// <summary>Overdue when due and now is past it (the old IsOverdue; the status is the current one).</summary>
+    /// <summary>Overdue when due and now is past it.</summary>
     public static bool Overdue(DateTime? due, DateTime now) => due is { } d && d < now;
 
     /// <summary>The status a new record starts in: the live status marked initial, else the first live status.</summary>
@@ -205,7 +197,7 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
         return found;
     }
 
-    /// <summary>The model or record type this flow runs beside (<see cref="FlowPlace"/>); null for the flow of a status.</summary>
+    /// <summary>The model this flow runs beside (<see cref="FlowPlace"/>); null for the flow of a status.</summary>
     public string? Of { get; init; }
 
     /// <summary>The status of a record of <paramref name="type"/> whose stored place is <paramref name="stored"/>: a flow beside a record that was not started
@@ -221,7 +213,6 @@ public sealed record ModelFlow(string ModelKey, string Slug, IReadOnlyList<FlowS
     /// <summary>Whether a record in <paramref name="status"/> does not run in this flow: not started, or ended.</summary>
     public bool Idle(string? status) => status is null || Status(status) is { Final: true };
 
-    /// <summary>The act of an approval with a note.</summary>
     public const string CommentAct = "Comment";
 
     /// <summary>The transition <paramref name="slug"/> when it can leave <paramref name="current"/>; null otherwise.</summary>

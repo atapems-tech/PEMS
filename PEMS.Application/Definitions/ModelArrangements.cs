@@ -3,21 +3,8 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the lists, forms and detail pages at the slug addresses of a model (<c>/m/x</c>), written in the model itself (docs/guidelines/14-four-kinds-structure.md,
-/// section 2a). An entry of <c>list</c>, <c>form</c> or <c>detail</c> whose key starts with the key of its own model and a dot (<c>shop.order.list</c>) gives
-/// the screen of that key, with the purpose of its section:
-/// <list type="bullet">
-/// <item>A list: <c>columns</c>, <c>buttons</c>, <c>sort</c> and <c>new</c> arrange the derived list; with <c>page</c> (what the page says besides, <c>{}</c>
-/// for nothing) it is a page of its own;</item>
-/// <item>A detail page: <c>parts</c>, its regions;</item>
-/// <item>A form of its own: <c>fields</c>, and <c>create</c> and <c>edit</c>, or <c>actionKey</c> or <c>save</c> for a form of one way; without them the entry
-/// arranges the derived form.</item>
-/// </list>
-/// A line is a name, or an object with what differs from the field, as in the other entries (<see cref="ModelSections"/>). <c>save</c> and <c>actions</c> hold
-/// the actions only this entry uses. The engines get the same screens as from a screen of its own. An edit by the key of the screen writes the entry with the
-/// whole document (<c>screen</c>). Pure; tools/unify/arrangements.py is the same rule and the converter.
-/// </summary>
+/// <summary>The lists, forms and detail pages at the slug addresses of a model (<c>/m/x</c>), written in the model itself
+/// (docs/guidelines/14-four-kinds-structure.md, section 2a). Pure; tools/unify/arrangements.py is the same rule and the converter.</summary>
 public static class ModelArrangements
 {
     private const string Whole = "screen", LabelSuffix = "_label";
@@ -67,10 +54,8 @@ public static class ModelArrangements
     public static string KindOf(JsonObject payload, string section, string key, JsonNode? entry) => Is(KeyOf(payload), section, key)
         ? DefinitionSections.Screen : ModelSections.KindOf(section, entry);
 
-    /// <summary>
-    /// Before an edit by the key of the definition <paramref name="held"/>: writes its entry with the whole document of the screen, and the actions it gave as
-    /// members. Answers the entry when the screen itself is edited; null for an action, which has its own place now, and for what another entry gives.
-    /// </summary>
+    /// <summary>Before an edit by the key of the definition <paramref name="held"/>: writes its entry with the whole document of the screen, and the actions it
+    /// gave as members.</summary>
     public static JsonObject? Unfold(JsonObject payload, SectionedDefinition held)
     {
         if (!Is(payload, held.Pointer)) return null;

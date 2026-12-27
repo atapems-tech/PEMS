@@ -45,11 +45,6 @@ public static class RecordValues
         return value;
     }
 
-    /// <summary>
-    /// a value a row already holds (kept on an edit, or copied from another row): a choice that is not, or no longer, one of the field's choices stays valid (a
-    /// choice removed from the model later, a value a customer added to a value list before the module was converted); every other check is
-    /// <see cref="Convert"/>'s.
-    /// </summary>
     public static object? ConvertHeld(RecordField field, string? text, string? userName)
         => Convert(field.Type == "choice" && field.Choices is not null ? field with { Choices = null } : field, text, userName);
 
@@ -66,8 +61,7 @@ public static class RecordValues
     /// never read as it.</summary>
     public const string GuidDefault = "$guid";
 
-    /// <summary>The default that is the employee id of the signed-in user, on a number or lookup field (the old services stored the raiser's employee); none
-    /// leaves the field empty.</summary>
+    /// <summary>The default that is the employee id of the signed-in user, on a number or lookup field; none leaves the field empty.</summary>
     public const string EmployeeDefault = "$employee";
 
     /// <summary><see cref="Default(RecordField, JsonNode?, string?)"/>, where <see cref="EmployeeDefault"/> is <paramref name="employee"/> (read once by the
@@ -89,19 +83,15 @@ public static class RecordValues
         => v switch { DBNull or null => null, DateTime d => d.ToString("s", CultureInfo.InvariantCulture), byte[] => null, _ => v };
 }
 
-/// <summary>
-/// computed fields of a record type: expressions (ADR-0015) over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers),
-/// and <c>settings</c>, the newest active row of the settings record type the field names (<c>"settings": "x-settings"</c>); while that row is missing the
-/// field is left empty. <c>choices</c>, the title of the choice each field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the
-/// choices of the model.
-/// </summary>
+/// <summary>Computed fields of a model: expressions over <c>values</c>, the record's fields as the deny rules see them (dates as ISO text, numbers), and
+/// <c>settings</c>, the newest active row of the settings model the field names (<c>"settings": "x-settings"</c>). <c>choices</c>, the title of the choice each
+/// field with choices holds (<c>choices.kind.fa</c>), so a stored text of it changes with the choices of the model.</summary>
 public static class RecordComputed
 {
     public static readonly IReadOnlyCollection<string> Roots = ["values", "settings", "choices"];
 
     /// <summary>Works out the computed fields of <paramref name="type"/> in declaration order (a later one sees the earlier results) into
-    /// <paramref name="row"/>; the name of the first field whose result does not fit, else null.
-    /// <paramref name="settings"/> holds the settings rows by record type key (<see cref="RecordRules.SettingsAsync"/>).</summary>
+    /// <paramref name="row"/>; the name of the first field whose result does not fit, else null.</summary>
     public static string? Apply(RecordType type, Dictionary<string, object?> row, string? userName, DateTime now,
         IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? settings = null)
     {
@@ -135,7 +125,6 @@ public static class RecordComputed
         return null;
     }
 
-    /// <summary>By field, the titles (<c>en</c>, <c>fa</c>) of the choice the row holds; empty for a word that is none of the choices.</summary>
     private static Dictionary<string, object?> Chosen(RecordType type, IReadOnlyDictionary<string, object?> row)
         => type.Fields.Where(f => f.Choices is { Count: > 0 }).ToDictionary(f => f.Name, f =>
         {
@@ -147,39 +136,29 @@ public static class RecordComputed
         }, StringComparer.Ordinal);
 }
 
-/// <summary>
-/// number patterns of text fields. A pattern is fixed text (letters, digits, <c>- /. _</c>) with the date parts <c>{yyyy}</c> <c>{mm}</c> (Gregorian) and
-/// <c>{jyyyy}</c> <c>{jmm}</c> (Jalali), ending with <c>{seq:N}</c>: the next number among the rows that share the same prefix (so <c>{jyyyy}</c> restarts
-/// every Jalali year), at least N digits. The record engine works the number out inside the insert, under an update lock, so two users never get the same
-/// number.
-/// </summary>
+/// <summary>Number patterns of text fields. The record engine works the number out inside the insert, under an update lock, so two users never get the same
+/// number.</summary>
 public static class RecordNumbering
 {
-    /// <summary>
-    /// a model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points to); since the
-    /// counter counts by prefix, a token gives a sequence of its own per value (per space) with no table of its own.
-    /// </summary>
+    /// <summary>A model's pattern may also hold lookup tokens <c>{field:space.key}</c> (the field <c>key</c> of the row the lookup <c>space</c> points
+    /// to).</summary>
     public static readonly Regex ModelPattern = new(@"^([A-Za-z0-9/._-]|\{(yyyy|mm|jyyyy|jmm)\}|"
         + @"\{field:[a-z][a-z0-9]*(-[a-z0-9]+)*\.[a-z][a-z0-9]*(-[a-z0-9]+)*\})*\{seq:[1-9]\}$", RegexOptions.Compiled);
 
     private static readonly Regex Token = new(@"\{field:([a-z0-9.-]+)\}", RegexOptions.Compiled);
 
-    /// <summary>
-    /// the token <c>{field:x.id}</c> is the id of the row the lookup <c>x</c> points to, that is the lookup's own value, so it works for a lookup to a model
-    /// and to a platform entity alike (<c>MOC-{field:project.id}-{seq:4}</c>: a sequence per project).
-    /// </summary>
+    /// <summary>The token <c>{field:x.id}</c> is the id of the row the lookup <c>x</c> points to, that is the lookup's own value, so it works for a lookup to a
+    /// model and to a platform entity alike (<c>MOC-{field:project.id}-{seq:4}</c>: a sequence per project).</summary>
     public const string IdToken = "id";
 
     /// <summary>The token paths of a pattern (<c>space.key</c>), in order.</summary>
     public static IReadOnlyList<string> Tokens(string? pattern) => pattern is null ? []
         : Token.Matches(pattern).Select(m => m.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
 
-    /// <summary>The prefix with the token values of <paramref name="tokens"/> filled in (by path).</summary>
     public static string Prefix(string pattern, DateTime now, IReadOnlyDictionary<string, string> tokens)
         => Prefix(Token.Replace(pattern, m => tokens.GetValueOrDefault(m.Groups[1].Value) ?? ""), now);
     private static readonly System.Globalization.PersianCalendar Jalali = new();
 
-    /// <summary>The prefix of a pattern on <paramref name="now"/> (everything before {seq:N}).</summary>
     public static string Prefix(string pattern, DateTime now)
         => pattern[..pattern.LastIndexOf("{seq:", StringComparison.Ordinal)]
             .Replace("{yyyy}", now.Year.ToString("0000", CultureInfo.InvariantCulture), StringComparison.Ordinal)
@@ -187,10 +166,8 @@ public static class RecordNumbering
             .Replace("{jyyyy}", Jalali.GetYear(now).ToString("0000", CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("{jmm}", Jalali.GetMonth(now).ToString("00", CultureInfo.InvariantCulture), StringComparison.Ordinal);
 
-    /// <summary>
-    /// the extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds (<c>IS
-    /// NULL</c> for an empty one); the values are added to <paramref name="parameters"/> as the next parameters. Empty for a field without a scope.
-    /// </summary>
+    /// <summary>The extra condition of the sequence for a field with <c>numberingScope</c>: each scope field equals the value <paramref name="row"/> holds
+    /// (<c>IS NULL</c> for an empty one). Empty for a field without a scope.</summary>
     public static string ScopeWhere(RecordType type, RecordField field, IReadOnlyDictionary<string, object?> row, List<object?> parameters)
         => string.Concat((field.NumberingScope ?? []).Select(s => " AND " + RecordDb.Holds(RecordSql.Column(type, s), row.GetValueOrDefault(s), parameters)));
 

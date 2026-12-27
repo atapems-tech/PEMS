@@ -9,10 +9,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are written; with <c>commit.auto</c> they
-/// are committed at once. Each part answers a refusal, or null to go on; nothing is stored before the last check.
-/// </summary>
+/// <summary>One stage of a file: its rows are read, classified and checked, then the file is stored and the batch and its rows are written; with
+/// <c>commit.auto</c> they are committed at once.</summary>
 internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvocation invocation, JsonObject p, string fileField, RecordType target,
     IReadOnlyDictionary<string, RecordType> groupTypes,
     StagedImportReader.Options reading, StagedImportTextRows.Spec? textRows, CancellationToken ct)
@@ -49,7 +47,6 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         return _source.Count > 0 ? null : Refused(EngineText("stagedImport.uploadedFileContainsNoData"));
     }
 
-    /// <summary>The fields of the upload form that go into every row (e.g. listVersionId).</summary>
     private ActionOutcome? ReadContext()
     {
         var required = target.Fields.Where(f => f.Required && f.Numbering is null).Select(f => f.Name).Concat(EntityJson.Names(p["required"]))
@@ -76,7 +73,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         if (lookupRefusal is not null) return ActionOutcome.Refused(lookupRefusal);
         var existing = await StagedImportStageAction.ExistingAsync(_db, target, p, _context, ct);
 
-        // the keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the
+        // The keys the lines name by several texts (find), before the rows are classified; then what the checks and the rule set of the profile refuse of the
         // good rows
         (_source, var notFound, var findRefusal) = await StagedImportRuns.FindAsync(services, p, _source, invocation, ct);
         if (findRefusal is not null) return ActionOutcome.Refused(findRefusal);
@@ -95,7 +92,6 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         return null;
     }
 
-    /// <summary>The rows with errors, by their 1-based position, become error rows.</summary>
     private void Mark(IReadOnlyList<ImportStepError> errors)
     {
         if (errors.Count == 0) return;
@@ -103,7 +99,6 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         _rows = _rows.Select((r, i) => StagedImportStageAction.WithErrors(r, byRow[i + 1], p)).ToList();
     }
 
-    /// <summary>Stores the uploaded file as it came, writes the batch and its rows, and answers with the counts.</summary>
     private async Task<ActionOutcome> WriteAsync(byte[] bytes, string fileName)
     {
         using var stream = new MemoryStream(bytes, writable: false);
@@ -115,7 +110,7 @@ internal sealed class StagedImportStageRun(IServiceProvider services, ActionInvo
         var batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
         var batch = new Dictionary<string, object?>
         {
-            // the profile (the stage action's own key) when given, else the target as before
+            // The profile (the stage action's own key) when given, else the target as before
             ["profile-key"] = StagedImportProfile.BatchKey(p, target.KeptKey),
             ["target-record-type"] = target.KeptKey,
             ["mapping-version"] = Str(p["mappingVersion"]) ?? "v1",

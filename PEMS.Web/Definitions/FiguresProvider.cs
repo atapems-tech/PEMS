@@ -7,24 +7,9 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// figures, a data source that names figures read from other grid data sources and gives them as one row, or as a list of rows worked out from them (a start
-// page, a list of what needs attention, the steps of a set-up):
-//   { "kind": "grid", "provider": "figures", "parameters": {
-//       "figures": { "orders":   { "source": "orders-open", "column": "number", "else": 0 },
-//                    "newest":   { "source": "orders-newest", "column": "title", "join": " | " },
-//                    "progress": { "expr": "round(figures.orders * 100 / 20, 0)" } },
-//       "rows": [ { "when": "hasPermission('Order.View') and figures.orders > 0",
-//                   "columns": { "name": { "en": "{orders} open orders", "fa": "..." }, "count": "figures.orders", "url": "'/p/orders'" } } ] } }
-// A figure is the column of the first row of its source, or with "join" that column of all its rows as one text. Each source is read as the signed-in user,
-// with its own permission, gate and row access. A source the user may not read, one without a row and one that fails give the figure "else" (nothing when left
-// out): one figure never takes the others along.
-// args: the filters handed to the source (param:name, param:name?, literal:text), as in rows-pipeline. A figure "expr" is worked out from the figures before
-// it.
-// rows: each row stands when its "when" holds (always when left out). A column is a text { en, fa }, in which {figure} is the value of that figure, a list of
-// texts { when, en, fa } of which the ones that stand are joined with "; " (a state in words, what is missing), or an expression over figures, param, user
-// (user.roles; hasPermission('Module.Action')) and site (ValuesComputeStep). Rows without figures are a fixed list, such as the names of the parts of a page.
-// Sources read by several figures with the same args are read once. Without rows the answer is the one row of the figures. "permission": the record sources
-// that name none are read under it, as in rows-pipeline.
+// Figures, a data source that names figures read from other grid data sources and gives them as one row, or as a list of rows worked out from them (a start
+// page, a list of what needs attention, the steps of a set-up). A source the user may not read, one without a row and one that fails give the figure "else"
+// (nothing when left out): one figure never takes the others along. args.
 public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<FiguresProvider>? logger = null) : DefinitionHandler(ProviderKey), IGridDataProvider,
     IReadsUnderPermission
 {
@@ -204,7 +189,6 @@ public sealed class FiguresProvider(IServiceScopeFactory scopes, ILogger<Figures
 
     private static object? Else(JsonNode? node) => ExpressionValues.FromJson(node);
 
-    /// <summary>What an expression of the provider reads.</summary>
     public static ExpressionContext Context(IReadOnlyDictionary<string, object?> figures, IReadOnlyDictionary<string, object?> param,
         IReadOnlyDictionary<string, object?> user, IReadOnlyDictionary<string, object?> site,
         IReadOnlyCollection<string> permissions)

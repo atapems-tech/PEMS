@@ -8,14 +8,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// what an installation changed in an old workflow on its administration page goes into the flow, before the running approvals do
-/// (<see cref="ModelFlowCutoverStep"/>), by the rule the install has for a customized container: the version in force is compared with the one shipped before
-/// it, each stage that differs is put into the delivered flow (<see cref="LegacyFlowStages"/>), and the install publishes the result
-/// (<see cref="IDefinitionShipper.CarryAsync"/>). Carried are the stages (their names, hours, roles and rule of the votes; added ones too) and their steps
-/// (target, name, permission and the bar for the initiator; added and removed ones too). A condition is written over facts a flow does not know, and one named
-/// employee is no role: what has one stays in the old tables and is named in the log. A delivered step without an act is known by its status and its target.
-/// </summary>
+/// <summary>What an installation changed in an old workflow on its administration page goes into the flow, before the running approvals do
+/// (<see cref="ModelFlowCutoverStep"/>), by the rule the install has for a customized container.</summary>
 public static class LegacyFlowChanges
 {
     /// <summary>Publishes the changes of the installation; the flow and its <c>legacy</c> block as they are then, or null when nothing was changed or
@@ -70,8 +64,6 @@ public static class LegacyFlowChanges
             .OrderByDescending(v => v.VersionNumber).FirstOrDefaultAsync(ct);
     }
 
-    /// <summary>The version the product shipped before <paramref name="version"/> and that was in force once; null when there is none (then every difference to
-    /// the delivered flow is a change).</summary>
     private static Task<WorkflowVersion?> ShippedBeforeAsync(PEMSDbContext db, WorkflowVersion version, CancellationToken ct)
         => Versions(db).Where(v => v.WorkflowDefinitionId == version.WorkflowDefinitionId && v.VersionNumber < version.VersionNumber && v.ChangeSummary != null
             && v.ChangeSummary.StartsWith("shipped:")
@@ -102,7 +94,6 @@ public static class LegacyFlowChanges
         /// <summary>What was not carried over, a line each.</summary>
         public List<string> Left { get; } = [];
 
-        /// <summary>The flow as the version says it.</summary>
         public JsonObject Flow => (JsonObject)JsonNode.Parse(_flow.ToJsonString())!;
 
         private IEnumerable<JsonObject> Statuses => LegacyFlowStages.Items(_flow, "statuses");
@@ -128,7 +119,6 @@ public static class LegacyFlowChanges
         private IEnumerable<string?> Votes(string status)
             => Statuses.First(s => Slug(s) == status)["vote"] is JsonObject vote ? [Str(vote["approve"]), Str(vote["reject"])] : [];
 
-        /// <summary>The status of a stage with what the version says of it; a new one for a stage the flow does not have.</summary>
         private string StatusOf(WorkflowStage stage)
         {
             var slug = _legacy.StatusOf(_known!, stage);
@@ -153,8 +143,6 @@ public static class LegacyFlowChanges
             return slug;
         }
 
-        /// <summary>Who a stage belongs to: the responsibility it names, or the roles of its steps. An owner the flow already has stays as it is
-        /// delivered.</summary>
         private void LayOwner(WorkflowStage stage, string slug)
         {
             var status = Statuses.First(s => Slug(s) == slug);
@@ -208,7 +196,6 @@ public static class LegacyFlowChanges
                 step["roles"] = new JsonArray(roles.Select(r => (JsonNode?)r).ToArray());
         }
 
-        /// <summary>The status a run ends in by an act; one the delivered flow could not end in is added.</summary>
         private string End(string action)
         {
             if (_legacy.End(action) is { } known) return known;
@@ -222,7 +209,6 @@ public static class LegacyFlowChanges
             return name;
         }
 
-        /// <summary>The stages in their order, then the ends and what the version does not have.</summary>
         private void Order()
         {
             var order = _stages.Values.Select(s => s.Slug).ToList();
@@ -241,7 +227,6 @@ public static class LegacyFlowChanges
         private static void Title(JsonObject item, string en, string? fa)
             => item["title"] = Text(en, !string.IsNullOrWhiteSpace(fa) ? fa : item["title"] is { } now && Str(now["en"]) == en ? Str(now["fa"]) ?? en : en);
 
-        /// <summary>Writes a property, or takes it away for null.</summary>
         private static void Set(JsonObject item, string name, JsonNode? value)
         {
             if (value is null) item.Remove(name);

@@ -4,12 +4,8 @@ using PEMS.Persistence.Services;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>definition-cards</c>: the items of a list of a definition as cards (<c>bindings.fill</c> into <c>items</c>): the fields of a model, the effects of a
-/// step, the rules of a model. Filters: <c>ref</c> and <c>list</c> (with <c>item</c>, its owner) or <c>pointer</c>. Parameters: <c>url</c> (template with
-/// <c>{slug}</c>, <c>{item}</c>, <c>{pointer}</c>), <c>types</c> (the type of an item to its <c>icon</c> and <c>title</c>), <c>icon</c> (of the others) and
-/// <c>buttons</c> (card buttons, their values templates too). The key of a card is the row id the designer operations take.
-/// </summary>
+/// <summary><c>definition-cards</c>: the items of a list of a definition as cards (<c>bindings.fill</c> into <c>items</c>): the fields of a model, the effects
+/// of a step, the rules of a model.</summary>
 public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-cards")
 {
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request,
@@ -27,7 +23,6 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
         return cards.Select(x => Card(view, x.Item!, list, item, $"{pointer}/{x.At}", words, request, models)).ToList();
     }
 
-    /// <summary>The model of a flow: it has the same key.</summary>
     private static async Task<JsonObject?> ModelAsync(IServiceProvider services, StudioView view, CancellationToken ct)
         => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), KindDesigner.ModelOf(view.Reference), ct)).Payload?.Root;
 
@@ -49,7 +44,6 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
         return card;
     }
 
-    /// <summary>The type in words with what belongs to it, or the condition of a rule.</summary>
     private static string? Subtitle(StudioView view, JsonObject item, JsonObject? type, IReadOnlyList<PublishedDefinition> models)
     {
         var target = Str(item["target"]);

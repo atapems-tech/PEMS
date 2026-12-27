@@ -4,11 +4,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// numbers of a record binding as a person reads them: <c>"record": { "source": "/d/totals", "first": true, "map": { "value": "cost" }, "numbers": { "value": 1
-/// } }</c> shows the mapped input <c>value</c> with grouped thousands and at most that many decimals (0 to 6; the last ones are kept: 1 gives 12,340.0). A
-/// value that is no number stays as it is, an empty one empty.
-/// </summary>
+/// <summary>Numbers of a record binding as a person reads them: <c>"record": { "source": "/d/totals", "first": true, "map": { "value": "cost" }, "numbers": {
+/// "value": 1 } }</c> shows the mapped input <c>value</c> with grouped thousands and at most that many decimals (0 to 6; the last ones are kept: 1 gives
+/// 12,340.0).</summary>
 public static class RecordNumberText
 {
     public const string Key = "numbers";

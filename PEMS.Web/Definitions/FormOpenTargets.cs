@@ -3,15 +3,10 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// G-12 (owner decision 2026-12-03): every form chooses where a link to it opens, its own page (the default, as at the baseline) or the shared form
-/// dialog (<c>"openIn": "dialog"</c> in the form definition). The layout writes the keys of the dialog forms on <c>&lt;body data-pems-dialog-forms&gt;</c>; the
-/// grid script opens a dialog only for a link to one of them (or a link with its own modal flag). The list is worked out again only when a published form
-/// changes.
-/// </summary>
+/// <summary>Every form chooses where a link to it opens, its own page (the default) or the shared form dialog (<c>"openIn": "dialog"</c> in
+/// the form definition).</summary>
 public static class FormOpenTargets
 {
-    /// <summary>The value of <c>openIn</c> that opens the form in the dialog.</summary>
     public const string Dialog = "dialog";
 
     private static (string Version, string Keys) _cache = ("", "");
@@ -36,11 +31,8 @@ public static class FormOpenTargets
         return joined;
     }
 
-    /// <summary>
-    /// the entries of the dialog list for one form. A plain form: its key when it opens in the dialog. A form with modes: its key and its old
-    /// <c>{key}-create</c> / <c>{key}-edit</c> keys when every mode opens in the dialog; otherwise <c>{key}/{mode}</c> and the old key of each mode that does
-    /// (pems-grid.js takes the mode of a link from <c>formMode</c>, else a record id in the address means edit).
-    /// </summary>
+    /// <summary>The entries of the dialog list for one form. A form with modes: its key and its old <c>{key}-create</c> / <c>{key}-edit</c> keys when every
+    /// mode opens in the dialog.</summary>
     public static IEnumerable<string> DialogKeys(string key, string? payloadJson)
     {
         System.Text.Json.Nodes.JsonNode? node = null;

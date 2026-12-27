@@ -5,13 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the switch of a module as a definition: <c>module/core/{module}.json</c>, key = the module key, payload <c>{ "enabled": true | false }</c>.
-/// <see cref="ModuleSwitch"/> reads the published ones; an administrator switches a module by publishing its definition (no setting in env).
-/// a module of the redesign keeps the same kind and key (its slug) and may also carry <c>order</c> (its place in the menu) and <c>license</c> (the licence key
-/// that switches it on); publishing it creates its SQL schema (<see cref="ModelSchemaOnPublish"/>).
-/// <c>settings</c> are the groups the shell reads (<see cref="ModuleSettings"/>): <c>context</c> and <c>topbarLinks</c>.
-/// </summary>
+/// <summary>The switch of a module as a definition: <c>module/core/{module}.json</c>, key = the module key, payload <c>{ "enabled": true | false
+/// }</c>.</summary>
 public sealed class ModuleDefinitionKind : IDefinitionKind
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("module");
@@ -42,11 +37,6 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
 
     private static bool PlainName(string? name) => Plain.IsMatch(name ?? "");
 
-    /// <summary>
-    /// The settings groups the shell reads: <c>context</c> (addresses of the context drawer, its icon and texts), <c>topbarLinks</c> (links of the topbar),
-    /// <c>codeMatchers</c> (a code list a raw text is matched against), <c>documentTargets</c> (the page of each document type), <c>paletteActions</c>
-    /// (actions of the command palette) and the others below.
-    /// </summary>
     private static void CheckSettings(JsonNode settings, List<DefinitionFieldError> errors)
     {
         if (settings is not JsonObject groups) { errors.WrongType("/settings", "settings is an object of groups (context, topbarLinks)."); return; }
@@ -67,8 +57,6 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
 
     private static readonly System.Text.RegularExpressions.Regex Place = new(@"\{[A-Za-z0-9]+(:[^{}]*)?\}");
 
-    /// <summary>The engine texts a module changes: by the key of the text, <c>{ en, fa }</c>; one language alone, or none, keeps the shipped text. A place
-    /// ({0}, {max}) is one the shipped text has. A key the program does not know any more is left: it changes nothing.</summary>
     private static void CheckTexts(JsonNode texts, string at, List<DefinitionFieldError> errors)
     {
         if (texts is not JsonObject map) { errors.WrongType(at, "texts maps the key of an engine text to { en, fa }."); return; }

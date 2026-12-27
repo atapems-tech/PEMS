@@ -8,19 +8,6 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// record.create-rows, a step that writes one new record for every row of a grid data source, or for every line of a text an earlier step returned; each through
-// the create pipeline (rules, unique, numbering, audit, stamps), all of them or none.
-//   { "handler": "record.create-rows", "as": "made", "values": { "days": "literal:90", "actor": "context:userName" }, "parameters": {
-//       "recordType": "shop.notice", "gate": "create",
-//       "source": "late-orders", "args": { "days": "param:days" }, "maxRows": 500, the rows (the args of rows-pipeline over the step's values; "all": true in
-//       place of maxRows: every row, in batches), or
-//       "lines": { "of": "text", "limit": 5 }, the lines of the step value text: row.text, row.index (from 1), or its cells (RowsOfLines)
-//       "where": "row.count >= 3",                                                         keeps the rows it holds for
-//       "values": { "order": "row.id", "note": "'Late: ' + row.title", "by": "values.actor" },   field to an expression over row and values
-//       "start": { "flow": "shop.notice-approval", "permission": "Notice.Edit" }, each new record starts this flow beside it: the parameters of workflow.start
-//       without recordType
-//       "empty": { fa, en } } }                                                            no row refuses with it (left out: no row is a success, count 0)
-// It returns count. A field that is not named takes its default.
 public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys,
     IAccessGate<ActionInvocation>
 {
@@ -63,7 +50,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             errors.WrongType("/start", "start is the workflow each new record starts: the parameters of workflow.start without recordType.");
     }
 
-    /// <summary>The parameters of <c>workflow.start</c> for a record this step wrote: those of <c>start</c> with the record type of the step. Pure.</summary>
+    /// <summary>The parameters of <c>workflow.start</c> for a record this step wrote: those of <c>start</c> with the model of the step. Pure.</summary>
     public static JsonObject StartOf(JsonObject parameters)
     {
         var start = (JsonObject)parameters[Start]!.DeepClone();
@@ -152,7 +139,6 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             new Dictionary<string, string?>(StringComparer.Ordinal) { ["count"] = count.ToString(CultureInfo.InvariantCulture) });
     }
 
-    /// <summary>Writes one record, through its gate, and starts its workflow; the refusal, or null.</summary>
     private async Task<ActionOutcome?> WriteAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, JsonObject? starts,
         Dictionary<string, object?> record, ActionInvocation invocation, CancellationToken ct)
     {

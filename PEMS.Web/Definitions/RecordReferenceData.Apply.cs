@@ -8,7 +8,7 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-// the run over every published list that writes into a record type or a model: the lists in their order, then the links between their rows
+// the run over every published list that writes into a model: the lists in their order, then the links between their rows
 public static partial class RecordReferenceDataApplier
 {
     /// <summary>What the lists of one run share, and what was written so far.</summary>
@@ -52,7 +52,6 @@ public static partial class RecordReferenceDataApplier
         return problems;
     }
 
-    /// <summary>The lists in their order, but one whose rows look up rows of another list comes after it; lists that name each other stay.</summary>
     private static async Task<IReadOnlyList<(PublishedDefinition Definition, string RecordType)>> TargetsFirstAsync(RecordTypeRegistry registry,
         List<(PublishedDefinition Definition, string RecordType)> lists, CancellationToken ct)
     {
@@ -70,7 +69,6 @@ public static partial class RecordReferenceDataApplier
         return ordered;
     }
 
-    /// <summary>A write the database, the engine or a value refused: a problem of its list, the others go on.</summary>
     private static bool IsRefusedWrite(Exception ex) => ex is System.Data.Common.DbException or GridQueryException or ArgumentException;
 
     /// <summary>One list: what keeps it from being written is a problem, else its rows are written.</summary>
@@ -91,9 +89,8 @@ public static partial class RecordReferenceDataApplier
         catch (Exception ex) when (IsRefusedWrite(ex)) { Problem(ex.Message); }
     }
 
-    /// <summary>
-    /// Writes the rows of a list: only the missing ones when it names an identity (<c>addMissing</c>), else by the plan over the stored rows.
-    /// </summary>
+    /// <summary>Writes the rows of a list: only the missing ones when it names an identity (<c>addMissing</c>), else by the plan over the stored
+    /// rows.</summary>
     private static async Task WriteListAsync(SeedRun run, RecordType type, string? key, string list, SeedOptions options,
         IReadOnlyList<ShippedRow> rows, CancellationToken ct)
     {

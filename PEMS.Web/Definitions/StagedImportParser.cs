@@ -52,10 +52,8 @@ public static class StagedImportParser
         return rows;
     }
 
-    /// <summary>
-    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, compact, trim-end:{characters}, date, number, capture:{regex} (or comma-separated
-    /// combination; a capture pattern is the last step, so it may hold commas).
-    /// </summary>
+    /// <summary>Applies a named normalizer: trim, upper, lower, collapse-spaces, compact, trim-end:{characters}, date, number, capture:{regex} (or
+    /// comma-separated combination; a capture pattern is the last step, so it may hold commas).</summary>
     public static string Normalize(string value, string? spec)
     {
         if (string.IsNullOrEmpty(spec)) return value.Trim();
@@ -84,7 +82,6 @@ public static class StagedImportParser
         return capture is null ? result : StagedImportUse.Capture(result, capture);
     }
 
-    /// <summary>Builds a deterministic normalized identity key from the configured fields.</summary>
     public static string BuildIdentityKey(IReadOnlyDictionary<string, object?> row, IReadOnlyList<string> keyFields)
     {
         if (keyFields.Count == 0) return "";

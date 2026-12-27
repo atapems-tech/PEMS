@@ -7,24 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// named row gates of a model. Row access says which rows a user SEES; a gate says what the user may DO with a row he sees:
-//   "access": { "gates": { "edit": { "permission": "Task.Edit", "where": { "is-active": true }, "any": ["involved", "lead"], "message": { "fa": "...", "en":
-//   "..." } },
-//                          "unlink": { "anyOf": [ { "on": "source", "gate": "edit" }, { "on": "target", "gate": "edit" } ] },
-//                          "create": { "permission": "Item.Create", "values": { "exists": { "model": "example.member", "match": { "work-space": "work-space" },
-//                          "employee": "employee" } } } },
-//               "conditions": { "involved": { "$or": [ { "assigned-to": "$userEmployee" }, { "reporter": "$userEmployee" } ] },
-//                               "lead": { "exists": { "model": "example.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": {
-//                               "role": "Lead" } } } } }
-// A gate lets a row through when every part it names holds: the user holds its permission, the row fits its where, one of its named conditions (any) holds, and
-// one of its anyOf entries lets the row through (another gate of this model by name, or { on, gate }: a gate of the model a lookup of this record points to,
-// asked for that row). A where and a condition have the grammar of the row access rules (RecordRowAccess: field values, $user values, in, notIn, exists, $or, a
-// path, activeEmployee).
-// "values" is the gate of a create: it has no row yet, so its exists is matched on the posted values.
-// Who names a gate: a record action ("gate": "edit"), a rank ("gate": "rank"), a flow (a transition's "gate", rows.gate) and a grid column ({ "name":
-// "canEdit", "gate": "edit" }). All of them ask AllowsAsync / AllowedAsync, which read the same SQL (Sql): one code path. Order in an action: the row is found
-// under row access (else not found), then the gate (else its message, by default the engine's "You may not do this."). A model without gates, and an action
-// that names none, work as before.
+// Named row gates of a model. "values" is the gate of a create: it has no row yet, so its exists is matched on the posted values.
 
 /// <summary>An entry of a gate's <c>anyOf</c>: another gate of the model (<see cref="On"/> null), or a gate of the model the lookup <see cref="On"/> points
 /// to.</summary>
@@ -33,7 +16,7 @@ public sealed record GateRef(string? On, string Gate);
 public sealed record RecordGate(string Name, string? Permission, JsonObject? Where, IReadOnlyList<string> Any, IReadOnlyList<GateRef> AnyOf, JsonNode? Message,
     JsonObject? Values)
 {
-    /// <summary><c>"roles": [ ... ]</c>, the user is in one of these roles (as the roles of a row access rule); empty = not asked.</summary>
+    /// <summary><c>"roles": [... ]</c>, the user is in one of these roles (as the roles of a row access rule); empty = not asked.</summary>
     public IReadOnlyList<string> Roles { get; init; } = [];
 }
 
@@ -157,7 +140,6 @@ public static class RecordGates
         => (Str(v[Blank]) is { } own ? [own] : Enumerable.Empty<string>())
             .Concat(v[RecordRowAccess.Or] is JsonArray branches ? branches.OfType<JsonObject>().SelectMany(BlankNames) : []);
 
-    /// <summary>The shape without its blank branches, for the row-access check of the rest; null when nothing else is left.</summary>
     private static JsonObject? WithoutBlank(JsonObject v)
     {
         if (v[Blank] is not null) return null;
@@ -189,11 +171,8 @@ public static class RecordGates
 
     // ---------- the SQL ----------
 
-    /// <summary>
-    /// The condition "the gate <paramref name="gateName"/> lets this row through" on the rows of <paramref name="type"/> (bound to the reader:
-    /// <see cref="RecordRowAccess.BindAsync"/>). An unknown gate, a permission the user does not hold or an unbound target lets no row through (fail closed).
-    /// Pure, so it is tested without a database.
-    /// </summary>
+    /// <summary>The condition "the gate <paramref name="gateName"/> lets this row through" on the rows of <paramref name="type"/> (bound to the reader:
+    /// <see cref="RecordRowAccess.BindAsync"/>). Pure, so it is tested without a database.</summary>
     public static string Sql(RecordType type, string gateName, string? userName, Func<object?, string> param, int depth = 0)
     {
         if (depth > MaxDepth || type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate) || gate.Values is not null) return "1 = 0";
@@ -218,11 +197,8 @@ public static class RecordGates
         return all.Count == 0 ? "1 = 1" : string.Join(" AND ", all);
     }
 
-    /// <summary>
-    /// The condition of a create gate (<c>values</c>) for the posted <paramref name="values"/> (record field to converted value): each exists is matched on the
-    /// posted value of its own-side field; a missing value lets nothing through. No FROM: the caller asks <c>SELECT CASE WHEN {condition} THEN 1 ELSE 0
-    /// END</c>.
-    /// </summary>
+    /// <summary>The condition of a create gate (<c>values</c>) for the posted <paramref name="values"/> (record field to converted value): each exists is
+    /// matched on the posted value of its own-side field; a missing value lets nothing through.</summary>
     public static string ValuesSql(RecordType type, string gateName, IReadOnlyDictionary<string, object?> values, string? userName, Func<object?, string> param)
     {
         if (type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return "1 = 0";
@@ -254,11 +230,9 @@ public static class RecordGates
         return string.Join(" AND ", parts);
     }
 
-    /// <summary>
-    /// whether the gate can let any row through for the user, no row read: false when it names a permission the user does not hold, or when every alternative
-    /// of its <c>anyOf</c> is false in turn (fail closed). A row condition (<c>where</c>, <c>any</c>) cannot be told without a row, so it counts as possible.
-    /// Pure: the answer of a control that is shown or hidden.
-    /// </summary>
+    /// <summary>Whether the gate can let any row through for the user, no row read: false when it names a permission the user does not hold, or when every
+    /// alternative of its <c>anyOf</c> is false in turn (fail closed). A row condition (<c>where</c>, <c>any</c>) cannot be told without a row, so it counts as
+    /// possible.</summary>
     public static bool Possible(RecordType type, string gateName, int depth = 0)
     {
         if (depth > MaxDepth || type.Gates is not { } set || !set.Gates.TryGetValue(gateName, out var gate)) return false;

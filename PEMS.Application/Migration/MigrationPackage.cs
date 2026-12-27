@@ -6,15 +6,10 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Migration;
 
-// one signed package (a zip) carries an install, an update or a feed. The migrator reads it, verifies the signature and the checksums, and the detector says
-// what to do with it.
-// Layout: manifest.json at the root, every other file listed in the manifest's "files" with its SHA-256 (definitions/*.json, data/*.json, migrations/*.json).
-// The vendor's public keys are configuration (Migrator:TrustedKeys, never a file of the repository); the private key never leaves the vendor tool.
-// a definitions package is the same zip with the kind "definitions" and only definitions/*.json. It may be unsigned (a customer's site has no vendor key):
-// its files are still checked against their checksums, and its definitions only become drafts in the importer's open change set, so the check and the admin
-// publish are its trust, not a signature.
+// One signed package (a zip) carries an install, an update or a feed. The vendor's public keys are configuration (Migrator:TrustedKeys, never a file of the
+// repository).
 
-/// <summary>What the package asks for. The detector may answer with another action (a feed whose hash was fed before is a refeed).</summary>
+/// <summary>What the package asks for.</summary>
 public enum PackageKind { Install, Update, Feed, Definitions }
 
 /// <summary>What the migrator will do after detection (<see cref="Import"/>: the definitions of a definitions package become drafts in the open change
@@ -23,11 +18,8 @@ public enum PackageAction { Install, Update, Feed, Refeed, Refused, Import }
 
 public sealed record PackageDataSet(string Entity, string Mode, string File, int Rows);
 
-/// <summary>
-/// The manifest of a package: <c>FormatVersion</c> 1, <c>Kind</c>, product versions, the schema level (last migration id the package needs), the shipped
-/// definitions, the data sets and the checksums of every other file. <c>SignerKeyId</c> and <c>Signature</c> are empty for an unsigned definitions package
-/// (<see cref="IsSigned"/>).
-/// </summary>
+/// <summary>The manifest of a package: <c>FormatVersion</c> 1, <c>Kind</c>, product versions, the schema level (last migration id the package needs), the
+/// shipped definitions, the data sets and the checksums of every other file.</summary>
 public sealed record PackageManifest(
     int FormatVersion, PackageKind Kind, string? FromVersion, string ToVersion, string? SchemaLevel,
     IReadOnlyList<string> Definitions, IReadOnlyList<PackageDataSet> DataSets, IReadOnlyDictionary<string, string> Files, string SignerKeyId, string Signature)
@@ -41,7 +33,7 @@ public sealed record DatabaseState(bool IsEmpty, string? ProductVersion, string?
 /// <summary>The answer: the action, why, and (for a refusal) the reason in plain words.</summary>
 public sealed record PackagePlan(PackageAction Action, string Reason, string PackageHash, PackageManifest? Manifest);
 
-/// <summary>The public keys the migrator trusts: key id to the public key (SubjectPublicKeyInfo, base64). Read from configuration.</summary>
+/// <summary>The public keys the migrator trusts: key id to the public key (SubjectPublicKeyInfo, base64).</summary>
 public sealed record TrustedKeys(IReadOnlyDictionary<string, string> PublicKeys);
 
 public sealed class PackageRefusedException(string message) : Exception(message);
@@ -64,11 +56,8 @@ public static class MigrationPackage
 
     public static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
 
-    /// <summary>
-    /// Reads and verifies a package: the zip shape, the manifest, the signature against the trusted keys, the checksum of every file, and no file the manifest
-    /// does not list. Throws <see cref="PackageRefusedException"/> for anything wrong. An unsigned definitions package skips only the signature; a signed one
-    /// is verified like any other.
-    /// </summary>
+    /// <summary>Reads and verifies a package: the zip shape, the manifest, the signature against the trusted keys, the checksum of every file, and no file the
+    /// manifest does not list. Throws <see cref="PackageRefusedException"/> for anything wrong.</summary>
     public static (PackageManifest Manifest, IReadOnlyDictionary<string, byte[]> Files, string PackageHash) Read(byte[] package, TrustedKeys trust)
     {
         var entries = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -167,11 +156,7 @@ public static class MigrationPackage
         catch (Exception e) when (e is CryptographicException or FormatException) { return false; }
     }
 
-    /// <summary>
-    /// What to do with a verified package: an install needs an empty database; an update needs the version it comes from and a newer target; a feed needs an
-    /// installed database and, when the same package was fed before (same hash), is a refeed that runs again idempotently. Anything else is refused with the
-    /// reason.
-    /// </summary>
+    /// <summary>What to do with a verified package: an install needs an empty database; an update needs the version it comes from and a newer target.</summary>
     public static PackagePlan Detect(PackageManifest manifest, string packageHash, DatabaseState db)
     {
         PackagePlan Refuse(string why) => new(PackageAction.Refused, why, packageHash, manifest);
@@ -220,10 +205,7 @@ public static class MigrationPackage
     }
 }
 
-/// <summary>
-/// Builds and signs a package. The private key is passed in by the caller; nothing here stores a key. A definitions package may be built without a key
-/// (<paramref name="signerKeyId"/> and <paramref name="privateKey"/> null): it is then unsigned and only checksummed.
-/// </summary>
+/// <summary>Builds and signs a package.</summary>
 public static class MigrationPackageBuilder
 {
     public static byte[] Build(PackageKind kind, string? fromVersion, string toVersion, string? schemaLevel, IReadOnlyList<string> definitions,

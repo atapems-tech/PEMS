@@ -9,8 +9,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>One status of a model workflow.</summary>
 public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initial, bool Final, bool Retired)
 {
-    /// <summary>A responsible status (it has a <c>responsible</c> block): the initiator may not act on it (the old engine's implicit separation of duties). B2
-    /// validates the block.</summary>
+    /// <summary>A responsible status (it has a <c>responsible</c> block): the initiator may not act on it.</summary>
     public bool Responsible { get; init; }
 
     /// <summary>The owners of a responsible status (one, or a list whose first matching entry wins); empty for a role status.</summary>
@@ -22,10 +21,10 @@ public sealed record FlowStatus(string Slug, string? En, string? Fa, bool Initia
     /// <summary>The parallel vote of this status; null for none.</summary>
     public FlowVote? Vote { get; init; }
 
-    /// <summary>The hours a record may stay here (the old stage's TimeoutHours); null for none.</summary>
+    /// <summary>The hours a record may stay here; null for none.</summary>
     public int? SlaHours { get; init; }
 
-    /// <summary>The role told when the SLA is passed, data for the inbox only (the old engine never executed escalation).</summary>
+    /// <summary>The role told when the SLA is passed, data for the inbox only.</summary>
     public string? EscalationRole { get; init; }
 
     /// <summary>A status beside the main line (<c>"aside": true</c>, such as a cancellation): among the stages of a record only when the record is or was in
@@ -41,20 +40,16 @@ public sealed record FlowVote(string Strategy, int? Minimum, string Approve, str
     /// <summary>One voter group per value of a field of the record (<see cref="FlowVoteEach"/>); null for the other participant kinds.</summary>
     public FlowVoteEach? Each { get; init; }
 
-    /// <summary>The decisions a voter may record (approve, comment, reject); null: approve and reject. A comment counts as a response that does not
-    /// reject.</summary>
+    /// <summary>The decisions a voter may record (approve, comment, reject); null: approve and reject.</summary>
     public IReadOnlyList<string>? Choices { get; init; }
 
-    /// <summary><c>empty: approve</c>: a vote with no participant takes its approve step at once (the old non-mandatory parallel stage with no participant was
-    /// skipped); else it refuses.</summary>
+    /// <summary><c>empty: approve</c>: a vote with no participant takes its approve step at once; else it refuses.</summary>
     public bool EmptyApproves { get; init; }
 
-    /// <summary><c>perRole</c>: a user who holds several participant roles casts one vote for each (the old parallel stage's line per role), not one in
-    /// all.</summary>
+    /// <summary><c>perRole</c>: a user who holds several participant roles casts one vote for each, not one in all.</summary>
     public bool PerRole { get; init; }
 
-    /// <summary><c>eachVote</c>: the effects of the approve or reject step run with every vote cast for it (as the old services wrote on each click), not once
-    /// when decided.</summary>
+    /// <summary><c>eachVote</c>: the effects of the approve or reject step run with every vote cast for it, not once when decided.</summary>
     public bool EachVote { get; init; }
 
     /// <summary><c>participants: { "given": true }</c>: the step that enters the status names them (its value <c>participants</c>).</summary>
@@ -62,9 +57,7 @@ public sealed record FlowVote(string Strategy, int? Minimum, string Approve, str
 }
 
 /// <summary><c>participants: { each, voters: { entity, match, active }, title: { entity, label }, legacyRole }</c>: <see cref="Field"/> the record's list
-/// field, one voter group per value; an employee of <see cref="Entity"/> whose <see cref="Match"/> property equals the value (and whose <see cref="Active"/>
-/// property is true) may cast it; the title of a value is the <see cref="TitleLabel"/> property of the <see cref="TitleEntity"/> row with that key;
-/// <see cref="LegacyRole"/> is the old line's role with <c>{value}</c>, so the cut-over maps running lines.</summary>
+/// field, one voter group per value.</summary>
 public sealed record FlowVoteEach(string Field, string Entity, string Match, string? Active, string? TitleEntity, string? TitleLabel, string? LegacyRole)
 {
     public const string Prefix = "each:";
@@ -83,10 +76,7 @@ public sealed record FlowTimer(string Status, int AfterHours, int? RepeatHours, 
     public string AgeUnit { get; init; } = "days";
 }
 
-/// <summary>
-/// the owner of a responsible status, the old stage's shape: requester-manager (level), record-field (field). <see cref="Skip"/> is the transition taken when
-/// the resolution is Skipped.
-/// </summary>
+/// <summary>The owner of a responsible status, the old stage's shape: requester-manager (level), record-field (field).</summary>
 public sealed record FlowResponsible(string Kind, int? Level, string? Field, string? Skip)
 {
     /// <summary>The condition over record and user under which this entry of a list owns the status (the first that holds wins); null always holds.</summary>
@@ -95,10 +85,8 @@ public sealed record FlowResponsible(string Kind, int? Level, string? Field, str
     /// <summary>Kind responsibility, the key of the WorkflowActorResponsibility row.</summary>
     public string? Responsibility { get; init; }
 
-    /// <summary>
-    /// The responsibility key the resolver reads, <see cref="PEMS.Persistence.Workflow.ShippedResponsible.Key"/>; A
-    /// responsibility owner's own key.
-    /// </summary>
+    /// <summary>The responsibility key the resolver reads, <see cref="PEMS.Persistence.Workflow.ShippedResponsible.Key"/>; A responsibility owner's own
+    /// key.</summary>
     public string Key => Kind == SlugWorkflowShape.ResponsibilityKind ? Responsibility ?? ""
         : new PEMS.Persistence.Workflow.ShippedResponsible { Kind = Kind, Level = Level, Field = Field }.Key;
 }
@@ -181,7 +169,7 @@ public sealed record FlowEffect(string Kind, string? Field, JsonNode? Value, str
 public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOnlyList<string> From, string To, IReadOnlyList<string> Roles, string? Condition,
     IReadOnlyList<FlowEffect> Effects, bool Retired)
 {
-    /// <summary>The flow's initiator may not take this step (the old <c>ForbidInitiator</c>), compared on employee ids.</summary>
+    /// <summary>The flow's initiator may not take this step, compared on employee ids.</summary>
     public bool ForbidInitiator { get; init; }
 
     /// <summary>This step starts the flow again (a resubmit after a return that ended the old instance): its actor becomes the initiator.</summary>
@@ -195,14 +183,14 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     public IReadOnlyList<RecordRule> Guards { get; init; } = [];
 
     /// <summary>The name of a row gate of the model (<see cref="RecordGates"/>) the user must pass for this step, as the rows part of a flow asks it; null for
-    /// none. It comes after the role and permission checks.</summary>
+    /// none.</summary>
     public string? Gate { get; init; }
 
     /// <summary>Where a flow beside the record must stand before this step; null for none.</summary>
     public FlowBeside? Beside { get; init; }
 
-    /// <summary>The permission <c>m.x.&lt;transition&gt;</c> is checked on a responsible status too (the old RequiredPermission); without it only the
-    /// candidates are checked there.</summary>
+    /// <summary>The permission <c>m.x.&lt;transition&gt;</c> is checked on a responsible status too; without it only the candidates are checked
+    /// there.</summary>
     public bool RequirePermission { get; init; }
 
     /// <summary>Rules over <c>row</c> and <c>user</c> that refuse the step, each with its own message (<c>[{ when, message }]</c>, the shape of an action's
@@ -237,27 +225,19 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// to nobody.</summary>
     public bool ByRoute { get; init; }
 
-    /// <summary>The step needs a comment.</summary>
     public bool CommentRequired { get; init; }
 
     /// <summary>The approve or reject step of a vote status it leaves: a participant taking it casts that vote, and the votes take it.</summary>
     public bool ByVote { get; init; }
 
-    /// <summary>A vote step whose vote is <see cref="FlowVote.PerRole"/>.</summary>
     public bool PerRoleVote { get; init; }
 
-    /// <summary>
-    /// <c>flow</c> when only a record started in this flow (it has a start row: a governed record of the old platform, carried over with its
-    /// Start row, or one created here) may take this step, <c>legacy</c> when only a record that never started (one the old service moved without an instance)
-    /// may; null for every record.
-    /// </summary>
+    /// <summary><c>flow</c> when only a record started in this flow (it has a start row: a governed record of the old platform, carried over with its Start
+    /// row, or one created here) may take this step, <c>legacy</c> when only a record that never started (one the old service moved without an instance)
+    /// may.</summary>
     public string? Lifecycle { get; init; }
 
-    /// <summary>
-    /// <c>"inbox": false</c> keeps the step out of My Work (<see cref="ModelInbox"/>): a record whose only steps for the user are such steps is no row of their
-    /// inbox, as the old engine listed no stage whose candidates it could not resolve ahead (a dynamic role). The step is still offered on the record and taken
-    /// as any other.
-    /// </summary>
+    /// <summary><c>"inbox": false</c> keeps the step out of My Work (<see cref="ModelInbox"/>).</summary>
     public bool Inbox { get; init; } = true;
 
     /// <summary>Who may take the step by a rule table (<see cref="ModelFlowAuthority"/>); null = not limited so.</summary>
@@ -266,7 +246,7 @@ public sealed record FlowTransition(string Slug, string? En, string? Fa, IReadOn
     /// <summary>The right the step needs besides its roles, in place of the right a model has for each of its steps; null for none named.</summary>
     public string? Permission { get; init; }
 
-    /// <summary>The kind of act the step is (Approve, Reject, Return, ...): a page may name the step by it, and its button, reason and history follow it
+    /// <summary>The kind of act the step is (Approve, Reject, Return,...): a page may name the step by it, and its button, reason and history follow it
     /// (<see cref="WorkflowComponents"/>).</summary>
     public string? Action { get; init; }
 

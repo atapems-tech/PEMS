@@ -11,17 +11,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-// the tasks of model flows in MyWork. A record is a row of the user's inbox when it has an open [admin].[workflow-task] (ruling 4: no open task, no row) and
-// the user may take one of the steps that leave its status, by the checks the move makes (ModelFlows.CheckAsync), split so that nothing runs per row against
-// the database:
-// - the gate (the step's roles and the permission m.x.<t>, ModelFlows.RefusalAsync) once per transition of the model;
-// - the rows: one query per page of a model (MaxPerModel rows, the user's own tasks first, then the newest; The next page is read while the rules below leave
-// too few items, at most
-//   MaxPages): the records in a role status the gate leaves open, through row access, and the records of the user's selected candidate tasks, which
-//   row access does not hide (ruling 3); with each its open task and its initiator; plus one query for the user's candidate tasks across all models;
-// - in memory: on a responsible status the candidate and initiator rules (ModelFlowActors.MayAct, the old inbox's WorkflowRuntimeService.cs:812-817),
-// separation of duties, then the condition. The row key is minus the task id, so it never collides with a platform row; due and overdue are B3's, from the
-// task's entry.
+// The tasks of model flows in MyWork. A record is a row of the user's inbox when it has an open [admin].[workflow-task] and the user may take one of the steps
+// that leave its status, by the checks the move makes (ModelFlows.CheckAsync), split so that nothing runs per row against the database.
 
 /// <summary>One record of a model as the inbox reads it: its values, its open task (id, status, entry), its initiator and whether the user is a selected
 /// candidate of that task.</summary>
@@ -62,7 +53,7 @@ public static class ModelInbox
             .ToDictionary(s => s.Slug, s => s.Vote!.Approve, StringComparer.Ordinal) : new Dictionary<string, string>();
 
     /// <summary>The condition of a step over the record and the user, as the move works it out (ModelFlows.CheckAsync); A condition that cannot be worked out
-    /// leaves the task listed: the move refuses and says why, where a hidden task would wait unseen.</summary>
+    /// leaves the task listed.</summary>
     public static bool Holds(FlowTransition transition, IReadOnlyDictionary<string, object?> record, IReadOnlyCollection<string> roles, string? userName)
         => Holds(transition, record, FlowUser.Of(userName, roles));
 
@@ -83,12 +74,8 @@ public static class ModelInbox
         catch (ExpressionException) { return true; }
     }
 
-    /// <summary>
-    /// The inbox items of one model: each row (in order, at most <see cref="MaxPerModel"/>) in a live, not final status with a step the user may take: in
-    /// <paramref name="open"/> (the gate), on a responsible status a selected candidate who is not the initiator, separation of duties, then
-    /// <paramref name="condition"/>. <paramref name="now"/> is the local time the due date is compared with. a step marked <c>"inbox": false</c> never makes a
-    /// row.
-    /// </summary>
+    /// <summary>The inbox items of one model: each row (in order, at most <see cref="MaxPerModel"/>) in a live, not final status with a step the user may take.
+    /// <paramref name="now"/> is the local time the due date is compared with. a step marked <c>"inbox": false</c> never makes a row.</summary>
     public static IReadOnlyList<MyApprovalItemDto> Items(RecordType type, ModelFlow flow, IReadOnlyList<InboxRow> rows, IReadOnlySet<string> open, int? actor,
         Func<FlowTransition, IReadOnlyDictionary<string, object?>, bool> condition, string? moduleEn, string? moduleFa, DateTime now)
     {
@@ -151,10 +138,8 @@ public static class ModelInbox
         catch (SqlException e) when (ModelFlowActors.NotMadeYet(e.Number)) { return []; }
     }
 
-    /// <summary>
-    /// the items of one model from its pages of rows: read until <see cref="MaxPerModel"/> items are found, the rows end, or <see cref="MaxPages"/> are read
-    /// (<c>Cut</c>: there are more).
-    /// </summary>
+    /// <summary>The items of one model from its pages of rows: read until <see cref="MaxPerModel"/> items are found, the rows end, or <see cref="MaxPages"/>
+    /// are read (<c>Cut</c>: there are more).</summary>
     public static async Task<(IReadOnlyList<MyApprovalItemDto> Items, bool Cut)> CollectAsync(Func<int, Task<IReadOnlyList<InboxRow>>> page,
         Func<IReadOnlyList<InboxRow>, IReadOnlyList<MyApprovalItemDto>> items)
     {
@@ -168,11 +153,6 @@ public static class ModelInbox
         return (found, true);
     }
 
-    /// <summary>
-    /// The rows of page <paramref name="page"/> of one model for the inbox, in one query: the records in <paramref name="roleStatuses"/> the user may see (row
-    /// access), and the records <paramref name="candidateRecords"/> (row access does not apply to a selected candidate, ruling 3); each with its open task
-    /// (none: not read) and its initiator (the newest start row, as <see cref="ModelFlowActors.InitiatorAsync"/>).
-    /// </summary>
     public static async Task<IReadOnlyList<InboxRow>> RowsAsync(PEMSDbContext db, RecordType type, ModelFlow flow, IReadOnlyList<string> roleStatuses,
         IReadOnlyList<int> candidateRecords,
         IReadOnlySet<int> selectedTasks, IReadOnlyCollection<string> roles, string? userName, int page, CancellationToken ct)
@@ -202,7 +182,7 @@ public static class ModelInbox
         if (starts.Length > 0) starts += ")";
 
         var names = RecordFields.All(type);
-        // the columns without the alias r: an adopted model's column may be an expression (the CASE of its stored values), and t and h expose only [inbox:*]
+        // The columns without the alias r: an adopted model's column may be an expression (the CASE of its stored values), and t and h expose only [inbox:*]
         // columns, so no name is ambiguous
         var sql = $"""
             SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}, t.[inbox:task], t.[inbox:status], t.[inbox:entered], h.[inbox:initiator]
@@ -279,11 +259,7 @@ public static class ModelInbox
     }
 }
 
-/// <summary>
-/// the source of MyWork that lists the tasks of model flows (<see cref="ModelInbox"/>). The user name (row access, conditions) comes from
-/// <see cref="ICurrentUserService"/> (ruling 5); the employee and roles are the ones MyWork passes. The module's title (fa, en) labels the rows, as a model
-/// module has no resx key.
-/// </summary>
+/// <summary>The source of MyWork that lists the tasks of model flows (<see cref="ModelInbox"/>).</summary>
 public sealed class ModelInboxSource(IServiceProvider services, ICurrentUserService user) : IMyWorkSource
 {
     public async Task<IReadOnlyList<MyApprovalItemDto>> PendingAsync(int employeeId, IReadOnlyList<string> roles, CancellationToken ct)

@@ -8,11 +8,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>Conversion of an existing customer database: a converted model takes over the table of its old record type, once, with every row.</summary>
 public static partial class ModelSchemaApplier
 {
-    /// <summary>
-    /// the record table a model takes over: its columns and whether it is already in the module's schema under its old name (a half move); null when there is
-    /// none to take (never there, already moved, or, when the model's table exists, empty). <see cref="LegacySource.Blocked"/>: the model's table exists and
-    /// both have rows, so nothing is moved.
-    /// </summary>
+    /// <summary>The record table a model takes over: its columns and whether it is already in the module's schema under its old name (a half move).
+    /// <see cref="LegacySource.Blocked"/>: the model's table exists and both have rows, so nothing is moved.</summary>
     private sealed record LegacySource(IReadOnlyCollection<string> Columns, bool Transferred, bool Blocked = false);
 
     private static async Task<LegacySource?> LegacySourceAsync(PEMSDbContext db, ModelTable model, ModelLegacy legacy, bool targetExists, CancellationToken ct)
@@ -24,13 +21,12 @@ public static partial class ModelSchemaApplier
         if (columns.Count == 0) return null;
         var source = new LegacySource(columns, table == transferred);
         if (!targetExists) return source;
-        // the model's table exists too: an empty one made over a half move gives way to the old rows; an empty old table (made again by the record schema) is
+        // The model's table exists too: an empty one made over a half move gives way to the old rows; an empty old table (made again by the record schema) is
         // left alone
         if (!await HasRowsAsync(db, table, ct)) return null;
         return await HasRowsAsync(db, ModelSql.Table(model.Module, model.Slug), ct) ? source with { Blocked = true } : source;
     }
 
-    /// <summary>The columns of a table (a bracketed two-part name built from checked keys); empty when the table does not exist.</summary>
     private static async Task<List<string>> ColumnsOfAsync(PEMSDbContext db, string table, CancellationToken ct)
     {
         if (Convert.ToInt32(await RecordDb.ScalarAsync(db, RecordSql.TableExists.Replace("@table", "@p0"), [table], ct), CultureInfo.InvariantCulture) == 0)
@@ -56,11 +52,8 @@ public static partial class ModelSchemaApplier
 
     private sealed partial class Work
     {
-        // a converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a
-        // change set publishes the model (the release step); a plan (dry run) lists the move and leaves the columns the model adds for after it. Recovery: the
-        // move runs as one transaction (all or nothing); a move that stopped halfway before that (the table transferred but not renamed, an empty model table
-        // made over it, a column not renamed, a choice not filled) is finished the answer: whether the columns of the model may be planned now, and the table
-        // as it stands after the move
+        // A converted model takes over its record table once, with every row, instead of a new empty table: at start, after a migrator package and when a
+        // change set publishes the model (the release step).
         private async Task<(bool GoOn, ExistingTable? Existing)> MoveAsync(ModelTable model, ModelLegacy legacy, ExistingTable? existing, string where)
         {
             var (asked, source) = await ReadingAsync(where, () => LegacySourceAsync(db, model, legacy, existing is not null, ct));
@@ -101,7 +94,7 @@ public static partial class ModelSchemaApplier
             if (!dryRun && await ModelSchemaApplier.RunAsync(db, fill, model.Version, _ledger, _problems, ct)) _applied++;
         }
 
-        // a value a customer added to the value list is kept in the rows (the engine keeps a choice a row holds); it is reported until it is one of the field's
+        // A value a customer added to the value list is kept in the rows (the engine keeps a choice a row holds); it is reported until it is one of the field's
         // choices
         private async Task ReportHeldAsync(ModelTable model, ModelLegacyChoice choice)
         {

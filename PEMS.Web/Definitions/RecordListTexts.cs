@@ -4,18 +4,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// the "list" of a record grid count as composed texts. A count of measure list with "text" shows one text per child row, joined into one column of the parent:
-//   "counts": [ { "name": "people", "recordType": "shop.order-line", "parent": "order", "measure": "list", "text": "{buyer.FirstName} {buyer.LastName}
-//   ({kind.Name})",
-//                 "separator": ", ", "order": "line-no", "where": { "is-active": true } } ]
-// A placeholder is a field of the child ({quantity}) or a property of the entity row one of its lookups points to ({buyer.FirstName}); an empty value reads as
-// nothing and the text of a row is trimmed. The lookup may point to a model row too ({tag.name}); the reader needs its read right and the right to the field,
-// else it reads as nothing. A third name follows a key property of that entity to the row it points to ({post.TeamId.Name}), and a part in square brackets is
-// left out when none of its placeholders has a value ("{post.Title}[ ({post.TeamId.Name})]"). The texts come in the order of "order" (when given), then of the
-// child rows. It is read in the one grouped read of the count, under the child's read right, row access (the second name may also be a reference of that entity
-// by its name, {buyer.Department.Name})
-// and where, as every count. A date or a date-time of the child is shown as yyyy-MM-dd, a long text field of the child whole, and a reader without the read
-// right of a field the text names gets no texts, as with "field". Without "text" a list is the comma list of the values of "field", as before.
+// The "list" of a record grid count as composed texts. The lookup may point to a model row too ({tag.name}); the reader needs its read right and the right to
+// the field, else it reads as nothing.
 public static partial class RecordListTexts
 {
     public const int MaxText = 300;
@@ -26,8 +16,6 @@ public static partial class RecordListTexts
     [GeneratedRegex(@"\[([^\[\]]*)\]")]
     private static partial Regex Group();
 
-    /// <summary>The SQL value of a placeholder over the child row: its own column, a field of the row its lookup points to, or of the row a lookup of that one
-    /// points to.</summary>
     private static string? Value(RecordType child, Match part, IReadOnlyDictionary<string, RecordType>? models)
     {
         var name = part.Groups[1].Value;
@@ -40,8 +28,6 @@ public static partial class RecordListTexts
         return LookupTargets.Sql(model.Field(part.Groups[2].Value)?.Target, part.Groups[3].Value, value);
     }
 
-    /// <summary>The placeholder as a text, empty for nothing. A date of the child as yyyy-MM-dd; its long texts (no length, or one above 400) whole, everything
-    /// else in 400 characters.</summary>
     private static string Shown(RecordType child, Match part, IReadOnlyDictionary<string, RecordType>? models)
     {
         var value = Value(child, part, models) ?? "NULL";
@@ -83,7 +69,6 @@ public static partial class RecordListTexts
                 .ToDictionary(g => g.Key, g => (IReadOnlyList<string>)g.Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
 
     /// <summary>The models of <see cref="Models"/> whose named fields the reader may read.</summary>
-    /// <param name="open"><c>labelAccess: "grid"</c> on the count: the texts are read with the right of the source.</param>
     public static async Task<Dictionary<string, RecordType>> ReadableAsync(IServiceProvider services, RecordType child, string text, bool open,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {

@@ -6,12 +6,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>"all": true</c> of a step that takes one row after another (<c>record.create-rows</c>, <c>record.bulk</c> with a source, <c>record.update-where</c>,
-/// <c>rows.read</c>), in place of <c>maxRows</c>: every row, however many. Only the ids are held; the rows are read again 500 at a time, as they are when their
-/// turn comes, so a row an earlier one took out of the source is left out and no row is met twice. Without it the step refuses more than its number, which
-/// keeps a wide condition from changing a whole table by mistake.
-/// </summary>
+/// <summary><c>"all": true</c> of a step that takes one row after another (<c>record.create-rows</c>, <c>record.bulk</c> with a source,
+/// <c>record.update-where</c>, <c>rows.read</c>), in place of <c>maxRows</c>: every row, however many.</summary>
 public static class RowsInBatches
 {
     public const string Parameter = "all";
@@ -29,7 +25,7 @@ public static class RowsInBatches
             errors.Add(new("/args/id", "overlap", "Def_Err_Type", "With all the rows are read by their id, so no argument of the source is called id."));
     }
 
-    /// <summary>The rows of the step: all of them at once, or with <c>all</c> a batch at a time. A refusal ends the read.</summary>
+    /// <summary>The rows of the step: all of them at once, or with <c>all</c> a batch at a time.</summary>
     internal static async IAsyncEnumerable<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)> ReadAsync(IServiceProvider services,
         ActionInvocation invocation, int defaultRows,
         [EnumeratorCancellation] CancellationToken ct)

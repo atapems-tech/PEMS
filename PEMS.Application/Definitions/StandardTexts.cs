@@ -3,17 +3,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// a definition writes a label only where it says something else than its name does. The standard text of a name is the one a grid heads such a column with
-/// (<c>columns</c> of <c>default-texts.json</c>): <c>status</c> is "Status", also for a field of a model without a <c>title</c>, a field of a form and a filter
-/// without a <c>label</c>. A choice without a text shows the value it holds. A field of a model that names no type is a text, and a decimal without a size has
-/// the size of its column. The engines are served all of it. Pure; tools/unify/model_sections.py holds the same rules.
-/// </summary>
+/// <summary>A definition writes a label only where it says something else than its name does. Pure; tools/unify/model_sections.py holds the same
+/// rules.</summary>
 public static class StandardTexts
 {
     private const string Title = "title";
 
-    /// <summary>What a name says beside the field it shows: the text of a status is <c>statusText</c>, the project a row points to <c>projectId</c>.</summary>
     private static readonly string[] Endings = ["Text", "Name", "Id", "Label"];
 
     /// <summary>The standard text of a name, however it is spelled (<c>order-no</c>, <c>orderNo</c>, <c>orderNoText</c>); null when there is none.</summary>
@@ -68,8 +63,6 @@ public static class StandardTexts
             if (nameOf(one) is { } name && without.Contains(name) && JsonNode.DeepEquals(one[Title], textOf(name))) one.Remove(Title);
     }
 
-    /// <summary>What a field of a model is when it does not say it (a field of an older model, with a <c>name</c>, always does): a text, and a decimal as its
-    /// column is made (<c>RecordField</c>).</summary>
     private static (string Name, JsonNode? Value)[] Unsaid(JsonObject field)
     {
         if (field["slug"] is null) return [];

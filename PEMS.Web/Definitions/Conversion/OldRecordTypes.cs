@@ -2,7 +2,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>Conversion of an existing customer database: the published record types no model took over. The engine reads models only.</summary>
+/// <summary>Conversion of an existing customer database: the published record types no model took over.</summary>
 public static class OldRecordTypes
 {
     public static async Task<IReadOnlyList<string>> UnconvertedAsync(IDefinitionStore store, Func<Task<IReadOnlySet<string>>> converted, CancellationToken ct)

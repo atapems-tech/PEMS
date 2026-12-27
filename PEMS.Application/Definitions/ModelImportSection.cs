@@ -2,18 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the model's <c>import</c> section. A model that takes a register workbook states the import once:
-/// <code>"import": { "mdr-import": { "label": { "fa": "MDR", "en": "MDR" }, "stage": { "file": "file", "folder": "mdr/imports", "maxRows": 20000, "sheets":
-/// {...}, ... }, "success": { fa, en },
-///                    "review": "/p/staged-import-review?batchId={id}&amp;import=mdr-import", "back": "/p/mdr-import" } }</code>
-/// and the six actions of the staged import are given from it, under the keys the review page and the import catalog already use: <c>{key}-stage</c>
-/// (<c>record.import.stage</c>, the <c>stage</c> parameters plus the profile and the record type), <c>-commit</c>, <c>-discard</c>, <c>-reject</c>,
-/// <c>-template</c> and <c>-errors</c>. The profile is <c>{key}-stage</c>, the record type is the model. <c>review</c> (where stage and commit go; default the
-/// staged import review of the key) and <c>back</c> (where discard and reject go; default <c>/p/{key}</c>) are optional, and so is <c>templateName</c>: the
-/// file name of the template without its extension (default <c>{key}-template</c>).
-/// Pure: <see cref="DefinitionSections.Expand"/> calls it; nothing here names a model.
-/// </summary>
+/// <summary>The model's <c>import</c> section. Pure: <see cref="DefinitionSections.Expand"/> calls it; nothing here names a model.</summary>
 public static class ModelImportSection
 {
     public const string Name = "import";

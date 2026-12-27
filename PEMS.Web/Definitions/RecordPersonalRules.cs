@@ -6,19 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// rules that people keep for themselves, applied to a record that reaches them (a flow effect; it names no module or model):
-//   { "kind": "personal-rules", "model": "example.rule", "where": { "active": true },
-//     "rules": { "owner": "owner",                                  the rule's field that holds the user id of its owner
-//                "to": [ { "members": { ... } } ],                  whose rules run: the targets of a notify effect (RecordNotify)
-//                "order": "sort-order",                             the order of one owner's rules (default: the id)
-//                "when": "row.project == null or row.project == record.project",      over row (the rule), record, user and lookups; none = every rule
-//                "lookups": { "tag": "apply-tag" },                 rows the rule's lookups point to: lookups.tag.*
-//                "set": { "match-count": "row['match-count'] + 1" },                  written on the rule that matched
-//                "then": [ effects ] } } create-record, update-records and notify, run as the owner; their "when" and values read row = the rule;
-//                                                                   "subordinate": "refer-to" keeps an effect to an employee below the owner in the
-//                                                                   organization chart
-// An owner's rules run only on a record the owner may read, with no more than what every user may see. The rules are a help, never a gate: a failure is logged,
-// what they wrote is undone (a savepoint), and the step goes on.
+// Rules that people keep for themselves, applied to a record that reaches them (a flow effect; it names no module or model). The rules are a help, never a
+// gate: a failure is logged, what they wrote is undone (a savepoint), and the step goes on.
 
 public static class RecordPersonalRules
 {
@@ -76,7 +65,6 @@ public static class RecordPersonalRules
         { ["row"] = RecordPosting.Shown(rule), ["record"] = RecordPosting.Shown(record), ["user"] = owner.Root(), ["lookups"] = lookups }, now));
     }
 
-    /// <summary>Runs the rules of everybody the record reaches. <paramref name="effect"/> runs one flow effect for a rule, as its owner.</summary>
     internal static Task RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> record,
         JsonObject spec, ActionInvocation invocation,
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
@@ -143,7 +131,6 @@ public static class RecordPersonalRules
         }
     }
 
-    /// <summary>One rule of one person: when it holds, its effects run as its owner and its own values are written.</summary>
     private static async Task OneAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, RecordType type, RecordType ruleType, int one,
         IReadOnlyDictionary<string, object?> record, JsonObject rules,
         FlowUser person, string name, Func<Task<IReadOnlySet<int>>> below,

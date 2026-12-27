@@ -5,15 +5,9 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// Grid rows of a record type: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName",
-/// "dueDate", "isActive"], "search": ["code", "toolName"],
-/// "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName", "field": "categoryId", "label": "title" } ] } }</c>.
-/// <c>id</c> is always returned. A lookup adds the label of the row a lookup field points to (read with the target's own rights).
-/// <c>"tree": { "parent": "parentId", "label": "title" }</c> reads a hierarchy (a lookup of the type to itself) in tree order: children after their parent,
-/// siblings in the grid's sort, each row with <c>depth</c> and <c>treeLabel</c> (the label indented by its depth); a row whose parent is filtered out stands at
-/// the top level. At most <see cref="MaxTreeRows"/> rows.
-/// </summary>
+/// <summary>Grid rows of a model: <c>{ "kind": "grid", "provider": "record", "parameters": { "recordType": "tool-loans-loan", "fields": ["code", "toolName",
+/// "dueDate", "isActive"], "search": ["code", "toolName"], "sort": ["-dueDate"], "where": { "borrower": "$user" }, "lookups": [ { "name": "categoryName",
+/// "field": "categoryId", "label": "title" } ] } }</c>.</summary>
 public sealed class RecordGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("record"), IGridDataProvider, IAccessGate<GridDataRequest>,
     IReadsUnderPermission
 {
@@ -21,16 +15,14 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
 
     public const int MaxTreeRows = 2000;
 
-    /// <summary>
-    /// <c>"as": { "mocNumber": "moc-number", "mocId": "id", "discipline": "disciplineName" }</c> copies a read column (a field, id or a lookup name) to a
-    /// second name in every row, and the grid's sort and filters may name the second name of a field. The value is the same; nothing else is read.
-    /// </summary>
+    /// <summary><c>"as": { "mocNumber": "moc-number", "mocId": "id", "discipline": "disciplineName" }</c> copies a read column (a field, id or a lookup name)
+    /// to a second name in every row, and the grid's sort and filters may name the second name of a field.</summary>
     public const string AliasParameter = "as";
     public const int MaxAliases = 50;
     private const int MaxTreeDepth = 12;
 
     /// <summary>The rows in tree order with their depth: children after their parent, siblings in the order given; a row whose parent is not among the rows
-    /// (filtered out or empty) is at the top level; rows caught in a loop of parents follow at the top level. Pure.</summary>
+    /// (filtered out or empty) is at the top level. Pure.</summary>
     public static IReadOnlyList<(Dictionary<string, object?> Row, int Depth)> Walk(IReadOnlyList<Dictionary<string, object?>> rows, string parent)
     {
         static string? KeyOf(object? v) => v is null or DBNull ? null : Convert.ToString(v, CultureInfo.InvariantCulture);
@@ -124,8 +116,6 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
                 + "carries the same value under both.");
     }
 
-    /// <summary><c>tree</c> reads the whole tree in order, <c>nodes</c> one level at a time: each names its parent lookup, and only one of them
-    /// stands.</summary>
     private static void CheckTree(JsonObject? parameters, Func<JsonNode?, bool, bool> isField, List<DefinitionFieldError> errors)
     {
         if (parameters?["tree"] is { } tree)
@@ -145,7 +135,6 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         }
     }
 
-    /// <summary>The <c>name</c> of each entry of a list of columns (<c>lookups</c>, <c>labels</c>).</summary>
     private static IEnumerable<string?> Named(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>().Select(o => Str(o["name"])).OfType<string>();
 
     /// <summary>A default sort by a field of a looked-up record, <c>"category.name"</c> (or <c>"-category.name"</c>): the lookup field and the field of its
@@ -160,11 +149,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : Definition
         => $"(SELECT TOP (1) t.[v] FROM (SELECT {RecordSql.Column(target, "id")} AS [k], {RecordFields.Shown(target, field, culture)} AS [v] FROM "
             + $"{RecordSql.Quoted(target.Key)}) t WHERE t.[k] = {RecordSql.Column(type, lookup)})";
 
-    /// <summary>
-    /// the SQL value of <paramref name="field"/> of the row a lookup field points to (a text field of the target model that the reader may read), for a
-    /// search over <c>lookup.property</c>; null when the lookup or the property does not fit. Shared by a grid's quick search and the global search of a record
-    /// type.
-    /// </summary>
+    /// <summary>The SQL value of <paramref name="field"/> of the row a lookup field points to (a text field of the target model that the reader may read), for
+    /// a search over <c>lookup.property</c>.</summary>
     public static async Task<string?> SearchViaSqlAsync(IServiceProvider services, RecordType type, string lookup, string field,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {

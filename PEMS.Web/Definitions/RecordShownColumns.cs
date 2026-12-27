@@ -3,12 +3,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// the user's filter and sort of a record grid by a column that is worked out per row, by the name of the column; no input to write:
-//   "counts":  [ { "name": "openOrders", "recordType": "shop.order", "parent": "customer" } ]            sort by openOrders, filter openOrders > 3
-//   "lookups": [ { "name": "placePath", "field": "place", "label": "code", "path": true } ]              sort by placePath, filter placePath contains "North"
-// A lookup column of one plain label stays with RecordLabelColumns. The value compared is the one the column shows, under the same rights: the read right, the
-// field right and the row access of the counted rows, and those of every row of a path. A count that lists texts, a count over a tree
-// have no such value: their filter and sort narrow the list after it is read (RecordWholeList). A computed column is RecordComputedSql's.
+// The user's filter and sort of a record grid by a column that is worked out per row, by the name of the column; no input to write: "counts".
 public static class RecordShownColumns
 {
     /// <summary>What a column is worth in SQL for each row of the grid; <paramref name="Field"/> gives the type a filter value is read as.</summary>
@@ -22,11 +17,9 @@ public static class RecordShownColumns
     private static JsonObject? Named(JsonArray? list, string name)
         => (list ?? []).OfType<JsonObject>().FirstOrDefault(o => string.Equals(Str(o["name"]), name, StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>The count of that name, when its value can be compared.</summary>
     public static JsonObject? Count(JsonArray? counts, string name)
         => Named(counts, name) is { } c && c["tree"] is null && Measures.Contains(Str(c["measure"]) ?? "count") ? c : null;
 
-    /// <summary>The path lookup of that name.</summary>
     public static JsonObject? PathLookup(JsonArray? lookups, string name)
         => Named(lookups, name) is { } l && RecordLookupPaths.IsPath(l[RecordLookupPaths.Property]) && l[RecordLookupVia.Property] is null ? l : null;
 
@@ -39,8 +32,7 @@ public static class RecordShownColumns
     public static bool Is(JsonArray? counts, JsonArray? lookups, string name)
         => Count(counts, name) is not null || PathLookup(lookups, name) is not null || RecordLabelColumns.Of(lookups, name, "en") is not null;
 
-    /// <summary>The value of the column <paramref name="name"/> for the rows of <paramref name="type"/>; null when the grid has no such column. Its values go
-    /// into <paramref name="sqlParameters"/>.</summary>
+    /// <summary>The value of the column <paramref name="name"/> for the rows of <paramref name="type"/>; null when the grid has no such column.</summary>
     public static async Task<Column?> OfAsync(IServiceProvider services, RecordType type, JsonArray? counts, JsonArray? lookups, string name,
         IReadOnlyCollection<string> readable,
         IReadOnlyCollection<string> roles, string? userName, string culture, Func<string, string?> parameter, List<object?> sqlParameters, CancellationToken ct)
@@ -61,7 +53,7 @@ public static class RecordShownColumns
             : RecordFields.Of(child, field) ?? number;
         var none = new Column(measure is "count" or "sum" ? Zero : NoValue, valued);
         var on = Str(count["on"]);
-        // the rules of the column itself (RecordReadColumns.ApplyAsync): without the right to the counted rows, or to the field they are matched on, every row
+        // The rules of the column itself (RecordReadColumns.ApplyAsync): without the right to the counted rows, or to the field they are matched on, every row
         // has the empty value
         if (on is not null && !readable.Contains(on)) return none;
         if (field is not null && child.Field(field)?.CanRead(roles) == false
@@ -106,11 +98,8 @@ public static class RecordShownColumns
             field == "id" ? RecordSql.Column(type, "id") : RecordSql.Column(type, field)), shown);
     }
 
-    /// <summary>
-    /// The path of the row of <paramref name="target"/> with the id <paramref name="key"/>, root first: the row joined to its parents, as many levels as the
-    /// tree may have. A parent that is not there, or that the reader may not see (<paramref name="visible"/>), ends the path, as in
-    /// <see cref="RecordLookupPaths.Path"/>.
-    /// </summary>
+    /// <summary>The path of the row of <paramref name="target"/> with the id <paramref name="key"/>, root first: the row joined to its parents, as many levels
+    /// as the tree may have.</summary>
     public static string PathValue(RecordType target, RecordField parent, string label, string? culture, string? visible, string separator, string key)
     {
         var levels = parent.TreeDepth ?? RecordTrees.DefaultDepth;

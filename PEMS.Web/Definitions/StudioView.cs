@@ -7,11 +7,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// one definition as the graphical editor shows it: the draft (otherwise the published version), what was published, and what is wrong with it, read once for a
-/// picture or a list of cards. The addresses come from the data source as templates (<c>/f/some-form?ref={ref}&amp;slug={slug}</c>), so no form, page or
-/// definition is named here.
-/// </summary>
+/// <summary>One definition as the graphical editor shows it: the draft (otherwise the published version), what was published, and what is wrong with it, read
+/// once for a picture or a list of cards. The addresses come from the data source as templates (<c>/f/some-form?ref={ref}&amp;slug={slug}</c>), so no form,
+/// page or definition is named here.</summary>
 public sealed partial class StudioView
 {
     private readonly IReadOnlyList<DefinitionFieldError> _problems;
@@ -49,7 +47,6 @@ public sealed partial class StudioView
 
     public string Say(TranslatableText text) => DefaultTexts.In(text, Persian ? "fa" : "en");
 
-    /// <summary>The words of a list with the comma of the language.</summary>
     public string Join(IEnumerable<string> words) => string.Join(EngineWords.Say(Persian, "list.comma"), words);
 
     /// <summary>A text of a definition in the language of the reader; null when it is none.</summary>

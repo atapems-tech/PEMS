@@ -6,11 +6,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <see cref="IRecordRows"/> over the record engine: the where grammar and the SQL of a record grid, without the access of a user (the caller is trusted, as
-/// the direct table read it replaces was), and the write steps of the model for a change. Works in the scope of the caller (the same database context). Names
-/// no model: the record type comes from the caller.
-/// </summary>
+/// <summary><see cref="IRecordRows"/> over the record engine: the where grammar and the SQL of a record grid, without the access of a user (the caller is
+/// trusted, as the direct table read it replaces was), and the write steps of the model for a change.</summary>
 public sealed class RecordRows(IServiceProvider services) : IRecordRows
 {
     private const int MaxRows = 5000;

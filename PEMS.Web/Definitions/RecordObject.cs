@@ -7,21 +7,14 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// one record as ONE JSON object for a script of a page (a context drawer). A data source of kind provider:
-//   { "kind": "provider", "provider": "record-object", "parameters": {
-//       "recordType": "help.article",
-//       "require": ["key"],                                                 request parameters that must not be blank (a blank one answers { found: false })
-//       "where": { "help-key": "param:key", "is-published": true },          the record where (param: values from the request)
-//       "sort": [ { "first": { "article-type": "Page" } }, "display-order" ], which row wins when several match: rows with the value first, then fields
-//       ("-field" = descending)
-//       "fields": { "code": "code", "title": "title" }, JSON name to field (a text field with a Persian twin reads in the reader's language)
-//       "add": { "url": "/docs/article?code={code|url}", "languageCode": "$language" }, JSON name to a text with {field} ({field|url} escaped), or "$language"
-//       "lists": { "related": { "linkedFrom": "related", "where": { "is-published": true }, "fields": { "code": "code", "title": "title" }, "limit": 20 } },
-//       "flags": { "hasVisual": { "recordType": "help.visual", "parent": "article", "where": { "is-published": true } } },
-//       "found": "found" } }
-// It is served by GET /x/{key} (the file host). No matching row answers { "found": false }; else found is true, with the fields, the added texts, each list as
-// an array of objects (the rows a link-list field of the record points to, read with their own read right and row access) and each flag as a bool (a child row
-// exists). Gate: the model's read right.
+// One record as ONE JSON object for a script of a page (a context drawer). A data source of kind provider: { "kind": "provider", "provider": "record-object",
+// "parameters": { "recordType": "help.article", "require": ["key"], request parameters that must not be blank (a blank one answers { found: false }) "where": {
+// "help-key": "param:key", "is-published": true }, the record where (param: values from the request) "sort": [ { "first": { "article-type": "Page" } },
+// "display-order" ], which row wins when several match: rows with the value first, then fields ("-field" = descending) "fields": { "code": "code", "title":
+// "title" }, JSON name to field (a text field with a Persian twin reads in the reader's language) "add": { "url": "/docs/article?code={code|url}",
+// "languageCode": "$language" }, JSON name to a text with {field} ({field|url} escaped), or "$language" "lists": { "related": { "linkedFrom": "related",
+// "where": { "is-published": true }, "fields": { "code": "code", "title": "title" }, "limit": 20 } }, "flags": { "hasVisual": { "recordType": "help.visual",
+// "parent": "article", "where": { "is-published": true } } }, "found": "found" } } It is served by GET /x/{key} (the file host).
 
 public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey), IDataSourceProvider,
     IAccessGate<DataSourceRequest>
@@ -215,7 +208,6 @@ public sealed class RecordObjectProvider(IServiceScopeFactory? scopes = null) : 
         return result;
     }
 
-    /// <summary>Whether the reader sees a row of <paramref name="child"/> under the record that also holds the where of the flag.</summary>
     private static async Task<bool> HasAsync(IServiceProvider services, PEMSDbContext db, RecordType child, string parent, int id, JsonObject? asked,
         Func<string, string?> query, DataSourceRequest request, CancellationToken ct)
     {

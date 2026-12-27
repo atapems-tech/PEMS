@@ -3,10 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace PEMS.UI.Abstractions;
 
-/// <summary>
-/// JSON shape of <see cref="TranslatableText"/>: an object of language slug to text. When reading, a plain string is accepted as the
-/// language-neutral text and null as empty; when writing, the object form is always used so stored data has one shape.
-/// </summary>
+/// <summary>JSON shape of <see cref="TranslatableText"/>: an object of language slug to text.</summary>
 public sealed class TranslatableTextJsonConverter : JsonConverter<TranslatableText>
 {
     public override bool HandleNull => true;

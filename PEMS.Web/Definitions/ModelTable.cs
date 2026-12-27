@@ -77,13 +77,12 @@ public sealed record ModelTable(string Module, string Slug, IReadOnlyList<ModelF
     /// <summary>The bracketed table whose columns the schema makes: the model's own, or the adopted one (the child of a table-per-type pair).</summary>
     public string Table => Store is { } store ? store.Parts?.Child ?? store.Table : ModelSql.Table(Module, Slug);
 
-    /// <summary>The bracketed key column of <see cref="Table"/>.</summary>
     public string Key => Store?.Columns["id"] ?? "[id]";
 
     /// <summary>The name (no brackets) of the column of a field: its slug, in an adopted table <see cref="ModelSql.OwnColumn"/>.</summary>
     public string ColumnOf(string field) => Adopted ? ModelSql.OwnColumn(field) : field;
 
-    /// <summary>The record type table this model takes over once (a converted module, design §4), or null.</summary>
+    /// <summary>The record type table this model takes over once, or null.</summary>
     public ModelLegacy? Legacy { get; init; }
 
     /// <summary>The model adopts a table that is not its own; <see cref="Fields"/> then holds only the fields with a column of their own in it.</summary>

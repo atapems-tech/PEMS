@@ -1,17 +1,11 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the registration seam of the model engines, so that no engine slice edits Program.cs.
-/// Each stream adds its services in its own file: <c>EngineRegistrations.Model.cs</c> (stream A, model and write pipeline),
-/// <c>EngineRegistrations.Flow.cs</c> (stream B, flow) and <c>EngineRegistrations.Platform.cs</c> (stream C, platform); <c>EngineRegistrations.Imports.cs</c>
-/// (stream D, staged import), <c>.Components.cs</c> (stream E) and <c>.Cutover.cs</c> (stream F).
-/// Program.cs calls the three phases where the lines they replace stood, so every service keeps its place among the
-/// others of its type (the order of IEnumerable&lt;T&gt;: the global search lists its providers in it, and the host starts
-/// its hosted services in it). A new registration goes into its stream's method of the phase it belongs to.
-/// </summary>
+/// <summary>The registration seam of the model engines, so that no engine slice edits Program.cs. Program.cs calls the three phases where the lines they
+/// replace stood, so every service keeps its place among the others of its type (the order of IEnumerable&lt;T&gt;: the global search lists its providers in
+/// it, and the host starts its hosted services in it).</summary>
 public static partial class EngineRegistrations
 {
-    /// <summary>The engines: record types, their reads and writes, staged import and the workflow actions.</summary>
+    /// <summary>The engines: models, their reads and writes, staged import and the workflow actions.</summary>
     public static IServiceCollection AddModelEngines(this IServiceCollection services)
     {
         AddModel(services);
@@ -42,8 +36,8 @@ public static partial class EngineRegistrations
     static partial void AddModel(IServiceCollection services);
     static partial void AddPlatform(IServiceCollection services);
     static partial void AddFlow(IServiceCollection services);
-    // the seams of streams D (imports, EngineRegistrations.Imports.cs), E (components, EngineRegistrations.Components.cs)
-    // and F (cut-over, EngineRegistrations.Cutover.cs); each stream implements its own partial in its own file
+    // The seams of streams D (imports, EngineRegistrations.Imports.cs), E (components, EngineRegistrations.Components.cs) and F (cut-over,
+    // EngineRegistrations.Cutover.cs); each stream implements its own partial in its own file
     static partial void AddImports(IServiceCollection services);
     static partial void AddComponents(IServiceCollection services);
     static partial void AddCutover(IServiceCollection services);

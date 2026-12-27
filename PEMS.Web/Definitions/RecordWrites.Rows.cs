@@ -9,10 +9,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The rows as they reach the table: insert, number, place and update.</summary>
 public static partial class RecordWrites
 {
-    /// <summary>
-    /// Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. Shared by record.create and
-    /// record.createFrom. Never refuses (null). With its audit row (<see cref="RecordAudit"/>).
-    /// </summary>
+    /// <summary>Inserts one row and writes its new id (and the number of a numbered field left empty) back into <paramref name="row"/>. Never refuses
+    /// (null).</summary>
     internal static async Task<ActionOutcome?> InsertAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string? userName,
         CancellationToken ct,
         IReadOnlyDictionary<string, string>? tokens = null)
@@ -25,7 +23,7 @@ public static partial class RecordWrites
             && row.GetValueOrDefault(f.Name) is null or "");
         foreach (var f in type.Fields.Where(f => f.Rollup is { Measure: "count" or "sum" }))
             row[f.Name] = f.Type == "decimal" ? 0m : 0;   // a new record has no children yet
-        // two fields may read one column (the text of a status and the flow over it): the column is named once, by the flow's status field, else by the first
+        // Two fields may read one column (the text of a status and the flow over it): the column is named once, by the flow's status field, else by the first
         // field
         var status = ModelFlow.StatusField(type)?.Name;
         var writable = row.Where(r => r.Key != "id" && r.Key != numbered?.Name).OrderBy(r => r.Key == status ? 0 : 1).ToList();
@@ -71,10 +69,8 @@ public static partial class RecordWrites
         return null;
     }
 
-    /// <summary>
-    /// inserts working rows of the engine (the lines of a staged file) in their order, many in one statement. They are no records of their own, so they have no
-    /// number and no audit row ; every row names the same fields.
-    /// </summary>
+    /// <summary>Inserts working rows of the engine (the lines of a staged file) in their order, many in one statement. They are no records of their own, so
+    /// they have no number and no audit row; every row names the same fields.</summary>
     internal static async Task InsertWorkRowsAsync(PEMSDbContext db, RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? userName,
         CancellationToken ct)
     {
@@ -90,12 +86,8 @@ public static partial class RecordWrites
         }
     }
 
-    /// <summary>
-    /// the number of a model's numbered field left empty. An active admin numbering scheme for the model key
-    /// (<see cref="PEMS.Application.Interfaces.INumberingService.ResolveNumberAsync"/>, which answers empty when there is none) gives it; otherwise the
-    /// pattern's lookup tokens are read (the field of the row each lookup points to) for the insert's prefix. A token whose value is empty refuses the save on
-    /// its lookup field.
-    /// </summary>
+    /// <summary>The number of a model's numbered field left empty. An active admin numbering scheme for the model key
+    /// (<see cref="PEMS.Application.Interfaces.INumberingService.ResolveNumberAsync"/>, which answers empty when there is none) gives it.</summary>
     public static async Task<(ActionOutcome? Refusal, IReadOnlyDictionary<string, string>? Tokens)> NumberingAsync(IServiceProvider services, PEMSDbContext db,
         RecordType type, JsonObject? parameters,
         Dictionary<string, object?> row, CancellationToken ct, string? userName = null)
@@ -131,8 +123,6 @@ public static partial class RecordWrites
         return (null, values);
     }
 
-    /// <summary>The value of one lookup token of a number: the field <paramref name="name"/> of the row the lookup points to; empty when there is
-    /// none.</summary>
     private static async Task<string> TokenAsync(IServiceProvider services, PEMSDbContext db, RecordType type, Dictionary<string, object?> row, string lookup,
         string name, CancellationToken ct)
     {
@@ -164,11 +154,9 @@ public static partial class RecordWrites
         catch (FormatException) { return null; }
     }
 
-    /// <summary>
-    /// cleans the rich-text fields <paramref name="row"/> carries
+    /// <summary>Cleans the rich-text fields <paramref name="row"/> carries
     /// (<see cref="RecordHtml.Clean(PEMS.Application.Interfaces.IRichTextSanitizerService, IEnumerable{string}, IDictionary{string, object?})"/>), so the
-    /// stored HTML is safe and an empty editor is empty for required. Never refuses (null).
-    /// </summary>
+    /// stored HTML is safe and an empty editor is empty for required.</summary>
     private static ActionOutcome? CleanHtml(IServiceProvider services, RecordType type, Dictionary<string, object?> row)
     {
         var sanitizer = services.GetRequiredService<PEMS.Application.Interfaces.IRichTextSanitizerService>();
@@ -177,11 +165,7 @@ public static partial class RecordWrites
         return null;
     }
 
-    /// <summary>
-    /// each rank field of <paramref name="row"/> left empty on create, or (<paramref name="current"/>: the stored row on update) left as it was while a scope
-    /// field changed, gets the rank after the last row of its scope (<see cref="RecordRanks.Place"/> over the scope's rows, inactive ones included). Never
-    /// refuses (null).
-    /// </summary>
+    /// <summary>Never refuses (null).</summary>
     private static async Task<ActionOutcome?> PlaceAsync(PEMSDbContext db, RecordType type, Dictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? current, CancellationToken ct)
     {
@@ -228,7 +212,7 @@ public static partial class RecordWrites
         foreach (var (name, value) in changes.Where(c => c.Key != "id"))
             foreach (var (column, stored) in ModelAdoptions.WriteColumns(type, name, value))   // a reference on an adopted table fills two columns
                 sets.Add($"{column} = {RecordDb.Param(parameters, stored)}");
-        // the model's [row-version], a record type's [RowVersion]; An adopted table's mapped one
+        // the model's [row-version], a model's [RowVersion]; An adopted table's mapped one
         var still = version is not null && ModelViews.VersionColumnOf(type) is { } versionColumn
             ? $" AND {versionColumn} = {RecordDb.Param(parameters, version)}" : "";
         // nothing to write on a table without stamp columns: the row (at the expected version) is only counted, as the update would have counted it

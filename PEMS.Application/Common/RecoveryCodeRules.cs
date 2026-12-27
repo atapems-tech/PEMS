@@ -3,11 +3,7 @@ using System.Text;
 
 namespace PEMS.Application.Common;
 
-/// <summary>
-/// قواعد خالص کدهای بازیابی یکبارمصرف حساب مدیر: تولید، نرمال‌سازی و هش/بررسی.
-/// هر کد ۱۶ نویسه از الفبای ۳۲تایی (۸۰ بیت تصادف رمزنگاری) است، با خط تیره در گروه‌های چهارتایی برای چاپ.
-/// ذخیره فقط به‌صورت PBKDF2-SHA256 با نمک تصادفی جدا برای هر کد.
-/// </summary>
+/// <summary>قواعد خالص کدهای بازیابی یکبارمصرف حساب مدیر: تولید، نرمال‌سازی و هش/بررسی.</summary>
 public static class RecoveryCodeRules
 {
     public const int CodesPerSet = 10;
@@ -16,14 +12,13 @@ public static class RecoveryCodeRules
     public const int SaltLength = 16;
     public const int HashLength = 32;
 
-    // کد ۸۰ بیتی است، پس تکرار بالا لازم نیست؛ این مقدار فقط حمله‌ی آفلاین به نسخه‌ی پشتیبان دیتابیس را کندتر می‌کند
-    // و بررسی ۱۰ کد در هر تلاش را سریع نگه می‌دارد.
+    // کد ۸۰ بیتی است، پس تکرار بالا لازم نیست؛ این مقدار فقط حمله‌ی آفلاین به نسخه‌ی پشتیبان دیتابیس را کندتر می‌کند و بررسی ۱۰ کد در هر تلاش را سریع نگه
+    // می‌دارد.
     public const int Pbkdf2Iterations = 10_000;
 
     // بدون حروف مبهم (I, O, 0, 1) - دقیقاً ۳۲ نویسه
     private const string Alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-    /// <summary>یک مجموعه‌ی کامل کد (بدون تکرار) به شکل نمایشی XXXX-XXXX-XXXX-XXXX.</summary>
     public static IReadOnlyList<string> GenerateSet()
     {
         var set = new HashSet<string>(StringComparer.Ordinal);
@@ -42,7 +37,6 @@ public static class RecoveryCodeRules
         return sb.ToString();
     }
 
-    /// <summary>حروف بزرگ، بدون فاصله و خط تیره؛ نویسه‌های نامعتبر یا طول اشتباه => null.</summary>
     public static string? Normalize(string? code)
     {
         if (string.IsNullOrWhiteSpace(code)) return null;

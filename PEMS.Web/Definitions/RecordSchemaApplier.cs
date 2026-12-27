@@ -7,10 +7,7 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// What the record engine needs of a database besides the tables of the models: the adopted tables and their views, and the check of what the data sources,
-/// actions, rules and rollups name, so a misspelled field is reported at start, not when a user opens the page.
-/// </summary>
+/// <summary>What the record engine needs of a database besides the tables of the models.</summary>
 public static class RecordSchemaApplier
 {
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
@@ -38,10 +35,7 @@ public static class RecordSchemaApplier
         return problems;
     }
 
-    /// <summary>
-    /// what the engines keep in memory of the EF model: every start does this, also one with nothing to install (it writes nothing). Returns how many adopted
-    /// models it resolved, for the report.
-    /// </summary>
+    /// <summary>What the engines keep in memory of the EF model: every start does this, also one with nothing to install (it writes nothing).</summary>
     public static async Task<string?> StartAsync(IServiceProvider services, ILogger log, CancellationToken ct = default)
     {
         var models = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).Where(m => m.Adopt is not null).ToList();
@@ -50,8 +44,6 @@ public static class RecordSchemaApplier
         return $"{models.Count} adopted model(s), {problems.Count} problem(s)";
     }
 
-    /// <summary>The entities an exists of a where may name, and the dbo table and columns of every adopted model, from the EF metadata of its catalog entity
-    /// .</summary>
     private static async Task<List<string>> ResolveAsync(PEMSDbContext db, IReadOnlyList<RecordType> models, EntityCatalog? catalog, CancellationToken ct)
     {
         RecordWhere.UseModel(db.Model);
@@ -76,10 +68,7 @@ public static class RecordSchemaApplier
     private const string OwnColumns = "SELECT QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name) + N'.' + QUOTENAME(c.name) FROM sys.columns c "
         + "INNER JOIN sys.tables t ON t.object_id = c.object_id WHERE c.name LIKE N'x-%';";
 
-    /// <summary>
-    /// reads the adopted tables again after the schema of the models changed (an install, a publish or an undo): a new column is read and written at once, a
-    /// changed column map too, and the view of a model over two tables is made again where it changed.
-    /// </summary>
+    /// <summary>Reads the adopted tables again after the schema of the models changed (an install, a publish or an undo).</summary>
     public static async Task<IReadOnlyList<string>> AdoptAgainAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var db = services.GetRequiredService<PEMSDbContext>();
@@ -104,16 +93,13 @@ public static class RecordSchemaApplier
         catch (DbException ex) { problems.Add($"model {adopted.Key}: adopt: the view over the two tables could not be made: {ex.Message}"); }
     }
 
-    /// <summary>The old record types of every published model, those of a module that is switched off too, which the definition store does not show.</summary>
     private static async Task<IReadOnlySet<string>> HiddenTypesAsync(PEMSDbContext db, CancellationToken ct)
         => (await db.Definitions.AsNoTracking().Where(d => d.Kind == SlugKinds.Model && d.PublishedVersion != null).Select(d => d.PublishedVersion!.PayloadJson)
             .ToListAsync(ct))
             .Select(p => JsonNode.Parse(p)?["model"]).Where(m => Str(m?["origin"]?["kind"]) != DerivedDataSources.RecordTypeKind)
             .Select(m => Str(m?["legacy"]?["recordType"])).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>The record names used by data sources and actions (steps included) that the record types do not have.</summary>
-    /// <param name="hidden">The record types of models the store does not show (<see cref="HiddenTypesAsync"/>), asked when a name is unknown: what names one
-    /// is a note, not a problem.</param>
+    /// <summary>The record names used by data sources and actions (steps included) that the models do not have.</summary>
     public static async Task<IReadOnlyList<string>> CheckUsagesAsync(IDefinitionStore store, IReadOnlyList<RecordType> types, CancellationToken ct,
         Func<Task<IReadOnlySet<string>>>? hidden = null)
     {
@@ -126,14 +112,14 @@ public static class RecordSchemaApplier
         foreach (var d in await store.ListPublishedAsync("action", "core", ct))
         {
             if (JsonNode.Parse(d.PayloadJson) is not JsonObject root) continue;
-            // an override of a conventional action is checked against the record type its key names
+            // an override of a conventional action is checked against the model its key names
             if (Str(root["kind"]) == ActionConventions.Kind)
             {
                 if (!ActionConventions.TryParse(d.Key, out var typeKey, out var verb))
                     { problems.Add($"action {d.Key}: an action of kind convention has a key {{recordType}}-{{create|edit|update|toggle|delete}} or "
                         + $"{{module}}.{{model}}.{{create|edit|update|toggle|delete}}."); continue; }
                 var overrides = (root["parameters"] as JsonObject)?.DeepClone() as JsonObject ?? [];
-                // the key of a record type that is a model now
+                // the key of a model that is a model now
                 var named = byKey.ContainsKey(typeKey) ? typeKey : (await ConvertedKeys.ModelOfRecordTypeAsync(store, typeKey, ct))?.Key ?? typeKey;
                 overrides["recordType"] = named;
                 root = new JsonObject { ["handler"] = ActionConventions.HandlerOf(verb), ["parameters"] = overrides };
@@ -142,7 +128,7 @@ public static class RecordSchemaApplier
             var steps = new List<JsonObject> { root };
             if ((root["parameters"] as JsonObject)?["steps"] is JsonArray s) steps.AddRange(s.OfType<JsonObject>());
             foreach (var step in steps)
-                // record.bulk names no record type of its own
+                // record.bulk names no model of its own
                 if (Str(step["handler"]) is { } h && h.StartsWith("record.", StringComparison.Ordinal) && h != RecordBulkAction.HandlerKey)
                 {
                     if (hidden is not null && Str((step["parameters"] as JsonObject)?["recordType"]) is { } named && !byKey.ContainsKey(named)
@@ -160,10 +146,7 @@ public static class RecordSchemaApplier
         return problems;
     }
 
-    /// <summary>
-    /// why the handler <paramref name="handler"/> does not apply to the record type its parameters name (not-applicable): <c>record.toggle</c> of the active
-    /// switch and <c>record.delete</c> with <c>deactivate</c> on a model whose adopted table has no active column; null when it applies.
-    /// </summary>
+    /// <summary>Why the handler <paramref name="handler"/> does not apply to the model its parameters name (not-applicable).</summary>
     public static string? NotApplicable(string handler, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
     {
         if (Str(parameters?["recordType"]) is not { } key || !types.TryGetValue(key, out var type) || !ModelAdoptions.LacksActive(type)) return null;
@@ -216,7 +199,7 @@ public static class RecordSchemaApplier
         foreach (var problem in RecordReadColumns.Problems(where, parameters, type, types)) yield return problem;
     }
 
-    /// <summary>The names record.createFrom reads from its source record type (the keys of map, where, match, and order).</summary>
+    /// <summary>The names record.createFrom reads from its source model (the keys of map, where, match, and order).</summary>
     public static IEnumerable<string> SourceUsage(string where, JsonObject? parameters, IReadOnlyDictionary<string, RecordType> types)
     {
         if (parameters?["source"] is not JsonObject source) yield break;

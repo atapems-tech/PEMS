@@ -9,10 +9,7 @@ public sealed record ConditionRow(string Field, string Operator, string Value);
 /// <summary>A condition as rows: every row holds (<see cref="Any"/> false) or one of them does.</summary>
 public sealed record RowCondition(bool Any, IReadOnlyList<ConditionRow> Rows);
 
-/// <summary>
-/// a condition over <c>record</c> as the rows field, operator, value that people fill in, and back. A condition that is more than such rows (a function, a mix
-/// of and and or, another root) has no rows: it stays the text it is. The rows of a form are one line each, <c>field | operator | value</c>.
-/// </summary>
+/// <summary>A condition over <c>record</c> as the rows field, operator, value that people fill in, and back.</summary>
 public static class ConditionRows
 {
     public const string Empty = "empty", Filled = "filled";
@@ -21,7 +18,6 @@ public static class ConditionRows
     public static readonly IReadOnlyDictionary<string, string> Operators = new Dictionary<string, string>(StringComparer.Ordinal)
         { ["is"] = "==", ["is-not"] = "!=", ["more"] = ">", ["at-least"] = ">=", ["less"] = "<", ["at-most"] = "<=", [Empty] = "", [Filled] = "" };
 
-    /// <summary>The rows of a condition; null when it cannot be shown as rows. No condition is no rows.</summary>
     public static RowCondition? Read(string? expression)
     {
         if (string.IsNullOrWhiteSpace(expression)) return new(false, []);
@@ -33,7 +29,6 @@ public static class ConditionRows
     }
 
     /// <summary>The condition the rows say; <paramref name="typeOf"/> answers the type of a field, null for a name that is none. Null for no rows.</summary>
-    /// <exception cref="FormatException">A row that is not complete, or a value that does not fit its field.</exception>
     public static string? Write(RowCondition condition, Func<string, string?> typeOf)
         => condition.Rows.Count == 0 ? null : string.Join(condition.Any ? " || " : " && ", condition.Rows.Select(r => Text(r, typeOf)));
 

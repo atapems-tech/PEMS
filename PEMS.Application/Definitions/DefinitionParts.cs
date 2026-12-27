@@ -6,18 +6,10 @@ using PEMS.Application.Common;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// One input of the form that edits a part of a definition: the property <paramref name="Name"/> (empty: the value itself), its input type (a
-/// <see cref="DefinitionValueTypes"/> of one value or <see cref="DefinitionParts.Lines"/>), what the catalog says of it, and its value now.
-/// </summary>
+/// <summary>One input of the form that edits a part of a definition.</summary>
 public sealed record PartInput(string Name, string Type, SchemaProperty Property, JsonNode? Value);
 
-/// <summary>
-/// a part of a definition as a form, with no JSON typed. Any object of any definition is a part; its inputs are the properties the catalog declares and the
-/// published definitions use there (<see cref="SchemaProperty"/>). A value in one line, a text in two languages and a list of plain texts are inputs of the
-/// form; an object and a list of objects are parts of their own.
-/// Pure: nothing here names a kind, a section or a module.
-/// </summary>
+/// <summary>A part of a definition as a form, with no JSON typed. Pure: nothing here names a kind, a section or a module.</summary>
 public static partial class DefinitionParts
 {
     /// <summary>The input type besides the value types: a list of plain texts, one in each line.</summary>
@@ -58,8 +50,6 @@ public static partial class DefinitionParts
         }
     }
 
-    /// <summary>The inputs of <paramref name="part"/> (null: a new one) among <paramref name="properties"/>. A property that is a part of its own (an object, a
-    /// list of objects) is not one of them.</summary>
     public static IReadOnlyList<PartInput> Inputs(JsonObject? part, IReadOnlyList<SchemaProperty> properties)
         => properties.Select(p => InputType(p, part?[p.Name], part?.ContainsKey(p.Name) == true) is { } type ? new PartInput(p.Name, type, p, part?[p.Name])
             : null).OfType<PartInput>().ToList();
@@ -89,11 +79,8 @@ public static partial class DefinitionParts
         _ => v.ToJsonString(),
     };
 
-    /// <summary>
-    /// Writes the posted inputs at <paramref name="pointer"/> of <paramref name="root"/> as the posted shape says; null when written, else the refusal in both
-    /// languages. An input that was not changed leaves its value as it is, an empty one takes the property away. A part of a list with nothing but its
-    /// <paramref name="shortName"/> is written as that plain text.
-    /// </summary>
+    /// <summary>Writes the posted inputs at <paramref name="pointer"/> of <paramref name="root"/> as the posted shape says; null when written, else the refusal
+    /// in both languages.</summary>
     public static OperationAnswer? Write(JsonObject root, string pointer, IReadOnlyDictionary<string, string?> posted, string? shortName)
     {
         var shape = posted.GetValueOrDefault(ShapeField);

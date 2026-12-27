@@ -5,9 +5,7 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL; Move-table, rename-table,
-/// rename-column and fill-choice of a converted model, and drop-empty-table (an empty model table made over a half move, only while it has no row); Drop-index,
-/// rename-column, add-default and fill-column of a changed type.</summary>
+/// <summary>One planned schema change: create-schema, create-table, add-column, add-index or widen-column, with its SQL.</summary>
 public sealed record SchemaChange(string Change, string Module, string? Model, string Target, string Sql)
 {
     /// <summary>A query run right after the change whose one text is noted with it in the ledger (the rows a conversion filled and left); null for
@@ -22,10 +20,8 @@ public sealed record SchemaChange(string Change, string Module, string? Model, s
 /// <summary>One schema change that was run: <c>applied</c> or <c>failed</c> (with the error).</summary>
 public sealed record SchemaResult(SchemaChange Change, int Version, string Result, string? Error);
 
-/// <summary>
-/// what a run of the applier planned (<see cref="Planned"/>, every change in order, also in a dry run) and did (<see cref="Done"/>, empty in a dry run);
-/// <see cref="Problems"/> are what may not be done live (narrowing, a type change, a system column) and the failures.
-/// </summary>
+/// <summary>What a run of the applier planned (<see cref="Planned"/>, every change in order, also in a dry run) and did (<see cref="Done"/>, empty in a dry
+/// run).</summary>
 public sealed record SchemaRun(IReadOnlyList<SchemaChange> Planned, IReadOnlyList<SchemaResult> Done, IReadOnlyList<string> Problems)
 {
     public bool Failed => Done.Any(d => d.Result == "failed");
@@ -119,7 +115,6 @@ public static partial class ModelSchemaPlanner
         return false;
     }
 
-    /// <summary>Nvarchar(n) as n, nvarchar(max) as int.MaxValue.</summary>
     private static bool TryText(string type, out int length)
     {
         length = 0;

@@ -11,20 +11,17 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
 {
     private const string LedgerSelect = "SELECT COUNT(*) FROM [admin].[schema-ledger] WHERE [module] = @p0 AND [model] = @p1 AND [change] = @p2;";
 
-    /// <summary>A carried history row keeps its own time, its legacy mark and its old action name.</summary>
     private const string HistoryInsert = """
         INSERT INTO [admin].[workflow-history] ([module], [model], [record], [transition], [from-status], [to-status], [comment], [role],
         [created-by], [employee], [legacy], [action], [created-at])
         VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12);
         """;
 
-    /// <summary>A carried task keeps the time its stage was entered.</summary>
     private const string TaskInsert = """
         INSERT INTO [admin].[workflow-task] ([module], [model], [record], [status], [entered-at], [state], [details], [created-by]) OUTPUT INSERTED.[id]
         VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7);
         """;
 
-    /// <summary>A carried vote of a vote status, with its decision and time as the old line holds them.</summary>
     private const string VoteInsert = """
         INSERT INTO [admin].[workflow-vote] ([task], [module], [model], [record], [status], [participant], [decision], [when], [created-by])
         VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);

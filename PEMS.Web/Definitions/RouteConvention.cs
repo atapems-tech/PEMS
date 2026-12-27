@@ -3,13 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the naming rule for old addresses. A name is compared without case and hyphens (<c>WorkOrder</c> = <c>work-order</c>), with an optional area segment before
-/// it (<c>Admin/Users</c>): <c>Name</c>, <c>Name/Index</c> → the list page <c>/p/name</c> (or its plural -s, -es, -ies); <c>Name/Details/{id}</c> →
-/// <c>/p/name-details?id={id}</c>; <c>Name/Create</c> → the form <c>/f/name-create</c>, else <c>/f/name</c>; <c>Name/Edit/{id}</c> → <c>/f/name-edit/{id}</c>,
-/// else <c>/f/name/{id}</c>; any deeper unknown address → the list page of the area's name, then of the first name. A target is used only when that page or
-/// form is published, so a removed screen simply stops matching. Rows of the route table always win.
-/// </summary>
+/// <summary>The naming rule for old addresses. A name is compared without case and hyphens (<c>WorkOrder</c> = <c>work-order</c>), with an optional area
+/// segment before it (<c>Admin/Users</c>).</summary>
 public sealed class RouteConvention
 {
     public static readonly RouteConvention Empty = new([], []);
@@ -69,10 +64,7 @@ public sealed class RouteConvention
 
 public static class RouteTableExtensions
 {
-    /// <summary>
-    /// Asks the route table for every GET (and HEAD) that no endpoint answered; a match redirects to the generic host. Place it after routing and
-    /// authentication, before the endpoints.
-    /// </summary>
+    /// <summary>Asks the route table for every GET (and HEAD) that no endpoint answered; a match redirects to the generic host.</summary>
     public static IApplicationBuilder UseRouteTable(this IApplicationBuilder app)
     {
         RouteTable.LastDay(app.ApplicationServices.GetService<IConfiguration>());   // a wrong date is told at the start, not at the first old link
@@ -95,11 +87,8 @@ public static class RouteTableExtensions
         await next(context);
     }
 
-    /// <summary>
-    /// the page and form hosts ask this when their definition does not exist: a row of the route table for the old address (<c>p/key</c>, <c>f/key/{id}</c>)
-    /// redirects to where the screen moved (a model's slug address); null when no row knows it (the host answers not found). GET only; the naming rule is not
-    /// asked.
-    /// </summary>
+    /// <summary>The page and form hosts ask this when their definition does not exist: a row of the route table for the old address (<c>p/key</c>,
+    /// <c>f/key/{id}</c>) redirects to where the screen moved (a model's slug address).</summary>
     public static async Task<Microsoft.AspNetCore.Mvc.IActionResult?> MovedAsync(Microsoft.AspNetCore.Mvc.ControllerBase controller, CancellationToken ct)
     {
         var context = controller.HttpContext;

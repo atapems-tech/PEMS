@@ -21,11 +21,8 @@ public static partial class ModelFlows
     public static FlowStatus? StartOf(ModelFlow flow, object? given)
         => flow.StartGiven && flow.Status(given as string) is { Retired: false } status ? status : flow.Initial;
 
-    /// <summary>
-    /// The start of a new record <paramref name="row"/> (its <c>id</c> given) in the history (no transition, from nothing to the initial status); Its employee
-    /// is the flow's initiator. then the record enters the initial status (<see cref="EnterAsync"/>); a refusal (a Failed resolution) is returned and the
-    /// caller undoes the create.
-    /// </summary>
+    /// <summary>The start of a new record <paramref name="row"/> (its <c>id</c> given) in the history (no transition, from nothing to the initial
+    /// status).</summary>
     public static async Task<ActionOutcome?> StartedAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
         Dictionary<string, object?> row, ActionInvocation invocation,
         CancellationToken ct)
@@ -44,11 +41,8 @@ public static partial class ModelFlows
         return await EnterAsync(services, db, flow, type, row, null, initial.Slug, initiator, invocation, ct);
     }
 
-    /// <summary>
-    /// the record <paramref name="row"/> enters <paramref name="status"/>, leaving <paramref name="left"/> (null on create), with <paramref name="initiator"/>
-    /// the flow initiator's employee (<see cref="ModelFlowActors.EnterAsync"/>): the task of the status left is closed, the new status gets its task, and a
-    /// responsible status its candidates or its skip. Runs in the caller's transaction; a refusal means the caller undoes everything.
-    /// </summary>
+    /// <summary>The record <paramref name="row"/> enters <paramref name="status"/>, leaving <paramref name="left"/> (null on create), with
+    /// <paramref name="initiator"/> the flow initiator's employee (<see cref="ModelFlowActors.EnterAsync"/>).</summary>
     public static async Task<ActionOutcome?> EnterAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, RecordType type,
         Dictionary<string, object?> row, string? left, string status,
         int? initiator, ActionInvocation invocation, CancellationToken ct, FlowTransition? by = null, int? also = null)
@@ -75,10 +69,8 @@ public static partial class ModelFlows
         }, refused => refused is null, ct);
     }
 
-    /// <summary>
-    /// takes <paramref name="transitionSlug"/> on the record as the system (a timer): no role, permission or candidate check, the move, effects, history and
-    /// entry in one transaction, from the status the record is in. Not taken (refused) when the record is gone or the step does not leave its status any more.
-    /// </summary>
+    /// <summary>Takes <paramref name="transitionSlug"/> on the record as the system (a timer): no role, permission or candidate check, the move, effects,
+    /// history and entry in one transaction, from the status the record is in.</summary>
     public static Task<ActionOutcome> TakeAsSystemAsync(IServiceProvider services, RecordType type, int id, string transitionSlug, CancellationToken ct)
         => TakeUnaskedAsync(services, type, id, transitionSlug, null,
             new ActionInvocation(new Dictionary<string, string?>(), "fa", [], ModelFlowTimers.SystemUser), ct);

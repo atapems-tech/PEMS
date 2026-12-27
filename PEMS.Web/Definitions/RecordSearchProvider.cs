@@ -8,16 +8,12 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the rows of every record type and model that declares <c>search</c>, in the global search. The central check lets any signed-in user ask; the provider
+/// <summary>The rows of every model and model that declares <c>search</c>, in the global search. The central check lets any signed-in user ask; the provider
 /// itself answers only from the types the user may read, with their row access, active rows and fixed filter, so it is never wider than the record grid of the
-/// same type. A search with a <c>type</c> (<see cref="RecordSearchTyped"/>) is a group of its own and answers the pickers of that type.
-/// </summary>
+/// same type.</summary>
 public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUserService currentUser,
     IHttpContextAccessor? http = null) : ISearchableEntityProvider, ITypedSearch
 {
-    /// <summary>The most rows read of one typed search, the rows under which near matches are looked for, the entries asked of the knowledge base and how alike
-    /// they must be.</summary>
     private const int MaxTypedRows = 500, FewRows = 5, MaxMeant = 15, MaxSubLabel = 120;
     private const string Mark = "mark";
     private const double Alike = 0.55;
@@ -112,8 +108,6 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         }
     }
 
-    /// <summary>The SQL of the columns. A field the reader may not read is not searched and shows nothing; "lookup.property" is a property of the row a lookup
-    /// points to.</summary>
     private async Task<Columns> ColumnsAsync(RecordType type, RecordSearchSpec spec, CancellationToken ct)
     {
         var culture = CultureInfo.CurrentUICulture.Name;
@@ -151,7 +145,6 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private static IReadOnlyList<string> Urls(RecordSearchSpec spec) => spec.Typed is { Urls.Count: > 0 } typed ? typed.Urls : spec.Url.Length == 0 ? []
         : [spec.Url];
 
-    /// <summary>The condition of the text: one of the searched columns holds it, or a code holds it without its separators.</summary>
     private static void Matches(RecordFilter filter, RecordSearchSpec spec, Columns columns, string term)
     {
         var like = filter.Param(RecordSql.Like(term, true, true));
@@ -167,7 +160,6 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private static bool IsCode(RecordSearchSpec spec, string field) => spec.Typed?.Codes.Contains(field) == true;
     private static string Bare(string text) => string.Concat(RecordSearchWords.Split(text));
 
-    /// <summary>The rows the reader may find (every active row under the fixed filter for an open picker), narrowed by <paramref name="narrow"/>.</summary>
     private async Task<List<Dictionary<string, object?>>> ReadAsync(RecordType type, RecordSearchSpec spec, Columns columns, bool open, int? projectId,
         Action<RecordFilter>? narrow, CancellationToken ct)
     {
@@ -195,7 +187,6 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         return await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, select.Select(c => c.Name).ToList(), ct);
     }
 
-    /// <summary>The titles sub-label values show: of a choice and a status, and the <c>texts</c> of a typed search.</summary>
     private async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>?> TitlesAsync(RecordType type, RecordSearchSpec spec,
         CancellationToken ct)
     {
@@ -206,7 +197,6 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         return titles;
     }
 
-    /// <summary>The hit of a row; null when a row read as a near match is not near.</summary>
     private GlobalSearchResultItemDto? Hit(RecordSearchSpec spec, Columns columns, IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>? titles,
         string term, Dictionary<string, object?> row, HashSet<int> matched, HashSet<int> meant)
     {
@@ -245,12 +235,9 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
         };
     }
 
-    /// <summary>A long text of the second line of a typed search is cut (a summary, a message).</summary>
     private static object? Short(RecordSearchSpec spec, object? value) => spec.Typed is not null && value is string { Length: > MaxSubLabel } text
         ? text[..MaxSubLabel] + "..." : value;
 
-    /// <summary>The rows the knowledge base finds near in meaning; none when it is not reachable. One question per text and request, however many types
-    /// ask.</summary>
     private async Task<HashSet<int>> MeantAsync(string source, string term)
     {
         if (services.GetService<IKnowledgeBaseService>() is not { } knowledge) return [];
