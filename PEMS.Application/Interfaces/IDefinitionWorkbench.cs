@@ -27,9 +27,6 @@ public interface IDefinitionWorkbench
     [PEMS.Application.Common.PemsOperation("Definition", "Publish", "Definitions.Approve")]
     Task<PEMS.Application.Common.OperationAnswer> PublishAsync(string reference, string actor);
 
-    [PEMS.Application.Common.PemsOperation("Definition", "Rollback", "Definitions.Approve")]
-    Task<PEMS.Application.Common.OperationAnswer> RollbackAsync(string reference, int toVersion, string actor);
-
     [PEMS.Application.Common.PemsOperation("Definition", "DiscardDraft", "Definitions.Edit")]
     Task<PEMS.Application.Common.OperationAnswer> DiscardDraftAsync(string reference, string actor);
 

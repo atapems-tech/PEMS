@@ -1,33 +1,17 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
-using PEMS.Persistence.Context;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Web.Definitions;
 
 // the cut-over of an EF entity flow, pure. A model's `legacy` block with `entity` names an adopted dbo entity whose status is its own
-// column, written by its service. Its `values` map turns every stored value into a flow status slug (case sensitive), its `histories` import the
-// `*StatusHistory` rows as `legacy: true` history rows, and the column decides first: the instance only supplies the open task. A block without `entity` is a
+// column, written by its service. Its `values` map turns every stored value into a flow status slug (case sensitive),
+// and the column decides first: the instance only supplies the open task. A block without `entity` is a
 // record-workflow block and stays C2's. Nothing here is registered (IC1b does that).
 
 /// <summary>One stored column value and the flow status it maps to; an unmapped value keeps its stored text as its status.</summary>
 public sealed record EntityValue(string Stored, string Status, bool Mapped);
-
-/// <summary>One <c>legacy.histories</c> entry: a <c>*StatusHistory</c> table and the names of its columns.</summary>
-public sealed record EntityHistoryMap(string Table, string Key, string? From, string To, string? By, string At, string? Comment);
-
-/// <summary>One model history row; <see cref="Legacy"/> marks a row imported from a <c>*StatusHistory</c> table.</summary>
-public sealed record EntityHistoryRow(string Key, string? From, string To, string? By, DateTime At, string? Comment, bool Legacy)
-{
-    /// <summary>The employee id of <c>by</c> as stored (the model history's <c>employee</c>).</summary>
-    public int? Employee { get; init; }
-
-    /// <summary>The stored <c>to</c> value as it was (the old name of the step, shown when no transition of the flow matches the row).</summary>
-    public string? Action { get; init; }
-}
 
 /// <summary>One row the cut-over writes to <c>[admin].[workflow-history]</c> (created at <see cref="At"/>, UTC).</summary>
 public sealed record EntityHistoryInsert(int Record, string? Transition, string? From, string? To, string? Comment, string? Role, string? CreatedBy,
@@ -45,9 +29,6 @@ public sealed record CarriedVote(string Participant, string Decision, DateTime? 
 
 /// <summary>One pending stage of an old instance, as the carry-over reads it.</summary>
 public sealed record PendingStage(DateTime Assigned, string? State, string? Details, IReadOnlyList<FlowCandidate> Candidates);
-
-/// <summary>The merged history (time order, not de-duplicated) and what could not be mapped.</summary>
-public sealed record EntityHistoryResult(IReadOnlyList<EntityHistoryRow> Rows, int UnknownUsers, int UnmappedValues);
 
 /// <summary>The cut-over decision for one entity row: whether it applies, the status it gets, whether an instance step runs, and the report line (null when
 /// nothing is reported).</summary>
@@ -84,7 +65,7 @@ public sealed record EntityCase(string? Value, bool AnyValue, string? Stage, boo
 
 /// <summary>A parsed EF <c>legacy</c> block.</summary>
 public sealed record EntityFlowLegacy(string Entity, string? BusinessObjectType, string? Workflow, IReadOnlyDictionary<string, string> Values,
-    IReadOnlyDictionary<string, string> Stages, IReadOnlyList<EntityHistoryMap> Histories)
+    IReadOnlyDictionary<string, string> Stages)
 {
     /// <summary>Only an entity that runs on WorkflowPlatform has an instance (and an open task) to carry over.</summary>
     public bool HasInstanceStep => BusinessObjectType is not null;
@@ -111,15 +92,11 @@ public static partial class EntityFlowCutover
     {
         if (!IsEntityBlock(legacy)) return null;
         var o = (JsonObject)legacy!;
-        return new EntityFlowLegacy(Str(o["entity"])
-            ?? "", Str(o["businessObjectType"]), Str(o["workflow"]), Map(o["values"]), Map(o["stages"]), Objects(o["histories"]).Select(HistoryMap).ToList())
+        return new EntityFlowLegacy(Str(o["entity"]) ?? "", Str(o["businessObjectType"]), Str(o["workflow"]), Map(o["values"]), Map(o["stages"]))
         {
             Cases = CasesOf(o["cases"]), Unstarted = EntityUnstarted.Parse(o["unstarted"])
         };
     }
-
-    private static EntityHistoryMap HistoryMap(JsonObject h)
-        => new(Str(h["table"]) ?? "", Str(h["key"]) ?? "", Str(h["from"]), Str(h["to"]) ?? "", Str(h["by"]), Str(h["at"]) ?? "", Str(h["comment"]));
 
     /// <summary>Whether the row is taken up by <see cref="EntityFlowLegacy.Unstarted"/>: no running instance, a mapped status, and that status waits for a
     /// responsible.</summary>
@@ -176,73 +153,16 @@ public static partial class EntityFlowCutover
         => stored is not null && ValueOf(legacy, stored).Mapped ? Decide(legacy, stored, null, null)
             : new EntityDecision(true, legacy.Stages[before], false, null);
 
-    /// <summary>
-    /// The rows of one <c>*StatusHistory</c> table as <c>legacy: true</c> history rows, merged with the existing rows in time order (stable, not de-duplicated:
-    /// G13). Statuses map through <c>values</c> (unmapped ones are kept and counted); <c>by</c> is an employee id, looked up to a user name like C2's
-    /// <c>employee</c> (unknown ones are counted).
-    /// </summary>
-    public static EntityHistoryResult HistoryOf(EntityFlowLegacy legacy, EntityHistoryMap map, IEnumerable<IReadOnlyDictionary<string, object?>> rows,
-        IEnumerable<EntityHistoryRow> existing, Func<object?, string?> userOf)
-    {
-        int unknownUsers = 0, unmapped = 0;
-        string? Status(object? raw)
-        {
-            var text = Convert.ToString(raw, CultureInfo.InvariantCulture);
-            if (string.IsNullOrEmpty(text)) return null;
-            var value = ValueOf(legacy, text);
-            if (!value.Mapped) unmapped++;
-            return value.Status;
-        }
-        var merged = new List<EntityHistoryRow>(existing);
-        foreach (var row in rows)
-        {
-            string? by = null;
-            if (map.By is not null && Cell(row, map.By) is { } id)
-            {
-                by = userOf(id);
-                if (by is null) unknownUsers++;
-            }
-            var comment = map.Comment is not null && Cell(row, map.Comment) is { } note ? Convert.ToString(note, CultureInfo.InvariantCulture) : null;
-            merged.Add(new EntityHistoryRow(Convert.ToString(Cell(row, map.Key), CultureInfo.InvariantCulture) ?? "", map.From is null ? null
-                : Status(Cell(row, map.From)),
-                Status(Cell(row, map.To)) ?? "", by, Time(Cell(row, map.At)), comment, Legacy: true)
-            {
-                Employee = map.By is null ? null : ModelFlowActors.Employee(Cell(row, map.By)),
-                Action = Convert.ToString(Cell(row, map.To), CultureInfo.InvariantCulture),
-            });
-        }
-        return new EntityHistoryResult(merged.OrderBy(r => r.At).ToList(), unknownUsers, unmapped);
-    }
-
     private static string? Slug(JsonNode? node) => Str(node) is { } s && !string.IsNullOrWhiteSpace(s) ? s : null;
 
     private static IReadOnlyDictionary<string, string> Map(JsonNode? node)
         => (node as JsonObject ?? []).Where(entry => Slug(entry.Value) is not null)
             .ToDictionary(entry => entry.Key, entry => Slug(entry.Value)!, StringComparer.Ordinal);
 
-    private static object? Cell(IReadOnlyDictionary<string, object?> row, string column) => row.TryGetValue(column, out var v) && v is not DBNull ? v : null;
-
     /// <summary>The <c>legacy.stages</c> key of an old stage row: its <c>BusinessStatus</c> when that is a key, else its <c>Name</c> (C2's match, as the
     /// shipper's own Diff matches stages).</summary>
     public static string StageKey(EntityFlowLegacy legacy, string? businessStatus, string name)
         => businessStatus is not null && legacy.Stages.ContainsKey(businessStatus) ? businessStatus : name;
-
-    /// <summary>The transition of <paramref name="flow"/> from <paramref name="from"/> to <paramref name="to"/> when exactly one exists (C2's Map 2 rule); else
-    /// null.</summary>
-    public static string? TransitionOf(ModelFlow flow, string? from, string? to)
-    {
-        if (from is null || to is null) return null;
-        var matches = flow.Transitions.Where(t => t.To == to && t.From.Contains(from, StringComparer.Ordinal)).Take(2).ToList();
-        return matches.Count == 1 ? matches[0].Slug : null;
-    }
-
-    /// <summary>
-    /// A <c>*StatusHistory</c> row (already mapped by <see cref="HistoryOf"/>) as a model history row: carried over (<c>legacy</c>, so never a start row), with
-    /// the flow's transition when exactly one matches, and the old stored value as its action name.
-    /// </summary>
-    public static EntityHistoryInsert FromStatusHistory(ModelFlow flow, int record, EntityHistoryRow row)
-        => new(record, TransitionOf(flow, row.From, row.To), row.From, row.To, row.Comment, null, row.By, row.Employee, Legacy: true, Cap(row.Action, 60),
-            row.At);
 
     /// <summary>
     /// A <c>WorkflowHistory</c> row of an old instance as a model history row, through C2's Map 2 (<see cref="ModelFlowCutover.HistoryRow"/>, one rule for both
@@ -304,32 +224,8 @@ public static partial class EntityFlowCutover
 
     private static string? Cap(string? text, int max) => text is { } t && t.Length > max ? t[..max] : text;
 
-    /// <summary>
-    /// The select of one <c>legacy.histories</c> table, with the columns in the order key, from, to, by, at, comment (a column not named reads null). The table
-    /// and its columns are found in the EF model (the table name and the column names EF maps), never taken as free text; a table or column EF does not map is
-    /// the problem, and there is no select.
-    /// </summary>
-    public static (string? Sql, string? Problem) HistorySelect(IModel model, EntityHistoryMap map)
-    {
-        var type = model.GetEntityTypes().FirstOrDefault(t => string.Equals(t.GetTableName(), map.Table, StringComparison.Ordinal));
-        if (type is null) return (null, $"legacy.histories: '{map.Table}' is not a table of the EF model.");
-        var store = StoreObjectIdentifier.Table(map.Table, type.GetSchema());
-        var columns = type.GetProperties().Where(p => !p.IsSecret()).Select(p => p.GetColumnName(store)).OfType<string>().ToHashSet(StringComparer.Ordinal);
-        var missing = new[] { map.Key, map.From, map.To, map.By, map.At, map.Comment }.OfType<string>().Where(c => !columns.Contains(c)).ToList();
-        if (missing.Count > 0) return (null, $"legacy.histories: {map.Table} has no column {string.Join(", ", missing.Select(c => "'" + c + "'"))}.");
-        static string Col(string? c) => c is null ? "NULL" : "[" + c.Replace("]", "]]") + "]";
-        return ($"SELECT {Col(map.Key)}, {Col(map.From)}, {Col(map.To)}, {Col(map.By)}, {Col(map.At)}, {Col(map.Comment)} FROM "
-            + $"{Col(type.GetSchema() ?? "dbo")}.{Col(map.Table)}", null);
-    }
-
     /// <summary>A stored time as UTC: a value read from SQL Server (no kind) is the server's local time, as the services wrote it (<c>Clock.Now</c>); the model
     /// history shows UTC.</summary>
-    internal static DateTime Time(object? raw) => raw switch
-    {
-        DateTime { Kind: DateTimeKind.Utc } d => d,
-        DateTime d => DateTime.SpecifyKind(d, DateTimeKind.Local).ToUniversalTime(),
-        DateTimeOffset o => o.UtcDateTime,
-        null => DateTime.MinValue,
-        _ => Time(Convert.ToDateTime(raw, CultureInfo.InvariantCulture)),
-    };
+    private static DateTime Time(DateTime stored)
+        => stored.Kind == DateTimeKind.Utc ? stored : DateTime.SpecifyKind(stored, DateTimeKind.Local).ToUniversalTime();
 }

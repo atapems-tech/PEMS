@@ -68,12 +68,6 @@ public sealed class SurfaceFactsTests
         Assert.NotEmpty(SurfaceDiff.Compare(Kept(old), Kept(fewer)));   // a choice lost
     }
 
-        Assert.Equal("new", (string?)old["fields"]!["state"]!["default"]);
-        Assert.NotNull(old["fields"]!["dueDate"]);   // a model field is read back by its old name
-        Assert.Empty(SurfaceDiff.Compare(Kept(old), Kept(converted)));
-        Assert.Contains(SurfaceDiff.Compare(Kept(old), Kept(without)), d => d.Pointer == "/fields/state/default" && d.New is null);
-    }
-
     [Fact]
     public void A_save_leads_to_the_list_or_to_the_record()
     {
