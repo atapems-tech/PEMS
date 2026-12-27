@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "correspondence", "slug": "delegation" },
+    "shared": {
+      "in-effect": {
+        "key": "isEffectiveNow",
+        "width": 115,
+        "header": { "en": "In effect now", "fa": "فعال اکنون" },
+        "type": "badge",
+        "tones": { "true": "success", "false": "neutral" },
+        "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "LetterDelegation",
@@ -121,14 +131,7 @@
           { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
           { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
           "note",
-          {
-            "key": "isEffectiveNow",
-            "width": 115,
-            "header": { "en": "In effect now", "fa": "فعال اکنون" },
-            "type": "badge",
-            "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
-          },
+          { "use": "in-effect" },
           {
             "key": "isActive",
             "width": 95,
@@ -188,14 +191,7 @@
           { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
           { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
           "note",
-          {
-            "key": "isEffectiveNow",
-            "width": 115,
-            "header": { "en": "In effect now", "fa": "فعال اکنون" },
-            "type": "badge",
-            "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
-          }
+          { "use": "in-effect" }
         ],
         "width": 200,
         "args": { "id": "received", "idField": "letterDelegationId" },

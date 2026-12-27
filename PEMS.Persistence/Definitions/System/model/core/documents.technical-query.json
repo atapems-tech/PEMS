@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "documents", "slug": "technical-query", "titleField": "query-number" },
+    "shared": {
+      "query-texts": [
+        {
+          "name": "isOverdue",
+          "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+        },
+        { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+        { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
+      ]
+    },
     "menu": {
       "in": "sec.correspondence",
       "order": 40,
@@ -153,14 +163,7 @@
           "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
           "sort": ["-raised-date", "-id"],
           "lookups": { "disciplineName": "discipline.Name" },
-          "computed": [
-            {
-              "name": "isOverdue",
-              "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-            },
-            { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-            { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-          ],
+          "computed": [{ "use": "query-texts" }],
           "as": {
             "technicalQueryId": "id",
             "queryNumber": "query-number",
@@ -466,14 +469,7 @@
               "response-text",
               "responded-date"
             ],
-            "computed": [
-              {
-                "name": "isOverdue",
-                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-            ],
+            "computed": [{ "use": "query-texts" }],
             "where": { "id": "param:id" },
             "lookups": [
               { "name": "projectName", "field": "project", "label": "ProjectName" },
