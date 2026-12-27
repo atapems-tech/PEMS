@@ -133,8 +133,9 @@ public static partial class DefinitionSections
         if (!IsContainerKind(kind))
             { problems.Add(new("", "unknown-kind", "Def_Err_Type", $"'{kind}' is not a container kind (model, flow, screen, module)."));
                 return new(kind, key, found, problems); }
-        // the steps and the grants that are written short
-        payload = GrantShapes.Whole(StepShapes.Whole(OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)))));
+        // the parts, the steps and the grants that are written short
+        payload = OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)));
+        payload = GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(payload)));
         foreach (var (name, _) in payload)
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));

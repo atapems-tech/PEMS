@@ -57,6 +57,16 @@ class PartShapes(unittest.TestCase):
         self.assertEqual({"id": "a", "component": "def:related-table", "inputs": {"id": "a", "url": "/d/a", "idField": "id"}},
             ps.whole_part({"id": "a", "table": "/d/a", "density": None}))
 
+    def test_the_parts_of_a_component_and_of_the_page_of_a_screen(self):
+        long, short = {"id": "a", "component": "data-grid", "settings": ms.LOOK["data-grid"], "inputs": {"id": "a", "url": "/d/a"}}, {"id": "a", "grid": "/d/a"}
+        for written in (lambda p: {"screen": {"page": {"regions": {"main": [p]}}}}, lambda p: {"components": {"c": {"payload": {"instances": [p]}}}}):
+            self.assertEqual(written(long), ps.whole({"payload": written(short)})["payload"])
+            self.assertEqual(written(short), ps.short({"payload": written(long)})["payload"])
+
+    def test_a_part_that_follows_the_filters_keeps_saying_so(self):
+        self.assertEqual({"id": "a", "grid": "/d/a", "filtered": True}, ps.short_part({"id": "a", "filtered": True, "component": "data-grid",
+            "settings": ms.LOOK["data-grid"], "inputs": {"id": "a", "url": "/d/a"}}))
+
     def test_any_other_part_stays_as_it_is(self):
         for part in ({"id": "a", "component": "button", "inputs": {"href": "/p/a"}}, {"id": "a", "list": "def:entity-list"}, {"id": "a", "table": 1},
                 {"id": "a", "table": "/d/a", "inputs": "x"}):

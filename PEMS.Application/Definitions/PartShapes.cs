@@ -15,11 +15,11 @@ namespace PEMS.Application.Definitions;
 /// <item>The buttons of the rows stand in <c>buttons</c>, as in a list; one that names no method posts to an action (<c>/a/</c>) and opens anything
 /// else.</item>
 /// </list>
-/// A part that names its component stays as it is. tools/unify/part_shapes.py holds the same rules.
+/// The same holds for the parts of a component and of the page of a screen. A part that names its component stays as it is. tools/unify/part_shapes.py holds the same rules.
 /// </summary>
 public static class PartShapes
 {
-    private const string Component = "component", Settings = "settings", Inputs = "inputs", Bindings = "bindings", Id = "id", Columns = "columns",
+    private const string Component = "component", Components = "components", Settings = "settings", Inputs = "inputs", Bindings = "bindings", Id = "id", Columns = "columns",
         Method = "method";
     private const string Buttons = "buttons", ButtonsWidth = "buttonsWidth", InputId = "inputId";
     private const string Filters = "filters", Name = "name", Source = "source", ValueField = "valueField";
@@ -38,6 +38,24 @@ public static class PartShapes
         => FilteredParts.Whole(regions) is not JsonObject named ? regions.DeepClone()
             : new JsonObject(named.Select(r => KeyValuePair.Create(r.Key, r.Value is JsonArray parts ? new JsonArray(parts.Select(Whole).ToArray())
                 : r.Value?.DeepClone())));
+
+    /// <summary>The sections of a container with the parts of its components and of the page of its screen written out; the given sections are not
+    /// changed.</summary>
+    public static JsonObject WholeSections(JsonObject payload)
+    {
+        if (payload[DefinitionSections.Screen]?["page"]?["regions"] is null && payload[Components] is null) return payload;
+        var whole = payload.DeepClone().AsObject();
+        if (whole[DefinitionSections.Screen]?["page"] is JsonObject page) WriteOut(page);
+        foreach (var (_, component) in whole[Components] as JsonObject ?? [])
+            if (component?["payload"] is JsonObject made) WriteOut(made);
+        return whole;
+    }
+
+    private static void WriteOut(JsonObject holder)
+    {
+        if (holder["regions"] is JsonObject regions) holder["regions"] = WholeRegions(regions);
+        if (holder["instances"] is JsonArray parts) holder["instances"] = new JsonArray(parts.Select(Whole).ToArray());
+    }
 
     /// <summary>The component the part at this place has when it is written out; null for a place that holds no part.</summary>
     public static string? ComponentAt(JsonNode regions, string region, int index)

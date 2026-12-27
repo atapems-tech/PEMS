@@ -57,6 +57,13 @@ def on_disk() -> dict:
     return of_modules([json.loads(p.read_text(encoding="utf-8-sig")) for p in sorted(folder.glob("*/*.json"))])
 
 
+def uses_pieces(payload) -> bool:
+    """Whether something in the payload is written with a piece or a value of its own."""
+    if isinstance(payload, dict):
+        return bool({SHARED, USE, LET} & payload.keys()) or any(map(uses_pieces, payload.values()))
+    return isinstance(payload, list) and any(map(uses_pieces, payload))
+
+
 def whole(container: dict, modules: dict | None = None) -> dict:
     """The container with every piece written out; the container itself when it uses none. `modules`: the pieces of the modules, else those on disk."""
     payload = container["payload"]

@@ -163,7 +163,7 @@ public sealed class PartSchemaReader
         {
             var written = instance.ContainsKey("component");
             var key = written ? Str(instance["component"])
-                : at.Count > 2 && at[^3] == "parts" && int.TryParse(at[^1], out var index)
+                : at.Count > 2 && (at[^3] is "parts" or "regions" || at[^2] == "instances") && int.TryParse(at[^1], out var index)
                     && JsonPointer.Resolve(payload, JsonPointer.Of(at.SkipLast(2))) is JsonObject regions
                     ? PartShapes.ComponentAt(regions, at[^2], index) : null;
             return string.IsNullOrEmpty(key) || ComponentTemplate.IsDefinitionRef(key) ? null : (catalog.Get(key), instance, !written);

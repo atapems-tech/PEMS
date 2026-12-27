@@ -16,6 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import derived_words
+import part_shapes
 import shared_pieces
 import grant_shapes
 import model_sections
@@ -138,7 +139,7 @@ def origin_is_spare(container: dict) -> bool:
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
-    container = model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(shared_pieces.whole(container)))))
+    container = model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(shared_pieces.whole(container))))))
     kind, payload = container["kind"], model_sections.whole(container["payload"])
     origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")
