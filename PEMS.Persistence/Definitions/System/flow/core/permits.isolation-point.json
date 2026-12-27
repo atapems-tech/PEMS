@@ -30,12 +30,7 @@
           { "kind": "set-field", "field": "isolated-date", "value": "now" },
           { "kind": "set-field", "field": "lock-number", "value": "param:lock" },
           { "kind": "set-field", "field": "tag-number", "value": "param:tag" },
-          {
-            "kind": "create-record",
-            "model": "permits.isolation-history",
-            "field": "isolation-point",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
+          { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
         ]
       },
       {
@@ -48,12 +43,7 @@
         "effects": [
           { "kind": "set-field", "field": "verified-by", "value": "employee" },
           { "kind": "set-field", "field": "verified-date", "value": "now" },
-          {
-            "kind": "create-record",
-            "model": "permits.isolation-history",
-            "field": "isolation-point",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
+          { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
         ]
       },
       {
@@ -66,12 +56,7 @@
         "effects": [
           { "kind": "set-field", "field": "deisolated-by", "value": "employee" },
           { "kind": "set-field", "field": "deisolated-date", "value": "now" },
-          {
-            "kind": "create-record",
-            "model": "permits.isolation-history",
-            "field": "isolation-point",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
+          { "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }
         ]
       },
       {
@@ -81,14 +66,7 @@
         "to": "cancelled",
         "gate": "cancel",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "permits.isolation-history",
-            "field": "isolation-point",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
-        ]
+        "effects": [{ "kind": "create-record", "model": "permits.isolation-history", "field": "isolation-point", "values": { "use": "permits.the-change" } }]
       }
     ]
   }

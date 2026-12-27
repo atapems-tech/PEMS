@@ -4,27 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "آمار غذای واحد", "en": "Meal count of a unit" },
-  "description": { "en": "Meal count of a unit.", "fa": "آمار غذای واحد." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "meal-count-line",
       "titleField": "unit",
-      "legacy": {
-        "recordType": "services-meal-count-line",
-        "columns": {
-          "countId": "count",
-          "siteBreakfast": "site-breakfast",
-          "siteLunch": "site-lunch",
-          "siteDinner": "site-dinner",
-          "siteNight": "site-night",
-          "accBreakfast": "acc-breakfast",
-          "accLunch": "acc-lunch",
-          "accDinner": "acc-dinner",
-          "mealsTotal": "meals-total"
-        },
-        "views": [{ "key": "services-meal-count-line" }]
-      }
+      "legacy": { "recordType": "services-meal-count-line", "views": [{ "key": "services-meal-count-line" }] }
     },
     "fields": [
       { "slug": "count", "type": "lookup", "title": { "fa": "آمار روزانه", "en": "Daily meal count" }, "required": true, "target": "services.meal-count" },

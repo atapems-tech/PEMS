@@ -15,7 +15,7 @@
         "table": { "name": "FunctionalRequirements", "key": "FunctionalRequirementId" },
         "same": ["equipment-class", "code", "title", "description", "required-function"],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "reliability.system-columns" }
       }
     },
     "fields": [
@@ -25,12 +25,6 @@
       { "slug": "description", "multiline": true },
       { "slug": "required-function", "title": { "en": "Required function", "fa": "کارکرد الزامی" }, "multiline": true }
     ],
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } }
-    },
     "list": {
       "rcm-fmea-functional-requirements": {
         "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },
@@ -39,10 +33,10 @@
         "args": { "idField": "functionalRequirementId", "id": "fr" },
         "rows": {
           "fields": ["code", "title"],
-          "as": { "functionalRequirementId": "id" },
           "sort": ["code"],
           "where": { "is-active": true, "equipment-class": "param:id" },
-          "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }]
+          "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }],
+          "as": { "functionalRequirementId": "id" }
         }
       }
     },
@@ -56,7 +50,7 @@
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "title": "title", "equipmentClassId": "equipment-class", "description": "description", "requiredFunction": "required-function" },
+          "map": ["code", "title", "equipmentClassId", "description", "requiredFunction"],
           "required": ["equipment-class", "code", "title"],
           "unique": [
             {

@@ -4,14 +4,8 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پیوند نقشه‌ی استراتژی", "en": "Strategy map link" },
-  "description": { "fa": "جدول پیوند نقشه‌ی استراتژی", "en": "Table of strategy map link records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "map-link",
-      "titleField": "logic",
-      "legacy": { "recordType": "corp-strategy-map-link", "columns": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "map-link", "titleField": "logic", "legacy": { "recordType": "corp-strategy-map-link" } },
     "menu": { "in": "corp-strategy", "order": 36, "key": "corp-strategy-map-link-link" },
     "fields": [
       { "slug": "from-objective", "type": "lookup", "title": { "fa": "از هدف", "en": "From objective" }, "target": "corp-strategy.objective", "required": true },
@@ -19,21 +13,18 @@
       { "slug": "logic", "title": { "fa": "منطق علّی (انگلیسی)", "en": "Cause-effect logic (English)" }, "multiline": true, "maxLength": 2000, "twin": "logic-fa" },
       { "slug": "logic-fa", "title": { "fa": "منطق علّی (فارسی)", "en": "Cause-effect logic (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-map-link": {
-        "description": { "fa": "فهرست پیوند نقشه‌ی استراتژی (تعریف صفحه)", "en": "Strategy map link list (page definition)" },
         "columns": ["fromObjectiveName", "toObjectiveName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "پیوند نقشه‌ی استراتژی جدید", "en": "New strategy map link" },
         "rows": {
           "title": { "fa": "ردیف‌های پیوند نقشه‌ی استراتژی", "en": "Strategy map link rows" },
-          "description": { "fa": "خواندن جدول پیوند نقشه‌ی استراتژی", "en": "Reads the strategy map link table" },
           "search": ["from-objective"],
           "sort": ["from-objective"],
           "lookups": { "fromObjectiveName": "from-objective.title", "toObjectiveName": "to-objective.title" },
-          "as": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa", "isActive": "is-active" }
+          "as": ["fromObjectiveId", "toObjectiveId", "logicFa", "isActive"]
         }
       },
       "corp-strategy-map-link-grid": {
@@ -51,10 +42,6 @@
     },
     "form": {
       "corp-strategy-map-link": {
-        "description": {
-          "en": "New strategy map link / Edit: Strategy map link (one form, create and edit modes)",
-          "fa": "پیوند نقشه‌ی استراتژی جدید / ویرایش: پیوند نقشه‌ی استراتژی (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "پیوند نقشه‌ی استراتژی جدید", "en": "New strategy map link" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پیوند نقشه‌ی استراتژی", "en": "Edit: Strategy map link" }, "actionKey": "corp-strategy-map-link-update", "warnOnLeave": true },
@@ -64,7 +51,6 @@
     "detail": {
       "corp-strategy-map-link-details": {
         "title": { "fa": "جزئیات پیوند نقشه‌ی استراتژی", "en": "Strategy map link: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["fromObjectiveName", "toObjectiveName", "logic", "logicFa", "isActive"]
       }
     }

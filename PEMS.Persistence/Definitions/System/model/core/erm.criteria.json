@@ -9,13 +9,7 @@
     "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "criteria",
-      "titleField": "title",
-      "workflow": "approval",
-      "legacy": { "recordType": "erm-criteria", "columns": { "titleFa": "title-fa", "mediumFrom": "medium-from", "highFrom": "high-from", "approvedOn": "approved-on" } }
-    },
+    "model": { "module": "erm", "slug": "criteria", "titleField": "title", "workflow": "approval", "legacy": { "recordType": "erm-criteria" } },
     "menu": { "in": "erm", "order": 4, "key": "erm-criteria-link" },
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان نسخه (انگلیسی)", "en": "Version title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
@@ -25,7 +19,6 @@
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-criteria": {
         "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", { "key": "status" }],
@@ -33,29 +26,19 @@
         "new": { "fa": "جدید: معیارهای ریسک", "en": "New: Risk criteria" },
         "rows": {
           "title": { "fa": "فهرست معیارهای ریسک", "en": "Risk criteria list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["title", "title-fa"],
           "sort": ["title"],
-          "as": { "titleFa": "title-fa", "mediumFrom": "medium-from", "highFrom": "high-from", "approvedOn": "approved-on", "isActive": "is-active" }
+          "as": ["titleFa", "mediumFrom", "highFrom", "approvedOn", "isActive"]
         }
       }
     },
     "form": {
       "erm-criteria": {
-        "description": {
-          "en": "New: Risk criteria / Edit: Risk criteria (one form, create and edit modes)",
-          "fa": "جدید: معیارهای ریسک / ویرایش: معیارهای ریسک (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: معیارهای ریسک", "en": "New: Risk criteria" },
-          "save": {
-            "title": { "fa": "ثبت: معیارهای ریسک", "en": "Create: Risk criteria" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
-            "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-criteria"
-          }
+          "save": { "title": { "fa": "ثبت: معیارهای ریسک", "en": "Create: Risk criteria" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-criteria" }
         },
         "edit": { "title": { "fa": "ویرایش: معیارهای ریسک", "en": "Edit: Risk criteria" }, "actionKey": "erm-criteria-update" },
         "fields": ["title", "title-fa", "medium-from", "high-from", "approved-on"]

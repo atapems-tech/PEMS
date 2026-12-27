@@ -34,12 +34,12 @@
         "permission": "Permit.View",
         "fields": [
           "id",
-          "permit-number",
-          "permit-type",
+          "permitNumber",
+          "permitType",
           "title",
           "priority",
-          "valid-from",
-          "valid-to",
+          "validFrom",
+          "validTo",
           "created-at",
           { "name": "state", "hidden": true },
           { "name": "equipment", "hidden": true },
@@ -78,20 +78,16 @@
           { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" },
           { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" }
         ],
+        "sort": ["-created-at", "-id"],
         "as": {
           "permitId": "id",
-          "permitNumber": "permit-number",
-          "permitType": "permit-type",
           "status": "statusWord",
           "equipment": "equipmentTag",
           "workOrder": "workOrderNumber",
           "issuer": "issuerName",
           "receiver": "receiverName",
-          "validFrom": "valid-from",
-          "validTo": "valid-to",
           "createdDate": "created-at"
-        },
-        "sort": ["-created-at", "-id"]
+        }
       },
       "ask-the-permit-rules": {
         "as": "authority",
@@ -119,7 +115,8 @@
           "values": { "ok": "true" }
         },
         "values": { "state": "step:permit.state", "status": "step:permit.state.stored", "chain": "step:chain.status" }
-      }
+      },
+      "permit-id": { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }
     },
     "menu": { "in": "sec.cmms", "order": 220, "key": "cmms.permit", "title": { "en": "Permits", "fa": "مجوزهای کار" }, "icon": "bi-shield-check", "page": "permits" },
     "storage": {
@@ -163,7 +160,7 @@
           }
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [
@@ -193,21 +190,12 @@
         "slug": "requested-by",
         "type": "lookup",
         "title": { "fa": "درخواست‌دهنده", "en": "Requested by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
+        "use": "tasks.person",
         "required": true,
         "default": "$employee"
       },
-      { "slug": "issuer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
-      {
-        "slug": "receiver",
-        "type": "lookup",
-        "title": { "fa": "گیرنده", "en": "Receiver" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "issuer", "type": "lookup", "use": "tasks.person" },
+      { "slug": "receiver", "type": "lookup", "title": { "fa": "گیرنده", "en": "Receiver" }, "use": "tasks.person" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       {
         "slug": "priority",
@@ -319,7 +307,7 @@
             {
               "name": { "fa": "منقضی نشدن مجوز", "en": "Permit Not Expired" },
               "category": "Required",
-              "pass": "record['valid-to'] == null || record['valid-to'] >= now()",
+              "pass": "record['valid-to'] == null or record['valid-to'] >= now()",
               "passed": { "fa": "منقضی نشده.", "en": "Not expired." },
               "failed": {
                 "fa": "Permit در {= replace(left(record['valid-to'], 16), 'T', ' ')} منقضی شده.",
@@ -337,7 +325,7 @@
               "name": { "fa": "تأیید ایزوله‌سازی", "en": "Isolation Verified" },
               "category": "Conditional",
               "when": "facts.requirement['require-isolation'] == true",
-              "pass": "facts.points > 0 && facts.unverified == 0",
+              "pass": "facts.points > 0 and facts.unverified == 0",
               "passed": { "fa": "همه‌ی {= facts.points} نقطه‌ی ایزوله‌سازی Verified است.", "en": "All {= facts.points} isolation points are verified." },
               "failed": [
                 {
@@ -351,7 +339,7 @@
               "name": { "fa": "تست گاز معتبر", "en": "Valid Gas Test" },
               "category": "Conditional",
               "when": "facts.requirement['require-gas-test'] == true",
-              "pass": "facts.test != null && facts.test['state'] == 'passed' && (facts.test['valid-until'] == null || facts.test['valid-until'] >= now())",
+              "pass": "facts.test != null and facts.test['state'] == 'passed' and (facts.test['valid-until'] == null or facts.test['valid-until'] >= now())",
               "passed": { "fa": "آخرین تست گاز معتبر است.", "en": "The latest gas test is valid." },
               "failed": [
                 {
@@ -407,10 +395,7 @@
       },
       "permits": {
         "title": { "en": "Permits to Work", "fa": "مجوزهای کار" },
-        "description": {
-          "en": "Permits with a status filter, or only those waiting for my approval (page definition)",
-          "fa": "مجوزها با فیلتر وضعیت، یا فقط منتظر تأیید من (تعریف صفحه)"
-        },
+        "description": { "en": "Permits with a status filter, or only those waiting for my approval", "fa": "مجوزها با فیلتر وضعیت، یا فقط منتظر تأیید من" },
         "layout": "detail-page",
         "permission": "Permit.View",
         "columns": [
@@ -450,7 +435,7 @@
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/permit-details?id={id}", "method": null }],
         "buttonsWidth": 120,
-        "args": { "url": "/d/permit-list?f.status={{params.status|url}}&f.pendingMyApproval={{params.pendingMyApproval|url}}", "idField": "permitId" },
+        "args": { "url": "/d/permit-list", "idField": "permitId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -550,7 +535,7 @@
                 { "when": "isEmpty(values.employee)", "message": { "fa": "کارمند مرتبط با این کاربر پیدا نشد.", "en": "No employee belongs to this user." } },
                 { "when": "isEmpty(trim(coalesce(values.title, '')))", "message": { "fa": "عنوان Permit الزامی است.", "en": "The title of the permit is required." } },
                 {
-                  "when": "!(coalesce(values.type, '') in choices['permits.permit.permit-type'])",
+                  "when": "not (coalesce(values.type, '') in choices['permits.permit.permit-type'])",
                   "message": { "fa": "نوع Permit نامعتبره.", "en": "The permit type is not valid." }
                 }
               ],
@@ -573,7 +558,7 @@
               "parameters": {
                 "refuse": [
                   {
-                    "when": "!isEmpty(values.from) && !isEmpty(values.to) && replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')",
+                    "when": "not isEmpty(values.from) and not isEmpty(values.to) and replace(values.to, 'T', ' ') < replace(values.from, 'T', ' ')",
                     "message": { "fa": "تاریخ پایان اعتبار نمی‌تواند قبل از تاریخ شروع باشد.", "en": "The end of the validity cannot be before its start." }
                   }
                 ],
@@ -585,7 +570,7 @@
               "as": "made",
               "handler": "record.create",
               "writes": ["permit-type", "priority", "description", "equipment", "functional-location", "work-order", "valid-from", "valid-to"],
-              "parameters": { "gate": "create", "map": { "title": "title", "receiverId": "receiver" } },
+              "parameters": { "gate": "create", "map": ["title", "receiverId"] },
               "values": { "title": "step:input.title", "receiverId": "field:permitReceiverEmployeeId" }
             }
           ]
@@ -656,12 +641,11 @@
           "permission": "ExecutionGate.EmergencyOverride",
           "values": { "reason": "field:reason", "reasons": "step:passed.reasons" }
         },
+        "success": { "en": "Emergency override recorded and work started.", "fa": "Emergency Override ثبت و کار آغاز شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "ExecutionGate", "action": "EmergencyOverride" },
         "save": {
-          "title": { "en": "Emergency override", "fa": "Emergency Override" },
-          "success": { "en": "Emergency override recorded and work started.", "fa": "Emergency Override ثبت و کار آغاز شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "ExecutionGate.EmergencyOverride",
-          "stepUp": { "resource": "ExecutionGate", "action": "EmergencyOverride" },
           "steps": [
             { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:override" } },
             { "use": "permits.allowed-by-the-permit-rules" },
@@ -693,14 +677,14 @@
               "parameters": {
                 "refuse": [
                   {
-                    "when": "!(values.state in ['issued', 'suspended'])",
+                    "when": "not (values.state in ['issued', 'suspended'])",
                     "message": {
                       "fa": "وضعیت «{status}» برای Emergency Override هم مناسب نیست - باید Issued یا Suspended باشد.",
                       "en": "The status \"{status}\" does not allow an emergency override either: it must be Issued or Suspended."
                     }
                   },
                   {
-                    "when": "!isEmpty(values.validto) && values.validto < now()",
+                    "when": "not isEmpty(values.validto) and values.validto < now()",
                     "message": {
                       "fa": "Permit منقضی شده - Emergency Override نمی‌تواند انقضای Permit را نادیده بگیرد.",
                       "en": "The permit has expired: an emergency override cannot pass over that."
@@ -730,7 +714,7 @@
               "as": "passed",
               "handler": "values.compute",
               "refuse": [{ "when": "isEmpty(values.failed)", "message": { "fa": "Permit پیدا نشد.", "en": "The permit was not found." } }],
-              "compute": { "reasons": "values.failed == '0' ? values.none : values.text" },
+              "compute": { "reasons": "if(values.failed == '0', values.none, values.text)" },
               "values": { "failed": "step:gate.failed", "text": "step:gate.text", "none": "step:words.none" }
             }
           ]
@@ -754,12 +738,11 @@
         "submitLabel": { "en": "Start work", "fa": "شروع کار" },
         "warnOnLeave": true,
         "step": { "take": "start-work", "id": "permitId", "permission": "ExecutionGate.StartWork" },
+        "success": { "en": "Work started: the permit is now Active.", "fa": "کار آغاز شد - Permit به Active منتقل شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "ExecutionGate", "action": "StartWork" },
         "save": {
-          "title": { "en": "Start work", "fa": "آغاز کار" },
-          "success": { "en": "Work started: the permit is now Active.", "fa": "کار آغاز شد - Permit به Active منتقل شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "ExecutionGate.StartWork",
-          "stepUp": { "resource": "ExecutionGate", "action": "StartWork" },
           "steps": [
             { "use": "ask-the-permit-rules", "id": "field:permitId", "values": { "case": "literal:start" } },
             { "use": "permits.allowed-by-the-permit-rules" },
@@ -787,7 +770,7 @@
               "parameters": {
                 "recordType": "permits.gate-decision",
                 "gate": "create",
-                "map": { "permitId": "permit", "status": "from-status", "toStatus": "to-status", "reasons": "reasons" },
+                "map": ["toStatus", "reasons", { "permitId": "permit", "status": "from-status" }],
                 "defaults": { "result": "Blocked", "is-override": false }
               },
               "values": { "permitId": "field:permitId", "status": "step:permit.state.stored", "toStatus": "step:permit.state.stored", "reasons": "step:gate.text" }
@@ -816,51 +799,44 @@
       },
       "permit-cancel": {
         "title": { "en": "Cancel the permit", "fa": "لغو مجوز" },
-        "submitLabel": { "en": "Cancel the permit", "fa": "لغو مجوز" },
         "warnOnLeave": true,
         "step": { "take": "cancel", "permission": "Permit.Cancel", "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
-          "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
-          "redirect": "/p/permit-details?id={id}",
-          "permission": "Permit.Cancel"
-        },
+        "success": { "en": "The permit was cancelled.", "fa": "Permit لغو شد." },
+        "redirect": "/p/permit-details?id={id}",
+        "save": { "permission": "Permit.Cancel" },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "permit-close": {
         "title": { "en": "Close the permit", "fa": "بستن مجوز" },
         "submitLabel": { "en": "Close", "fa": "بستن" },
         "warnOnLeave": true,
         "step": { "take": "close", "permission": "Permit.Close", "values": { "reason": "field:reason" } },
-        "save": {
-          "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
-          "redirect": "/p/permit-details?id={id}",
-          "permission": "Permit.Close",
-          "stepUp": { "resource": "Permit", "action": "Close" },
-          "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }]
-        },
+        "success": { "en": "The permit was closed.", "fa": "Permit بسته شد." },
+        "redirect": "/p/permit-details?id={id}",
+        "stepUp": { "resource": "Permit", "action": "Close" },
+        "save": { "permission": "Permit.Close", "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }] },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "permit-respond-approval": {
         "title": { "en": "Respond to the approval step", "fa": "پاسخ به مرحله‌ی تأیید" },
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
         "step": { "take": "reject", "as": "reject", "when": "steps.after.status == 'Rejected'" },
+        "success": { "en": "Your response was recorded.", "fa": "نظر شما ثبت شد." },
+        "redirect": "/p/permit-details?id={id}",
+        "stepUp": { "resource": "Permit", "action": "RespondApproval" },
         "save": {
-          "success": { "en": "Your response was recorded.", "fa": "نظر شما ثبت شد." },
-          "redirect": "/p/permit-details?id={id}",
-          "stepUp": { "resource": "Permit", "action": "RespondApproval" },
           "steps": [
             { "as": "words", "handler": "values.compute", "texts": { "rejected": { "fa": "رد شد", "en": "Rejected" } } },
             {
               "as": "decision",
               "handler": "values.compute",
-              "refuse": [{ "when": "!(values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبره.", "en": "The decision is not valid." } }],
+              "refuse": [{ "when": "not (values.decision in ['Approve', 'Reject'])", "message": { "fa": "تصمیم نامعتبره.", "en": "The decision is not valid." } }],
               "compute": {
                 "case": "lower(values.decision)",
-                "comment": "values.decision == 'Reject' && isEmpty(trim(coalesce(values.comment, ''))) ? values.rejected : coalesce(values.comment, '')"
+                "comment": "if(values.decision == 'Reject' and isEmpty(trim(coalesce(values.comment, ''))), values.rejected, coalesce(values.comment, ''))"
               },
               "values": { "decision": "field:decision", "comment": "field:comment", "rejected": "step:words.rejected" }
             },
@@ -887,7 +863,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
+          { "use": "permit-id" },
           {
             "name": "decision",
             "kind": "select",
@@ -905,17 +881,16 @@
         "submitLabel": { "en": "Return for rework", "fa": "بازگشت برای اصلاح" },
         "warnOnLeave": true,
         "step": { "take": "rework", "permission": "Permit.Reject" },
+        "success": { "en": "The permit was returned for rework.", "fa": "Permit برای اصلاح بازگردانده شد." },
+        "redirect": "/p/permit-details?id={id}",
         "save": {
-          "title": { "en": "Return permit for rework", "fa": "بازگرداندن مجوز برای اصلاح" },
-          "success": { "en": "The permit was returned for rework.", "fa": "Permit برای اصلاح بازگردانده شد." },
-          "redirect": "/p/permit-details?id={id}",
           "permission": "Permit.Reject",
           "steps": [
             { "as": "words", "handler": "values.compute", "texts": { "none": { "fa": "بازگشت برای اصلاح.", "en": "Returned for rework." } } },
             {
               "as": "note",
               "handler": "values.compute",
-              "compute": { "comment": "isEmpty(trim(coalesce(values.comment, ''))) ? values.none : values.comment" },
+              "compute": { "comment": "if(isEmpty(trim(coalesce(values.comment, ''))), values.none, values.comment)" },
               "values": { "comment": "field:comment", "none": "step:words.none" }
             },
             {
@@ -936,45 +911,36 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "comment", "label": { "en": "Rework instructions", "fa": "دستور اصلاح" }, "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "permit-id" }, { "name": "comment", "label": { "en": "Rework instructions", "fa": "دستور اصلاح" }, "maxLength": 1000 }]
       },
       "permit-revoke": {
         "title": { "en": "Revoke the permit", "fa": "ابطال مجوز" },
         "submitLabel": { "en": "Revoke", "fa": "ابطال" },
         "warnOnLeave": true,
         "step": { "take": "revoke", "permission": "Permit.Revoke", "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
-          "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
-          "redirect": "/p/permit-details?id={id}",
-          "permission": "Permit.Revoke"
-        },
+        "success": { "en": "The permit was revoked.", "fa": "Permit ابطال شد." },
+        "redirect": "/p/permit-details?id={id}",
+        "save": { "permission": "Permit.Revoke" },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "permit-suspend": {
         "title": { "en": "Suspend the permit", "fa": "تعلیق مجوز" },
         "submitLabel": { "en": "Suspend", "fa": "تعلیق" },
         "warnOnLeave": true,
         "step": { "take": "suspend", "permission": "Permit.Suspend", "values": { "reason": "field:reason" } },
-        "save": {
-          "title": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
-          "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
-          "redirect": "/p/permit-details?id={id}",
-          "permission": "Permit.Suspend"
-        },
+        "success": { "en": "The permit was suspended.", "fa": "Permit معلق شد." },
+        "redirect": "/p/permit-details?id={id}",
+        "save": { "permission": "Permit.Suspend" },
         "columns": 1,
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }, { "name": "reason", "maxLength": 1000 }]
+        "fields": [{ "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       }
     },
     "detail": {
       "permit-details": {
         "description": {
-          "en": "One permit with its approval chain, isolation, gas tests, SIMOPS and execution gate (page definition)",
-          "fa": "یک مجوز کار با زنجیره‌ی تأیید، ایزوله‌سازی، تست گاز، SIMOPS و دروازه‌ی اجرا (تعریف صفحه)"
+          "en": "One permit with its approval chain, isolation, gas tests, SIMOPS and execution gate",
+          "fa": "یک مجوز کار با زنجیره‌ی تأیید، ایزوله‌سازی، تست گاز، SIMOPS و دروازه‌ی اجرا"
         },
         "parts": {
           "header": [
@@ -1173,10 +1139,10 @@
               { "join": { "source": "permit-notices", "args": { "id": "param:id" }, "match": { "id": "id" }, "columns": { "noticeText": "text" } } },
               {
                 "compute": {
-                  "nextStatus": "row.status == 'Draft' ? 'Submitted' : row.status == 'Approved' ? 'Issued' : ''",
-                  "canSubmitForApproval": "row.status == 'Submitted' && row.instance == null",
+                  "nextStatus": "if(row.status == 'Draft', 'Submitted', if(row.status == 'Approved', 'Issued', ''))",
+                  "canSubmitForApproval": "row.status == 'Submitted' and row.instance == null",
                   "canRespond": "row.mine == true",
-                  "gateEligible": "row.status in ['Issued', 'Suspended'] && row.gatePassed == true",
+                  "gateEligible": "row.status in ['Issued', 'Suspended'] and row.gatePassed == true",
                   "notices": "coalesce(row.noticeText, '')",
                   "description": "coalesce(row.description, '')",
                   "equipment": "coalesce(row.equipment, '')",
@@ -1241,14 +1207,15 @@
               { "join": { "source": "permit-simops-conflicts", "args": { "id": "param:id" }, "match": { "id": "otherPermitId" }, "columns": { "conflict": "id" } } },
               {
                 "compute": {
-                  "sameEquipment": "row.ownEquipment != null && row.ownEquipment == row.equipmentId",
-                  "sameLocation": "row.ownLocation != null && row.ownLocation == row.locationId"
+                  "sameEquipment": "row.ownEquipment != null and row.ownEquipment == row.equipmentId",
+                  "sameLocation": "row.ownLocation != null and row.ownLocation == row.locationId"
                 }
               },
               {
                 "compute": {
-                  "matchBasis": "row.sameEquipment && row.sameLocation ? 'Same Equipment + Same Functional Location' : row.sameEquipment ? 'Same Equipment' : 'Same Functional Location'",
-                  "timeWindow": "row.ownFrom == null || row.ownTo == null || row.validFrom == null || row.validTo == null ? 'Unknown' : row.ownFrom <= row.validTo && row.validFrom <= row.ownTo ? 'Overlap confirmed' : 'No overlap'",
+                  "let": { "open-window": "row.ownFrom == null or row.ownTo == null or row.validFrom == null or row.validTo == null" },
+                  "matchBasis": "if(row.sameEquipment and row.sameLocation, 'Same Equipment + Same Functional Location', if(row.sameEquipment, 'Same Equipment', 'Same Functional Location'))",
+                  "timeWindow": "if(let.open-window, 'Unknown', if(row.ownFrom <= row.validTo and row.validFrom <= row.ownTo, 'Overlap confirmed', 'No overlap'))",
                   "hasConflict": "row.conflict != null"
                 }
               },
@@ -1307,16 +1274,16 @@
             "permission": "Permit.View",
             "fields": [
               "id",
-              "permit-number",
+              "permitNumber",
               "title",
-              "permit-type",
+              "permitType",
               "priority",
               "description",
-              "valid-from",
-              "valid-to",
-              "closed-date",
-              "cancellation-reason",
-              "revocation-reason",
+              "validFrom",
+              "validTo",
+              "closedDate",
+              "cancellationReason",
+              "revocationReason",
               { "name": "state", "hidden": true },
               { "name": "equipment", "hidden": true },
               { "name": "functional-location", "hidden": true },
@@ -1348,26 +1315,22 @@
               { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" },
               {
                 "name": "receiverText",
-                "let": { "external": "!(isEmpty(row.receiverType) || row.receiverType == 'Internal')", "vendor": "isEmpty(row.receiverVendor) ? '' : ', ' + row.receiverVendor" },
-                "expression": "row.receiverName == null ? '' : row.receiverName + (let.external ? ' (' + row.receiverType + let.vendor + ')' : '')"
+                "let": {
+                  "external": "not (isEmpty(row.receiverType) or row.receiverType == 'Internal')",
+                  "vendor": "if(isEmpty(row.receiverVendor), '', ', ' + row.receiverVendor)"
+                },
+                "expression": "if(row.receiverName == null, '', row.receiverName + if(let.external, ' (' + row.receiverType + let.vendor + ')', ''))"
               },
-              { "name": "canEmergencyOverride", "expression": "row.state in ['issued', 'suspended'] && hasPermission('ExecutionGate.EmergencyOverride')" }
+              { "name": "canEmergencyOverride", "expression": "row.state in ['issued', 'suspended'] and hasPermission('ExecutionGate.EmergencyOverride')" }
             ],
             "as": {
-              "permitNumber": "permit-number",
-              "permitType": "permit-type",
               "status": "statusWord",
               "equipment": "equipmentTag",
               "location": "locationPath",
               "workOrder": "workOrderNumber",
               "requestedBy": "requestedByName",
               "issuer": "issuerName",
-              "receiver": "receiverText",
-              "validFrom": "valid-from",
-              "validTo": "valid-to",
-              "closedDate": "closed-date",
-              "cancellationReason": "cancellation-reason",
-              "revocationReason": "revocation-reason"
+              "receiver": "receiverText"
             }
           },
           "permit-neighbours": {
@@ -1376,12 +1339,12 @@
             "permission": "Permit.View",
             "fields": [
               "id",
-              "permit-number",
+              "permitNumber",
               "title",
-              "permit-type",
-              "valid-from",
-              "valid-to",
-              { "name": "equipment" },
+              "permitType",
+              "validFrom",
+              "validTo",
+              { "name": "equipmentId" },
               { "name": "functional-location" },
               { "name": "state", "hidden": true }
             ],
@@ -1401,22 +1364,14 @@
               { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
               { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" }
             ],
-            "as": {
-              "permitNumber": "permit-number",
-              "permitType": "permit-type",
-              "status": "statusWord",
-              "equipmentId": "equipment",
-              "locationId": "functional-location",
-              "validFrom": "valid-from",
-              "validTo": "valid-to"
-            }
+            "as": { "status": "statusWord", "locationId": "functional-location" }
           },
           "permit-place": {
             "title": { "fa": "محل و زمان یک مجوز", "en": "Place and time of a permit" },
             "permission": "Permit.View",
-            "fields": ["id", "equipment", "functional-location", "valid-from", "valid-to"],
+            "fields": ["id", "equipmentId", "functional-location", "validFrom", "validTo"],
             "where": { "id": "param:id" },
-            "as": { "equipmentId": "equipment", "locationId": "functional-location", "validFrom": "valid-from", "validTo": "valid-to" }
+            "as": { "locationId": "functional-location" }
           }
         },
         "actions": {
@@ -1445,7 +1400,7 @@
                       }
                     },
                     {
-                      "when": "!(values.state in ['draft', 'approved'])",
+                      "when": "not (values.state in ['draft', 'approved'])",
                       "message": { "fa": "این Permit در وضعیت نهایی است.", "en": "This permit is in a final status." }
                     }
                   ],
@@ -1560,14 +1515,14 @@
             "key": "approve",
             "title": { "fa": "تأیید", "en": "Approve" },
             "permission": "Permit.Approve",
-            "when": "facts.approval != null && facts.approval['mine'] == true",
+            "when": "facts.approval != null and facts.approval['mine'] == true",
             "values": { "module": "Permit", "action": "Approve" }
           },
           {
             "key": "reject",
             "title": { "fa": "رد", "en": "Reject" },
             "permission": "Permit.Reject",
-            "when": "facts.approval != null && facts.approval['mine'] == true",
+            "when": "facts.approval != null and facts.approval['mine'] == true",
             "values": { "module": "Permit", "action": "Reject" }
           },
           {
@@ -1602,7 +1557,7 @@
             "key": "accept",
             "title": { "fa": "پذیرش ریسک SIMOPS", "en": "SIMOPS accept risk" },
             "permission": "Simops.AcceptRisk",
-            "when": "facts.potential > 0 || facts.confirmed > 0",
+            "when": "facts.potential > 0 or facts.confirmed > 0",
             "values": { "module": "Simops", "action": "AcceptRisk" }
           },
           {
@@ -1651,8 +1606,8 @@
           {
             "name": { "fa": "صلاحیت لازم و اعتبار گواهینامه", "en": "Required Competency / Certification Validity" },
             "category": "Conditional",
-            "when": "record['is-active'] == true && facts.requirement != null",
-            "pass": "user.employee != null && (facts.requirement['certification'] != null ? facts.certifications > 0 : facts.requirement['qualification'] != null ? facts.qualifications > 0 : true)",
+            "when": "record['is-active'] == true and facts.requirement != null",
+            "pass": "user.employee != null and if(facts.requirement['certification'] != null, facts.certifications > 0, if(facts.requirement['qualification'] != null, facts.qualifications > 0, true))",
             "passed": { "fa": "صلاحیت لازم معتبر است.", "en": "The required competency is valid." },
             "failed": [
               {
@@ -1692,10 +1647,10 @@
         "recordType": "permits.gate-decision",
         "fields": [
           "id",
-          "from-status",
-          "to-status",
+          "fromStatus",
+          "toStatus",
           "result",
-          "decision-date",
+          "decisionDate",
           "is-override",
           { "name": "actor", "hidden": true },
           { "name": "reasons", "hidden": true },
@@ -1705,26 +1660,19 @@
         "sort": ["-decision-date", "-id"],
         "lookups": [{ "name": "actorName", "field": "actor", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
         "computed": [
-          { "name": "reasonText", "expression": "coalesce(row['is-override'] == true ? row['override-reason'] : row.reasons, '')" },
+          { "name": "reasonText", "expression": "coalesce(if(row['is-override'] == true, row['override-reason'], row.reasons), '')" },
           { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
           { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" },
           { "name": "resultText", "expression": "row.result", "texts": "permits.gate-decision.result" }
         ],
-        "as": {
-          "fromStatus": "from-status",
-          "toStatus": "to-status",
-          "actor": "actorName",
-          "decisionDate": "decision-date",
-          "isEmergencyOverride": "is-override",
-          "reason": "reasonText"
-        }
+        "as": { "actor": "actorName", "isEmergencyOverride": "is-override", "reason": "reasonText" }
       },
       "permit-candidate-work-orders": {
         "title": { "fa": "دستورکارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
         "permission": "Permit.View",
         "parameters": {
           "recordType": "work.work-order",
-          "fields": ["id", "work-order-number", "start-date", "completion-date", { "name": "equipment", "hidden": true }],
+          "fields": ["id", "workOrderNumber", "startDate", "completionDate", { "name": "equipment", "hidden": true }],
           "sort": ["id"],
           "where": {
             "status": { "notIn": ["Completed", "Closed"] },
@@ -1732,8 +1680,8 @@
             "notExists": { "model": "permits.permit", "match": { "work-order": "id" }, "where": { "is-active": true } }
           },
           "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
-          "as": { "workOrderNumber": "work-order-number", "equipment": "equipmentTag", "startDate": "start-date", "completionDate": "completion-date" },
-          "permission": "Permit.View"
+          "permission": "Permit.View",
+          "as": { "equipment": "equipmentTag" }
         }
       },
       "permit-handovers": {
@@ -1741,11 +1689,10 @@
         "permission": "Permit.View",
         "parameters": {
           "recordType": "work.shift-handover",
-          "fields": ["id", "status", "prepared-date"],
+          "fields": ["id", "status", "preparedDate"],
           "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
           "sort": ["id"],
           "computed": [{ "name": "handoverId", "expression": "row.id" }],
-          "as": { "preparedDate": "prepared-date" },
           "permission": "Permit.View"
         }
       }

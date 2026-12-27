@@ -34,14 +34,7 @@
         ]
       },
       { "slug": "comment", "maxLength": 2000 },
-      {
-        "slug": "responded-by",
-        "type": "lookup",
-        "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "responded-by", "type": "lookup", "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" }, "use": "tasks.person" },
       { "slug": "responded-date", "type": "datetime", "title": { "fa": "تاریخ پاسخ", "en": "Responded" } }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] } },

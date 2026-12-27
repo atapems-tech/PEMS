@@ -52,7 +52,7 @@
           "reviewer": "ReviewedById",
           "reviewed-at": "ReviewedDate"
         },
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": { "use": "reliability.system-columns" },
         "write": true
       }
     },
@@ -69,28 +69,12 @@
       { "slug": "facts", "title": { "en": "Source data", "fa": "داده‌ی منبع" }, "multiline": true, "maxLength": 4000 },
       { "slug": "model-name", "maxLength": 200 },
       { "precision": 9, "scale": 4, "slug": "confidence", "type": "decimal" },
-      {
-        "slug": "status",
-        "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
-        "maxLength": 30,
-        "default": "Draft",
-        "choices": [
-          { "slug": "draft", "value": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" } },
-          { "slug": "approved", "value": "Approved", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30, "default": "Draft", "choices": [{ "use": "ai.review-states" }] },
       { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
-      "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
-    },
     "list": {
       "reliability-ai-insights": {
         "title": { "en": "AI reliability insights", "fa": "بینش‌های هوشمند قابلیت اطمینان" },
@@ -129,7 +113,7 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "url": "/d/rel-ai-insights?f.status={{params.status|url}}", "idField": "aiReliabilityInsightId" },
+        "args": { "url": "/d/rel-ai-insights", "idField": "aiReliabilityInsightId", "filtered": true },
         "parts": {
           "content": [
             {
@@ -161,10 +145,10 @@
             { "name": "type", "hidden": true },
             { "name": "suggestion", "hidden": true },
             { "name": "facts", "hidden": true },
-            { "name": "model-name", "hidden": true },
+            { "name": "modelName", "hidden": true },
             { "name": "reviewed-at", "hidden": true },
-            { "name": "review-comment", "hidden": true },
-            { "name": "generated-date", "hidden": true }
+            { "name": "reviewComment", "hidden": true },
+            { "name": "generatedDate", "hidden": true }
           ],
           "where": { "is-active": true },
           "sort": ["-generated-date"],
@@ -184,11 +168,8 @@
             "insightType": "type",
             "suggestionText": "suggestion",
             "sourceDataSummary": "facts",
-            "modelName": "model-name",
             "reviewStatus": "status",
-            "reviewedDate": "reviewed-at",
-            "reviewComment": "review-comment",
-            "generatedDate": "generated-date"
+            "reviewedDate": "reviewed-at"
           }
         },
         "actions": {

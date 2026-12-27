@@ -4,27 +4,13 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "درخواست آژانس", "en": "Taxi request" },
-  "description": { "en": "Taxi request.", "fa": "درخواست آژانس." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "taxi-request",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-taxi-request",
-        "columns": {
-          "requestDate": "request-date",
-          "forPerson": "for-person",
-          "outOrigin": "out-origin",
-          "outDestination": "out-destination",
-          "outAt": "out-at",
-          "returnOrigin": "return-origin",
-          "returnDestination": "return-destination",
-          "returnAt": "return-at"
-        },
-        "views": [{ "key": "services-taxi-request" }]
-      }
+      "legacy": { "recordType": "services-taxi-request", "views": [{ "key": "services-taxi-request" }] }
     },
     "menu": { "in": "services", "order": 13, "key": "services-taxi-request" },
     "fields": [
@@ -42,7 +28,6 @@
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "list": {
       "services.taxi-request.list": {
         "title": { "fa": "درخواست آژانس", "en": "Taxi request" },
@@ -78,17 +63,7 @@
                 "as": "row",
                 "handler": "record.create",
                 "parameters": {
-                  "map": {
-                    "for-person": "for-person",
-                    "unit": "unit",
-                    "out-origin": "out-origin",
-                    "out-destination": "out-destination",
-                    "out-at": "out-at",
-                    "return-origin": "return-origin",
-                    "return-destination": "return-destination",
-                    "return-at": "return-at",
-                    "notes": "notes"
-                  },
+                  "map": ["for-person", "unit", "out-origin", "out-destination", "out-at", "return-origin", "return-destination", "return-at", "notes"],
                   "required": ["for-person", "unit", "out-origin", "out-destination", "out-at"],
                   "defaults": { "request-date": "$now", "requester": "$user" }
                 }

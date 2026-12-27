@@ -58,7 +58,6 @@
         }
       ]
     },
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] } },
     "list": {
       "mdb-documents": { "use": "documents-of-a-part", "with": { "part": "part-a" }, "args": { "url": null } },
       "mdb-details-part-b": { "use": "documents-of-a-part", "with": { "part": "part-b" } },

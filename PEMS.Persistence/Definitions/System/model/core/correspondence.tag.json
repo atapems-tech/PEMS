@@ -133,7 +133,7 @@
       },
       "letter-tags": {
         "title": { "en": "Correspondence tags", "fa": "برچسب‌های مکاتبات" },
-        "description": { "en": "Manage the tags of the correspondence cartable (SCRUM-845)", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
+        "description": { "en": "Manage the tags of the correspondence cartable", "fa": "مدیریت برچسب‌های کارتابل مکاتبات" },
         "layout": "mailbox-page",
         "permission": "Correspondence.View",
         "columns": [
@@ -165,12 +165,7 @@
         "args": { "idField": "tagId", "dockLinks": { "from": "new", "to": "toolbar", "icons": ["bi-plus-lg"] } },
         "parts": {
           "side": [
-            {
-              "id": "back",
-              "component": "button",
-              "settings": { "tone": "neutral", "css": "w-100" },
-              "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
-            },
+            { "use": "correspondence.back-to-letters" },
             {
               "id": "settings",
               "component": "side-panel-nav",
@@ -190,9 +185,9 @@
         },
         "rows": {
           "key": "cartable-tag-list",
-          "description": { "en": "The tag tree of the signed-in user with letter counts (SCRUM-845)", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
+          "description": { "en": "The tag tree of the signed-in user with letter counts", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
           "permission": "Correspondence.View",
-          "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+          "fields": ["id", "name", "color", "parent", "owner", "sortOrder"],
           "where": { "is-active": true },
           "sort": ["owner", "sort-order", "name"],
           "tree": { "parent": "parent", "label": "name" },
@@ -212,7 +207,7 @@
             { "name": "canEdit", "gate": "edit" },
             { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
           ],
-          "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
+          "as": { "tagId": "id", "parentTagId": "parent" }
         },
         "actions": {
           "cartable-tag-delete": {
@@ -229,7 +224,7 @@
     "form": {
       "cartable-tag-edit": {
         "title": { "en": "Tag", "fa": "برچسب" },
-        "description": { "en": "Add or edit a correspondence tag (SCRUM-845)", "fa": "افزودن یا ویرایش برچسب مکاتبات" },
+        "description": { "en": "Add or edit a correspondence tag", "fa": "افزودن یا ویرایش برچسب مکاتبات" },
         "permission": "Correspondence.View",
         "load": { "source": "cartable-tag-row", "args": { "id": "param:id" } },
         "actionKey": "cartable-tag-save",
@@ -242,7 +237,7 @@
               "as": "personal",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal == 'true'",
-              "parameters": { "defaults": { "owner": "$userId", "creator": "$userId" }, "map": { "name": "name", "color": "color", "parentTagId": "parent" } }
+              "parameters": { "defaults": { "owner": "$userId", "creator": "$userId" }, "map": ["name", "color", { "parentTagId": "parent" }] }
             },
             {
               "as": "shared",
@@ -252,18 +247,18 @@
                 "defaults": { "creator": "$userId" },
                 "deny": [
                   {
-                    "when": "!hasPermission('Correspondence.Approve')",
+                    "when": "not hasPermission('Correspondence.Approve')",
                     "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
                   }
                 ],
-                "map": { "name": "name", "color": "color", "parentTagId": "parent" }
+                "map": ["name", "color", { "parentTagId": "parent" }]
               }
             },
             {
               "as": "changed",
               "handler": "record.update",
-              "when": "!isEmpty(values.id)",
-              "parameters": { "gate": "edit", "map": { "name": "name", "color": "color", "parentTagId": "parent", "sortOrder": "sort-order" } }
+              "when": "not isEmpty(values.id)",
+              "parameters": { "gate": "edit", "map": ["name", "color", "sortOrder", { "parentTagId": "parent" }] }
             }
           ]
         },
@@ -273,10 +268,10 @@
             "description": { "fa": "مقدارهای یک برچسب برای فرم ویرایش", "en": "The values of one tag for its edit form" },
             "permission": "Correspondence.View",
             "gate": "edit",
-            "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+            "fields": ["id", "name", "color", "parent", "owner", "sortOrder"],
             "where": { "id": "param:id", "is-active": true },
             "computed": [{ "name": "personal", "expression": "row.owner != null" }],
-            "as": { "parentTagId": "parent", "sortOrder": "sort-order" }
+            "as": { "parentTagId": "parent" }
           }
         },
         "fields": [
@@ -319,7 +314,7 @@
     "sources": {
       "cartable-tag-options": {
         "title": { "en": "Parent tag options", "fa": "گزینه‌های برچسب والد" },
-        "description": { "en": "Tags the user can see, as options for a parent tag (SCRUM-845)", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },
+        "description": { "en": "Tags the user can see, as options for a parent tag", "fa": "برچسب‌های قابل‌دیدن، به‌عنوان گزینه‌ی برچسب والد" },
         "permission": "Correspondence.View",
         "kind": "provider",
         "provider": "record-options",

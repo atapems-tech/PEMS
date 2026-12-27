@@ -12,7 +12,6 @@
       "titleField": "code",
       "legacy": {
         "recordType": "productivity-finding",
-        "columns": { "assessmentId": "assessment", "proposedAction": "proposed-action", "linkedAction": "linked-action" },
         "choices": [
           { "column": "findingType", "field": "finding-type", "recordType": "productivity-option", "value": "code" },
           { "column": "route", "field": "route-choice", "recordType": "productivity-option", "value": "code" },

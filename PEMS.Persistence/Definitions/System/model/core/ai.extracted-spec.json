@@ -33,7 +33,7 @@
         "table": { "name": "AIExtractedSpecifications", "key": "ExtractedSpecificationId" },
         "same": ["field-name", "field-value", "unit", "confidence", "review-status", "review-comment", "reviewed-by"],
         "columns": { "file": "AttachmentId", "related-tag": "RelatedTagNumber", "reviewed-at": "ReviewedDate" },
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "ai.system-columns" },
         "write": true
       }
     },
@@ -46,17 +46,9 @@
       { "slug": "confidence", "type": "decimal" },
       { "slug": "review-status", "maxLength": 20, "default": "Draft", "choices": "ai.classification.review-status" },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
-      {
-        "slug": "reviewed-by",
-        "type": "lookup",
-        "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "reviewed-by", "type": "lookup", "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" }, "use": "tasks.person" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] } },
     "list": {
       "ai-extraction-specs": {
         "title": { "en": "AI extracted specifications", "fa": "مشخصات استخراج‌شده" },
@@ -84,19 +76,12 @@
         "rows": {
           "permission": "AIExtraction.View",
           "parameters": {
-            "fields": ["id", "file", "related-tag", "field-name", "field-value", "unit", "review-status"],
+            "fields": ["id", "file", "relatedTag", "field-name", "field-value", "unit", "review-status"],
             "permission": "AIExtraction.View",
             "where": { "file": "param:id" },
             "sort": ["id"],
-            "as": {
-              "extractedSpecificationId": "id",
-              "attachmentId": "file",
-              "relatedTag": "related-tag",
-              "field": "field-name",
-              "value": "field-value",
-              "status": "review-status"
-            },
-            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }]
+            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }],
+            "as": { "extractedSpecificationId": "id", "attachmentId": "file", "field": "field-name", "value": "field-value", "status": "review-status" }
           }
         },
         "actions": {

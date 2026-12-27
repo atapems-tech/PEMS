@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "مورد بازرسی", "en": "Inspection item" },
-  "description": { "en": "Inspection item.", "fa": "مورد بازرسی." },
   "payload": {
     "model": {
       "module": "services",
@@ -12,7 +11,6 @@
       "titleField": "note",
       "legacy": {
         "recordType": "services-kitchen-inspection-line",
-        "columns": { "inspectionId": "inspection", "itemId": "item", "itemOrder": "item-order" },
         "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
         "views": [{ "key": "services-kitchen-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
       }

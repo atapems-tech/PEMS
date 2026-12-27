@@ -139,17 +139,7 @@
                 "detectability",
                 "strategy-type"
               ],
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "fmeaAnalysisId": "analysis",
-                  "standardReferenceId": "standard-reference",
-                  "cause": "cause",
-                  "mechanism": "mechanism",
-                  "effect": "effect",
-                  "consequence": "consequence"
-                }
-              },
+              "parameters": { "gate": "create", "map": ["cause", "mechanism", "effect", "consequence", { "fmeaAnalysisId": "analysis", "standardReferenceId": "standard-reference" }] },
               "values": {
                 "id": "literal:",
                 "fmeaAnalysisId": "field:fmeaAnalysisId",

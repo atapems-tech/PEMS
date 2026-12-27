@@ -43,10 +43,10 @@
           "let": {
             "number": "coalesce(record['document-no'], record['document-number'])",
             "result": "coalesce(step.texts.result[record['comment-status']], step.texts.none)",
-            "sheet": "isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo)"
+            "sheet": "if(isEmpty(posted.replySheetNo), '', fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))"
           },
           "letter-type": "'Outgoing'",
-          "letter-number": "isEmpty(posted.clientTransmittalNo) ? 'OUT-' + let.number + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)) : posted.clientTransmittalNo",
+          "letter-number": "if(isEmpty(posted.clientTransmittalNo), 'OUT-' + let.number + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)), posted.clientTransmittalNo)",
           "letter-date": "now()",
           "receiver": "record.vendorName",
           "subject": "fillTokens(step.texts.subject, 'number', let.number, 'revision', record['revision-no'], 'result', let.result)",
@@ -142,7 +142,7 @@
         "to": "closed",
         "roles": ["SystemAdmin", "EngineeringManager", "DocumentController"],
         "gate": "approve",
-        "condition": "record['comment-status'] != 'CO' && record['comment-status'] != 'RE'",
+        "condition": "record['comment-status'] != 'CO' and record['comment-status'] != 'RE'",
         "guards": [{ "use": "item-is-open" }],
         "effects": [
           { "kind": "set-field", "field": "workflow-status", "value": "Closed" },
@@ -164,7 +164,7 @@
         "to": "pending-resubmission",
         "roles": ["SystemAdmin", "EngineeringManager", "DocumentController"],
         "gate": "approve",
-        "condition": "record['comment-status'] == 'CO' || record['comment-status'] == 'RE'",
+        "condition": "record['comment-status'] == 'CO' or record['comment-status'] == 'RE'",
         "guards": [{ "use": "item-is-open" }],
         "effects": [
           { "kind": "set-field", "field": "workflow-status", "value": "PendingResubmission" },

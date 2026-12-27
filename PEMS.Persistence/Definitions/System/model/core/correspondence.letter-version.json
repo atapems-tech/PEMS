@@ -63,11 +63,11 @@
         "args": { "id": "versions", "title": null },
         "rows": {
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "version-no", "reason", "saved-by", "saved-date", "subject"],
+          "fields": ["id", "letter", "versionNo", "reason", "saved-by", "saved-date", "subject"],
           "where": { "letter": "param:id" },
           "sort": ["-version-no"],
           "lookups": { "savedBy": "saved-by.{full-name}" },
-          "as": { "versionNo": "version-no", "saved": "saved-date" }
+          "as": { "saved": "saved-date" }
         }
       }
     }

@@ -96,7 +96,7 @@
           {
             "use": "in-the-history",
             "texts": { "back": { "fa": "بازگشت برای اصلاح", "en": "Returned for rework" } },
-            "values": { "reason": "step.texts.back + (isEmpty(posted.comment) ? '.' : ': ' + posted.comment)" }
+            "values": { "reason": "step.texts.back + if(isEmpty(posted.comment), '.', ': ' + posted.comment)" }
           }
         ]
       },

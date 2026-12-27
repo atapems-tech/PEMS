@@ -9,33 +9,13 @@
     "en": "Actions of a treatment plan with doer, follow-up owner, due date and progress."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "action",
-      "titleField": "description",
-      "legacy": {
-        "recordType": "erm-action",
-        "columns": {
-          "entryId": "entry",
-          "descriptionFa": "description-fa",
-          "unitId": "unit",
-          "followUpOwner": "follow-up-owner",
-          "startOn": "start-on",
-          "dueOn": "due-on",
-          "actionState": "action-state"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "action", "titleField": "description", "legacy": { "recordType": "erm-action" } },
     "shared": {
       "count-and-mean": [
         { "key": "count", "width": 90, "type": "number" },
         { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
       ],
-      "actions-counted": {
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-        "where": { "is-active": true }
-      }
+      "actions-counted": { "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }], "where": { "is-active": true } }
     },
     "menu": { "in": "erm", "order": 9, "key": "erm-action-link" },
     "fields": [
@@ -53,7 +33,6 @@
       { "slug": "evidence", "type": "file", "title": { "fa": "مستند", "en": "Evidence" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-action": {
         "columns": [{ "key": "code" }, "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
@@ -61,21 +40,10 @@
         "new": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های تیمار", "en": "Treatment actions list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
-          "fields": ["code", "entry", "description", "description-fa", "unit", "doer", "follow-up-owner", "start-on", "due-on", "progress", "action-state", "is-active"],
+          "fields": ["code", "entryId", "description", "descriptionFa", "unitId", "doer", "followUpOwner", "startOn", "dueOn", "progress", "actionState", "isActive"],
           "search": ["code", "description", "description-fa"],
           "sort": ["code"],
-          "lookups": { "entryCode": "entry.code", "unitName": "unit.title" },
-          "as": {
-            "entryId": "entry",
-            "descriptionFa": "description-fa",
-            "unitId": "unit",
-            "followUpOwner": "follow-up-owner",
-            "startOn": "start-on",
-            "dueOn": "due-on",
-            "actionState": "action-state",
-            "isActive": "is-active"
-          }
+          "lookups": { "entryCode": "entry.code", "unitName": "unit.title" }
         }
       },
       "erm-action-grid": {
@@ -108,20 +76,11 @@
     },
     "form": {
       "erm-action": {
-        "description": {
-          "en": "New: Treatment actions / Edit: Treatment actions (one form, create and edit modes)",
-          "fa": "جدید: اقدام‌های تیمار / ویرایش: اقدام‌های تیمار (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
-          "save": {
-            "title": { "fa": "ثبت: اقدام‌های تیمار", "en": "Create: Treatment actions" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
-            "success": { "fa": "ذخیره شد.", "en": "Saved." },
-            "redirect": "/p/erm-action"
-          }
+          "save": { "title": { "fa": "ثبت: اقدام‌های تیمار", "en": "Create: Treatment actions" }, "success": { "fa": "ذخیره شد.", "en": "Saved." }, "redirect": "/p/erm-action" }
         },
         "edit": { "title": { "fa": "ویرایش: اقدام‌های تیمار", "en": "Edit: Treatment actions" }, "actionKey": "erm-action-update", "fields": { "evidence": null } },
         "fields": [
@@ -156,11 +115,10 @@
     "sources": {
       "erm-total-actions-open": {
         "title": { "fa": "اقدام‌های تیمار در جریان", "en": "Treatment actions in progress" },
-        "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
         "groupBy": "action-state",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "action-state": "IN_PROGRESS", "is-active": true },
-        "as": { "actionState": "action-state" }
+        "as": ["actionState"]
       }
     }
   }

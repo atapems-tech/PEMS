@@ -4,34 +4,25 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link" },
-  "description": { "fa": "جدول پیوند هدف راهبردی و استراتژی کلان", "en": "Table of objective and macro strategy link records" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "objective-strategy",
-      "titleField": "objective",
-      "legacy": { "recordType": "corp-strategy-objective-strategy", "columns": { "objectiveId": "objective", "macroStrategyId": "macro-strategy" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "objective-strategy", "titleField": "objective", "legacy": { "recordType": "corp-strategy-objective-strategy" } },
     "menu": { "in": "corp-strategy", "order": 33, "key": "corp-strategy-objective-strategy-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
       { "slug": "macro-strategy", "type": "lookup", "target": "corp-strategy.macro-strategy", "required": true }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-objective-strategy": {
-        "description": { "fa": "فهرست پیوند هدف راهبردی و استراتژی کلان (تعریف صفحه)", "en": "Objective and macro strategy link list (page definition)" },
         "columns": ["objectiveName", "macroStrategyName", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "پیوند هدف راهبردی و استراتژی کلان جدید", "en": "New objective and macro strategy link" },
         "rows": {
           "title": { "fa": "ردیف‌های پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link rows" },
-          "description": { "fa": "خواندن جدول پیوند هدف راهبردی و استراتژی کلان", "en": "Reads the objective and macro strategy link table" },
           "search": ["objective"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title", "macroStrategyName": "macro-strategy.title" },
-          "as": { "objectiveId": "objective", "macroStrategyId": "macro-strategy", "isActive": "is-active" }
+          "as": ["objectiveId", "macroStrategyId", "isActive"]
         }
       },
       "corp-strategy-objective-strategy-grid": {
@@ -49,10 +40,6 @@
     },
     "form": {
       "corp-strategy-objective-strategy": {
-        "description": {
-          "en": "New objective and macro strategy link / Edit: Objective and macro strategy link (one form, create and edit modes)",
-          "fa": "پیوند هدف راهبردی و استراتژی کلان جدید / ویرایش: پیوند هدف راهبردی و استراتژی کلان (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "پیوند هدف راهبردی و استراتژی کلان جدید", "en": "New objective and macro strategy link" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": {
@@ -66,7 +53,6 @@
     "detail": {
       "corp-strategy-objective-strategy-details": {
         "title": { "fa": "جزئیات پیوند هدف راهبردی و استراتژی کلان", "en": "Objective and macro strategy link: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["objectiveName", "macroStrategyName", "isActive"]
       }
     }

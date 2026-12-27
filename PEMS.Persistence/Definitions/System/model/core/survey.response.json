@@ -4,17 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پاسخ‌های نظرسنجی", "en": "Survey responses" },
-  "description": { "en": "Survey responses.", "fa": "پاسخ‌های نظرسنجی." },
   "payload": {
     "model": {
       "module": "survey",
       "slug": "response",
       "titleField": "respondent",
-      "legacy": {
-        "recordType": "survey-response",
-        "columns": { "campaignId": "campaign", "responseDate": "response-date" },
-        "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }]
-      }
+      "legacy": { "recordType": "survey-response", "views": [{ "key": "survey-response", "columns": { "campaignName": "campaign" } }] }
     },
     "menu": { "in": "survey", "order": 10, "key": "survey-response", "title": { "en": "My survey answers", "fa": "پاسخ‌های من به نظرسنجی" }, "icon": "bi-pencil-square" },
     "fields": [
@@ -26,7 +21,7 @@
     "rules": {
       "validation": [
         {
-          "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0",
+          "when": "diffDays(today(), lookups.campaign['open-date']) < 0 or diffDays(lookups.campaign['close-date'], today()) < 0",
           "field": "campaign",
           "lookups": { "campaign": "campaign" },
           "message": { "fa": "دوره‌ی نظرسنجی امروز باز نیست.", "en": "The campaign is not open today." }
@@ -39,7 +34,6 @@
         }
       ]
     },
-    "access": { "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }] },
     "list": {
       "survey.response.list": {
         "title": { "fa": "پاسخ‌های من به نظرسنجی", "en": "My survey answers" },
@@ -63,24 +57,14 @@
             "success": { "fa": "ثبت شد. از «پاسخ‌ها» به هر پرسش امتیاز دهید.", "en": "Saved. Open Answers to score each question." },
             "redirect": "/survey/response",
             "steps": [
-              { "as": "head", "handler": "record.create", "parameters": { "map": { "campaign": "campaign", "note": "note" }, "required": ["campaign"] } },
+              { "as": "head", "handler": "record.create", "parameters": { "map": ["campaign", "note"], "required": ["campaign"] } },
               {
                 "handler": "record.createFrom",
                 "as": "answers",
                 "parameters": {
                   "recordType": "survey.answer",
                   "source": { "recordType": "survey.campaign-question", "match": { "campaign": "campaign" }, "order": "item-order" },
-                  "map": {
-                    "id": "question",
-                    "campaign": "campaign",
-                    "questionnaire": "questionnaire",
-                    "item-order": "item-order",
-                    "group-name": "group-name",
-                    "group-name-fa": "group-name-fa",
-                    "kind": "kind",
-                    "scale-max": "scale-max",
-                    "weight": "weight"
-                  },
+                  "map": ["campaign", "questionnaire", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight", { "id": "question" }],
                   "parent": "response",
                   "defaults": { "respondent": "$user" }
                 },

@@ -4,13 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
-  "description": { "fa": "جدول پاسخ نظرسنجی SWOT", "en": "Table of swot survey answer records" },
   "payload": {
     "model": {
       "module": "corp-strategy",
       "slug": "survey-response",
       "titleField": "factor",
-      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "factorId": "factor", "respondentGroup": "respondent-group" } }
+      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "respondentGroup": "respondent-group" } }
     },
     "menu": { "in": "corp-strategy", "order": 26, "key": "corp-strategy-survey-response-link" },
     "fields": [
@@ -26,21 +25,18 @@
       { "slug": "agree", "type": "bool", "title": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "default": false },
       { "slug": "rating", "type": "number", "title": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "min": 1, "max": 4 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-survey-response": {
-        "description": { "fa": "فهرست پاسخ نظرسنجی SWOT (تعریف صفحه)", "en": "SWOT survey answer list (page definition)" },
         "columns": ["factorName", "respondentGroupName", "respondent", "agree", "rating", { "key": "isActive", "width": 90 }],
         "width": 160,
         "buttons": ["open", "edit", "toggle"],
         "new": { "fa": "پاسخ نظرسنجی SWOT جدید", "en": "New swot survey answer" },
         "rows": {
           "title": { "fa": "ردیف‌های پاسخ نظرسنجی SWOT", "en": "SWOT survey answer rows" },
-          "description": { "fa": "خواندن جدول پاسخ نظرسنجی SWOT", "en": "Reads the swot survey answer table" },
           "search": ["factor"],
           "sort": ["factor"],
           "lookups": { "factorName": "factor.title", "respondentGroupName": "respondent-group.title" },
-          "as": { "factorId": "factor", "respondentGroup": "respondent-group", "isActive": "is-active" }
+          "as": ["factorId", "respondentGroup", "isActive"]
         }
       },
       "corp-strategy-survey-response-grid": {
@@ -53,10 +49,6 @@
     },
     "form": {
       "corp-strategy-survey-response": {
-        "description": {
-          "en": "New swot survey answer / Edit: SWOT survey answer (one form, create and edit modes)",
-          "fa": "پاسخ نظرسنجی SWOT جدید / ویرایش: پاسخ نظرسنجی SWOT (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "create": { "title": { "fa": "پاسخ نظرسنجی SWOT جدید", "en": "New swot survey answer" }, "submitLabel": { "fa": "ثبت", "en": "Save" } },
         "edit": { "title": { "fa": "ویرایش: پاسخ نظرسنجی SWOT", "en": "Edit: SWOT survey answer" }, "actionKey": "corp-strategy-survey-response-update", "warnOnLeave": true },
@@ -66,7 +58,6 @@
     "detail": {
       "corp-strategy-survey-response-details": {
         "title": { "fa": "جزئیات پاسخ نظرسنجی SWOT", "en": "SWOT survey answer: details" },
-        "description": { "fa": "رکورد با جدول‌های زیرمجموعه.", "en": "Record with its child tables." },
         "record": ["factorName", "respondentGroupName", "respondent", "agree", "rating", "isActive"]
       }
     }

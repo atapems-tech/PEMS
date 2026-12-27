@@ -68,7 +68,12 @@
           "filterable": false,
           "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
         }
-      ]
+      ],
+      "kinds": [
+        { "slug": "engineering", "value": "Engineering", "title": { "fa": "مهندسی", "en": "Engineering" } },
+        { "slug": "vendor", "value": "Vendor", "title": { "fa": "فروشنده", "en": "Vendor" } }
+      ],
+      "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
     },
     "contents": {
       "models": [
@@ -88,6 +93,15 @@
       ],
       "flows": ["documents.item", "documents.mdb", "documents.technical-query-response", "documents.transmittal"],
       "screens": []
+    },
+    "access": {
+      "open-to-the-members": { "models": ["documents.tag-link", "documents.technical-query"], "everyone": ["read", "create", "edit"], "derived": "none" },
+      "master-document-list": {
+        "models": ["documents.mdb", "documents.mdb-document"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] }
+      }
     },
     "permissions": {
       "documents-defaults": {
@@ -323,24 +337,24 @@
         "title": { "en": "Discipline workspace disciplines", "fa": "دیسیپلین‌های فضای کاری" },
         "recordType": "organization.discipline",
         "fields": ["name"],
-        "as": { "disciplineId": "id" },
         "sort": ["name"],
-        "where": { "is-active": true }
+        "where": { "is-active": true },
+        "as": { "disciplineId": "id" }
       },
       "dw-projects": {
         "title": { "en": "Discipline workspace projects", "fa": "پروژه‌های فضای کاری دیسیپلین" },
         "recordType": "core.project",
-        "fields": ["project-name"],
-        "as": { "projectName": "project-name", "projectId": "id" },
+        "fields": ["projectName"],
         "sort": ["project-name"],
-        "where": { "is-active": true }
+        "where": { "is-active": true },
+        "as": { "projectId": "id" }
       },
       "tq-projects-filter": {
         "title": { "en": "Projects", "fa": "پروژه‌ها" },
         "recordType": "core.project",
-        "fields": ["project-name"],
-        "as": { "projectName": "project-name", "projectId": "id" },
-        "where": { "is-active": true }
+        "fields": ["projectName"],
+        "where": { "is-active": true },
+        "as": { "projectId": "id" }
       }
     },
     "settings": {

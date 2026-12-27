@@ -38,12 +38,33 @@
       "flows": ["km.interview", "km.lesson", "km.round", "km.suggestion"],
       "screens": ["km.dashboard"]
     },
+    "access": {
+      "suggestion-lists": {
+        "models": ["km.criterion", "km.rejection-reason"],
+        "permissions": { "read": "Knowledge.SuggestionView", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      },
+      "lists": {
+        "models": ["km.category", "km.exit-check", "km.question", "km.settings"],
+        "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      },
+      "knowledge": {
+        "models": ["km.critical-item", "km.lesson", "km.round", "km.session"],
+        "permissions": { "read": "Knowledge.View", "create": "Knowledge.Create", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      },
+      "transfer": {
+        "models": ["km.exit-item", "km.interview", "km.interview-answer", "km.key-employee", "km.key-knowledge", "km.transfer-plan", "km.transfer-step"],
+        "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      }
+    },
     "menu": { "title": { "en": "Knowledge management", "fa": "مدیریت دانش" }, "icon": "bi-mortarboard", "order": 950, "hidden": true },
     "permissions": {
       "km-access": {
         "version": 1,
         "title": { "fa": "مجوزها و نقش‌های مدیریت دانش", "en": "Knowledge management permissions and roles" },
-        "description": { "fa": "مجوزها، نقش‌ها و واگذاری‌های پیش‌فرض ماژول مدیریت دانش.", "en": "Permissions, roles and default grants of the knowledge management module." },
         "payload": {
           "module": "Knowledge",
           "permissions": [
@@ -121,10 +142,6 @@
       "km-reference-data": {
         "version": 1,
         "title": { "fa": "داده‌های مرجع مدیریت دانش", "en": "Knowledge management reference data" },
-        "description": {
-          "fa": "فهرست‌های مقادیر و ردیف‌های نمونه این ماژول؛ هر فهرست کلید خود را نگه می‌دارد",
-          "en": "The value lists and sample rows of this module; each list keeps its own key"
-        },
         "payload": {
           "lists": [
             {
@@ -1186,6 +1203,18 @@
         "label": "title",
         "order": "title",
         "where": { "is-active": true }
+      }
+    },
+    "shared": {
+      "steps-of-work": [
+        { "slug": "not-started", "value": "NotStarted", "title": { "fa": "شروع‌نشده", "en": "Not started" } },
+        { "slug": "in-progress", "value": "InProgress", "title": { "fa": "در جریان", "en": "In progress" } },
+        { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } }
+      ],
+      "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true },
+      "finished-record": {
+        "when": "(row.status == 'completed' or row.status == 'rejected') and not ('SystemAdmin' in user.roles) and not ('Knowledge.ProcessOwner' in user.roles)",
+        "message": { "fa": "رکورد پایان‌یافته را فقط متولی فرآیند می‌تواند تغییر دهد.", "en": "A finished record can be changed only by the process owner." }
       }
     }
   }

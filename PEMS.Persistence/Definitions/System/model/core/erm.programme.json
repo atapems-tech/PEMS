@@ -9,22 +9,7 @@
     "en": "Main programmes declared by the strategy office and the result of their risk assessment."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "programme",
-      "titleField": "title",
-      "legacy": {
-        "recordType": "erm-programme",
-        "columns": {
-          "titleFa": "title-fa",
-          "perspectiveFa": "perspective-fa",
-          "declarationResult": "declaration-result",
-          "declaredOn": "declared-on",
-          "assessedOn": "assessed-on",
-          "highestLevel": "highest-level"
-        }
-      }
-    },
+    "model": { "module": "erm", "slug": "programme", "titleField": "title", "legacy": { "recordType": "erm-programme" } },
     "menu": { "in": "erm", "order": 14, "key": "erm-programme-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },
@@ -39,7 +24,6 @@
       { "slug": "owner", "type": "user", "title": { "fa": "مالک ریسک", "en": "Risk owner" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-programme": {
         "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "declarationResult", "declaredOn", "assessedOn", "highestLevel"],
@@ -47,27 +31,14 @@
         "new": { "fa": "جدید: اعلام ریسک برنامه‌ها", "en": "New: Programme risk declarations" },
         "rows": {
           "title": { "fa": "فهرست اعلام ریسک برنامه‌ها", "en": "Programme risk declarations list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "title", "perspective", "title-fa"],
           "sort": ["code"],
-          "as": {
-            "titleFa": "title-fa",
-            "perspectiveFa": "perspective-fa",
-            "declarationResult": "declaration-result",
-            "declaredOn": "declared-on",
-            "assessedOn": "assessed-on",
-            "highestLevel": "highest-level",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "perspectiveFa", "declarationResult", "declaredOn", "assessedOn", "highestLevel", "isActive"]
         }
       }
     },
     "form": {
       "erm-programme": {
-        "description": {
-          "en": "New: Programme risk declarations / Edit: Programme risk declarations (one form, create and edit modes)",
-          "fa": "جدید: اعلام ریسک برنامه‌ها / ویرایش: اعلام ریسک برنامه‌ها (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: اعلام ریسک برنامه‌ها", "en": "New: Programme risk declarations" } },

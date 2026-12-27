@@ -15,7 +15,7 @@
         "entity": "LetterTag",
         "table": { "name": "LetterTags", "key": "LetterTagId" },
         "same": ["letter", "tag"],
-        "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null },
+        "system": { "use": "correspondence.system-columns" },
         "write": true
       }
     },
@@ -28,10 +28,9 @@
       "letter-tags": {
         "title": { "fa": "برچسب‌های نامه", "en": "Letter tags" },
         "permission": "Correspondence.View",
-        "fields": ["id", "letter", "tag"],
+        "fields": ["id", "letter", "tagId"],
         "where": { "letter": "param:id", "tag.is-active": true, "$or": [{ "tag.owner": null }, { "tag.owner": "$userId" }] },
-        "lookups": { "name": "tag.name" },
-        "as": { "tagId": "tag" }
+        "lookups": { "name": "tag.name" }
       },
       "report-correspondence-top-tags-counts": {
         "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
@@ -51,7 +50,7 @@
       "report-correspondence-top-tags": {
         "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
         "source": "report-correspondence-top-tags-counts",
-        "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
+        "args": { "use": "correspondence.asked" },
         "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "tagName", "number": "count" } }]
       }
     },

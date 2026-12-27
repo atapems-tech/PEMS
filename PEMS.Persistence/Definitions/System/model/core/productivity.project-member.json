@@ -12,7 +12,6 @@
       "titleField": "member",
       "legacy": {
         "recordType": "productivity-project-member",
-        "columns": { "projectId": "project" },
         "choices": [{ "column": "tool", "field": "tool-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-project-members", "columns": { "projectIdName": "project", "toolName": "tool-choice", "tool": "tool-choice" } }]
       }

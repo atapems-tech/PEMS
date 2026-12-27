@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "ردیف هزینه‌ی ایاب‌وذهاب", "en": "Travel cost row" },
-  "description": { "en": "Travel cost row.", "fa": "ردیف هزینه‌ی ایاب‌وذهاب." },
   "payload": {
     "model": {
       "module": "services",
@@ -12,7 +11,6 @@
       "titleField": "person",
       "legacy": {
         "recordType": "services-travel-cost-line",
-        "columns": { "claimId": "claim", "tripDate": "trip-date" },
         "choices": [{ "column": "natureId", "field": "nature", "recordType": "services-trip-nature", "value": "code" }],
         "views": [{ "key": "services-travel-cost-line", "columns": { "natureName": "nature" } }]
       }

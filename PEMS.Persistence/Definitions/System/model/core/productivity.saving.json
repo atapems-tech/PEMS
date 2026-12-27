@@ -16,26 +16,6 @@
       "workflow": "saving",
       "legacy": {
         "recordType": "productivity-saving",
-        "columns": {
-          "projectId": "project",
-          "sourceRef": "source-ref",
-          "baselineSource": "baseline-source",
-          "baselinePeriod": "baseline-period",
-          "unitCostBefore": "unit-cost-before",
-          "unitCostAfter": "unit-cost-after",
-          "yearlyVolume": "yearly-volume",
-          "addedBenefit": "added-benefit",
-          "addedCost": "added-cost",
-          "oneOffCost": "one-off-cost",
-          "confidenceFactor": "confidence-factor",
-          "paybackMonths": "payback-months",
-          "horizonYears": "horizon-years",
-          "horizonSaving": "horizon-saving",
-          "nonFinancial": "non-financial",
-          "confirmedAmount": "confirmed-amount",
-          "financeReason": "finance-reason",
-          "financeDate": "finance-date"
-        },
         "choices": [
           { "column": "sourceKind", "field": "source-kind", "recordType": "productivity-option", "value": "code" },
           { "column": "savingType", "field": "saving-type", "recordType": "productivity-option", "value": "code" },
@@ -285,7 +265,6 @@
     "sources": {
       "productivity.saving.by-status": {
         "title": { "en": "Savings by status", "fa": "صرفه‌ها به تفکیک وضعیت" },
-        "description": { "en": "Savings by status (dashboard).", "fa": "صرفه‌ها به تفکیک وضعیت (داشبورد)." },
         "permission": "productivity.saving.read",
         "groupBy": "status",
         "measures": [{ "name": "savings", "fn": "count" }, { "name": "adjusted", "fn": "sum", "field": "adjusted" }],
@@ -294,7 +273,6 @@
       },
       "productivity.saving.total": {
         "title": { "en": "Saving totals", "fa": "جمع صرفه‌ها" },
-        "description": { "en": "Saving totals (dashboard).", "fa": "جمع صرفه‌ها (داشبورد)." },
         "permission": "productivity.saving.read",
         "groupBy": "is-active",
         "measures": [{ "name": "adjusted", "fn": "sum", "field": "adjusted" }, { "name": "confirmed", "fn": "sum", "field": "confirmed-amount" }],

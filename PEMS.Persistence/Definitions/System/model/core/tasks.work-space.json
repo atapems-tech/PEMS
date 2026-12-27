@@ -34,7 +34,9 @@
         "parent": "work-space",
         "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "everyRow": true
-      }
+      },
+      "space-key": { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+      "task-ids": { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 }
     },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
     "storage": {
@@ -42,7 +44,7 @@
         "entity": "WorkSpace",
         "table": { "name": "WorkSpaces", "key": "WorkSpaceId" },
         "same": ["key", "name", "name-fa", "description", "owner-department"],
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
+        "system": { "use": "tasks.system-columns" },
         "write": true
       }
     },
@@ -261,12 +263,7 @@
         ],
         "buttonsWidth": 900,
         "args": { "id": "task-admin-tools" },
-        "rows": {
-          "permission": "tasks.work-space.write",
-          "where": { "id": "param:id" },
-          "asStored": true,
-          "as": { "nameFa": "name-fa", "ownerDepartmentId": "owner-department", "isActive": "is-active" }
-        }
+        "rows": { "permission": "tasks.work-space.write", "where": { "id": "param:id" }, "asStored": true, "as": ["nameFa", "ownerDepartmentId", "isActive"] }
       },
       "task-backlog-head": {
         "title": { "en": "Backlog of a space", "fa": "بک‌لاگ فضا" },
@@ -335,7 +332,7 @@
             { "name": "sprintDates", "expression": "' - ' + coalesce(left(text(row.sprintStart), 10), '') + ' - ' + coalesce(left(text(row.sprintEnd), 10), '')" },
             {
               "name": "sprintLine",
-              "expression": "row.sprintName == null ? '@none' : row.sprintName + row.sprintDates + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
+              "expression": "if(row.sprintName == null, '@none', row.sprintName + row.sprintDates + if(isEmpty(row.sprintGoal), '', ' - ' + row.sprintGoal))",
               "texts": {
                 "@none": {
                   "fa": "اسپرینت فعالی وجود ندارد: بورد همه‌ی وظایف فعال این فضا را نشان می‌دهد.",
@@ -367,7 +364,7 @@
           "redirect": "/p/task-admin-space?id={id}",
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "handler": "record.create",
-          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active", "key": "key" },
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"],
           "deny": [
             {
               "when": "not matches(upper(trim(coalesce(values.key, ''))), '^[A-Z][A-Z0-9]{1,9}$')",
@@ -451,7 +448,7 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={id}",
           "handler": "record.update",
-          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active" }
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive"]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true },
@@ -473,8 +470,8 @@
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "archive", "action": "tm-archive", "input": "archived" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           { "name": "value", "label": { "en": "Archive (true) or restore (false)", "fa": "بایگانی (true) یا بازگردانی (false)" }, "default": "true" }
         ]
       },
@@ -487,8 +484,8 @@
           "redirect": "/p/task-backlog?key={key}"
         },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Assignee", "fa": "مسئول" },
@@ -503,8 +500,8 @@
         "submitLabel": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Sprint", "fa": "اسپرینت" },
@@ -520,8 +517,8 @@
         "submitLabel": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
         "save": { "use": "tasks.several-tasks-changed", "with": { "change": "status", "action": "tm-bulk-move", "input": "status" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
-          { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "task-ids" },
+          { "use": "space-key" },
           {
             "name": "value",
             "label": { "en": "Status", "fa": "وضعیت" },
@@ -544,7 +541,7 @@
         },
         "fields": [
           { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
+          { "use": "space-key" },
           {
             "name": "sprintId",
             "label": { "en": "Sprint", "fa": "اسپرینت" },
@@ -703,7 +700,7 @@
                 "url": "/d/task-board-cards?f.key={{params.key|url}}",
                 "fields": { "id": "id", "title": "title", "subtitle": "subtitle", "badge": "badge", "group": "status" },
                 "texts": {
-                  "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
+                  "loading": { "en": "Loading...", "fa": "در حال بارگذاری" },
                   "empty": { "en": "Nothing here", "fa": "موردی نیست" },
                   "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
                   "more": { "en": "More", "fa": "بیشتر" },
@@ -768,16 +765,16 @@
             "computed": [
               { "name": "cardTitle", "expression": "if(isEmpty(row['item-key']), row.title, row['item-key'] + ' ' + row.title)" },
               { "name": "who", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
-              { "name": "late", "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.statusCategory != 'Done'" },
-              { "name": "lateWord", "expression": "row.late == true ? '@overdue' : ''", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
+              { "name": "late", "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'" },
+              { "name": "lateWord", "expression": "if(row.late == true, '@overdue', '')", "texts": { "@overdue": { "fa": "عقب‌افتاده", "en": "Overdue" } } },
               {
                 "name": "cardDue",
-                "expression": "row['due-date'] == null ? '' : ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '')"
+                "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))"
               },
-              { "name": "cardSubtitle", "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + row.cardDue" },
+              { "name": "cardSubtitle", "expression": "row.who + if(row['story-points'] != null, ' - ' + text(row['story-points']), '') + row.cardDue" },
               { "name": "badgeText", "expression": "row.priority", "texts": "tasks.item.priority" },
               { "name": "canTransition", "gate": "transition" },
-              { "name": "allowedTargets", "expression": "row.canTransition == true ? coalesce(row.targets, '') : ''" }
+              { "name": "allowedTargets", "expression": "if(row.canTransition == true, coalesce(row.targets, ''), '')" }
             ],
             "as": { "title": "cardTitle", "subtitle": "cardSubtitle", "badge": "badgeText", "status": "work-item-status", "allowed": "allowedTargets" }
           },
@@ -788,7 +785,7 @@
             "fields": ["name", "category", "sort-order"],
             "where": { "work-space.key": "param:key", "is-active": true },
             "sort": ["sort-order"],
-            "computed": [{ "name": "toneText", "expression": "row.category == 'Done' ? 'success' : row.category == 'InProgress' ? 'info' : 'neutral'" }],
+            "computed": [{ "name": "toneText", "expression": "if(row.category == 'Done', 'success', if(row.category == 'InProgress', 'info', 'neutral'))" }],
             "as": { "value": "id", "label": "name", "tone": "toneText" }
           }
         },
@@ -827,7 +824,7 @@
           "work-item-status",
           "priority",
           { "name": "assigned-to", "hidden": true },
-          "due-date",
+          "dueDate",
           "story-points",
           "is-active",
           { "name": "updated-at", "hidden": true },
@@ -849,29 +846,28 @@
           { "name": "assigneeText", "expression": "coalesce(row.assigneeName, '@unassigned')", "texts": { "@unassigned": { "fa": "بدون مسئول", "en": "Unassigned" } } },
           {
             "name": "overdue",
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'"
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'"
           },
           { "name": "archived", "expression": "row['is-active'] != true" },
           { "name": "sprintText", "expression": "coalesce(row.sprintName, '@backlog')", "texts": { "@backlog": { "fa": "بک‌لاگ", "en": "Backlog" } } },
           { "name": "sprintIdValue", "expression": "coalesce(row.sprint, 0)" },
           { "name": "canRank", "gate": "rank" }
         ],
+        "sort": ["rank"],
+        "where": {
+          "work-space.key": "param:key",
+          "is-active": true,
+          "$or": [{ "sprint.status": { "in": ["future", "active"] } }, { "sprint": { "null": true }, "status": { "notIn": ["completed", "cancelled"] } }]
+        },
         "as": {
           "key": "keyText",
           "type": "typeName",
           "status": "statusText",
           "priority": "priorityText",
           "assignee": "assigneeText",
-          "dueDate": "due-date",
           "points": "story-points",
           "sprintId": "sprintIdValue",
           "sprint": "sprintText"
-        },
-        "sort": ["rank"],
-        "where": {
-          "work-space.key": "param:key",
-          "is-active": true,
-          "$or": [{ "sprint.status": { "in": ["future", "active"] } }, { "sprint": { "null": true }, "status": { "notIn": ["completed", "cancelled"] } }]
         }
       }
     },

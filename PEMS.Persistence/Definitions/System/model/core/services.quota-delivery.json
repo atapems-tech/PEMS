@@ -4,18 +4,13 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
-  "description": { "en": "Monthly quota delivery.", "fa": "تحویل سهمیه‌ی ماهانه." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "quota-delivery",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-quota-delivery",
-        "columns": { "deliveryDate": "delivery-date", "receiverName": "receiver-name" },
-        "views": [{ "key": "services-quota-delivery" }]
-      }
+      "legacy": { "recordType": "services-quota-delivery", "views": [{ "key": "services-quota-delivery" }] }
     },
     "menu": { "in": "services", "order": 41, "key": "services-quota-delivery" },
     "fields": [
@@ -61,14 +56,7 @@
                 "as": "row",
                 "handler": "record.create",
                 "parameters": {
-                  "map": {
-                    "period": "period",
-                    "delivery-date": "delivery-date",
-                    "location": "location",
-                    "receiver-name": "receiver-name",
-                    "note": "note",
-                    "receiver": "receiver"
-                  },
+                  "map": ["period", "delivery-date", "location", "receiver-name", "note", "receiver"],
                   "required": ["period", "delivery-date", "location", "receiver-name", "receiver"],
                   "defaults": { "officer": "$user" }
                 }

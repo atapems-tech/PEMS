@@ -9,12 +9,7 @@
     "en": "Meetings of a risk committee or working group (the platform Meeting) with the decisions taken for risk."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "body-meeting",
-      "titleField": "decisions",
-      "legacy": { "recordType": "erm-body-meeting", "columns": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up" } }
-    },
+    "model": { "module": "erm", "slug": "body-meeting", "titleField": "decisions", "legacy": { "recordType": "erm-body-meeting" } },
     "menu": { "in": "erm", "order": 18, "key": "erm-body-meeting-link" },
     "fields": [
       { "slug": "body", "type": "lookup", "target": "erm.body", "title": { "fa": "رکن", "en": "Body" }, "required": true },
@@ -23,7 +18,6 @@
       { "slug": "decisions-fa", "title": { "fa": "تصمیم‌های ریسک (فارسی)", "en": "Risk decisions (Persian)" }, "multiline": true },
       { "slug": "follow-up", "maxLength": 100, "title": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-body-meeting": {
         "columns": ["bodyName", "meetingTitle", "decisions", "followUp"],
@@ -31,11 +25,10 @@
         "new": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" },
         "rows": {
           "title": { "fa": "فهرست جلسات ارکان", "en": "Body meetings list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["decisions", "follow-up", "decisions-fa"],
           "sort": ["body"],
           "lookups": { "bodyName": "body.title", "meetingTitle": "meeting.title" },
-          "as": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up", "isActive": "is-active" }
+          "as": ["bodyId", "meetingId", "decisionsFa", "followUp", "isActive"]
         }
       },
       "erm-body-meeting-grid": {
@@ -51,10 +44,6 @@
     },
     "form": {
       "erm-body-meeting": {
-        "description": {
-          "en": "New: Body meetings / Edit: Body meetings (one form, create and edit modes)",
-          "fa": "جدید: جلسات ارکان / ویرایش: جلسات ارکان (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": { "title": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } },

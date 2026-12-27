@@ -23,7 +23,7 @@
         "parameters": {
           "refuse": [
             {
-              "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)",
+              "when": "number(values.a) != number(values.posted) and number(values.b) != number(values.posted)",
               "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
             }
           ],
@@ -58,7 +58,9 @@
         "optional": true,
         "permission": "Simops.Create",
         "values": { "a": "step:first.permit-type", "b": "step:second.permit-type" }
-      }
+      },
+      "conflict-id": { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
+      "permit-id": { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true }
     },
     "storage": {
       "adopt": {
@@ -74,7 +76,7 @@
           "accepted-by": "AcceptedByEmployeeId"
         },
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "permits.system-columns" }
       }
     },
     "fields": [
@@ -106,42 +108,13 @@
         ]
       },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
-      {
-        "slug": "raised-by",
-        "type": "lookup",
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model",
-        "required": true,
-        "default": "$employee"
-      },
-      {
-        "slug": "assessed-by",
-        "type": "lookup",
-        "title": { "fa": "ارزیاب", "en": "Assessed by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "raised-by", "type": "lookup", "use": "tasks.person", "required": true, "default": "$employee" },
+      { "slug": "assessed-by", "type": "lookup", "title": { "fa": "ارزیاب", "en": "Assessed by" }, "use": "tasks.person" },
       { "slug": "assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" } },
-      {
-        "slug": "resolved-by",
-        "type": "lookup",
-        "title": { "fa": "رفع‌کننده", "en": "Resolved by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "resolved-by", "type": "lookup", "title": { "fa": "رفع‌کننده", "en": "Resolved by" }, "use": "tasks.person" },
       { "slug": "resolved-date", "type": "datetime", "title": { "fa": "تاریخ رفع", "en": "Resolved on" } },
       { "slug": "resolution-notes", "title": { "fa": "توضیح رفع", "en": "Resolution notes" }, "multiline": true },
-      {
-        "slug": "accepted-by",
-        "type": "lookup",
-        "title": { "fa": "پذیرنده‌ی ریسک", "en": "Accepted by" },
-        "target": "organization.employee",
-        "targetLabel": "{first-name} {last-name}",
-        "labelWith": "model"
-      },
+      { "slug": "accepted-by", "type": "lookup", "title": { "fa": "پذیرنده‌ی ریسک", "en": "Accepted by" }, "use": "tasks.person" },
       { "slug": "accepted-date", "type": "datetime", "title": { "fa": "تاریخ پذیرش", "en": "Accepted on" } },
       { "slug": "acceptance-justification", "title": { "fa": "دلیل پذیرش ریسک", "en": "Acceptance justification" }, "multiline": true }
     ],
@@ -162,12 +135,11 @@
         "submitLabel": { "en": "Accept the risk", "fa": "پذیرش ریسک" },
         "warnOnLeave": true,
         "step": { "take": "accept-risk", "permission": "Simops.AcceptRisk", "values": { "reason": "field:justification" } },
+        "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
         "save": {
-          "title": { "en": "Accept the risk", "fa": "پذیرش ریسک" },
-          "success": { "en": "The risk was accepted.", "fa": "ریسک پذیرفته شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.AcceptRisk",
-          "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
           "steps": [
             { "use": "ask-the-permit-rules", "values": { "case": "literal:accept" } },
             { "use": "permits.allowed-by-the-permit-rules" },
@@ -190,31 +162,22 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }
-        ]
+        "fields": [{ "use": "conflict-id" }, { "use": "permit-id" }, { "name": "justification", "kind": "textArea", "maxLength": 2000, "required": true }]
       },
       "simops-confirm": {
         "title": { "en": "Confirm the SIMOPS conflict", "fa": "تأیید تعارض SIMOPS" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "warnOnLeave": true,
         "step": { "take": "confirm", "permission": "Simops.Confirm", "values": { "reason": "field:reason" } },
+        "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "Simops", "action": "Confirm" },
         "save": {
-          "title": { "en": "Confirm a conflict", "fa": "تأیید تعارض" },
-          "success": { "en": "The conflict was confirmed.", "fa": "تعارض تایید شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Confirm",
-          "stepUp": { "resource": "Simops", "action": "Confirm" },
           "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }, { "use": "the-conflict" }, { "use": "conflict-of-this-permit" }]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "reason", "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "conflict-id" }, { "use": "permit-id" }, { "name": "reason", "maxLength": 1000 }]
       },
       "simops-create": {
         "title": { "en": "Raise a SIMOPS conflict", "fa": "ثبت تعارض SIMOPS" },
@@ -248,8 +211,8 @@
               "as": "same",
               "handler": "values.compute",
               "compute": {
-                "unit": "!isEmpty(values.equipment) and values.equipment == values.otherequipment",
-                "place": "!isEmpty(values.place) and values.place == values.otherplace"
+                "unit": "not isEmpty(values.equipment) and values.equipment == values.otherequipment",
+                "place": "not isEmpty(values.place) and values.place == values.otherplace"
               },
               "values": {
                 "equipment": "step:first.equipment",
@@ -263,7 +226,7 @@
               "handler": "values.compute",
               "compute": {
                 "severity": "coalesce(values.rule, values.reversed, 'Unknown')",
-                "basis": "values.unit == 'true' ? (values.place == 'true' ? 'Same Equipment + Same Functional Location' : 'Same Equipment') : values.place == 'true' ? 'Same Functional Location' : 'Manually raised'"
+                "basis": "if(values.unit == 'true', if(values.place == 'true', 'Same Equipment + Same Functional Location', 'Same Equipment'), if(values.place == 'true', 'Same Functional Location', 'Manually raised'))"
               },
               "values": { "rule": "step:rule.severity", "reversed": "step:reversed.severity", "unit": "step:same.unit", "place": "step:same.place" }
             },
@@ -280,7 +243,7 @@
                     "message": { "fa": "تعارضی برای این جفت Permit از قبل ثبت شده.", "en": "A conflict of these two permits is already recorded." }
                   }
                 ],
-                "map": { "a": "permit-a", "b": "permit-b", "basis": "basis", "severity": "severity" }
+                "map": ["basis", "severity", { "a": "permit-a", "b": "permit-b" }]
               },
               "values": { "a": "field:permitId", "b": "field:otherPermitId", "basis": "step:basis.basis", "severity": "step:basis.severity" }
             },
@@ -299,22 +262,18 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
-          { "name": "otherPermitId", "kind": "number", "label": { "en": "The other permit id", "fa": "شناسه‌ی مجوز دیگر" }, "required": true }
-        ]
+        "fields": [{ "use": "permit-id" }, { "name": "otherPermitId", "kind": "number", "label": { "en": "The other permit id", "fa": "شناسه‌ی مجوز دیگر" }, "required": true }]
       },
       "simops-resolve": {
         "title": { "en": "Resolve the SIMOPS conflict", "fa": "رفع تعارض SIMOPS" },
         "submitLabel": { "en": "Resolve", "fa": "رفع" },
         "warnOnLeave": true,
         "step": { "take": "resolve", "permission": "Simops.Resolve", "values": { "reason": "field:resolutionNotes" } },
+        "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
+        "redirect": "/p/permit-details?id={permitId}",
+        "stepUp": { "resource": "Simops", "action": "Resolve" },
         "save": {
-          "title": { "en": "Resolve a conflict", "fa": "رفع تعارض" },
-          "success": { "en": "The conflict was resolved.", "fa": "تعارض رفع شد." },
-          "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Resolve",
-          "stepUp": { "resource": "Simops", "action": "Resolve" },
           "steps": [
             { "use": "ask-the-permit-rules", "values": { "case": "literal:resolve" } },
             { "use": "permits.allowed-by-the-permit-rules" },
@@ -333,8 +292,8 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Conflict id", "fa": "شناسه‌ی تعارض" }, "required": true },
-          { "name": "permitId", "kind": "number", "label": { "en": "Permit id", "fa": "شناسه‌ی مجوز" }, "required": true },
+          { "use": "conflict-id" },
+          { "use": "permit-id" },
           { "field": "resolution-notes", "label": { "en": "Resolution notes", "fa": "شرح رفع" }, "kind": "textArea", "maxLength": 2000, "required": true, "span": null }
         ]
       }
@@ -347,8 +306,8 @@
           "id",
           "basis",
           "severity",
-          "permit-a",
-          "permit-b",
+          "permitA",
+          "permitB",
           { "name": "state", "hidden": true },
           { "name": "raised-by", "hidden": true },
           { "name": "resolution-notes", "hidden": true },
@@ -370,10 +329,10 @@
           { "name": "severityText", "expression": "row.severity", "texts": "permits.simops-conflict.severity" },
           {
             "name": "notes",
-            "expression": "row.state == 'resolved' ? coalesce(row['resolution-notes'], '') : row['accepted-date'] != null ? coalesce(row['acceptance-justification'], '') : ''"
+            "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), if(row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), ''))"
           }
         ],
-        "as": { "permitA": "permit-a", "permitB": "permit-b", "status": "statusWord", "raisedBy": "raisedByName" }
+        "as": { "status": "statusWord", "raisedBy": "raisedByName" }
       },
       "permit-simops-conflicts": {
         "title": { "fa": "تعارض‌های SIMOPS مجوز", "en": "SIMOPS conflicts of a permit" },
@@ -383,7 +342,7 @@
         "stages": [
           { "compute": { "permitId": "number(param.id)" } },
           {
-            "compute": { "otherPermitId": "row.permitA == row.permitId ? row.permitB : row.permitA", "otherPermit": "row.permitA == row.permitId ? row.numberB : row.numberA" }
+            "compute": { "otherPermitId": "if(row.permitA == row.permitId, row.permitB, row.permitA)", "otherPermit": "if(row.permitA == row.permitId, row.numberB, row.numberA)" }
           },
           {
             "select": {

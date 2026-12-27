@@ -19,7 +19,8 @@
         "interval": "step:t.interval-days",
         "meterType": "step:t.meter-type",
         "meterInterval": "step:t.meter-interval"
-      }
+      },
+      "class-id": { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true }
     },
     "storage": {
       "adopt": {
@@ -138,7 +139,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "use": "class-id" },
           {
             "name": "rcmAnalysisId",
             "kind": "select",
@@ -171,23 +172,16 @@
       },
       "rcm-decision-approve": {
         "title": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
-        "submitLabel": { "en": "Approve the RCM decision", "fa": "تأیید تصمیم RCM" },
         "step": {
           "take": "approve",
           "id": "rcmDecisionId",
           "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This decision is not ready for approval.", "fa": "این تصمیم آماده‌ی تایید نیست." } }],
           "permission": "RCMFMEA.Approve"
         },
-        "save": {
-          "title": { "en": "Approve RCM decision", "fa": "تأیید تصمیم RCM" },
-          "permission": "RCMFMEA.Approve",
-          "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
-        },
-        "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
-          { "name": "rcmDecisionId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }
-        ]
+        "success": { "en": "RCM decision approved.", "fa": "تصمیم RCM تایید شد." },
+        "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+        "save": { "permission": "RCMFMEA.Approve" },
+        "fields": [{ "use": "class-id" }, { "name": "rcmDecisionId", "label": { "en": "Id", "fa": "شناسه" }, "kind": "number", "required": true }]
       },
       "rcm-decision-apply": {
         "title": { "en": "Apply the RCM decision to equipment", "fa": "اعمال تصمیم RCM روی تجهیز" },
@@ -375,7 +369,7 @@
               "parameters": {
                 "recordType": "maintenance.strategy-history",
                 "gate": "fromDecision",
-                "map": { "strategy": "strategy", "action": "action", "status": "to-status", "comment": "comment", "actor": "actor-name" }
+                "map": ["strategy", "action", "comment", { "status": "to-status", "actor": "actor-name" }]
               },
               "values": {
                 "id": "literal:",
@@ -406,7 +400,7 @@
               "as": "ng",
               "handler": "record.create",
               "when": "steps.g.found != 'true'",
-              "parameters": { "recordType": "maintenance.strategy-assignment", "gate": "fromDecision", "map": { "strategy": "strategy", "equipment": "equipment" } },
+              "parameters": { "recordType": "maintenance.strategy-assignment", "gate": "fromDecision", "map": ["strategy", "equipment"] },
               "values": { "id": "literal:", "strategy": "step:sid.id", "equipment": "field:equipmentId" }
             },
             {
@@ -462,7 +456,7 @@
               "parameters": {
                 "recordType": "work.pm-plan",
                 "gate": "fromDecision",
-                "map": { "use": "plan-fields", "title": "title", "equipment": "equipment", "strategy": "strategy", "assignment": "strategy-assignment" }
+                "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }]
               },
               "values": {
                 "use": "plan-of-the-template",
@@ -476,7 +470,7 @@
           ]
         },
         "fields": [
-          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "use": "class-id" },
           { "name": "rcmDecisionId", "kind": "number", "label": { "en": "RCM decision id", "fa": "شناسه تصمیم RCM" }, "required": true },
           {
             "name": "equipmentId",
@@ -494,8 +488,8 @@
         "title": { "en": "RCM decisions of a class, as stored", "fa": "تصمیم‌های RCM یک کلاس، چنان‌که ذخیره شده" },
         "permission": "RCMFMEA.View",
         "fields": [
-          "decision-type",
-          "consequence-category",
+          "decisionType",
+          "consequenceCategory",
           "state",
           { "name": "analysis", "hidden": true },
           { "name": "item", "hidden": true },
@@ -509,7 +503,7 @@
           { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" },
           { "name": "pmTemplateName", "field": "pm-template", "label": "name" }
         ],
-        "as": { "rcmDecisionId": "id", "decisionType": "decision-type", "consequenceCategory": "consequence-category", "fmeaItemId": "item" }
+        "as": { "rcmDecisionId": "id", "fmeaItemId": "item" }
       },
       "rcm-item-modes": {
         "title": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
@@ -526,15 +520,7 @@
         "source": "rcm-decision-rows",
         "args": { "id": "param:id" },
         "stages": [
-          {
-            "join": {
-              "source": "rcm-item-modes",
-              "args": { "id": "param:id" },
-              "match": { "fmeaItemId": "id" },
-              "columns": { "failureModeName": "failureModeName" },
-              "default": ""
-            }
-          },
+          { "join": { "source": "rcm-item-modes", "args": { "id": "param:id" }, "match": { "fmeaItemId": "id" }, "columns": ["failureModeName"], "default": "" } },
           {
             "compute": { "status": "upper(row.state)", "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))" }
           },

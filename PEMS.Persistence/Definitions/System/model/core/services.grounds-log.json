@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "گزارش روزانه‌ی فضای سبز", "en": "Grounds daily log" },
-  "description": { "en": "Grounds daily log.", "fa": "گزارش روزانه‌ی فضای سبز." },
   "payload": {
     "model": {
       "module": "services",
@@ -12,7 +11,6 @@
       "titleField": "area",
       "legacy": {
         "recordType": "services-grounds-log",
-        "columns": { "logDate": "log-date", "quantityDone": "quantity-done" },
         "choices": [
           { "column": "activityId", "field": "activity", "recordType": "services-grounds-activity", "value": "code" },
           { "column": "supervisorCheckId", "field": "supervisor-check", "recordType": "services-conformity", "value": "code" }

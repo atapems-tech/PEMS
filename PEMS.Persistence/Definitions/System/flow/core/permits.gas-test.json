@@ -55,12 +55,7 @@
         "inbox": false,
         "effects": [
           { "kind": "set-field", "field": "invalidation-reason", "value": "param:reason" },
-          {
-            "kind": "create-record",
-            "model": "permits.gas-test-history",
-            "field": "gas-test",
-            "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-          }
+          { "kind": "create-record", "model": "permits.gas-test-history", "field": "gas-test", "values": { "use": "permits.the-change" } }
         ]
       }
     ]

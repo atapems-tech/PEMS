@@ -14,11 +14,7 @@
       "slug": "assessment",
       "titleField": "code",
       "workflow": "assessment",
-      "legacy": {
-        "recordType": "productivity-assessment",
-        "columns": { "workingGroup": "working-group", "scoringDate": "scoring-date", "finalPct": "final-pct", "criterionPoints": "criterion-points" },
-        "views": [{ "key": "productivity-assessments" }]
-      }
+      "legacy": { "recordType": "productivity-assessment", "views": [{ "key": "productivity-assessments" }] }
     },
     "menu": { "in": "productivity", "order": 1, "key": "productivity-assessments", "title": { "en": "Self-assessments", "fa": "خودارزیابی‌ها" } },
     "fields": [
@@ -238,7 +234,6 @@
     "sources": {
       "productivity.assessment.by-criterion": {
         "title": { "en": "Self-assessment score by criterion", "fa": "امتیاز خودارزیابی به تفکیک معیار" },
-        "description": { "en": "Self-assessment score by criterion (dashboard).", "fa": "امتیاز خودارزیابی به تفکیک معیار (داشبورد)." },
         "permission": "productivity.assessment.read",
         "groupBy": "criterion",
         "measures": [{ "name": "finalPct", "fn": "avg", "field": "final-pct" }, { "name": "points", "fn": "sum", "field": "points" }],

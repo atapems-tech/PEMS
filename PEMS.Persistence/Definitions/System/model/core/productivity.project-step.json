@@ -12,7 +12,6 @@
       "titleField": "activity",
       "legacy": {
         "recordType": "productivity-project-step",
-        "columns": { "projectId": "project", "startDate": "start-date", "endDate": "end-date" },
         "choices": [{ "column": "stepStatus", "field": "step-status", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-project-steps", "columns": { "projectIdName": "project", "stepStatusName": "step-status", "stepStatus": "step-status" } }]
       }

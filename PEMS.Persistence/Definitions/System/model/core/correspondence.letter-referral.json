@@ -31,7 +31,7 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "use": "tasks.person" },
       { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "instructions", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due" } },
@@ -77,13 +77,13 @@
         "permission": "Correspondence.View",
         "fields": [
           "id",
-          "letter",
+          "letterId",
           "instructions",
           "due-date",
           "status",
-          "is-read",
-          "referred-by",
-          "response-note",
+          "isRead",
+          "referredBy",
+          "responseNote",
           "created-at",
           { "name": "employee", "hidden": true },
           { "name": "department", "hidden": true }
@@ -97,7 +97,7 @@
           { "name": "canComplete", "expression": "row.status != 'Completed'" },
           { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-referral.status" }
         ],
-        "as": { "letterId": "letter", "due": "due-date", "isRead": "is-read", "referredBy": "referred-by", "responseNote": "response-note", "referred": "created-at" }
+        "as": { "due": "due-date", "referred": "created-at" }
       },
       "letter-events-referrals": {
         "title": { "fa": "رویدادهای ارجاع‌ها", "en": "Events of the referrals" },
@@ -108,7 +108,7 @@
         "sort": ["id"],
         "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.{name}" },
         "computed": [
-          { "name": "person", "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, '-'))" },
+          { "name": "person", "expression": "if(not isEmpty(row.employeeName), row.employeeName, if(not isEmpty(row.departmentName), row.departmentName, '-'))" },
           { "name": "targetIs", "relation": "employee" }
         ],
         "rowsFrom": {

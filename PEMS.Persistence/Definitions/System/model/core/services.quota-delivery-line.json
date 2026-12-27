@@ -4,7 +4,6 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "قلم سهمیه‌ی تحویلی", "en": "Quota item delivered" },
-  "description": { "en": "Quota item delivered.", "fa": "قلم سهمیه‌ی تحویلی." },
   "payload": {
     "model": {
       "module": "services",
@@ -12,7 +11,6 @@
       "titleField": "note",
       "legacy": {
         "recordType": "services-quota-delivery-line",
-        "columns": { "deliveryId": "delivery" },
         "choices": [{ "column": "itemId", "field": "item", "recordType": "services-quota-item", "value": "code" }],
         "views": [{ "key": "services-quota-delivery-line", "columns": { "itemName": "item" } }]
       }
@@ -39,7 +37,6 @@
       { "slug": "confirmed", "type": "bool", "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "default": false },
       { "slug": "note", "maxLength": 400 }
     ],
-    "access": { "rights": ["create", "edit"] },
     "form": {
       "services.quota-delivery-line.form": {
         "warnOnLeave": true,

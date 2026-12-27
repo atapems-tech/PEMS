@@ -4,25 +4,15 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "نوع ممیزی", "en": "Audit kinds" },
-  "description": { "fa": "فهرست مقادیر: نوع ممیزی.", "en": "Value list: Audit kinds." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "audit-kind",
-      "titleField": "title",
-      "legacy": { "recordType": "erm-audit-kind", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
-    },
+    "model": { "module": "erm", "slug": "audit-kind", "titleField": "title", "legacy": { "recordType": "erm-audit-kind" } },
     "fields": [
       { "slug": "code", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },
       { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number" }
     ],
-    "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
-      "derived": ["read", "create", "edit", "toggle"]
-    },
+    "rules": { "unique": [{ "use": "erm.unique-code" }] },
     "list": {
       "erm.audit-kind.list": {
         "title": { "fa": "نوع ممیزی", "en": "Audit kinds" },
@@ -30,15 +20,6 @@
         "columns": ["code", "title", "title-fa", "display-order", "is-active"]
       }
     },
-    "sources": {
-      "erm-audit-kind-options": {
-        "title": { "fa": "گزینه‌های نوع ممیزی", "en": "Audit kinds options" },
-        "description": { "fa": "گزینه‌ها برای فیلدهای انتخابی.", "en": "Options for choice fields." },
-        "kind": "provider",
-        "provider": "record-options",
-        "value": "code",
-        "label": "title"
-      }
-    }
+    "sources": { "erm-audit-kind-options": { "title": { "fa": "گزینه‌های نوع ممیزی", "en": "Audit kinds options" }, "use": "erm.choices-by-code" } }
   }
 }

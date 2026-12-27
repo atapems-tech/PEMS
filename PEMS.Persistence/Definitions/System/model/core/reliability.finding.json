@@ -27,7 +27,7 @@
           "status"
         ],
         "write": true,
-        "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
+        "system": { "use": "reliability.system-columns" }
       }
     },
     "fields": [
@@ -62,10 +62,7 @@
     "list": {
       "findings": {
         "title": { "en": "Findings", "fa": "یافته‌ها" },
-        "description": {
-          "en": "Condition findings of the equipment with the work request and close commands (page definition)",
-          "fa": "یافته‌های وضعیت تجهیزات با دستورهای درخواست کار و بستن (تعریف صفحه)"
-        },
+        "description": { "en": "Condition findings of the equipment with the work request and close commands", "fa": "یافته‌های وضعیت تجهیزات با دستورهای درخواست کار و بستن" },
         "layout": "detail-page",
         "permission": "CMFinding.View",
         "columns": [
@@ -110,30 +107,18 @@
         "rows": {
           "key": "finding-list",
           "fields": [
-            "equipment",
-            "observed-at",
+            "equipmentId",
+            "observedAt",
             "condition",
             "description",
-            "recommended-action",
+            "recommendedAction",
             "status",
-            "failure-mode",
-            "failure-cause",
-            "condition-reading",
-            "inspection-record",
-            "work-request"
+            "failureModeId",
+            "failureCauseId",
+            "conditionReadingId",
+            "inspectionRecordId",
+            "workRequestId"
           ],
-          "as": {
-            "equipment": "equipmentText",
-            "equipmentId": "equipment",
-            "observedAt": "observed-at",
-            "recommendedAction": "recommended-action",
-            "failureModeId": "failure-mode",
-            "failureCauseId": "failure-cause",
-            "conditionReadingId": "condition-reading",
-            "inspectionRecordId": "inspection-record",
-            "workRequestId": "work-request",
-            "findingId": "id"
-          },
           "sort": ["-observed-at"],
           "where": { "is-active": true },
           "lookups": [
@@ -147,55 +132,12 @@
               "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
             },
             { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
-          ]
+          ],
+          "as": { "equipment": "equipmentText", "findingId": "id" }
         }
       }
     },
     "form": {
-      "finding-create-from-inspection": {
-        "title": { "en": "Raise a finding from an inspection", "fa": "ثبت یافته از بازرسی" },
-        "submitLabel": { "en": "Record", "fa": "ثبت" },
-        "save": {
-          "success": { "en": "The finding was recorded.", "fa": "یافته ثبت شد." },
-          "redirect": "/p/findings?f.equipmentId={equipmentId}",
-          "steps": [
-            {
-              "as": "inspection",
-              "handler": "record.read",
-              "recordType": "assets.inspection",
-              "id": "field:inspectionRecordId",
-              "missing": { "en": "The related record was not found.", "fa": "رکورد مرتبط پیدا نشد." },
-              "permission": "CMFinding.Create"
-            },
-            {
-              "as": "found",
-              "handler": "values.compute",
-              "compute": { "condition": "if(not isEmpty(values.condition), values.condition, if(not isEmpty(values.result), values.result, 'Unknown'))" },
-              "values": { "condition": "step:inspection.condition", "result": "step:inspection.result" }
-            },
-            {
-              "as": "finding",
-              "handler": "record.create",
-              "writes": ["inspection-record", "description", "recommended-action", "failure-mode", "failure-cause"],
-              "parameters": {
-                "gate": "create",
-                "required": ["inspection-record", "description"],
-                "map": { "equipment": "equipment", "observedAt": "observed-at", "condition": "condition" }
-              },
-              "values": { "equipment": "step:inspection.equipment", "observedAt": "step:inspection.inspection-date", "condition": "step:found.condition" }
-            }
-          ]
-        },
-        "columns": 1,
-        "fields": [
-          { "field": "inspection-record", "label": { "en": "Inspection record id", "fa": "شناسه‌ی بازرسی" }, "kind": "number", "required": true, "optionsFrom": null },
-          { "field": "equipment", "label": { "en": "Equipment id", "fa": "شناسه‌ی تجهیز" }, "kind": "number", "optionsFrom": null, "required": null },
-          { "field": "description", "kind": "text", "maxLength": 2000, "span": null },
-          { "field": "recommended-action", "kind": "text", "maxLength": 2000, "span": null },
-          { "field": "failure-mode", "optionsFrom": "finding-failure-modes", "searched": true },
-          { "field": "failure-cause", "optionsFrom": "finding-failure-causes" }
-        ]
-      },
       "finding-close": {
         "title": { "en": "Close the finding", "fa": "بستن یافته" },
         "submitLabel": { "en": "Close", "fa": "بستن" },
@@ -274,16 +216,7 @@
               "handler": "record.create",
               "parameters": {
                 "recordType": "work.work-request",
-                "map": {
-                  "title": "title",
-                  "description": "description",
-                  "requestedBy": "requested-by",
-                  "equipmentId": "equipment",
-                  "reportedCondition": "reported-condition",
-                  "requestedPriority": "requested-priority",
-                  "sourceType": "source-type",
-                  "sourceIdentifier": "source-identifier"
-                },
+                "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", "sourceType", "sourceIdentifier", { "equipmentId": "equipment" }],
                 "required": ["title"]
               },
               "values": {
@@ -300,7 +233,7 @@
             {
               "as": "link",
               "handler": "record.update",
-              "parameters": { "permission": "WorkRequest.Create", "map": { "workRequestId": "work-request", "status": "status" } },
+              "parameters": { "permission": "WorkRequest.Create", "map": ["workRequestId", "status"] },
               "values": { "id": "field:findingId", "workRequestId": "step:wr.id", "status": "literal:Linked" }
             }
           ]

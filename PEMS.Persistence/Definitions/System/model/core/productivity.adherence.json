@@ -10,11 +10,7 @@
       "module": "productivity",
       "slug": "adherence",
       "titleField": "period",
-      "legacy": {
-        "recordType": "productivity-adherence",
-        "columns": { "valueId": "value", "scorePct": "score-pct", "surveyRef": "survey-ref" },
-        "views": [{ "key": "productivity-adherences", "columns": { "valueIdName": "value" } }]
-      }
+      "legacy": { "recordType": "productivity-adherence", "views": [{ "key": "productivity-adherences", "columns": { "valueIdName": "value" } }] }
     },
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },

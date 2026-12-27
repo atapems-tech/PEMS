@@ -4,17 +4,12 @@
   "appKey": "core",
   "version": 1,
   "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" },
-  "description": { "en": "Cleaning checklist.", "fa": "چک‌لیست نظافت." },
   "payload": {
     "model": {
       "module": "services",
       "slug": "cleaning-checklist",
       "titleField": "area",
-      "legacy": {
-        "recordType": "services-cleaning-checklist",
-        "columns": { "weekStart": "week-start", "staffName": "staff-name" },
-        "views": [{ "key": "services-cleaning-checklist" }]
-      }
+      "legacy": { "recordType": "services-cleaning-checklist", "views": [{ "key": "services-cleaning-checklist" }] }
     },
     "menu": { "in": "services", "order": 51, "key": "services-cleaning-checklist" },
     "fields": [
@@ -46,20 +41,13 @@
           "submitLabel": { "fa": "ثبت", "en": "Submit" },
           "save": {
             "title": { "fa": "ثبت: چک‌لیست نظافت", "en": "Create: Cleaning checklist" },
-            "success": {
-              "fa": "ثبت شد. ردیف‌ها از فهرست اقلام اضافه شد؛ از «ردیف‌ها و جمع» تکمیل کنید.",
-              "en": "Saved. The rows were added from the item list; fill them in from Rows and totals."
-            },
+            "success": { "use": "services.saved-with-rows" },
             "redirect": "/services/cleaning-checklist",
             "steps": [
               {
                 "as": "head",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "week-start": "week-start", "staff-name": "staff-name", "area": "area", "note": "note" },
-                  "required": ["week-start", "staff-name", "area"],
-                  "defaults": { "officer": "$user" }
-                }
+                "parameters": { "map": ["week-start", "staff-name", "area", "note"], "required": ["week-start", "staff-name", "area"], "defaults": { "officer": "$user" } }
               },
               {
                 "handler": "record.createFrom",

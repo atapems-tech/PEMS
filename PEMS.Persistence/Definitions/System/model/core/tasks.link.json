@@ -99,7 +99,7 @@
                   }
                 ],
                 "unique": [{ "fields": ["source", "link-type", "target"], "message": { "fa": "این پیوند از قبل وجود دارد.", "en": "This link already exists." } }],
-                "map": { "sourceId": "source", "targetId": "target" }
+                "map": ["sourceId", "targetId"]
               },
               "values": { "sourceId": "field:id", "targetId": "step:other.id", "id": "literal:" }
             }

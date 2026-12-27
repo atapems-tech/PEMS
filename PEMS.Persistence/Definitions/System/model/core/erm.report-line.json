@@ -9,15 +9,7 @@
     "en": "The register as it stood when a report was created: one row per active register row, kept unchanged for the monthly report."
   },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "report-line",
-      "titleField": "code",
-      "legacy": {
-        "recordType": "erm-report-line",
-        "columns": { "reportId": "report", "unitId": "unit", "entryType": "entry-type", "descriptionFa": "description-fa", "entryStatus": "entry-status" }
-      }
-    },
+    "model": { "module": "erm", "slug": "report-line", "titleField": "code", "legacy": { "recordType": "erm-report-line" } },
     "menu": { "in": "erm", "order": 17, "key": "erm-report-line-link" },
     "fields": [
       { "slug": "report", "type": "lookup", "target": "erm.report", "title": { "fa": "گزارش", "en": "Report" }, "required": true },
@@ -31,7 +23,6 @@
       { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
       { "slug": "entry-status", "maxLength": 100, "title": { "fa": "وضعیت در ثبت", "en": "Register status" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-report-line": {
         "columns": ["code", "unitName", "entryType", { "key": "description", "width": 280 }, "rpn", "level", "strategy", "entryStatus"],
@@ -39,11 +30,10 @@
         "new": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" },
         "rows": {
           "title": { "fa": "فهرست عکس فوری ثبت ریسک در گزارش", "en": "Report register snapshot list" },
-          "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["code", "description", "entry-status", "description-fa"],
           "sort": ["report"],
           "lookups": { "unitName": "unit.title" },
-          "as": { "reportId": "report", "unitId": "unit", "entryType": "entry-type", "descriptionFa": "description-fa", "entryStatus": "entry-status", "isActive": "is-active" }
+          "as": ["reportId", "unitId", "entryType", "descriptionFa", "entryStatus", "isActive"]
         }
       },
       "erm-report-line-grid": {
@@ -64,17 +54,12 @@
     },
     "form": {
       "erm-report-line": {
-        "description": {
-          "en": "New: Report register snapshot / Edit: Report register snapshot (one form, create and edit modes)",
-          "fa": "جدید: عکس فوری ثبت ریسک در گزارش / ویرایش: عکس فوری ثبت ریسک در گزارش (یک فرم، حالت ایجاد و ویرایش)"
-        },
         "openIn": "dialog",
         "warnOnLeave": true,
         "create": {
           "title": { "fa": "جدید: عکس فوری ثبت ریسک در گزارش", "en": "New: Report register snapshot" },
           "save": {
             "title": { "fa": "ثبت: عکس فوری ثبت ریسک در گزارش", "en": "Create: Report register snapshot" },
-            "description": { "fa": "یک ردیف ثبت می‌کند.", "en": "Creates a row." },
             "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
           }
         },
@@ -83,7 +68,6 @@
           "actionKey": "erm-report-line-update",
           "save": {
             "title": { "fa": "ویرایش: عکس فوری ثبت ریسک در گزارش", "en": "Edit: Report register snapshot" },
-            "description": { "fa": "یک ردیف را ویرایش می‌کند (شناسه‌ی ارسالی آن را مشخص می‌کند).", "en": "Updates a row (the posted id names it)." },
             "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }]
           }
         },

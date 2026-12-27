@@ -12,7 +12,6 @@
       "titleField": "period",
       "legacy": {
         "recordType": "productivity-award-decision",
-        "columns": { "targetLevel": "target-level", "decidedBy": "decided-by", "decisionDate": "decision-date" },
         "choices": [{ "column": "decision", "field": "decision-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-award-decisions", "columns": { "decisionName": "decision-choice", "decision": "decision-choice" } }]
       }

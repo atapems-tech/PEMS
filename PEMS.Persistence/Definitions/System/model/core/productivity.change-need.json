@@ -16,14 +16,6 @@
       "workflow": "change-need",
       "legacy": {
         "recordType": "productivity-change-need",
-        "columns": {
-          "projectId": "project",
-          "sourceRef": "source-ref",
-          "recordedDate": "recorded-date",
-          "referralDate": "referral-date",
-          "referralNo": "referral-no",
-          "resultDate": "result-date"
-        },
         "choices": [
           { "column": "sourceType", "field": "source-type", "recordType": "productivity-option", "value": "code" },
           { "column": "result", "field": "result-choice", "recordType": "productivity-option", "value": "code" }
@@ -140,7 +132,6 @@
     "sources": {
       "productivity.change-need.by-status": {
         "title": { "en": "Change needs by status", "fa": "نیازهای تغییر به تفکیک وضعیت" },
-        "description": { "en": "Change needs by status (dashboard).", "fa": "نیازهای تغییر به تفکیک وضعیت (داشبورد)." },
         "permission": "productivity.change-need.read",
         "groupBy": "status",
         "measures": [{ "name": "changes", "fn": "count" }],
@@ -149,7 +140,6 @@
       },
       "productivity.change-need.total": {
         "title": { "en": "Change need count", "fa": "تعداد نیازهای تغییر" },
-        "description": { "en": "Change need count (dashboard).", "fa": "تعداد نیازهای تغییر (داشبورد)." },
         "permission": "productivity.change-need.read",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],

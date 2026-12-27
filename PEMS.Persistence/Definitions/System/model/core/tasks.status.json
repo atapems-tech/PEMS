@@ -99,12 +99,12 @@
         "args": { "id": "task-admin-statuses", "title": null },
         "rows": {
           "permission": "tasks.work-space.write",
-          "fields": ["name", "name-fa", "category", "sort-order", "is-active"],
+          "fields": ["name", "nameFa", "category", "sortOrder", "is-active"],
           "where": { "work-space": "param:id" },
           "sort": ["sort-order"],
           "asStored": true,
           "computed": [{ "name": "categoryLabel", "expression": "row.categoryCode", "texts": "tasks.status.category" }],
-          "as": { "nameFa": "name-fa", "categoryCode": "category", "category": "categoryLabel", "sortOrder": "sort-order", "active": "is-active" }
+          "as": { "categoryCode": "category", "category": "categoryLabel", "active": "is-active" }
         }
       }
     },
@@ -116,7 +116,7 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={workSpaceId}",
           "handler": "record.create",
-          "map": { "workSpaceId": "work-space", "name": "name", "nameFa": "name-fa", "category": "category" }
+          "map": ["workSpaceId", "name", "nameFa", "category"]
         },
         "fields": [
           { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },

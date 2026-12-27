@@ -17,7 +17,7 @@
           { "key": "area", "width": 110 },
           { "key": "disciplineName", "width": 130, "header": { "en": "Discipline", "fa": "دیسیپلین" } },
           { "key": "hasDocuments", "header": { "en": "Documents", "fa": "مدارک" }, "type": "bool" },
-          { "key": "hasVdrItems", "header": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" }, "type": "bool" },
+          { "key": "hasVdrItems", "header": { "en": "Vendor Document Register (VDR)", "fa": "رجیستر مدارک فروشنده (VDR)" }, "type": "bool" },
           { "key": "hasMR", "header": { "en": "MR", "fa": "MR" }, "type": "bool" },
           { "key": "hasWorkOrders", "header": { "en": "Work orders", "fa": "دستور کار" }, "type": "bool" }
         ],
