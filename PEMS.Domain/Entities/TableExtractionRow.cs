@@ -9,7 +9,6 @@ public class TableExtractionRow
     public int TableExtractionRowId { get; set; }
 
     public int TableExtractionBatchId { get; set; }
-    public TableExtractionBatch? Batch { get; set; }
 
     public string? TagNumber { get; set; }
     public string? Description { get; set; }

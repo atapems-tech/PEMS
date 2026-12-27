@@ -15,7 +15,6 @@ public class InspectionRecord
     // سازگاری با هر رکورد قدیمی که ممکن است بدون ITP ثبت شده باشد.
     // ==============================================================================
     public int? ITPLineItemId { get; set; }
-    public ITPLineItem? ITPLineItem { get; set; }
 
     public int? QCDisciplineId { get; set; }
     public QCDiscipline? QCDiscipline { get; set; }

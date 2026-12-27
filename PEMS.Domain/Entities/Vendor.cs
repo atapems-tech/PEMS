@@ -56,7 +56,4 @@ public class Vendor : BaseEntity
 
     // طبق Phase E-04 (رفع P1 ممیزی Reverse Traceability) - سمت معکوس EngineeringDocument.VendorId
     public ICollection<EngineeringDocument> EngineeringDocuments { get; set; } = new List<EngineeringDocument>();
-
-    // تاریخچه‌ی append-only تغییرات وضعیت صلاحیت - فیلدهای بالا فقط Cache آخرین وضعیت‌اند
-    public ICollection<VendorQualificationHistory> QualificationHistory { get; set; } = new List<VendorQualificationHistory>();
 }

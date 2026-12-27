@@ -125,28 +125,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.AIConfidenceSettings", b =>
-                {
-                    b.Property<int>("AIConfidenceSettingsId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AIConfidenceSettingsId"));
-
-                    b.Property<double>("HighThreshold")
-                        .HasColumnType("float");
-
-                    b.Property<double>("MediumThreshold")
-                        .HasColumnType("float");
-
-                    b.Property<DateTime>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("AIConfidenceSettingsId");
-
-                    b.ToTable("AIConfidenceSettings");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.AIDocumentClassification", b =>
                 {
                     b.Property<int>("AIDocumentClassificationId")
@@ -826,61 +804,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("EvaluatorId");
 
                     b.ToTable("BidEvaluations");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.Cable", b =>
-                {
-                    b.Property<int>("CableId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CableId"));
-
-                    b.Property<string>("CableNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CableTray")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CableType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("CoreNumber")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FromEquipment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("InstallationMethod")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<decimal?>("Length")
-                        .HasPrecision(18, 3)
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("Size")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ToEquipment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("VoltageLevel")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("CableId");
-
-                    b.ToTable("Cables");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.CalibrationHistory", b =>
@@ -1577,88 +1500,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("WorkOrderId");
 
                     b.ToTable("Crews", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.CriticalityAssessment", b =>
-                {
-                    b.Property<int>("CriticalityAssessmentId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CriticalityAssessmentId"));
-
-                    b.Property<DateTime?>("ApprovedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ApprovedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("AssessmentDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("EnvironmentScore")
-                        .HasColumnType("int");
-
-                    b.Property<int>("EquipmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("FrameworkVersion")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PreparedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ProductionScore")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Rationale")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ReasonForChange")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ReviewedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("SafetyScore")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<int?>("SupersededByAssessmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("CriticalityAssessmentId");
-
-                    b.HasIndex("SupersededByAssessmentId");
-
-                    b.HasIndex("EquipmentId", "Status")
-                        .HasDatabaseName("IX_CriticalityAssessments_EquipmentId_Status");
-
-                    b.ToTable("CriticalityAssessments");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.DatabaseUpdateRun", b =>
@@ -2626,55 +2467,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("UploadedById");
 
                     b.ToTable("DocumentAttachments");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.DocumentIdcReferral", b =>
-                {
-                    b.Property<int>("DocumentIdcReferralId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocumentIdcReferralId"));
-
-                    b.Property<string>("Comment")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<int?>("CreatedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime2")
-                        .HasDefaultValueSql("GETDATE()");
-
-                    b.Property<int>("DisciplineId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("DocumentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("RespondedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("RespondedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)")
-                        .HasDefaultValue("Pending");
-
-                    b.HasKey("DocumentIdcReferralId");
-
-                    b.HasIndex("DisciplineId");
-
-                    b.HasIndex("DocumentId", "DisciplineId")
-                        .IsUnique();
-
-                    b.ToTable("DocumentIdcReferrals", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.DocumentRevision", b =>
@@ -3760,176 +3552,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("EvaluationProfiles");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.FMEAAnalysis", b =>
-                {
-                    b.Property<int>("FMEAAnalysisId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FMEAAnalysisId"));
-
-                    b.Property<DateTime?>("AnalysisDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("ApprovedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ApprovedBy")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("EquipmentClassId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PreparedBy")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("ReviewedBy")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("Revision")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int?>("SupersededByAnalysisId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.HasKey("FMEAAnalysisId");
-
-                    b.HasIndex("SupersededByAnalysisId");
-
-                    b.HasIndex("EquipmentClassId", "Status");
-
-                    b.ToTable("FMEAAnalyses", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.FMEAItem", b =>
-                {
-                    b.Property<int>("FMEAItemId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FMEAItemId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("Detectability")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DetectionMethod")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ExistingControl")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("FMEAAnalysisId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FailureCauseId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FailureConsequenceId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FailureEffectId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FailureMechanismId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("FailureModeId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("FunctionalFailureId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaintenanceStrategyTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("Occurrence")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RecommendedAction")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("Severity")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("StandardReferenceId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("FMEAItemId");
-
-                    b.HasIndex("FMEAAnalysisId");
-
-                    b.HasIndex("FailureCauseId");
-
-                    b.HasIndex("FailureConsequenceId");
-
-                    b.HasIndex("FailureEffectId");
-
-                    b.HasIndex("FailureMechanismId");
-
-                    b.HasIndex("FailureModeId");
-
-                    b.HasIndex("FunctionalFailureId");
-
-                    b.HasIndex("MaintenanceStrategyTypeId");
-
-                    b.HasIndex("StandardReferenceId");
-
-                    b.ToTable("FMEAItems", (string)null);
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.FailureCause", b =>
                 {
                     b.Property<int>("FailureCauseId")
@@ -4598,59 +4220,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("FunctionalRequirements", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.GasReading", b =>
-                {
-                    b.Property<int>("GasReadingId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GasReadingId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("GasTestId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Parameter")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Result")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Unit")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Value")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("GasReadingId");
-
-                    b.HasIndex("GasTestId");
-
-                    b.ToTable("GasReadings");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.GasTest", b =>
                 {
                     b.Property<int>("GasTestId")
@@ -4827,119 +4396,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("IOPoints");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.ITPLineItem", b =>
-                {
-                    b.Property<int>("ITPLineItemId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ITPLineItemId"));
-
-                    b.Property<string>("AcceptanceCriteria")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Activity")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("InspectionCategory")
-                        .IsRequired()
-                        .HasMaxLength(5)
-                        .HasColumnType("nvarchar(5)");
-
-                    b.Property<int>("InspectionTestPlanId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("NotifiedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("NotifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("QCDisciplineId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ReferenceCodeStandard")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ResponsibleParty")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("SequenceNo")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ITPLineItemId");
-
-                    b.HasIndex("QCDisciplineId");
-
-                    b.HasIndex("InspectionTestPlanId", "SequenceNo");
-
-                    b.ToTable("ITPLineItems", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.InspectionChecklist", b =>
-                {
-                    b.Property<int>("InspectionChecklistId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InspectionChecklistId"));
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("InspectionRecordId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsPassed")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ItemName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Remarks")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Requirement")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Result")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("InspectionChecklistId");
-
-                    b.HasIndex("InspectionRecordId");
-
-                    b.ToTable("InspectionChecklists");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.InspectionRecord", b =>
                 {
                     b.Property<int>("InspectionRecordId")
@@ -5007,100 +4463,9 @@ namespace PEMS.Persistence.Migrations
 
                     b.HasIndex("EquipmentId");
 
-                    b.HasIndex("ITPLineItemId");
-
                     b.HasIndex("QCDisciplineId");
 
                     b.ToTable("InspectionRecords");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.InspectionTestPlan", b =>
-                {
-                    b.Property<int>("InspectionTestPlanId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InspectionTestPlanId"));
-
-                    b.Property<int?>("ApprovedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ApprovedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ContractId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("EquipmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ITPNumber")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ProcurementPackageId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("QCDisciplineId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ReferenceCodeStandard")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("Revision")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
-                    b.HasKey("InspectionTestPlanId");
-
-                    b.HasIndex("ContractId");
-
-                    b.HasIndex("EquipmentId");
-
-                    b.HasIndex("ProcurementPackageId");
-
-                    b.HasIndex("QCDisciplineId");
-
-                    b.HasIndex("ProjectId", "ITPNumber", "Revision")
-                        .IsUnique();
-
-                    b.ToTable("InspectionTestPlans", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Instrument", b =>
@@ -5306,13 +4671,9 @@ namespace PEMS.Persistence.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.HasIndex("MaterialReservationId");
-
                     b.HasIndex("ProductionBatchId");
 
                     b.HasIndex("StorageLocationId");
-
-                    b.HasIndex("StoreRequisitionLineId");
 
                     b.HasIndex("UomId");
 
@@ -5400,107 +4761,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("WarehouseId");
 
                     b.ToTable("IrnReceipts", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.IrnReceiptLine", b =>
-                {
-                    b.Property<int>("IrnReceiptLineId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IrnReceiptLineId"));
-
-                    b.Property<decimal?>("AcceptedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<decimal?>("HoldAcceptedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal?>("HoldQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal?>("HoldRejectedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("HoldResolutionNotes")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<DateTime?>("HoldResolvedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("HoldResolvedByUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int>("IrnReceiptId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("MaterialItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("PurchaseOrderLineId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("ReceivedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal?>("RejectedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("RejectionAction")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<DateTime?>("RejectionDecidedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RejectionDecidedByUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("StorageLocationId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UomId")
-                        .HasColumnType("int");
-
-                    b.HasKey("IrnReceiptLineId");
-
-                    b.HasIndex("IrnReceiptId");
-
-                    b.HasIndex("MaterialItemId");
-
-                    b.HasIndex("PurchaseOrderLineId");
-
-                    b.HasIndex("StorageLocationId");
-
-                    b.HasIndex("UomId");
-
-                    b.ToTable("IrnReceiptLines", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.IsolationPoint", b =>
@@ -6066,110 +5326,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("Letters");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterApprovalStep", b =>
-                {
-                    b.Property<int>("LetterApprovalStepId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LetterApprovalStepId"));
-
-                    b.Property<int>("ApproverUserId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Comment")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("DecidedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("LetterId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int>("StepOrder")
-                        .HasColumnType("int");
-
-                    b.HasKey("LetterApprovalStepId");
-
-                    b.HasIndex("ApproverUserId", "Status");
-
-                    b.HasIndex("LetterId", "StepOrder")
-                        .IsUnique();
-
-                    b.ToTable("LetterApprovalSteps");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterContactGroup", b =>
-                {
-                    b.Property<int>("LetterContactGroupId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LetterContactGroupId"));
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(120)
-                        .HasColumnType("nvarchar(120)");
-
-                    b.Property<int?>("OwnerUserId")
-                        .HasColumnType("int");
-
-                    b.HasKey("LetterContactGroupId");
-
-                    b.HasIndex("OwnerUserId", "IsActive");
-
-                    b.ToTable("LetterContactGroups");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterContactGroupMember", b =>
-                {
-                    b.Property<int>("LetterContactGroupMemberId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LetterContactGroupMemberId"));
-
-                    b.Property<int?>("CorrespondentPartyId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("EmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("LetterContactGroupId")
-                        .HasColumnType("int");
-
-                    b.HasKey("LetterContactGroupMemberId");
-
-                    b.HasIndex("CorrespondentPartyId");
-
-                    b.HasIndex("EmployeeId");
-
-                    b.HasIndex("LetterContactGroupId", "EmployeeId", "CorrespondentPartyId")
-                        .IsUnique()
-                        .HasFilter("[EmployeeId] IS NOT NULL AND [CorrespondentPartyId] IS NOT NULL");
-
-                    b.ToTable("LetterContactGroupMembers");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.LetterLink", b =>
                 {
                     b.Property<int>("LetterLinkId")
@@ -6204,64 +5360,6 @@ namespace PEMS.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("LetterLinks");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterRecipient", b =>
-                {
-                    b.Property<int>("LetterRecipientId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LetterRecipientId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("DepartmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("EmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ExternalName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsRead")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("LetterId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ReadDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RecipientType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("LetterRecipientId");
-
-                    b.HasIndex("DepartmentId");
-
-                    b.HasIndex("EmployeeId");
-
-                    b.HasIndex("LetterId");
-
-                    b.ToTable("LetterRecipients");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.LetterReferral", b =>
@@ -6337,60 +5435,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("LetterReferrals");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterReview", b =>
-                {
-                    b.Property<int>("LetterReviewId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LetterReviewId"));
-
-                    b.Property<string>("Comment")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Decision")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("LetterId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PreviousBodySnapshot")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PreviousSubjectSnapshot")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ReviewerUserId")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("LetterReviewId");
-
-                    b.HasIndex("LetterId", "CreatedDate");
-
-                    b.ToTable("LetterReviews");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.LetterTemplate", b =>
                 {
                     b.Property<int>("LetterTemplateId")
@@ -6453,41 +5497,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("IsActive", "LetterType");
 
                     b.ToTable("LetterTemplates");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterViewLog", b =>
-                {
-                    b.Property<int>("LetterViewLogId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("LetterViewLogId"));
-
-                    b.Property<DateTime>("FirstViewedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("LastViewedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("LetterId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("ViewCount")
-                        .HasColumnType("int");
-
-                    b.HasKey("LetterViewLogId");
-
-                    b.HasIndex("LetterId", "UserId")
-                        .IsUnique();
-
-                    b.ToTable("LetterViewLogs");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.LicenseEventRecord", b =>
@@ -7864,55 +6873,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("MaterialRequisitions");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.MaterialRequisitionItem", b =>
-                {
-                    b.Property<int>("MRItemId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MRItemId"));
-
-                    b.Property<string>("ItemDescription")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("MRId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaterialItemId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("PartCatalogueRequestId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PartNumber")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ProcurementDemandId")
-                        .HasColumnType("int");
-
-                    b.Property<double>("Quantity")
-                        .HasColumnType("float");
-
-                    b.Property<string>("Remarks")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Unit")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("MRItemId");
-
-                    b.HasIndex("MRId");
-
-                    b.HasIndex("MaterialItemId");
-
-                    b.HasIndex("PartCatalogueRequestId");
-
-                    b.HasIndex("ProcurementDemandId");
-
-                    b.ToTable("MaterialRequisitionItems");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.MaterialRequisitionQuotation", b =>
                 {
                     b.Property<int>("MRQId")
@@ -7977,88 +6937,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("ProcurementPackageId");
 
                     b.ToTable("MaterialRequisitionQuotations");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MaterialReservation", b =>
-                {
-                    b.Property<int>("MaterialReservationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaterialReservationId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<decimal>("IssuedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<int?>("MaintenancePlanId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MaterialItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("Quantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<int>("ReservedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("ReservedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int?>("StoreRequisitionId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("StoreRequisitionLineId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WarehouseId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WorkOrderId")
-                        .HasColumnType("int");
-
-                    b.HasKey("MaterialReservationId");
-
-                    b.HasIndex("MaintenancePlanId");
-
-                    b.HasIndex("ReservedById");
-
-                    b.HasIndex("StoreRequisitionId");
-
-                    b.HasIndex("StoreRequisitionLineId");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.HasIndex("WorkOrderId");
-
-                    b.HasIndex("MaterialItemId", "Status");
-
-                    b.ToTable("MaterialReservations", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MaterialStock", b =>
@@ -8419,43 +7297,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("MrsImportRows", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.MrsImportRowMetadata", b =>
-                {
-                    b.Property<int>("MrsImportRowMetadataId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MrsImportRowMetadataId"));
-
-                    b.Property<string>("CanonicalField")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("ColumnIndex")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("MrsImportRowId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("OriginalHeader")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("nvarchar(255)");
-
-                    b.Property<string>("Value")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.HasKey("MrsImportRowMetadataId");
-
-                    b.HasIndex("MrsImportRowId", "CanonicalField");
-
-                    b.ToTable("MrsImportRowMetadata", (string)null);
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.NavigationMenuItem", b =>
                 {
                     b.Property<int>("NavigationMenuItemId")
@@ -8623,207 +7464,6 @@ namespace PEMS.Persistence.Migrations
                         .HasFilter("[ItemKey] IS NOT NULL");
 
                     b.ToTable("NavigationVisibilityOverrides", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.NetDemandRun", b =>
-                {
-                    b.Property<int>("NetDemandRunId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NetDemandRunId"));
-
-                    b.Property<int>("AutoReopened")
-                        .HasColumnType("int");
-
-                    b.Property<int>("CalculatorVersion")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Closed")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("CompletedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Created")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("FailureMessage")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("NotComparableNoWarehouse")
-                        .HasColumnType("int");
-
-                    b.Property<int>("NotDefinitive")
-                        .HasColumnType("int");
-
-                    b.Property<string>("NotDefinitiveSummary")
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
-
-                    b.Property<string>("RequestKey")
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<int?>("RequestedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("ResultsEvaluated")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("ScopeMaterialItemIds")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<string>("ScopeWarehouseIds")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<DateTime>("StartedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Unchanged")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Updated")
-                        .HasColumnType("int");
-
-                    b.HasKey("NetDemandRunId");
-
-                    b.HasIndex("RequestKey")
-                        .IsUnique()
-                        .HasDatabaseName("UX_NetDemandRuns_RequestKey")
-                        .HasFilter("[RequestKey] IS NOT NULL");
-
-                    b.ToTable("NetDemandRuns", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.NonConformanceReport", b =>
-                {
-                    b.Property<int>("NonConformanceReportId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NonConformanceReportId"));
-
-                    b.Property<int?>("ClosedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ClosedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CorrectiveAction")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Disposition")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("DispositionedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("DispositionedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("EquipmentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ITPLineItemId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("InspectionRecordId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NCRNumber")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("PreventiveAction")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("QCDisciplineId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("RaisedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("RaisedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RootCause")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Severity")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("NonConformanceReportId");
-
-                    b.HasIndex("EquipmentId");
-
-                    b.HasIndex("ITPLineItemId");
-
-                    b.HasIndex("InspectionRecordId");
-
-                    b.HasIndex("QCDisciplineId");
-
-                    b.HasIndex("ProjectId", "NCRNumber")
-                        .IsUnique();
-
-                    b.ToTable("NonConformanceReports", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Notification", b =>
@@ -9117,939 +7757,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("StandardReferenceId");
 
                     b.ToTable("PMTemplates", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.Panel", b =>
-                {
-                    b.Property<int>("PanelId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PanelId"));
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("IPRating")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Location")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Manufacturer")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PanelNumber")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PanelType")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Voltage")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("PanelId");
-
-                    b.ToTable("Panels");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueApproverAssignment", b =>
-                {
-                    b.Property<int>("ApproverAssignmentId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ApproverAssignmentId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("EmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("StepKey")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ApproverAssignmentId");
-
-                    b.HasIndex("EmployeeId");
-
-                    b.HasIndex("StepKey", "EmployeeId")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueApproverAssignments", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueCommodityGroup", b =>
-                {
-                    b.Property<int>("CommodityGroupId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CommodityGroupId"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("NeedsConfirmation")
-                        .HasColumnType("bit");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("CommodityGroupId");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueCommodityGroups", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueCurrency", b =>
-                {
-                    b.Property<int>("CurrencyId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CurrencyId"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
-
-                    b.Property<string>("NameFa")
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("CurrencyId");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueCurrencies", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueManufacturer", b =>
-                {
-                    b.Property<int>("ManufacturerId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ManufacturerId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsLocal")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsWrong")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("NormalizedName")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ManufacturerId");
-
-                    b.HasIndex("Name");
-
-                    b.HasIndex("NormalizedName");
-
-                    b.ToTable("PartCatalogueManufacturers", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCataloguePlanningMethod", b =>
-                {
-                    b.Property<int>("PlanningMethodId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PlanningMethodId"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(5)
-                        .HasColumnType("nvarchar(5)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("PlanningMethodId");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("PartCataloguePlanningMethods", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueProductFamily", b =>
-                {
-                    b.Property<int>("ProductFamilyId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductFamilyId"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ProductFamilyId");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueProductFamilies", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequest", b =>
-                {
-                    b.Property<int>("PartCatalogueRequestId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PartCatalogueRequestId"));
-
-                    b.Property<string>("AssetType")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("AssignedPartNumber")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<bool?>("ChangesMatchInventory")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("CommodityGroup1Id")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CommodityGroup2Id")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("CompletedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("CurrencyId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CurrentStepKey")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("DocumentNo")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("EquipmentSerialNo")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("ExistingPartNumber")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<decimal?>("FirstPurchaseQuantity")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsCapital")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsCritical")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsNewEquipment")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsNewManufacturer")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsRd")
-                        .HasColumnType("bit");
-
-                    b.Property<decimal?>("IssuedQty")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<string>("ManufacturerDrawingNo")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int?>("ManufacturerId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ManufacturerPartNumber")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal?>("MaxConsumptionRate")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<decimal?>("MinimumStock")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NewManufacturerName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("OldManufacturerName")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("OldManufacturerPartNumber")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal?>("PartPrice")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("PlanningMethodId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("PrimaryIssuedRequired")
-                        .HasColumnType("bit");
-
-                    b.Property<int?>("ProductFamilyId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RequestNumber")
-                        .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
-
-                    b.Property<string>("RequestType")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<int>("RequesterEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RouteStatus")
-                        .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
-
-                    b.Property<string>("RoutingBlockReason")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("SectionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SparePartSerialNo")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int?>("StockGradeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("StorageVolume")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime?>("SubmittedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("SupplierId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SupplierPartNumber")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int?>("TechnicalClassId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TypeDesignationId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UnitOfMeasureId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("Urgent")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("WantedReceiptDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("WorkflowInstanceId")
-                        .HasColumnType("int");
-
-                    b.HasKey("PartCatalogueRequestId");
-
-                    b.HasIndex("CommodityGroup1Id");
-
-                    b.HasIndex("CommodityGroup2Id");
-
-                    b.HasIndex("CurrencyId");
-
-                    b.HasIndex("CurrentStepKey");
-
-                    b.HasIndex("ExistingPartNumber");
-
-                    b.HasIndex("ManufacturerId");
-
-                    b.HasIndex("PlanningMethodId");
-
-                    b.HasIndex("ProductFamilyId");
-
-                    b.HasIndex("RequestNumber")
-                        .IsUnique()
-                        .HasFilter("[RequestNumber] IS NOT NULL");
-
-                    b.HasIndex("RequesterEmployeeId");
-
-                    b.HasIndex("SectionId");
-
-                    b.HasIndex("StockGradeId");
-
-                    b.HasIndex("SupplierId");
-
-                    b.HasIndex("TechnicalClassId");
-
-                    b.HasIndex("TypeDesignationId");
-
-                    b.HasIndex("UnitOfMeasureId");
-
-                    b.HasIndex("WorkflowInstanceId");
-
-                    b.HasIndex("Status", "Urgent", "CreatedDate");
-
-                    b.ToTable("PartCatalogueRequests", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequestAttribute", b =>
-                {
-                    b.Property<int>("RequestAttributeId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestAttributeId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("PartCatalogueRequestId")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Value")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("RequestAttributeId");
-
-                    b.HasIndex("PartCatalogueRequestId", "Name");
-
-                    b.ToTable("PartCatalogueRequestAttributes", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequestEquipment", b =>
-                {
-                    b.Property<int>("RequestEquipmentId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestEquipmentId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("EquipmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("EquipmentText")
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
-                    b.Property<decimal>("InstalledQuantity")
-                        .HasColumnType("decimal(18,4)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("PartCatalogueRequestId")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("RequestEquipmentId");
-
-                    b.HasIndex("EquipmentId");
-
-                    b.HasIndex("PartCatalogueRequestId");
-
-                    b.ToTable("PartCatalogueRequestEquipment", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueSection", b =>
-                {
-                    b.Property<int>("SectionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SectionId"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NameFa")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<bool>("RequiresSparePartsReview")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("RoutingNeedsConfirmation")
-                        .HasColumnType("bit");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("SectionId");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueSections", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueSettings", b =>
-                {
-                    b.Property<int>("PartCatalogueSettingsId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PartCatalogueSettingsId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ModifiedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("PartNoFormat")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("PartNoGenerationMethod")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)")
-                        .HasDefaultValue("MANUAL");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("SingletonKey")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(1);
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("PartCatalogueSettingsId");
-
-                    b.HasIndex("SingletonKey")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueSettings", null, t =>
-                        {
-                            t.HasCheckConstraint("CK_PartCatalogueSettings_Method", "[PartNoGenerationMethod] IN ('MANUAL','API')");
-                        });
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueStockGrade", b =>
-                {
-                    b.Property<int>("StockGradeId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StockGradeId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(400)
-                        .HasColumnType("nvarchar(400)");
-
-                    b.Property<string>("DescriptionFa")
-                        .HasMaxLength(400)
-                        .HasColumnType("nvarchar(400)");
-
-                    b.Property<int>("Grade")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("StockGradeId");
-
-                    b.HasIndex("Grade")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueStockGrades", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueSupplier", b =>
-                {
-                    b.Property<int>("SupplierId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SupplierId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
-                    b.Property<string>("NormalizedName")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("SupplierId");
-
-                    b.HasIndex("Name");
-
-                    b.HasIndex("NormalizedName");
-
-                    b.ToTable("PartCatalogueSuppliers", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueTechnicalClass", b =>
-                {
-                    b.Property<int>("TechnicalClassId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TechnicalClassId"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("LongDescription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("TechnicalClassId");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.HasIndex("Description");
-
-                    b.ToTable("PartCatalogueTechnicalClasses", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueTypeDesignation", b =>
-                {
-                    b.Property<int>("TypeDesignationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TypeDesignationId"));
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(60)
-                        .HasColumnType("nvarchar(60)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsCapital")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsCritical")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("TypeDesignationId");
-
-                    b.HasIndex("Code")
-                        .IsUnique();
-
-                    b.ToTable("PartCatalogueTypeDesignations", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.PasswordHistoryEntry", b =>
@@ -10350,111 +8057,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("ProcurementPackageId");
 
                     b.ToTable("ProcurementApprovals");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.ProcurementDemand", b =>
-                {
-                    b.Property<int>("ProcurementDemandId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProcurementDemandId"));
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("DecidedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("DecidedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DecidedByUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("DecisionReason")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<int?>("MaterialItemId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaterialRequisitionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ProjectId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Quantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<DateTime>("RaisedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("RaisedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("RaisedByUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("SourceId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SourceType")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("nvarchar(40)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UomId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WarehouseId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WorkOrderId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ProcurementDemandId");
-
-                    b.HasIndex("MaterialRequisitionId");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("UomId");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.HasIndex("MaterialItemId", "WarehouseId");
-
-                    b.HasIndex("SourceType", "SourceId")
-                        .IsUnique()
-                        .HasDatabaseName("UX_ProcurementDemands_LiveSource")
-                        .HasFilter("[Status] IN ('Open','Converted','Accepted')");
-
-                    b.ToTable("ProcurementDemands", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.ProcurementPackage", b =>
@@ -11496,8 +9098,6 @@ namespace PEMS.Persistence.Migrations
 
                     b.HasKey("PoId");
 
-                    b.HasIndex("AuthorityRuleId");
-
                     b.HasIndex("ContractId");
 
                     b.HasIndex("MaterialRequisitionId");
@@ -11507,173 +9107,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("VendorId");
 
                     b.ToTable("PurchaseOrders");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrderAuthorityRule", b =>
-                {
-                    b.Property<int>("PurchaseOrderAuthorityRuleId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PurchaseOrderAuthorityRuleId"));
-
-                    b.Property<string>("ApproverRole")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Currency")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("Level")
-                        .HasColumnType("int");
-
-                    b.Property<decimal?>("MaxAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("MinAmount")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("PurchaseOrderAuthorityRuleId");
-
-                    b.HasIndex("Currency", "Level");
-
-                    b.ToTable("PurchaseOrderAuthorityRules", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrderLine", b =>
-                {
-                    b.Property<int>("PurchaseOrderLineId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PurchaseOrderLineId"));
-
-                    b.Property<int?>("BidId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CommodityGroupId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("FreeTextReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<DateTime?>("InspectionReleasedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("InspectionReleasedByUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int?>("InspectionTestPlanId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsStockLine")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("LineNo")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaterialItemId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaterialRequisitionItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("PartCatalogueRequestId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("PartNumber")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<int>("PoId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("Quantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<DateTime?>("RequiredDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenderId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Unit")
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<decimal>("UnitPrice")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("WarehouseId")
-                        .HasColumnType("int");
-
-                    b.HasKey("PurchaseOrderLineId");
-
-                    b.HasIndex("CommodityGroupId");
-
-                    b.HasIndex("InspectionTestPlanId");
-
-                    b.HasIndex("MaterialItemId");
-
-                    b.HasIndex("MaterialRequisitionItemId");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.HasIndex("PoId", "LineNo")
-                        .IsUnique();
-
-                    b.ToTable("PurchaseOrderLines", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.QCDiscipline", b =>
@@ -11774,147 +9207,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("Qualifications", (string)null);
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.RCMAnalysis", b =>
-                {
-                    b.Property<int>("RCMAnalysisId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RCMAnalysisId"));
-
-                    b.Property<DateTime?>("ApprovedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ApprovedBy")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("EquipmentClassId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("FMEAAnalysisId")
-                        .HasColumnType("int");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PreparedBy")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("ReviewedBy")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<int>("Revision")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("RCMAnalysisId");
-
-                    b.HasIndex("FMEAAnalysisId");
-
-                    b.HasIndex("EquipmentClassId", "Status");
-
-                    b.ToTable("RCMAnalyses", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.RCMDecision", b =>
-                {
-                    b.Property<int>("RCMDecisionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RCMDecisionId"));
-
-                    b.Property<DateTime?>("ApprovedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ApprovedBy")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
-                    b.Property<string>("ConsequenceCategory")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("DecisionType")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int>("FMEAItemId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("MaintenanceStrategyTypeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RCMAnalysisId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Rationale")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("RecommendedPMTemplateId")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("RCMDecisionId");
-
-                    b.HasIndex("FMEAItemId");
-
-                    b.HasIndex("MaintenanceStrategyTypeId");
-
-                    b.HasIndex("RCMAnalysisId");
-
-                    b.HasIndex("RecommendedPMTemplateId");
-
-                    b.ToTable("RCMDecisions", (string)null);
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.ReferenceDataRowState", b =>
                 {
                     b.Property<int>("ReferenceDataRowStateId")
@@ -11952,145 +9244,6 @@ namespace PEMS.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("ReferenceDataRowStates", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.ReplenishmentRecommendation", b =>
-                {
-                    b.Property<int>("ReplenishmentRecommendationId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReplenishmentRecommendationId"));
-
-                    b.Property<string>("BlockingIssueCodes")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<DateTime?>("ClosedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ClosedReason")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<decimal>("CoveredByReservations")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("DemandLastChangedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("DismissedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("DismissedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("DismissedReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<decimal?>("DismissedShortageQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("DismissedSourceKeys")
-                        .HasMaxLength(4000)
-                        .HasColumnType("nvarchar(4000)");
-
-                    b.Property<DateTime>("FirstDetectedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("FirstRunId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("GrossEligibleDemand")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("InputFingerprint")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("nvarchar(64)");
-
-                    b.Property<bool>("IsCurrentlyDefinitive")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime>("LastEvaluatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("LastRunId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("MaterialItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NoticeCodes")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<decimal>("OnHandQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal>("RecommendedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<decimal>("ReservedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<int>("Revision")
-                        .HasColumnType("int");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<decimal>("ShortageQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<DateTime?>("StockLastUpdatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("UnreservedDemand")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<int?>("UomId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("UsableQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<int>("WarehouseId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ReplenishmentRecommendationId");
-
-                    b.HasIndex("FirstRunId");
-
-                    b.HasIndex("LastRunId");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.HasIndex("MaterialItemId", "WarehouseId")
-                        .IsUnique()
-                        .HasDatabaseName("UX_ReplenishmentRecommendations_Live")
-                        .HasFilter("[Status] IN (N'Open', N'Dismissed')");
-
-                    b.ToTable("ReplenishmentRecommendations", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.RequiredSkill", b =>
@@ -12634,96 +9787,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("ShiftHandoverStatusHistories");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.SimopsConflict", b =>
-                {
-                    b.Property<int>("SimopsConflictId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SimopsConflictId"));
-
-                    b.Property<string>("AcceptanceJustification")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("AcceptedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("AcceptedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("AssessedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("AssessedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ConflictBasis")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("PermitAId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("PermitBId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("RaisedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ResolutionNotes")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("ResolvedByEmployeeId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ResolvedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Severity")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.HasKey("SimopsConflictId");
-
-                    b.HasIndex("AcceptedByEmployeeId");
-
-                    b.HasIndex("AssessedByEmployeeId");
-
-                    b.HasIndex("PermitAId");
-
-                    b.HasIndex("PermitBId");
-
-                    b.HasIndex("RaisedByEmployeeId");
-
-                    b.HasIndex("ResolvedByEmployeeId");
-
-                    b.ToTable("SimopsConflicts");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Skill", b =>
                 {
                     b.Property<int>("SkillId")
@@ -13234,180 +10297,6 @@ namespace PEMS.Persistence.Migrations
                     b.ToTable("StorageRoutes");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.StoreRequisition", b =>
-                {
-                    b.Property<int>("StoreRequisitionId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StoreRequisitionId"));
-
-                    b.Property<int?>("ApprovedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("ApprovedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Purpose")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("RequestedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("RequestedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RequisitionNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("WarehouseId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WorkOrderId")
-                        .HasColumnType("int");
-
-                    b.HasKey("StoreRequisitionId");
-
-                    b.HasIndex("ApprovedById");
-
-                    b.HasIndex("RequestedById");
-
-                    b.HasIndex("RequisitionNumber")
-                        .IsUnique();
-
-                    b.HasIndex("WarehouseId");
-
-                    b.HasIndex("WorkOrderId");
-
-                    b.ToTable("StoreRequisitions", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.StoreRequisitionLine", b =>
-                {
-                    b.Property<int>("StoreRequisitionLineId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StoreRequisitionLineId"));
-
-                    b.Property<decimal?>("ApprovedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<decimal>("IssuedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<int>("MaterialItemId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal>("RequestedQuantity")
-                        .HasColumnType("decimal(18,3)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int>("StoreRequisitionId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("UomId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("WorkOrderMaterialId")
-                        .HasColumnType("int");
-
-                    b.HasKey("StoreRequisitionLineId");
-
-                    b.HasIndex("MaterialItemId");
-
-                    b.HasIndex("StoreRequisitionId");
-
-                    b.HasIndex("UomId");
-
-                    b.HasIndex("WorkOrderMaterialId");
-
-                    b.ToTable("StoreRequisitionLines", (string)null);
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.TableExtractionBatch", b =>
-                {
-                    b.Property<int>("TableExtractionBatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TableExtractionBatchId"));
-
-                    b.Property<int?>("CreatedById")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime>("CreatedDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("ExtractionMethod")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("SourceAttachmentId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("SourceFileName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("TotalRows")
-                        .HasColumnType("int");
-
-                    b.HasKey("TableExtractionBatchId");
-
-                    b.HasIndex("CreatedById");
-
-                    b.HasIndex("SourceAttachmentId");
-
-                    b.ToTable("TableExtractionBatches");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.TableExtractionRow", b =>
                 {
                     b.Property<int>("TableExtractionRowId")
@@ -13502,8 +10391,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasIndex("ResultInstrumentId");
 
                     b.HasIndex("ReviewedById");
-
-                    b.HasIndex("TableExtractionBatchId");
 
                     b.HasIndex("TagNumber");
 
@@ -13883,85 +10770,6 @@ namespace PEMS.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Tenders");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.TenderInvitationDispatch", b =>
-                {
-                    b.Property<int>("TenderInvitationDispatchId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TenderInvitationDispatchId"));
-
-                    b.Property<int>("Attempts")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Body")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("CreatedBy")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("LastError")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<DateTime>("QueuedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("QueuedByUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<DateTime?>("SentAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("Subject")
-                        .IsRequired()
-                        .HasMaxLength(400)
-                        .HasColumnType("nvarchar(400)");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TenderId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ToAddress")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<string>("ToName")
-                        .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
-
-                    b.Property<int>("VendorId")
-                        .HasColumnType("int");
-
-                    b.HasKey("TenderInvitationDispatchId");
-
-                    b.HasIndex("VendorId");
-
-                    b.HasIndex("TenderId", "VendorId");
-
-                    b.ToTable("TenderInvitationDispatches", (string)null);
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.TenderInvitedVendor", b =>
@@ -15132,71 +11940,6 @@ namespace PEMS.Persistence.Migrations
                             Description = "Certification Dossier Index of Contents",
                             IsActive = true
                         });
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.VendorQualificationHistory", b =>
-                {
-                    b.Property<int>("VendorQualificationHistoryId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("VendorQualificationHistoryId"));
-
-                    b.Property<string>("Category")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ChangeDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int?>("ChangedById")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("EffectiveDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("EvidenceReference")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime?>("ExpiryDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NewStatus")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PreviousStatus")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Reason")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<byte[]>("RowVersion")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("rowversion");
-
-                    b.Property<int?>("TenantId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("VendorId")
-                        .HasColumnType("int");
-
-                    b.HasKey("VendorQualificationHistoryId");
-
-                    b.HasIndex("ChangedById");
-
-                    b.HasIndex("VendorId");
-
-                    b.ToTable("VendorQualificationHistories");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Warehouse", b =>
@@ -17291,24 +14034,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("WorkOrder");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.CriticalityAssessment", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
-                        .WithMany()
-                        .HasForeignKey("EquipmentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.CriticalityAssessment", "SupersededByAssessment")
-                        .WithMany()
-                        .HasForeignKey("SupersededByAssessmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("Equipment");
-
-                    b.Navigation("SupersededByAssessment");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Definitions.Definition", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Definitions.DefinitionVersion", "PublishedVersion")
@@ -17458,17 +14183,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("TechnicalQuery");
 
                     b.Navigation("UploadedBy");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.DocumentIdcReferral", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Discipline", "Discipline")
-                        .WithMany()
-                        .HasForeignKey("DisciplineId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Discipline");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.DocumentRevision", b =>
@@ -17714,92 +14428,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("StandardReference");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.FMEAAnalysis", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.EquipmentClass", "EquipmentClass")
-                        .WithMany()
-                        .HasForeignKey("EquipmentClassId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.FMEAAnalysis", "SupersededByAnalysis")
-                        .WithMany()
-                        .HasForeignKey("SupersededByAnalysisId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("EquipmentClass");
-
-                    b.Navigation("SupersededByAnalysis");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.FMEAItem", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.FMEAAnalysis", "FMEAAnalysis")
-                        .WithMany("Items")
-                        .HasForeignKey("FMEAAnalysisId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.FailureCause", "FailureCause")
-                        .WithMany()
-                        .HasForeignKey("FailureCauseId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.FailureConsequence", "FailureConsequence")
-                        .WithMany()
-                        .HasForeignKey("FailureConsequenceId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.FailureEffect", "FailureEffect")
-                        .WithMany()
-                        .HasForeignKey("FailureEffectId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.FailureMechanism", "FailureMechanism")
-                        .WithMany()
-                        .HasForeignKey("FailureMechanismId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.FailureMode", "FailureMode")
-                        .WithMany()
-                        .HasForeignKey("FailureModeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.FunctionalFailure", "FunctionalFailure")
-                        .WithMany()
-                        .HasForeignKey("FunctionalFailureId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaintenanceStrategyType", "MaintenanceStrategyType")
-                        .WithMany()
-                        .HasForeignKey("MaintenanceStrategyTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.StandardReference", "StandardReference")
-                        .WithMany()
-                        .HasForeignKey("StandardReferenceId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("FMEAAnalysis");
-
-                    b.Navigation("FailureCause");
-
-                    b.Navigation("FailureConsequence");
-
-                    b.Navigation("FailureEffect");
-
-                    b.Navigation("FailureMechanism");
-
-                    b.Navigation("FailureMode");
-
-                    b.Navigation("FunctionalFailure");
-
-                    b.Navigation("MaintenanceStrategyType");
-
-                    b.Navigation("StandardReference");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.FailureCauseMechanism", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.FailureCause", "FailureCause")
@@ -17972,17 +14600,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("EquipmentClass");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.GasReading", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.GasTest", "GasTest")
-                        .WithMany("Readings")
-                        .HasForeignKey("GasTestId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("GasTest");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.GasTest", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
@@ -18027,36 +14644,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Instrument");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.ITPLineItem", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.InspectionTestPlan", "InspectionTestPlan")
-                        .WithMany("LineItems")
-                        .HasForeignKey("InspectionTestPlanId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.QCDiscipline", "QCDiscipline")
-                        .WithMany()
-                        .HasForeignKey("QCDisciplineId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("InspectionTestPlan");
-
-                    b.Navigation("QCDiscipline");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.InspectionChecklist", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.InspectionRecord", "InspectionRecord")
-                        .WithMany()
-                        .HasForeignKey("InspectionRecordId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("InspectionRecord");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.InspectionRecord", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
@@ -18065,57 +14652,11 @@ namespace PEMS.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("PEMS.Domain.Entities.ITPLineItem", "ITPLineItem")
-                        .WithMany()
-                        .HasForeignKey("ITPLineItemId");
-
                     b.HasOne("PEMS.Domain.Entities.QCDiscipline", "QCDiscipline")
                         .WithMany()
                         .HasForeignKey("QCDisciplineId");
 
                     b.Navigation("Equipment");
-
-                    b.Navigation("ITPLineItem");
-
-                    b.Navigation("QCDiscipline");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.InspectionTestPlan", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Contract", "Contract")
-                        .WithMany()
-                        .HasForeignKey("ContractId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
-                        .WithMany()
-                        .HasForeignKey("EquipmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.ProcurementPackage", "ProcurementPackage")
-                        .WithMany()
-                        .HasForeignKey("ProcurementPackageId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Project", "Project")
-                        .WithMany()
-                        .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.QCDiscipline", "QCDiscipline")
-                        .WithMany()
-                        .HasForeignKey("QCDisciplineId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Contract");
-
-                    b.Navigation("Equipment");
-
-                    b.Navigation("ProcurementPackage");
-
-                    b.Navigation("Project");
 
                     b.Navigation("QCDiscipline");
                 });
@@ -18144,11 +14685,6 @@ namespace PEMS.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("PEMS.Domain.Entities.MaterialReservation", "MaterialReservation")
-                        .WithMany()
-                        .HasForeignKey("MaterialReservationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("PEMS.Domain.Entities.ProductionBatch", "ProductionBatch")
                         .WithMany()
                         .HasForeignKey("ProductionBatchId")
@@ -18157,11 +14693,6 @@ namespace PEMS.Persistence.Migrations
                     b.HasOne("PEMS.Domain.Entities.StorageLocation", "StorageLocation")
                         .WithMany()
                         .HasForeignKey("StorageLocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.StoreRequisitionLine", "StoreRequisitionLine")
-                        .WithMany()
-                        .HasForeignKey("StoreRequisitionLineId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("PEMS.Domain.Entities.MaterialUOM", "Uom")
@@ -18184,13 +14715,9 @@ namespace PEMS.Persistence.Migrations
 
                     b.Navigation("MaterialItem");
 
-                    b.Navigation("MaterialReservation");
-
                     b.Navigation("ProductionBatch");
 
                     b.Navigation("StorageLocation");
-
-                    b.Navigation("StoreRequisitionLine");
 
                     b.Navigation("Uom");
 
@@ -18238,46 +14765,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Vendor");
 
                     b.Navigation("Warehouse");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.IrnReceiptLine", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.IrnReceipt", "IrnReceipt")
-                        .WithMany("Lines")
-                        .HasForeignKey("IrnReceiptId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialItem", "MaterialItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.PurchaseOrderLine", "PurchaseOrderLine")
-                        .WithMany("ReceiptLines")
-                        .HasForeignKey("PurchaseOrderLineId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.StorageLocation", "StorageLocation")
-                        .WithMany()
-                        .HasForeignKey("StorageLocationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialUOM", "Uom")
-                        .WithMany()
-                        .HasForeignKey("UomId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("IrnReceipt");
-
-                    b.Navigation("MaterialItem");
-
-                    b.Navigation("PurchaseOrderLine");
-
-                    b.Navigation("StorageLocation");
-
-                    b.Navigation("Uom");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.IsolationPoint", b =>
@@ -18467,42 +14954,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("RelatedMR");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterApprovalStep", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Letter", "Letter")
-                        .WithMany()
-                        .HasForeignKey("LetterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Letter");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterContactGroupMember", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.CorrespondentParty", "CorrespondentParty")
-                        .WithMany()
-                        .HasForeignKey("CorrespondentPartyId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "Employee")
-                        .WithMany()
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.LetterContactGroup", "Group")
-                        .WithMany("Members")
-                        .HasForeignKey("LetterContactGroupId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("CorrespondentParty");
-
-                    b.Navigation("Employee");
-
-                    b.Navigation("Group");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.LetterLink", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Letter", "Letter")
@@ -18510,31 +14961,6 @@ namespace PEMS.Persistence.Migrations
                         .HasForeignKey("LetterId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("Letter");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterRecipient", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Department", "Department")
-                        .WithMany()
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "Employee")
-                        .WithMany()
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Letter", "Letter")
-                        .WithMany("Recipients")
-                        .HasForeignKey("LetterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Department");
-
-                    b.Navigation("Employee");
 
                     b.Navigation("Letter");
                 });
@@ -18562,28 +14988,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("ReferredToDepartment");
 
                     b.Navigation("ReferredToEmployee");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterReview", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Letter", "Letter")
-                        .WithMany("Reviews")
-                        .HasForeignKey("LetterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Letter");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterViewLog", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Letter", "Letter")
-                        .WithMany()
-                        .HasForeignKey("LetterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Letter");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MOC", b =>
@@ -18966,38 +15370,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("ResponsibleEngineer");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.MaterialRequisitionItem", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.MaterialRequisition", "MR")
-                        .WithMany("Items")
-                        .HasForeignKey("MRId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialItem", "MaterialItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueRequest", "PartCatalogueRequest")
-                        .WithMany()
-                        .HasForeignKey("PartCatalogueRequestId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.ProcurementDemand", "ProcurementDemand")
-                        .WithMany()
-                        .HasForeignKey("ProcurementDemandId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("MR");
-
-                    b.Navigation("MaterialItem");
-
-                    b.Navigation("PartCatalogueRequest");
-
-                    b.Navigation("ProcurementDemand");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.MaterialRequisitionQuotation", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.MaterialRequisition", "MR")
@@ -19014,60 +15386,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("MR");
 
                     b.Navigation("ProcurementPackage");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.MaterialReservation", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.MaintenancePlan", "MaintenancePlan")
-                        .WithMany()
-                        .HasForeignKey("MaintenancePlanId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialItem", "MaterialItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ReservedBy")
-                        .WithMany()
-                        .HasForeignKey("ReservedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.StoreRequisition", "StoreRequisition")
-                        .WithMany()
-                        .HasForeignKey("StoreRequisitionId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.StoreRequisitionLine", "StoreRequisitionLine")
-                        .WithMany()
-                        .HasForeignKey("StoreRequisitionLineId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Warehouse", "Warehouse")
-                        .WithMany()
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.WorkOrder", "WorkOrder")
-                        .WithMany()
-                        .HasForeignKey("WorkOrderId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("MaintenancePlan");
-
-                    b.Navigation("MaterialItem");
-
-                    b.Navigation("ReservedBy");
-
-                    b.Navigation("StoreRequisition");
-
-                    b.Navigation("StoreRequisitionLine");
-
-                    b.Navigation("Warehouse");
-
-                    b.Navigation("WorkOrder");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MaterialStock", b =>
@@ -19168,17 +15486,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("ReviewedBy");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.MrsImportRowMetadata", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.MrsImportRow", "Row")
-                        .WithMany("Metadata")
-                        .HasForeignKey("MrsImportRowId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Row");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.NavigationVisibilityOverride", b =>
                 {
                     b.HasOne("PEMS.Persistence.Identity.ApplicationRole", null)
@@ -19186,46 +15493,6 @@ namespace PEMS.Persistence.Migrations
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.NonConformanceReport", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
-                        .WithMany()
-                        .HasForeignKey("EquipmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.ITPLineItem", "ITPLineItem")
-                        .WithMany()
-                        .HasForeignKey("ITPLineItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.InspectionRecord", "InspectionRecord")
-                        .WithMany()
-                        .HasForeignKey("InspectionRecordId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Project", "Project")
-                        .WithMany()
-                        .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.QCDiscipline", "QCDiscipline")
-                        .WithMany()
-                        .HasForeignKey("QCDisciplineId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Equipment");
-
-                    b.Navigation("ITPLineItem");
-
-                    b.Navigation("InspectionRecord");
-
-                    b.Navigation("Project");
-
-                    b.Navigation("QCDiscipline");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.PMTemplate", b =>
@@ -19264,141 +15531,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("MaintenanceType");
 
                     b.Navigation("StandardReference");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueApproverAssignment", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "Employee")
-                        .WithMany()
-                        .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Employee");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequest", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueCommodityGroup", "CommodityGroup1")
-                        .WithMany()
-                        .HasForeignKey("CommodityGroup1Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueCommodityGroup", "CommodityGroup2")
-                        .WithMany()
-                        .HasForeignKey("CommodityGroup2Id")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueCurrency", "Currency")
-                        .WithMany()
-                        .HasForeignKey("CurrencyId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueManufacturer", "Manufacturer")
-                        .WithMany()
-                        .HasForeignKey("ManufacturerId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCataloguePlanningMethod", "PlanningMethod")
-                        .WithMany()
-                        .HasForeignKey("PlanningMethodId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueProductFamily", "ProductFamily")
-                        .WithMany()
-                        .HasForeignKey("ProductFamilyId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "Requester")
-                        .WithMany()
-                        .HasForeignKey("RequesterEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueSection", "Section")
-                        .WithMany()
-                        .HasForeignKey("SectionId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueStockGrade", "StockGrade")
-                        .WithMany()
-                        .HasForeignKey("StockGradeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueSupplier", "Supplier")
-                        .WithMany()
-                        .HasForeignKey("SupplierId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueTechnicalClass", "TechnicalClass")
-                        .WithMany()
-                        .HasForeignKey("TechnicalClassId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueTypeDesignation", "TypeDesignation")
-                        .WithMany()
-                        .HasForeignKey("TypeDesignationId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialUOM", "UnitOfMeasure")
-                        .WithMany()
-                        .HasForeignKey("UnitOfMeasureId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("CommodityGroup1");
-
-                    b.Navigation("CommodityGroup2");
-
-                    b.Navigation("Currency");
-
-                    b.Navigation("Manufacturer");
-
-                    b.Navigation("PlanningMethod");
-
-                    b.Navigation("ProductFamily");
-
-                    b.Navigation("Requester");
-
-                    b.Navigation("Section");
-
-                    b.Navigation("StockGrade");
-
-                    b.Navigation("Supplier");
-
-                    b.Navigation("TechnicalClass");
-
-                    b.Navigation("TypeDesignation");
-
-                    b.Navigation("UnitOfMeasure");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequestAttribute", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueRequest", "Request")
-                        .WithMany("Attributes")
-                        .HasForeignKey("PartCatalogueRequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Request");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequestEquipment", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Equipment", "Equipment")
-                        .WithMany()
-                        .HasForeignKey("EquipmentId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueRequest", "Request")
-                        .WithMany("Equipment")
-                        .HasForeignKey("PartCatalogueRequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Equipment");
-
-                    b.Navigation("Request");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.PasswordHistoryEntry", b =>
@@ -19489,37 +15621,6 @@ namespace PEMS.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("ProcurementPackage");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.ProcurementDemand", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.MaterialItem", "MaterialItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialRequisition", "MaterialRequisition")
-                        .WithMany()
-                        .HasForeignKey("MaterialRequisitionId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialUOM", "Uom")
-                        .WithMany()
-                        .HasForeignKey("UomId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Warehouse", "Warehouse")
-                        .WithMany()
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("MaterialItem");
-
-                    b.Navigation("MaterialRequisition");
-
-                    b.Navigation("Uom");
-
-                    b.Navigation("Warehouse");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.ProcurementPackage", b =>
@@ -19890,11 +15991,6 @@ namespace PEMS.Persistence.Migrations
 
             modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrder", b =>
                 {
-                    b.HasOne("PEMS.Domain.Entities.PurchaseOrderAuthorityRule", "AuthorityRule")
-                        .WithMany()
-                        .HasForeignKey("AuthorityRuleId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("PEMS.Domain.Entities.Contract", "Contract")
                         .WithMany("PurchaseOrders")
                         .HasForeignKey("ContractId")
@@ -19917,8 +16013,6 @@ namespace PEMS.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("AuthorityRule");
-
                     b.Navigation("Contract");
 
                     b.Navigation("MaterialRequisition");
@@ -19926,52 +16020,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Project");
 
                     b.Navigation("Vendor");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrderLine", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.PartCatalogueCommodityGroup", "CommodityGroup")
-                        .WithMany()
-                        .HasForeignKey("CommodityGroupId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.InspectionTestPlan", "InspectionTestPlan")
-                        .WithMany()
-                        .HasForeignKey("InspectionTestPlanId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialItem", "MaterialItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialRequisitionItem", "MaterialRequisitionItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialRequisitionItemId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.PurchaseOrder", "PurchaseOrder")
-                        .WithMany("Lines")
-                        .HasForeignKey("PoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Warehouse", "Warehouse")
-                        .WithMany()
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("CommodityGroup");
-
-                    b.Navigation("InspectionTestPlan");
-
-                    b.Navigation("MaterialItem");
-
-                    b.Navigation("MaterialRequisitionItem");
-
-                    b.Navigation("PurchaseOrder");
-
-                    b.Navigation("Warehouse");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Qualification", b =>
@@ -19982,89 +16030,6 @@ namespace PEMS.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Discipline");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.RCMAnalysis", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.EquipmentClass", "EquipmentClass")
-                        .WithMany()
-                        .HasForeignKey("EquipmentClassId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.FMEAAnalysis", "FMEAAnalysis")
-                        .WithMany()
-                        .HasForeignKey("FMEAAnalysisId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("EquipmentClass");
-
-                    b.Navigation("FMEAAnalysis");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.RCMDecision", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.FMEAItem", "FMEAItem")
-                        .WithMany()
-                        .HasForeignKey("FMEAItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.MaintenanceStrategyType", "MaintenanceStrategyType")
-                        .WithMany()
-                        .HasForeignKey("MaintenanceStrategyTypeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.RCMAnalysis", "RCMAnalysis")
-                        .WithMany("Decisions")
-                        .HasForeignKey("RCMAnalysisId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.PMTemplate", "RecommendedPMTemplate")
-                        .WithMany()
-                        .HasForeignKey("RecommendedPMTemplateId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("FMEAItem");
-
-                    b.Navigation("MaintenanceStrategyType");
-
-                    b.Navigation("RCMAnalysis");
-
-                    b.Navigation("RecommendedPMTemplate");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.ReplenishmentRecommendation", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.NetDemandRun", null)
-                        .WithMany()
-                        .HasForeignKey("FirstRunId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.NetDemandRun", null)
-                        .WithMany()
-                        .HasForeignKey("LastRunId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialItem", "MaterialItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Warehouse", "Warehouse")
-                        .WithMany()
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("MaterialItem");
-
-                    b.Navigation("Warehouse");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.RequiredSkill", b =>
@@ -20182,54 +16147,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("ShiftHandover");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.SimopsConflict", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "AcceptedByEmployee")
-                        .WithMany()
-                        .HasForeignKey("AcceptedByEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "AssessedByEmployee")
-                        .WithMany()
-                        .HasForeignKey("AssessedByEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Permit", "PermitA")
-                        .WithMany()
-                        .HasForeignKey("PermitAId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Permit", "PermitB")
-                        .WithMany()
-                        .HasForeignKey("PermitBId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "RaisedByEmployee")
-                        .WithMany()
-                        .HasForeignKey("RaisedByEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ResolvedByEmployee")
-                        .WithMany()
-                        .HasForeignKey("ResolvedByEmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("AcceptedByEmployee");
-
-                    b.Navigation("AssessedByEmployee");
-
-                    b.Navigation("PermitA");
-
-                    b.Navigation("PermitB");
-
-                    b.Navigation("RaisedByEmployee");
-
-                    b.Navigation("ResolvedByEmployee");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.Skill", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Discipline", "Discipline")
@@ -20299,89 +16216,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("StorageProvider");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.StoreRequisition", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ApprovedBy")
-                        .WithMany()
-                        .HasForeignKey("ApprovedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Employee", "RequestedBy")
-                        .WithMany()
-                        .HasForeignKey("RequestedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Warehouse", "Warehouse")
-                        .WithMany()
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.WorkOrder", "WorkOrder")
-                        .WithMany()
-                        .HasForeignKey("WorkOrderId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.Navigation("ApprovedBy");
-
-                    b.Navigation("RequestedBy");
-
-                    b.Navigation("Warehouse");
-
-                    b.Navigation("WorkOrder");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.StoreRequisitionLine", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.MaterialItem", "MaterialItem")
-                        .WithMany()
-                        .HasForeignKey("MaterialItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.StoreRequisition", "StoreRequisition")
-                        .WithMany("Lines")
-                        .HasForeignKey("StoreRequisitionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.MaterialUOM", "Uom")
-                        .WithMany()
-                        .HasForeignKey("UomId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.WorkOrderMaterial", "WorkOrderMaterial")
-                        .WithMany()
-                        .HasForeignKey("WorkOrderMaterialId");
-
-                    b.Navigation("MaterialItem");
-
-                    b.Navigation("StoreRequisition");
-
-                    b.Navigation("Uom");
-
-                    b.Navigation("WorkOrderMaterial");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.TableExtractionBatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "CreatedBy")
-                        .WithMany()
-                        .HasForeignKey("CreatedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.DocumentAttachment", "SourceAttachment")
-                        .WithMany()
-                        .HasForeignKey("SourceAttachmentId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("CreatedBy");
-
-                    b.Navigation("SourceAttachment");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.TableExtractionRow", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Equipment", "MatchedEquipment")
@@ -20398,14 +16232,6 @@ namespace PEMS.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ReviewedById")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.TableExtractionBatch", "Batch")
-                        .WithMany("Rows")
-                        .HasForeignKey("TableExtractionBatchId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Batch");
 
                     b.Navigation("MatchedEquipment");
 
@@ -20541,25 +16367,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("ProcurementPackage");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.TenderInvitationDispatch", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Tender", "Tender")
-                        .WithMany()
-                        .HasForeignKey("TenderId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("PEMS.Domain.Entities.Vendor", "Vendor")
-                        .WithMany()
-                        .HasForeignKey("VendorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Tender");
-
-                    b.Navigation("Vendor");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.TenderInvitedVendor", b =>
                 {
                     b.HasOne("PEMS.Domain.Entities.Tender", "Tender")
@@ -20668,24 +16475,6 @@ namespace PEMS.Persistence.Migrations
                         .HasForeignKey("QualificationReviewedByEmployeeId");
 
                     b.Navigation("QualificationReviewedBy");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.VendorQualificationHistory", b =>
-                {
-                    b.HasOne("PEMS.Domain.Entities.Employee", "ChangedBy")
-                        .WithMany()
-                        .HasForeignKey("ChangedById")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PEMS.Domain.Entities.Vendor", "Vendor")
-                        .WithMany("QualificationHistory")
-                        .HasForeignKey("VendorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("ChangedBy");
-
-                    b.Navigation("Vendor");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.WebAuthnCredential", b =>
@@ -21266,11 +17055,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Limits");
                 });
 
-            modelBuilder.Entity("PEMS.Domain.Entities.FMEAAnalysis", b =>
-                {
-                    b.Navigation("Items");
-                });
-
             modelBuilder.Entity("PEMS.Domain.Entities.FailureCause", b =>
                 {
                     b.Navigation("Mechanisms");
@@ -21299,19 +17083,10 @@ namespace PEMS.Persistence.Migrations
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.GasTest", b =>
-                {
-                    b.Navigation("Readings");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.InspectionTestPlan", b =>
-                {
-                    b.Navigation("LineItems");
-                });
+                {                });
 
             modelBuilder.Entity("PEMS.Domain.Entities.IrnReceipt", b =>
-                {
-                    b.Navigation("Lines");
-                });
+                {                });
 
             modelBuilder.Entity("PEMS.Domain.Entities.JobPlan", b =>
                 {
@@ -21324,16 +17099,7 @@ namespace PEMS.Persistence.Migrations
 
                     b.Navigation("Links");
 
-                    b.Navigation("Recipients");
-
                     b.Navigation("Referrals");
-
-                    b.Navigation("Reviews");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.LetterContactGroup", b =>
-                {
-                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MOC", b =>
@@ -21369,8 +17135,6 @@ namespace PEMS.Persistence.Migrations
                 {
                     b.Navigation("EngineeringDocuments");
 
-                    b.Navigation("Items");
-
                     b.Navigation("Quotations");
                 });
 
@@ -21380,16 +17144,7 @@ namespace PEMS.Persistence.Migrations
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.MrsImportRow", b =>
-                {
-                    b.Navigation("Metadata");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PartCatalogueRequest", b =>
-                {
-                    b.Navigation("Attributes");
-
-                    b.Navigation("Equipment");
-                });
+                {                });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Position", b =>
                 {
@@ -21436,19 +17191,7 @@ namespace PEMS.Persistence.Migrations
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrder", b =>
-                {
-                    b.Navigation("Lines");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.PurchaseOrderLine", b =>
-                {
-                    b.Navigation("ReceiptLines");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.RCMAnalysis", b =>
-                {
-                    b.Navigation("Decisions");
-                });
+                {                });
 
             modelBuilder.Entity("PEMS.Domain.Entities.ShiftHandover", b =>
                 {
@@ -21463,16 +17206,6 @@ namespace PEMS.Persistence.Migrations
             modelBuilder.Entity("PEMS.Domain.Entities.StorageProvider", b =>
                 {
                     b.Navigation("Routes");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.StoreRequisition", b =>
-                {
-                    b.Navigation("Lines");
-                });
-
-            modelBuilder.Entity("PEMS.Domain.Entities.TableExtractionBatch", b =>
-                {
-                    b.Navigation("Rows");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Team", b =>
@@ -21508,8 +17241,6 @@ namespace PEMS.Persistence.Migrations
                     b.Navigation("Contracts");
 
                     b.Navigation("EngineeringDocuments");
-
-                    b.Navigation("QualificationHistory");
                 });
 
             modelBuilder.Entity("PEMS.Domain.Entities.Warehouse", b =>

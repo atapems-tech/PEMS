@@ -40,7 +40,6 @@ internal static class ContextModel
         model.Entity<Transmittal>().Restrict(x => x.Project, x => x.SentBy, x => x.SupersedesTransmittal);
         model.Entity<TransmittalItem>().Restrict(x => x.Document).PartOf(x => x.Transmittal, x => x.Items);
         model.Entity<TransmittalRecipient>().PartOf(x => x.Transmittal, x => x.Recipients);
-        model.Entity<MaterialRequisitionItem>().PartOf(x => x.MR, x => x.Items);
 
         model.Entity<AIExtractedTag>().Restrict(x => x.LinkedEquipment, x => x.CreatedTag, x => x.ReviewedBy).Precision(5, 4, x => x.Confidence)
             .PartOf(x => x.Attachment, x => x.ExtractedTags);
@@ -87,7 +86,6 @@ internal static class ContextModel
             .HasIndex(x => x.MechanicalEquipmentId).IsUnique();
 
         model.Entity<Alarm>().Precision(18, 3, x => x.SetPoint);
-        model.Entity<Cable>().Precision(18, 3, x => x.Length);
     }
 
     /// <summary>A request, an order and a plan name other records only where they apply; none of them goes while it is named.</summary>
@@ -102,7 +100,6 @@ internal static class ContextModel
             .Precision(18, 2, x => x.UnitCost, x => x.TotalCost);
         model.Entity<FailureRecord>().Restrict(x => x.WorkOrder).Precision(18, 3, x => x.DowntimeHours);
         model.Entity<InspectionRecord>().Precision(18, 4, x => x.MeasurementValue, x => x.LowerLimit, x => x.UpperLimit);
-        model.Entity<InspectionChecklist>().Restrict(x => x.InspectionRecord);
 
         // The people that are not internal name a vendor. The default of the column gives the rows from before it the value the class gives a new one.
         var employee = model.Entity<Employee>();
@@ -126,10 +123,6 @@ internal static class ContextModel
             x => x.IsolatedByEmployee, x => x.VerifiedByEmployee, x => x.DeisolatedByEmployee);
 
         model.Entity<GasTest>().Restrict(x => x.Permit, x => x.Equipment, x => x.FunctionalLocation, x => x.TesterEmployee);
-        model.Entity<GasReading>().RowOf(x => x.GasTest, x => x.Readings);
-
-        model.Entity<SimopsConflict>().Restrict(x => x.PermitA, x => x.PermitB,
-            x => x.RaisedByEmployee, x => x.AssessedByEmployee, x => x.ResolvedByEmployee, x => x.AcceptedByEmployee);
 
         model.Entity<ShiftHandover>().Restrict(x => x.OutgoingEmployee, x => x.IncomingEmployee);
         model.Entity<ShiftHandoverItem>().RowOf(x => x.ShiftHandover, x => x.Items);

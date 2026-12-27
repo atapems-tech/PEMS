@@ -146,8 +146,6 @@ public class Letter : BaseEntity
     public int? ContractId { get; set; }
     public Contract? Contract { get; set; }
 
-    public ICollection<LetterReview> Reviews { get; set; } = new List<LetterReview>();
-
     /// <summary>
     /// این نامه یک «ارجاع» است: نامه‌ی داخلی تازه‌ای که ParentLetterId آن نامه‌ی ارجاع‌شده است، موضوعش همان موضوع نامه‌ی اصلی است و فقط برچسب «ارجاع» می‌گیرد.
     /// هنگام ارسال برای هر گیرنده‌ی «To» یک LetterReferral روی نامه‌ی اصلی ثبت می‌شود (پیگیری مهلت/معوق‌ها همان قبلی می‌ماند) که با
@@ -162,9 +160,6 @@ public class Letter : BaseEntity
     public ICollection<DocumentAttachment> Attachments { get; set; } = new List<DocumentAttachment>();
 
     public ICollection<LetterReferral> Referrals { get; set; } = new List<LetterReferral>();
-
-    public ICollection<LetterRecipient> Recipients { get; set; } = new List<LetterRecipient>();
-
 
     public ICollection<LetterLink> Links { get; set; } = new List<LetterLink>();
 }

@@ -23,10 +23,3 @@ public sealed class ContractApprovalAuthorityRuleConfiguration() : Mapping<Contr
     builder.Property(x => x.MinValue).HasPrecision(18, 2);
     builder.Property(x => x.MaxValue).HasPrecision(18, 2);
 });
-
-public sealed class VendorQualificationHistoryConfiguration() : Mapping<VendorQualificationHistory>(builder =>
-{
-    builder.PartOf(x => x.Vendor, x => x.QualificationHistory);
-
-    builder.Restrict(x => x.ChangedBy);
-});

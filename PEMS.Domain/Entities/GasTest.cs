@@ -46,6 +46,4 @@ public class GasTest : BaseEntity
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
-
-    public List<GasReading> Readings { get; set; } = new();
 }

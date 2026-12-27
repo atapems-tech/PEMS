@@ -44,8 +44,6 @@ public class MaterialRequisition : BaseEntity
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    public ICollection<MaterialRequisitionItem> Items { get; set; } = new List<MaterialRequisitionItem>();
-
     public ICollection<MaterialRequisitionQuotation> Quotations { get; set; } = new List<MaterialRequisitionQuotation>();
 
     // طبق Phase E-04 (رفع P1 ممیزی Reverse Traceability): مدارک مهندسی که این MR را به‌عنوان

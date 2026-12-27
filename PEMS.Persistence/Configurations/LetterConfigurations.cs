@@ -33,18 +33,6 @@ public sealed class LetterReferralConfiguration() : Mapping<LetterReferral>(buil
     builder.Restrict(x => x.ReferredToEmployee, x => x.ReferredToDepartment);
 });
 
-/// <summary>
-/// طبق «PEMS Letter Details — Controlled Lifecycle» بند ۱۳: Restrict (نه Cascade) طبق قرارداد
-/// این نشست - حذف یک نامه نباید تاریخچه‌ی تصمیمات بازبینی‌اش را خودکار پاک کند؛ IsActive برای
-/// حذف نرم به‌کار می‌رود.
-/// </summary>
-public sealed class LetterReviewConfiguration() : Mapping<LetterReview>(builder =>
-{
-    builder.RowOf(x => x.Letter, x => x.Reviews);
-
-    builder.HasIndex(x => new { x.LetterId, x.CreatedDate });
-});
-
 public sealed class NotificationConfiguration() : Mapping<Notification>(builder =>
 {
     builder.HasIndex(x => new { x.UserId, x.IsRead });

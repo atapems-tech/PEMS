@@ -11,17 +11,6 @@ public sealed class MrsImportBatchConfiguration() : Mapping<MrsImportBatch>(buil
     builder.Restrict(x => x.ImportedBy, x => x.SourceAttachment);
 });
 
-public sealed class MrsImportRowMetadataConfiguration() : Mapping<MrsImportRowMetadata>(builder =>
-{
-    builder.Length(255, x => x.OriginalHeader);
-    builder.Length(100, x => x.CanonicalField);
-    builder.Length(1000, x => x.Value);
-
-    builder.HasOne(x => x.Row).WithMany(x => x.Metadata).HasForeignKey(x => x.MrsImportRowId).OnDelete(DeleteBehavior.Cascade);
-
-    builder.HasIndex(x => new { x.MrsImportRowId, x.CanonicalField });
-});
-
 public sealed class MrsImportRowConfiguration() : Mapping<MrsImportRow>(builder =>
 {
     builder.Stored("decimal(18,3)", x => x.RawQtyReceived, x => x.RawQtyIssued, x => x.RawInventory);

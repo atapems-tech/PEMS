@@ -38,8 +38,6 @@ public class IrnReceipt : BaseEntity
 
     public string? Notes { get; set; }
 
-    public ICollection<IrnReceiptLine> Lines { get; set; } = new List<IrnReceiptLine>();
-
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;

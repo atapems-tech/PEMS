@@ -63,8 +63,4 @@ public class MrsImportRow
     public InventoryTransaction? ResultInventoryTransaction { get; set; }
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
-
-    // طبق سند Metadata Extraction: هر ستون واقعی این ردیف (شناخته‌شده یا نه)، با متن اصلی
-    // سرستون + مقدار خام - نه فقط آن‌هایی که به فیلدهای Typed بالا نگاشت شدند
-    public ICollection<MrsImportRowMetadata> Metadata { get; set; } = new List<MrsImportRowMetadata>();
 }
