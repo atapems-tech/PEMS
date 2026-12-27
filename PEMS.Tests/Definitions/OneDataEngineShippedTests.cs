@@ -52,8 +52,9 @@ public sealed class OneDataEngineShippedTests
         Assert.Empty(new RecordCreateAction(null!).ValidateParameters(p));
         Assert.Equal((model, "create"), ((string?)p["recordType"], (string?)p["gate"]));
         Assert.Equal(required, string.Join(",", EntityJson.Names(p["required"])));
-        Assert.Equal(unique, string.Join("|", (p["unique"] as JsonArray ?? []).Select(u => string.Join(",", EntityJson.Names(u!["fields"])))));
-        Assert.All((p["unique"] as JsonArray ?? []).Concat(p["deny"] as JsonArray ?? []), rule => Assert.False(string.IsNullOrEmpty((string?)rule!["message"]!["fa"]) || string.IsNullOrEmpty((string?)rule["message"]!["en"])));
+        var rules = (ShippedDefinitions.Payload("model", model)["unique"] as JsonArray ?? []).Concat(p["unique"] as JsonArray ?? []).ToList();   // the model's rules, then the action's
+        Assert.Equal(unique, string.Join("|", rules.Select(u => string.Join(",", EntityJson.Names(u!["fields"])))));
+        Assert.All(rules.Concat(p["deny"] as JsonArray ?? []), rule => Assert.False(string.IsNullOrEmpty((string?)rule!["message"]!["fa"]) || string.IsNullOrEmpty((string?)rule["message"]!["en"])));
     }
 
     [Fact]

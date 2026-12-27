@@ -10,7 +10,7 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "job-plan", "titleField": "title" },
-    "menu": { "in": "sec.cmms", "order": 50, "key": "cmms.jobplan", "title": { "en": "Job Plans", "fa": "برنامه‌های کار" }, "icon": "bi-list-check" },
+    "menu": { "in": "sec.cmms", "order": 50, "key": "cmms.jobplan", "title": { "en": "Job Plans", "fa": "برنامه‌های کار" }, "icon": "bi-list-check", "page": "job-plans" },
     "storage": {
       "adopt": {
         "entity": "JobPlan",
@@ -133,7 +133,7 @@
             "title": { "en": "Edit the job plan", "fa": "ویرایش طرح کار" },
             "permission": "JobPlan.Edit",
             "success": { "en": "The job plan was updated.", "fa": "Job Plan ویرایش شد." },
-            "redirect": "/JobPlan/Details/{jobPlanId}",
+            "redirect": "/p/job-plan-details?id={jobPlanId}",
             "steps": [
               {
                 "as": "plan",
@@ -191,6 +191,68 @@
           { "field": "permit-required" },
           { "field": "loto-required" }
         ]
+      }
+    },
+    "detail": {
+      "job-plan-details": {
+        "description": {
+          "en": "One job plan with its tasks, required skills and materials and their commands (page definition)",
+          "fa": "یک طرح کار با مراحل، مهارت‌ها و مواد لازم و دستورهای آنها (تعریف صفحه)"
+        },
+        "permission": "JobPlan.View",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/job-plan-head",
+              "inputId": "job-plan-record",
+              "bindings": { "record": { "source": "/d/job-plan-head", "idField": "jobPlanId", "id": "{{params.id}}" } },
+              "fields": [
+                { "key": "jobPlanNumber", "label": { "en": "Number", "fa": "شماره" } },
+                "title",
+                "scope",
+                { "key": "estimatedDurationHours", "label": { "en": "Estimated hours", "fa": "ساعت تخمینی" } },
+                { "key": "safetyRequirements", "label": { "en": "Safety requirements", "fa": "الزامات ایمنی" }, "wide": true },
+                "equipmentClass",
+                { "key": "permitRequired", "label": { "en": "Permit required", "fa": "نیازمند مجوز" } },
+                { "key": "lOTORequired", "label": { "en": "LOTO required", "fa": "نیازمند LOTO" } },
+                { "key": "isActive", "type": null }
+              ]
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "href": "/f/job-plan?formMode=edit&jobPlanId={{params.id}}", "text": { "en": "Edit", "fa": "ویرایش" } },
+                { "href": "/f/job-plan-add-task?jobPlanId={{params.id}}", "text": { "en": "Add a task", "fa": "افزودن مرحله" } },
+                { "href": "/f/job-plan-add-skill?jobPlanId={{params.id}}", "text": { "en": "Add a required skill", "fa": "افزودن مهارت" } },
+                { "href": "/f/job-plan-add-material?jobPlanId={{params.id}}", "text": { "en": "Add a required material", "fa": "افزودن ماده" } },
+                { "href": "/p/job-plans", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "tasks", "component": "def:job-plan-tasks", "inputs": { "asked": "?f.jobPlanId=eq:{{params.id|url}}" } },
+            { "id": "skills", "component": "def:job-plan-required-skills", "inputs": { "asked": "?f.jobPlanId=eq:{{params.id|url}}" } },
+            { "id": "materials", "component": "def:job-plan-required-materials", "inputs": { "asked": "?f.jobPlanId=eq:{{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "job-plan-head": {
+            "title": { "en": "Job plan: Job plan", "fa": "طرح کار: Job plan" },
+            "parameters": {
+              "as": {
+                "jobPlanNumber": "job-plan-number",
+                "estimatedDurationHours": "estimated-duration-hours",
+                "safetyRequirements": "safety-requirements",
+                "equipmentClassId": "equipment-class",
+                "permitRequired": "permit-required",
+                "lOTORequired": "loto-required",
+                "isActive": "is-active",
+                "jobPlanId": "id"
+              },
+              "lookups": { "equipmentClass": "equipment-class.Name" },
+              "permission": "JobPlan.View"
+            }
+          }
+        }
       }
     }
   }

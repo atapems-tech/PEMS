@@ -44,7 +44,7 @@
       },
       {
         "slug": "release",
-        "title": { "fa": "Release", "en": "Release" },
+        "title": { "fa": "آزادسازی", "en": "Release" },
         "from": ["awaiting-qc"],
         "to": "released",
         "gate": "approve",

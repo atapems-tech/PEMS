@@ -38,15 +38,15 @@ public sealed class ListsAndFormsShippedTests
             Assert.Contains("'Corrective'", visible); Assert.Contains("'Emergency'", visible); Assert.DoesNotContain("Preventive", visible);
         }
         Assert.Null(Named(form["fields"], "contractorName")["visible"]);
-        Assert.Equal(["display-order", "name"], EntityJson.Names(At("module", "work", "sources/work-order-failure-mode-options-opts/payload/parameters")["order"]));
+        Assert.Equal(["display-order", "name"], EntityJson.Names(ShippedDefinitions.Payload("data-source", "work-order-failure-mode-options-opts")["parameters"]!["order"]));
     }
 
     [Fact]
     public void A_work_order_shows_its_planned_window_in_one_line_and_a_work_request_is_submitted_with_one_click()
     {
-        var head = Objects(ShippedDefinitions.ContainerPayload("screen", "core.work-order-details")).First(o => (string?)o["id"] == "head");
+        var head = Objects(ShippedDefinitions.Payload("page", "work-order-details")).First(o => (string?)o["id"] == "head");
         Assert.Contains("plannedWindow", ((JsonArray)head["inputs"]!["fields"]!).Select(f => (string)f!["key"]!));
-        var submit = Objects(ShippedDefinitions.ContainerPayload("screen", "core.work-request-details")).Single(o => (string?)o["key"] == "submit" && o["url"] is not null);
+        var submit = Objects(ShippedDefinitions.Payload("page", "work-request-details")).Single(o => (string?)o["key"] == "submit" && o["url"] is not null);
         Assert.Equal(("/a/work-request-workflow-action", "post", "{raw.instanceId}", "{id}"),
             ((string)submit["url"]!, (string)submit["method"]!, (string)submit["values"]!["id"]!, (string)submit["values"]!["actionType"]!));
     }
@@ -62,7 +62,7 @@ public sealed class ListsAndFormsShippedTests
             foreach (var link in ((JsonArray)list["inputs"]!["blocks"]!).OfType<JsonObject>().Where(b => ((string?)b["href"])?.StartsWith("/f/", StringComparison.Ordinal) == true))
                 Assert.True(link["permission"] is not null || link["showWhen"] is not null, $"{page}: {link["href"]}");
         }
-        var plan = Objects(ShippedDefinitions.ContainerPayload("screen", "core.contract-details")).Single(o => ((string?)(o["href"] as JsonValue))?.StartsWith("/f/qc-itp-create", StringComparison.Ordinal) == true);
+        var plan = Objects(ShippedDefinitions.Payload("page", "contract-details")).Single(o => ((string?)(o["href"] as JsonValue))?.StartsWith("/f/qc-itp-create", StringComparison.Ordinal) == true);
         Assert.Equal((string)At("model", "quality.itp", "forms/qc-itp-create/payload")["permission"]!, (string)plan["permission"]!);
     }
 
