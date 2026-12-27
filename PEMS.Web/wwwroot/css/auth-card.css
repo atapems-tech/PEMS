@@ -61,10 +61,6 @@
     -webkit-backdrop-filter: blur(24px);
 }
 
-.auth-card-login::before {
-    display: none !important;
-}
-
 /* What the wide card gives the library components on it (the page itself is a definition, SCRUM-1370) */
 .auth-card-login h2 {
     font-size: 23px;
