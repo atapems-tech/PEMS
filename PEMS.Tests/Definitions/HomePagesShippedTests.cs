@@ -17,10 +17,24 @@ public sealed class HomePagesShippedTests
     [InlineData("quick-setup")]
     [InlineData("my-work")]
     [InlineData("notifications")]
-    [InlineData("my-profile")]
     public void The_screen_runs_no_operation(string screen)
     {
         var text = File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "screen", "core", $"core.{screen}.json"));
+
+        Assert.DoesNotContain("\"operation\"", text);
+        Assert.DoesNotContain("\"operation-options\"", text);
+        Assert.DoesNotContain("\"operation.invoke\"", text);
+    }
+
+    /// <summary>The profile stands in the model of the users, beside pages that do run operations: its own parts are read.</summary>
+    [Theory]
+    [InlineData("page", "my-profile")]
+    [InlineData("form", "my-profile-photo")]
+    [InlineData("data-source", "my-profile")]
+    [InlineData("action", "profile-signature-save")]
+    public void The_profile_runs_no_operation(string kind, string key)
+    {
+        var text = ShippedDefinitions.Text(kind, key);
 
         Assert.DoesNotContain("\"operation\"", text);
         Assert.DoesNotContain("\"operation-options\"", text);

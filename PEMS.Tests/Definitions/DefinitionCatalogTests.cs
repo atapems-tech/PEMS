@@ -186,12 +186,18 @@ public sealed class DefinitionCatalogTests
 
         // the designer operations change the sections themselves; everything else of the container stays
         var before = await r.PublishedAsync("screen", "desk.board");
-        var set = await r.Designer.SetValueAsync(stored, "/screen/replaces", """["old-board"]""", User);
+        var set = await r.Designer.SetValueAsync(stored, "/screen/purpose", "\"custom\"", User);
         Assert.True(set.Success, set.Error);
         var draft = (await world.New().DraftAsync("screen", "desk.board"))!;
-        Assert.Equal("""["old-board"]""", draft["screen"]!["replaces"]!.ToJsonString());
+        Assert.Equal("custom", (string)draft["screen"]!["purpose"]!);
         Assert.True(JsonNode.DeepEquals(before["pages"], draft["pages"]));
         Assert.True(JsonNode.DeepEquals(before["forms"], draft["forms"]));
+
+        // what a published screen replaces is a basic of the engines: it is read, and a change of it is refused with the reason
+        var refused = await world.New().Designer.SetValueAsync(stored, "/screen/replaces", """["old-board"]""", User);
+        Assert.False(refused.Success);
+        Assert.Contains("This part cannot be changed: ", refused.Error);
+        draft["screen"]!["replaces"] = new JsonArray("old-board");
         Assert.Equal(new[] { ("screen", "desk.old-board"), ("page", "old-board") }, DefinitionSections.Replaced("screen", "desk.board", draft));
 
         // SCRUM-88: a flow is opened with all its sections by the name of the workflow it holds
@@ -199,7 +205,7 @@ public sealed class DefinitionCatalogTests
         Assert.Equal(("flow", null), (flow!.Row.Kind, flow.Held));
 
         // a reference that names nothing is refused with the plain name
-        var none = await world.New().Designer.SetValueAsync("core:screen:desk.none@stored", "/screen/replaces", "[]", User);
+        var none = await world.New().Designer.SetValueAsync("core:screen:desk.none@stored", "/screen/purpose", "\"custom\"", User);
         Assert.False(none.Success);
         Assert.Contains("screen/desk.none", none.Error);
     }

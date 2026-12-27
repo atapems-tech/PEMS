@@ -76,7 +76,7 @@ public sealed class ContentBlocksTests
     [InlineData("fa")]
     public void The_work_center_guide_shows_each_body_after_its_heading_and_then_its_links(string culture)
     {
-        var blocks = Assert.Single(Shipped(), s => s.FileName == "core.production-work-center-help.json").Blocks;
+        var blocks = Assert.Single(Shipped(), s => s.FileName == "production.work-center.json").Blocks;
         var options = new JsonObject { ["blocks"] = blocks.DeepClone() }.Deserialize<ContentBlocksOptions>(PEMS.UI.Abstractions.PemsJson.Options)!;
         Assert.Equal(new[] { "heading", "text", "heading", "text", "heading", "text", "link", "link" }, options.Blocks.Select(b => b.Type).ToArray());
 
