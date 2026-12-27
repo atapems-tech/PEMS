@@ -17,6 +17,12 @@ public static class ShippedDefinitions
     /// <summary>The source package (PEMS.Persistence/Definitions/System of the repository); the copy next to the tests (definitions-system) when no repository is found.</summary>
     public static string Folder { get; } = Locate();
 
+    /// <summary>As at every start of the program: the pieces the modules share are known before a test reads a container.</summary>
+#pragma warning disable CA2255   // the test run is the application here
+    [System.Runtime.CompilerServices.ModuleInitializer]
+#pragma warning restore CA2255
+    internal static void ShipPieces() => ShippedDefinitionFiles.Pieces(Folder).Ship();
+
     /// <summary>The copy of the package the build puts next to the tests (definitions-system), what the seeder reads at start.</summary>
     public static string Copy => Path.Combine(AppContext.BaseDirectory, SystemDefinitionSeeder.FolderName);
 

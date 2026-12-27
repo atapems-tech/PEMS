@@ -120,6 +120,10 @@ public static partial class DefinitionSections
         _ => false,
     };
 
+    /// <summary>The sections with the shared pieces filled in and the parts, the steps and the grants that are written short in full.</summary>
+    private static JsonObject WrittenOut(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
+        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules))))));
+
     /// <summary>
     /// Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order. The payloads are not
     /// checked here; the loader runs the old kind's check on each (<see cref="SectionedDefinition.Pointer"/> says where).
@@ -133,9 +137,7 @@ public static partial class DefinitionSections
         if (!IsContainerKind(kind))
             { problems.Add(new("", "unknown-kind", "Def_Err_Type", $"'{kind}' is not a container kind (model, flow, screen, module)."));
                 return new(kind, key, found, problems); }
-        // the parts, the steps and the grants that are written short
-        payload = OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)));
-        payload = GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(payload)));
+        payload = WrittenOut(payload, problems, modules);
         foreach (var (name, _) in payload)
             if (name != "$schema" && !Sections[kind].Contains(name))
                 problems.Add(new("/" + name, "unknown-section", "Def_Err_UnknownProperty", $"'{name}' is not a section of a {kind}."));

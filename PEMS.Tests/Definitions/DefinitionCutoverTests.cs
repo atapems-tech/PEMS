@@ -59,7 +59,7 @@ public sealed class DefinitionCutoverTests
         // SCRUM-1245 moved the layouts into code (RegisteredDefinitions); these tests ship, customise and upgrade a layout, so the registered layouts join the package here, as files did
         public IReadOnlyList<ShippedDefinition> PackageItems() =>
         [
-            .. SystemDefinitionSeeder.LoadPackage(Kinds, new DefinitionLimits(), Package),
+            .. SystemDefinitionSeeder.LoadContainers(Package),
             .. RegisteredDefinitions.All.Where(e => e.Kind == "layout").Select(e => new ShippedDefinition(e.Kind, e.Key, RegisteredDefinitions.AppKey, e.TitleJson, e.DescriptionJson, e.PayloadJson)),
         ];
     }

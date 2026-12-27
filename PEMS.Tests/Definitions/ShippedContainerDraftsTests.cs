@@ -461,9 +461,9 @@ public sealed class ShippedContainerDraftsTests(ShippedPackageWorld world) : ICl
         // a model whose forms post to conventional actions: the smoke check asks the same references again once it is published
         var e = world.NewEditor();
         var (id, revision) = await ShippedPackageWorld.OpenAsync(e, "model", "erm.appetite");
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>()).Build();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["Definitions:SmokeTimeoutMs"] = "60000" }).Build();   // what is checked, not how fast this machine is
         var result = await new DefinitionPublishGuard(e.Definitions, e.Impact, configuration, NullLogger<DefinitionPublishGuard>.Instance).PublishAsync(id, revision, ShippedPackageWorld.User, acknowledge: false);
-        Assert.Equal(PublishStages.Published, result.Stage);
+        Assert.True(result.Stage == PublishStages.Published, $"{result.Stage}: {result.Reason}");
         Assert.NotNull(await e.Store.GetPublishedAsync("model", "erm.appetite"));
 
         // the workbench: the author of a change to a protected member waits, a change of another member of the container does not

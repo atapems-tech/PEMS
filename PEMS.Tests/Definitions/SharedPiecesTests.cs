@@ -85,6 +85,16 @@ public class SharedPiecesTests
     }
 
     [Fact]
+    public void The_own_document_of_a_stored_model_has_its_pieces_filled_in()
+    {
+        var flat = O(DefinitionSections.FlatOf("model", "pieces.flat", """
+            { "model": { "module": "pieces", "slug": "flat" }, "shared": { "who": { "everyone": [ "read" ], "gates": { "create": { "permission": "Shop.Edit" } } } },
+              "fields": [ { "slug": "name", "type": "text" } ], "access": { "use": "who" } }
+            """)!);
+        Assert.Equal("Shop.Edit", (string?)flat["gates"]?["create"]?["permission"]);   // the check of a flow asks the model for its gates
+    }
+
+    [Fact]
     public void A_container_without_shared_words_is_left_as_it_is()
     {
         var payload = O("""{ "a": { "each": { "model": "m.x" }, "part": "one" } }""");
