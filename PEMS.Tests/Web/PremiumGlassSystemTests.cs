@@ -14,17 +14,7 @@ public class PremiumGlassSystemTests
 {
     private static string Root() => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", ".."));
     private static string Here([CallerFilePath] string p = "") => p;
-    private static string Web(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root(), "PEMS.Web" }.Concat(parts).ToArray()));
     private static string Ui(params string[] parts) => File.ReadAllText(Path.Combine(new[] { Root(), "PEMS.UI" }.Concat(parts).ToArray()));   // shared partials moved to PEMS.UI (SCRUM-29)
-
-    [Fact]
-    public void Layout_LoadsGlassLayer_AfterSiteCss()
-    {
-        var layout = Web("Views", "Shared", "_Layout.cshtml");
-        var site = layout.IndexOf("~/css/site.css", StringComparison.Ordinal);
-        var glass = layout.IndexOf("~/css/pems-glass.css", StringComparison.Ordinal);
-        Assert.True(site >= 0 && glass > site, "pems-glass.css must load after site.css so its overrides can extend the base tokens");
-    }
 
     [Fact]
     public void TurquoiseTheme_BackgroundIsVeryDark_InkTealBase()
@@ -48,73 +38,33 @@ public class PremiumGlassSystemTests
     }
 
     [Fact]
-    public void GlassCss_DefinesPersianGeometry_AndGlassPrimitives()
+    public void Turquoise_ActiveMenuEntry_HasAThinEdge_NotASolidFill()
     {
-        var css = StyleSheets.Text("pems-glass.css");
-        Assert.Contains("--pems-pattern-fine", css);
-        Assert.Contains("--pems-pattern-hero", css);
-        Assert.Contains(".pems-glass {", css);
-        Assert.Contains("backdrop-filter", css);
-    }
-
-    [Fact]
-    public void GlassCss_TurquoiseSidebarActiveState_UsesThinEdge_NotSolidFill()
-    {
-        var css = StyleSheets.Text("pems-glass.css");
-        // طبق بند ۳۱/۳۲ سند («فیروزه هرگز نباید غالب باشد»): وضعیت فعال باید لبه‌ی نازک +
-        // درخشش محدود باشد - نه یک background: var(--pems-turquoise) تمام‌سطح.
-        var activeRuleStart = css.IndexOf("[data-theme=\"turquoise\"] .pems-sidebar .nav-link.active {", StringComparison.Ordinal);
-        Assert.True(activeRuleStart >= 0);
-        var activeRuleEnd = css.IndexOf('}', activeRuleStart);
-        var rule = css.Substring(activeRuleStart, activeRuleEnd - activeRuleStart);
+        var rule = StyleSheets.Rule(StyleSheets.Main, "[data-theme=\"turquoise\"] .pems-sidebar .nav-link.active");
         Assert.DoesNotContain("background: var(--pems-turquoise)", rule);
-        Assert.Contains("border-inline-start-color: var(--pems-turquoise)", rule);   // SCRUM-541: logical start edge
+        Assert.Contains("border-inline-start-color: var(--pems-turquoise)", rule);
     }
 
     [Fact]
-    public void GlassCss_TablesStayOpaque_NotGlass()
+    public void Turquoise_TablesStayOpaque_NotGlass()
     {
-        var css = StyleSheets.Text("pems-glass.css");
-        // طبق بند ۸/۱۸ سند: جدول‌های متراکم عمداً Opaque می‌مانند، نه شیشه‌ای
-        var tableRuleStart = css.IndexOf("[data-theme=\"turquoise\"] .table {", StringComparison.Ordinal);
-        Assert.True(tableRuleStart >= 0);
-        var tableRuleEnd = css.IndexOf('}', tableRuleStart);
-        var rule = css.Substring(tableRuleStart, tableRuleEnd - tableRuleStart);
+        var rule = StyleSheets.Rule(StyleSheets.Main, "[data-theme=\"turquoise\"] .table");
         Assert.Contains("var(--pems-elev-1)", rule);
         Assert.DoesNotContain("backdrop-filter", rule);
     }
 
     [Fact]
-    public void GlassCss_RespectsReducedMotion()
+    public void TheSheets_RespectReducedMotion_AndShowTheKeyboardFocus()
     {
-        var css = StyleSheets.Text("pems-glass.css");
+        var css = StyleSheets.Main;
         Assert.Contains("prefers-reduced-motion: reduce", css);
         Assert.Contains("animation: none !important;", css);
-    }
-
-    [Fact]
-    public void GlassCss_HasVisibleFocusRing_ForKeyboardNavigation()
-    {
-        var css = StyleSheets.Text("pems-glass.css");
-        Assert.Contains(":focus-visible", css);
-        Assert.Contains("outline-offset: 2px", css);
-    }
-
-    [Fact]
-    public void AuthLayout_LoadsGlassSystem_ForLoginShowcase()
-    {
-        var authLayout = Web("Views", "Shared", "_AuthLayout.cshtml");
-        Assert.Contains("~/css/site.css", authLayout);
-        Assert.Contains("~/css/pems-glass.css", authLayout);
+        Assert.Contains("outline-offset: 2px", StyleSheets.Rule(css, "a:focus-visible"));
     }
 
     [Fact]
     public void AuthCss_TurquoiseLoginCard_UsesGlassTokens()
     {
-        var css = StyleSheets.Text("auth.css");
-        var idx = css.IndexOf("[data-theme=\"turquoise\"] .auth-card {", StringComparison.Ordinal);
-        Assert.True(idx >= 0);
-        var end = css.IndexOf('}', idx);
-        Assert.Contains("var(--pems-glass-bg-strong", css.Substring(idx, end - idx));
+        Assert.Contains("var(--pems-glass-bg-strong", StyleSheets.Rule(StyleSheets.SignIn, "[data-theme=\"turquoise\"] .auth-card"));
     }
 }

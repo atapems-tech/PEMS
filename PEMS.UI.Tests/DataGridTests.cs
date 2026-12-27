@@ -174,10 +174,10 @@ public sealed class DataGridTests
         Assert.Contains("fitViewport: cfg.fit === 'viewport'", js);
         // no screen or id exceptions in the shared script and sheet (G-05..G-08)
         foreach (var exception in new[] { "root.id === 'equipments'", "equipment-discipline-counts", "#eng-doc-op-summary", "querySelector('#nav')", "#actions:not", "'جدید'" }) Assert.DoesNotContain(exception, js);
-        var css = StyleSheets.Text("pems-grid.css");
+        var css = StyleSheets.Grid;
         Assert.DoesNotContain("#nav", css);
         Assert.Contains("[data-pems-variant=\"strip\"]", css);
-        Assert.Contains(".pems-grid[data-pems-variant=\"minimal\"] .pems-grid__hcell { color: var(--grid-muted); font-size: .78rem; text-transform: uppercase; }", css);
+        Assert.Contains("color: var(--grid-muted); font-size: .78rem; text-transform: uppercase;", StyleSheets.Rule(css, ".pems-grid[data-pems-variant=\"minimal\"] .pems-grid__hcell"));
         Assert.Contains(".pems-grid[data-pems-variant=\"facets\"] .pems-grid__cell", css);
         Assert.DoesNotContain(".pems-grid__summary-dock .pems-grid__cell:hover", css);
     }
@@ -284,10 +284,10 @@ public sealed class DataGridTests
         }
         foreach (var feature in new[] { "RequestVerificationToken", "allMatching", "viewsKey", "localStorage", "OVERSCAN", "pageSize" }) Assert.Contains(feature, js);
         foreach (var regression in new[] { "dg-menu-group", "logicalPage", "summary, details" }) Assert.Contains(regression, js);
-        var css = StyleSheets.Text("pems-grid.css");
+        var css = StyleSheets.Grid;
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)\s*:|(?<![\w-])(left|right)\s*:", css);
         Assert.DoesNotMatch("#[0-9a-fA-F]{3,8}\\b", css);   // theme tokens only
-        Assert.DoesNotContain(".pems-grid--single-row .pems-grid__scroller {\r\n    overflow: visible", css);
+        Assert.DoesNotContain(".pems-grid--single-row .pems-grid__scroller {\n    overflow: visible", css);
         Assert.Contains("overflow-x: auto !important", css);
     }
 
@@ -423,7 +423,7 @@ public sealed class DataGridTests
         Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\"><i class=\"bi bi-chevron-double-right\"", templates);
         Assert.Contains("class=\"pems-grid__rows\" role=\"rowgroup\"", templates);
 
-        var css = StyleSheets.Text("pems-grid.css");
+        var css = StyleSheets.Grid;
         Assert.DoesNotContain("var(--pems-border)", css);
         Assert.DoesNotContain("var(--pems-hover", css);
         Assert.Contains("[dir=\"rtl\"] .pems-grid__pg-btn > i", css);

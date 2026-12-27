@@ -72,7 +72,7 @@ public class LoginPageLocalizationTests
     {
         var login = Read(LoginPage);
         var layout = Read(AuthLayout);
-        var css = StyleSheets.Text("auth.css");
+        var css = StyleSheets.SignIn;
         var icon = Path.Combine(Web(), "wwwroot", "images", "pems-icon-512.png");
 
         Assert.Contains("\"frame\": \"showcase\"", login);

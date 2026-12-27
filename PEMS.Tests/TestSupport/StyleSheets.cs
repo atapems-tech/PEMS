@@ -3,48 +3,53 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Tests.TestSupport;
 
-/// <summary>The style sheets as the layouts load them, for the tests that hold a rule of a sheet whichever of its parts keeps it (SCRUM-1473).</summary>
+/// <summary>The style sheets as the layouts load them, without comments. A test asks for the rule of a selector, not for the sheet that holds it.</summary>
 public static class StyleSheets
 {
     private static string Here([CallerFilePath] string path = "") => path;
     private static readonly string Root = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", ".."));
     private static readonly Regex Link = new(@"href=""~/(?<place>css|_content/PEMS\.UI)/(?<name>[\w.-]+)\.css""");
-    private static readonly Regex OwnColours = new(@"/\* Colours of this sheet[^*]*\*/\s*:root \{(?<body>[^}]*)\}");
     private static readonly Regex Colour = new(@"(?<name>--[\w-]+):\s*(?<value>[^;]+);");
 
     /// <summary>The layout of every page of the program.</summary>
-    public static string Layout => LayoutText("_Layout.cshtml");
+    public static string Layout => LayoutText("_Layout");
 
-    private static string LayoutText(string layout) => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", layout));
+    /// <summary>Every sheet of the program's pages, in the order its layout loads them.</summary>
+    public static string Main => Loaded("_Layout");
 
-    /// <summary>A sheet and its parts as one text in the order a layout loads them: <c>admin.css</c> gives admin.css and admin-cards.css.</summary>
-    public static string Text(string sheet)
+    /// <summary>Every sheet of the sign-in frame.</summary>
+    public static string SignIn => Loaded("_AuthLayout");
+
+    /// <summary>Sheets of the component library as one text.</summary>
+    public static string Text(params string[] sheets) => string.Join('\n', sheets.Select(s => Read(Path.Combine(Root, "PEMS.UI", "wwwroot", s))));
+
+    /// <summary>The sheets of the data grid.</summary>
+    public static string Grid => Text("pems-grid.css", "pems-grid-toolbar.css", "pems-grid-strips.css", "pems-grid-cells.css");
+
+    /// <summary>The declarations a sheet text gives this very selector, alone or in a list, of all its rules, white space made one blank.</summary>
+    public static string Rule(string css, string selector)
+        => string.Join(' ', Rules(css).Where(r => r.Selector == selector).Select(r => r.Body));
+
+    /// <summary>Every selector of a sheet text with the declarations of its rule.</summary>
+    public static IEnumerable<(string Selector, string Body)> Rules(string css)
+        => Regex.Matches(css, @"(?<selectors>[^{};]+)\{(?<body>[^{}]*)\}").SelectMany(m => Regex.Split(OneBlank(m.Groups["selectors"].Value), @",\s*(?![^(]*\))")
+            .Select(s => (s, OneBlank(m.Groups["body"].Value))));
+
+    /// <summary>The text with the colours of palette-tokens.css written as values (six digits), for the tests that compute with colours.</summary>
+    public static string WithColours(string css)
     {
-        var name = Path.GetFileNameWithoutExtension(sheet);
-        foreach (var layout in new[] { "_Layout.cshtml", "_AuthLayout.cshtml" })
-        {
-            var parts = Link.Matches(LayoutText(layout))
-                .Where(m => m.Groups["name"].Value == name || m.Groups["name"].Value.StartsWith(name + "-", StringComparison.Ordinal)).ToList();
-            if (parts.Count > 0) return string.Join('\n', parts.Select(m => File.ReadAllText(FileOf(m))));
-        }
-        throw new FileNotFoundException("No layout loads the style sheet " + sheet);
-    }
-
-    /// <summary>
-    /// The same text with the colours named by their use written as values (six digits), for the tests that compute with colours: those of
-    /// palette-tokens.css and those at the head of a sheet. The tokens that change with the theme stay names.
-    /// </summary>
-    public static string WithColours(string sheet)
-    {
-        var css = Text(sheet);
-        var named = string.Concat(OwnColours.Matches(css).Select(m => m.Groups["body"].Value));
-        var colours = Colour.Matches(File.ReadAllText(Path.Combine(Root, "PEMS.UI", "wwwroot", "palette-tokens.css")) + named)
+        var colours = Colour.Matches(Text("palette-tokens.css"))
             .ToDictionary(m => m.Groups["name"].Value, m => Regex.Replace(m.Groups["value"].Value, "^#(.)(.)(.)$", "#$1$1$2$2$3$3"));
-        return Regex.Replace(OwnColours.Replace(css, ""), @"var\((?<name>--[\w-]+)\)", m => colours.GetValueOrDefault(m.Groups["name"].Value, m.Value));
+        return Regex.Replace(css, @"var\((?<name>--[\w-]+)\)", m => colours.GetValueOrDefault(m.Groups["name"].Value, m.Value));
     }
 
-    private static string FileOf(Match link)
-        => link.Groups["place"].Value == "css"
-            ? Path.Combine(Root, "PEMS.Web", "wwwroot", "css", link.Groups["name"].Value + ".css")
-            : Path.Combine(Root, "PEMS.UI", "wwwroot", link.Groups["name"].Value + ".css");
+    private static string LayoutText(string layout) => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", layout + ".cshtml"));
+
+    private static string Loaded(string layout) => string.Join('\n', Link.Matches(LayoutText(layout)).Select(m => m.Groups["place"].Value == "css"
+        ? Read(Path.Combine(Root, "PEMS.Web", "wwwroot", "css", m.Groups["name"].Value + ".css"))
+        : Text(m.Groups["name"].Value + ".css")));
+
+    private static string Read(string file) => Regex.Replace(File.ReadAllText(file).Replace("\r\n", "\n"), @"/\*.*?\*/", "", RegexOptions.Singleline);
+
+    private static string OneBlank(string text) => Regex.Replace(text, @"\s+", " ").Trim();
 }

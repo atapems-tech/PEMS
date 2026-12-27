@@ -130,10 +130,9 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
     [
         "/lib/bootstrap/dist/css/bootstrap{dir}.min.css", "/lib/bootstrap-icons/bootstrap-icons.min.css",
         "/_content/PEMS.UI/tokens.css", "/_content/PEMS.UI/palette-tokens.css",
-        "/_content/PEMS.UI/pems-ui.css", "/_content/PEMS.UI/pems-ui-minimal.css",
-        "/_content/PEMS.UI/pems-ui-detail.css", "/_content/PEMS.UI/pems-ui-floating.css",
-        "/css/site.css", "/css/site-sidebar.css", "/css/site-content.css", "/css/admin.css", "/css/admin-cards.css",
-        "/css/pems-workspace.css", "/css/pems-themes.css", "/_content/PEMS.UI/pems-select.css",
+        "/_content/PEMS.UI/pems-page.css", "/_content/PEMS.UI/pems-ui.css", "/_content/PEMS.UI/pems-files.css",
+        "/_content/PEMS.UI/pems-navigation.css", "/_content/PEMS.UI/pems-record.css", "/_content/PEMS.UI/pems-shell.css",
+        "/_content/PEMS.UI/pems-bootstrap.css", "/_content/PEMS.UI/pems-cards.css", "/_content/PEMS.UI/pems-select.css",
     ];
 
     /// <summary>The preview document: toggles on top, the other screens of the same drafts under them, the rendered page below, what was wrong with the

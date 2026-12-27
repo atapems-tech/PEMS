@@ -66,12 +66,11 @@ public class SkeletonComponentTests
     }
 
     [Fact]
-    public void Styles_LiveInTheComponentFile_AndTheOldCopyIsGone()
+    public void Styles_LiveInTheComponentFile()
     {
         var ui = StyleSheets.Text("pems-ui.css");
         Assert.Contains(".pems-skeleton__row {", ui);
-        Assert.Contains("prefers-reduced-motion: no-preference) { .pems-skeleton__line", ui);
-        Assert.DoesNotContain(".pems-skeleton", StyleSheets.Text("pems-glass.css"));
+        Assert.Matches(@"prefers-reduced-motion: no-preference\)\s*\{\s*\.pems-skeleton__line", ui);
     }
 
     [Fact]
