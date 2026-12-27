@@ -58,13 +58,15 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
         if (root is null) return [];
         if (package.PlatformOf(key) is { } shipped) return ReadOnlyParts.Changed(Kind, shipped, root, platform: true);
         if (root[FixedModels.Property] is not null)
-            return [new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.",
-                "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.")];
+        {
+            var refusalFa = "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.";
+            return [new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.", refusalFa)];
+        }
         if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt
             || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return [];
         var names = string.Join(", ", foreign);
-        return [new("/adopt", "owned-table", "Def_Err_Type", $"These tables belong to a model with fixed access: {names}.",
-            $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.")];
+        var messageFa = $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.";
+        return [new("/adopt", "owned-table", "Def_Err_Type", $"These tables belong to a model with fixed access: {names}.", messageFa)];
     }
 }
 
