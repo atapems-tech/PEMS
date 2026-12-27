@@ -45,12 +45,16 @@ public static partial class LostParts
             var filled = fields.Where(IsFilled).ToList();
             if (filled.Count == 0 || await ReadAsync(root, async k => own.GetValueOrDefault(k) ?? await served("action", k)) is not { } read) continue;
             foreach (var name in filled.Select(f => Str(f[Name])!).Where(n => !read.Contains(n) && !Steers(n, root, fields)))
-                found.Add(new(d.Kind, d.Key, name, new(d.At("/fields/" + fields.FindIndex(f => Str(f[Name]) == name)), "unread-field",
-                    "Def_Err_UnknownField", $"No step of the action of the form '{d.Key}' reads the field '{name}': what is typed there "
-                    + "would be lost. Add it to the step that saves.",
-                    $"هیچ گامی از کنشِ فرم «{d.Key}» فیلد «{name}» را نمی‌خواند؛ آنچه در آن نوشته شود از دست می‌رود. آن را به گام ذخیره بیفزایید.")));
+                found.Add(new(d.Kind, d.Key, name, Unread(d, name, fields.FindIndex(f => Str(f[Name]) == name))));
         }
         return found;
+    }
+
+    private static DefinitionFieldError Unread(SectionedDefinition form, string field, int at)
+    {
+        var message = $"No step of the action of the form '{form.Key}' reads the field '{field}', so what is typed there is lost. Add it to a saving step.";
+        var messageFa = $"هیچ گامی از کنشِ فرم «{form.Key}» فیلد «{field}» را نمی‌خواند؛ آنچه در آن نوشته شود از دست می‌رود. آن را به گام ذخیره بیفزایید.";
+        return new(form.At($"/fields/{at}"), "unread-field", "Def_Err_UnknownField", message, messageFa);
     }
 
     // a field the user fills in; a required box is a confirmation, and the form itself reads it
@@ -117,10 +121,12 @@ public static partial class LostParts
         if (layout is null || root["regions"] is not JsonObject filled) yield break;
         var regions = RegionsOf(JsonNode.Parse(layout)).ToHashSet(StringComparer.Ordinal);
         foreach (var name in filled.Where(r => !regions.Contains(r.Key) && r.Value is JsonArray { Count: > 0 }).Select(r => r.Key))
-            yield return new(page.Kind, page.Key, name, new(page.At("/regions/" + DefinitionSections.Escape(name)), "unknown-region",
-                "Def_Err_UnknownField",
-                $"The layout '{Str(root["layout"])}' has no region '{name}', so the parts in it are not shown. Its regions: {string.Join(", ", regions)}.",
-                $"چیدمان «{Str(root["layout"])}» ناحیه‌ی «{name}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {string.Join("، ", regions)}."));
+        {
+            var message = $"The layout '{Str(root["layout"])}' has no region '{name}', so its parts are not shown. The layout has: {string.Join(", ", regions)}.";
+            var messageFa = $"چیدمان «{Str(root["layout"])}» ناحیه‌ی «{name}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {string.Join("، ", regions)}.";
+            yield return new(page.Kind, page.Key, name,
+                new(page.At("/regions/" + DefinitionSections.Escape(name)), "unknown-region", "Def_Err_UnknownField", message, messageFa));
+        }
     }
 
     private static IEnumerable<string> RegionsOf(JsonNode? node) => node switch
