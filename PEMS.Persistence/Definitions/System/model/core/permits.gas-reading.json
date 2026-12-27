@@ -21,7 +21,14 @@
       { "slug": "parameter", "title": { "fa": "پارامتر", "en": "Parameter" }, "required": true },
       { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "required": true },
       { "slug": "unit", "required": true },
-      { "slug": "result" }
+      {
+        "slug": "result",
+        "choices": [
+          { "slug": "pass", "value": "Pass", "title": { "fa": "قبول", "en": "Pass" } },
+          { "slug": "fail", "value": "Fail", "title": { "fa": "رد", "en": "Fail" } },
+          { "slug": "unknown", "value": "Unknown", "title": { "fa": "نامشخص", "en": "Unknown" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

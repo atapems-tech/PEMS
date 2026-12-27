@@ -10,6 +10,21 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "output", "titleField": "quantity" },
+    "shared": {
+      "output": {
+        "gate": "create",
+        "map": {
+          "productionRunId": "run",
+          "materialItemId": "material",
+          "batchId": "batch",
+          "quantity": "quantity",
+          "uomId": "uom",
+          "outputClassification": "classification",
+          "notes": "notes",
+          "employeeId": "employee"
+        }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "ProductionOutput",
@@ -40,7 +55,15 @@
       },
       { "slug": "batch", "type": "lookup", "title": { "fa": "بچ", "en": "Batch" }, "target": "production.batch", "required": true },
       { "slug": "quantity", "type": "decimal", "required": true },
-      { "slug": "classification", "maxLength": 50, "formula": "isEmpty(trim(coalesce(values.classification, ''))) ? 'Primary' : values.classification" },
+      {
+        "slug": "classification",
+        "choices": [
+          { "slug": "primary", "value": "Primary", "title": { "en": "Primary", "fa": "اصلی" } },
+          { "slug": "by-product", "value": "ByProduct", "title": { "en": "By-product", "fa": "محصول فرعی" } }
+        ],
+        "maxLength": 50,
+        "formula": "isEmpty(trim(coalesce(values.classification, ''))) ? 'Primary' : values.classification"
+      },
       { "slug": "inventory-transaction", "type": "number", "title": { "fa": "تراکنش موجودی", "en": "Stock transaction" } },
       { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       {
@@ -62,7 +85,7 @@
           "message": { "fa": "مقدار تولیدی باید بزرگ‌تر از صفر باشد.", "en": "The produced quantity must be greater than zero." }
         },
         {
-          "when": "values.classification != 'Primary' and values.classification != 'ByProduct'",
+          "when": "not (values.classification in choices['production.output.classification'])",
           "field": "classification",
           "message": { "fa": "دسته‌بندی خروجی نامعتبر است.", "en": "The output classification is not valid." }
         },
@@ -95,30 +118,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "Production.View" },
-          { "permission": "Production.Create" },
-          { "permission": "Production.Edit" },
-          { "permission": "Production.Approve" },
-          { "permission": "Production.Hold" },
-          { "permission": "Production.ReleaseHold" },
-          { "permission": "Production.Delete" }
-        ]
-      },
-      "gates": {
-        "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      }
-    },
+    "access": { "use": "production.access" },
     "list": {
       "production-run-outputs": {
         "title": { "en": "Outputs", "fa": "خروجی‌ها" },
@@ -205,38 +205,14 @@
               "as": "added",
               "handler": "record.create",
               "when": "not isEmpty(values.productionBatchId)",
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "productionRunId": "run",
-                  "materialItemId": "material",
-                  "batchId": "batch",
-                  "quantity": "quantity",
-                  "uomId": "uom",
-                  "outputClassification": "classification",
-                  "notes": "notes",
-                  "employeeId": "employee"
-                }
-              },
+              "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "field:productionBatchId" }
             },
             {
               "as": "first",
               "handler": "record.create",
               "when": "isEmpty(values.productionBatchId)",
-              "parameters": {
-                "gate": "create",
-                "map": {
-                  "productionRunId": "run",
-                  "materialItemId": "material",
-                  "batchId": "batch",
-                  "quantity": "quantity",
-                  "uomId": "uom",
-                  "outputClassification": "classification",
-                  "notes": "notes",
-                  "employeeId": "employee"
-                }
-              },
+              "parameters": { "use": "output" },
               "values": { "id": "literal:", "employeeId": "context:employeeId", "batchId": "step:made.id" }
             },
             {
@@ -260,14 +236,7 @@
         "columns": 1,
         "fields": [
           { "name": "productionRunId", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-          {
-            "name": "materialItemId",
-            "kind": "select",
-            "label": { "en": "Material", "fa": "ماده" },
-            "required": true,
-            "optionsFrom": "production-materials",
-            "searched": true
-          },
+          { "use": "production.material-choice" },
           { "name": "productionBatchId", "kind": "number", "label": { "en": "Existing batch id (empty = new batch)", "fa": "شناسه‌ی بچ موجود (خالی = بچ جدید)" } },
           "quantity",
           { "field": "uom", "optionsFrom": "production-uoms" },

@@ -10,6 +10,36 @@
   },
   "payload": {
     "model": { "module": "quality", "slug": "ncr", "titleField": "ncr-number", "workflow": "ncr" },
+    "shared": {
+      "names": {
+        "ncrNumber": "ncr-number",
+        "discipline": "disciplineName",
+        "equipment": "equipmentName",
+        "severity": "severityName",
+        "status": "statusName",
+        "disposition": "dispositionName",
+        "raisedDate": "raised-date",
+        "closedDate": "closed-date"
+      },
+      "fields": ["ncr-number", "discipline", "equipment", "severity", "status", "disposition", "raised-date", "closed-date"],
+      "lookups": [
+        { "name": "disciplineName", "field": "discipline", "label": "name" },
+        { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+        { "name": "severityName", "field": "severity" },
+        { "name": "statusName", "field": "status" },
+        { "name": "dispositionName", "field": "disposition" }
+      ],
+      "columns": [
+        { "key": "ncrNumber", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
+        { "key": "discipline", "width": 160 },
+        { "key": "equipment", "width": 150 },
+        { "key": "severity", "width": 100 },
+        { "key": "status" },
+        { "key": "disposition", "header": { "en": "Disposition", "fa": "تعیین تکلیف" } },
+        { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
+        { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "NonConformanceReport",
@@ -124,16 +154,7 @@
       "qc-ncrs": {
         "title": { "en": "Non-conformance reports", "fa": "گزارش‌های عدم انطباق" },
         "permission": "Inspection.View",
-        "columns": [
-          { "key": "ncrNumber", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
-          { "key": "discipline", "width": 160 },
-          { "key": "equipment", "width": 150 },
-          { "key": "severity", "width": 100 },
-          { "key": "status" },
-          { "key": "disposition", "header": { "en": "Disposition", "fa": "تعیین تکلیف" } },
-          { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
-          { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
-        ],
+        "columns": { "use": "columns" },
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
         "buttonsWidth": 100,
@@ -142,26 +163,11 @@
           "key": "qc-ncr-list",
           "description": { "fa": "گزارش‌های فعال، تازه‌ترین اول.", "en": "The active reports, newest first." },
           "permission": "Inspection.View",
-          "fields": ["ncr-number", "discipline", "equipment", "severity", "status", "disposition", "raised-date", "closed-date"],
+          "fields": { "use": "fields" },
           "where": { "is-active": true },
           "sort": ["-raised-date"],
-          "lookups": [
-            { "name": "disciplineName", "field": "discipline", "label": "name" },
-            { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-            { "name": "severityName", "field": "severity" },
-            { "name": "statusName", "field": "status" },
-            { "name": "dispositionName", "field": "disposition" }
-          ],
-          "as": {
-            "ncrNumber": "ncr-number",
-            "discipline": "disciplineName",
-            "equipment": "equipmentName",
-            "severity": "severityName",
-            "status": "statusName",
-            "disposition": "dispositionName",
-            "raisedDate": "raised-date",
-            "closedDate": "closed-date"
-          }
+          "lookups": { "use": "lookups" },
+          "as": { "use": "names" }
         }
       },
       "qc-kpi-totals": {
@@ -170,7 +176,7 @@
         "settings": { "pageSize": 5, "height": 120 },
         "columns": [
           { "key": "totalNcr", "header": { "en": "NCRs raised", "fa": "NCR های ثبت‌شده" }, "width": 160, "type": "number" },
-          { "key": "closedOnTimeRate", "header": { "en": "Closed within 14 days (%)", "fa": "درصد بسته‌شده در ۱۴ روز" }, "width": 200, "type": "number" }
+          { "key": "closedOnTimeRate", "header": { "en": "Closed on time (%)", "fa": "درصد بسته‌شده در مهلت" }, "width": 200, "type": "number" }
         ],
         "args": { "id": "totals", "url": "/d/qc-kpi", "idField": "totalNcr" }
       },
@@ -258,42 +264,18 @@
         "title": { "fa": "تازه‌ترین NCR ها", "en": "Newest NCRs" },
         "table": "data-grid",
         "settings": { "pageSize": 10, "height": 320 },
-        "columns": [
-          { "key": "ncrNumber", "header": { "en": "NCR", "fa": "NCR" }, "width": 150 },
-          { "key": "discipline", "width": 160 },
-          { "key": "equipment", "width": 150 },
-          { "key": "severity", "width": 100 },
-          { "key": "status" },
-          { "key": "disposition", "header": { "en": "Disposition", "fa": "تعیین تکلیف" } },
-          { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
-          { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
-        ],
+        "columns": { "use": "columns" },
         "width": 130,
         "buttons": [{ "key": "open", "url": "/p/qc-ncr-details?id={id}" }],
         "buttonsWidth": 100,
         "args": { "id": "recent-ncrs" },
         "rows": {
           "permission": "Inspection.View",
-          "fields": ["ncr-number", "discipline", "equipment", "severity", "status", "disposition", "raised-date", "closed-date"],
+          "fields": { "use": "fields" },
           "where": { "is-active": true },
           "sort": ["-raised-date"],
-          "lookups": [
-            { "name": "disciplineName", "field": "discipline", "label": "name" },
-            { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-            { "name": "severityName", "field": "severity" },
-            { "name": "statusName", "field": "status" },
-            { "name": "dispositionName", "field": "disposition" }
-          ],
-          "as": {
-            "ncrNumber": "ncr-number",
-            "discipline": "disciplineName",
-            "equipment": "equipmentName",
-            "severity": "severityName",
-            "status": "statusName",
-            "disposition": "dispositionName",
-            "raisedDate": "raised-date",
-            "closedDate": "closed-date"
-          },
+          "lookups": { "use": "lookups" },
+          "as": { "use": "names" },
           "description": { "fa": "ده گزارش فعال تازه.", "en": "The ten newest active reports." },
           "limit": 10
         }
@@ -529,13 +511,13 @@
         "reads": {
           "qc-kpi": {
             "title": { "fa": "شاخص‌های NCR", "en": "NCR indicators" },
-            "description": { "fa": "شمار NCR ها و درصد بسته‌شده‌ها در ۱۴ روز از ثبت.", "en": "The number of NCRs and the percent of the closed ones closed within 14 days of raising." },
+            "description": { "fa": "شمار NCR ها و درصد بسته‌شده‌ها در مهلت تعیین‌شده.", "en": "The number of NCRs and the percent of the closed ones closed within the set number of days." },
             "permission": "Inspection.View",
             "where": { "is-active": true },
             "measures": [
               { "name": "totalNcr", "fn": "count" },
               { "name": "closed", "fn": "count", "where": { "$expr": "row['closed-date'] != null" } },
-              { "name": "onTime", "fn": "count", "where": { "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], 14)" } },
+              { "name": "onTime", "fn": "count", "where": { "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], settings['quality.settings']['ncr-close-days'])" } },
               { "name": "closedOnTimeRate", "fn": "expr", "expr": "measures.closed == 0 ? 0 : round(100 * measures.onTime / measures.closed, 1)" }
             ]
           },

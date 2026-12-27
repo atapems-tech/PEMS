@@ -10,6 +10,17 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "rcm-decision", "workflow": "rcm-decision" },
+    "shared": {
+      "strategy-type": "if(let.{word} in let.preventive, 'Preventive', if(let.{word} in let.predictive, 'Predictive', if(let.{word} in let.condition, 'CBM', if(let.{word} in let.corrective, 'Corrective', let.{word}-rare))))",
+      "plan-fields": { "jobPlan": "job-plan", "trigger": "trigger-type", "interval": "interval-days", "meterType": "meter-type", "meterInterval": "meter-interval" },
+      "plan-of-the-template": {
+        "jobPlan": "step:t.job-plan",
+        "trigger": "step:t.trigger-type",
+        "interval": "step:t.interval-days",
+        "meterType": "step:t.meter-type",
+        "meterInterval": "step:t.meter-interval"
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "RCMDecisions", "key": "RCMDecisionId" },
@@ -246,9 +257,27 @@
                 }
               ],
               "compute": {
-                "fromCode": "if(lower(trim(text(values.code))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.code))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.code))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.code))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.code))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.code))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.code))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
-                "fromDecision": "if(lower(trim(text(values.decision))) in ['pm','preventive','پیشگیرانه'], 'Preventive', if(lower(trim(text(values.decision))) in ['pdm','predictive','پیش‌بینانه','پیش‌بینی'], 'Predictive', if(lower(trim(text(values.decision))) in ['cbm','مبتنی بر وضعیت','پایش وضعیت'], 'CBM', if(lower(trim(text(values.decision))) in ['cm','corrective','اصلاحی'], 'Corrective', if(lower(trim(text(values.decision))) in ['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی'], 'RunToFailure', if(lower(trim(text(values.decision))) in ['failure_finding','failure-finding','failurefinding','failure finding'], 'FailureFinding', if(lower(trim(text(values.decision))) in ['redesign','بازطراحی'], 'Redesign', '')))))))",
-                "consequence": "if(lower(trim(text(values.consequence))) in ['safety','ایمنی'], 'Safety', if(lower(trim(text(values.consequence))) in ['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست'], 'Environmental', if(lower(trim(text(values.consequence))) in ['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی'], 'NonOperational', if(lower(trim(text(values.consequence))) in ['hidden','پنهان'], 'Hidden', 'Operational'))))",
+                "let": {
+                  "code": "lower(trim(text(values.code)))",
+                  "decision": "lower(trim(text(values.decision)))",
+                  "effect": "lower(trim(text(values.consequence)))",
+                  "preventive": "['pm','preventive','پیشگیرانه']",
+                  "predictive": "['pdm','predictive','پیش‌بینانه','پیش‌بینی']",
+                  "condition": "['cbm','مبتنی بر وضعیت','پایش وضعیت']",
+                  "corrective": "['cm','corrective','اصلاحی']",
+                  "to-failure": "['rtf','run_to_failure','run-to-failure','runtofailure','run to failure','اجرا تا خرابی']",
+                  "finding": "['failure_finding','failure-finding','failurefinding','failure finding']",
+                  "redesign": "['redesign','بازطراحی']",
+                  "safety": "['safety','ایمنی']",
+                  "environmental": "['environmental','environment','زیست‌محیطی','زیست محیطی','محیط زیست','محیط‌زیست']",
+                  "economic": "['economic','nonoperational','non_operational','non-operational','اقتصادی','غیرعملیاتی']",
+                  "hidden": "['hidden','پنهان']",
+                  "code-rare": "if(let.code in let.to-failure, 'RunToFailure', if(let.code in let.finding, 'FailureFinding', if(let.code in let.redesign, 'Redesign', '')))",
+                  "decision-rare": "if(let.decision in let.to-failure, 'RunToFailure', if(let.decision in let.finding, 'FailureFinding', if(let.decision in let.redesign, 'Redesign', '')))"
+                },
+                "fromCode": { "use": "strategy-type", "with": { "word": "code" } },
+                "fromDecision": { "use": "strategy-type", "with": { "word": "decision" } },
+                "consequence": "if(let.effect in let.safety, 'Safety', if(let.effect in let.environmental, 'Environmental', if(let.effect in let.economic, 'NonOperational', if(let.effect in let.hidden, 'Hidden', 'Operational'))))",
                 "shown": "if(isEmpty(values.code), values.decision, values.code)"
               },
               "values": {
@@ -421,25 +450,10 @@
               "parameters": {
                 "recordType": "work.pm-plan",
                 "gate": "fromDecision",
-                "map": {
-                  "jobPlan": "job-plan",
-                  "trigger": "trigger-type",
-                  "interval": "interval-days",
-                  "meterType": "meter-type",
-                  "meterInterval": "meter-interval",
-                  "assignment": "strategy-assignment"
-                },
+                "map": { "use": "plan-fields", "assignment": "strategy-assignment" },
                 "permission": "RCMFMEA.Approve"
               },
-              "values": {
-                "id": "step:p.id",
-                "jobPlan": "step:t.job-plan",
-                "trigger": "step:t.trigger-type",
-                "interval": "step:t.interval-days",
-                "meterType": "step:t.meter-type",
-                "meterInterval": "step:t.meter-interval",
-                "assignment": "step:pa.id"
-              }
+              "values": { "use": "plan-of-the-template", "id": "step:p.id", "assignment": "step:pa.id" }
             },
             {
               "as": "np",
@@ -448,25 +462,11 @@
               "parameters": {
                 "recordType": "work.pm-plan",
                 "gate": "fromDecision",
-                "map": {
-                  "jobPlan": "job-plan",
-                  "trigger": "trigger-type",
-                  "interval": "interval-days",
-                  "meterType": "meter-type",
-                  "meterInterval": "meter-interval",
-                  "title": "title",
-                  "equipment": "equipment",
-                  "strategy": "strategy",
-                  "assignment": "strategy-assignment"
-                }
+                "map": { "use": "plan-fields", "title": "title", "equipment": "equipment", "strategy": "strategy", "assignment": "strategy-assignment" }
               },
               "values": {
+                "use": "plan-of-the-template",
                 "id": "literal:",
-                "jobPlan": "step:t.job-plan",
-                "trigger": "step:t.trigger-type",
-                "interval": "step:t.interval-days",
-                "meterType": "step:t.meter-type",
-                "meterInterval": "step:t.meter-interval",
                 "title": "step:gid.title",
                 "equipment": "field:equipmentId",
                 "strategy": "step:sid.id",

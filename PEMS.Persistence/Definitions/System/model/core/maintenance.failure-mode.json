@@ -10,6 +10,17 @@
   },
   "payload": {
     "model": { "module": "maintenance", "slug": "failure-mode", "titleField": "name" },
+    "shared": {
+      "columns": {
+        "code": "code",
+        "name": "name",
+        "nameFa": "name-fa",
+        "description": "description",
+        "equipmentClassId": "equipment-class",
+        "causeIds": "causes",
+        "isActive": "is-active"
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "FailureModes", "key": "FailureModeId" },
@@ -216,15 +227,7 @@
             "redirectBack": false,
             "handler": "record.create",
             "gate": "create",
-            "map": {
-              "code": "code",
-              "name": "name",
-              "nameFa": "name-fa",
-              "description": "description",
-              "equipmentClassId": "equipment-class",
-              "causeIds": "causes",
-              "isActive": "is-active"
-            }
+            "map": { "use": "columns" }
           }
         },
         "edit": {
@@ -237,15 +240,7 @@
             "redirectBack": false,
             "handler": "record.update",
             "gate": "edit",
-            "map": {
-              "code": "code",
-              "name": "name",
-              "nameFa": "name-fa",
-              "description": "description",
-              "equipmentClassId": "equipment-class",
-              "causeIds": "causes",
-              "isActive": "is-active"
-            }
+            "map": { "use": "columns" }
           }
         },
         "reads": {

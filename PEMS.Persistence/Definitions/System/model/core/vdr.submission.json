@@ -216,7 +216,8 @@
             { "name": "returnDue", "expression": "addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days'])" },
             {
               "name": "dueKind",
-              "expression": "row['comment-date'] == null and row.contractorDue != null ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null ? (now() > row.returnDue ? 'returnLate' : 'return') : null)"
+              "let": { "commentDue": "row['comment-date'] == null and row.contractorDue != null", "returnDue": "row['reply-sheet-date'] == null and row.returnDue != null" },
+              "expression": "let.commentDue ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : let.returnDue ? (now() > row.returnDue ? 'returnLate' : 'return') : null"
             },
             { "name": "overdueWord", "expression": "'x'", "texts": { "x": { "fa": "(تاخیر)", "en": "(overdue)" } } },
             {
@@ -231,7 +232,11 @@
             },
             {
               "name": "due",
-              "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(row.dueKind == 'contractor' or row.dueKind == 'contractorLate' ? row.contractorDue : row.returnDue, 10) + (row.dueKind == 'contractorLate' or row.dueKind == 'returnLate' ? ' ' + row.overdueWord : '')"
+              "let": {
+                "ofContractor": "row.dueKind == 'contractor' or row.dueKind == 'contractorLate'",
+                "late": "row.dueKind == 'contractorLate' or row.dueKind == 'returnLate'"
+              },
+              "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left(let.ofContractor ? row.contractorDue : row.returnDue, 10) + (let.late ? ' ' + row.overdueWord : '')"
             },
             { "name": "ftp", "expression": "row['ftp-uploaded-date'] == null ? null : left(row['ftp-uploaded-date'], 10)" },
             { "name": "resubmission", "expression": "row['review-category'] == 'CO' or row['review-category'] == 'RE'" },
@@ -263,7 +268,8 @@
             "url": "/Files/Preview/{raw.value}",
             "icon": "bi-eye",
             "showWhen": "row.canPreview == true",
-            "label": { "en": "Preview", "fa": "پیش‌نمایش" }
+            "label": { "en": "Preview", "fa": "پیش‌نمایش" },
+            "inDialog": true
           },
           { "key": "download", "url": "/Files/Download/{raw.value}", "icon": "bi-download", "label": { "en": "Download", "fa": "دانلود" } }
         ],

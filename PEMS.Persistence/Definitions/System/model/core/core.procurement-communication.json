@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "procurement-communication", "titleField": "subject" },
+    "shared": { "communication": { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true } },
     "storage": {
       "adopt": {
         "entity": "ProcurementCommunication",
@@ -41,7 +42,17 @@
       { "slug": "raised-by-name", "default": "$user" },
       { "slug": "raised-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Raised" }, "default": "$now" },
       { "slug": "attachment", "type": "number", "title": { "fa": "پیوست", "en": "Attachment" } },
-      { "slug": "action-status", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Open" },
+      {
+        "slug": "action-status",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 50,
+        "default": "Open",
+        "choices": [
+          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "answered", "value": "Answered", "title": { "en": "Answered", "fa": "پاسخ داده‌شده" } },
+          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } }
+        ]
+      },
       { "slug": "response-text", "multiline": true },
       { "slug": "responded-by-name", "title": { "fa": "پاسخ‌دهنده", "en": "Responded by" } },
       { "slug": "response-date", "type": "datetime", "title": { "fa": "تاریخ پاسخ", "en": "Responded" } }
@@ -161,7 +172,7 @@
         "title": { "en": "Set the status of a clarification", "fa": "تعیین وضعیت شفاف‌سازی" },
         "fields": [
           { "name": "packageId", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "kind": "number", "required": true },
-          { "name": "communicationId", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "kind": "number", "required": true },
+          { "use": "communication" },
           { "name": "actionStatus", "label": { "en": "Status (Open, Responded, Closed)", "fa": "وضعیت (Open, Responded, Closed)" }, "required": true }
         ],
         "columns": 1
@@ -172,7 +183,7 @@
         "columns": 1,
         "fields": [
           { "field": "package", "kind": "number", "label": { "en": "Package id", "fa": "شناسه‌ی بسته" }, "optionsFrom": null },
-          { "name": "communicationId", "kind": "number", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "required": true },
+          { "use": "communication" },
           { "field": "response-text", "kind": "textArea", "required": true, "maxLength": 2000, "span": null }
         ]
       },
@@ -183,7 +194,7 @@
         "columns": 1,
         "fields": [
           { "name": "tenderId", "kind": "number", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "required": true },
-          { "name": "communicationId", "kind": "number", "label": { "en": "Clarification id", "fa": "شناسه‌ی شفاف‌سازی" }, "required": true },
+          { "use": "communication" },
           { "field": "response-text", "kind": "textArea", "maxLength": 4000, "required": true, "span": null }
         ]
       }

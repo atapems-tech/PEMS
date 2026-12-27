@@ -4,11 +4,11 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 360 | 2602 |
+| free | 369 | 2666 |
 | source-scan | 98 | 735 |
-| in-memory | 125 | 994 |
-| host | 3 | 8 |
-| sql | 39 | 188 |
+| in-memory | 123 | 967 |
+| host | 2 | 7 |
+| sql | 39 | 192 |
 
 | Tier | File | Classes | Tests |
 |---|---|---|---|
@@ -41,11 +41,14 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/AssetsAssignmentImportShippedTests.cs | AssetsAssignmentImportShippedTests | 9 |
 | free | Definitions/AssetsClassificationShippedTests.cs | AssetsClassificationShippedTests | 10 |
 | free | Definitions/AssetsEquipmentImportShippedTests.cs | AssetsEquipmentImportShippedTests | 7 |
-| free | Definitions/AssetsEquipmentShippedTests.cs | AssetsEquipmentShippedTests | 14 |
+| free | Definitions/AssetsEquipmentShippedTests.cs | AssetsEquipmentShippedTests | 12 |
 | free | Definitions/AssetsLocationImportShippedTests.cs | AssetsLocationImportShippedTests | 7 |
 | free | Definitions/BilingualRuleTests.cs | BilingualRuleTests | 3 |
+| free | Definitions/BorrowedModelPartsTests.cs | BorrowedModelPartsTests | 6 |
+| free | Definitions/BrokenExpressionLogTests.cs | BrokenExpressionLogTests | 2 |
 | free | Definitions/CalendarSourceTests.cs | CalendarSourceTests | 4 |
 | free | Definitions/CartableModelsShippedTests.cs | CartableModelsShippedTests | 9 |
+| free | Definitions/CatalogCheckTests.cs | CatalogCheckTests | 4 |
 | free | Definitions/ChangeSetPagesTests.cs | ChangeSetPagesTests | 6 |
 | free | Definitions/ChangeSetServiceTests.cs | ChangeSetServiceTests | 6 |
 | free | Definitions/CmmsOperationsShippedTests.cs | CmmsOperationsShippedTests | 9 |
@@ -53,7 +56,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/CodePagesTests.cs | CodePagesTests | 9 |
 | free | Definitions/ComponentCatalogProviderTests.cs | ComponentCatalogProviderTests | 2 |
 | free | Definitions/ComponentDefinitionTests.cs | ComponentDefinitionTests | 15 |
-| free | Definitions/ComputedColumnsInDatabaseTests.cs | ComputedColumnsInDatabaseTests | 4 |
+| free | Definitions/ComputedColumnsInDatabaseTests.cs | ComputedColumnsInDatabaseTests | 5 |
 | free | Definitions/ConditionReadingImportShippedTests.cs | ConditionReadingImportShippedTests | 13 |
 | free | Definitions/ConditionRowsTests.cs | ConditionRowsTests | 9 |
 | free | Definitions/ContractOnDefinitionsShippedTests.cs | ContractOnDefinitionsShippedTests | 17 |
@@ -101,7 +104,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ErrorShapeTests.cs | ErrorShapeTests | 1 |
 | free | Definitions/EveryTextEditedTests.cs |  | 1 |
 | free | Definitions/ExecutiveDashboardShippedTests.cs | ExecutiveDashboardShippedTests | 10 |
-| free | Definitions/FailureModeCatalogShippedTests.cs | FailureModeCatalogShippedTests | 11 |
+| free | Definitions/FailureModeCatalogShippedTests.cs | FailureModeCatalogShippedTests | 9 |
 | free | Definitions/FieldChoicesTests.cs | FieldChoicesTests | 5 |
 | free | Definitions/FieldInputsWave2Tests.cs | FieldInputsWave2Tests | 10 |
 | free | Definitions/FieldMaskTests.cs | FieldMaskTests | 1 |
@@ -155,7 +158,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ModelAggregateTests.cs | ModelAggregateTests | 4 |
 | free | Definitions/ModelDefaultsTests.cs | ModelDefaultsTests | 24 |
 | free | Definitions/ModelEnginesTests.cs | ModelEnginesTests | 9 |
-| free | Definitions/ModelEntityLookupTests.cs | ModelEntityLookupTests | 7 |
 | free | Definitions/ModelFieldFormatsSqlTests.cs | ModelFieldFormatsSqlTests | 2 |
 | free | Definitions/ModelFieldFormatsTests.cs | ModelFieldFormatsTests | 10 |
 | free | Definitions/ModelFieldRuntimeTests.cs | ModelFieldRuntimeTests | 8 |
@@ -174,6 +176,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ModelLookupFilterTests.cs | ModelLookupFilterTests | 8 |
 | free | Definitions/ModelLookupIntegritySqlTests.cs | ModelLookupIntegritySqlTests | 1 |
 | free | Definitions/ModelLookupIntegrityTests.cs | ModelLookupIntegrityTests | 6 |
+| free | Definitions/ModelLookupLabelTests.cs | ModelLookupLabelTests | 8 |
 | free | Definitions/ModelNumberingSqlTests.cs | ModelNumberingSqlTests | 6 |
 | free | Definitions/ModelNumberingTests.cs | ModelNumberingTests | 9 |
 | free | Definitions/ModelNumberingTokenSqlTests.cs | ModelNumberingTokenSqlTests | 1 |
@@ -188,11 +191,13 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/ModelSystemTablesTests.cs | ModelSystemTablesTests | 3 |
 | free | Definitions/ModelToggleTests.cs | ModelToggleTests | 3 |
 | free | Definitions/ModelUniqueTests.cs | ModelUniqueTests | 7 |
+| free | Definitions/ModelViewsTests.cs | ModelViewsTests | 23 |
 | free | Definitions/ModelWorkflowRuntimeTests.cs | ModelWorkflowRuntimeTests | 8 |
 | free | Definitions/ModuleSwitchTests.cs | ModuleSwitchTests | 13 |
 | free | Definitions/MovedMembersTests.cs | MovedMembersTests | 4 |
 | free | Definitions/MrsImportShippedTests.cs | MrsImportShippedTests | 11 |
 | free | Definitions/NavigationVisibilityDefinitionsTests.cs | NavigationVisibilityDefinitionsTests | 2 |
+| free | Definitions/OldTargetsTests.cs | OldTargetsTests | 9 |
 | free | Definitions/OneDataEngineShippedTests.cs | OneDataEngineShippedTests | 4 |
 | free | Definitions/OneOwnerPerDefinitionTests.cs | OneOwnerPerDefinitionTests | 4 |
 | free | Definitions/OptionInputsTests.cs | OptionInputsTests | 9 |
@@ -207,7 +212,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/PageDetailsTests.cs | PageDetailsTests | 3 |
 | free | Definitions/PageFilterChoicesTests.cs | PageFilterChoicesTests | 5 |
 | free | Definitions/PageRendererTests.cs | PageRendererTests | 15 |
-| free | Definitions/ParameterSettingsTests.cs | ParameterSettingsTests | 7 |
+| free | Definitions/ParameterSettingsTests.cs | ParameterSettingsTests | 9 |
 | free | Definitions/ParameterStagesTests.cs | ParameterStagesTests | 3 |
 | free | Definitions/ParameterTextsTests.cs |  | 10 |
 | free | Definitions/PartCatalogueSettingsShippedTests.cs | PartCatalogueSettingsShippedTests | 5 |
@@ -237,7 +242,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RecordDataInputsTests.cs | RecordDataInputsTests | 8 |
 | free | Definitions/RecordEngineInputsTests.cs | RecordEngineInputsTests | 8 |
 | free | Definitions/RecordEngineTwinInputsTests.cs | RecordEngineTwinInputsTests | 7 |
-| free | Definitions/RecordEntityLookupsTests.cs | RecordEntityLookupsTests | 5 |
 | free | Definitions/RecordFilesTests.cs | RecordFilesTests | 11 |
 | free | Definitions/RecordFindableSqlTests.cs | RecordFindableSqlTests | 1 |
 | free | Definitions/RecordFindableTests.cs | RecordFindableTests | 8 |
@@ -246,7 +250,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RecordHelpersTests.cs | RecordHelpersTests | 5 |
 | free | Definitions/RecordHtmlTests.cs | RecordHtmlTests | 13 |
 | free | Definitions/RecordLabelTemplatesTests.cs | RecordLabelTemplatesTests | 4 |
-| free | Definitions/RecordLookupLabelTests.cs | RecordLookupLabelTests, W2Person | 8 |
+| free | Definitions/RecordLookupLabelTests.cs | RecordLookupLabelTests | 8 |
 | free | Definitions/RecordLookupTreeTests.cs | RecordLookupTreeTests | 6 |
 | free | Definitions/RecordLookupsTests.cs | RecordLookupsTests | 9 |
 | free | Definitions/RecordNearestTests.cs | RecordNearestTests | 5 |
@@ -269,6 +273,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RecordShownColumnsTests.cs | RecordShownColumnsTests | 7 |
 | free | Definitions/RecordStepsProviderTests.cs | RecordStepsProviderTests | 3 |
 | free | Definitions/RecordTextMatchTests.cs | RecordTextMatchTests | 16 |
+| free | Definitions/RecordTreeWhereTests.cs | RecordTreeWhereTests | 4 |
+| free | Definitions/RecordTypeLookupTests.cs | RecordTypeLookupTests | 3 |
 | free | Definitions/RecordTypeModelLookupTests.cs | RecordTypeModelLookupTests | 3 |
 | free | Definitions/RecordTypeTests.cs | RecordTypeTests | 13 |
 | free | Definitions/RecordViewTests.cs | RecordViewTests | 22 |
@@ -290,7 +296,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/RowStepsTests.cs | RowStepsTests | 12 |
 | free | Definitions/RowsInBatchesTests.cs | RowsInBatchesTests | 6 |
 | free | Definitions/RowsOfAnAssignmentTests.cs | RowsOfAnAssignmentTests | 6 |
-| free | Definitions/RowsPipelineTests.cs | RowsPipelineTests | 15 |
+| free | Definitions/RowsPipelineTests.cs | RowsPipelineTests | 16 |
 | free | Definitions/RuleSetAndChangesTests.cs | RuleSetAndChangesTests | 7 |
 | free | Definitions/ScreenFieldsTests.cs | ScreenFieldsTests | 4 |
 | free | Definitions/ScreenViewsTests.cs | ScreenViewsTests | 27 |
@@ -298,19 +304,21 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/SetPublishFollowTests.cs | SetPublishFollowTests | 8 |
 | free | Definitions/SetPublishRoutingTests.cs | SetPublishRoutingTests | 4 |
 | free | Definitions/SharedChecksTests.cs | SharedChecksTests | 2 |
+| free | Definitions/SharedPiecesTests.cs | SharedPiecesTests | 7 |
 | free | Definitions/ShippedPageExpansionTests.cs | ShippedPageExpansionTests | 1 |
 | free | Definitions/ShortFormsEditedTests.cs | ShortFormsEditedTests | 4 |
+| free | Definitions/ShortFormsTests.cs | ShortFormsTests | 7 |
 | free | Definitions/SideModelInputsTests.cs | SideModelInputsTests | 7 |
 | free | Definitions/SourceShapesTests.cs | SourceShapesTests | 2 |
 | free | Definitions/StagedImportChildrenTests.cs | StagedImportChildrenTests | 7 |
 | free | Definitions/StagedImportClassifierTests.cs | StagedImportClassifierTests | 16 |
-| free | Definitions/StagedImportCommitTests.cs | StagedImportCommitTests | 20 |
+| free | Definitions/StagedImportCommitTests.cs | StagedImportCommitTests | 19 |
 | free | Definitions/StagedImportFilesTests.cs |  | 14 |
 | free | Definitions/StagedImportGroupsTests.cs | StagedImportGroupsTests | 5 |
 | free | Definitions/StagedImportMdrTests.cs | StagedImportMdrTests | 4 |
 | free | Definitions/StagedImportReadGateSqlTests.cs | StagedImportReadGateSqlTests | 2 |
 | free | Definitions/StagedImportReadGateTests.cs | StagedImportReadGateTests | 12 |
-| free | Definitions/StagedImportReaderTests.cs | StagedImportReaderTests | 18 |
+| free | Definitions/StagedImportReaderTests.cs | StagedImportReaderTests | 17 |
 | free | Definitions/StagedImportRunsTests.cs | StagedImportRunsTests | 5 |
 | free | Definitions/StagedImportTests.cs | StagedImportTests | 4 |
 | free | Definitions/StepShapesTests.cs | StepShapesTests | 7 |
@@ -324,6 +332,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/TasksInputsWave2Tests.cs | TasksInputsWave2Tests | 5 |
 | free | Definitions/TasksInputsWave2cTests.cs | TasksInputsWave2cTests | 5 |
 | free | Definitions/TasksMeetingAccessShippedTests.cs | TasksMeetingAccessShippedTests | 2 |
+| free | Definitions/TasksShortRulesShippedTests.cs | TasksShortRulesShippedTests | 4 |
 | free | Definitions/TasksVdrHelpAccessShippedTests.cs | TasksVdrHelpAccessShippedTests | 8 |
 | free | Definitions/TemplatePageDefaultTests.cs | TemplatePageDefaultTests | 2 |
 | free | Definitions/TenderShippedTests.cs | TenderShippedTests | 14 |
@@ -335,7 +344,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/VdrServicesGoneShippedTests.cs | VdrServicesGoneShippedTests | 6 |
 | free | Definitions/WarehouseIntakeShippedTests.cs | WarehouseIntakeShippedTests | 9 |
 | free | Definitions/WhereFoldersTests.cs | WhereFoldersTests | 8 |
-| free | Definitions/WhereWordsTests.cs | WhereWordsTests | 3 |
+| free | Definitions/WhereWordsTests.cs | WhereWordsTests | 4 |
 | free | Definitions/WorkListsShippedTests.cs | WorkListsShippedTests | 9 |
 | free | Definitions/WorkOrderChildRowsShippedTests.cs | WorkOrderChildRowsShippedTests | 6 |
 | free | Definitions/WorkOrderMaterialRequestShippedTests.cs | WorkOrderMaterialRequestShippedTests | 6 |
@@ -374,7 +383,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Workflow/WorkflowComponentsTests.cs | WorkflowComponentsTests | 2 |
 | host | Api/OpenApiDocumentTests.cs | OpenApiDocumentTests | 3 |
 | host | Security/FileSecurityHttpTests.cs | FileSecurityHttpTests | 4 |
-| host | Ui/SharedPartialsGoldenTests.cs | SharedPartialsGoldenTests | 1 |
 | in-memory | Authorization/AIPipelineAuthorizationTests.cs | AIPipelineAuthorizationTests | 1 |
 | in-memory | Authorization/AccessControlParityTests.cs | AccessControlParityTests | 5 |
 | in-memory | Authorization/AccessControlScopeAndSoDTests.cs | AccessControlScopeAndSoDTests | 12 |
@@ -422,20 +430,18 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | Definitions/ModelAdoptionSqlTests.cs | ModelAdoptionSqlTests | 5 |
 | in-memory | Definitions/ModelAdoptionTableTests.cs | ModelAdoptionTableTests | 10 |
 | in-memory | Definitions/ModelAttachmentsTests.cs | ModelAttachmentsTests | 13 |
-| in-memory | Definitions/ModelEntityLookupSqlTests.cs | ModelEntityLookupSqlTests | 1 |
 | in-memory | Definitions/ModelFlowActorChainTests.cs | ModelFlowActorChainTests | 3 |
 | in-memory | Definitions/ModelFlowActorsTests.cs | ModelFlowActorsTests | 24 |
 | in-memory | Definitions/ModelFlowCutoverTests.cs | ModelFlowCutoverTests | 26 |
 | in-memory | Definitions/ModelFlowInputsTests.cs | ModelFlowInputsTests | 13 |
 | in-memory | Definitions/ModelFlowNotifyTests.cs | ModelFlowNotifyTests | 4 |
-| in-memory | Definitions/ModelUniqueSqlTests.cs | ModelUniqueSqlTests | 5 |
-| in-memory | Definitions/ModelViewsTests.cs | ModelViewsTests | 24 |
+| in-memory | Definitions/ModelUniqueSqlTests.cs | ModelUniqueSqlTests | 6 |
 | in-memory | Definitions/OcrQueueShippedTests.cs | OcrQueueShippedTests | 4 |
 | in-memory | Definitions/OperationFileTests.cs | FileTestService, OperationFileTests | 4 |
 | in-memory | Definitions/OperationIdListTests.cs | IdListTestService, OperationIdListTests | 4 |
 | in-memory | Definitions/OperationReadContextTests.cs | ReadContextTestService, OperationReadContextTests | 3 |
 | in-memory | Definitions/OperationRolesAndValidationTests.cs | RolesTestService, OperationRolesAndValidationTests | 3 |
-| in-memory | Definitions/OperationTests.cs | OpTestData, OpTestService, OperationTests | 15 |
+| in-memory | Definitions/OperationTests.cs | OpTestData, OpTestService, OperationTests | 11 |
 | in-memory | Definitions/PermissionMatrixDefinitionsTests.cs | PermissionMatrixDefinitionsTests | 3 |
 | in-memory | Definitions/PermissionSetTests.cs | PermissionSetTests | 14 |
 | in-memory | Definitions/PersonReadStepTests.cs | PersonReadStepTests | 2 |
@@ -475,7 +481,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | in-memory | FileStorage/StorageRouteServiceTests.cs | StorageRouteServiceTests | 4 |
 | in-memory | Grids/GridQueryTests.cs | GridQueryTests | 10 |
 | in-memory | Notifications/NotificationLifecycleTests.cs | NotificationLifecycleTests | 19 |
-| in-memory | Organization/EmployeeRoleDisciplineManagementTests.cs | EmployeeRoleDisciplineManagementTests | 12 |
+| in-memory | Organization/EmployeeRoleDisciplineManagementTests.cs | EmployeeRoleDisciplineManagementTests | 13 |
 | in-memory | Organization/OrganizationHierarchyTests.cs | OrganizationHierarchyTests | 12 |
 | in-memory | Organization/OrganizationMasterDataReadinessTests.cs | OrganizationMasterDataReadinessTests | 2 |
 | in-memory | Organization/OrganizationResolverTests.cs | OrganizationResolverTests | 2 |
@@ -537,7 +543,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/PipelinePermissionTests.cs | PipelinePermissionTests | 6 |
 | source-scan | Definitions/PurchaseOrderShippedTests.cs | PurchaseOrderShippedTests | 10 |
 | source-scan | Definitions/RecordIndexQueueTests.cs | RecordIndexQueueTests | 3 |
-| source-scan | Definitions/RecordNumbersTests.cs | RecordNumbersTests, W2Owner | 12 |
+| source-scan | Definitions/RecordNumbersTests.cs | RecordNumbersTests | 12 |
 | source-scan | Definitions/RecordSearchTests.cs | RecordSearchTests | 3 |
 | source-scan | Definitions/RecordTransactionTests.cs | RecordTransactionTests | 1 |
 | source-scan | Definitions/ReferenceDataOwnerTableTests.cs | ReferenceDataOwnerTableTests | 2 |
@@ -606,7 +612,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | sql | Definitions/EntityFlowCutoverSqlTests.cs | EntityFlowCutoverSqlTests | 5 |
 | sql | Definitions/EntityFlowCutoverTests.cs | EntityFlowCutoverTests | 19 |
 | sql | Definitions/FieldChangeSqlTests.cs | FieldChangeSqlTests | 4 |
-| sql | Definitions/FixedAccessTests.cs | FixedAccessTests | 9 |
+| sql | Definitions/FixedAccessTests.cs | FixedAccessTests | 13 |
 | sql | Definitions/ModelAdoptionWave2Tests.cs | ModelAdoptionWave2Tests, W2Paper, W2VendorPaper | 19 |
 | sql | Definitions/ModelAttachmentsSqlTests.cs | ModelAttachmentsSqlTests | 2 |
 | sql | Definitions/ModelFlowActorChainSqlTests.cs | ModelFlowActorChainSqlTests | 1 |

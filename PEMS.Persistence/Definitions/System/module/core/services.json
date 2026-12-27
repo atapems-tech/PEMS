@@ -1114,25 +1114,7 @@
               "values": { "name": "Services and support", "name-fa": "خدمات و پشتیبانی", "icon": "bi-briefcase", "display-order": 900 }
             }
           ],
-          "legacy": {
-            "list": "help-article",
-            "names": {
-              "category": "category",
-              "article-type": "type",
-              "help-key": "helpKey",
-              "display-order": "order",
-              "relevant-roles": "roles",
-              "title": "title.en",
-              "title-fa": "title.fa",
-              "summary": "summary.en",
-              "summary-fa": "summary.fa",
-              "content": "body.en",
-              "content-fa": "body.fa",
-              "keywords": "keywords.en",
-              "keywords-fa": "keywords.fa"
-            },
-            "keys": ["category"]
-          },
+          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "SS-PROC-02",

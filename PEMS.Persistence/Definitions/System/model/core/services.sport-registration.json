@@ -21,21 +21,7 @@
       { "slug": "activity", "type": "lookup", "required": true, "target": "services.sport-activity-plan" },
       { "slug": "person-name", "title": { "fa": "شرکت‌کننده", "en": "Participant" }, "maxLength": 100, "required": true },
       { "slug": "unit", "maxLength": 100, "required": true },
-      {
-        "slug": "discipline",
-        "type": "choice",
-        "title": { "fa": "رشته", "en": "Discipline" },
-        "choices": [
-          { "slug": "football", "title": { "fa": "فوتبال", "en": "Football" } },
-          { "slug": "futsal", "title": { "fa": "فوتسال", "en": "Futsal" } },
-          { "slug": "volleyball", "title": { "fa": "والیبال", "en": "Volleyball" } },
-          { "slug": "swimming", "title": { "fa": "شنا", "en": "Swimming" } },
-          { "slug": "table-tennis", "title": { "fa": "تنیس روی میز", "en": "Table tennis" } },
-          { "slug": "chess", "title": { "fa": "شطرنج", "en": "Chess" } },
-          { "slug": "fitness", "title": { "fa": "آمادگی جسمانی", "en": "Fitness" } },
-          { "slug": "mountaineering", "title": { "fa": "کوهنوردی", "en": "Mountaineering" } }
-        ]
-      },
+      { "slug": "discipline", "type": "choice", "title": { "fa": "رشته", "en": "Discipline" }, "choices": "services.sport-activity-plan.discipline" },
       { "slug": "contact", "title": { "fa": "شماره‌ی تماس", "en": "Contact number" }, "maxLength": 30 },
       { "slug": "companions", "type": "number", "title": { "fa": "همراهان خانواده", "en": "Family companions" }, "default": 0, "min": 0 },
       { "slug": "registered-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Registered by" }, "default": "$user" },

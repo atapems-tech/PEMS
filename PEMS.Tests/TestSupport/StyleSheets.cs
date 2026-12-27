@@ -12,13 +12,18 @@ public static class StyleSheets
     private static readonly Regex OwnColours = new(@"/\* Colours of this sheet[^*]*\*/\s*:root \{(?<body>[^}]*)\}");
     private static readonly Regex Colour = new(@"(?<name>--[\w-]+):\s*(?<value>[^;]+);");
 
+    /// <summary>The layout of every page of the program.</summary>
+    public static string Layout => LayoutText("_Layout.cshtml");
+
+    private static string LayoutText(string layout) => File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", layout));
+
     /// <summary>A sheet and its parts as one text in the order a layout loads them: <c>admin.css</c> gives admin.css and admin-cards.css.</summary>
     public static string Text(string sheet)
     {
         var name = Path.GetFileNameWithoutExtension(sheet);
         foreach (var layout in new[] { "_Layout.cshtml", "_AuthLayout.cshtml" })
         {
-            var parts = Link.Matches(File.ReadAllText(Path.Combine(Root, "PEMS.Web", "Views", "Shared", layout)))
+            var parts = Link.Matches(LayoutText(layout))
                 .Where(m => m.Groups["name"].Value == name || m.Groups["name"].Value.StartsWith(name + "-", StringComparison.Ordinal)).ToList();
             if (parts.Count > 0) return string.Join('\n', parts.Select(m => File.ReadAllText(FileOf(m))));
         }

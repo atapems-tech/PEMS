@@ -7,41 +7,17 @@
   "description": { "en": "Work orders by month, type, priority and equipment (page definition)", "fa": "دستورکارها به تفکیک ماه، نوع، اولویت و تجهیز (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "report-cmms" },
+    "shared": { "in-period": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } } },
     "pages": {
       "report-cmms": {
         "parts": {
           "content": [
-            {
-              "id": "report-nav",
-              "settings": { "variant": "buttons" },
-              "blocks": [
-                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" } },
-                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
-              ]
-            },
+            { "use": "core.report-links" },
             {
               "id": "filters",
               "filters": [
-                {
-                  "name": "status",
-                  "kind": "select",
-                  "options": [
-                    { "value": "Open" },
-                    { "value": "Assigned" },
-                    { "value": "InProgress" },
-                    { "value": "OnHold" },
-                    { "value": "Completed" },
-                    { "value": "Closed" },
-                    { "value": "Cancelled" },
-                    { "value": "Rejected" }
-                  ]
-                },
-                { "name": "priority", "kind": "select", "options": [{ "value": "Low" }, { "value": "Normal" }, { "value": "High" }, { "value": "Critical" }] },
+                { "name": "status", "kind": "select", "source": "/d/work.work-order.status.options" },
+                { "name": "priority", "kind": "select", "source": "/d/work.work-order.priority.options" },
                 { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
                 { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
               ],
@@ -175,7 +151,7 @@
         },
         "permission": "WorkOrder.View",
         "recordType": "work.work-order",
-        "where": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+        "where": { "use": "in-period" },
         "measures": [
           { "name": "TotalWorkOrders", "fn": "count" },
           { "name": "OpenCount", "fn": "count", "where": { "status": "Open" } },
@@ -204,7 +180,7 @@
       "report-cmms-chart-volume-by-month": {
         "permission": "WorkOrder.View",
         "recordType": "work.work-order",
-        "where": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+        "where": { "use": "in-period" },
         "title": { "en": "Work orders by month", "fa": "دستورکارها در هر ماه" },
         "description": { "en": "The active work orders created in each of the last 12 months", "fa": "دستورکارهای فعال ایجادشده در هر یک از ۱۲ ماه اخیر" },
         "groupBy": "created-at",
@@ -215,7 +191,7 @@
       "report-cmms-chart-by-type": {
         "permission": "WorkOrder.View",
         "recordType": "work.work-order",
-        "where": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+        "where": { "use": "in-period" },
         "title": { "en": "Work orders by type", "fa": "دستورکارها به تفکیک نوع" },
         "description": { "en": "The active work orders by type", "fa": "دستورکارهای فعال به تفکیک نوع" },
         "groupBy": "work-order-type",
@@ -225,7 +201,7 @@
       "report-cmms-chart-by-priority": {
         "permission": "WorkOrder.View",
         "recordType": "work.work-order",
-        "where": { "is-active": true, "status": "param:status?", "priority": "param:priority?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } },
+        "where": { "use": "in-period" },
         "title": { "en": "Work orders by priority", "fa": "دستورکارها به تفکیک اولویت" },
         "description": { "en": "The active work orders by priority", "fa": "دستورکارهای فعال به تفکیک اولویت" },
         "groupBy": "priority",

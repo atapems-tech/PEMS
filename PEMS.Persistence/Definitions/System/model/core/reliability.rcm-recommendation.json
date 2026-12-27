@@ -10,6 +10,36 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "rcm-recommendation", "titleField": "reason" },
+    "shared": {
+      "review": {
+        "permission": "Reliability.Approve",
+        "redirect": "/p/reliability-rcm-feedback",
+        "steps": [
+          { "as": "r", "handler": "record.read", "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." }, "permission": "Reliability.Approve" },
+          {
+            "as": "c",
+            "handler": "values.compute",
+            "refuse": [
+              {
+                "when": "values.status != 'PENDING'",
+                "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
+              }
+            ],
+            "compute": { "status": "'{verdict}'", "now": "now()" },
+            "values": { "status": "step:r.status" }
+          },
+          {
+            "as": "save",
+            "handler": "record.update",
+            "id": "step:r.id",
+            "gate": "review",
+            "permission": "Reliability.Approve",
+            "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
+            "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+          }
+        ]
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "RcmReviewRecommendations", "key": "RcmReviewRecommendationId" },
@@ -120,20 +150,7 @@
               "settings": {},
               "inputs": { "action": "reliability-rcm-evidence-generate", "label": { "en": "Generate evidence", "fa": "تولید شواهد" }, "icon": "bi-search" }
             },
-            {
-              "id": "links",
-              "blocks": [
-                { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-              ]
-            },
+            { "use": "reliability.pages" },
             { "id": "recommendations", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 50, "height": 520 } }
           ]
         },
@@ -215,9 +232,14 @@
                 },
                 {
                   "compute": {
+                    "let": {
+                      "repeated": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '')",
+                      "frequent": "if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '')",
+                      "long": "if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', '')"
+                    },
                     "failures": "if(isEmpty(trim(text(row.code))), row.allFailures, row.modeFailures)",
                     "downtime": "if(isEmpty(trim(text(row.code))), row.allDowntime, row.modeDowntime)",
-                    "reasons": "if(row.failures >= settings['reliability.settings']['repeat-failures-min'], 'RepeatFailure,', '') + if(row.failures >= settings['reliability.settings']['frequent-failures-min'], 'HighFailureFrequency,', '') + if(row.failures > 0 and row.downtime >= settings['reliability.settings']['downtime-hours-high'], 'HighDowntime', '')"
+                    "reasons": "let.repeated + let.frequent + let.long"
                   }
                 },
                 { "split": { "column": "reasons", "as": "reason" } },
@@ -328,74 +350,16 @@
             ]
           },
           "reliability-rcm-recommendation-accept": {
+            "use": "review",
+            "with": { "verdict": "ACCEPTED" },
             "title": { "en": "The recommendation was accepted.", "fa": "توصیه پذیرفته شد." },
-            "permission": "Reliability.Approve",
-            "success": { "en": "The recommendation was accepted.", "fa": "توصیه پذیرفته شد." },
-            "redirect": "/p/reliability-rcm-feedback",
-            "steps": [
-              {
-                "as": "r",
-                "handler": "record.read",
-                "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
-                "permission": "Reliability.Approve"
-              },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "refuse": [
-                  {
-                    "when": "values.status != 'PENDING'",
-                    "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
-                  }
-                ],
-                "compute": { "status": "'ACCEPTED'", "now": "now()" },
-                "values": { "status": "step:r.status" }
-              },
-              {
-                "as": "save",
-                "handler": "record.update",
-                "id": "step:r.id",
-                "gate": "review",
-                "permission": "Reliability.Approve",
-                "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
-                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
-              }
-            ]
+            "success": { "en": "The recommendation was accepted.", "fa": "توصیه پذیرفته شد." }
           },
           "reliability-rcm-recommendation-reject": {
+            "use": "review",
+            "with": { "verdict": "REJECTED" },
             "title": { "en": "The recommendation was rejected.", "fa": "توصیه رد شد." },
-            "permission": "Reliability.Approve",
-            "success": { "en": "The recommendation was rejected.", "fa": "توصیه رد شد." },
-            "redirect": "/p/reliability-rcm-feedback",
-            "steps": [
-              {
-                "as": "r",
-                "handler": "record.read",
-                "missing": { "en": "The recommendation was not found.", "fa": "توصیه یافت نشد." },
-                "permission": "Reliability.Approve"
-              },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "refuse": [
-                  {
-                    "when": "values.status != 'PENDING'",
-                    "message": { "en": "This recommendation was already reviewed (current status: {status}).", "fa": "این توصیه از قبل بازبینی شده (وضعیت فعلی: {status})." }
-                  }
-                ],
-                "compute": { "status": "'REJECTED'", "now": "now()" },
-                "values": { "status": "step:r.status" }
-              },
-              {
-                "as": "save",
-                "handler": "record.update",
-                "id": "step:r.id",
-                "gate": "review",
-                "permission": "Reliability.Approve",
-                "map": { "status": "status", "by": "reviewed-by", "at": "reviewed-at", "notes": "review-notes" },
-                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
-              }
-            ]
+            "success": { "en": "The recommendation was rejected.", "fa": "توصیه رد شد." }
           }
         }
       }

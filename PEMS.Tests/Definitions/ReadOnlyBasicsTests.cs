@@ -145,7 +145,7 @@ public sealed class ReadOnlyBasicsTests
         Assert.True((await SaveAsync(null)).Success);
         Assert.True((await SaveAsync("")).Success);
         Assert.False((await SaveAsync("Small | کوچک | small")).Success);
-        var refused = await world.Designer.SaveModelChoiceAsync(model, "size", null, "Small", "کوچک", User);
+        var refused = await world.Designer.SaveModelChoiceAsync(model, "size", null, null, "Small", "کوچک", User);
         Assert.Contains("shop.item.size", refused.Error);
         var field = (await world.DraftAsync("model"))["fields"]![0]!;
         Assert.Equal(("Format", "shop.item.size"), ((string?)field["title"]!["en"], (string?)field["choices"]));

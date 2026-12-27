@@ -10,6 +10,33 @@
   },
   "payload": {
     "model": { "module": "assets", "slug": "equipment", "titleField": "tag-number" },
+    "shared": {
+      "batch": { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
+      "documents": { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+      "read-equipment": {
+        "as": "now",
+        "handler": "record.read",
+        "id": "field:equipmentId",
+        "match": { "id": "id" },
+        "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
+      },
+      "criticality": {
+        "name": "criticalityClass",
+        "recordType": "assets.equipment-criticality",
+        "parent": "equipment",
+        "on": "id",
+        "where": { "is-active": true },
+        "everyRow": true,
+        "measure": "latest",
+        "field": "criticality-class"
+      },
+      "parents": {
+        "as": "m",
+        "handler": "record.measure",
+        "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
+        "values": { "parentEquipmentId": "field:parentEquipmentId" }
+      }
+    },
     "menu": {
       "links": [
         {
@@ -86,7 +113,19 @@
       { "slug": "po-number-raw", "title": { "en": "PO number (as imported)", "fa": "شماره PO (متن ورودی)" }, "maxLength": 200 },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       { "slug": "classification-confidence", "title": { "en": "Classification confidence", "fa": "اطمینان طبقه‌بندی" }, "maxLength": 20 },
-      { "slug": "classification-source", "title": { "en": "Classification source", "fa": "منبع طبقه‌بندی" }, "maxLength": 20 },
+      {
+        "slug": "classification-source",
+        "title": { "en": "Classification source", "fa": "منبع طبقه‌بندی" },
+        "choices": [
+          { "slug": "rule", "value": "RULE", "title": { "en": "Rule", "fa": "قاعده" } },
+          { "slug": "ai", "value": "AI", "title": { "en": "AI", "fa": "هوش مصنوعی" } },
+          { "slug": "manual", "value": "MANUAL", "title": { "en": "Manual", "fa": "دستی" } },
+          { "slug": "import", "value": "IMPORT", "title": { "en": "Import", "fa": "ورود از فایل" } },
+          { "slug": "oem", "value": "OEM", "title": { "en": "Manufacturer", "fa": "سازنده" } },
+          { "slug": "legacy", "value": "LEGACY", "title": { "en": "Legacy", "fa": "داده‌ی قدیمی" } }
+        ],
+        "maxLength": 20
+      },
       {
         "slug": "related-mr",
         "type": "lookup",
@@ -237,17 +276,8 @@
             { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
           ],
           "counts": [
-            {
-              "name": "criticalityClass",
-              "recordType": "assets.equipment-criticality",
-              "parent": "equipment",
-              "on": "id",
-              "where": { "is-active": true },
-              "everyRow": true,
-              "measure": "latest",
-              "field": "criticality-class"
-            },
-            { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+            { "use": "criticality" },
+            { "use": "documents" },
             { "name": "vdrItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
             { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true }
           ],
@@ -408,19 +438,8 @@
             "redirect": "/p/equipment-passport?id={equipmentId}",
             "permission": "Equipment.Edit",
             "steps": [
-              {
-                "as": "now",
-                "handler": "record.read",
-                "id": "field:equipmentId",
-                "match": { "id": "id" },
-                "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
-              },
-              {
-                "as": "m",
-                "handler": "record.measure",
-                "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
-                "values": { "parentEquipmentId": "field:parentEquipmentId" }
-              },
+              { "use": "read-equipment" },
+              { "use": "parents" },
               {
                 "as": "v",
                 "handler": "values.compute",
@@ -528,14 +547,14 @@
         "openIn": "dialog",
         "title": { "en": "Commit the batch", "fa": "ثبت دسته" },
         "submitLabel": { "en": "Commit the selected assignments", "fa": "ثبت تخصیص‌های انتخاب‌شده" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+        "fields": [{ "use": "batch" }]
       },
       "efla-discard": {
         "columns": 1,
         "openIn": "dialog",
         "title": { "en": "Discard the batch", "fa": "حذف دسته" },
         "submitLabel": { "en": "Discard the whole batch", "fa": "حذف کل دسته" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }]
+        "fields": [{ "use": "batch" }]
       },
       "efla-reject": {
         "columns": 1,
@@ -543,7 +562,7 @@
         "title": { "en": "Reject assignment rows", "fa": "رد ردیف‌های تخصیص" },
         "submitLabel": { "en": "Confirm reject", "fa": "تأیید رد ردیف‌ها" },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true },
+          { "use": "batch" },
           { "name": "rows", "label": { "en": "Row ids to reject (separated by commas)", "fa": "شناسه‌ی ردیف‌های ردشونده (با ویرگول جدا شود)" }, "maxLength": 4000 },
           { "name": "status", "kind": "text", "label": { "en": "Or the status of the rows", "fa": "یا وضعیت ردیف‌ها" }, "maxLength": 60, "optionsFrom": null }
         ]
@@ -558,19 +577,8 @@
           "redirect": "/p/equipment-passport?id={equipmentId}",
           "permission": "Equipment.Edit",
           "steps": [
-            {
-              "as": "now",
-              "handler": "record.read",
-              "id": "field:equipmentId",
-              "match": { "id": "id" },
-              "missing": { "en": "The equipment was not found.", "fa": "تجهیز پیدا نشد." }
-            },
-            {
-              "as": "m",
-              "handler": "record.measure",
-              "measures": [{ "name": "parents", "recordType": "assets.equipment", "where": { "id": "param:parentEquipmentId", "is-active": true } }],
-              "values": { "parentEquipmentId": "field:parentEquipmentId" }
-            },
+            { "use": "read-equipment" },
+            { "use": "parents" },
             {
               "as": "v",
               "handler": "values.compute",
@@ -793,28 +801,8 @@
               "settings": { "variant": "minimal" },
               "bindings": { "record": { "source": "/d/barcode-active?f.targetType=Equipment&f.targetId={{params.id|url}}", "first": true } },
               "texts": { "notFound": { "en": "No active barcode for this record yet.", "fa": "هنوز بارکد فعالی برای این رکورد صادر نشده است." } },
-              "hero": {
-                "titleKey": "code",
-                "badges": [{ "key": "status", "icon": "bi-check-circle", "tone": "success" }],
-                "actions": [
-                  { "label": { "en": "Print Label", "fa": "چاپ برچسب" }, "href": "/f/barcode-print?id={{barcodeIdentityId}}", "icon": "bi-printer", "primary": true },
-                  { "label": { "en": "Disable", "fa": "غیرفعال‌سازی" }, "href": "/f/barcode-disable?id={{barcodeIdentityId}}", "icon": "bi-pause-circle" },
-                  { "label": { "en": "Revoke", "fa": "ابطال" }, "href": "/f/barcode-revoke?id={{barcodeIdentityId}}", "icon": "bi-x-circle" },
-                  { "label": { "en": "Replace", "fa": "جایگزینی" }, "href": "/f/barcode-replace?id={{barcodeIdentityId}}", "icon": "bi-arrow-repeat" }
-                ]
-              },
-              "fields": [
-                {
-                  "key": "barcodeIdentityId",
-                  "label": { "en": "Barcode / QR Preview", "fa": "پیش‌نمایش بارکد / QR" },
-                  "type": "image",
-                  "template": "/x/barcode-svg?id={{barcodeIdentityId}}",
-                  "wide": true
-                },
-                { "key": "symbology", "label": { "en": "Symbology", "fa": "نوع بارکد" } },
-                { "key": "printCount", "label": { "en": "Prints", "fa": "تعداد چاپ" }, "type": "number" },
-                { "key": "createdDate", "label": { "en": "Created", "fa": "تاریخ صدور" }, "type": "date" }
-              ]
+              "hero": { "use": "barcode.card-head" },
+              "fields": { "use": "barcode.card-fields" }
             },
             {
               "id": "barcode-tab",
@@ -1046,16 +1034,7 @@
                 "where": { "is-active": true },
                 "everyRow": true
               },
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "id",
-                "where": { "is-active": true },
-                "everyRow": true,
-                "measure": "latest",
-                "field": "criticality-class"
-              },
+              { "use": "criticality" },
               { "name": "instruments", "recordType": "assets.instrument", "parent": "equipment", "on": "id", "everyRow": true },
               {
                 "name": "nextCalibrationDue",
@@ -1066,7 +1045,7 @@
                 "measure": "latest",
                 "field": "next-calibration-due"
               },
-              { "name": "documentsCount", "recordType": "documents.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
+              { "use": "documents" },
               { "name": "vDRItemsCount", "recordType": "vdr.item", "parent": "equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
               { "name": "workOrdersCount", "recordType": "work.work-order", "parent": "equipment", "on": "id", "everyRow": true },
               { "name": "mOCCount", "recordType": "moc.change", "parent": "related-equipment", "on": "id", "where": { "is-active": true }, "everyRow": true },
@@ -1097,8 +1076,12 @@
             ],
             "computed": [
               {
+                "let": {
+                  "overdue": "diffDays(today(), row.nextCalibrationDue) > 0",
+                  "soon": "diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row.nextCalibrationDue) > 0"
+                },
                 "name": "calibrationStatus",
-                "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (diffDays(today(), row.nextCalibrationDue) > 0 ? 'Overdue' : (diffDays(addDays(today(), settings['assets.settings']['calibration-soon-days'] + 1), row.nextCalibrationDue) > 0 ? 'DueSoon' : 'OK')))"
+                "expression": "row.instruments == 0 ? null : (isEmpty(row.nextCalibrationDue) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK')))"
               }
             ],
             "as": {
@@ -1581,7 +1564,24 @@
               "grid": "/d/classification-breakdown",
               "settings": { "pageSize": 50, "height": 520 },
               "idField": "key",
-              "columns": [{ "field": "group", "width": 280 }, { "key": "key", "width": 260 }, { "key": "count", "width": 100, "type": "number" }]
+              "columns": [
+                {
+                  "field": "group",
+                  "width": 280,
+                  "labels": {
+                    "By confidence": { "en": "By confidence", "fa": "به تفکیک اطمینان" },
+                    "By source": { "en": "By source", "fa": "به تفکیک منبع" },
+                    "By equipment class": { "en": "By equipment class", "fa": "به تفکیک کلاس تجهیز" },
+                    "Pending suggestions by confidence": { "en": "Pending suggestions by confidence", "fa": "پیشنهادهای در انتظار به تفکیک اطمینان" },
+                    "Unclassified by discipline": { "en": "Unclassified by discipline", "fa": "طبقه‌بندی‌نشده به تفکیک دیسیپلین" },
+                    "Top unclassified equipment types": { "en": "Top unclassified equipment types", "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده" },
+                    "Top unclassified equipment names": { "en": "Top unclassified equipment names", "fa": "پرتکرارترین نام‌های طبقه‌بندی‌نشده" },
+                    "Top unclassified tag patterns": { "en": "Top unclassified tag patterns", "fa": "پرتکرارترین الگوهای تگ طبقه‌بندی‌نشده" }
+                  }
+                },
+                { "key": "key", "width": 260, "labels": { "(بدون الگوی مشخص)": { "en": "(no clear pattern)", "fa": "(بدون الگوی مشخص)" } } },
+                { "key": "count", "width": 100, "type": "number" }
+              ]
             }
           ]
         },

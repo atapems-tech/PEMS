@@ -11,7 +11,7 @@
   "payload": {
     "module": { "slug": "quality" },
     "contents": {
-      "models": ["quality.discipline", "quality.inspection-record", "quality.itp", "quality.itp-line", "quality.ncr"],
+      "models": ["quality.discipline", "quality.inspection-record", "quality.itp", "quality.itp-line", "quality.ncr", "quality.settings"],
       "flows": ["quality.itp", "quality.itp-line", "quality.ncr"],
       "screens": ["core.qc"]
     }

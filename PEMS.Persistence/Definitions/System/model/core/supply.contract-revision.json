@@ -44,7 +44,16 @@
       { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested", "fa": "تاریخ درخواست" } },
       { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
-      { "slug": "status", "maxLength": 30, "default": "Pending" }
+      {
+        "slug": "status",
+        "maxLength": 30,
+        "default": "Pending",
+        "choices": [
+          { "slug": "pending", "value": "Pending", "title": { "en": "Pending", "fa": "در انتظار" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+          { "slug": "rejected", "value": "Rejected", "title": { "en": "Rejected", "fa": "ردشده" } }
+        ]
+      }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

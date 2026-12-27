@@ -7,23 +7,21 @@
   "description": { "en": "Packages, tenders, contracts and the pipeline (page definition)", "fa": "پکیج‌ها، مناقصه‌ها، قراردادها و خط لوله (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "report-procurement" },
+    "shared": {
+      "in-period": {
+        "package": {
+          "inRows": {
+            "model": "core.procurement-package",
+            "where": { "is-active": true, "project": "param:projectId?", "discipline": "param:disciplineId?", "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
+          }
+        }
+      }
+    },
     "pages": {
       "report-procurement": {
         "parts": {
           "content": [
-            {
-              "id": "report-nav",
-              "settings": { "variant": "buttons" },
-              "blocks": [
-                { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
-                { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" } },
-                { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
-                { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
-                { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
-                { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
-              ]
-            },
+            { "use": "core.report-links" },
             {
               "id": "filters",
               "filters": [
@@ -211,19 +209,7 @@
         "parameters": {
           "recordType": "supply.material-requisition",
           "permission": "ProcurementPackage.View",
-          "where": {
-            "package": {
-              "inRows": {
-                "model": "core.procurement-package",
-                "where": {
-                  "is-active": true,
-                  "project": "param:projectId?",
-                  "discipline": "param:disciplineId?",
-                  "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                }
-              }
-            }
-          },
+          "where": { "use": "in-period" },
           "measures": [{ "name": "TotalMRs", "fn": "count" }]
         }
       },
@@ -234,19 +220,7 @@
         "parameters": {
           "recordType": "supply.mr-quotation",
           "permission": "ProcurementPackage.View",
-          "where": {
-            "package": {
-              "inRows": {
-                "model": "core.procurement-package",
-                "where": {
-                  "is-active": true,
-                  "project": "param:projectId?",
-                  "discipline": "param:disciplineId?",
-                  "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                }
-              }
-            }
-          },
+          "where": { "use": "in-period" },
           "measures": [{ "name": "TotalMRQs", "fn": "count" }]
         }
       },
@@ -254,24 +228,7 @@
         "title": { "en": "Tenders of the packages", "fa": "مناقصه‌های بسته‌ها" },
         "description": { "en": "The tenders of the packages that pass the filters", "fa": "مناقصه‌های بسته‌هایی که فیلترها را می‌گذرانند" },
         "permission": "ProcurementPackage.View",
-        "parameters": {
-          "recordType": "core.tender",
-          "permission": "ProcurementPackage.View",
-          "where": {
-            "package": {
-              "inRows": {
-                "model": "core.procurement-package",
-                "where": {
-                  "is-active": true,
-                  "project": "param:projectId?",
-                  "discipline": "param:disciplineId?",
-                  "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                }
-              }
-            }
-          },
-          "measures": [{ "name": "TotalTenders", "fn": "count" }]
-        }
+        "parameters": { "recordType": "core.tender", "permission": "ProcurementPackage.View", "where": { "use": "in-period" }, "measures": [{ "name": "TotalTenders", "fn": "count" }] }
       },
       "report-procurement-bids": {
         "title": { "en": "Bids of the packages", "fa": "پیشنهادهای بسته‌ها" },
@@ -280,26 +237,7 @@
         "parameters": {
           "recordType": "core.bid",
           "permission": "ProcurementPackage.View",
-          "where": {
-            "tender": {
-              "inRows": {
-                "model": "core.tender",
-                "where": {
-                  "package": {
-                    "inRows": {
-                      "model": "core.procurement-package",
-                      "where": {
-                        "is-active": true,
-                        "project": "param:projectId?",
-                        "discipline": "param:disciplineId?",
-                        "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
+          "where": { "tender": { "inRows": { "model": "core.tender", "where": { "use": "in-period" } } } },
           "measures": [{ "name": "TotalBids", "fn": "count" }]
         }
       },
@@ -310,27 +248,7 @@
         "parameters": {
           "recordType": "supply.contract",
           "permission": "ProcurementPackage.View",
-          "where": {
-            "id": {
-              "inRows": {
-                "model": "core.tender",
-                "take": "contract",
-                "where": {
-                  "package": {
-                    "inRows": {
-                      "model": "core.procurement-package",
-                      "where": {
-                        "is-active": true,
-                        "project": "param:projectId?",
-                        "discipline": "param:disciplineId?",
-                        "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
+          "where": { "id": { "inRows": { "model": "core.tender", "take": "contract", "where": { "use": "in-period" } } } },
           "measures": [{ "name": "TotalContracts", "fn": "count" }]
         }
       },
@@ -341,27 +259,7 @@
         "parameters": {
           "recordType": "core.purchase-order",
           "permission": "ProcurementPackage.View",
-          "where": {
-            "contract-id": {
-              "inRows": {
-                "model": "core.tender",
-                "take": "contract",
-                "where": {
-                  "package": {
-                    "inRows": {
-                      "model": "core.procurement-package",
-                      "where": {
-                        "is-active": true,
-                        "project": "param:projectId?",
-                        "discipline": "param:disciplineId?",
-                        "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
+          "where": { "contract-id": { "inRows": { "model": "core.tender", "take": "contract", "where": { "use": "in-period" } } } },
           "measures": [{ "name": "TotalPurchaseOrders", "fn": "count" }]
         }
       },
@@ -375,27 +273,7 @@
         "parameters": {
           "recordType": "supply.contract-ntp",
           "permission": "ProcurementPackage.View",
-          "where": {
-            "contract": {
-              "inRows": {
-                "model": "core.tender",
-                "take": "contract",
-                "where": {
-                  "package": {
-                    "inRows": {
-                      "model": "core.procurement-package",
-                      "where": {
-                        "is-active": true,
-                        "project": "param:projectId?",
-                        "discipline": "param:disciplineId?",
-                        "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
+          "where": { "contract": { "inRows": { "model": "core.tender", "take": "contract", "where": { "use": "in-period" } } } },
           "measures": [{ "name": "TotalNTPsIssued", "fn": "count" }]
         }
       },

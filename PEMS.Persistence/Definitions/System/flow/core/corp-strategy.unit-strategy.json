@@ -51,24 +51,7 @@
         "roles": ["CorpStrategy.Office"],
         "permission": "CorpStrategy.Approve"
       },
-      {
-        "slug": "approve-council-approval",
-        "title": { "fa": "تأیید", "en": "Approve" },
-        "from": ["council-approval"],
-        "to": "completed",
-        "action": "Approve",
-        "roles": ["CorpStrategy.Council"],
-        "permission": "CorpStrategy.Approve"
-      },
-      {
-        "slug": "reject-council-approval",
-        "title": { "fa": "رد", "en": "Reject" },
-        "from": ["council-approval"],
-        "to": "rejected",
-        "action": "Reject",
-        "roles": ["CorpStrategy.Council"],
-        "permission": "CorpStrategy.Approve"
-      }
+      { "use": "corp-strategy.decision-of-the-council" }
     ],
     "legacy": {
       "workflow": "corp-strategy-unit-programme-approval",

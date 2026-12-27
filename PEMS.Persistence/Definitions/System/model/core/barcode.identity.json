@@ -10,6 +10,42 @@
   },
   "payload": {
     "model": { "module": "barcode", "slug": "identity", "titleField": "code" },
+    "shared": {
+      "fields": ["id", "code", "symbology", "target-type", "target-id", "status", "created-at", "print-count"],
+      "read-barcode": {
+        "as": "b",
+        "handler": "record.read",
+        "id": "field:id",
+        "permission": "Barcode.Delete",
+        "match": { "id": "id" },
+        "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
+      },
+      "marked": [
+        {
+          "name": "marked",
+          "recordType": "barcode.identity",
+          "parent": "target-id",
+          "on": "id",
+          "permission": "Barcode.Approve",
+          "where": { "target-type": "Equipment", "status": "Active" }
+        }
+      ],
+      "id-and-reason": [{ "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true }, { "name": "reason", "maxLength": 500 }],
+      "label": {
+        "page": { "size": "custom", "width": 10, "height": 6, "margin": 0.4, "fontSize": 9, "contentPadding": 0 },
+        "direction": "ltr",
+        "pagePerRecord": "labels",
+        "body": [
+          { "type": "text", "text": "PEMS", "size": 8, "bold": true, "paddingBottom": 4 },
+          { "type": "text", "text": "{{titleLine}}", "size": 13, "bold": true, "paddingBottom": 4, "showWhen": "titleLine" },
+          { "type": "text", "text": "{{subtitleLine}}", "size": 9, "paddingBottom": 4, "showWhen": "subtitleLine" },
+          { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 100, "showWhen": "isQr" },
+          { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55, "showWhen": "isLinear" },
+          { "type": "text", "text": "{{code}}", "size": 9, "align": "center", "fontFamily": "Consolas", "paddingTop": 4 },
+          { "type": "text", "text": "{{metaLine}}", "size": 7.5, "color": "#757575", "paddingTop": 4, "showWhen": "metaLine" }
+        ]
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 240, "key": "cmms.barcode", "icon": "bi-upc-scan", "page": "barcodes" },
     "storage": {
       "adopt": {
@@ -37,9 +73,32 @@
         "required": true,
         "default": "Code128"
       },
-      { "slug": "target-type", "title": { "en": "Target type", "fa": "نوع هدف" }, "required": true, "maxLength": 50 },
+      {
+        "slug": "target-type",
+        "title": { "en": "Target type", "fa": "نوع هدف" },
+        "required": true,
+        "maxLength": 50,
+        "choices": [
+          { "slug": "equipment", "value": "Equipment", "title": { "fa": "تجهیز", "en": "Equipment" } },
+          { "slug": "material-item", "value": "MaterialItem", "title": { "fa": "متریال", "en": "Material" } },
+          { "slug": "warehouse", "value": "Warehouse", "title": { "fa": "انبار", "en": "Warehouse" } },
+          { "slug": "storage-location", "value": "StorageLocation", "title": { "fa": "محل نگهداری", "en": "Storage location" } },
+          { "slug": "production-batch", "value": "ProductionBatch", "title": { "fa": "بچ تولید", "en": "Production batch" } }
+        ]
+      },
       { "slug": "target-id", "type": "number", "title": { "en": "Target id", "fa": "شناسه‌ی هدف" }, "required": true },
-      { "slug": "status", "required": true, "maxLength": 20, "default": "Active" },
+      {
+        "slug": "status",
+        "required": true,
+        "maxLength": 20,
+        "default": "Active",
+        "choices": [
+          { "slug": "active", "value": "Active", "title": { "fa": "فعال", "en": "Active" } },
+          { "slug": "disabled", "value": "Disabled", "title": { "fa": "غیرفعال", "en": "Disabled" } },
+          { "slug": "revoked", "value": "Revoked", "title": { "fa": "باطل‌شده", "en": "Revoked" } },
+          { "slug": "replaced", "value": "Replaced", "title": { "fa": "جایگزین‌شده", "en": "Replaced" } }
+        ]
+      },
       {
         "slug": "generated-by",
         "type": "lookup",
@@ -120,7 +179,7 @@
           "key": "barcode-recent",
           "title": { "en": "Recent barcodes", "fa": "بارکدهای اخیر" },
           "permission": "Barcode.View",
-          "fields": ["id", "code", "symbology", "target-type", "target-id", "status", "created-at", "print-count"],
+          "fields": { "use": "fields" },
           "sort": ["-created-at"],
           "limit": 50,
           "as": { "barcodeIdentityId": "id", "targetType": "target-type", "targetId": "target-id", "createdDate": "created-at", "printCount": "print-count" }
@@ -197,16 +256,7 @@
               "fields": ["id", "tag-number", "name", "equipment-type"],
               "where": { "is-active": true, "discipline": "param:disciplineId?", "equipment-type": "param:equipmentType?", "tag-number": { "contains": "param:tagSearch?" } },
               "sort": ["tag-number"],
-              "counts": [
-                {
-                  "name": "marked",
-                  "recordType": "barcode.identity",
-                  "parent": "target-id",
-                  "on": "id",
-                  "permission": "Barcode.Approve",
-                  "where": { "target-type": "Equipment", "status": "Active" }
-                }
-              ],
+              "counts": { "use": "marked" },
               "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type" },
               "limit": 200
             }
@@ -259,14 +309,7 @@
           "success": { "en": "The barcode was disabled.", "fa": "بارکد غیرفعال شد." },
           "redirect": "/p/barcodes",
           "steps": [
-            {
-              "as": "b",
-              "handler": "record.read",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "match": { "id": "id" },
-              "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
-            },
+            { "use": "read-barcode" },
             {
               "handler": "values.compute",
               "refuse": [{ "when": "values.status != 'Active'", "message": { "en": "Only an active barcode can be disabled.", "fa": "فقط بارکد فعال قابل غیرفعال‌سازی است." } }],
@@ -282,7 +325,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true }, { "name": "reason", "maxLength": 500 }]
+        "fields": { "use": "id-and-reason" }
       },
       "barcode-generate": {
         "columns": 1,
@@ -298,7 +341,7 @@
               "handler": "values.compute",
               "refuse": [
                 {
-                  "when": "not (values.targetType in ['Equipment', 'MaterialItem', 'Warehouse', 'StorageLocation', 'ProductionBatch'])",
+                  "when": "not (values.targetType in choices['barcode.identity.target-type'])",
                   "message": { "en": "The target type \"{targetType}\" is not supported.", "fa": "نوع هدف «{targetType}» پشتیبانی نمی‌شود." }
                 }
               ],
@@ -371,14 +414,7 @@
           "success": { "en": "The barcode was replaced.", "fa": "بارکد جایگزین شد." },
           "redirect": "/p/barcodes",
           "steps": [
-            {
-              "as": "b",
-              "handler": "record.read",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "match": { "id": "id" },
-              "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
-            },
+            { "use": "read-barcode" },
             {
               "as": "m",
               "handler": "record.measure",
@@ -441,14 +477,7 @@
           "success": { "en": "The barcode was revoked.", "fa": "بارکد باطل شد." },
           "redirect": "/p/barcodes",
           "steps": [
-            {
-              "as": "b",
-              "handler": "record.read",
-              "id": "field:id",
-              "permission": "Barcode.Delete",
-              "match": { "id": "id" },
-              "missing": { "en": "The barcode was not found.", "fa": "بارکد پیدا نشد." }
-            },
+            { "use": "read-barcode" },
             {
               "handler": "values.compute",
               "refuse": [
@@ -469,7 +498,7 @@
             }
           ]
         },
-        "fields": [{ "name": "id", "kind": "number", "label": { "en": "Barcode id", "fa": "شناسه‌ی بارکد" }, "required": true }, { "name": "reason", "maxLength": 500 }]
+        "fields": { "use": "id-and-reason" }
       },
       "barcode-bulk-generate": {
         "columns": 1,
@@ -609,7 +638,7 @@
           "fa": "بارکدهای ذخیره‌شده؛ شناسه‌ی هدف ردیفی از جدولی است که نوع هدف می‌گوید، پس هر نام فقط برای نوع خودش معتبر است (barcode-labelled انتخاب می‌کند)."
         },
         "permission": "Barcode.View",
-        "fields": ["id", "code", "symbology", "target-type", "target-id", "status", "created-at", "print-count"],
+        "fields": { "use": "fields" },
         "where": { "id": { "in": "param:ids?" }, "code": "param:code?", "target-type": "param:targetType?", "target-id": "param:targetId?", "status": "param:status?" },
         "sort": ["id"],
         "lookups": [
@@ -629,7 +658,7 @@
         "stages": [
           {
             "compute": {
-              "label": "coalesce(row.targetType == 'Equipment' ? row.equipmentName : row.targetType == 'MaterialItem' ? row.materialItemName : row.targetType == 'Warehouse' ? row.warehouseName : row.targetType == 'StorageLocation' ? row.storageLocationName : row.targetType == 'ProductionBatch' ? row.productionBatchName : '', '')"
+              "label": "coalesce(pick(row.targetType, 'Equipment', row.equipmentName, 'MaterialItem', row.materialItemName, 'Warehouse', row.warehouseName, 'StorageLocation', row.storageLocationName, 'ProductionBatch', row.productionBatchName, ''), '')"
             }
           },
           {
@@ -744,10 +773,14 @@
           },
           {
             "compute": {
+              "let": {
+                "expected": "not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId)",
+                "other": "lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId)"
+              },
               "success": "row.status == 'Active'",
               "errorCode": "isEmpty(row.asked) ? 'BARCODE_INVALID' : isEmpty(row.status) ? 'BARCODE_NOT_FOUND' : row.status == 'Active' ? '' : row.status == 'Disabled' ? 'BARCODE_DISABLED' : 'BARCODE_REVOKED'",
-              "mismatch": "row.status == 'Active' and not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId) and (lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId))",
-              "targetUrl": "row.status != 'Active' ? '' : row.targetType == 'Equipment' ? '/p/equipment-passport?id=' + text(row.targetId) : row.targetType == 'MaterialItem' ? '/p/material-item-details?id=' + text(row.targetId) : row.targetType in ['Warehouse', 'StorageLocation'] ? '/p/inventory-master-data' : ''"
+              "mismatch": "row.status == 'Active' and let.expected and let.other",
+              "targetUrl": "row.status != 'Active' ? '' : pick(row.targetType, 'Equipment', '/p/equipment-passport?id=' + text(row.targetId), 'MaterialItem', '/p/material-item-details?id=' + text(row.targetId), 'Warehouse', '/p/inventory-master-data', 'StorageLocation', '/p/inventory-master-data', '')"
             }
           },
           {
@@ -815,20 +848,7 @@
         "kind": "provider",
         "provider": "pdf",
         "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:id" }, "required": true } },
-        "layout": {
-          "page": { "size": "custom", "width": 10, "height": 6, "margin": 0.4, "fontSize": 9, "contentPadding": 0 },
-          "direction": "ltr",
-          "pagePerRecord": "labels",
-          "body": [
-            { "type": "text", "text": "PEMS", "size": 8, "bold": true, "paddingBottom": 4 },
-            { "type": "text", "text": "{{titleLine}}", "size": 13, "bold": true, "paddingBottom": 4, "showWhen": "titleLine" },
-            { "type": "text", "text": "{{subtitleLine}}", "size": 9, "paddingBottom": 4, "showWhen": "subtitleLine" },
-            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 100, "showWhen": "isQr" },
-            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55, "showWhen": "isLinear" },
-            { "type": "text", "text": "{{code}}", "size": 9, "align": "center", "fontFamily": "Consolas", "paddingTop": 4 },
-            { "type": "text", "text": "{{metaLine}}", "size": 7.5, "color": "#757575", "paddingTop": 4, "showWhen": "metaLine" }
-          ]
-        },
+        "layout": { "use": "label" },
         "fileName": "barcode-label",
         "disposition": "attachment"
       },
@@ -837,20 +857,7 @@
         "permission": "Barcode.View",
         "kind": "provider",
         "provider": "pdf",
-        "layout": {
-          "page": { "size": "custom", "width": 10, "height": 6, "margin": 0.4, "fontSize": 9, "contentPadding": 0 },
-          "direction": "ltr",
-          "pagePerRecord": "labels",
-          "body": [
-            { "type": "text", "text": "PEMS", "size": 8, "bold": true, "paddingBottom": 4 },
-            { "type": "text", "text": "{{titleLine}}", "size": 13, "bold": true, "paddingBottom": 4, "showWhen": "titleLine" },
-            { "type": "text", "text": "{{subtitleLine}}", "size": 9, "paddingBottom": 4, "showWhen": "subtitleLine" },
-            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 100, "showWhen": "isQr" },
-            { "type": "code", "field": "code", "symbology": "{{symbology}}", "height": 55, "showWhen": "isLinear" },
-            { "type": "text", "text": "{{code}}", "size": 9, "align": "center", "fontFamily": "Consolas", "paddingTop": 4 },
-            { "type": "text", "text": "{{metaLine}}", "size": 7.5, "color": "#757575", "paddingTop": 4, "showWhen": "metaLine" }
-          ]
-        },
+        "layout": { "use": "label" },
         "fileName": "barcode-label",
         "disposition": "attachment",
         "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } }
@@ -864,16 +871,7 @@
           "permission": "Barcode.Approve",
           "where": { "id": { "in": "param:ids" } },
           "sort": ["tag-number"],
-          "counts": [
-            {
-              "name": "marked",
-              "recordType": "barcode.identity",
-              "parent": "target-id",
-              "on": "id",
-              "permission": "Barcode.Approve",
-              "where": { "target-type": "Equipment", "status": "Active" }
-            }
-          ],
+          "counts": { "use": "marked" },
           "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type" }
         }
       },

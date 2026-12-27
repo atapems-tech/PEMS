@@ -10,6 +10,34 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "vendor", "titleField": "name" },
+    "shared": {
+      "columns": {
+        "name": "name",
+        "vendorCode": "vendor-code",
+        "country": "country",
+        "contactName": "contact-name",
+        "contactEmail": "contact-email",
+        "contactPhone": "contact-phone"
+      },
+      "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }],
+      "counts": [
+        { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
+        { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
+        {
+          "name": "overdueVdrItems",
+          "recordType": "vdr.item",
+          "parent": "vendor",
+          "on": "id",
+          "everyRow": true,
+          "where": {
+            "workflow-status": { "ne": "Closed" },
+            "planned-first-issue-date": { "lt": "$now" },
+            "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
+          }
+        }
+      ],
+      "submissions": { "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } } }
+    },
     "menu": { "in": "sec.procurement", "order": 10, "key": "proc.vendors", "icon": "bi-building", "page": "vendors" },
     "storage": {
       "adopt": {
@@ -44,10 +72,26 @@
       { "slug": "contact-name", "title": { "fa": "نام رابط", "en": "Contact name" }, "multiline": true },
       { "slug": "contact-email", "title": { "fa": "ایمیل رابط", "en": "Contact email" }, "multiline": true },
       { "slug": "contact-phone", "title": { "fa": "تلفن رابط", "en": "Contact phone" }, "multiline": true },
-      { "slug": "risk-level", "maxLength": 50, "default": "Unknown" },
+      {
+        "slug": "risk-level",
+        "maxLength": 50,
+        "default": "Unknown",
+        "choices": [
+          { "slug": "unknown", "value": "Unknown", "title": { "en": "Unknown", "fa": "نامشخص" } },
+          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
+          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
+          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } }
+        ]
+      },
       { "slug": "risk-score", "type": "number", "title": { "fa": "امتیاز ریسک", "en": "Risk score" } },
       { "slug": "risk-assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی ریسک", "en": "Risk assessed" } },
-      { "slug": "qualification-status", "title": { "fa": "وضعیت صلاحیت", "en": "Qualification status" }, "maxLength": 50, "default": "NotQualified" },
+      {
+        "slug": "qualification-status",
+        "title": { "fa": "وضعیت صلاحیت", "en": "Qualification status" },
+        "maxLength": 50,
+        "default": "NotQualified",
+        "choices": "core.vendor-qualification.new-status"
+      },
       {
         "slug": "qualification-category",
         "title": { "fa": "دسته‌ی صلاحیت", "en": "Qualification category" },
@@ -134,22 +178,7 @@
           "as": { "vendorCode": "vendor-code", "contactName": "contact-name", "riskLevel": "risk-level", "riskScore": "risk-score", "isActive": "is-active", "vendorId": "id" },
           "search": ["name", "vendor-code", "country", "contact-name", "risk-level"],
           "sort": ["name"],
-          "counts": [
-            { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
-            { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
-            {
-              "name": "overdueVdrItems",
-              "recordType": "vdr.item",
-              "parent": "vendor",
-              "on": "id",
-              "everyRow": true,
-              "where": {
-                "workflow-status": { "ne": "Closed" },
-                "planned-first-issue-date": { "lt": "$now" },
-                "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
-              }
-            }
-          ]
+          "counts": { "use": "counts" }
         },
         "actions": {
           "vendor-toggle": {
@@ -174,16 +203,9 @@
             "redirect": "/p/vendors",
             "handler": "record.create",
             "gate": "create",
-            "map": {
-              "name": "name",
-              "vendorCode": "vendor-code",
-              "country": "country",
-              "contactName": "contact-name",
-              "contactEmail": "contact-email",
-              "contactPhone": "contact-phone"
-            },
+            "map": { "use": "columns" },
             "required": ["name"],
-            "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }]
+            "unique": { "use": "unique" }
           }
         },
         "edit": {
@@ -193,19 +215,7 @@
             "success": { "en": "The vendor was updated.", "fa": "فروشنده به‌روز شد." },
             "redirect": "/p/vendors",
             "handler": "record.update",
-            "parameters": {
-              "permission": "Vendors.Edit",
-              "map": {
-                "name": "name",
-                "vendorCode": "vendor-code",
-                "country": "country",
-                "contactName": "contact-name",
-                "contactEmail": "contact-email",
-                "contactPhone": "contact-phone"
-              },
-              "required": ["name"],
-              "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }]
-            }
+            "parameters": { "permission": "Vendors.Edit", "map": { "use": "columns" }, "required": ["name"], "unique": { "use": "unique" } }
           }
         },
         "fields": [
@@ -241,22 +251,8 @@
                   }
                 },
                 { "name": "closed", "recordType": "vdr.item", "where": { "vendor": "param:vendorId", "is-active": true, "workflow-status": "Closed" } },
-                {
-                  "name": "reviewed",
-                  "recordType": "vdr.submission",
-                  "where": {
-                    "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
-                    "review-category": { "null": false, "ne": "" }
-                  }
-                },
-                {
-                  "name": "resub",
-                  "recordType": "vdr.submission",
-                  "where": {
-                    "exists": { "model": "vdr.item", "match": { "id": "vdr-item" }, "where": { "vendor": "param:vendorId", "is-active": true } },
-                    "review-category": { "in": ["CO", "RE"] }
-                  }
-                }
+                { "name": "reviewed", "recordType": "vdr.submission", "where": { "use": "submissions", "review-category": { "null": false, "ne": "" } } },
+                { "name": "resub", "recordType": "vdr.submission", "where": { "use": "submissions", "review-category": { "in": ["CO", "RE"] } } }
               ],
               "values": { "vendorId": "field:id" }
             },
@@ -264,7 +260,13 @@
               "as": "score",
               "handler": "values.compute",
               "compute": {
-                "value": "if(number(values.items) == 0, null, round(min(1, max(0, settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / max(number(values.items), 1) + settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1) + settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / max(number(values.items), 1)))), 4))"
+                "let": {
+                  "items": "max(number(values.items), 1)",
+                  "late": "settings['core.vendor-risk-settings']['overdue-weight'] * number(values.overdue) / let.items",
+                  "again": "settings['core.vendor-risk-settings']['resubmitted-weight'] * number(values.resub) / max(number(values.reviewed), 1)",
+                  "open": "settings['core.vendor-risk-settings']['open-weight'] * (1 - number(values.closed) / let.items)"
+                },
+                "value": "if(number(values.items) == 0, null, round(min(1, max(0, let.late + let.again + let.open)), 4))"
               },
               "values": { "items": "step:m.items", "overdue": "step:m.overdue", "closed": "step:m.closed", "reviewed": "step:m.reviewed", "resub": "step:m.resub" }
             },
@@ -272,7 +274,8 @@
               "as": "level",
               "handler": "values.compute",
               "compute": {
-                "value": "if(isEmpty(values.score), \"Unknown\", if(number(values.score) < settings['core.vendor-risk-settings']['medium-from'], \"Low\", if(number(values.score) < settings['core.vendor-risk-settings']['high-from'], \"Medium\", \"High\")))"
+                "let": { "medium": "settings['core.vendor-risk-settings']['medium-from']", "high": "settings['core.vendor-risk-settings']['high-from']" },
+                "value": "if(isEmpty(values.score), 'Unknown', if(number(values.score) < let.medium, 'Low', if(number(values.score) < let.high, 'Medium', 'High')))"
               },
               "values": { "score": "step:score.value" }
             },
@@ -465,22 +468,7 @@
               "qualificationNotes": "qualification-notes",
               "vendorId": "id"
             },
-            "counts": [
-              { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
-              { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
-              {
-                "name": "overdueVdrItems",
-                "recordType": "vdr.item",
-                "parent": "vendor",
-                "on": "id",
-                "everyRow": true,
-                "where": {
-                  "workflow-status": { "ne": "Closed" },
-                  "planned-first-issue-date": { "lt": "$now" },
-                  "notExists": { "model": "vdr.submission", "match": { "vdr-item": "id" } }
-                }
-              }
-            ]
+            "counts": { "use": "counts" }
           }
         }
       }

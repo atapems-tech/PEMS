@@ -10,6 +10,25 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-order-labor", "titleField": "work-date" },
+    "shared": {
+      "rate-of-day": {
+        "as": "{as}",
+        "handler": "record.read",
+        "recordType": "organization.employee-labor-rate",
+        "permission": "WorkOrder.Edit",
+        "match": { "employee": "employeeId" },
+        "where": {
+          "is-active": true,
+          "rate-type": "{kind}",
+          "effective-from": { "lte": "param:workDate" },
+          "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
+        },
+        "order": "effective-from",
+        "desc": true,
+        "optional": true,
+        "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "WorkOrderLabors", "key": "WorkOrderLaborId" },
@@ -207,40 +226,8 @@
                 "active": "step:employee.is-active"
               }
             },
-            {
-              "as": "normal",
-              "handler": "record.read",
-              "recordType": "organization.employee-labor-rate",
-              "permission": "WorkOrder.Edit",
-              "match": { "employee": "employeeId" },
-              "where": {
-                "is-active": true,
-                "rate-type": "Normal",
-                "effective-from": { "lte": "param:workDate" },
-                "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
-              },
-              "order": "effective-from",
-              "desc": true,
-              "optional": true,
-              "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
-            },
-            {
-              "as": "extra",
-              "handler": "record.read",
-              "recordType": "organization.employee-labor-rate",
-              "permission": "WorkOrder.Edit",
-              "match": { "employee": "employeeId" },
-              "where": {
-                "is-active": true,
-                "rate-type": "Overtime",
-                "effective-from": { "lte": "param:workDate" },
-                "$or": [{ "effective-to": { "null": true } }, { "effective-to": { "gte": "param:workDate" } }]
-              },
-              "order": "effective-from",
-              "desc": true,
-              "optional": true,
-              "values": { "employeeId": "field:employeeId", "workDate": "field:workDate" }
-            },
+            { "use": "rate-of-day", "with": { "as": "normal", "kind": "Normal" } },
+            { "use": "rate-of-day", "with": { "as": "extra", "kind": "Overtime" } },
             {
               "as": "cost",
               "handler": "values.compute",

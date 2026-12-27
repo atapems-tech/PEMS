@@ -17,9 +17,9 @@
       }
     },
     "fields": [
-      { "slug": "permit-type-a", "title": { "fa": "نوع نخست", "en": "First type" }, "required": true },
-      { "slug": "permit-type-b", "title": { "fa": "نوع دوم", "en": "Second type" }, "required": true },
-      { "slug": "severity", "required": true }
+      { "slug": "permit-type-a", "title": { "fa": "نوع نخست", "en": "First type" }, "required": true, "choices": "permits.permit.permit-type" },
+      { "slug": "permit-type-b", "title": { "fa": "نوع دوم", "en": "Second type" }, "required": true, "choices": "permits.permit.permit-type" },
+      { "slug": "severity", "required": true, "choices": "permits.simops-conflict.severity" }
     ],
     "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
   }

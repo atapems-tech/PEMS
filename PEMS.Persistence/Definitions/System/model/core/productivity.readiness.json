@@ -34,6 +34,10 @@
       { "slug": "reinforcement", "type": "number", "title": { "en": "Reinforcement (1-5)", "fa": "تقویت (۱ تا ۵)" }, "required": true, "min": 1, "max": 5 },
       { "slug": "evidence", "title": { "en": "Evidence", "fa": "شواهد" }, "multiline": true },
       {
+        "let": {
+          "gapToWant": "if(values.awareness <= settings['gap-level'], 'awareness', if(values.desire <= settings['gap-level'], 'desire', null))",
+          "gapToDo": "if(values.knowledge <= settings['gap-level'], 'knowledge', if(values.ability <= settings['gap-level'], 'ability', if(values.reinforcement <= settings['gap-level'], 'reinforcement', null)))"
+        },
         "slug": "main-gap",
         "type": "choice",
         "title": { "en": "Main gap", "fa": "شکاف اصلی" },
@@ -45,7 +49,7 @@
           { "slug": "reinforcement", "title": { "en": "Reinforcement", "fa": "تقویت" } },
           { "slug": "none", "title": { "en": "No gap", "fa": "بدون شکاف" } }
         ],
-        "formula": "if(values.awareness <= settings['gap-level'], 'awareness', if(values.desire <= settings['gap-level'], 'desire', if(values.knowledge <= settings['gap-level'], 'knowledge', if(values.ability <= settings['gap-level'], 'ability', if(values.reinforcement <= settings['gap-level'], 'reinforcement', 'none')))))",
+        "formula": "coalesce(let.gapToWant, let.gapToDo, 'none')",
         "settings": "productivity.settings"
       }
     ],

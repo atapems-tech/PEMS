@@ -20,15 +20,7 @@
     "fields": [
       { "slug": "inspection", "type": "lookup", "title": { "fa": "بازرسی", "en": "Inspection" }, "required": true, "target": "services.kitchen-inspection" },
       { "slug": "item", "type": "lookup", "required": true, "target": "services.kitchen-item" },
-      {
-        "slug": "result",
-        "type": "choice",
-        "choices": [
-          { "slug": "conform", "title": { "fa": "منطبق", "en": "Conform" } },
-          { "slug": "nonconform", "title": { "fa": "نامنطبق", "en": "Nonconform" } },
-          { "slug": "na", "title": { "fa": "موضوعیت ندارد", "en": "Not applicable" } }
-        ]
-      },
+      { "slug": "result", "type": "choice", "choices": "services.accommodation-inspection-line.result" },
       { "slug": "note", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],

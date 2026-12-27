@@ -15,16 +15,7 @@
     "menu": { "in": "productivity", "order": 16, "key": "productivity-stages", "title": { "en": "Project stages", "fa": "مراحل پروژه" } },
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
-      {
-        "slug": "approach",
-        "type": "choice",
-        "title": { "en": "Approach", "fa": "رویکرد" },
-        "required": true,
-        "choices": [
-          { "slug": "pdca", "title": { "en": "PDCA", "fa": "PDCA (طرح، اجرا، بررسی، اقدام)" } },
-          { "slug": "dmaic", "title": { "en": "DMAIC", "fa": "DMAIC (تعریف، اندازه‌گیری، تحلیل، بهبود، کنترل)" } }
-        ]
-      },
+      { "slug": "approach", "type": "choice", "title": { "en": "Approach", "fa": "رویکرد" }, "required": true, "choices": "productivity.project.approach" },
       { "slug": "name", "maxLength": 100, "required": true },
       { "slug": "name-fa", "title": { "en": "Name (Persian)", "fa": "نام (فارسی)" }, "maxLength": 100 },
       { "slug": "display-order", "type": "number" }

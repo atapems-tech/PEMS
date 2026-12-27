@@ -10,6 +10,32 @@
   },
   "payload": {
     "model": { "module": "tasks", "slug": "work-space", "titleField": "key" },
+    "shared": {
+      "owner-department-field": {
+        "field": "owner-department",
+        "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
+        "optionsSource": {
+          "kind": "provider",
+          "provider": "record-options",
+          "permission": "tasks.work-space.write",
+          "parameters": {
+            "recordType": "organization.department",
+            "label": "name",
+            "activeOnly": false,
+            "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
+          }
+        },
+        "optionsArgs": {},
+        "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
+      },
+      "open-tasks": {
+        "name": "openItems",
+        "recordType": "tasks.item",
+        "parent": "work-space",
+        "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
+        "everyRow": true
+      }
+    },
     "menu": { "in": "sec.projctrl", "order": 15, "key": "proj.taskmanager", "page": "task-manager", "title": { "en": "Task Manager", "fa": "مدیریت وظایف" }, "icon": "bi-kanban" },
     "storage": {
       "adopt": {
@@ -126,16 +152,7 @@
           "fields": ["key", "name", "owner-department", "is-active"],
           "sort": ["key"],
           "lookups": { "department": "owner-department.name" },
-          "counts": [
-            { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true },
-            {
-              "name": "openItems",
-              "recordType": "tasks.item",
-              "parent": "work-space",
-              "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-              "everyRow": true
-            }
-          ],
+          "counts": [{ "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }, { "use": "open-tasks" }],
           "as": { "active": "is-active" }
         }
       },
@@ -182,7 +199,6 @@
               "grid": "/d/task-manager-head",
               "inputId": "task-manager-head",
               "settings": { "pageSize": 1, "height": 90 },
-              "idField": "id",
               "columns": [
                 { "key": "notice", "width": 480, "sortable": false, "filterable": false, "header": { "en": "Notice", "fa": "تذکر" } },
                 {
@@ -208,16 +224,7 @@
           },
           "sort": ["key"],
           "lookups": { "ownerDepartment": "owner-department.name" },
-          "counts": [
-            {
-              "name": "openItems",
-              "recordType": "tasks.item",
-              "parent": "work-space",
-              "where": { "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
-              "everyRow": true
-            },
-            { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }
-          ],
+          "counts": [{ "use": "open-tasks" }, { "name": "members", "recordType": "tasks.member", "parent": "work-space", "where": { "is-active": true }, "everyRow": true }],
           "computed": [{ "name": "role", "gate": "lead", "texts": { "true": { "fa": "سرپرست", "en": "Lead" } } }]
         },
         "reads": {
@@ -430,23 +437,7 @@
           },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          {
-            "field": "owner-department",
-            "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "permission": "tasks.work-space.write",
-              "parameters": {
-                "recordType": "organization.department",
-                "label": "name",
-                "activeOnly": false,
-                "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
-              }
-            },
-            "optionsArgs": {},
-            "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
-          },
+          { "use": "owner-department-field" },
           { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
           { "name": "isActive", "kind": "checkbox", "default": "true" }
         ]
@@ -472,23 +463,7 @@
           },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-          {
-            "field": "owner-department",
-            "label": { "en": "Owner department", "fa": "دپارتمان مالک" },
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "permission": "tasks.work-space.write",
-              "parameters": {
-                "recordType": "organization.department",
-                "label": "name",
-                "activeOnly": false,
-                "first": [{ "value": "", "label": { "fa": "بدون واحد مالک", "en": "No owner department" } }]
-              }
-            },
-            "optionsArgs": {},
-            "helpText": { "en": "Active employees of this department become members automatically.", "fa": "کارمندان فعال این واحد به‌صورت خودکار عضو می‌شوند." }
-          },
+          { "use": "owner-department-field" },
           { "field": "description", "label": { "en": "Description", "fa": "توضیحات" }, "span": 2 },
           { "name": "isActive", "kind": "checkbox" }
         ]
@@ -496,26 +471,7 @@
       "tm-bulk-archive": {
         "title": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Archive the selected tasks", "fa": "بایگانی وظایف انتخاب‌شده" },
-        "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "choose": "bulkAction",
-              "actions": { "archive": "tm-archive" },
-              "pass": { "archived": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "values": { "ids": "field:ids", "bulkAction": "literal:archive", "value": "field:value" }
-            }
-          ]
-        },
+        "save": { "use": "tasks.several-tasks-changed", "with": { "change": "archive", "action": "tm-archive", "input": "archived" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
@@ -526,24 +482,9 @@
         "title": { "en": "Assign the selected tasks", "fa": "تخصیص وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Assign the selected tasks", "fa": "تخصیص وظایف انتخاب‌شده" },
         "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "choose": "bulkAction",
-              "actions": { "assign": "tm-assign" },
-              "pass": { "assigneeEmployeeId": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "values": { "ids": "field:ids", "bulkAction": "literal:assign", "value": "field:value" }
-            }
-          ]
+          "use": "tasks.several-tasks-changed",
+          "with": { "change": "assign", "action": "tm-assign", "input": "assigneeEmployeeId" },
+          "redirect": "/p/task-backlog?key={key}"
         },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
@@ -560,26 +501,7 @@
       "tm-bulk-sprint": {
         "title": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
         "submitLabel": { "en": "Move the selected tasks to a sprint", "fa": "انتقال وظایف انتخاب‌شده به اسپرینت" },
-        "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "choose": "bulkAction",
-              "actions": { "sprint": "tm-set-sprint" },
-              "pass": { "sprintId": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "values": { "ids": "field:ids", "bulkAction": "literal:sprint", "value": "field:value" }
-            }
-          ]
-        },
+        "save": { "use": "tasks.several-tasks-changed", "with": { "change": "sprint", "action": "tm-set-sprint", "input": "sprintId" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },
@@ -596,26 +518,7 @@
       "tm-bulk-status": {
         "title": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
         "submitLabel": { "en": "Change the status of the selected tasks", "fa": "تغییر وضعیت وظایف انتخاب‌شده" },
-        "save": {
-          "title": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "success": { "en": "The selected tasks were changed.", "fa": "وظایف انتخاب‌شده تغییر کرد." },
-          "redirect": "/p/task-backlog?key={key}",
-          "steps": [
-            {
-              "handler": "record.bulk",
-              "ids": "ids",
-              "choose": "bulkAction",
-              "actions": { "status": "tm-bulk-move" },
-              "pass": { "status": "value" },
-              "label": { "recordType": "tasks.item", "field": "item-key" },
-              "result": {
-                "fa": "{done} وظیفه به‌روزرسانی شد، {failed} وظیفه تغییر نکرد: {failedLabels}",
-                "en": "{done} task(s) updated, {failed} task(s) were not changed: {failedLabels}"
-              },
-              "values": { "ids": "field:ids", "bulkAction": "literal:status", "value": "field:value" }
-            }
-          ]
-        },
+        "save": { "use": "tasks.several-tasks-changed", "with": { "change": "status", "action": "tm-bulk-move", "input": "status" }, "redirect": "/p/task-backlog?key={key}" },
         "fields": [
           { "name": "ids", "label": { "en": "Task ids (comma separated)", "fa": "شناسه وظایف (جدا شده با ویرگول)" }, "required": true, "span": 2 },
           { "name": "key", "label": { "en": "Space key", "fa": "کلید فضا" }, "required": true, "maxLength": null },

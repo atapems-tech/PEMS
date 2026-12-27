@@ -136,7 +136,6 @@
               "id": "counts",
               "grid": "/d/equipment-criticality-counts",
               "settings": { "pageSize": 5, "height": 120 },
-              "idField": "id",
               "columns": [
                 { "key": "classA", "header": { "en": "Class A", "fa": "کلاس A" }, "width": 100, "type": "number" },
                 { "key": "classB", "header": { "en": "Class B", "fa": "کلاس B" }, "width": 100, "type": "number" },
@@ -148,7 +147,6 @@
               "id": "list",
               "grid": "/d/equipment-criticality-list",
               "settings": { "pageSize": 50, "height": 560 },
-              "idField": "id",
               "columns": [
                 { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
                 { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },

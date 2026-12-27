@@ -29,6 +29,17 @@
         }
       }
     },
+    "shared": {
+      "action-columns": [
+        { "key": "code" },
+        { "key": "levelName", "header": { "en": "Level", "fa": "سطح" } },
+        { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
+        { "key": "unitCode" },
+        { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" } },
+        { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "type": "date" },
+        { "key": "status" }
+      ]
+    },
     "menu": { "in": "corp-strategy", "order": 55, "key": "corp-strategy-corrective-action-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "CA-{jyyyy}-{seq:3}" },
@@ -58,17 +69,7 @@
       { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "rowAccess": {
-        "default": "all",
-        "rules": [
-          { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
-          { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
-        ]
-      },
-      "derived": "read"
-    },
+    "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-corrective-action": {
         "description": { "fa": "فهرست اقدام اصلاحی (تعریف صفحه)", "en": "Corrective action list (page definition)" },
@@ -108,30 +109,14 @@
       "corp-strategy-corrective-action-grid": {
         "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "levelName", "header": { "en": "Level", "fa": "سطح" } },
-          { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
-          { "key": "unitCode" },
-          { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" } },
-          { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "type": "date" },
-          { "key": "status" }
-        ],
+        "columns": [{ "use": "action-columns" }],
         "width": 160,
         "args": { "id": "corp-strategy-measurement-corrective-action" }
       },
       "corp-strategy-micro-objective-details-corrective-action": {
         "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "levelName", "header": { "en": "Level", "fa": "سطح" } },
-          { "key": "objectiveName", "header": { "fa": "هدف راهبردی", "en": "Strategic objective" } },
-          { "key": "unitCode" },
-          { "key": "caOwner", "header": { "fa": "مسئول", "en": "Owner" } },
-          { "key": "dueDate", "header": { "fa": "موعد", "en": "Due date" }, "type": "date" },
-          { "key": "status" }
-        ],
+        "columns": [{ "use": "action-columns" }],
         "width": 160,
         "args": { "url": "/d/corp-strategy-corrective-action-grid", "id": "corp-strategy-micro-objective-corrective-action" }
       },

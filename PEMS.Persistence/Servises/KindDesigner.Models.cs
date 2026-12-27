@@ -142,8 +142,10 @@ public sealed partial class KindDesigner
             return null;
         }
         if ((values ?? (draftType == now ? Str(((root["changed"] as JsonObject)?[slug] as JsonObject)?["values"]) : null)) is not { } then)
+        {
             var confirm = DefaultTexts.Format("designer.confirmType", slug, before);
             return DefaultTexts.In(confirm, "en") + " | " + DefaultTexts.In(confirm, "fa");
+        }
         DeclareChange(root, published, slug, then);
         return null;
     }

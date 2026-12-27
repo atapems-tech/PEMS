@@ -47,22 +47,7 @@
         "required": true
       }
     ],
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
-      "gates": {
-        "edit": {
-          "permission": "PartCatalogue.Create",
-          "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
-          "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
-        },
-        "create": {
-          "anyOf": [{ "on": "request", "gate": "edit" }],
-          "message": { "en": "The request cannot be edited in its current status.", "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست." }
-        }
-      }
-    },
+    "access": { "use": "part-catalogue.access-while-editable" },
     "list": {
       "pc-request-attachments": {
         "title": { "en": "Part Catalogue request: Attachments", "fa": "درخواست کاتالوگ قطعه: Attachments" },

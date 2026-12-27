@@ -47,7 +47,16 @@
       },
       { "slug": "started-at", "type": "datetime", "title": { "fa": "شروع", "en": "Started" } },
       { "slug": "completed-at", "type": "datetime", "title": { "fa": "پایان", "en": "Completed" } },
-      { "slug": "status", "maxLength": 20, "default": "Started" },
+      {
+        "slug": "status",
+        "maxLength": 20,
+        "default": "Started",
+        "choices": [
+          { "slug": "started", "value": "Started", "title": { "fa": "آغازشده", "en": "Started" } },
+          { "slug": "completed", "value": "Completed", "title": { "fa": "کامل‌شده", "en": "Completed" } },
+          { "slug": "failed", "value": "Failed", "title": { "fa": "ناموفق", "en": "Failed" } }
+        ]
+      },
       { "slug": "failure-message", "title": { "fa": "علت شکست", "en": "Failure" }, "maxLength": 500 },
       { "slug": "calculator-version", "type": "number", "title": { "fa": "نسخه‌ی محاسبه", "en": "Calculation version" }, "default": 0 },
       { "slug": "results-evaluated", "type": "number", "title": { "fa": "بررسی‌شده", "en": "Evaluated" }, "default": 0 },

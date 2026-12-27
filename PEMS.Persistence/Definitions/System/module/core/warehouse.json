@@ -10,6 +10,51 @@
   },
   "payload": {
     "module": { "slug": "warehouse" },
+    "shared": {
+      "lines-of-intake": {
+        "from": "needs",
+        "join": {
+          "item": { "set": "materials", "on": "row.item" },
+          "unit": { "set": "units", "on": "coalesce(row.uom, item.uom)" },
+          "got": { "set": "supplies", "on": { "need": "row.id" } }
+        },
+        "add": {
+          "workOrderMaterialId": "row.id",
+          "stock": "row.supply == 'Stock'",
+          "material": "coalesce(item.code, '') + ' - ' + coalesce(item.description, '')",
+          "sourcedQuantity": "coalesce(got.quantity, 0)",
+          "unsourced": "row.stock ? max(0, row.quantity - row.sourcedQuantity) : 0",
+          "required": "trim(text(row.quantity) + ' ' + coalesce(unit.name, ''))",
+          "sourced": "row.stock ? text(row.sourcedQuantity) : '-'",
+          "requisitions": "coalesce(got.full, '')",
+          "requisitionNumbers": "coalesce(got.short, '')",
+          "progress": "row.stock ? text(row.sourcedQuantity) + ' / ' + text(row.quantity) : '-'",
+          "intakeOpen": "sets.intake.size > 0"
+        }
+      },
+      "supplies-of-intake": {
+        "from": "linked",
+        "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
+        "when": "not isEmpty(head)",
+        "add": {
+          "let": {
+            "state": "pick(head.state, 'draft', 'Draft', 'submitted', 'Submitted', 'approved', 'Approved', 'reserved', 'Reserved', 'partially-issued', 'PartiallyIssued', 'issued', 'Issued', 'Closed')"
+          },
+          "quantity": "coalesce(row.approved, row.requested)",
+          "full": "head.number + ' · ' + coalesce(site.code, '') + ' · ' + let.state + ' · ' + text(row.quantity)",
+          "short": "head.number + ' (' + coalesce(site.code, '') + ')'"
+        },
+        "sort": ["id"],
+        "group": {
+          "by": ["need"],
+          "measures": {
+            "quantity": { "fn": "sum", "expr": "row.quantity" },
+            "full": { "fn": "join", "expr": "row.full", "separator": "; " },
+            "short": { "fn": "join", "expr": "row.short", "separator": ", " }
+          }
+        }
+      }
+    },
     "contents": {
       "models": [
         "warehouse.import-batch",

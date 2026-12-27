@@ -356,7 +356,7 @@
       "lookups": { "description": { "en": "Values of the rows the source points to.", "fa": "مقدارهای ردیف‌هایی که منبع به آن‌ها اشاره می‌کند." } },
       "permission": { "type": "string", "description": { "en": "The permission the rows are read under.", "fa": "مجوزی که ردیف‌ها با آن خوانده می‌شوند." } }
     } },
-    "model.index": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد." }, "properties": {
+    "model.knowledge-entry": { "type": "object", "description": { "en": "The entry a written record leaves in the knowledge base.", "fa": "مدخلی که رکورد نوشته‌شده در پایگاه دانش می‌گذارد." }, "properties": {
       "target": { "type": "string", "required": true, "description": { "en": "Where the entry goes.", "fa": "جایی که مدخل می‌رود." } },
       "type": { "type": "string", "required": true, "description": { "en": "The kind of the entry.", "fa": "نوع مدخل." } },
       "text": { "type": "array", "description": { "en": "The fields of the text.", "fa": "فیلدهای متن." } },

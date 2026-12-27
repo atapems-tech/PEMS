@@ -68,7 +68,7 @@ public static class RecordIndex
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/index", "index is { target, type, text, plain, when, parents }."); return; }
-        errors.ExpectOnly(o, CatalogInputs.Of("model.index"), "/index", "a property of index");
+        errors.ExpectOnly(o, CatalogInputs.Of("model.knowledge-entry"), "/index", "a property of index");
         if (Str(o["target"]) != KnowledgeBase)
             errors.Add(new("/index/target", "invalid", "Def_Err_Type", $"target is '{KnowledgeBase}' (the only place a record is indexed in today)."));
         if (Str(o["type"]) is not { Length: > 0 and <= MaxType })

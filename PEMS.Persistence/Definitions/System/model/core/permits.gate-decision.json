@@ -30,7 +30,14 @@
       },
       { "slug": "from-status" },
       { "slug": "to-status" },
-      { "slug": "result", "required": true },
+      {
+        "slug": "result",
+        "required": true,
+        "choices": [
+          { "slug": "eligible", "value": "Eligible", "title": { "fa": "مجاز", "en": "Eligible" } },
+          { "slug": "blocked", "value": "Blocked", "title": { "fa": "مسدود", "en": "Blocked" } }
+        ]
+      },
       { "slug": "reasons", "title": { "fa": "دلیل‌ها", "en": "Reasons" }, "multiline": true },
       { "slug": "is-override", "type": "bool", "title": { "fa": "عبور اضطراری", "en": "Emergency override" } },
       { "slug": "override-reason", "title": { "fa": "دلیل عبور اضطراری", "en": "Override reason" }, "multiline": true },

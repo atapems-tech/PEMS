@@ -10,6 +10,60 @@
   },
   "payload": {
     "module": { "slug": "corp-strategy", "enabled": true },
+    "shared": {
+      "decision-of-the-council": [
+        {
+          "slug": "approve-council-approval",
+          "title": { "fa": "تأیید", "en": "Approve" },
+          "from": ["council-approval"],
+          "to": "completed",
+          "action": "Approve",
+          "roles": ["CorpStrategy.Council"],
+          "permission": "CorpStrategy.Approve"
+        },
+        {
+          "slug": "reject-council-approval",
+          "title": { "fa": "رد", "en": "Reject" },
+          "from": ["council-approval"],
+          "to": "rejected",
+          "action": "Reject",
+          "roles": ["CorpStrategy.Council"],
+          "permission": "CorpStrategy.Approve"
+        }
+      ],
+      "access-of-a-unit": {
+        "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
+        "rowAccess": {
+          "default": "all",
+          "rules": [
+            { "roles": ["CorpStrategy.Office", "CorpStrategy.Council", "CorpStrategy.Committee", "CorpStrategy.Viewer", "Admin"] },
+            { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
+          ]
+        },
+        "derived": "read"
+      },
+      "committee-then-council": [
+        {
+          "slug": "approve-committee-review",
+          "title": { "fa": "تأیید", "en": "Approve" },
+          "from": ["committee-review"],
+          "to": "council-approval",
+          "action": "Approve",
+          "roles": ["CorpStrategy.Committee"],
+          "permission": "CorpStrategy.Approve"
+        },
+        {
+          "slug": "reject-committee-review",
+          "title": { "fa": "رد", "en": "Reject" },
+          "from": ["committee-review"],
+          "to": "rejected",
+          "action": "Reject",
+          "roles": ["CorpStrategy.Committee"],
+          "permission": "CorpStrategy.Approve"
+        },
+        { "use": "corp-strategy.decision-of-the-council" }
+      ]
+    },
     "contents": {
       "models": [
         "corp-strategy.action",
@@ -1106,25 +1160,7 @@
               "values": { "name": "Strategic management", "name-fa": "مدیریت استراتژیک", "icon": "bi-compass", "display-order": 900 }
             }
           ],
-          "legacy": {
-            "list": "help-article",
-            "names": {
-              "category": "category",
-              "article-type": "type",
-              "help-key": "helpKey",
-              "display-order": "order",
-              "relevant-roles": "roles",
-              "title": "title.en",
-              "title-fa": "title.fa",
-              "summary": "summary.en",
-              "summary-fa": "summary.fa",
-              "content": "body.en",
-              "content-fa": "body.fa",
-              "keywords": "keywords.en",
-              "keywords-fa": "keywords.fa"
-            },
-            "keys": ["category"]
-          },
+          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "ST-PROC-01",

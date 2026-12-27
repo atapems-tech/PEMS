@@ -10,6 +10,15 @@
   },
   "payload": {
     "screen": { "module": "core", "slug": "pc-report" },
+    "shared": {
+      "join-period": {
+        "join": {
+          "source": "pc-report-period",
+          "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" },
+          "columns": { "periodStart": "periodStart", "periodEnd": "periodEnd" }
+        }
+      }
+    },
     "menu": {
       "in": "proc.sub.warehouse",
       "order": 85,
@@ -352,31 +361,13 @@
         "title": { "en": "Part Catalogue report: Activity", "fa": "گزارش کاتالوگ قطعه: Activity" },
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "source": "pc-report-activity-rows",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "stages": [{ "limit": 500 }]
       },
       "pc-report-by-status": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Part Catalogue report: By status", "fa": "گزارش کاتالوگ قطعه: By status" },
         "source": "pc-report-scope",
@@ -402,16 +393,7 @@
       },
       "pc-report-by-step": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Part Catalogue report: By step", "fa": "گزارش کاتالوگ قطعه: By step" },
         "source": "pc-report-scope",
@@ -442,16 +424,7 @@
       },
       "pc-report-equipment": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Part Catalogue report: Equipment", "fa": "گزارش کاتالوگ قطعه: Equipment" },
         "source": "pc-report-part-rows",
@@ -484,16 +457,7 @@
           {
             "join": {
               "source": "pc-report-created-months",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
+              "args": { "use": "part-catalogue.period" },
               "match": { "key": "month" },
               "columns": { "created": "count" },
               "default": 0
@@ -502,16 +466,7 @@
           {
             "join": {
               "source": "pc-report-completed-months",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
+              "args": { "use": "part-catalogue.period" },
               "match": { "key": "month" },
               "columns": { "completed": "count" },
               "default": 0
@@ -522,16 +477,7 @@
       },
       "pc-report-open-age": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Part Catalogue report: Open age", "fa": "گزارش کاتالوگ قطعه: Open age" },
         "source": "pc-report-scope",
@@ -540,10 +486,11 @@
             "group": {
               "by": [],
               "measures": {
-                "to7": { "calc": "count", "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen <= 7" },
-                "to30": { "calc": "count", "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen > 7 and row.daysOpen <= 30" },
-                "to90": { "calc": "count", "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen > 30 and row.daysOpen <= 90" },
-                "over90": { "calc": "count", "when": "row.createdIn == true and row.own == true and row.isOpen == true and row.daysOpen > 90" }
+                "let": { "open": "row.createdIn == true and row.own == true and row.isOpen == true", "week": "7", "month": "30", "quarter": "90" },
+                "to7": { "calc": "count", "when": "let.open and row.daysOpen <= let.week" },
+                "to30": { "calc": "count", "when": "let.open and row.daysOpen > let.week and row.daysOpen <= let.month" },
+                "to90": { "calc": "count", "when": "let.open and row.daysOpen > let.month and row.daysOpen <= let.quarter" },
+                "over90": { "calc": "count", "when": "let.open and row.daysOpen > let.quarter" }
               }
             }
           },
@@ -575,16 +522,7 @@
       },
       "pc-report-parts": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "stages": [{ "limit": 500 }],
         "title": { "en": "Part Catalogue report: Parts per equipment", "fa": "گزارش کاتالوگ قطعه: Parts per equipment" },
@@ -593,16 +531,7 @@
       "pc-report-people": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "source": "pc-report-activity-rows",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Part Catalogue report: People", "fa": "گزارش کاتالوگ قطعه: People" },
         "stages": [
@@ -626,16 +555,7 @@
       },
       "pc-report-summary": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Part Catalogue report: Summary", "fa": "گزارش کاتالوگ قطعه: Summary" },
         "source": "pc-report-scope",
@@ -657,27 +577,12 @@
           {
             "join": {
               "source": "pc-report-activity-totals",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
+              "args": { "use": "part-catalogue.period" },
               "columns": { "partNumbersRegisteredInPeriod": "registered", "people": "people" },
               "default": 0
             }
           },
-          {
-            "join": {
-              "source": "pc-report-period",
-              "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" },
-              "columns": { "periodStart": "periodStart", "periodEnd": "periodEnd" }
-            }
-          },
+          { "use": "join-period" },
           { "join": { "source": "pc-report-reader", "columns": { "seesAll": "seesAll" } } },
           {
             "compute": {
@@ -816,13 +721,7 @@
         "stages": [
           { "join": { "source": "pc-report-reader", "columns": { "may": "may" } } },
           { "where": "row.may == true" },
-          {
-            "join": {
-              "source": "pc-report-period",
-              "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" },
-              "columns": { "periodStart": "periodStart", "periodEnd": "periodEnd" }
-            }
-          },
+          { "use": "join-period" },
           {
             "join": { "source": "pc-report-lines", "args": { "equipmentId": "param:equipmentId?" }, "match": { "id": "request" }, "columns": { "onEquipment": "request" } }
           },
@@ -851,13 +750,7 @@
         "maxRows": 50000,
         "stages": [
           { "where": "row.action in ['Submit', 'Resubmit', 'Approve', 'Return', 'Cancel', 'RegisterPartNumber']" },
-          {
-            "join": {
-              "source": "pc-report-period",
-              "args": { "period": "param:period?", "from": "param:from?", "to": "param:to?" },
-              "columns": { "periodStart": "periodStart", "periodEnd": "periodEnd" }
-            }
-          },
+          { "use": "join-period" },
           {
             "compute": {
               "inPeriod": "row.date != null and (row.periodStart == null or row.date >= row.periodStart) and (row.periodEnd == null or row.date < row.periodEnd)",
@@ -869,16 +762,7 @@
           {
             "join": {
               "source": "pc-report-scope",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
+              "args": { "use": "part-catalogue.period" },
               "match": { "requestId": "id" },
               "columns": {
                 "requestNumber": "requestNumber",
@@ -895,16 +779,7 @@
           {
             "union": {
               "source": "pc-report-scope",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
+              "args": { "use": "part-catalogue.period" },
               "columns": {
                 "requestNumber": "requestNumber",
                 "requestType": "requestType",
@@ -967,16 +842,7 @@
       "pc-report-activity-totals": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "source": "pc-report-activity-rows",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Totals of the actions", "fa": "جمع اقدام‌ها" },
         "stages": [
@@ -999,16 +865,7 @@
           {
             "join": {
               "source": "pc-report-scope",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
+              "args": { "use": "part-catalogue.period" },
               "match": { "requestId": "id" },
               "columns": {
                 "requestNumber": "requestNumber",
@@ -1065,16 +922,7 @@
       },
       "pc-report-equipment-totals": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Number of equipment", "fa": "تعداد تجهیزات" },
         "source": "pc-report-part-rows",
@@ -1082,16 +930,7 @@
       },
       "pc-report-created-months": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Requests created by month", "fa": "درخواست‌های ایجادشده در هر ماه" },
         "source": "pc-report-scope",
@@ -1103,16 +942,7 @@
       },
       "pc-report-completed-months": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "Requests completed by month", "fa": "درخواست‌های تکمیل‌شده در هر ماه" },
         "source": "pc-report-scope",
@@ -1124,37 +954,12 @@
       },
       "pc-report-overview": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "The summary of the report as a list", "fa": "خلاصه‌ی گزارش به‌صورت فهرست" },
         "source": "pc-report-summary",
         "stages": [
-          {
-            "join": {
-              "source": "pc-report-equipment-totals",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
-              "columns": { "equipment": "equipment" },
-              "default": 0
-            }
-          },
+          { "join": { "source": "pc-report-equipment-totals", "args": { "use": "part-catalogue.period" }, "columns": { "equipment": "equipment" }, "default": 0 } },
           {
             "join": {
               "source": "pc-report-period",
@@ -1238,16 +1043,7 @@
       },
       "pc-report-month-rows": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "The months of the report as a list", "fa": "ماه‌های گزارش به‌صورت فهرست" },
         "source": "pc-report-months",
@@ -1255,71 +1051,19 @@
       },
       "pc-report-stages": {
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "args": {
-          "period": "param:period?",
-          "from": "param:from?",
-          "to": "param:to?",
-          "sectionId": "param:sectionId?",
-          "requestType": "param:requestType?",
-          "status": "param:status?",
-          "employeeId": "param:employeeId?",
-          "equipmentId": "param:equipmentId?"
-        },
+        "args": { "use": "part-catalogue.period" },
         "maxRows": 50000,
         "title": { "en": "The stages of the report as a list", "fa": "مراحل گزارش به‌صورت فهرست" },
         "source": "pc-report-by-status",
         "stages": [
           { "select": { "text": "text", "count": "count" } },
           { "compute": { "which": "coalesce(row.which, 'status')" } },
-          {
-            "union": {
-              "source": "pc-report-by-step",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
-              "columns": { "text": "text", "count": "count" }
-            }
-          },
+          { "union": { "source": "pc-report-by-step", "args": { "use": "part-catalogue.period" }, "columns": { "text": "text", "count": "count" } } },
           { "compute": { "which": "coalesce(row.which, 'step')" } },
-          {
-            "union": {
-              "source": "pc-report-open-age",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
-              "columns": { "text": "text", "count": "count" }
-            }
-          },
+          { "union": { "source": "pc-report-open-age", "args": { "use": "part-catalogue.period" }, "columns": { "text": "text", "count": "count" } } },
           { "compute": { "which": "coalesce(row.which, 'age')" } },
           {
-            "union": {
-              "source": "pc-report-month-rows",
-              "args": {
-                "period": "param:period?",
-                "from": "param:from?",
-                "to": "param:to?",
-                "sectionId": "param:sectionId?",
-                "requestType": "param:requestType?",
-                "status": "param:status?",
-                "employeeId": "param:employeeId?",
-                "equipmentId": "param:equipmentId?"
-              },
-              "columns": { "which": "which", "text": "month", "count": "count" }
-            }
+            "union": { "source": "pc-report-month-rows", "args": { "use": "part-catalogue.period" }, "columns": { "which": "which", "text": "month", "count": "count" } }
           },
           {
             "texts": {

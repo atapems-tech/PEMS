@@ -10,6 +10,38 @@
   },
   "payload": {
     "module": { "slug": "erm", "enabled": true },
+    "shared": {
+      "approval-by-the-committee": [
+        {
+          "slug": "approve-draft",
+          "title": { "fa": "ارسال به کمیته", "en": "Send to the committee" },
+          "from": ["draft"],
+          "to": "review",
+          "action": "Approve",
+          "roles": ["Erm.RiskManager"],
+          "permission": "Erm.Manage"
+        },
+        {
+          "slug": "approve-review",
+          "title": { "fa": "تصویب", "en": "Approve" },
+          "from": ["review"],
+          "to": "completed",
+          "action": "Approve",
+          "roles": ["Erm.Committee"],
+          "permission": "Erm.Approve",
+          "forbidInitiator": true
+        },
+        {
+          "slug": "reject",
+          "title": { "fa": "بازگشت برای اصلاح", "en": "Return for changes" },
+          "from": ["review"],
+          "to": "draft",
+          "action": "Reject",
+          "roles": ["Erm.Committee"],
+          "permission": "Erm.Approve"
+        }
+      ]
+    },
     "contents": {
       "models": [
         "erm.action",
@@ -1331,25 +1363,7 @@
               "values": { "name": "Enterprise risk", "name-fa": "ریسک سازمانی", "icon": "bi-shield-exclamation", "display-order": 900 }
             }
           ],
-          "legacy": {
-            "list": "help-article",
-            "names": {
-              "category": "category",
-              "article-type": "type",
-              "help-key": "helpKey",
-              "display-order": "order",
-              "relevant-roles": "roles",
-              "title": "title.en",
-              "title-fa": "title.fa",
-              "summary": "summary.en",
-              "summary-fa": "summary.fa",
-              "content": "body.en",
-              "content-fa": "body.fa",
-              "keywords": "keywords.en",
-              "keywords-fa": "keywords.fa"
-            },
-            "keys": ["category"]
-          },
+          "legacy": { "use": "help.article-names" },
           "rows": [
             {
               "key": "ERM-PROC-01",

@@ -67,20 +67,7 @@
           "employee-skill-remove": {
             "title": { "en": "Remove a skill", "fa": "حذف مهارت" },
             "success": { "fa": "مهارت حذف شد.", "en": "Skill removed." },
-            "steps": [
-              {
-                "as": "row",
-                "handler": "record.update",
-                "deny": [
-                  {
-                    "when": "not ('SystemAdmin' in user.roles or 'EngineeringManager' in user.roles)",
-                    "message": { "fa": "اجازه‌ی انجام این کار را ندارید.", "en": "You may not do this." }
-                  }
-                ],
-                "map": { "isActive": "is-active" },
-                "values": { "isActive": "literal:false" }
-              }
-            ]
+            "steps": { "use": "organization.remove-from-employee" }
           }
         }
       }

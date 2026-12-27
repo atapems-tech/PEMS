@@ -10,6 +10,27 @@
   },
   "payload": {
     "model": { "module": "warehouse", "slug": "material-item", "titleField": "material-code" },
+    "shared": {
+      "batch": { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
+      "columns": {
+        "materialCode": "material-code",
+        "materialType": "material-type",
+        "description": "description",
+        "longDescription": "long-description",
+        "categoryId": "category",
+        "disciplineId": "discipline",
+        "uomId": "uom",
+        "vendorId": "vendor",
+        "manufacturer": "manufacturer",
+        "manufacturerPartNumber": "manufacturer-part-number",
+        "model": "model",
+        "size": "size",
+        "materialGrade": "material-grade",
+        "specification": "specification",
+        "isStockItem": "is-stock-item",
+        "isCritical": "is-critical"
+      }
+    },
     "menu": {
       "in": "proc.sub.warehouse",
       "order": 20,
@@ -251,24 +272,7 @@
             "redirect": "/p/material-items",
             "permission": "MaterialItem.Create",
             "handler": "record.create",
-            "map": {
-              "materialCode": "material-code",
-              "materialType": "material-type",
-              "description": "description",
-              "longDescription": "long-description",
-              "categoryId": "category",
-              "disciplineId": "discipline",
-              "uomId": "uom",
-              "vendorId": "vendor",
-              "manufacturer": "manufacturer",
-              "manufacturerPartNumber": "manufacturer-part-number",
-              "model": "model",
-              "size": "size",
-              "materialGrade": "material-grade",
-              "specification": "specification",
-              "isStockItem": "is-stock-item",
-              "isCritical": "is-critical"
-            },
+            "map": { "use": "columns" },
             "required": ["material-code", "description"]
           }
         },
@@ -280,24 +284,7 @@
             "redirect": "/p/material-items",
             "permission": "MaterialItem.Edit",
             "handler": "record.update",
-            "map": {
-              "materialCode": "material-code",
-              "materialType": "material-type",
-              "description": "description",
-              "longDescription": "long-description",
-              "categoryId": "category",
-              "disciplineId": "discipline",
-              "uomId": "uom",
-              "vendorId": "vendor",
-              "manufacturer": "manufacturer",
-              "manufacturerPartNumber": "manufacturer-part-number",
-              "model": "model",
-              "size": "size",
-              "materialGrade": "material-grade",
-              "specification": "specification",
-              "isStockItem": "is-stock-item",
-              "isCritical": "is-critical"
-            },
+            "map": { "use": "columns" },
             "required": ["material-code", "description"]
           }
         },
@@ -371,7 +358,7 @@
         "title": { "fa": "ثبت نهایی ردیف‌های ورود MRS", "en": "Commit MRS import rows" },
         "submitLabel": { "fa": "ثبت نهایی ردیف‌های انتخاب‌شده", "en": "Commit the chosen rows" },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
+          { "use": "batch" },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
           {
             "name": "status",
@@ -385,7 +372,7 @@
         "openIn": "dialog",
         "title": { "fa": "لغو دسته‌ی ورود MRS", "en": "Discard MRS import batch" },
         "submitLabel": { "fa": "تأیید لغو دسته", "en": "Confirm discard" },
-        "fields": [{ "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true }]
+        "fields": [{ "use": "batch" }]
       },
       "mrs-import-reject": {
         "columns": 1,
@@ -393,7 +380,7 @@
         "title": { "fa": "رد ردیف‌های ورود MRS", "en": "Reject MRS import rows" },
         "submitLabel": { "fa": "تأیید رد ردیف‌ها", "en": "Confirm reject" },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "fa": "شناسه‌ی دسته‌ی ورود", "en": "Import batch ID" }, "required": true, "readonly": true },
+          { "use": "batch" },
           { "name": "rows", "label": { "fa": "شناسه‌ی ردیف‌ها (با ویرگول جدا شود)", "en": "Row ids (separated by commas)" }, "maxLength": 4000 },
           {
             "name": "status",
@@ -476,28 +463,8 @@
               "inputId": "material-barcode-record",
               "bindings": { "record": { "source": "/d/barcode-active?f.targetType=MaterialItem&f.targetId={{params.id|url}}", "first": true } },
               "texts": { "notFound": { "en": "No active barcode for this record yet.", "fa": "هنوز بارکد فعالی برای این رکورد صادر نشده است." } },
-              "hero": {
-                "titleKey": "code",
-                "badges": [{ "key": "status", "icon": "bi-check-circle", "tone": "success" }],
-                "actions": [
-                  { "label": { "en": "Print Label", "fa": "چاپ برچسب" }, "href": "/f/barcode-print?id={{barcodeIdentityId}}", "icon": "bi-printer", "primary": true },
-                  { "label": { "en": "Disable", "fa": "غیرفعال‌سازی" }, "href": "/f/barcode-disable?id={{barcodeIdentityId}}", "icon": "bi-pause-circle" },
-                  { "label": { "en": "Revoke", "fa": "ابطال" }, "href": "/f/barcode-revoke?id={{barcodeIdentityId}}", "icon": "bi-x-circle" },
-                  { "label": { "en": "Replace", "fa": "جایگزینی" }, "href": "/f/barcode-replace?id={{barcodeIdentityId}}", "icon": "bi-arrow-repeat" }
-                ]
-              },
-              "fields": [
-                {
-                  "key": "barcodeIdentityId",
-                  "label": { "en": "Barcode / QR Preview", "fa": "پیش‌نمایش بارکد / QR" },
-                  "type": "image",
-                  "template": "/x/barcode-svg?id={{barcodeIdentityId}}",
-                  "wide": true
-                },
-                { "key": "symbology", "label": { "en": "Symbology", "fa": "نوع بارکد" } },
-                { "key": "printCount", "label": { "en": "Prints", "fa": "تعداد چاپ" }, "type": "number" },
-                { "key": "createdDate", "label": { "en": "Created", "fa": "تاریخ صدور" }, "type": "date" }
-              ]
+              "hero": { "use": "barcode.card-head" },
+              "fields": { "use": "barcode.card-fields" }
             },
             {
               "id": "barcode-tab",

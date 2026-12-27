@@ -10,6 +10,14 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "batch", "titleField": "batch-number", "workflow": "batch" },
+    "shared": {
+      "duties": { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
+      "id": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
+      "id-and-reason": [
+        { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
+        { "name": "reason", "required": true, "maxLength": 500 }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "ProductionBatch",
@@ -57,30 +65,7 @@
       },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "Production.View" },
-          { "permission": "Production.Create" },
-          { "permission": "Production.Edit" },
-          { "permission": "Production.Approve" },
-          { "permission": "Production.Hold" },
-          { "permission": "Production.ReleaseHold" },
-          { "permission": "Production.Delete" }
-        ]
-      },
-      "gates": {
-        "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      }
-    },
+    "access": { "use": "production.access" },
     "list": {
       "production-recent-batches": {
         "title": { "en": "Recent production batches", "fa": "بچ‌های اخیر" },
@@ -137,7 +122,7 @@
           "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Create"
         },
-        "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-batch-release": {
@@ -148,9 +133,9 @@
           "success": { "en": "The batch was released.", "fa": "بچ Release شد." },
           "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Approve",
-          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
+          "steps": [{ "use": "duties" }]
         },
-        "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-batch-block": {
@@ -176,10 +161,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       },
       "production-batch-unblock": {
         "title": { "en": "Unblock the batch", "fa": "رفع توقف بچ" },
@@ -190,7 +172,7 @@
           "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.ReleaseHold"
         },
-        "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-batch-reject": {
@@ -203,7 +185,7 @@
           "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Approve",
           "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
+            { "use": "duties" },
             {
               "as": "reason",
               "handler": "record.update",
@@ -217,10 +199,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       }
     },
     "detail": {

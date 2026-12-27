@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "work", "slug": "work-request", "titleField": "title", "workflow": "work-request" },
+    "shared": { "request": { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true } },
     "menu": { "in": "sec.cmms", "order": 60, "key": "cmms.workrequest", "icon": "bi-clipboard-plus", "page": "work-requests" },
     "storage": {
       "adopt": {
@@ -135,7 +136,18 @@
         "labelWith": "model"
       },
       { "slug": "status", "type": "status" },
-      { "slug": "source-type", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "default": "Manual" },
+      {
+        "slug": "source-type",
+        "title": { "fa": "منبع", "en": "Source" },
+        "choices": [
+          { "slug": "manual", "value": "Manual", "title": { "en": "Manual", "fa": "دستی" } },
+          { "slug": "finding", "value": "Finding", "title": { "en": "Finding", "fa": "یافته" } },
+          { "slug": "maintenance-plan", "value": "MaintenancePlan", "title": { "en": "Maintenance plan", "fa": "برنامه‌ی نگهداری" } },
+          { "slug": "inspection", "value": "Inspection", "title": { "en": "Inspection", "fa": "بازرسی" } }
+        ],
+        "maxLength": 30,
+        "default": "Manual"
+      },
       { "slug": "source-identifier", "title": { "fa": "شناسه‌ی منبع", "en": "Source identifier" }, "maxLength": 100 },
       { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
       { "slug": "is-emergency", "type": "bool", "title": { "fa": "اضطراری", "en": "Emergency" }, "default": false },
@@ -148,34 +160,63 @@
         "formula": "isEmpty(values.id) ? (isEmpty(values['risk-likelihood']) or isEmpty(values['risk-severity']) ? null : values['risk-likelihood'] * values['risk-severity']) : values['risk-score']"
       },
       {
+        "let": {
+          "level": "values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : (values['risk-score'] >= settings['risk-high-from'] ? 'High' : (values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low'))"
+        },
         "slug": "risk-level",
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
+          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
+          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } },
+          { "slug": "critical", "value": "Critical", "title": { "en": "Critical", "fa": "بحرانی" } }
+        ],
         "maxLength": 20,
-        "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : (values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : (values['risk-score'] >= settings['risk-high-from'] ? 'High' : (values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low')))) : values['risk-level']",
+        "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : let.level) : values['risk-level']",
         "settings": "work.settings"
       },
       {
+        "let": {
+          "asked": "lower(trim(coalesce(values['requested-priority'], '')))",
+          "by-request": "let.asked == 'critical' ? 3 : (let.asked == 'high' ? 2 : (let.asked == 'low' ? 0 : 1))",
+          "by-risk": "values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))",
+          "by-hse": "values['is-hse-related'] == true ? 2 : 0",
+          "rank": "max(let.by-request, let.by-risk, let.by-hse)"
+        },
         "slug": "priority",
+        "choices": "work.work-order.priority",
         "maxLength": 20,
-        "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 3 ? 'Critical' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 2 ? 'High' : (max((lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 3 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 2 : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 0 : 1))), (values['risk-level'] == 'Critical' ? 3 : (values['risk-level'] == 'High' ? 2 : (values['risk-level'] == 'Medium' ? 1 : 0))), (values['is-hse-related'] == true ? 2 : 0)) >= 1 ? 'Medium' : 'Low')))) : values.priority"
+        "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : (let.rank >= 3 ? 'Critical' : (let.rank >= 2 ? 'High' : (let.rank >= 1 ? 'Medium' : 'Low')))) : values.priority"
       },
       {
+        "let": {
+          "asked": "pick(lower(trim(coalesce(values['requested-priority'], ''))), 'critical', 'Critical', 'high', 'High', 'low', 'Low', 'Medium')",
+          "risk": "isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']",
+          "hse": "values['is-hse-related'] == true ? '; HSE → min High' : ''",
+          "emergency": "values['is-emergency'] == true ? '; Emergency → Critical' : ''"
+        },
         "slug": "priority-rationale",
         "title": { "fa": "دلیل اولویت", "en": "Priority rationale" },
         "maxLength": 500,
-        "formula": "isEmpty(values.id) ? ('requested=' + (lower(trim(coalesce(values['requested-priority'], ''))) == 'critical' ? 'Critical' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'high' ? 'High' : (lower(trim(coalesce(values['requested-priority'], ''))) == 'low' ? 'Low' : 'Medium'))) + (isEmpty(values['risk-score']) ? '' : '; risk ' + text(values['risk-likelihood']) + 'x' + text(values['risk-severity']) + '=' + text(values['risk-score']) + ' → ' + values['risk-level']) + (values['is-hse-related'] == true ? '; HSE → min High' : '') + (values['is-emergency'] == true ? '; Emergency → Critical' : '') + '; final=' + values.priority) : values['priority-rationale']"
+        "formula": "isEmpty(values.id) ? ('requested=' + let.asked + let.risk + let.hse + let.emergency + '; final=' + values.priority) : values['priority-rationale']"
       },
       {
+        "let": {
+          "hours": "pick(values.priority, 'Critical', settings['response-critical-hours'], 'High', settings['response-high-hours'], 'Low', settings['response-low-hours'], settings['response-medium-hours'])"
+        },
         "slug": "response-due-date",
         "type": "datetime",
         "title": { "fa": "مهلت پاسخ", "en": "Response due" },
-        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? settings['response-critical-hours'] : (values.priority == 'High' ? settings['response-high-hours'] : (values.priority == 'Low' ? settings['response-low-hours'] : settings['response-medium-hours'])))) : values['response-due-date']",
+        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], let.hours)) : values['response-due-date']",
         "settings": "work.settings"
       },
       {
+        "let": {
+          "hours": "pick(values.priority, 'Critical', settings['resolution-critical-hours'], 'High', settings['resolution-high-hours'], 'Low', settings['resolution-low-hours'], settings['resolution-medium-hours'])"
+        },
         "slug": "resolution-due-date",
         "type": "datetime",
         "title": { "fa": "مهلت رفع", "en": "Resolution due" },
-        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], values.priority == 'Critical' ? settings['resolution-critical-hours'] : (values.priority == 'High' ? settings['resolution-high-hours'] : (values.priority == 'Low' ? settings['resolution-low-hours'] : settings['resolution-medium-hours'])))) : values['resolution-due-date']",
+        "formula": "isEmpty(values.id) ? (addHours(values['requested-date'], let.hours)) : values['resolution-due-date']",
         "settings": "work.settings"
       },
       {
@@ -447,10 +488,7 @@
           "success": { "en": "The request was cancelled.", "fa": "درخواست لغو شد." },
           "redirect": "/p/work-request-details?id={id}"
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
-          { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }
-        ]
+        "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-convert": {
         "columns": 1,
@@ -609,7 +647,7 @@
           ]
         },
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
+          { "use": "request" },
           {
             "name": "workOrderType",
             "kind": "select",
@@ -635,10 +673,7 @@
           "success": { "en": "The request was rejected.", "fa": "درخواست رد شد." },
           "redirect": "/p/work-request-details?id={id}"
         },
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
-          { "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }
-        ]
+        "fields": [{ "use": "request" }, { "name": "reason", "label": { "en": "Rejection reason (required)", "fa": "دلیل رد (الزامی)" }, "maxLength": 1000, "required": true }]
       },
       "work-request-workflow-action": {
         "columns": 1,
@@ -646,7 +681,7 @@
         "submitLabel": { "en": "Send", "fa": "ارسال" },
         "warnOnLeave": true,
         "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Work request id", "fa": "شناسه‌ی درخواست کار" }, "required": true },
+          { "use": "request" },
           { "name": "actionType", "label": { "en": "Action", "fa": "اقدام" }, "maxLength": 100, "required": true },
           { "name": "comment", "label": { "fa": "توضیح", "en": "Comment" }, "maxLength": 1000 }
         ]
@@ -821,18 +856,7 @@
               { "name": "suggestedDiscipline", "field": "suggested-discipline", "label": "name", "labelAccess": "grid" },
               { "name": "convertedTo", "field": "linked-work-order", "label": "work-order-number", "labelAccess": "grid" }
             ],
-            "counts": [
-              {
-                "name": "criticalityClass",
-                "recordType": "assets.equipment-criticality",
-                "parent": "equipment",
-                "on": "equipment",
-                "measure": "min",
-                "field": "criticality-class",
-                "where": { "is-active": true },
-                "everyRow": true
-              }
-            ],
+            "counts": { "use": "work.criticality-of-equipment" },
             "computed": [
               {
                 "name": "risk",

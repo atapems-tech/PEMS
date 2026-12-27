@@ -10,6 +10,13 @@
   },
   "payload": {
     "model": { "module": "production", "slug": "run", "titleField": "run-number", "workflow": "run" },
+    "shared": {
+      "id": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+      "id-and-reason": [
+        { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
+        { "name": "reason", "required": true, "maxLength": 500 }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "ProductionRun",
@@ -66,30 +73,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "permission": "Production.View" },
-          { "permission": "Production.Create" },
-          { "permission": "Production.Edit" },
-          { "permission": "Production.Approve" },
-          { "permission": "Production.Hold" },
-          { "permission": "Production.ReleaseHold" },
-          { "permission": "Production.Delete" }
-        ]
-      },
-      "gates": {
-        "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-      }
-    },
+    "access": { "use": "production.access" },
     "list": {
       "production-order-runs": {
         "title": { "en": "Runs", "fa": "اجراها" },
@@ -151,14 +135,7 @@
               "by": { "field": "id", "set": "run", "column": "order" }
             },
             "product": { "model": "warehouse.material-item", "fields": { "id": "id", "code": "material-code" }, "by": { "field": "id", "set": "order", "column": "material" } },
-            "recipe": {
-              "model": "production.recipe",
-              "fields": { "id": "id", "code": "code", "product": "product-code", "version": "version-number", "base": "base-output-quantity" },
-              "where": { "is-active": true },
-              "when": "not isEmpty(sets.product.first.code) and (lower(row.product) == lower(sets.product.first.code) or lower(row.code) == lower(sets.product.first.code))",
-              "sort": ["-version", "code"],
-              "limit": 1
-            },
+            "recipe": { "use": "production.active-recipe" },
             "made": {
               "model": "production.output",
               "fields": { "quantity": "quantity" },
@@ -173,16 +150,7 @@
             },
             "items": {
               "model": "production.recipe-item",
-              "fields": {
-                "id": "id",
-                "sequence": "sequence-no",
-                "material": "material-code",
-                "name": "material-name",
-                "unit": "unit",
-                "per": "standard-quantity-per-base",
-                "scrap": "scrap-allowance-percent",
-                "critical": "is-critical"
-              },
+              "fields": { "use": "production.recipe-item-fields" },
               "by": { "field": "production-recipe", "set": "recipe", "column": "id" },
               "add": {
                 "net": "sets.recipe.first.base > 0 ? round(row.per * (sets.goal.first.quantity / sets.recipe.first.base), 4) : 0",
@@ -328,7 +296,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "start",
         "save": { "success": { "en": "The run started.", "fa": "اجرا شروع شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-pause": {
@@ -336,7 +304,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "pause",
         "save": { "success": { "en": "The run was paused.", "fa": "اجرا موقتاً متوقف شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-resume": {
@@ -344,7 +312,7 @@
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "resume",
         "save": { "success": { "en": "The run resumed.", "fa": "اجرا ازسرگیری شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.ReleaseHold" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-hold": {
@@ -356,31 +324,17 @@
           "success": { "en": "The run was held.", "fa": "اجرا معلق شد." },
           "redirect": "/p/production-run-details?id={id}",
           "permission": "Production.Hold",
-          "steps": [
-            {
-              "as": "reason",
-              "handler": "record.update",
-              "parameters": {
-                "gate": "hold",
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل تعلیق باید مشخص شود.", "en": "A hold reason is required." } }],
-                "map": { "reason": "hold-reason" }
-              },
-              "values": { "reason": "field:reason" }
-            }
-          ]
+          "steps": { "use": "production.hold-with-reason" }
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       },
       "production-run-complete": {
         "title": { "en": "Complete the run", "fa": "تکمیل اجرا" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
         "step": "complete",
         "save": { "success": { "en": "The run was completed.", "fa": "اجرا تکمیل شد." }, "redirect": "/p/production-run-details?id={id}", "permission": "Production.Create" },
-        "fields": [{ "name": "id", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "kind": "number", "required": true }],
+        "fields": { "use": "id" },
         "columns": 1
       },
       "production-run-cancel": {
@@ -392,24 +346,10 @@
           "success": { "en": "The run was cancelled.", "fa": "اجرا لغو شد." },
           "redirect": "/p/production-run-details?id={id}",
           "permission": "Production.Delete",
-          "steps": [
-            {
-              "as": "reason",
-              "handler": "record.update",
-              "parameters": {
-                "gate": "delete",
-                "deny": [{ "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل لغو باید مشخص شود.", "en": "A cancellation reason is required." } }],
-                "map": { "reason": "cancellation-reason" }
-              },
-              "values": { "reason": "field:reason" }
-            }
-          ]
+          "steps": { "use": "production.cancel-with-reason" }
         },
         "columns": 1,
-        "fields": [
-          { "name": "id", "kind": "number", "label": { "en": "Run id", "fa": "شناسه‌ی اجرا" }, "required": true },
-          { "name": "reason", "required": true, "maxLength": 500 }
-        ]
+        "fields": { "use": "id-and-reason" }
       }
     },
     "detail": {
@@ -468,6 +408,12 @@
         },
         "reads": {
           "production-run-head": {
+            "let": {
+              "rows": "row.inRows + row.outRows + row.lossRows",
+              "without-unit": "row.inNoUnit + row.outNoUnit + row.lossNoUnit",
+              "same-unit": "min(row.inLow, row.outLow, row.lossLow) == max(row.inHigh, row.outHigh, row.lossHigh)",
+              "one-unit": "let.rows > 0 and (let.without-unit == let.rows or (let.without-unit == 0 and let.same-unit))"
+            },
             "title": { "fa": "سرصفحه اجرای تولید", "en": "Production run head" },
             "description": {
               "fa": "یک اجرا با سفارش، مرکز کار، تجهیز، اپراتور و شیفت آن و تطبیق ورودی، خروجی و افت.",
@@ -501,19 +447,21 @@
               { "name": "lossHigh", "recordType": "production.loss", "parent": "run", "measure": "max", "field": "uom" }
             ],
             "computed": [
-              {
-                "name": "isComparable",
-                "expression": "(row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))",
-                "sortable": false
-              },
+              { "name": "isComparable", "expression": "let.one-unit", "sortable": false },
               {
                 "name": "reconciliationNote",
-                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? '' : 'ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است.'",
-                "sortable": false
+                "expression": "let.one-unit ? '' : 'mixed-units'",
+                "sortable": false,
+                "texts": {
+                  "mixed-units": {
+                    "en": "Input, output and loss of this run have different units (unit conversion is not available in this version): comparing the numbers directly is misleading.",
+                    "fa": "ورودی/خروجی/افت این اجرا واحدهای اندازه‌گیری متفاوتی دارند (تبدیل واحد در این نسخه پیاده‌سازی نشده) - مقایسه‌ی عددی مستقیم گمراه‌کننده است."
+                  }
+                }
               },
               {
                 "name": "difference",
-                "expression": "((row.inRows + row.outRows + row.lossRows) > 0 and ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == (row.inRows + row.outRows + row.lossRows) or ((row.inNoUnit + row.outNoUnit + row.lossNoUnit) == 0 and min(coalesce(row.inLow, 2147483647), coalesce(row.outLow, 2147483647), coalesce(row.lossLow, 2147483647)) == max(coalesce(row.inHigh, 0), coalesce(row.outHigh, 0), coalesce(row.lossHigh, 0))))) ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
+                "expression": "let.one-unit ? coalesce(row.totalInput, 0) - coalesce(row.totalOutput, 0) - coalesce(row.totalLoss, 0) : null",
                 "sortable": false
               }
             ],

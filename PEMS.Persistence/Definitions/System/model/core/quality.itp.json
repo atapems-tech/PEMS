@@ -10,6 +10,23 @@
   },
   "payload": {
     "model": { "module": "quality", "slug": "itp", "titleField": "itp-number", "workflow": "itp" },
+    "shared": {
+      "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
+      "lookups": [
+        { "name": "disciplineName", "field": "discipline", "label": "name" },
+        { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
+        { "name": "statusName", "field": "status" }
+      ],
+      "columns": [
+        { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
+        { "key": "title", "width": 280 },
+        { "key": "discipline", "width": 160 },
+        { "key": "equipment" },
+        { "key": "status", "width": 110 },
+        { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
+        { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
+      ]
+    },
     "storage": {
       "adopt": {
         "entity": "InspectionTestPlan",
@@ -67,15 +84,7 @@
       "qc-itps": {
         "title": { "en": "Inspection and test plans", "fa": "برنامه‌های بازرسی و آزمون" },
         "permission": "Inspection.View",
-        "columns": [
-          { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
-          { "key": "title", "width": 280 },
-          { "key": "discipline", "width": 160 },
-          { "key": "equipment" },
-          { "key": "status", "width": 110 },
-          { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
-          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
-        ],
+        "columns": { "use": "columns" },
         "width": 150,
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
@@ -84,14 +93,10 @@
           "key": "qc-itp-list",
           "description": { "fa": "برنامه‌های فعال، تازه‌ترین اول.", "en": "The active plans, newest first." },
           "permission": "Inspection.View",
-          "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
+          "fields": { "use": "fields" },
           "where": { "is-active": true },
           "sort": ["-created-at"],
-          "lookups": [
-            { "name": "disciplineName", "field": "discipline", "label": "name" },
-            { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-            { "name": "statusName", "field": "status" }
-          ],
+          "lookups": { "use": "lookups" },
           "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
         }
       },
@@ -126,29 +131,17 @@
         "title": { "fa": "تازه‌ترین ITP ها", "en": "Newest ITPs" },
         "table": "data-grid",
         "settings": { "pageSize": 10, "height": 320 },
-        "columns": [
-          { "key": "itpNumber", "header": { "en": "ITP", "fa": "ITP" } },
-          { "key": "title", "width": 280 },
-          { "key": "discipline", "width": 160 },
-          { "key": "equipment" },
-          { "key": "status", "width": 110 },
-          { "key": "revision", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
-          { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 120, "type": "date" }
-        ],
+        "columns": { "use": "columns" },
         "width": 150,
         "buttons": [{ "key": "open", "url": "/p/qc-itp-details?id={id}" }],
         "buttonsWidth": 100,
         "args": { "id": "recent-itps" },
         "rows": {
           "permission": "Inspection.View",
-          "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
+          "fields": { "use": "fields" },
           "where": { "is-active": true },
           "sort": ["-created-at"],
-          "lookups": [
-            { "name": "disciplineName", "field": "discipline", "label": "name" },
-            { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
-            { "name": "statusName", "field": "status" }
-          ],
+          "lookups": { "use": "lookups" },
           "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" },
           "description": { "fa": "ده برنامه‌ی فعال تازه.", "en": "The ten newest active plans." },
           "limit": 10

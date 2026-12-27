@@ -10,6 +10,19 @@
   },
   "payload": {
     "model": { "module": "ai", "slug": "table-batch", "titleField": "file-name" },
+    "shared": {
+      "batch-field": { "name": "batchId", "kind": "number", "label": { "en": "Batch", "fa": "بسته" }, "required": true, "hidden": true },
+      "row-field": { "name": "rowId", "kind": "number", "label": { "en": "Row", "fa": "ردیف" }, "required": true, "hidden": true },
+      "the-row": {
+        "as": "r",
+        "handler": "record.read",
+        "recordType": "ai.table-row",
+        "id": "field:rowId",
+        "permission": "TableExtraction.Approve",
+        "match": { "id": "id" },
+        "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "TableExtractionBatches", "key": "TableExtractionBatchId" },
@@ -72,15 +85,7 @@
             "permission": "TableExtraction.Approve",
             "success": { "en": "Confirmed and linked to the instrument.", "fa": "تأیید شد و به ابزار دقیق وصل شد." },
             "steps": [
-              {
-                "as": "r",
-                "handler": "record.read",
-                "recordType": "ai.table-row",
-                "id": "field:id",
-                "permission": "TableExtraction.Approve",
-                "match": { "id": "id" },
-                "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
-              },
+              { "use": "the-row", "id": "field:id" },
               {
                 "handler": "values.compute",
                 "refuse": [{ "when": "isEmpty(values.equipment)", "message": { "en": "The row has no matched equipment.", "fa": "ردیف تجهیز تطبیق‌یافته ندارد." } }],
@@ -90,10 +95,7 @@
             ]
           }
         },
-        "fields": [
-          { "field": "total-rows", "name": "ids", "kind": "text", "required": true, "hidden": true },
-          { "name": "batchId", "kind": "number", "label": { "en": "Batch", "fa": "بسته" }, "required": true, "hidden": true }
-        ]
+        "fields": [{ "field": "total-rows", "name": "ids", "kind": "text", "required": true, "hidden": true }, { "use": "batch-field" }]
       },
       "table-extraction-confirm-row": {
         "title": { "en": "Confirm the row", "fa": "تأیید ردیف" },
@@ -104,15 +106,7 @@
           "success": { "en": "Confirmed and linked to the instrument.", "fa": "تأیید شد و به ابزار دقیق وصل شد." },
           "redirect": "/p/table-extraction-review?batchId={batchId}",
           "steps": [
-            {
-              "as": "r",
-              "handler": "record.read",
-              "recordType": "ai.table-row",
-              "id": "field:rowId",
-              "permission": "TableExtraction.Approve",
-              "match": { "id": "id" },
-              "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
-            },
+            { "use": "the-row" },
             {
               "as": "v",
               "handler": "values.compute",
@@ -187,11 +181,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "rowId", "kind": "number", "label": { "en": "Row", "fa": "ردیف" }, "required": true, "hidden": true },
-          { "name": "equipmentId", "kind": "number", "required": true, "hidden": true },
-          { "name": "batchId", "kind": "number", "label": { "en": "Batch", "fa": "بسته" }, "required": true, "hidden": true }
-        ]
+        "fields": [{ "use": "row-field" }, { "name": "equipmentId", "kind": "number", "required": true, "hidden": true }, { "use": "batch-field" }]
       },
       "table-extraction-confirm-row-manual": {
         "title": { "en": "Link the row to an equipment", "fa": "اتصال ردیف به تجهیز" },
@@ -214,11 +204,7 @@
             { "handler": "action.run", "action": "table-extraction-confirm-row", "values": { "rowId": "field:rowId", "equipmentId": "step:e.id" } }
           ]
         },
-        "fields": [
-          { "name": "rowId", "label": { "en": "Row", "fa": "ردیف" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "batchId", "label": { "en": "Batch", "fa": "بسته" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "equipmentTagNumber", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "required": true }
-        ]
+        "fields": [{ "use": "row-field" }, { "use": "batch-field" }, { "name": "equipmentTagNumber", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "required": true }]
       },
       "table-extraction-reject-row": {
         "title": { "en": "Reject the row", "fa": "رد ردیف" },
@@ -229,15 +215,7 @@
           "success": { "en": "Done.", "fa": "انجام شد." },
           "redirect": "/p/table-extraction-review?batchId={batchId}",
           "steps": [
-            {
-              "as": "r",
-              "handler": "record.read",
-              "recordType": "ai.table-row",
-              "id": "field:rowId",
-              "permission": "TableExtraction.Create",
-              "match": { "id": "id" },
-              "missing": { "en": "The row was not found.", "fa": "ردیف پیدا نشد." }
-            },
+            { "use": "the-row", "permission": "TableExtraction.Create" },
             {
               "handler": "record.update-where",
               "recordType": "ai.table-row",
@@ -249,11 +227,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "rowId", "label": { "en": "Row", "fa": "ردیف" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "batchId", "label": { "en": "Batch", "fa": "بسته" }, "kind": "number", "required": true, "hidden": true },
-          { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }
-        ]
+        "fields": [{ "use": "row-field" }, { "use": "batch-field" }, { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }]
       }
     },
     "detail": {

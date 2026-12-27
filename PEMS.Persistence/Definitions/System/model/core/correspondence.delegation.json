@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "correspondence", "slug": "delegation" },
+    "shared": {
+      "in-effect": {
+        "key": "isEffectiveNow",
+        "width": 115,
+        "header": { "en": "In effect now", "fa": "فعال اکنون" },
+        "type": "badge",
+        "tones": { "true": "success", "false": "neutral" },
+        "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "LetterDelegation",
@@ -121,14 +131,7 @@
           { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
           { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
           "note",
-          {
-            "key": "isEffectiveNow",
-            "width": 115,
-            "header": { "en": "In effect now", "fa": "فعال اکنون" },
-            "type": "badge",
-            "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
-          },
+          { "use": "in-effect" },
           {
             "key": "isActive",
             "width": 95,
@@ -188,14 +191,7 @@
           { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },
           { "key": "toDate", "header": { "en": "To", "fa": "تا" }, "width": 110 },
           "note",
-          {
-            "key": "isEffectiveNow",
-            "width": 115,
-            "header": { "en": "In effect now", "fa": "فعال اکنون" },
-            "type": "badge",
-            "tones": { "true": "success", "false": "neutral" },
-            "labels": { "true": { "en": "Effective", "fa": "فعال" }, "false": { "en": "No", "fa": "خیر" } }
-          }
+          { "use": "in-effect" }
         ],
         "width": 200,
         "args": { "id": "received", "idField": "letterDelegationId" },
@@ -281,14 +277,7 @@
                 "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
                 "showHeading": true,
                 "current": "delegation",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
+                "items": [{ "use": "correspondence.settings-pages" }]
               }
             }
           ],

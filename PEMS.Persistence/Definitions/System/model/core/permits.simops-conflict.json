@@ -7,6 +7,59 @@
   "description": { "fa": "تعارض دو مجوز هم‌زمان با شدت، ارزیابی و رفع آن.", "en": "A conflict of two simultaneous permits with its severity, assessment and resolution." },
   "payload": {
     "model": { "module": "permits", "slug": "simops-conflict", "titleField": "basis", "workflow": "simops-conflict" },
+    "shared": {
+      "ask-the-permit-rules": {
+        "as": "authority",
+        "handler": "rows.read",
+        "id": "field:permitId",
+        "source": "permit-authority-check",
+        "args": { "id": "param:id", "case": "param:case" },
+        "first": { "failed": "failed", "text": "text" },
+        "values": { "case": "literal:confirm" }
+      },
+      "conflict-of-this-permit": {
+        "as": "own",
+        "handler": "values.compute",
+        "parameters": {
+          "refuse": [
+            {
+              "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)",
+              "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
+            }
+          ],
+          "values": { "ok": "true" }
+        },
+        "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
+      },
+      "the-conflict": {
+        "as": "conflict",
+        "handler": "record.read",
+        "match": { "id": "rowId" },
+        "missing": { "fa": "تعارض پیدا نشد.", "en": "The conflict was not found." },
+        "permission": "Simops.Confirm",
+        "values": { "rowId": "field:id" }
+      },
+      "permit-of-the-pair": {
+        "as": "first",
+        "handler": "record.read",
+        "recordType": "permits.permit",
+        "match": { "id": "rowId" },
+        "where": { "is-active": true },
+        "missing": { "fa": "یکی از Permit ها پیدا نشد.", "en": "One of the permits was not found." },
+        "permission": "Simops.Create",
+        "values": { "rowId": "field:permitId" }
+      },
+      "rule-of-the-pair": {
+        "as": "rule",
+        "handler": "record.read",
+        "recordType": "permits.simops-rule",
+        "match": { "permit-type-a": "a", "permit-type-b": "b" },
+        "where": { "is-active": true },
+        "optional": true,
+        "permission": "Simops.Create",
+        "values": { "a": "step:first.permit-type", "b": "step:second.permit-type" }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "SimopsConflict",
@@ -116,30 +169,8 @@
           "permission": "Simops.AcceptRisk",
           "stepUp": { "resource": "Simops", "action": "AcceptRisk" },
           "steps": [
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "literal:accept" }
-            },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
+            { "use": "ask-the-permit-rules", "values": { "case": "literal:accept" } },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "given",
               "handler": "values.compute",
@@ -154,28 +185,8 @@
               },
               "values": { "text": "field:justification" }
             },
-            {
-              "as": "conflict",
-              "handler": "record.read",
-              "match": { "id": "rowId" },
-              "missing": { "fa": "تعارض پیدا نشد.", "en": "The conflict was not found." },
-              "permission": "Simops.AcceptRisk",
-              "values": { "rowId": "field:id" }
-            },
-            {
-              "as": "own",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)",
-                    "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
-            }
+            { "use": "the-conflict", "permission": "Simops.AcceptRisk" },
+            { "use": "conflict-of-this-permit" }
           ]
         },
         "columns": 1,
@@ -196,54 +207,7 @@
           "redirect": "/p/permit-details?id={permitId}",
           "permission": "Simops.Confirm",
           "stepUp": { "resource": "Simops", "action": "Confirm" },
-          "steps": [
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "literal:confirm" }
-            },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
-            {
-              "as": "conflict",
-              "handler": "record.read",
-              "match": { "id": "rowId" },
-              "missing": { "fa": "تعارض پیدا نشد.", "en": "The conflict was not found." },
-              "permission": "Simops.Confirm",
-              "values": { "rowId": "field:id" }
-            },
-            {
-              "as": "own",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)",
-                    "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
-            }
-          ]
+          "steps": [{ "use": "ask-the-permit-rules" }, { "use": "permits.allowed-by-the-permit-rules" }, { "use": "the-conflict" }, { "use": "conflict-of-this-permit" }]
         },
         "columns": 1,
         "fields": [
@@ -271,45 +235,13 @@
               },
               "values": { "a": "field:permitId", "b": "field:otherPermitId" }
             },
+            { "use": "permit-of-the-pair" },
+            { "use": "permit-of-the-pair", "as": "second", "values": { "rowId": "field:otherPermitId" } },
+            { "use": "rule-of-the-pair" },
             {
-              "as": "first",
-              "handler": "record.read",
-              "recordType": "permits.permit",
-              "match": { "id": "rowId" },
-              "where": { "is-active": true },
-              "missing": { "fa": "یکی از Permit ها پیدا نشد.", "en": "One of the permits was not found." },
-              "permission": "Simops.Create",
-              "values": { "rowId": "field:permitId" }
-            },
-            {
-              "as": "second",
-              "handler": "record.read",
-              "recordType": "permits.permit",
-              "match": { "id": "rowId" },
-              "where": { "is-active": true },
-              "missing": { "fa": "یکی از Permit ها پیدا نشد.", "en": "One of the permits was not found." },
-              "permission": "Simops.Create",
-              "values": { "rowId": "field:otherPermitId" }
-            },
-            {
-              "as": "rule",
-              "handler": "record.read",
-              "recordType": "permits.simops-rule",
-              "match": { "permit-type-a": "a", "permit-type-b": "b" },
-              "where": { "is-active": true },
-              "optional": true,
-              "permission": "Simops.Create",
-              "values": { "a": "step:first.permit-type", "b": "step:second.permit-type" }
-            },
-            {
+              "use": "rule-of-the-pair",
               "as": "reversed",
-              "handler": "record.read",
               "when": "steps.rule.found != 'true'",
-              "recordType": "permits.simops-rule",
-              "match": { "permit-type-a": "a", "permit-type-b": "b" },
-              "where": { "is-active": true },
-              "optional": true,
-              "permission": "Simops.Create",
               "values": { "a": "step:second.permit-type", "b": "step:first.permit-type" }
             },
             {
@@ -384,30 +316,8 @@
           "permission": "Simops.Resolve",
           "stepUp": { "resource": "Simops", "action": "Resolve" },
           "steps": [
-            {
-              "as": "authority",
-              "handler": "rows.read",
-              "id": "field:permitId",
-              "source": "permit-authority-check",
-              "args": { "id": "param:id", "case": "param:case" },
-              "first": { "failed": "failed", "text": "text" },
-              "values": { "case": "literal:resolve" }
-            },
-            {
-              "as": "allowed",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "isEmpty(values.failed)",
-                    "message": { "fa": "قواعد اختیار مجوز این اقدام را نمی‌پذیرد.", "en": "The permit authority rules do not allow this action." }
-                  },
-                  { "when": "values.failed != '0'", "message": { "fa": "{text}", "en": "{text}" } }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
+            { "use": "ask-the-permit-rules", "values": { "case": "literal:resolve" } },
+            { "use": "permits.allowed-by-the-permit-rules" },
             {
               "as": "given",
               "handler": "values.compute",
@@ -417,28 +327,8 @@
               },
               "values": { "text": "field:resolutionNotes" }
             },
-            {
-              "as": "conflict",
-              "handler": "record.read",
-              "match": { "id": "rowId" },
-              "missing": { "fa": "تعارض پیدا نشد.", "en": "The conflict was not found." },
-              "permission": "Simops.Resolve",
-              "values": { "rowId": "field:id" }
-            },
-            {
-              "as": "own",
-              "handler": "values.compute",
-              "parameters": {
-                "refuse": [
-                  {
-                    "when": "number(values.a) != number(values.posted) && number(values.b) != number(values.posted)",
-                    "message": { "fa": "این تعارض متعلق به این Permit نیست.", "en": "This conflict does not belong to this permit." }
-                  }
-                ],
-                "values": { "ok": "true" }
-              },
-              "values": { "a": "step:conflict.permit-a", "b": "step:conflict.permit-b", "posted": "field:permitId" }
-            }
+            { "use": "the-conflict", "permission": "Simops.Resolve" },
+            { "use": "conflict-of-this-permit" }
           ]
         },
         "columns": 1,

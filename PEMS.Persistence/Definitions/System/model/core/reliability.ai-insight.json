@@ -10,6 +10,36 @@
   },
   "payload": {
     "model": { "module": "reliability", "slug": "ai-insight", "titleField": "type" },
+    "shared": {
+      "review": {
+        "permission": "Reliability.Approve",
+        "redirect": "/p/reliability-ai-insights",
+        "steps": [
+          { "as": "r", "handler": "record.read", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
+          {
+            "as": "c",
+            "handler": "values.compute",
+            "refuse": [
+              {
+                "when": "values.status != 'Draft'",
+                "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
+              }
+            ],
+            "compute": { "status": "{verdict}", "now": "now()" },
+            "values": { "status": "step:r.status" }
+          },
+          {
+            "as": "save",
+            "handler": "record.update",
+            "id": "step:r.id",
+            "gate": "review",
+            "permission": "Reliability.Approve",
+            "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
+            "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
+          }
+        ]
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "AIReliabilityInsights", "key": "AIReliabilityInsightId" },
@@ -114,20 +144,7 @@
               "settings": {},
               "inputs": { "action": "reliability-ai-insights-generate", "label": { "en": "Generate insights", "fa": "تولید بینش" }, "icon": "bi-stars" }
             },
-            {
-              "id": "links",
-              "blocks": [
-                { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
-              ]
-            },
+            { "use": "reliability.pages" },
             { "id": "insights", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 50, "height": 520 } }
           ]
         },
@@ -218,9 +235,13 @@
                   }
                 ],
                 "compute": {
-                  "bad": "if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)",
-                  "modes": "if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt)",
-                  "pm": "if(number(coalesce(values.total, 0)) == 0, '', 'PM Compliance: ' + coalesce(values.percent, 'N/A') + '% (' + values.status + ', n=' + values.total + ')')"
+                  "let": {
+                    "actors": "if(values.bn == '0', '', 'Bad Actors (top ' + values.bn + '): ' + values.bt)",
+                    "modes": "if(values.mn == '0', '', 'Failure Mode Pareto (top ' + values.mn + '): ' + values.mt)",
+                    "maintenance": "if(number(coalesce(values.total, 0)) == 0, '', 'PM Compliance: ' + coalesce(values.percent, 'N/A') + '% (' + values.status + ', n=' + values.total + ')')",
+                    "failures": "let.actors + if(let.actors != '' and let.modes != '', ' | ', '') + let.modes"
+                  },
+                  "facts": "let.failures + if(let.failures != '' and let.maintenance != '', ' | ', '') + let.maintenance"
                 },
                 "values": {
                   "bn": "step:b.count",
@@ -233,18 +254,6 @@
                 }
               },
               {
-                "as": "s",
-                "handler": "values.compute",
-                "compute": { "both": "coalesce(values.bad, '') + if(coalesce(values.bad, '') != '' and coalesce(values.modes, '') != '', ' | ', '') + coalesce(values.modes, '')" },
-                "values": { "bad": "step:c.bad", "modes": "step:c.modes" }
-              },
-              {
-                "as": "t",
-                "handler": "values.compute",
-                "compute": { "facts": "coalesce(values.both, '') + if(coalesce(values.both, '') != '' and coalesce(values.pm, '') != '', ' | ', '') + coalesce(values.pm, '')" },
-                "values": { "both": "step:s.both", "pm": "step:c.pm" }
-              },
-              {
                 "as": "ai",
                 "handler": "text.generate",
                 "part": "grounded-answer",
@@ -252,7 +261,7 @@
                 "temperature": 0.1,
                 "noAnswer": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." },
                 "failure": { "en": "The call to the local AI model (Ollama) failed: {detail}", "fa": "فراخوانی مدل هوش‌مصنوعی محلی (Ollama) ناموفق بود: {detail}" },
-                "values": { "facts": "step:t.facts" }
+                "values": { "facts": "step:c.facts" }
               },
               {
                 "as": "made",
@@ -269,70 +278,22 @@
                   "generated-date": "now()"
                 },
                 "empty": { "en": "The AI model returned no usable output.", "fa": "مدل هوش‌مصنوعی هیچ خروجی قابل‌استفاده‌ای برنگرداند." },
-                "values": { "text": "step:ai.text", "model": "step:ai.model", "facts": "step:t.facts", "classId": "field:equipmentClassId" }
+                "values": { "text": "step:ai.text", "model": "step:ai.model", "facts": "step:c.facts", "classId": "field:equipmentClassId" }
               }
             ],
             "transaction": false
           },
           "reliability-ai-insight-approve": {
+            "use": "review",
+            "with": { "verdict": "'Approved'" },
             "title": { "en": "The insight was approved.", "fa": "بینش تأیید شد." },
-            "permission": "Reliability.Approve",
-            "success": { "en": "The insight was approved.", "fa": "بینش تأیید شد." },
-            "redirect": "/p/reliability-ai-insights",
-            "steps": [
-              { "as": "r", "handler": "record.read", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "refuse": [
-                  {
-                    "when": "values.status != 'Draft'",
-                    "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
-                  }
-                ],
-                "compute": { "status": "'Approved'", "now": "now()" },
-                "values": { "status": "step:r.status" }
-              },
-              {
-                "as": "save",
-                "handler": "record.update",
-                "id": "step:r.id",
-                "gate": "review",
-                "permission": "Reliability.Approve",
-                "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
-                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
-              }
-            ]
+            "success": { "en": "The insight was approved.", "fa": "بینش تأیید شد." }
           },
           "reliability-ai-insight-reject": {
+            "use": "review",
+            "with": { "verdict": "'Rejected'" },
             "title": { "en": "The insight was rejected.", "fa": "بینش رد شد." },
-            "permission": "Reliability.Approve",
-            "success": { "en": "The insight was rejected.", "fa": "بینش رد شد." },
-            "redirect": "/p/reliability-ai-insights",
-            "steps": [
-              { "as": "r", "handler": "record.read", "missing": { "en": "The insight was not found.", "fa": "بینش یافت نشد." }, "permission": "Reliability.Approve" },
-              {
-                "as": "c",
-                "handler": "values.compute",
-                "refuse": [
-                  {
-                    "when": "values.status != 'Draft'",
-                    "message": { "en": "Only Draft insights can be reviewed (current status: {status}).", "fa": "فقط بینش‌های Draft قابل‌بازبینی هستند (وضعیت فعلی: {status})." }
-                  }
-                ],
-                "compute": { "status": "'Rejected'", "now": "now()" },
-                "values": { "status": "step:r.status" }
-              },
-              {
-                "as": "save",
-                "handler": "record.update",
-                "id": "step:r.id",
-                "gate": "review",
-                "permission": "Reliability.Approve",
-                "map": { "status": "status", "employee": "reviewer", "at": "reviewed-at", "notes": "review-comment" },
-                "values": { "status": "step:c.status", "by": "context:userName", "employee": "context:employeeId", "at": "step:c.now", "notes": "field:notes" }
-              }
-            ]
+            "success": { "en": "The insight was rejected.", "fa": "بینش رد شد." }
           }
         }
       }

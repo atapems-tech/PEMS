@@ -29,7 +29,12 @@ public sealed class ChatPanelTests
             foreach (var file in Directory.EnumerateFiles(container, "*.json", SearchOption.AllDirectories))
             {
                 var payload = JsonNode.Parse(File.ReadAllText(file))?["payload"];
-                if ((payload?[section]?[key] ?? (kind == "action" ? payload?["form"]?[key]?["save"] : null)) is JsonObject entry)   // SCRUM-1328: a form of a model holds the action it saves with
+                // a form of a model holds the action it saves with; a page of a model stands under views and holds its own reads and actions
+                var pages = kind == "page" ? null : (payload?["views"] as JsonObject)?.Select(v => v.Value?[kind == "data-source" ? "reads" : section]?[key]);
+                var entry = payload?[section]?[key]
+                    ?? (kind == "page" ? payload?["views"]?[key] : kind == "action" ? payload?["form"]?[key]?["save"] : null)
+                    ?? pages?.FirstOrDefault(e => e is not null);
+                if (entry is JsonObject)
                     return entry.ToJsonString(new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             }
         return null;

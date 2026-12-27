@@ -10,6 +10,57 @@
   },
   "payload": {
     "flow": { "slug": "item", "model": "item" },
+    "shared": {
+      "item-is-open": [
+        {
+          "when": "values['is-active'] == false",
+          "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
+        },
+        {
+          "when": "values['on-hold'] == true",
+          "message": {
+            "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
+            "en": "This VDR item {document-number} is on hold - release the hold first."
+          }
+        }
+      ],
+      "answer-to-vendor": {
+        "kind": "create-record",
+        "model": "correspondence.letter",
+        "field": "related-document",
+        "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name" }],
+        "texts": {
+          "subject": { "fa": "نتیجه‌ی بازبینی: {{number}} رویژن {{revision}} - {{result}}", "en": "Review Result: {{number}} Rev.{{revision}} - {{result}}" },
+          "body": {
+            "fa": "نتیجه‌ی بازبینی مدرک {{number}} (رویژن {{revision}}): {{result}}.",
+            "en": "Review result of the document {{number}} (revision {{revision}}): {{result}}."
+          },
+          "sheet": { "fa": " شماره برگه پاسخ: {{sheet}}", "en": " Reply sheet number: {{sheet}}" },
+          "none": { "fa": "نامشخص", "en": "N/A" },
+          "result": { "texts": "vdr.submission.review-category" }
+        },
+        "values": {
+          "let": {
+            "number": "coalesce(record['document-no'], record['document-number'])",
+            "result": "coalesce(step.texts.result[record['comment-status']], step.texts.none)",
+            "sheet": "isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo)"
+          },
+          "letter-type": "'Outgoing'",
+          "letter-number": "isEmpty(posted.clientTransmittalNo) ? 'OUT-' + let.number + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)) : posted.clientTransmittalNo",
+          "letter-date": "now()",
+          "receiver": "record.vendorName",
+          "subject": "fillTokens(step.texts.subject, 'number', let.number, 'revision', record['revision-no'], 'result', let.result)",
+          "body": "fillTokens(step.texts.body, 'number', let.number, 'revision', record['revision-no'], 'result', let.result) + let.sheet",
+          "priority": "'Normal'",
+          "confidentiality": "'Internal'",
+          "status": "'Draft'",
+          "project": "record.project",
+          "discipline": "record.discipline",
+          "related-mr": "record.mr",
+          "registered-by": "user.employee"
+        }
+      }
+    },
     "statuses": [
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
       {
@@ -41,19 +92,7 @@
         "from": ["planned", "closed", "pending-resubmission"],
         "to": "discipline-review",
         "gate": "edit",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
-            }
-          }
-        ],
+        "guards": [{ "use": "item-is-open" }],
         "effects": [
           { "kind": "set-field", "field": "revision-no", "value": "param:revisionNo" },
           { "kind": "set-field", "field": "actual-date", "value": "param:vendorActualIssuedDate" },
@@ -75,159 +114,26 @@
       { "slug": "discipline-approve", "title": { "fa": "تأیید", "en": "Approve" }, "from": ["discipline-review"], "to": "lead-review" },
       { "slug": "discipline-reject", "title": { "fa": "رد", "en": "Reject" }, "from": ["discipline-review"], "to": "lead-review" },
       {
-        "slug": "ap",
-        "title": { "fa": "AP", "en": "AP" },
-        "from": ["lead-review"],
-        "to": "return-to-vendor",
-        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
-        "gate": "approve",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
+        "each": [{ "slug": "ap", "code": "AP" }, { "slug": "nc", "code": "NC" }, { "slug": "ac", "code": "AC" }, { "slug": "co", "code": "CO" }, { "slug": "re", "code": "RE" }],
+        "part": {
+          "slug": "{slug}",
+          "title": { "fa": "{code}", "en": "{code}" },
+          "from": ["lead-review"],
+          "to": "return-to-vendor",
+          "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
+          "gate": "approve",
+          "guards": [{ "use": "item-is-open" }],
+          "effects": [
+            { "kind": "set-field", "field": "comment-status", "value": "{code}" },
+            {
+              "kind": "update-records",
+              "model": "vdr.submission",
+              "match": { "vdr-item": "id" },
+              "first": { "order": "revision-no", "desc": true },
+              "set": { "review-category": "'{code}'", "comment-sheet-no": "param:clientCommentSheetNo", "comment-date": "param:clientCommentDate" }
             }
-          }
-        ],
-        "effects": [
-          { "kind": "set-field", "field": "comment-status", "value": "AP" },
-          {
-            "kind": "update-records",
-            "model": "vdr.submission",
-            "match": { "vdr-item": "id" },
-            "first": { "order": "revision-no", "desc": true },
-            "set": { "review-category": "'AP'", "comment-sheet-no": "param:clientCommentSheetNo", "comment-date": "param:clientCommentDate" }
-          }
-        ]
-      },
-      {
-        "slug": "nc",
-        "title": { "fa": "NC", "en": "NC" },
-        "from": ["lead-review"],
-        "to": "return-to-vendor",
-        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
-        "gate": "approve",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
-            }
-          }
-        ],
-        "effects": [
-          { "kind": "set-field", "field": "comment-status", "value": "NC" },
-          {
-            "kind": "update-records",
-            "model": "vdr.submission",
-            "match": { "vdr-item": "id" },
-            "first": { "order": "revision-no", "desc": true },
-            "set": { "review-category": "'NC'", "comment-sheet-no": "param:clientCommentSheetNo", "comment-date": "param:clientCommentDate" }
-          }
-        ]
-      },
-      {
-        "slug": "ac",
-        "title": { "fa": "AC", "en": "AC" },
-        "from": ["lead-review"],
-        "to": "return-to-vendor",
-        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
-        "gate": "approve",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
-            }
-          }
-        ],
-        "effects": [
-          { "kind": "set-field", "field": "comment-status", "value": "AC" },
-          {
-            "kind": "update-records",
-            "model": "vdr.submission",
-            "match": { "vdr-item": "id" },
-            "first": { "order": "revision-no", "desc": true },
-            "set": { "review-category": "'AC'", "comment-sheet-no": "param:clientCommentSheetNo", "comment-date": "param:clientCommentDate" }
-          }
-        ]
-      },
-      {
-        "slug": "co",
-        "title": { "fa": "CO", "en": "CO" },
-        "from": ["lead-review"],
-        "to": "return-to-vendor",
-        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
-        "gate": "approve",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
-            }
-          }
-        ],
-        "effects": [
-          { "kind": "set-field", "field": "comment-status", "value": "CO" },
-          {
-            "kind": "update-records",
-            "model": "vdr.submission",
-            "match": { "vdr-item": "id" },
-            "first": { "order": "revision-no", "desc": true },
-            "set": { "review-category": "'CO'", "comment-sheet-no": "param:clientCommentSheetNo", "comment-date": "param:clientCommentDate" }
-          }
-        ]
-      },
-      {
-        "slug": "re",
-        "title": { "fa": "RE", "en": "RE" },
-        "from": ["lead-review"],
-        "to": "return-to-vendor",
-        "roles": ["SystemAdmin", "EngineeringManager", "EngineeringSupervisor"],
-        "gate": "approve",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
-            }
-          }
-        ],
-        "effects": [
-          { "kind": "set-field", "field": "comment-status", "value": "RE" },
-          {
-            "kind": "update-records",
-            "model": "vdr.submission",
-            "match": { "vdr-item": "id" },
-            "first": { "order": "revision-no", "desc": true },
-            "set": { "review-category": "'RE'", "comment-sheet-no": "param:clientCommentSheetNo", "comment-date": "param:clientCommentDate" }
-          }
-        ]
+          ]
+        }
       },
       {
         "slug": "issue-closed",
@@ -237,19 +143,7 @@
         "roles": ["SystemAdmin", "EngineeringManager", "DocumentController"],
         "gate": "approve",
         "condition": "record['comment-status'] != 'CO' && record['comment-status'] != 'RE'",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
-            }
-          }
-        ],
+        "guards": [{ "use": "item-is-open" }],
         "effects": [
           { "kind": "set-field", "field": "workflow-status", "value": "Closed" },
           { "kind": "set-field", "field": "status", "value": "Closed" },
@@ -260,37 +154,7 @@
             "first": { "order": "revision-no", "desc": true },
             "set": { "reply-sheet-no": "param:replySheetNo", "client-transmittal-no": "param:clientTransmittalNo", "reply-sheet-date": "now()" }
           },
-          {
-            "kind": "create-record",
-            "model": "correspondence.letter",
-            "field": "related-document",
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name" }],
-            "texts": {
-              "subject": { "fa": "نتیجه‌ی بازبینی: {{number}} رویژن {{revision}} - {{result}}", "en": "Review Result: {{number}} Rev.{{revision}} - {{result}}" },
-              "body": {
-                "fa": "نتیجه‌ی بازبینی مدرک {{number}} (رویژن {{revision}}): {{result}}.",
-                "en": "Review result of the document {{number}} (revision {{revision}}): {{result}}."
-              },
-              "sheet": { "fa": " شماره برگه پاسخ: {{sheet}}", "en": " Reply sheet number: {{sheet}}" },
-              "none": { "fa": "نامشخص", "en": "N/A" },
-              "result": { "texts": "vdr.submission.review-category" }
-            },
-            "values": {
-              "letter-type": "'Outgoing'",
-              "letter-number": "isEmpty(posted.clientTransmittalNo) ? 'OUT-' + coalesce(record['document-no'], record['document-number']) + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)) : posted.clientTransmittalNo",
-              "letter-date": "now()",
-              "receiver": "record.vendorName",
-              "subject": "fillTokens(step.texts.subject, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none))",
-              "body": "fillTokens(step.texts.body, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none)) + (isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))",
-              "priority": "'Normal'",
-              "confidentiality": "'Internal'",
-              "status": "'Draft'",
-              "project": "record.project",
-              "discipline": "record.discipline",
-              "related-mr": "record.mr",
-              "registered-by": "user.employee"
-            }
-          }
+          { "use": "answer-to-vendor" }
         ]
       },
       {
@@ -301,19 +165,7 @@
         "roles": ["SystemAdmin", "EngineeringManager", "DocumentController"],
         "gate": "approve",
         "condition": "record['comment-status'] == 'CO' || record['comment-status'] == 'RE'",
-        "guards": [
-          {
-            "when": "values['is-active'] == false",
-            "message": { "fa": "این مدرک VDR غیرفعال شده است - گردش‌کار روی آن ممکن نیست.", "en": "This VDR item is deactivated - no review step is possible on it." }
-          },
-          {
-            "when": "values['on-hold'] == true",
-            "message": {
-              "fa": "این مدرک VDR {document-number} در وضعیت توقف (Hold) است - اول توقف را رفع کنید.",
-              "en": "This VDR item {document-number} is on hold - release the hold first."
-            }
-          }
-        ],
+        "guards": [{ "use": "item-is-open" }],
         "effects": [
           { "kind": "set-field", "field": "workflow-status", "value": "PendingResubmission" },
           { "kind": "set-field", "field": "status", "value": "PendingResubmission" },
@@ -324,37 +176,7 @@
             "first": { "order": "revision-no", "desc": true },
             "set": { "reply-sheet-no": "param:replySheetNo", "client-transmittal-no": "param:clientTransmittalNo", "reply-sheet-date": "now()" }
           },
-          {
-            "kind": "create-record",
-            "model": "correspondence.letter",
-            "field": "related-document",
-            "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name" }],
-            "texts": {
-              "subject": { "fa": "نتیجه‌ی بازبینی: {{number}} رویژن {{revision}} - {{result}}", "en": "Review Result: {{number}} Rev.{{revision}} - {{result}}" },
-              "body": {
-                "fa": "نتیجه‌ی بازبینی مدرک {{number}} (رویژن {{revision}}): {{result}}.",
-                "en": "Review result of the document {{number}} (revision {{revision}}): {{result}}."
-              },
-              "sheet": { "fa": " شماره برگه پاسخ: {{sheet}}", "en": " Reply sheet number: {{sheet}}" },
-              "none": { "fa": "نامشخص", "en": "N/A" },
-              "result": { "texts": "vdr.submission.review-category" }
-            },
-            "values": {
-              "letter-type": "'Outgoing'",
-              "letter-number": "isEmpty(posted.clientTransmittalNo) ? 'OUT-' + coalesce(record['document-no'], record['document-number']) + '-' + digits(left(now(), 10)) + '-' + digits(right(now(), 8)) : posted.clientTransmittalNo",
-              "letter-date": "now()",
-              "receiver": "record.vendorName",
-              "subject": "fillTokens(step.texts.subject, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none))",
-              "body": "fillTokens(step.texts.body, 'number', coalesce(record['document-no'], record['document-number']), 'revision', record['revision-no'], 'result', coalesce(step.texts.result[record['comment-status']], step.texts.none)) + (isEmpty(posted.replySheetNo) ? '' : fillTokens(step.texts.sheet, 'sheet', posted.replySheetNo))",
-              "priority": "'Normal'",
-              "confidentiality": "'Internal'",
-              "status": "'Draft'",
-              "project": "record.project",
-              "discipline": "record.discipline",
-              "related-mr": "record.mr",
-              "registered-by": "user.employee"
-            }
-          }
+          { "use": "answer-to-vendor" }
         ]
       }
     ],

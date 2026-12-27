@@ -41,24 +41,7 @@
       }
     ],
     "rules": { "validation": [{ "when": "not (values.role in choices['tasks.member.role'])", "message": { "en": "Invalid role.", "fa": "نقش نامعتبر است." } }] },
-    "access": {
-      "everyone": ["read"],
-      "derived": "read",
-      "rowAccess": {
-        "default": "none",
-        "rules": [
-          { "roles": ["SystemAdmin"] },
-          {
-            "permission": "Task.View",
-            "where": {
-              "work-space.is-active": true,
-              "exists": { "model": "tasks.member", "match": { "work-space": "work-space" }, "employee": "employee", "where": { "is-active": true }, "activeEmployee": true }
-            }
-          },
-          { "permission": "Task.View", "where": { "work-space.is-active": true, "work-space.owner-department": "$userDepartment", "activeEmployee": true } }
-        ]
-      }
-    },
+    "access": { "use": "tasks.access-of-the-people-of-a-space" },
     "list": {
       "task-admin-members": {
         "title": { "en": "Members of a space", "fa": "اعضای فضا" },

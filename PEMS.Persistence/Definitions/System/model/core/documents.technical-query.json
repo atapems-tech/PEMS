@@ -10,6 +10,16 @@
   },
   "payload": {
     "model": { "module": "documents", "slug": "technical-query", "titleField": "query-number" },
+    "shared": {
+      "query-texts": [
+        {
+          "name": "isOverdue",
+          "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
+        },
+        { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
+        { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
+      ]
+    },
     "menu": {
       "in": "sec.correspondence",
       "order": 40,
@@ -153,14 +163,7 @@
           "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
           "sort": ["-raised-date", "-id"],
           "lookups": { "disciplineName": "discipline.name" },
-          "computed": [
-            {
-              "name": "isOverdue",
-              "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-            },
-            { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-            { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-          ],
+          "computed": [{ "use": "query-texts" }],
           "as": {
             "technicalQueryId": "id",
             "queryNumber": "query-number",
@@ -466,14 +469,7 @@
               "response-text",
               "responded-date"
             ],
-            "computed": [
-              {
-                "name": "isOverdue",
-                "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now()"
-              },
-              { "name": "statusText", "expression": "row.status", "texts": "documents.technical-query.status" },
-              { "name": "priorityText", "expression": "row.priority", "texts": "documents.technical-query.priority" }
-            ],
+            "computed": [{ "use": "query-texts" }],
             "where": { "id": "param:id" },
             "lookups": [
               { "name": "projectName", "field": "project", "label": "project-name" },
@@ -536,18 +532,7 @@
                 "density": "compact",
                 "id": "attachments",
                 "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-                "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
-                  { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
-                  }
-                ]
+                "columns": [{ "use": "documents.file-columns" }]
               }
             }
           ]

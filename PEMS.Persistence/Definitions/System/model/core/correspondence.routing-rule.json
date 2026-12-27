@@ -7,6 +7,22 @@
   "description": { "fa": "قانون شخصی روی نامه‌های رسیده: شرط و اقدام", "en": "A personal rule on arrived letters: conditions and actions" },
   "payload": {
     "model": { "module": "correspondence", "slug": "routing-rule", "titleField": "name" },
+    "shared": {
+      "rule-fields": {
+        "name": "name",
+        "isActive": "active",
+        "matchLetterType": "letter-type",
+        "matchPriority": "priority",
+        "matchProjectId": "project",
+        "matchDisciplineId": "discipline",
+        "matchSenderContains": "sender-contains",
+        "matchSubjectContains": "subject-contains",
+        "applyTagId": "apply-tag",
+        "starLetter": "star",
+        "referToEmployeeId": "refer-to",
+        "referInstruction": "instruction"
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "LetterRoutingRule",
@@ -36,9 +52,9 @@
       { "slug": "owner", "type": "number", "title": { "fa": "مالک (کاربر)", "en": "Owner (user)" }, "required": true },
       { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["owner"] } } },
       { "slug": "active", "type": "bool", "title": { "fa": "فعال", "en": "Active" }, "default": true },
-      { "slug": "letter-type", "title": { "fa": "نوع نامه", "en": "Letter type" }, "maxLength": 20 },
-      { "slug": "priority", "maxLength": 20 },
-      { "slug": "category", "maxLength": 60 },
+      { "slug": "letter-type", "title": { "fa": "نوع نامه", "en": "Letter type" }, "maxLength": 20, "choices": "correspondence.letter.letter-type" },
+      { "slug": "priority", "maxLength": 20, "choices": "correspondence.letter.priority" },
+      { "slug": "category", "maxLength": 60, "choices": "correspondence.letter.category" },
       { "slug": "project", "type": "number" },
       { "slug": "discipline", "type": "number" },
       { "slug": "sender-contains", "title": { "fa": "فرستنده شامل", "en": "Sender contains" }, "maxLength": 120, "normalize": ["trim", "emptyNull", { "cut": 120 }] },
@@ -78,7 +94,11 @@
           "message": { "fa": "برچسب انتخاب‌شده برای شما در دسترس نیست.", "en": "The chosen tag is not available to you." }
         },
         {
-          "when": "(lookups.tag['is-active'] != true or (lookups.tag.owner != null and lookups.tag.owner != values.owner)) and (row.active == null or row.active == values.active or row['apply-tag'] != values['apply-tag'])",
+          "let": {
+            "notMine": "lookups.tag['is-active'] != true or (lookups.tag.owner != null and lookups.tag.owner != values.owner)",
+            "changed": "row.active == null or row.active == values.active or row['apply-tag'] != values['apply-tag']"
+          },
+          "when": "let.notMine and let.changed",
           "lookups": { "tag": "apply-tag" },
           "field": "apply-tag",
           "message": { "fa": "برچسب انتخاب‌شده برای شما در دسترس نیست.", "en": "The chosen tag is not available to you." }
@@ -171,14 +191,7 @@
                 "label": { "en": "Cartable settings", "fa": "تنظیمات کارتابل" },
                 "showHeading": true,
                 "current": "rules",
-                "items": [
-                  { "label": { "en": "Display & preferences", "fa": "نمایش و ترجیحات" }, "href": "/p/letter-settings", "key": "display", "icon": "bi-sliders" },
-                  { "label": { "en": "Tags", "fa": "برچسب‌ها" }, "href": "/p/letter-tags", "key": "tags", "icon": "bi-tags" },
-                  { "label": { "en": "Delegation", "fa": "تفویض" }, "href": "/p/letter-delegations", "key": "delegation", "icon": "bi-person-badge" },
-                  { "label": { "en": "Routing rules", "fa": "قوانین مسیریابی" }, "href": "/p/letter-rules", "key": "rules", "icon": "bi-signpost-split" },
-                  { "label": { "en": "Contact groups", "fa": "گروه‌های مخاطبین" }, "href": "/p/letter-contact-groups", "key": "contacts", "icon": "bi-people" },
-                  { "label": { "en": "Reminders", "fa": "یادآورها" }, "href": "/p/letter-reminders", "key": "reminders", "icon": "bi-bell" }
-                ]
+                "items": [{ "use": "correspondence.settings-pages" }]
               }
             }
           ],
@@ -231,8 +244,8 @@
             "lastMatchedDate": "last-matched"
           },
           "computed": [
-            { "name": "matchLetterTypeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
-            { "name": "matchPriorityText", "expression": "row.priority", "texts": "correspondence.letter.priority" }
+            { "name": "matchLetterTypeText", "expression": "row['letter-type']", "texts": "correspondence.routing-rule.letter-type" },
+            { "name": "matchPriorityText", "expression": "row.priority", "texts": "correspondence.routing-rule.priority" }
           ]
         },
         "actions": {
@@ -280,45 +293,9 @@
               "as": "new",
               "handler": "record.create",
               "when": "isEmpty(values.id)",
-              "parameters": {
-                "defaults": { "owner": "$userId" },
-                "map": {
-                  "name": "name",
-                  "isActive": "active",
-                  "matchLetterType": "letter-type",
-                  "matchPriority": "priority",
-                  "matchProjectId": "project",
-                  "matchDisciplineId": "discipline",
-                  "matchSenderContains": "sender-contains",
-                  "matchSubjectContains": "subject-contains",
-                  "applyTagId": "apply-tag",
-                  "starLetter": "star",
-                  "referToEmployeeId": "refer-to",
-                  "referInstruction": "instruction"
-                }
-              }
+              "parameters": { "defaults": { "owner": "$userId" }, "map": { "use": "rule-fields" } }
             },
-            {
-              "as": "changed",
-              "handler": "record.update",
-              "when": "!isEmpty(values.id)",
-              "parameters": {
-                "map": {
-                  "name": "name",
-                  "isActive": "active",
-                  "matchLetterType": "letter-type",
-                  "matchPriority": "priority",
-                  "matchProjectId": "project",
-                  "matchDisciplineId": "discipline",
-                  "matchSenderContains": "sender-contains",
-                  "matchSubjectContains": "subject-contains",
-                  "applyTagId": "apply-tag",
-                  "starLetter": "star",
-                  "referToEmployeeId": "refer-to",
-                  "referInstruction": "instruction"
-                }
-              }
-            }
+            { "as": "changed", "handler": "record.update", "when": "!isEmpty(values.id)", "parameters": { "map": { "use": "rule-fields" } } }
           ]
         },
         "reads": {
@@ -365,18 +342,8 @@
           "name",
           { "field": "sort-order", "default": "0" },
           { "field": "active", "name": "isActive", "kind": "switch", "default": "true" },
-          {
-            "name": "matchLetterType",
-            "kind": "select",
-            "label": { "en": "When the letter type is", "fa": "اگر نوع نامه" },
-            "optionsFrom": "correspondence.letter.letter-type.options"
-          },
-          {
-            "name": "matchPriority",
-            "kind": "select",
-            "label": { "en": "When the priority is", "fa": "اگر اولویت" },
-            "optionsFrom": "correspondence.letter.priority.options"
-          },
+          { "field": "letter-type", "name": "matchLetterType", "label": { "en": "When the letter type is", "fa": "اگر نوع نامه" }, "maxLength": null },
+          { "field": "priority", "name": "matchPriority", "label": { "en": "When the priority is", "fa": "اگر اولویت" }, "maxLength": null },
           { "name": "matchProjectId", "kind": "select", "label": { "en": "When the project is", "fa": "اگر پروژه" }, "optionsFrom": "letter-compose-projects-opts" },
           {
             "name": "matchDisciplineId",

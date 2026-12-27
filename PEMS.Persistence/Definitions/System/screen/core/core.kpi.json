@@ -7,6 +7,15 @@
   "description": { "en": "Cost, maintenance and reliability indicators (page definition)", "fa": "شاخص‌های هزینه، نگهداری و قابلیت اطمینان (تعریف صفحه)" },
   "payload": {
     "screen": { "module": "core", "slug": "kpi" },
+    "shared": {
+      "closed-orders": {
+        "inRows": {
+          "model": "work.maintenance-history",
+          "take": "work-order",
+          "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
+        }
+      }
+    },
     "menu": { "in": "sec.cmms", "order": 210, "key": "cmms.kpi", "title": { "en": "KPI Dashboard", "fa": "داشبورد شاخص‌ها" }, "icon": "bi-speedometer2" },
     "pages": {
       "kpi": {
@@ -648,16 +657,7 @@
         "parameters": {
           "recordType": "work.work-order-labor",
           "permission": "Reliability.View",
-          "where": {
-            "is-active": true,
-            "work-order": {
-              "inRows": {
-                "model": "work.maintenance-history",
-                "take": "work-order",
-                "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-              }
-            }
-          },
+          "where": { "is-active": true, "work-order": { "use": "closed-orders" } },
           "measures": [{ "name": "laborCost", "fn": "sum", "field": "labor-cost" }]
         }
       },
@@ -668,15 +668,7 @@
           "recordType": "work.work-order",
           "permission": "Reliability.View",
           "fields": ["id", "work-order-type", "contractor-cost"],
-          "where": {
-            "id": {
-              "inRows": {
-                "model": "work.maintenance-history",
-                "take": "work-order",
-                "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-              }
-            }
-          },
+          "where": { "id": { "use": "closed-orders" } },
           "as": { "orderType": "work-order-type", "contractorCost": "contractor-cost" }
         }
       },
@@ -686,16 +678,7 @@
         "parameters": {
           "recordType": "work.spare-usage",
           "permission": "Reliability.View",
-          "where": {
-            "is-active": true,
-            "work-order": {
-              "inRows": {
-                "model": "work.maintenance-history",
-                "take": "work-order",
-                "where": { "is-active": true, "execution-date": { "gte": "param:fromDate?", "lte": "param:toDate?" } }
-              }
-            }
-          },
+          "where": { "is-active": true, "work-order": { "use": "closed-orders" } },
           "measures": [{ "name": "materialCost", "fn": "sum", "field": "total-cost" }]
         }
       },

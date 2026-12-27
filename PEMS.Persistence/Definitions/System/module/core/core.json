@@ -10,6 +10,21 @@
   },
   "payload": {
     "module": { "slug": "core", "enabled": true },
+    "shared": {
+      "report-links": {
+        "id": "report-nav",
+        "settings": { "variant": "buttons" },
+        "blocks": [
+          { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
+          { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
+          { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" } },
+          { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
+          { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
+          { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
+          { "href": "/p/pc-report", "text": { "en": "Part Catalogue", "fa": "کاتالوگ قطعات" } }
+        ]
+      }
+    },
     "contents": {
       "models": [
         "core.audit-log",

@@ -10,6 +10,25 @@
   },
   "payload": {
     "flow": { "slug": "contract", "model": "contract" },
+    "shared": {
+      "kickoff-meeting": [
+        {
+          "kind": "create-record",
+          "model": "tasks.meeting",
+          "field": "contract",
+          "values": {
+            "title": "'Kick-off — ' + record['contract-no']",
+            "meeting-date": "posted.meetingDate",
+            "location": "posted.location",
+            "organizer-name": "user.name",
+            "project": "record.project",
+            "agenda": "posted.agenda",
+            "meeting-type": "'KickOff'",
+            "status": "'Scheduled'"
+          }
+        }
+      ]
+    },
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
       { "slug": "under-review", "title": { "en": "Under review", "fa": "در حال بررسی" } },
@@ -181,23 +200,7 @@
         "to": "signed",
         "gate": "edit",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "tasks.meeting",
-            "field": "contract",
-            "values": {
-              "title": "'Kick-off — ' + record['contract-no']",
-              "meeting-date": "posted.meetingDate",
-              "location": "posted.location",
-              "organizer-name": "user.name",
-              "project": "record.project",
-              "agenda": "posted.agenda",
-              "meeting-type": "'KickOff'",
-              "status": "'Scheduled'"
-            }
-          }
-        ]
+        "effects": { "use": "kickoff-meeting" }
       },
       {
         "slug": "kickoff-effective",
@@ -206,23 +209,7 @@
         "to": "effective",
         "gate": "edit",
         "inbox": false,
-        "effects": [
-          {
-            "kind": "create-record",
-            "model": "tasks.meeting",
-            "field": "contract",
-            "values": {
-              "title": "'Kick-off — ' + record['contract-no']",
-              "meeting-date": "posted.meetingDate",
-              "location": "posted.location",
-              "organizer-name": "user.name",
-              "project": "record.project",
-              "agenda": "posted.agenda",
-              "meeting-type": "'KickOff'",
-              "status": "'Scheduled'"
-            }
-          }
-        ]
+        "effects": { "use": "kickoff-meeting" }
       }
     ]
   }

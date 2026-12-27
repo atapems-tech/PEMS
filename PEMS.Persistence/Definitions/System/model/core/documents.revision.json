@@ -93,7 +93,7 @@
       },
       { "slug": "effective-date", "type": "datetime", "title": { "en": "Effective", "fa": "تاریخ اجرا" } },
       { "slug": "superseded-revision", "type": "lookup", "title": { "en": "Supersedes", "fa": "جایگزین" }, "target": "documents.revision" },
-      { "slug": "client-review-status", "title": { "en": "Client review", "fa": "بازبینی کارفرما" } },
+      { "slug": "client-review-status", "title": { "en": "Client review", "fa": "بازبینی کارفرما" }, "choices": "documents.item.client-status" },
       { "slug": "client-review-comment", "title": { "en": "Client review comment", "fa": "نظر کارفرما" } },
       { "slug": "client-review-date", "type": "datetime", "title": { "en": "Client review on", "fa": "تاریخ بازبینی کارفرما" } },
       {
@@ -221,23 +221,7 @@
               { "name": "client-review-comment", "hidden": true }
             ],
             "permission": "EngineeringDocuments.View",
-            "where": {
-              "document": "param:id",
-              "is-active": true,
-              "document.is-active": true,
-              "$when": [
-                {
-                  "without": "EngineeringDocuments.ViewAllDisciplines",
-                  "where": {
-                    "$or": [
-                      { "document.discipline": "$userDisciplines" },
-                      { "document.discipline": null },
-                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
-                    ]
-                  }
-                }
-              ]
-            },
+            "where": { "document": "param:id", "is-active": true, "document.is-active": true, "$when": [{ "use": "documents.own-disciplines" }] },
             "sort": ["-id"],
             "lookups": {
               "createdBy": "created-by-employee.{first-name} {last-name}",

@@ -10,6 +10,24 @@
   },
   "payload": {
     "model": { "module": "organization", "slug": "team" },
+    "shared": {
+      "chart": { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
+      "unique": [
+        { "fields": ["code"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } },
+        { "fields": ["name"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } }
+      ],
+      "counts": [
+        { "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
+        { "name": "positions", "recordType": "organization.position", "parent": "team", "everyRow": true },
+        {
+          "name": "vacantPositions",
+          "recordType": "organization.position",
+          "parent": "team",
+          "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
+          "everyRow": true
+        }
+      ]
+    },
     "menu": { "in": "sec.cmms", "order": 90, "key": "cmms.team", "title": { "en": "Teams", "fa": "تیم‌ها" }, "icon": "bi-people", "page": "teams" },
     "storage": {
       "adopt": {
@@ -89,7 +107,7 @@
         "parts": {
           "content": [
             { "id": "add", "blocks": [{ "href": "/f/team-create", "text": { "en": "Create a team", "fa": "ساخت تیم" } }] },
-            { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
+            { "use": "chart" },
             { "id": "teams", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
           ]
         },
@@ -134,10 +152,7 @@
               "handler": "record.create",
               "id": "literal:",
               "parameters": {
-                "unique": [
-                  { "fields": ["code"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } },
-                  { "fields": ["name"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } }
-                ],
+                "unique": { "use": "unique" },
                 "deny": [
                   {
                     "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
@@ -229,10 +244,7 @@
               "as": "team",
               "handler": "record.create",
               "parameters": {
-                "unique": [
-                  { "fields": ["code"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } },
-                  { "fields": ["name"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } }
-                ],
+                "unique": { "use": "unique" },
                 "deny": [
                   {
                     "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
@@ -290,7 +302,7 @@
               ]
             },
             { "id": "back", "blocks": [{ "href": "/p/teams", "text": { "en": "Back to the teams", "fa": "بازگشت به تیم‌ها" } }] },
-            { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
+            { "use": "chart" },
             { "id": "h-members", "blocks": [{ "level": 6, "text": { "en": "Members", "fa": "اعضا" } }] },
             { "id": "add-member", "blocks": [{ "href": "/f/team-member-add?teamId={{params.teamId|url}}", "text": { "en": "Add a member", "fa": "افزودن عضو" } }] },
             { "id": "members", "component": "def:team-members", "inputs": { "asked": "?f.teamId={{params.teamId|url}}" } },
@@ -402,17 +414,7 @@
               { "name": "discipline", "via": "maintenance-group", "field": "discipline", "label": "name" },
               { "name": "supervisorName", "field": "supervisor", "label": "{first-name} {last-name}" }
             ],
-            "counts": [
-              { "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
-              { "name": "positions", "recordType": "organization.position", "parent": "team", "everyRow": true },
-              {
-                "name": "vacantPositions",
-                "recordType": "organization.position",
-                "parent": "team",
-                "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
-                "everyRow": true
-              }
-            ]
+            "counts": { "use": "counts" }
           },
           "team-sub-nodes": {
             "title": { "en": "Sub-teams and shifts", "fa": "زیرتیم‌ها و شیفت‌ها" },
@@ -427,17 +429,7 @@
             "permission": "Team.View",
             "fields": ["code", "name", "node-kind", "supervisor"],
             "gate": "scope",
-            "counts": [
-              { "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
-              { "name": "positions", "recordType": "organization.position", "parent": "team", "everyRow": true },
-              {
-                "name": "vacantPositions",
-                "recordType": "organization.position",
-                "parent": "team",
-                "where": { "is-active": true, "notExists": { "model": "organization.assignment", "match": { "position": "id" }, "where": { "is-active": true } } },
-                "everyRow": true
-              }
-            ],
+            "counts": { "use": "counts" },
             "where": { "parent-team": "param:teamId" },
             "sort": ["id"],
             "as": { "teamId": "id", "kind": "node-kind", "supervisor": "supervisorName" },

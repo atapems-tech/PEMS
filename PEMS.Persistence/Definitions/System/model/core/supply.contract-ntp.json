@@ -34,7 +34,16 @@
       },
       { "slug": "issued-date", "type": "datetime", "title": { "en": "Issued", "fa": "تاریخ صدور" } },
       { "slug": "effective-start-date", "type": "datetime", "title": { "en": "Effective from", "fa": "شروع اثر" } },
-      { "slug": "status", "maxLength": 30, "default": "Issued" },
+      {
+        "slug": "status",
+        "maxLength": 30,
+        "default": "Issued",
+        "choices": [
+          { "slug": "issued", "value": "Issued", "title": { "en": "Issued", "fa": "صادرشده" } },
+          { "slug": "acknowledged", "value": "Acknowledged", "title": { "en": "Acknowledged", "fa": "دریافت آن تأیید شد" } },
+          { "slug": "revoked", "value": "Revoked", "title": { "en": "Revoked", "fa": "لغوشده" } }
+        ]
+      },
       { "slug": "reference", "maxLength": 200 },
       { "slug": "attachment-id", "type": "number", "title": { "en": "Attachment record", "fa": "رکورد پیوست" } }
     ],

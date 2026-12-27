@@ -26,6 +26,17 @@
         }
       }
     },
+    "shared": {
+      "count-and-mean": [
+        { "key": "count", "width": 90, "type": "number" },
+        { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
+      ],
+      "actions-counted": {
+        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+        "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
+        "where": { "is-active": true }
+      }
+    },
     "menu": { "in": "erm", "order": 9, "key": "erm-action-link" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "ACT-{jyyyy}-{seq:4}" },
@@ -83,37 +94,16 @@
       "erm-actions-by-state": {
         "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "actionState", "width": 200 },
-          { "key": "count", "width": 90, "type": "number" },
-          { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
-        ],
+        "columns": [{ "key": "actionState", "width": 200 }, { "use": "count-and-mean" }],
         "args": { "idField": "actionState", "id": "actions-by-state" },
-        "rows": {
-          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-          "groupBy": "action-state",
-          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-          "where": { "is-active": true },
-          "as": { "actionState": "action-state" }
-        }
+        "rows": { "use": "actions-counted", "groupBy": "action-state", "as": { "actionState": "action-state" } }
       },
       "erm-actions-by-unit": {
         "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" }, "width": 200 },
-          { "key": "count", "width": 90, "type": "number" },
-          { "key": "avgProgress", "header": { "fa": "میانگین پیشرفت", "en": "Average progress" }, "width": 120, "type": "number" }
-        ],
+        "columns": [{ "key": "unitName", "header": { "en": "Unit", "fa": "واحد" }, "width": 200 }, { "use": "count-and-mean" }],
         "args": { "idField": "unitId", "id": "actions-by-unit" },
-        "rows": {
-          "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-          "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
-          "where": { "is-active": true },
-          "groupBy": "unit",
-          "lookups": { "unitName": "unit.title" },
-          "as": { "unitId": "unit" }
-        }
+        "rows": { "use": "actions-counted", "groupBy": "unit", "lookups": { "unitName": "unit.title" }, "as": { "unitId": "unit" } }
       }
     },
     "form": {

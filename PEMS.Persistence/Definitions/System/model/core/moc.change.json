@@ -10,6 +10,7 @@
   },
   "payload": {
     "model": { "module": "moc", "slug": "change", "titleField": "moc-number", "workflow": "change" },
+    "shared": { "chosen-change": { "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true } },
     "menu": {
       "in": "sec.quality",
       "order": 20,
@@ -263,7 +264,7 @@
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": ["approve", "approve-high", "senior-approve"], "id": "mocId" },
         "save": { "title": { "en": "Approve MOC", "fa": "تأیید MOC" }, "success": { "en": "Approved.", "fa": "تایید شد." }, "redirect": "/moc/change/{mocId}" },
-        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
+        "fields": [{ "use": "chosen-change" }],
         "columns": 1
       },
       "moc-assess-risk": {
@@ -284,17 +285,14 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true },
-          { "field": "risk-assessment-text", "kind": "text", "required": true, "span": null }
-        ]
+        "fields": [{ "use": "chosen-change" }, { "field": "risk-assessment-text", "kind": "text", "required": true, "span": null }]
       },
       "moc-close": {
         "title": { "en": "Close the MOC", "fa": "بستن MOC" },
         "submitLabel": { "en": "Submit", "fa": "ثبت" },
         "step": { "take": ["close", "close-high"], "id": "mocId" },
         "save": { "title": { "en": "Close MOC", "fa": "بستن MOC" }, "success": { "en": "The MOC was closed.", "fa": "MOC بسته شد." }, "redirect": "/moc/change/{mocId}" },
-        "fields": [{ "name": "mocId", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "kind": "number", "required": true }],
+        "fields": [{ "use": "chosen-change" }],
         "columns": 1
       },
       "moc-mark-documents-updated": {
@@ -317,10 +315,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true },
-          { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "maxLength": 1000 }
-        ]
+        "fields": [{ "use": "chosen-change" }, { "name": "note", "label": { "en": "Note", "fa": "یادداشت" }, "maxLength": 1000 }]
       },
       "moc-mark-training-completed": {
         "title": { "en": "Mark training completed", "fa": "اعلام تکمیل آموزش" },
@@ -342,7 +337,7 @@
           ]
         },
         "columns": 1,
-        "fields": [{ "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true }]
+        "fields": [{ "use": "chosen-change" }]
       },
       "moc-record-implementation": {
         "title": { "en": "Record the implementation", "fa": "ثبت اجرا" },
@@ -372,7 +367,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true },
+          { "use": "chosen-change" },
           { "field": "implementation-plan", "label": { "en": "Implementation", "fa": "شرح اجرا" }, "kind": "text", "required": true, "span": null }
         ]
       },
@@ -390,10 +385,7 @@
           ]
         },
         "columns": 1,
-        "fields": [
-          { "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true },
-          { "field": "reason", "kind": "text", "required": true, "span": null }
-        ]
+        "fields": [{ "use": "chosen-change" }, { "field": "reason", "kind": "text", "required": true, "span": null }]
       },
       "moc-upload-attachment": {
         "title": { "en": "Add an attachment", "fa": "افزودن پیوست" },
@@ -408,7 +400,7 @@
         },
         "columns": 1,
         "fields": [
-          { "name": "mocId", "kind": "number", "label": { "en": "MOC id", "fa": "شناسه‌ی MOC" }, "required": true },
+          { "use": "chosen-change" },
           { "name": "file", "kind": "file", "required": true },
           { "name": "fileName", "label": { "en": "File name (with extension)", "fa": "نام فایل (با پسوند)" }, "maxLength": 200 }
         ]
@@ -591,18 +583,7 @@
                 "density": "compact",
                 "id": "attachments",
                 "title": { "en": "Attachments", "fa": "پیوست‌ها" },
-                "columns": [
-                  { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 320 },
-                  { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100, "type": "number" },
-                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/Files/Download/{id}" }]
-                  }
-                ]
+                "columns": [{ "use": "documents.file-columns" }]
               }
             }
           ]

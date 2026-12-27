@@ -7,6 +7,20 @@
   "description": { "en": "The classes equipment is grouped in, on the EquipmentClasses table.", "fa": "کلاس‌هایی که تجهیزات در آن‌ها گروه‌بندی می‌شوند، روی جدول EquipmentClasses." },
   "payload": {
     "model": { "module": "assets", "slug": "equipment-class", "titleField": "name" },
+    "shared": {
+      "nearest": { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+      "match-text": {
+        "texts": {
+          "source": {
+            "of": "source",
+            "texts": {
+              "exact": { "en": "Exact match on {overName}", "fa": "دقیقاً روی {overName}" },
+              "inherited": { "en": "Inherited from {overName}", "fa": "ارث‌برده از {overName}" }
+            }
+          }
+        }
+      }
+    },
     "storage": {
       "adopt": {
         "entity": "EquipmentClass",
@@ -135,7 +149,6 @@
               "id": "classes",
               "grid": "/d/classification-coverage-classes",
               "settings": { "pageSize": 50, "height": 560 },
-              "idField": "id",
               "columns": [
                 { "key": "code", "width": 110 },
                 { "key": "name", "header": { "en": "Class", "fa": "کلاس" }, "width": 200 },
@@ -333,7 +346,59 @@
           },
           {
             "compute": {
-              "gapList": "if(row.equipmentCount > 0 and row.activities == 0, 'Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.pmTemplates == 0, 'Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited). | ', '') + if(row.equipmentCount > 0 and row.failureModes == 0, 'Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited). | ', '') + if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'Intentional: no equipment currently assigned to this class and no master data defined yet. | ', '')",
+              "noActivity": "if(row.equipmentCount > 0 and row.activities == 0, 'yes', '')",
+              "noTemplate": "if(row.equipmentCount > 0 and row.pmTemplates == 0, 'yes', '')",
+              "noFailureMode": "if(row.equipmentCount > 0 and row.failureModes == 0, 'yes', '')",
+              "intentional": "if(row.equipmentCount == 0 and row.activities == 0 and row.pmTemplates == 0 and row.failureModes == 0, 'yes', '')"
+            }
+          },
+          {
+            "texts": {
+              "noActivity": {
+                "of": "noActivity",
+                "texts": {
+                  "yes": {
+                    "en": "Missing applicability: equipment exists on this class but no Maintenance Activity is mapped (direct or inherited).",
+                    "fa": "نبود کاربرد: این کلاس تجهیز دارد ولی هیچ فعالیت نگهداری به آن وصل نیست (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "noTemplate": {
+                "of": "noTemplate",
+                "texts": {
+                  "yes": {
+                    "en": "Missing PM template: equipment exists but no PMTemplate covers this class (direct or inherited).",
+                    "fa": "نبود الگوی PM: تجهیز وجود دارد ولی هیچ الگوی PM این کلاس را پوشش نمی‌دهد (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "noFailureMode": {
+                "of": "noFailureMode",
+                "texts": {
+                  "yes": {
+                    "en": "Missing failure taxonomy: equipment exists but no FailureMode is defined for this class (direct or inherited).",
+                    "fa": "نبود طبقه‌بندی خرابی: تجهیز وجود دارد ولی هیچ حالت خرابی برای این کلاس تعریف نشده است (مستقیم یا ارثی)."
+                  }
+                }
+              },
+              "intentional": {
+                "of": "intentional",
+                "texts": {
+                  "yes": {
+                    "en": "Intentional: no equipment currently assigned to this class and no master data defined yet.",
+                    "fa": "آگاهانه: اکنون تجهیزی در این کلاس نیست و داده‌ی پایه‌ای هم تعریف نشده است."
+                  }
+                }
+              }
+            }
+          },
+          {
+            "compute": {
+              "let": {
+                "first": "if(row.noActivity == '', '', row.noActivity + ' | ') + if(row.noTemplate == '', '', row.noTemplate + ' | ')",
+                "last": "if(row.noFailureMode == '', '', row.noFailureMode + ' | ') + if(row.intentional == '', '', row.intentional + ' | ')"
+              },
+              "gapList": "let.first + let.last",
               "gaps": "if(len(row.gapList) > 3, left(row.gapList, len(row.gapList) - 3), '')"
             }
           },
@@ -389,12 +454,13 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-activity-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             {
               "join": { "source": "activity-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName" } }
             },
-            { "compute": { "maintenanceActivityId": "row.itemId", "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName" } },
+            { "compute": { "maintenanceActivityId": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
+            { "use": "match-text" },
             { "sort": ["name"] },
             {
               "select": { "maintenanceActivityId": "maintenanceActivityId", "code": "code", "name": "name", "maintenanceGroupName": "maintenanceGroupName", "source": "source" }
@@ -412,7 +478,7 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-pm-template-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             {
               "join": {
@@ -421,7 +487,8 @@
                 "columns": { "code": "code", "name": "name", "triggerType": "triggerType", "intervalDays": "intervalDays" }
               }
             },
-            { "compute": { "pmTemplateId": "row.itemId", "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName" } },
+            { "compute": { "pmTemplateId": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
+            { "use": "match-text" },
             { "sort": ["name"] },
             {
               "select": { "pmTemplateId": "pmTemplateId", "code": "code", "name": "name", "triggerType": "triggerType", "intervalDays": "intervalDays", "source": "source" }
@@ -439,10 +506,11 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-failure-mode-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             { "join": { "source": "failure-mode-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "name" } } },
-            { "compute": { "id": "row.itemId", "source": "if(row.level == 0, 'Exact match on ', 'Inherited from ') + row.overName" } },
+            { "compute": { "id": "row.itemId", "source": "if(row.level == 0, 'exact', 'inherited')" } },
+            { "use": "match-text" },
             { "sort": ["name"] },
             { "select": { "id": "id", "code": "code", "name": "name", "source": "source" } }
           ],
@@ -458,10 +526,11 @@
           "maxRows": 50000,
           "stages": [
             { "join": { "source": "class-standard-items", "many": true, "match": { "overId": "classId" }, "columns": { "itemId": "itemId" } } },
-            { "window": { "by": ["itemId"], "order": ["level"], "columns": { "place": { "calc": "rank" } } } },
+            { "use": "nearest" },
             { "where": "row.place == 1" },
             { "join": { "source": "standard-names", "match": { "itemId": "id" }, "columns": { "code": "code", "name": "title" } } },
-            { "compute": { "id": "row.itemId", "source": "'Derived from applicable Activities'" } },
+            { "compute": { "id": "row.itemId", "source": "'activities'" } },
+            { "texts": { "source": { "of": "source", "texts": { "activities": { "en": "Derived from applicable Activities", "fa": "برگرفته از فعالیت‌های مربوط" } } } } },
             { "sort": ["name"] },
             { "select": { "id": "id", "code": "code", "name": "name", "source": "source" } }
           ],
@@ -494,7 +563,43 @@
               "compute": {
                 "equipmentClassId": "row.id",
                 "basis": "if(row.pmTemplates > 0 or row.failureModes > 0, 1, 0)",
-                "missingList": "if(row.criticalityReadyCount == 0, 'CRITICALITY ASSESSMENT REQUIRED; ', '') + if(row.basis == 0, 'No defensible basis yet (no PM Template or Failure Mode defined for this class); ', '') + if(row.strategyReadyCount == 0 and row.basis == 1, 'STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet; ', '') + if(row.jobPlans == 0, 'JOB_PLAN_REQUIRED; ', '')",
+                "noCriticality": "if(row.criticalityReadyCount == 0, 'yes', '')",
+                "noBasis": "if(row.basis == 0, 'yes', '')",
+                "noStrategy": "if(row.strategyReadyCount == 0 and row.basis == 1, 'yes', '')",
+                "noJobPlan": "if(row.jobPlans == 0, 'yes', '')"
+              }
+            },
+            {
+              "texts": {
+                "noCriticality": { "of": "noCriticality", "texts": { "yes": { "en": "CRITICALITY ASSESSMENT REQUIRED", "fa": "نیازمند ارزیابی بحرانیت" } } },
+                "noBasis": {
+                  "of": "noBasis",
+                  "texts": {
+                    "yes": {
+                      "en": "No defensible basis yet (no PM Template or Failure Mode defined for this class)",
+                      "fa": "هنوز مبنای قابل دفاعی نیست (الگوی PM یا حالت خرابی برای این کلاس تعریف نشده است)"
+                    }
+                  }
+                },
+                "noStrategy": {
+                  "of": "noStrategy",
+                  "texts": {
+                    "yes": {
+                      "en": "STRATEGY_REQUIRED - defensible basis exists but no MaintenanceStrategy created yet",
+                      "fa": "نیازمند استراتژی - مبنای قابل دفاع هست ولی هنوز استراتژی نگهداری ساخته نشده است"
+                    }
+                  }
+                },
+                "noJobPlan": { "of": "noJobPlan", "texts": { "yes": { "en": "JOB_PLAN_REQUIRED", "fa": "نیازمند دستور کار استاندارد" } } }
+              }
+            },
+            {
+              "compute": {
+                "let": {
+                  "first": "if(row.noCriticality == '', '', row.noCriticality + '; ') + if(row.noBasis == '', '', row.noBasis + '; ')",
+                  "last": "if(row.noStrategy == '', '', row.noStrategy + '; ') + if(row.noJobPlan == '', '', row.noJobPlan + '; ')"
+                },
+                "missingList": "let.first + let.last",
                 "missing": "if(len(row.missingList) > 2, left(row.missingList, len(row.missingList) - 2), '')"
               }
             },
