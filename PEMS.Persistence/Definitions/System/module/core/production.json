@@ -99,12 +99,7 @@
         "permission": "Production.Create",
         "steps": [
           { "as": "run", "handler": "record.read", "recordType": "production.run", "id": "field:productionRunId" },
-          {
-            "as": "new",
-            "handler": "record.create",
-            "parameters": { "gate": "create", "map": "{map}" },
-            "values": { "id": "literal:", "employeeId": "context:employeeId" }
-          },
+          { "as": "new", "handler": "record.create", "id": "literal:", "gate": "create", "map": "{map}", "values": { "employeeId": "context:employeeId" } },
           { "use": "production.logged", "with": { "event": "{event}", "details": "{details}" } }
         ]
       },
