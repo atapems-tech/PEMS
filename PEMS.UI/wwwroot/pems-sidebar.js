@@ -21,7 +21,6 @@
         }
     });
 
-    // What can be folded in the side navigation of a page; the browser remembers it.
     // ---- the rail of a mailbox page: a button folds it to its icons
 
     var RAIL_KEY = 'pems.mailbox.rail.collapsed', TREE_KEY = 'pems.sidenav.collapsed';

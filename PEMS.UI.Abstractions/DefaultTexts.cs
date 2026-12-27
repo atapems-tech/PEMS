@@ -17,7 +17,8 @@ public static class DefaultTexts
     /// <summary>The languages every text of the resource has.</summary>
     public static IReadOnlyList<string> Languages { get; } = ["en", "fa"];
 
-    private static readonly (Dictionary<string, TranslatableText> Columns, Dictionary<string, TranslatableText> RowActions, Dictionary<string, TranslatableText> Texts) Data = Load();
+    private static readonly (Dictionary<string, TranslatableText> Columns, Dictionary<string, TranslatableText> RowActions, Dictionary<string, TranslatableText> Texts,
+        Dictionary<string, string> RowActionIcons) Data = Load();
 
     /// <summary>The main submit button of a form (<see cref="FormDefinition.SubmitLabel"/>).</summary>
     public static TranslatableText Save { get; } = Text("save");
@@ -31,6 +32,9 @@ public static class DefaultTexts
 
     /// <summary>The label of a grid row action left out of its definition, by action key; null when there is no standard text.</summary>
     public static TranslatableText? RowActionLabel(string? key) => key is not null && Data.RowActions.TryGetValue(key, out var t) ? t : null;
+
+    /// <summary>The icon of a grid row action that names none, by action key; null when there is no standard icon (the action shows its label).</summary>
+    public static string? RowActionIcon(string? key) => key is not null && Data.RowActionIcons.TryGetValue(key, out var icon) ? icon : null;
 
     /// <summary>The last resort when a definition leaves out a text that has no standard: the key itself in both languages (the definition stays valid; the editor shows it).</summary>
     public static TranslatableText Fallback(string? key) => TranslatableText.Literal(key);
@@ -68,7 +72,7 @@ public static class DefaultTexts
         return json;
     }
 
-    private static (Dictionary<string, TranslatableText>, Dictionary<string, TranslatableText>, Dictionary<string, TranslatableText>) Load()
+    private static (Dictionary<string, TranslatableText>, Dictionary<string, TranslatableText>, Dictionary<string, TranslatableText>, Dictionary<string, string>) Load()
     {
         using var stream = typeof(DefaultTexts).Assembly.GetManifestResourceStream(Resource)
             ?? throw new InvalidOperationException("The embedded default-texts.json is missing.");
@@ -82,6 +86,7 @@ public static class DefaultTexts
                         ?? throw new InvalidOperationException($"default-texts.json: {name}.{key} has no '{lang}' text.")))).ToArray());
             return map;
         }
-        return (Group("columns"), Group("rowActions"), Group("texts"));
+        var icons = root["rowActionIcons"]!.AsObject().ToDictionary(i => i.Key, i => i.Value!.GetValue<string>(), StringComparer.Ordinal);
+        return (Group("columns"), Group("rowActions"), Group("texts"), icons);
     }
 }

@@ -73,8 +73,14 @@ public sealed record GridRowAction
     public string? ShowWhen { get; init; }
     /// <summary>SCRUM-1270: the permission of the action the button calls (<c>m.x.write</c>, <c>m.x.delete</c>): the page engine leaves the action out for a user without it. The server decides again when the action runs.</summary>
     public string? Permission { get; init; }
-    /// <summary>A Bootstrap icon class (<c>bi-pencil</c>): the action is drawn as a compact icon button with the label as its tooltip. Empty: the icon of the action key (edit, view, delete, ...), or the text.</summary>
+    /// <summary>A Bootstrap icon class (<c>bi-pencil</c>): the action is drawn as a compact icon button with the label as its tooltip. Empty: the standard icon of the action key (<see cref="DefaultTexts.RowActionIcon"/>), or the text.</summary>
     public string? Icon { get; init; }
+    /// <summary>The heading over the action in the menu of a one-row strip; actions of one group stand together. Empty: a heading by the words of the action key, or none.</summary>
+    public TranslatableText? Group { get; init; }
+    /// <summary>Whether opening a row (a click, Enter) follows this link; the first shown one is followed. Empty: true for the keys view, details, open and show.</summary>
+    public bool? OpensRow { get; init; }
+    /// <summary>The page of the link opens in a dialog over the list. Empty: only the preview of a file does (the key <c>preview</c>).</summary>
+    public bool InDialog { get; init; }
     /// <summary>SCRUM-845: more values a <c>post</c> action sends with the id, by field name (e.g. <c>{ "letterId": "{raw.letterId}", "letterRecipientId": "{id}" }</c>); <c>{id}</c> and <c>{raw.field}</c> are values of the row.</summary>
     public IReadOnlyDictionary<string, string> Values { get; init; } = new Dictionary<string, string>();
 }
@@ -154,6 +160,13 @@ public sealed record GridTexts
     public TranslatableText Last { get; init; } = TranslatableText.Of(("en", "Last page"), ("fa", "صفحه آخر"));
     /// <summary>The status of a list of more than one page: {0} first row, {1} last row, {2} all rows (the baseline "Showing 1-20 of 57 records").</summary>
     public TranslatableText Showing { get; init; } = TranslatableText.Of(("en", "Showing {0}-{1} of {2} records"), ("fa", "نمایش {0} تا {1} از {2} رکورد"));
+
+    /// <summary>A column of type <c>due-date</c>, {0} is the number of days: one day late, more days late, today, one day left, more days left.</summary>
+    public TranslatableText DayOverdue { get; init; } = TranslatableText.Of(("en", "{0} day overdue"), ("fa", "{0} روز معوق"));
+    public TranslatableText DaysOverdue { get; init; } = TranslatableText.Of(("en", "{0} days overdue"), ("fa", "{0} روز معوق"));
+    public TranslatableText DueToday { get; init; } = TranslatableText.Of(("en", "Due today"), ("fa", "امروز"));
+    public TranslatableText DayLeft { get; init; } = TranslatableText.Of(("en", "{0} day left"), ("fa", "{0} روز مانده"));
+    public TranslatableText DaysLeft { get; init; } = TranslatableText.Of(("en", "{0} days left"), ("fa", "{0} روز مانده"));
 
     /// <summary>The grid texts a page gets when it writes none (SCRUM-743: a stored page needs no texts block); every text has both languages, the page may still replace any of them.
     /// Every text is optional (R4/R2 of the Typed Baseline): a page may write only the texts it changes.</summary>

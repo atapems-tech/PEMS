@@ -91,7 +91,7 @@ public sealed class DataGridTests
         var column = ((JsonArray)en["columns"]!).Last()!;
         Assert.Equal("actions", (string?)column["type"]);
         Assert.Equal(("Edit", "get", "/f/x-edit/{id}"), (((string?)column["actions"]![0]!["label"])!, ((string?)column["actions"]![0]!["method"])!, ((string?)column["actions"]![0]!["url"])!));
-        Assert.Null((string?)column["actions"]![0]!["icon"]);
+        Assert.Equal(("bi-pencil", null), ((string?)column["actions"]![0]!["icon"], (string?)column["actions"]![1]!["icon"]));   // the standard icon of the key; "del" has none
         Assert.Equal(("post", "danger", "row.system == false", "Delete?"), (((string?)column["actions"]![1]!["method"])!, ((string?)column["actions"]![1]!["tone"])!, ((string?)column["actions"]![1]!["showWhen"])!, ((string?)column["actions"]![1]!["confirm"])!));
         Assert.Equal("ویرایش", (string?)((JsonArray)Config(RenderIn(withActions, "fa"))["columns"]!).Last()!["actions"]![0]!["label"]);
         var js = UiScripts.Read("pems-grid");
@@ -122,6 +122,19 @@ public sealed class DataGridTests
         var column = (JsonObject)Config(Render(options))["columns"]![0]!;
         Assert.Equal("/p/eng-doc-details?id={id}", (string?)column["href"]);
         Assert.Equal("bi-eye", (string?)column["actions"]![0]!["icon"]);
+    }
+
+    [Fact]
+    public void A_row_action_says_its_group_whether_it_opens_the_row_and_whether_its_page_opens_in_a_dialog()
+    {
+        var actions = System.Text.Json.JsonSerializer.Deserialize<List<GridRowAction>>("""
+            [{ "key": "open", "url": "/p/x?id={id}" }, { "key": "open", "url": "/p/x?id={id}", "opensRow": false },
+             { "key": "sheet", "url": "/p/y?id={id}", "opensRow": true, "inDialog": true, "group": { "en": "Files", "fa": "فایل‌ها" } }]
+            """, PEMS.UI.Abstractions.PemsJson.Options)!;
+        var written = (JsonArray)Config(RenderIn(Sample() with { Columns = [new GridColumn { Key = "_actions", Type = "actions", Actions = actions }] }, "fa"))["columns"]![0]!["actions"]!;
+        Assert.Equal([true, null, true], written.Select(a => (bool?)a!["opensRow"]));
+        Assert.Equal([null, null, true], written.Select(a => (bool?)a!["inDialog"]));
+        Assert.Equal([null, null, "فایل‌ها"], written.Select(a => (string?)a!["group"]));
     }
 
     [Fact]

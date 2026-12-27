@@ -53,6 +53,16 @@ const translated = { tones: { open: 'info' }, toneField: 'status' };
 ['Open', 'باز'].forEach((text) => assert.strictEqual(tone(translated, text, { status: 'open' }), 'info'));
 assert.strictEqual(tone(translated, 'open', {}), '');
 
+// how late a due date is, in the texts of the grid
+const T = { dayOverdue: '{0} day over', daysOverdue: '{0} days over', dueToday: 'today', dayLeft: '{0} day left', daysLeft: '{0} days left' };
+const due = (days, soon) => Grid.dueText(T, days, soon);
+assert.deepStrictEqual([due(-1), due(-12), due(0, true), due(1, true), due(2, true), due(9, false)], ['1 day over', '12 days over', 'today', '1 day left', '2 days left', '']);
+
+// the page a row opens: the first shown link that says it opens the row
+const opens = { cfg: { idField: 'id', columns: [{ key: 'n' }, { key: 'x', actions: [
+    { key: 'open', url: '/p/no' }, { key: 'done', url: '/a/x', method: 'post', opensRow: true }, { key: 'sheet', url: '/p/sheet?id={id}', opensRow: true }] }] } };
+assert.strictEqual(Grid.rowTarget(opens, { id: 7 }), '/p/sheet?id=7');
+
 // a bulk action may ask for values in the address of the page
 assert.deepStrictEqual([null, 'status=open', 'status!=open', 'status!=closed&type=', 'type=x', 'other!=x'].map(Grid.fitsPage), [true, true, false, true, false, true]);
 

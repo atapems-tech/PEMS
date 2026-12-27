@@ -86,7 +86,7 @@
         (g.S.paneActions || []).forEach(function (key) {
             var a = Grid.rowAction(g, key);
             if (!a || !Grid.holds(a.showWhen, item)) return;
-            var el = tpl('dg-row-link'), link = slot(el, 'link'), icon = Grid.iconOf(a);
+            var el = tpl('dg-row-link'), link = slot(el, 'link'), icon = a.icon;
             if (icon) link.appendChild(Grid.icon(icon));
             link.setAttribute('href', Grid.actionUrl(g, a, item));
             Grid.name(link, a.label);

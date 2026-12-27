@@ -6,31 +6,11 @@
     var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot, isFa = Dom.isFa;
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
-    // the icon of an action that names none, by its key (the words every list uses); a key that is not here shows its text
-    var KEY_ICONS = {
-        edit: 'bi-pencil', change: 'bi-pencil-square', follow: 'bi-bookmark', view: 'bi-eye', details: 'bi-eye', open: 'bi-box-arrow-up-right',
-        show: 'bi-eye', delete: 'bi-trash', remove: 'bi-trash', discard: 'bi-trash', dismiss: 'bi-x-lg', read: 'bi-check2', download: 'bi-download',
-        preview: 'bi-eye', history: 'bi-clock-history', pdf: 'bi-file-earmark-pdf', approve: 'bi-check-lg', check: 'bi-check2-square', reject: 'bi-x-lg',
-        activate: 'bi-toggle-on', deactivate: 'bi-toggle-off', toggle: 'bi-toggle-on', archive: 'bi-archive', reply: 'bi-reply', send: 'bi-send',
-        submit: 'bi-send-check', refer: 'bi-share', 'refer-compose': 'bi-forward', sign: 'bi-pen', response: 'bi-calendar-event',
-        return: 'bi-arrow-return-left', revise: 'bi-arrow-repeat', issue: 'bi-patch-check', close: 'bi-check2-circle',
-        'add-recipient': 'bi-person-plus', tag: 'bi-tag', remind: 'bi-bell', 'idc-approve': 'bi-check-circle', 'idc-comment': 'bi-chat-dots',
-        'idc-reject': 'bi-x-circle', 'client-reply': 'bi-envelope-check', 'client-response': 'bi-envelope-check',
-        'new-revision': 'bi-file-earmark-plus', revision: 'bi-file-earmark-plus', freeze: 'bi-snow', unfreeze: 'bi-sun', hold: 'bi-pause-circle',
-        release: 'bi-play-circle', 'release-hold': 'bi-play-circle', analyze: 'bi-stars', ai: 'bi-stars', reanalyze: 'bi-arrow-clockwise',
-        'ai-data': 'bi-cpu', intelligence: 'bi-lightbulb', comment: 'bi-chat', 'add-comment': 'bi-chat-left-text', add: 'bi-plus-lg',
-        create: 'bi-plus-lg', assign: 'bi-person-plus', print: 'bi-printer', upload: 'bi-upload', link: 'bi-link-45deg', copy: 'bi-files'
-    };
-    // the actions that show the row itself: opening the row follows the first of them
-    var ROW_KEYS = ['view', 'details', 'open', 'show'];
-
     /** True when a condition over the row holds; one that cannot be read hides nothing. */
     function holds(condition, item) {
         if (!condition || !window.PemsExpr) return true;
         try { return window.PemsExpr.compile(condition, ['row']).condition({ row: item }); } catch (e) { return true; }
     }
-
-    function iconOf(a) { return a.icon || KEY_ICONS[a.key] || null; }
 
     function allActions(g) { return g.cfg.columns.reduce(function (all, c) { return all.concat(c.actions || []); }, []); }
 
@@ -85,9 +65,9 @@
 
     // ---- opening a row
 
-    /** The page a row opens, as in the old lists: its view, details, open or show link. */
+    /** The page a row opens: the first shown link that says it opens the row. */
     function rowTarget(g, item) {
-        var found = item && allActions(g).filter(function (a) { return a.method !== 'post' && ROW_KEYS.indexOf(a.key) >= 0 && holds(a.showWhen, item); })[0];
+        var found = item && allActions(g).filter(function (a) { return a.opensRow && a.method !== 'post' && holds(a.showWhen, item); })[0];
         return found ? actionUrl(g, found, item) : null;
     }
 
@@ -118,7 +98,7 @@
         primary: function (a) { return { icon: ' me-1', text: true, classes: [a.tone === 'danger' ? 'btn-danger' : 'btn-primary'] }; },
         menu: function (a) { return { icon: ' me-2', text: true, classes: ['pems-grid__menu-action'].concat(a.tone === 'danger' ? 'text-danger' : []) }; },
         icon: function (a) {
-            if (!iconOf(a)) return { text: true, classes: ['btn-outline-' + (a.tone || 'secondary')] };
+            if (!a.icon) return { text: true, classes: ['btn-outline-' + (a.tone || 'secondary')] };
             return { icon: '', classes: ['pems-grid__icon-btn', 'text-' + (a.tone && a.tone !== 'secondary' ? a.tone : 'body-secondary')] };
         }
     };
@@ -126,17 +106,19 @@
     function name(el, text) { el.setAttribute('title', text); el.setAttribute('aria-label', text); }
 
     function dress(node, a, look) {
-        var icon = iconOf(a);
-        if (icon) node.appendChild(Grid.icon(icon + look.icon));
+        if (a.icon) node.appendChild(Grid.icon(a.icon + look.icon));
         if (look.text) node.appendChild(document.createTextNode(a.label)); else name(node, a.label);
         node.classList.add.apply(node.classList, look.classes);
     }
+
+    // an action that does not say inDialog: the preview of a file opens in one
+    function isPreview(a, url) { return a.key === 'preview' && url.indexOf('/Files/Preview/') === 0; }
 
     function wire(g, node, a, item) {
         if (a.method === 'post') { node.addEventListener('click', function () { runRowAction(g, a, item); }); return; }
         var url = actionUrl(g, a, item);
         node.setAttribute('href', url);
-        if (a.key !== 'preview' || url.indexOf('/Files/Preview/') !== 0) return;
+        if (!a.inDialog && !isPreview(a, url)) return;
         node.addEventListener('click', function (e) {
             e.preventDefault();
             window.PemsDialog.openPage(url, Dom.text(item.file || item.fileName) || a.label, node);
@@ -151,6 +133,7 @@
         return el;
     }
 
+    /** The heading of an action in a grouped menu; one that names no group has the heading of the words in its key. */
     function groupOf(a) {
         if (a.group) return a.group;
         var k = String(a.key || '').toLowerCase();
@@ -212,7 +195,7 @@
     }
 
     Object.assign(Grid, {
-        holds: holds, iconOf: iconOf, rowAction: rowAction, actionUrl: actionUrl, asked: asked, runRowAction: runRowAction, rowTarget: rowTarget,
+        holds: holds, rowAction: rowAction, actionUrl: actionUrl, asked: asked, runRowAction: runRowAction, rowTarget: rowTarget,
         markRead: markRead, openRow: openRow, actionsCell: actionsCell, name: name
     });
 })();

@@ -73,18 +73,19 @@
         return isNaN(due) ? 0 : Math.round((due - Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) / DAY_MS);
     }
 
-    function dueText(days, soon) {
-        if (days < 0) return isFa() ? number(-days) + ' روز معوق' : -days + (days === -1 ? ' day overdue' : ' days overdue');
-        if (days === 0) return isFa() ? 'امروز' : 'Due today';
-        if (soon) return isFa() ? number(days) + ' روز مانده' : days + (days === 1 ? ' day left' : ' days left');
-        return '';
+    function dueText(T, days, soon) {
+        var n = Math.abs(days), text = '';
+        if (days < 0) text = n === 1 ? T.dayOverdue : T.daysOverdue;
+        else if (days === 0) text = T.dueToday;
+        else if (soon) text = n === 1 ? T.dayLeft : T.daysLeft;
+        return text.replace('{0}', isFa() ? number(n) : n);
     }
 
     function dueCell(g, c, item, v) {
         var days = daysUntil(v), date = dateText(v);
         var overdue = days < 0 || !!(c.overdueField && item[c.overdueField]), soon = !overdue && days <= 2;
         var sign = overdue ? 'bi bi-exclamation-triangle ' : soon ? 'bi bi-clock ' : '';
-        var cell = tpl('dg-cell-due', { text: dueText(days, soon) || date, icon: { attrs: { class: sign + 'pems-grid__due-icon' } } });
+        var cell = tpl('dg-cell-due', { text: dueText(g.T, days, soon) || date, icon: { attrs: { class: sign + 'pems-grid__due-icon' } } });
         if (overdue) cell.classList.add('pems-grid__due--overdue');
         else if (soon) cell.classList.add('pems-grid__due--soon');
         cell.setAttribute('title', date);
@@ -163,5 +164,5 @@
         return cell;
     }
 
-    Object.assign(Grid, { has: has, icon: icon, number: number, toneOf: toneOf, cellFor: cellFor });
+    Object.assign(Grid, { has: has, icon: icon, number: number, dueText: dueText, toneOf: toneOf, cellFor: cellFor });
 })();
