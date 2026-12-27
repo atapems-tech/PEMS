@@ -30,12 +30,6 @@
       { "slug": "title", "maxLength": 200, "required": true },
       { "slug": "failure-definition", "title": { "en": "Failure definition", "fa": "تعریف خرابی" }, "multiline": true }
     ],
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } }
-    },
     "list": {
       "rcm-fmea-functional-failures": {
         "title": { "en": "Functional failures", "fa": "خرابی‌های کارکردی" },

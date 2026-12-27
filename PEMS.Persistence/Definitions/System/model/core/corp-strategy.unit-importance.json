@@ -18,7 +18,6 @@
       { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
     ],
-    "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-unit-importance": {
         "columns": ["objectiveName", "unitCode", "unitName", "score", { "key": "isActive", "width": 90 }],

@@ -34,7 +34,6 @@
       },
       { "slug": "assessor", "type": "user", "title": { "fa": "ارزیاب", "en": "Assessor" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-assessment": {
         "columns": ["entryCode", "assessedOn", "kind", "severity", "probability", "rpn", "level"],

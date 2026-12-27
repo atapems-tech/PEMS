@@ -41,7 +41,6 @@
       },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] } },
     "list": {
       "ai-extraction-tags": {
         "title": { "en": "AI extracted tags", "fa": "تگ‌های استخراج‌شده" },

@@ -46,7 +46,6 @@
         "default": "$employee"
       }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] } },
     "form": {
       "table-extraction-bulk-confirm": {
         "title": { "en": "Confirm the selected rows", "fa": "تأیید ردیف‌های انتخاب‌شده" },

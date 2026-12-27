@@ -25,7 +25,6 @@
       { "slug": "mechanism", "title": { "fa": "سازوکار ارتباط", "en": "Mechanism" }, "maxLength": 400 },
       { "slug": "priority", "type": "number", "min": 1, "max": 5 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-stakeholder-item": {
         "columns": ["stakeholderName", "itemTypeName", "itemOwner", "reviewPeriodName", { "key": "priority" }, { "key": "isActive", "width": 90 }],

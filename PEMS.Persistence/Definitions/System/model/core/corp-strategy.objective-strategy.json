@@ -16,7 +16,6 @@
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
       { "slug": "macro-strategy", "type": "lookup", "target": "corp-strategy.macro-strategy", "required": true }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-objective-strategy": {
         "columns": ["objectiveName", "macroStrategyName", { "key": "isActive", "width": 90 }],

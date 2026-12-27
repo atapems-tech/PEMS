@@ -21,7 +21,6 @@
       { "slug": "due-on", "type": "date", "title": { "fa": "مهلت", "en": "Deadline" } },
       { "slug": "capa-ref", "maxLength": 40, "title": { "fa": "شماره‌ی NCR/CAPA", "en": "NCR/CAPA reference" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-finding": {
         "columns": ["auditCode", "findingClass", { "key": "text", "width": 280 }, "dueOn"],

@@ -22,7 +22,6 @@
       { "slug": "effectiveness", "type": "number", "title": { "fa": "اثربخشی (۰ تا ۴)", "en": "Effectiveness (0-4)" }, "min": 0, "max": 4 },
       { "slug": "assessed-on", "type": "date", "title": { "fa": "تاریخ ارزیابی", "en": "Assessed on" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-control": {
         "columns": ["entryCode", { "key": "description", "width": 280 }, "controlType", "effectiveness", "isActive"],

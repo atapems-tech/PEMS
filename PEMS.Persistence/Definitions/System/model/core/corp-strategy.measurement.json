@@ -111,7 +111,6 @@
       },
       { "slug": "recorded-by", "type": "user", "title": { "fa": "ثبت‌کننده", "en": "Recorded by" } }
     ],
-    "access": { "use": "corp-strategy.access-of-a-unit" },
     "list": {
       "corp-strategy-measurement": {
         "columns": ["indicatorCode", "objectiveName", "periodYear", "quarter", "achievement", "weightedScore", "result", { "key": "isActive", "width": 90 }],

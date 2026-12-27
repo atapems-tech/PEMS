@@ -43,7 +43,6 @@
       { "slug": "saving-points4", "type": "number", "title": { "fa": "امتیاز پله‌ی ۴", "en": "Points of band 4" }, "min": 0, "max": 100, "required": true },
       { "slug": "horizon-years", "type": "number", "title": { "fa": "افق صرفه (سال)", "en": "Saving horizon (years)" }, "min": 1, "max": 10, "required": true }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": {
       "km-settings": {
         "description": { "fa": "پله‌های امتیاز صرفه و افق صرفه‌ی پیشنهادها.", "en": "Saving score bands and the saving horizon of suggestions." },

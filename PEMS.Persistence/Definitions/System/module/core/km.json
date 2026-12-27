@@ -38,6 +38,28 @@
       "flows": ["km.interview", "km.lesson", "km.round", "km.suggestion"],
       "screens": ["km.dashboard"]
     },
+    "access": {
+      "suggestion-lists": {
+        "models": ["km.criterion", "km.rejection-reason"],
+        "permissions": { "read": "Knowledge.SuggestionView", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      },
+      "lists": {
+        "models": ["km.category", "km.exit-check", "km.question", "km.settings"],
+        "permissions": { "read": "Knowledge.View", "create": "Knowledge.Admin", "edit": "Knowledge.Admin", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      },
+      "knowledge": {
+        "models": ["km.critical-item", "km.lesson", "km.round", "km.session"],
+        "permissions": { "read": "Knowledge.View", "create": "Knowledge.Create", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      },
+      "transfer": {
+        "models": ["km.exit-item", "km.interview", "km.interview-answer", "km.key-employee", "km.key-knowledge", "km.transfer-plan", "km.transfer-step"],
+        "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" },
+        "derived": "read"
+      }
+    },
     "menu": { "title": { "en": "Knowledge management", "fa": "مدیریت دانش" }, "icon": "bi-mortarboard", "order": 950, "hidden": true },
     "permissions": {
       "km-access": {

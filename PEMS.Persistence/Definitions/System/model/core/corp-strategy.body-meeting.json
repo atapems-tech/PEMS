@@ -18,7 +18,6 @@
       { "slug": "decision", "title": { "fa": "مصوبات (انگلیسی)", "en": "Decisions (English)" }, "multiline": true, "maxLength": 2000, "twin": "decision-fa" },
       { "slug": "decision-fa", "title": { "fa": "مصوبات (فارسی)", "en": "Decisions (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-body-meeting": {
         "columns": ["bodyName", "meetingName", "decision", "decisionFa", { "key": "isActive", "width": 90 }],

@@ -85,12 +85,6 @@
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
-      "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
-    },
     "list": {
       "reliability-ai-insights": {
         "title": { "en": "AI reliability insights", "fa": "بینش‌های هوشمند قابلیت اطمینان" },

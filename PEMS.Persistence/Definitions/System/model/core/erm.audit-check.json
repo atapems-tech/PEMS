@@ -31,7 +31,6 @@
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز (۰ تا ۴)", "en": "Score (0-4)" }, "min": 0, "max": 4 },
       { "slug": "evidence", "multiline": true, "title": { "fa": "شواهد و یادداشت", "en": "Evidence and notes" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-audit-check": {
         "columns": ["auditCode", { "key": "sortOrder" }, { "key": "area", "width": 280 }, "question", "score"],

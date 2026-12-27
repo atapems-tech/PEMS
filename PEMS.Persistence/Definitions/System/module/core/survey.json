@@ -14,6 +14,12 @@
       "models": ["survey.answer", "survey.campaign", "survey.campaign-question", "survey.question", "survey.questionnaire", "survey.response"],
       "screens": ["survey.results"]
     },
+    "access": {
+      "answers-of-a-person": {
+        "models": ["survey.answer", "survey.response"],
+        "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }]
+      }
+    },
     "menu": { "title": { "en": "Surveys", "fa": "نظرسنجی" }, "icon": "bi-ui-checks", "order": 960 },
     "permissions": {
       "survey-access": {

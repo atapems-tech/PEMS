@@ -60,6 +60,13 @@
       ],
       "screens": ["services.general-dashboard", "services.report", "services.sport-dashboard", "services.travel-dashboard"]
     },
+    "access": {
+      "rows-without-delete": { "models": ["services.day-labour-worker", "services.quota-delivery-line"], "rights": ["create", "edit"] },
+      "requests-of-a-person": {
+        "models": ["services.taxi-request", "services.travel-cost-claim", "services.vehicle-request"],
+        "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] }
+      }
+    },
     "menu": {
       "title": { "en": "Services and support", "fa": "خدمات و پشتیبانی" },
       "icon": "bi-briefcase",

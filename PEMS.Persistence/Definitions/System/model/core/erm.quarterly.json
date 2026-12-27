@@ -23,7 +23,6 @@
       { "slug": "notes", "multiline": true, "title": { "fa": "رخدادها و نکات", "en": "Events and notes" } },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-quarterly": {
         "columns": ["quarter", { "key": "unitName", "header": { "fa": "واحد", "en": "Unit" } }, "reporter", { "key": "status" }],

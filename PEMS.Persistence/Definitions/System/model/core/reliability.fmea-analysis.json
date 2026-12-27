@@ -50,7 +50,6 @@
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } },
       { "slug": "superseded-by", "type": "number", "title": { "en": "Superseded by", "fa": "جایگزین‌شده با" } }
     ],
-    "access": { "use": "reliability.access-of-an-analysis" },
     "form": {
       "rcm-fmea-create-draft": {
         "title": { "en": "New FMEA draft", "fa": "پیش‌نویس FMEA جدید" },

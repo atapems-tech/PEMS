@@ -25,7 +25,6 @@
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-appetite": {
         "columns": [{ "key": "area", "width": 280 }, "level", "indicator", { "key": "status" }],

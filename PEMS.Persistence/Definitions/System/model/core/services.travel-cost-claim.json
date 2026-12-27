@@ -34,7 +34,6 @@
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "list": {
       "services.travel-cost-claim.list": {
         "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim" },

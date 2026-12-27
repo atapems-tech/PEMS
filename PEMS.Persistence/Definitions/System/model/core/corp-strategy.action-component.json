@@ -47,10 +47,6 @@
         "maxLength": 2000
       }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "derived": "read"
-    },
     "list": {
       "corp-strategy-action-component": {
         "columns": ["actionName", "componentTypeName", { "key": "isActive", "width": 90 }],

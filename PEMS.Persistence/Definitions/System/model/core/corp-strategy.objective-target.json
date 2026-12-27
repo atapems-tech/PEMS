@@ -17,7 +17,6 @@
       { "slug": "plan-year", "type": "number", "title": { "fa": "سال برنامه", "en": "Plan year" }, "required": true },
       { "scale": 4, "slug": "target", "type": "decimal", "title": { "fa": "مقدار هدف", "en": "Target" }, "required": true }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-objective-target": {
         "columns": ["objectiveName", "planYear", "target", { "key": "isActive", "width": 90 }],

@@ -35,7 +35,6 @@
       },
       { "slug": "confidence", "type": "decimal" }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "eng-intel-review-tags": {
         "title": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط" },

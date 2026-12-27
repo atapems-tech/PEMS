@@ -22,7 +22,6 @@
       { "slug": "guide", "title": { "fa": "راهنمای امتیاز (انگلیسی)", "en": "Scoring guide (English)" }, "maxLength": 300, "twin": "guide-fa" },
       { "slug": "guide-fa", "title": { "fa": "راهنمای امتیاز (فارسی)", "en": "Scoring guide (Persian)" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-checklist-item": {
         "columns": [{ "key": "sortOrder" }, { "key": "area", "width": 280 }, "question", "isActive"],

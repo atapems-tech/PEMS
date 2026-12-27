@@ -56,7 +56,6 @@
       { "slug": "driver", "title": { "fa": "راننده", "en": "Driver" }, "maxLength": 100 },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
     "list": {
       "services.vehicle-request.list": {
         "title": { "fa": "درخواست خودرو", "en": "Vehicle request" },

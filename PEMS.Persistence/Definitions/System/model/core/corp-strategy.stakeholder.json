@@ -25,7 +25,6 @@
       { "slug": "is-key", "type": "bool", "title": { "fa": "ذی‌نفع کلیدی", "en": "Key stakeholder" }, "default": false },
       { "slug": "priority", "type": "number", "min": 1, "max": 5 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-stakeholder": {
         "columns": ["stakeholderGroupName", "title", { "key": "titleFa" }, "isKey", { "key": "priority" }, { "key": "isActive", "width": 90 }],

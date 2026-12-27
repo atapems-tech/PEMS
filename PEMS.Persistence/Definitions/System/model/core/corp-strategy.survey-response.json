@@ -25,7 +25,6 @@
       { "slug": "agree", "type": "bool", "title": { "fa": "عامل را تأیید می‌کند", "en": "Agrees with the factor" }, "default": false },
       { "slug": "rating", "type": "number", "title": { "fa": "رتبه (۱ تا ۴)", "en": "Rating (1-4)" }, "min": 1, "max": 4 }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-survey-response": {
         "columns": ["factorName", "respondentGroupName", "respondent", "agree", "rating", { "key": "isActive", "width": 90 }],

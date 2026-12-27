@@ -113,7 +113,6 @@
       },
       { "slug": "responded-date", "type": "datetime", "title": { "en": "Answered on", "fa": "تاریخ پاسخ" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "technical-queries": {
         "title": { "en": "TQ / TSR / RFI", "fa": "TQ / TSR / RFI" },

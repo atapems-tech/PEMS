@@ -20,7 +20,6 @@
       { "slug": "parent", "type": "lookup", "target": "erm.objective", "title": { "fa": "والد", "en": "Parent" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-objective": {
         "columns": [

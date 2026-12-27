@@ -25,7 +25,6 @@
       { "slug": "min-value", "type": "decimal", "title": { "fa": "کمینه", "en": "Lowest value" } },
       { "slug": "max-value", "type": "decimal", "title": { "fa": "بیشینه", "en": "Highest value" } },
       { "slug": "permit-type", "choices": "permits.permit.permit-type" }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
+    ]
   }
 }

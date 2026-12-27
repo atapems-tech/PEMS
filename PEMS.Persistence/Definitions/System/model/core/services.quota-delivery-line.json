@@ -38,7 +38,6 @@
       { "slug": "confirmed", "type": "bool", "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "default": false },
       { "slug": "note", "maxLength": 400 }
     ],
-    "access": { "rights": ["create", "edit"] },
     "form": {
       "services.quota-delivery-line.form": {
         "warnOnLeave": true,

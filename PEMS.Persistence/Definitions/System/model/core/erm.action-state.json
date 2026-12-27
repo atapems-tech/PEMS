@@ -18,10 +18,6 @@
       { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
-      "derived": ["read", "create", "edit", "toggle"]
-    },
     "list": {
       "erm.action-state.list": {
         "title": { "fa": "وضعیت اقدام", "en": "Action states" },

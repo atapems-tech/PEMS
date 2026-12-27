@@ -97,7 +97,6 @@
         }
       ]
     },
-    "access": { "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }] },
     "list": {
       "survey.answer.list": {
         "title": { "fa": "پاسخ پرسش‌ها", "en": "Survey answers" },

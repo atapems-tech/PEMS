@@ -25,12 +25,6 @@
       { "slug": "description", "multiline": true },
       { "slug": "required-function", "title": { "en": "Required function", "fa": "کارکرد الزامی" }, "multiline": true }
     ],
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
-      "gates": { "create": { "permission": "RCMFMEA.Edit" } }
-    },
     "list": {
       "rcm-fmea-functional-requirements": {
         "title": { "en": "Functional requirements", "fa": "الزامات کارکردی" },

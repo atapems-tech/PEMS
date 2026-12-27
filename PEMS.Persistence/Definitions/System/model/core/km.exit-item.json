@@ -18,7 +18,6 @@
       { "slug": "confirmed-by", "type": "user", "title": { "fa": "تأییدکننده (نام کاربری)", "en": "Confirmed by (user name)" } },
       { "slug": "confirmed-on", "type": "date", "title": { "fa": "تاریخ تأیید", "en": "Confirmed on" } }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": { "page": "/p/km-key-employees" },
     "form": {
       "km-exit-item": {

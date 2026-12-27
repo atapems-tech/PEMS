@@ -50,7 +50,6 @@
       },
       { "slug": "note", "maxLength": 400 }
     ],
-    "access": { "rights": ["create", "edit"] },
     "form": {
       "services.day-labour-worker.form": {
         "warnOnLeave": true,

@@ -89,12 +89,6 @@
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
       { "slug": "review-notes", "title": { "en": "Review notes", "fa": "یادداشت بازبینی" }, "multiline": true, "maxLength": 4000 }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] },
-      "gates": { "generate": { "permission": "Reliability.Edit" }, "review": { "permission": "Reliability.Approve" } }
-    },
     "list": {
       "reliability-rcm-feedback": {
         "title": { "en": "RCM feedback", "fa": "بازخورد RCM" },

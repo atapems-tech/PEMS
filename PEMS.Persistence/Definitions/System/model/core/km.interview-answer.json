@@ -16,7 +16,6 @@
       { "slug": "question", "type": "lookup", "required": true, "target": "km.question" },
       { "slug": "answer", "title": { "fa": "پاسخ", "en": "Answer" }, "multiline": true, "required": true }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": { "page": "/p/km-interviews" },
     "form": {
       "km-interview-answer": {

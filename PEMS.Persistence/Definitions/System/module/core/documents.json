@@ -89,6 +89,15 @@
       "flows": ["documents.item", "documents.mdb", "documents.technical-query-response", "documents.transmittal"],
       "screens": []
     },
+    "access": {
+      "open-to-the-members": { "models": ["documents.tag-link", "documents.technical-query"], "everyone": ["read", "create", "edit"], "derived": "none" },
+      "master-document-list": {
+        "models": ["documents.mdb", "documents.mdb-document"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] }
+      }
+    },
     "permissions": {
       "documents-defaults": {
         "version": 1,

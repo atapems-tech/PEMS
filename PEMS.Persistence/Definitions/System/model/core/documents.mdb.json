@@ -48,7 +48,6 @@
       { "slug": "soft-copy-delivered-date", "type": "date", "title": { "fa": "تاریخ تحویل نسخه‌ی نرم", "en": "Soft copy delivered" } },
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] } },
     "list": {
       "mdb": {
         "title": { "en": "Manufacturer data books (MDB)", "fa": "کتاب‌های اطلاعات سازنده (MDB)" },

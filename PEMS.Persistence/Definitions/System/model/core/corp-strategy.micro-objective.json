@@ -30,10 +30,6 @@
       { "slug": "weight", "type": "number", "min": 0, "max": 100 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },
-      "derived": "read"
-    },
     "list": {
       "corp-strategy-micro-objective": {
         "columns": [{ "key": "code" }, "unitStrategyName", "title", { "key": "titleFa" }, "indicatorCode", "indicatorName", "periodName", { "key": "isActive", "width": 90 }],

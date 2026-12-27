@@ -36,7 +36,6 @@
         "targetLabel": "name",
         "labelWith": "model"
       }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
+    ]
   }
 }

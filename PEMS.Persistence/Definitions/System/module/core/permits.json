@@ -48,6 +48,23 @@
       "flows": ["permits.gas-test", "permits.isolation-point", "permits.permit", "permits.permit-approval", "permits.simops-conflict"],
       "screens": []
     },
+    "access": {
+      "permit-readers": {
+        "models": [
+          "permits.competency-requirement",
+          "permits.execution-requirement",
+          "permits.gas-limit",
+          "permits.gas-test-history",
+          "permits.gas-validity",
+          "permits.isolation-history",
+          "permits.permit-history",
+          "permits.simops-rule"
+        ],
+        "everyone": ["read"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] }
+      }
+    },
     "permissions": {
       "permits-defaults": {
         "version": 1,

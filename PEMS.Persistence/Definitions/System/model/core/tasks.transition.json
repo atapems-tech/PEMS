@@ -33,7 +33,6 @@
         }
       ]
     },
-    "access": { "use": "tasks.access-of-the-people-of-a-space" },
     "sources": {
       "task-admin-transitions": {
         "title": { "en": "Transitions of a space", "fa": "گذارهای فضا" },

@@ -37,7 +37,6 @@
       },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } },
       { "slug": "reason", "multiline": true }
-    ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
+    ]
   }
 }

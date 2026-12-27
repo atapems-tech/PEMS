@@ -26,7 +26,6 @@
       { "slug": "document-ref", "maxLength": 100, "title": { "fa": "منشور یا دستورالعمل", "en": "Charter or instruction" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": "read" },
     "list": {
       "erm-body": {
         "columns": [{ "key": "code" }, { "key": "title", "width": 280 }, "chairRole", "meetingsPerYear", "isActive"],

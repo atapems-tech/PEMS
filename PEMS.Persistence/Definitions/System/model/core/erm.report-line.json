@@ -31,7 +31,6 @@
       { "slug": "strategy", "type": "choice", "list": "erm-strategy" },
       { "slug": "entry-status", "maxLength": 100, "title": { "fa": "وضعیت در ثبت", "en": "Register status" } }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-report-line": {
         "columns": ["code", "unitName", "entryType", { "key": "description", "width": 280 }, "rpn", "level", "strategy", "entryStatus"],

@@ -89,6 +89,62 @@
       "flows": ["erm.appetite", "erm.audit", "erm.criteria", "erm.entry", "erm.event", "erm.quarterly"],
       "screens": ["erm.dashboard", "erm.value-lists"]
     },
+    "access": {
+      "audits": {
+        "models": ["erm.audit", "erm.audit-check", "erm.finding"],
+        "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" },
+        "derived": "read"
+      },
+      "framework": {
+        "models": ["erm.appetite", "erm.body", "erm.checklist-item", "erm.criteria", "erm.objective", "erm.rbs", "erm.unit"],
+        "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+        "derived": "read"
+      },
+      "reports-of-a-unit": {
+        "models": ["erm.event", "erm.quarterly"],
+        "permissions": { "read": "Erm.View", "create": "Erm.Identify", "edit": "Erm.Identify", "delete": "Erm.Manage" },
+        "derived": "read"
+      },
+      "register": {
+        "models": [
+          "erm.action",
+          "erm.assessment",
+          "erm.body-meeting",
+          "erm.control",
+          "erm.initiative",
+          "erm.kri",
+          "erm.kri-value",
+          "erm.programme",
+          "erm.report",
+          "erm.report-line"
+        ],
+        "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" },
+        "derived": "read"
+      },
+      "value-lists": {
+        "models": [
+          "erm.action-state",
+          "erm.appetite-level",
+          "erm.assessment-kind",
+          "erm.audit-kind",
+          "erm.audit-result",
+          "erm.control-type",
+          "erm.declaration-result",
+          "erm.dimension",
+          "erm.direction",
+          "erm.entry-type",
+          "erm.finding-class",
+          "erm.kri-state",
+          "erm.level",
+          "erm.origin",
+          "erm.period",
+          "erm.report-validity",
+          "erm.strategy"
+        ],
+        "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+        "derived": ["read", "create", "edit", "toggle"]
+      }
+    },
     "menu": { "title": { "en": "Enterprise risk", "fa": "ریسک سازمانی" }, "icon": "bi-shield-exclamation", "order": 910, "hidden": true },
     "permissions": {
       "erm-access": {

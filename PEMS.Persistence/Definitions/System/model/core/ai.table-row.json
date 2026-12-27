@@ -92,7 +92,6 @@
       },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] } },
     "list": {
       "table-extraction-batch-rows": {
         "title": { "en": "Review rows", "fa": "ردیف‌های بازبینی" },

@@ -14,7 +14,6 @@
       { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "required": true },
       { "slug": "verified", "type": "bool", "title": { "fa": "تأییدشده", "en": "Verified" }, "default": false }
     ],
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Manage", "edit": "Erm.Manage", "delete": "Erm.Manage" }, "derived": "read" },
     "list": {
       "erm-kri-value": {
         "columns": ["kriCode", "period", "value", "verified"],

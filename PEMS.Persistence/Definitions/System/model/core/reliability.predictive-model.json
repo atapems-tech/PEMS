@@ -25,7 +25,6 @@
       { "slug": "training-data-status", "title": { "en": "Training data", "fa": "داده‌ی آموزش" } },
       { "slug": "validation-status", "title": { "en": "Validation", "fa": "اعتبارسنجی" } }
     ],
-    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Reliability.View" }] } },
     "list": {
       "reliability-predictive": {
         "title": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" },

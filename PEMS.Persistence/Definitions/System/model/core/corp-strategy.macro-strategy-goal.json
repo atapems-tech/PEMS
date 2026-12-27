@@ -16,7 +16,6 @@
       { "slug": "macro-strategy", "type": "lookup", "target": "corp-strategy.macro-strategy", "required": true },
       { "slug": "macro-goal", "type": "lookup", "target": "corp-strategy.macro-goal", "required": true }
     ],
-    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-macro-strategy-goal": {
         "columns": ["macroStrategyName", "macroGoalName", { "key": "isActive", "width": 90 }],

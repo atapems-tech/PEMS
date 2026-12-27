@@ -38,7 +38,6 @@
         }
       ]
     },
-    "access": { "rowAccess": [{ "roles": ["SystemAdmin", "Admin", "Survey.Manager", "Survey.Analyst"] }, { "roles": ["Survey.Respondent"], "where": { "respondent": "$user" } }] },
     "list": {
       "survey.response.list": {
         "title": { "fa": "پاسخ‌های من به نظرسنجی", "en": "My survey answers" },

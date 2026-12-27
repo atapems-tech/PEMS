@@ -60,7 +60,6 @@
       { "slug": "progress", "type": "number", "title": { "fa": "پیشرفت (درصد)", "en": "Progress (%)" }, "default": 0, "min": 0, "max": 100 },
       { "slug": "evidence-note", "title": { "fa": "شواهد", "en": "Evidence" }, "maxLength": 300 }
     ],
-    "access": { "permissions": { "read": "Knowledge.View", "create": "Knowledge.Edit", "edit": "Knowledge.Edit", "delete": "Knowledge.Admin" }, "derived": "read" },
     "list": { "page": "/p/km-transfer-plans" },
     "form": {
       "km-transfer-step": {

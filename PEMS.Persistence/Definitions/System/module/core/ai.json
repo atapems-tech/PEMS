@@ -84,6 +84,20 @@
       ],
       "screens": ["core.ai-insights", "core.knowledge-base", "core.relationship-explorer", "core.relationship-gap-report"]
     },
+    "access": {
+      "extracted-from-files": {
+        "models": ["ai.extracted-spec", "ai.extracted-tag"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "AIExtraction.View" }] }
+      },
+      "extracted-from-tables": {
+        "models": ["ai.table-batch", "ai.table-row"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
+      }
+    },
     "sources": {
       "ai-file-content": {
         "title": { "en": "File to analyse", "fa": "فایل برای تحلیل" },

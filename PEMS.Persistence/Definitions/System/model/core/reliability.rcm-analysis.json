@@ -38,7 +38,6 @@
       { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
     ],
-    "access": { "use": "reliability.access-of-an-analysis" },
     "form": {
       "rcm-create-draft": {
         "title": { "en": "New RCM draft", "fa": "پیش‌نویس RCM جدید" },
