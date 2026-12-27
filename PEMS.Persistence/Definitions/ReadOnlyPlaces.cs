@@ -7,8 +7,7 @@ namespace PEMS.Persistence.Definitions;
 /// <summary>
 /// SCRUM-1456: where the read-only parts (<see cref="ReadOnlyParts"/>) stand in one definition as the editor shows it: in the sections of a container, in
 /// the old document of its head, or in a definition the container holds. The basics of every definition are fixed once it is published; those of a platform
-/// model
-/// (<see cref="FixedModels.PlatformOf"/>) always.
+/// model (<see cref="FixedModels.PlatformOf"/>) always.
 /// </summary>
 public sealed class ReadOnlyPlaces
 {
@@ -21,9 +20,11 @@ public sealed class ReadOnlyPlaces
     /// <summary>The places in the document <paramref name="shown"/> has of <paramref name="served"/>.</summary>
     public static ReadOnlyPlaces Of(ServedDefinition served, ServedPayload? shown)
     {
-        var (row, held) = (served.Row, served.Held?.Definition);
+        var (row, stored) = (served.Row, ServedDefinitions.Parse(shown?.RowPayload));
+        var held = served.Held is { Definition: var old } && stored is not null && DefinitionSections.IsSectioned(row.Kind, stored)
+            ? DefinitionSections.Locate(row.Kind, row.Key, stored, old.Kind, old.Key) : null;
         var member = held is { Own: false } ? held : null;
-        if (!DefinitionSections.IsContainerKind(row.Kind) || (member is null ? shown?.Root : ServedDefinitions.Parse(shown?.RowPayload)) is not { } document)
+        if (!DefinitionSections.IsContainerKind(row.Kind) || (served.IsMember && member is null) || (member is null ? shown?.Root : stored) is not { } document)
             return None;
         var sectioned = held is not { Own: true } && DefinitionSections.IsSectioned(row.Kind, document);
         var places = ReadOnlyParts.In(row.Kind, document, sectioned, PlatformOf(row.AppKey, row.Kind, held is { Own: true } ? held.Key : row.Key))
