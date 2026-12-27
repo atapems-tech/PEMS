@@ -11,11 +11,17 @@ public sealed class FormLoader(OperationReader? operations = null, RecordFormLoa
     public async Task<IReadOnlyDictionary<string, string?>?> LoadAsync(JsonObject? actionParameters, string id, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {
-        // an operation-backed action (operation.invoke) names its source in "load"; a record action names it at the top
-        var source = actionParameters?["load"] as JsonObject ?? actionParameters;
+        var source = Source(actionParameters);
         if (source?["operation"] is JsonObject operation && operations is not null) return await ReadAsync(operations, operation, id, roles, ct);
         return records is null || Str(source?["recordType"]) is null ? null : await records.LoadAsync(source!, id, roles, ct);
     }
+
+    // an operation-backed action (operation.invoke) names its source in "load"; a record action names it at the top
+    private static JsonObject? Source(JsonObject? actionParameters) => actionParameters?["load"] as JsonObject ?? actionParameters;
+
+    /// <summary>Whether the action says which record its form shows; without it the form opens with its start values.</summary>
+    public static bool NamesRecord(JsonObject? actionParameters)
+        => Source(actionParameters) is { } source && (source["operation"] is JsonObject || Str(source["recordType"]) is not null);
 
     /// <summary><see cref="RecordFormLoader.OldNamesAsync"/> of the action of a form; none when it saves no record.</summary>
     public async Task<IReadOnlyDictionary<string, string>> OldNamesAsync(JsonObject? actionParameters, CancellationToken ct)

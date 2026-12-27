@@ -73,7 +73,7 @@ public static partial class RecordLookups
             where += $" AND {RecordSql.Column(options, "list")} = {RecordDb.Param(p, name)}";
         var found = await RecordDb.RowsAsync(db,
             $"SELECT {RecordSql.Column(options, "code")}, {RecordFields.Shown(options, shown, culture)} FROM {RecordSql.Quoted(options.Key)} WHERE {where} "
-            + "ORDER BY [IsActive] DESC, [Id];", p, ["code", "label"], ct);
+            + $"ORDER BY {RecordSql.Sys(options, "isActive")} DESC, {RecordSql.Sys(options, "id")};", p, ["code", "label"], ct);
         foreach (var f in found) labels.TryAdd(EntityJson.Show(f["code"]), RecordValues.Shown(f["label"]));
         return labels;
     }
