@@ -143,6 +143,12 @@ public interface IDefinitionAccess
     /// first.</summary>
     Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct = default)
         => CanOpenAsync(kind, keys[0], permission, roles, ct);
+
+    /// <summary>The same question for a definition that had another kind too before it was converted (the first name is its own): the grants stored for any of
+    /// them count, a deny first.</summary>
+    Task<bool> CanOpenAsync(IReadOnlyList<(string Kind, string Key)> names, string? permission, IReadOnlyCollection<string> roles,
+        CancellationToken ct = default)
+        => CanOpenAsync(names[0].Kind, names[0].Key, permission, roles, ct);
 }
 
 /// <summary>

@@ -12,15 +12,21 @@ public sealed class PermissionDefinitionAccess(IPermissionService permissions, I
         => CanOpenAsync(kind, [key], permission, roles, ct);
 
     /// <inheritdoc/>
-    public async Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles,
+    public Task<bool> CanOpenAsync(string kind, IReadOnlyList<string> keys, string? permission, IReadOnlyCollection<string> roles,
+        CancellationToken ct = default)
+        => CanOpenAsync(keys.Select(key => (kind, key)).ToList(), permission, roles, ct);
+
+    /// <inheritdoc/>
+    public async Task<bool> CanOpenAsync(IReadOnlyList<(string Kind, string Key)> names, string? permission, IReadOnlyCollection<string> roles,
         CancellationToken ct = default)
     {
         var byPermission = await CanOpenAsync(permission, roles, ct);
         // SCRUM-1387
-        if (RoleRights.For(roles) is { } read) return DefinitionGrantRules.Decide(byPermission, roles, keys.SelectMany(key => read.GrantsOf(kind, key)));
+        if (RoleRights.For(roles) is { } read)
+            return DefinitionGrantRules.Decide(byPermission, roles, names.SelectMany(n => read.GrantsOf(n.Kind, n.Key)));
         if (grants is null) return byPermission;
         var given = new List<DefinitionGrantRecord>();
-        foreach (var key in keys) given.AddRange(await grants.ForAsync(kind, key, ct));
+        foreach (var (kind, key) in names) given.AddRange(await grants.ForAsync(kind, key, ct));
         return DefinitionGrantRules.Decide(byPermission, roles, given);
     }
 
