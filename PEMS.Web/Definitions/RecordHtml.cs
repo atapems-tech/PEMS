@@ -111,7 +111,7 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
         if (upload is not JsonObject u) { errors.WrongType("/upload", "upload is { \"profile\": \"image\", \"maxFileMb\": 10 }."); return; }
         foreach (var (name, node) in u)
         {
-            if (name == "profile") { if (EntityJson.Str(node) != "image") errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only.")); }
+            if (name == "profile") { if (Str(node) != "image") errors.Add(new("/upload/profile", "unknown-profile", "Def_Err_Type", "profile is image: the editor shows pictures only.")); }
             else if (name == "maxFileMb") { if (!(node is JsonValue v && v.TryGetValue<int>(out var mb) && mb is >= 1 and <= MaxFileMb)) errors.OutOfRange("/upload/maxFileMb", $"maxFileMb is a whole number from 1 to {MaxFileMb}."); }
             else errors.Unknown("/upload/" + name, "upload has profile and maxFileMb.");
         }
@@ -128,7 +128,7 @@ public sealed class EditorImageAction(IUploadGuard guard, IProtectedImageStore i
 
     /// <summary>The one access decision of the run (the surface asks it too): with a recordType, the create or the edit permission of that model.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
-        => EntityJson.Str(invocation.Parameters?["recordType"]) is not { } recordType || await MayCreateOrEditAsync(recordType, invocation.Roles, ct);
+        => Str(invocation.Parameters?["recordType"]) is not { } recordType || await MayCreateOrEditAsync(recordType, invocation.Roles, ct);
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

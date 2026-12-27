@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore.Storage;
+using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
 using PEMS.UI.Abstractions;
 
@@ -58,9 +59,22 @@ internal sealed class StagedImportCommitRun(IServiceProvider services, RecordTyp
         var owned = _db.Database.CurrentTransaction is null;
         var result = await RecordTransaction.RunAsync(_db, () => FollowAsync(selection), _ => _done, ct);
         if (owned && result.StepErrors.Count > 0)
-            await StampAsync("[Level] = 'Error', [ValidationErrors] = w.[value]",
-                result.StepErrors.GroupBy(e => e.StagedRowId, e => (e.Field is null ? "" : e.Field + ": ") + e.En).ToDictionary(g => g.Key, g => g.Last()));
+        {
+            await StampErrorsAsync("ValidationErrors", "en", result.StepErrors);
+            if (await PersianErrorsAsync()) await StampErrorsAsync("ValidationErrorsFa", "fa", result.StepErrors);
+        }
         return result;
+    }
+
+    /// <summary>Whether the staged rows keep the errors in Persian too (a customer's own definition may not have the field yet).</summary>
+    private async Task<bool> PersianErrorsAsync()
+        => (await _registry.GetAsync(StagedImportStageAction.RowRecordType, ct))?.Field("validationErrorsFa") is not null;
+
+    /// <summary>Writes the last error of each row in one language on the row.</summary>
+    private Task StampErrorsAsync(string column, string language, IReadOnlyList<ImportStepError> errors)
+    {
+        string Text(ImportStepError e) => (e.Field is null ? "" : (RecordFields.Of(target, e.Field)?.Named(language) ?? e.Field) + ": ") + (language == "fa" ? e.Fa : e.En);
+        return StampAsync($"[Level] = 'Error', [{column}] = w.[value]", errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
     }
 
     /// <summary>One statement for many staged rows of the batch: <c>w.[value]</c> is the value of each, by its id.</summary>

@@ -41,7 +41,7 @@ public sealed class RemindersRunAction(IServiceScopeFactory scopes) : Definition
         var total = 0;
         foreach (var (name, model) in Types(invocation.Parameters))
         {
-            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, DateTime.Now, culture, timed: false, (type, _) => type.Key == model, ct);
+            var sent = await RecordReminders.RunAsync(scope.ServiceProvider, Clock.Now, culture, timed: false, (type, _) => type.Key == model, ct);
             total += sent;
             if (name is not null) returned[name] = sent.ToString(CultureInfo.InvariantCulture);
         }

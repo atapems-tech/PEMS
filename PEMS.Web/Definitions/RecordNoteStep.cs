@@ -22,8 +22,8 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
         RecordFields.CheckKey(parameters, errors);
         if (parameters is null) return;
         errors.ExpectOnly(parameters, CatalogInputs.Of("action:record.note"), "", "a parameter of record.note");
-        if (EntityJson.Str(parameters["action"]) is not { Length: > 0 and <= 50 }) errors.Required("/action", "action is the name of the audit row (1 to 50 characters).");
-        if (EntityJson.Str(parameters["text"]) is not { Length: > 0 and <= 500 }) errors.Required("/text", "text is the line of the audit row (1 to 500 characters); {name} is a value of the step.");
+        if (Str(parameters["action"]) is not { Length: > 0 and <= 50 }) errors.Required("/action", "action is the name of the audit row (1 to 50 characters).");
+        if (Str(parameters["text"]) is not { Length: > 0 and <= 500 }) errors.Required("/text", "text is the line of the audit row (1 to 500 characters); {name} is a value of the step.");
         if (parameters["max"] is { } max && !(max is JsonValue mv && mv.TryGetValue<int>(out var n) && n is >= 1 and <= RecordAuditNote.MaxText))
             errors.Add(new("/max", "out-of-range", "Def_Err_Range", $"max is a whole number from 1 to {RecordAuditNote.MaxText}."));
     }
@@ -31,7 +31,7 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
     /// <summary>SCRUM-1364: the rights part of the run (the edit right of the record type), no row read; the run and <see cref="MayAsync"/> ask this one check.</summary>
     private static async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct) is not { } type)
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct) is not { } type)
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         return await RecordAccess.CanWriteAsync(services, type, type.EditPermission, invocation.Roles, ct) ? (type, GateResult.Pass)
             : (null, GateResult.Deny(ActionOutcome.NotPermitted));
@@ -49,7 +49,7 @@ public sealed class RecordNoteStep(IServiceScopeFactory scopes) : DefinitionHand
         var services = scope.ServiceProvider;
         var p = invocation.Parameters;
         var notSetUp = ActionOutcome.NotSetUp;
-        if (p is null || EntityJson.Str(p["action"]) is not { Length: > 0 } action || EntityJson.Str(p["text"]) is not { Length: > 0 } text) return notSetUp;
+        if (p is null || Str(p["action"]) is not { Length: > 0 } action || Str(p["text"]) is not { Length: > 0 } text) return notSetUp;
         var (gated, gate) = await GateAsync(services, invocation, ct);
         if (gate.Refusal is { } refused) return refused;
         var type = await RecordRowAccess.BindAsync(services, gated!, invocation.Roles, ct);

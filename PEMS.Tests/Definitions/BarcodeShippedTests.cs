@@ -191,7 +191,7 @@ public sealed class BarcodeShippedTests
     public void The_model_opens_no_address_of_its_own_and_shows_rows_only_to_a_holder_of_a_barcode_right()
     {
         var access = ShippedDefinitions.ContainerPayload("model", "barcode.identity")["access"]!;
-        Assert.Contains("read", access["derivedOff"]!.AsArray().Select(n => (string?)n));
+        Assert.Contains("read", ModelDerivedOff.Of(access.AsObject()));
         Assert.Equal("none", (string?)access["rowAccess"]!["default"]);
         Assert.All(access["rowAccess"]!["rules"]!.AsArray(), rule => Assert.StartsWith("Barcode.", (string?)rule!["permission"]));
     }

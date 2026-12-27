@@ -68,7 +68,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter", "where": { "owner": "$userId" } }] }
     },
     "list": {

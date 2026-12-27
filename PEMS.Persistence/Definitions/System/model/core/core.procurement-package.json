@@ -88,7 +88,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "ProcurementPackage.View" }] },
       "gates": {
         "create": { "permission": "ProcurementPackage.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
@@ -560,21 +560,7 @@
         "fields": ["mr-number", "description", "state", "required-date", "package"],
         "as": { "mRNumber": "mr-number", "requiredDate": "required-date", "procurementPackageId": "package", "mRId": "id" },
         "where": { "package": "param:id" },
-        "computed": [
-          {
-            "name": "status",
-            "expression": "row.state",
-            "texts": {
-              "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-              "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-              "technical-review": { "en": "Under Technical Review", "fa": "در حال بررسی فنی" },
-              "approved": { "en": "Approved", "fa": "تاییدشده" },
-              "issued": { "en": "Issued to Procurement", "fa": "صادرشده برای خرید" },
-              "closed": { "en": "Closed", "fa": "بسته‌شده" },
-              "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-            }
-          }
-        ]
+        "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }]
       },
       "procurement-package-quotations": {
         "title": { "fa": "استعلام‌های بسته", "en": "Package quotations" },

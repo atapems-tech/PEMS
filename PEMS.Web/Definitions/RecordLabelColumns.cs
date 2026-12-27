@@ -11,8 +11,8 @@ public static class RecordLabelColumns
 {
     /// <summary>The lookup column of <paramref name="lookups"/> a filter or sort names, when it shows one plain label of a looked-up row.</summary>
     public static (string Field, string Label)? Of(JsonArray? lookups, string name, string culture)
-        => (lookups ?? []).OfType<JsonObject>().FirstOrDefault(l => string.Equals(EntityJson.Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)) is { } found
-           && EntityJson.Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null && found["columns"] is null && found["visibleAs"] is null && found["via"] is null
+        => (lookups ?? []).OfType<JsonObject>().FirstOrDefault(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)) is { } found
+           && Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null && found["columns"] is null && found["visibleAs"] is null && found["via"] is null
            && RecordLookups.LabelFor(found["label"], culture) is { Length: > 0 } label && !EntityLabel.IsTemplate(label) ? (field, label) : null;
 
     /// <summary>The SQL value of the column for the rows of <paramref name="type"/>; null when the grid has no such column or the reader may not see every label of it.</summary>
@@ -23,7 +23,7 @@ public static class RecordLabelColumns
         if (RecordEntityLookups.EntityName(targetKey) is { } entity)
             return ModelLabelWith.Covers(lookup, entity, column.Label) ? RecordGridProvider.EntityLabelOrderSql(type, column.Field, column.Label) : null;
         // SCRUM-1364: the target is read under the permission the lookup names, when it names one; SCRUM-1398: or by a grant of the target that covers the label, as the column shows it
-        var part = lookups!.OfType<JsonObject>().First(l => string.Equals(EntityJson.Str(l["name"]), name, StringComparison.OrdinalIgnoreCase));
+        var part = lookups!.OfType<JsonObject>().First(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase));
         if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
             || await RecordFieldGrants.ReaderAsync(services, model, part, [column.Label], roles, ct) is not { RowAccess: null } target
             || RecordFields.Of(target, column.Label) is not { IsText: true } || target.HiddenFrom(roles).Contains(column.Label)) return null;

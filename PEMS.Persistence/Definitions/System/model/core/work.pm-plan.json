@@ -60,7 +60,11 @@
         "slug": "trigger-type",
         "type": "choice",
         "title": { "fa": "نوع محرک", "en": "Trigger type" },
-        "choices": [{ "slug": "calendar", "value": "Calendar" }, { "slug": "meter", "value": "Meter" }, { "slug": "both", "value": "Both" }],
+        "choices": [
+          { "slug": "calendar", "value": "Calendar", "title": { "en": "Calendar", "fa": "تقویم" } },
+          { "slug": "meter", "value": "Meter", "title": { "en": "Meter", "fa": "کنتور" } },
+          { "slug": "both", "value": "Both", "title": { "en": "Both", "fa": "هر دو" } }
+        ],
         "default": "Calendar"
       },
       { "slug": "interval-days", "type": "number", "title": { "fa": "بازه (روز)", "en": "Interval (days)" } },
@@ -68,7 +72,11 @@
         "slug": "meter-type",
         "type": "choice",
         "title": { "fa": "نوع کنتور", "en": "Meter type" },
-        "choices": [{ "slug": "running-hours", "value": "RunningHours" }, { "slug": "cycles", "value": "Cycles" }, { "slug": "production-units", "value": "ProductionUnits" }]
+        "choices": [
+          { "slug": "running-hours", "value": "RunningHours", "title": { "en": "RunningHours", "fa": "ساعت کارکرد" } },
+          { "slug": "cycles", "value": "Cycles", "title": { "en": "Cycles", "fa": "تعداد سیکل" } },
+          { "slug": "production-units", "value": "ProductionUnits", "title": { "en": "ProductionUnits", "fa": "واحد تولید" } }
+        ]
       },
       { "slug": "meter-interval", "type": "decimal", "title": { "fa": "بازه‌ی کنتور", "en": "Meter interval" } },
       { "slug": "last-execution-meter-reading", "type": "decimal", "title": { "fa": "قرائت کنتور در آخرین اجرا", "en": "Meter reading at the last execution" } },
@@ -90,7 +98,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenancePlan.View" }] },
       "gates": { "edit": { "permission": "MaintenancePlan.Edit" }, "create": { "permission": "MaintenancePlan.Create" }, "fromDecision": { "permission": "RCMFMEA.Approve" } },
       "grants": [{ "permission": "JobPlan.View", "fields": ["job-plan", "is-active"] }]

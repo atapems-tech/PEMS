@@ -180,7 +180,16 @@ public static partial class ExpressionCompiler
                 throw new ExpressionException("arity", $"{name.Text} takes {(min == max ? min.ToString() : min + " to " + (max == int.MaxValue ? "any number of" : max.ToString()))} argument(s).", name.Pos);
             // SCRUM-1250 (wave 2, P10): the permission is a fixed name, so the caller can resolve every asked one before the expression runs
             if (name.Text == "hasPermission" && args[0] is not Literal { Value: string { Length: > 0 } }) throw new ExpressionException("syntax", "hasPermission takes one permission name as a text ('Module.Permission').", name.Pos);
-            return Count(new Call(name.Text, args));
+            return name.Text == "pick" ? Picked(args) : Count(new Call(name.Text, args));
+        }
+
+        /// <summary><c>pick(value, 'a', x, 'b', y, other)</c>: what stands after the word the value is, else the last one, or null when none is left over.</summary>
+        private Node Picked(List<Node> args)
+        {
+            var picked = args.Count % 2 == 0 ? args[^1] : Count(new Literal(null));
+            for (var i = (args.Count - 1) / 2 * 2 - 1; i > 0; i -= 2)
+                picked = Count(new Call("if", [Count(new Binary("==", args[0], args[i])), args[i + 1], picked]));
+            return picked;
         }
 
         /// <summary>The parts between commas up to <paramref name="end"/>, which is read too.</summary>

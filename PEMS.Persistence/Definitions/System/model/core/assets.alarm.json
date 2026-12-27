@@ -22,13 +22,23 @@
         "slug": "alarm-type",
         "type": "choice",
         "title": { "fa": "نوع", "en": "Type" },
-        "choices": [{ "slug": "high", "value": "High" }, { "slug": "low", "value": "Low" }, { "slug": "high-high", "value": "HighHigh" }, { "slug": "low-low", "value": "LowLow" }],
+        "choices": [
+          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "بالا" } },
+          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "پایین" } },
+          { "slug": "high-high", "value": "HighHigh", "title": { "en": "HighHigh", "fa": "خیلی بالا" } },
+          { "slug": "low-low", "value": "LowLow", "title": { "en": "LowLow", "fa": "خیلی پایین" } }
+        ],
         "required": true
       },
       {
         "slug": "priority",
         "type": "choice",
-        "choices": [{ "slug": "low", "value": "Low" }, { "slug": "medium", "value": "Medium" }, { "slug": "high", "value": "High" }, { "slug": "critical", "value": "Critical" }],
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
+          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
+          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } },
+          { "slug": "critical", "value": "Critical", "title": { "en": "Critical", "fa": "بحرانی" } }
+        ],
         "required": true
       },
       { "scale": 4, "slug": "set-point", "type": "decimal", "title": { "fa": "نقطه تنظیم", "en": "Set point" } },
@@ -36,7 +46,7 @@
       { "slug": "description", "maxLength": 2000, "multiline": true },
       { "slug": "action", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "instrument-alarms": {
         "title": { "en": "Alarms", "fa": "آلارم‌ها" },

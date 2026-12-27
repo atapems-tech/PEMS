@@ -40,12 +40,12 @@ public static class RecordCreateManySources
     {
         var lines = IsLines(source);
         var inputs = lines ? CatalogInputs.Of("action:record.createMany.lines") : CatalogInputs.Of("action:record.createMany.source");
-        foreach (var p in source) if (!inputs.Contains(p.Key)) yield return new($"{at}/{p.Key}", "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a property of this source.");
-        if (lines ? string.IsNullOrWhiteSpace(EntityJson.Str(source["lines"])) : !RecordSql.IsTypeKey(EntityJson.Str(source[Property])))
+        foreach (var p in source) if (!inputs.Contains(p.Key)) yield return DefinitionFieldError.Unknown($"{at}/{p.Key}", $"'{p.Key}' is not a property of this source.");
+        if (lines ? string.IsNullOrWhiteSpace(Str(source["lines"])) : !RecordSql.IsTypeKey(Str(source[Property])))
             yield return new($"{at}/{Property}", "required", "Def_Err_Required", "A source is recordType, the address of the model (module.model) whose rows are read, or lines, the name of a value whose text lines become rows.");
         if (source["where"] is { } where && !RecordFilter.IsWhere(where))
             yield return new($"{at}/where", "wrong-type", "Def_Err_Type", RecordFilter.WhereShape);
-        if (source["sort"] is { } sort && !RecordSql.IsName(EntityJson.Str(sort)?.TrimStart('-')))
+        if (source["sort"] is { } sort && !RecordSql.IsName(Str(sort)?.TrimStart('-')))
             yield return new($"{at}/sort", "invalid-name", "Def_Err_Key", "sort is a field of the model, with - for descending.");
         if (source["limit"] is { } limit && DefinitionChecks.WholeNumber(limit) is not >= 1)
             yield return new($"{at}/limit", "out-of-range", "Def_Err_Range", "limit is a whole number of 1 or more.");
@@ -63,10 +63,10 @@ public static class RecordCreateManySources
         var (kind, node) = one.First();
         return kind switch
         {
-            "from" => lines ? EntityJson.Str(node) == "line" : RecordSql.IsName(EntityJson.Str(node)),
+            "from" => lines ? Str(node) == "line" : RecordSql.IsName(Str(node)),
             "value" => node is null or JsonValue,
-            "input" => !string.IsNullOrWhiteSpace(EntityJson.Str(node)),
-            "text" => !lines && Fits(EntityJson.Str(node)),
+            "input" => !string.IsNullOrWhiteSpace(Str(node)),
+            "text" => !lines && Fits(Str(node)),
             _ => false,
         };
     }
@@ -80,8 +80,8 @@ public static class RecordCreateManySources
         var pointed = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var spec in map.Select(m => m.Value).OfType<JsonObject>())
         {
-            if (EntityJson.Str(spec["from"]) is { } field) own.Add(field);
-            foreach (Match place in Place.Matches(EntityJson.Str(spec["text"]) ?? ""))
+            if (Str(spec["from"]) is { } field) own.Add(field);
+            foreach (Match place in Place.Matches(Str(spec["text"]) ?? ""))
             {
                 own.Add(place.Groups[1].Value);
                 if (!place.Groups[2].Success || place.Groups[2].Value == Stored) continue;
@@ -94,7 +94,7 @@ public static class RecordCreateManySources
 
     /// <summary>The fields a text of the map shows as the table keeps them. Pure.</summary>
     public static IReadOnlyList<string> StoredNames(JsonObject map)
-        => map.Select(m => m.Value).OfType<JsonObject>().SelectMany(spec => Place.Matches(EntityJson.Str(spec["text"]) ?? "")).Where(p => p.Groups[2].Value == Stored)
+        => map.Select(m => m.Value).OfType<JsonObject>().SelectMany(spec => Place.Matches(Str(spec["text"]) ?? "")).Where(p => p.Groups[2].Value == Stored)
             .Select(p => p.Groups[1].Value).Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>
@@ -108,10 +108,10 @@ public static class RecordCreateManySources
         var notSetUp = GateResult.Stop(ActionOutcome.NotSetUp);
         var denied = GateResult.Deny(ActionOutcome.NotPermitted);
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (await registry.GetAsync(EntityJson.Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map)
+        if (await registry.GetAsync(Str(source[Property]), ct) is not { } type || source["map"] is not JsonObject map)
             return (null, targets, notSetUp);
         var (own, pointed) = Names(map);
-        if (RecordFields.Unknown(type, EntityJson.Str(source["sort"])?.TrimStart('-') is { } sort ? own.Append(sort) : own) is not null)
+        if (RecordFields.Unknown(type, Str(source["sort"])?.TrimStart('-') is { } sort ? own.Append(sort) : own) is not null)
             return (null, targets, notSetUp);
         if (StoredNames(map).Any(n => type.Field(n)?.Type is not ("status" or "choice"))) return (null, targets, notSetUp);
         foreach (var (lookup, fields) in pointed)
@@ -148,7 +148,7 @@ public static class RecordCreateManySources
         RecordRowAccess.Apply(filter, type, invocation.Roles, invocation.UserName);
         await filter.WhereAsync(services, source["where"] as JsonObject, key => invocation.Values.GetValueOrDefault(key), invocation.UserName, ct);
         var id = RecordSql.Sys(type, "id");
-        var order = EntityJson.Str(source["sort"]) is { } sort ? $"{RecordSql.Column(type, sort.TrimStart('-'))}{(sort.StartsWith('-') ? " DESC" : "")}, {id}" : id;
+        var order = Str(source["sort"]) is { } sort ? $"{RecordSql.Column(type, sort.TrimStart('-'))}{(sort.StartsWith('-') ? " DESC" : "")}, {id}" : id;
         var rows = await RecordDb.RowsAsync(db,
             $"SELECT TOP ({take.ToString(CultureInfo.InvariantCulture)}) {Select(type, names, invocation.Roles)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {order};", parameters, names, ct);
         foreach (var name in StoredNames((JsonObject)source["map"]!))
@@ -181,10 +181,10 @@ public static class RecordCreateManySources
         var (kind, node) = spec.First();
         return kind switch
         {
-            "from" => row.GetValueOrDefault(EntityJson.Str(node)!) is { } own ? EntityJson.Show(own) : null,
-            "value" => node is null ? null : EntityJson.Str(node) ?? node.ToJsonString(),
-            "input" => values.GetValueOrDefault(EntityJson.Str(node)!),
-            _ => Place.Replace(EntityJson.Str(node) ?? "", place =>
+            "from" => row.GetValueOrDefault(Str(node)!) is { } own ? EntityJson.Show(own) : null,
+            "value" => node is null ? null : Str(node) ?? node.ToJsonString(),
+            "input" => values.GetValueOrDefault(Str(node)!),
+            _ => Place.Replace(Str(node) ?? "", place =>
             {
                 if (place.Groups[2].Value == Stored) return EntityJson.Show(row.GetValueOrDefault($"{place.Groups[1].Value}.{Stored}"));
                 var from = !place.Groups[2].Success ? row

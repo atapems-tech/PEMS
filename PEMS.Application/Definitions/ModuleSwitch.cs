@@ -68,11 +68,11 @@ public sealed class ModuleSwitch
     /// <summary>Reads the module definitions again from <paramref name="store"/> when the list is older than <see cref="Fresh"/> (or after <see cref="Changed"/>). A fixed list is never read.</summary>
     public async Task RefreshAsync(IDefinitionStore store, CancellationToken ct = default)
     {
-        if (_fixed || DateTime.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
+        if (_fixed || Clock.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
         await _gate.WaitAsync(ct);
         try
         {
-            if (DateTime.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
+            if (Clock.UtcNow.Ticks - Interlocked.Read(ref _readAtTicks) < Fresh.Ticks) return;
             _disabled = Normalize(DisabledOf(await store.ListPublishedAsync(Kind, "core", ct), Setting));
             var opened = new Dictionary<(string, string), bool>();
             if (Any)
@@ -80,7 +80,7 @@ public sealed class ModuleSwitch
                     foreach (var d in await store.ListPublishedAsync(kind, "core", ct))
                         if (d.Module is not null) opened[(kind, d.Key.ToLowerInvariant())] = IsDisabled(d);
             _opened = opened;
-            Interlocked.Exchange(ref _readAtTicks, DateTime.UtcNow.Ticks);
+            Interlocked.Exchange(ref _readAtTicks, Clock.UtcNow.Ticks);
         }
         finally { _gate.Release(); }
     }

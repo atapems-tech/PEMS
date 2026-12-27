@@ -24,11 +24,7 @@
       { "slug": "is-system-role", "type": "bool", "title": { "en": "System role", "fa": "نقش سیستمی" } },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "fixed": { "read": ["SystemAdmin"], "owns": ["AspNetRoleClaims", "NavigationVisibilityOverrides"] }
-    },
+    "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"], "owns": ["AspNetRoleClaims", "NavigationVisibilityOverrides"] } },
     "list": {
       "navigation-visibility-roles": {
         "title": { "en": "Roles of the navigation visibility", "fa": "نقش‌های نمایش ناوبری" },

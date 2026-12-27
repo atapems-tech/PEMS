@@ -41,7 +41,8 @@ public sealed class PlatformModelsShippedTests
     public void Every_table_they_keep_exists_and_no_other_shipped_model_adopts_one()
     {
         var tables = Database.GetEntityTypes().Select(t => $"{t.GetSchema() ?? "dbo"}.{t.GetTableName()}").ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.Empty(Package.Owners.Keys.Where(t => !tables.Contains(t)));
+        string[] withoutClass = ["dbo.WorkflowConfigAudits", "dbo.EmployeeAreaScopes"];   // the table stays, its class has left the program
+        Assert.Empty(Package.Owners.Keys.Where(t => !tables.Contains(t)).Except(withoutClass, StringComparer.OrdinalIgnoreCase));
         // what decides rights or keeps the audit trail without a page of its own
         Assert.All(new[] { "RoleModuleActions", "RoleAssignments", "NavigationVisibilityOverrides", "WorkflowConfigAudits", "WorkflowHistories", "WorkflowInstances", "WorkflowStages", "LicenseEvent" }, t => Assert.NotNull(Package.OwnerOf(null, t)));
         Assert.Empty(Models.Select(m => (m.Key, Adopt: ModelAdoption.Parse(m.Payload["adopt"]))).Where(m => m.Adopt is not null)
@@ -86,17 +87,17 @@ public sealed class PlatformModelsShippedTests
         var p = Parameters("data-source", source);
         Assert.Empty(new RecordGridProvider(null!).ValidateParameters(p));
         var names = (JsonObject?)p["as"] ?? [];
-        var shown = EntityJson.Names(p["fields"]).Append("id").Select(f => names.FirstOrDefault(a => EntityJson.Str(a.Value) == f).Key ?? f).Distinct();
+        var shown = EntityJson.Names(p["fields"]).Append("id").Select(f => names.FirstOrDefault(a => JsonText.Str(a.Value) == f).Key ?? f).Distinct();
         Assert.Empty(columns.Split(',').Except(shown));
 
-        ModelAdoptions.Register(ModelRecords.Parse("core", EntityJson.Str(p["recordType"])!["core.".Length..], Package.PayloadOf(EntityJson.Str(p["recordType"])!)!), EntityCatalog.Default(), Database);
+        ModelAdoptions.Register(ModelRecords.Parse("core", JsonText.Str(p["recordType"])!["core.".Length..], Package.PayloadOf(JsonText.Str(p["recordType"])!)!), EntityCatalog.Default(), Database);
         async Task<string> AskedAsync(string role)
         {
             var connection = new OneRowConnection();
             await using var services = new ServiceCollection().AddSingleton<IDefinitionStore, Store>().AddSingleton<RecordTypeRegistry>().AddSingleton<IDefinitionAccess, Everything>()
                 .AddScoped(_ => Context(connection)).BuildServiceProvider();
             // the rows alone: what is added to them (labels, counts) is read with the rights of its own model
-            var parameters = p.Where(x => x.Key is not ("lookups" or "counts" or "sourceCounts")).ToDictionary(x => x.Key, x => (string?)(EntityJson.Str(x.Value) ?? x.Value!.ToJsonString()), StringComparer.Ordinal);
+            var parameters = p.Where(x => x.Key is not ("lookups" or "counts" or "sourceCounts")).ToDictionary(x => x.Key, x => (string?)(JsonText.Str(x.Value) ?? x.Value!.ToJsonString()), StringComparer.Ordinal);
             var request = new GridDataRequest(new GridRequest(1, 20, [], [], null), "en", [role], "sara", parameters);
             try { await new RecordGridProvider(services.GetRequiredService<IServiceScopeFactory>()).QueryAsync(request, default); }
             catch (UnauthorizedAccessException) { return "refused" + string.Join("", connection.Asked); }
@@ -142,7 +143,7 @@ public sealed class PlatformModelsShippedTests
         var map = (JsonObject)load["map"]!;
         Assert.Equal(fields.Split(',').Order(StringComparer.Ordinal), map.Select(m => m.Key).Order(StringComparer.Ordinal));
         var type = ModelRecords.Parse("core", model["core.".Length..], Package.PayloadOf(model)!);
-        Assert.All(map, m => Assert.NotNull(type.Field(EntityJson.Str(m.Value))));
+        Assert.All(map, m => Assert.NotNull(type.Field(JsonText.Str(m.Value))));
         Assert.DoesNotContain(type.Adopt!.Columns.Values, c => c.Contains("Password", StringComparison.OrdinalIgnoreCase));
     }
 }

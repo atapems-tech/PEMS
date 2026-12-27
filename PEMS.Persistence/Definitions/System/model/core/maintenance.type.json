@@ -29,7 +29,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
     },

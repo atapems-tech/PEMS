@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
 using PEMS.UI.Abstractions;
+using Lines = PEMS.Application.Definitions.ModelFieldLines;
 
 namespace PEMS.Web.Definitions;
 
@@ -29,21 +30,14 @@ public static class ModelDefaults
     public static readonly IReadOnlyList<string> Actions = ["save", "delete", "export"];
 
     private static JsonObject T(string en, string fa) => new() { ["en"] = en, ["fa"] = fa };
-    private static string Lang(JsonObject text, string language) => EntityJson.Str(text[language]) ?? "";
+    private static string Lang(JsonObject text, string language) => Str(text[language]) ?? "";
 
     /// <summary>The label column of a lookup, choice or status field in the grid rows (an underscore never occurs in a slug, so it never meets a field).</summary>
     public static string LabelColumn(string slug) => slug + "_label";
 
     private static bool HasLabel(ModelFieldInfo f) => f.Type is "lookup" or "choice" or "status" or ModelReferences.Type;
 
-    private static string ColumnType(string type) => type switch
-    {
-        "number" or "decimal" => "number",
-        "date" => "date",
-        "datetime" => "datetime",
-        "bool" => "bool",
-        _ => "text",
-    };
+    private static string ColumnType(string type) => Lines.ShownType(type) ?? "text";
 
     /// <summary>A data source over the rows of the model, read with its read right.</summary>
     private static JsonObject Source(ModelInfo model, JsonObject parameters, string provider = "record")
@@ -159,7 +153,7 @@ public static class ModelDefaults
         arrangement ??= ScreenArrangement.None;
         form ??= FormOffer.All;
         var read = model.ReadPermission;
-        var open = EntityJson.Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
+        var open = Str(detail?.Page?["permission"]) is { Length: > 0 } detailPermission ? detailPermission : read;
         var columns = new JsonArray();
         foreach (var f in arrangement.Pick(model, f => !f.Multiline, system: true))
         {
@@ -182,7 +176,7 @@ public static class ModelDefaults
             rowActions.Add(new JsonObject
             {
                 ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
-                ["confirm"] = T("Change the status?", "وضعیت تغییر کند؟"), ["permission"] = model.EditPermission,
+                ["confirm"] = Lines.ToggleQuestion(), ["permission"] = model.EditPermission,
             });
         if (arrangement.Offers("delete") && !model.System)   // SCRUM-1302 (SCRUM-1292): a system model is read-only
             rowActions.Add(new JsonObject
@@ -191,7 +185,7 @@ public static class ModelDefaults
                 ["confirm"] = T($"Delete this {Lang(model.Title, "en")} row?", $"این ردیف «{Lang(model.Title, "fa")}» حذف شود؟"),
                 ["permission"] = model.DeletePermission,
             });
-        if (rowActions.Count > 0) columns.Add(new JsonObject { ["key"] = "_actions", ["type"] = "actions", ["sortable"] = false, ["filterable"] = false, ["actions"] = rowActions });
+        if (rowActions.Count > 0) columns.Add(Lines.Over(Lines.ButtonsColumn(null, rowActions), []));
         var args = new JsonObject
         {
             ["id"] = model.Key,
@@ -238,7 +232,7 @@ public static class ModelDefaults
             ["idField"] = "id",
             ["fields"] = fields,
             ["backUrl"] = model.Address,
-            ["backLabel"] = T("Back to the list", "بازگشت به فهرست"),
+            ["backLabel"] = Lines.BackToList(),
         };
         if (editable)
         {
@@ -320,15 +314,13 @@ public static class ModelDefaults
                 int? maxLength = f.MaxLength ?? (f.Multiline ? null : 200);   // the size of the column (nvarchar(200) when none is given)
                 if (maxLength is { } n) field["maxLength"] = n;
                 break;
-            case "number":
-                field["kind"] = "number";
-                break;
             case "decimal":
                 field["kind"] = "number";
                 field["step"] = f.Scale <= 0 ? "1" : "0." + new string('0', Math.Min(f.Scale, 10) - 1) + "1";
                 break;
-            case "date": field["kind"] = "date"; break;
-            case "datetime": field["kind"] = "dateTime"; break;
+            case "number" or "date" or "datetime":
+                field["kind"] = Lines.InputType(f.Type);
+                break;
             case "bool": field["kind"] = "switch"; break;
             case "lookup":
                 field["kind"] = "select";
@@ -376,7 +368,7 @@ public static class ModelDefaults
     public static void FillChoices(ModelInfo model, JsonObject form)
     {
         foreach (var field in (form["fields"] as JsonArray ?? []).OfType<JsonObject>())
-            if (model.Field(EntityJson.Str(field["name"])) is { Type: "choice" } f && field["options"] is null && field["optionsFrom"] is null)
+            if (model.Field(Str(field["name"])) is { Type: "choice" } f && field["options"] is null && field["optionsFrom"] is null)
                 field["options"] = ChoiceOptions(f);
     }
 
@@ -392,9 +384,9 @@ public static class ModelDefaults
     {
         arrangement ??= ScreenArrangement.None;
         var fields = new JsonArray(arrangement.Pick(model).Select(f => FormField(f, model.Key)).OfType<JsonObject>().Select(f => (JsonNode?)f).ToArray());
-        var shown = fields.OfType<JsonObject>().Select(f => EntityJson.Str(f["name"])).ToHashSet(StringComparer.Ordinal);
+        var shown = fields.OfType<JsonObject>().Select(f => Str(f["name"])).ToHashSet(StringComparer.Ordinal);
         // SCRUM-1302: a cascading lookup whose own field the arrangement leaves out keeps its full list (the save rule still checks it)
-        foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(EntityJson.Str(c["dependsOn"]))))
+        foreach (var cascading in fields.OfType<JsonObject>().Where(c => c["dependsOn"] is not null && !shown.Contains(Str(c["dependsOn"]))))
         {
             cascading.Remove("dependsOn"); cascading.Remove("dependsSource"); cascading.Remove("dependsArg");
         }
@@ -430,8 +422,8 @@ public static class ModelDefaults
         var result = new JsonArray();
         foreach (var s in sections.OfType<JsonObject>())
         {
-            var names = (s["fields"] as JsonArray ?? []).Select(EntityJson.Str).Where(n => n is not null && shown.Contains(n)).Select(n => (JsonNode?)n).ToArray();
-            if (names.Length == 0 || EntityJson.Str(s["slug"]) is not { } key) continue;
+            var names = (s["fields"] as JsonArray ?? []).Select(Str).Where(n => n is not null && shown.Contains(n)).Select(n => (JsonNode?)n).ToArray();
+            if (names.Length == 0 || Str(s["slug"]) is not { } key) continue;
             result.Add(new JsonObject { ["key"] = key, ["title"] = s["title"] is JsonObject t ? t.DeepClone() : T(key, key), ["fields"] = new JsonArray(names) });
         }
         return result;

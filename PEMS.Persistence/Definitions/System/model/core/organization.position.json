@@ -65,7 +65,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }, { "permission": "Team.View" }, { "permission": "Team.Edit" }, { "permission": "Team.Create" }]
@@ -853,7 +853,7 @@
         "sort": ["id"],
         "lookups": { "parentName": "parent-position.{title} ({position-code})" },
         "as": { "positionId": "id" },
-        "where": { "parent-position": { "endless": true }, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" },
+        "where": { "id": { "tree": { "side": "loop" } }, "$expr": "row['parent-position'] == null or row['parent-position'] != row.id" },
         "computed": [
           { "name": "severity", "expression": "'P1'" },
           { "name": "code", "expression": "'HIERARCHY_CYCLE'" },

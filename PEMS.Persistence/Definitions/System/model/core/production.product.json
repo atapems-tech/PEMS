@@ -36,7 +36,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
       "gates": { "create": { "permission": "Production.Create" } }
     },

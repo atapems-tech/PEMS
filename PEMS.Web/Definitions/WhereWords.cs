@@ -22,12 +22,12 @@ public static class WhereWords
 
     public const string OptionalParamSuffix = "?";
 
-    /// <summary>One operator of a field as grid filters: <c>notIn</c> is one <c>ne</c> per value, <c>"$now"</c> the time of the read.</summary>
-    public static IEnumerable<GridFilter> Filters(string name, string op, JsonNode? value) => op switch
+    /// <summary>One operator of a field as grid filters: <c>notIn</c> is one <c>ne</c> per value, <c>"$now"</c> the time of the read, on a column kept in UTC the UTC time.</summary>
+    public static IEnumerable<GridFilter> Filters(string name, string op, JsonNode? value, bool utc = false) => op switch
     {
         "in" => [new(name, "in", string.Join(',', Values(value)))],
         "notIn" => Values(value).Select(v => new GridFilter(name, "ne", v)),
-        _ => [new(name, op, Text(value) is var text && text == "$now" ? DateTime.Now.ToString("o", CultureInfo.InvariantCulture) : text)],
+        _ => [new(name, op, Text(value) is var text && text == "$now" ? (utc ? DateTime.SpecifyKind(Clock.UtcNow, DateTimeKind.Unspecified) : Clock.Now).ToString("o", CultureInfo.InvariantCulture) : text)],
     };
 
     /// <summary>SCRUM-1191: true for a parameter value <c>"param:&lt;name&gt;"</c>; SCRUM-1105: or an optional one, <c>"param:&lt;name&gt;?"</c>.</summary>

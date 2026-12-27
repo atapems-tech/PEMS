@@ -32,7 +32,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (parameters is null || !RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return; }
+        if (parameters is null || !RecordSql.IsTypeKey(Str(parameters["recordType"]))) { errors.Required("/recordType", "recordType is the key of a record type or model."); if (parameters is null) return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.create-rows");
         RecordGates.CheckParameter(parameters, errors);
         RowsReadStep.CheckSource(parameters, MaxRows, errors);
@@ -62,7 +62,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
     public static JsonObject StartOf(JsonObject parameters)
     {
         var start = (JsonObject)parameters[Start]!.DeepClone();
-        start["recordType"] = EntityJson.Str(parameters["recordType"]);
+        start["recordType"] = Str(parameters["recordType"]);
         return start;
     }
 
@@ -77,12 +77,12 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             var context = new ExpressionContext(new Dictionary<string, object?>(StringComparer.Ordinal) { ["row"] = RecordPosting.Shown(row), ["values"] = given }, now);
             try
             {
-                if (EntityJson.Str(parameters["where"]) is { } where && !ExpressionCompiler.Compile(where, Roots).EvaluateCondition(context)) continue;
+                if (Str(parameters["where"]) is { } where && !ExpressionCompiler.Compile(where, Roots).EvaluateCondition(context)) continue;
                 var record = new Dictionary<string, object?>(StringComparer.Ordinal);
                 foreach (var (name, node) in (JsonObject)parameters["values"]!)
                 {
                     if (type.Field(name) is not { Rollup: null } field) return (null, RefusalTexts.NotSetUp);
-                    var value = RecordValues.Convert(field, ExpressionCompiler.Compile(EntityJson.Str(node)!, Roots).Evaluate(context) is { } result ? EntityJson.Show(result) : null, userName);
+                    var value = RecordValues.Convert(field, ExpressionCompiler.Compile(Str(node)!, Roots).Evaluate(context) is { } result ? EntityJson.Show(result) : null, userName);
                     if (value is EntityJson.NotConvertible) return (null, Msg($"The value of '{name}' does not fit its field.", $"مقدار «{name}» با فیلد خود جور نیست."));
                     record[name] = value;
                 }
@@ -94,7 +94,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
     }
 
     private static async Task<RecordType?> TypeAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
-        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(invocation.Parameters?["recordType"]), ct);
+        => await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(invocation.Parameters?["recordType"]), ct);
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -102,9 +102,9 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
         var services = scope.ServiceProvider;
         if (await TypeAsync(services, invocation, ct) is not { } type) return true;   // refused by the run as not set up
         if (!await RecordAccess.CanWriteAsync(services, type, type.CreatePermission, invocation.Roles, ct)) return false;
-        if (EntityJson.Str(invocation.Parameters?["gate"]) is { } named && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named))
+        if (Str(invocation.Parameters?["gate"]) is { } named && !RecordGates.Possible(await RecordRowAccess.BindAsync(services, type, invocation.Roles, ct), named))
             return false;
-        return EntityJson.Str(invocation.Parameters?["source"]) is not { } source
+        return Str(invocation.Parameters?["source"]) is not { } source
             || await services.GetRequiredService<DataSourceExecutor>().AccessAsync(source, invocation.Culture, invocation.Roles, invocation.UserName, "core", ct) == DataStatus.Ok;
     }
 
@@ -128,7 +128,7 @@ public sealed class RecordCreateRowsAction(IServiceScopeFactory scopes) : Defini
             await foreach (var (rows, refusedRead) in RowsInBatches.ReadAsync(services, invocation, DefaultRows, ct))
             {
                 if (refusedRead is not null) return refusedRead;
-                var (records, problem) = Records(type, p, rows, invocation.Values, invocation.UserName, DateTime.Now);
+                var (records, problem) = Records(type, p, rows, invocation.Values, invocation.UserName, Clock.Now);
                 if (records is null) return ActionOutcome.Refused(problem!);
                 foreach (var record in records)
                     if (await WriteAsync(services, db, type, p, starts, record, invocation, ct) is { } stopped) return stopped;

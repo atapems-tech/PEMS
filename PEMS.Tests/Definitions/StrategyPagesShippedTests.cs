@@ -115,7 +115,7 @@ public sealed class StrategyPagesShippedTests
     /// <summary>The computed columns of a shipped source over one row as the grid read gives it.</summary>
     private static Dictionary<string, object?> Row(string source, string culture, Dictionary<string, object?> row)
     {
-        var expressions = new JsonArray(Parameters(source)["computed"]!.AsArray().Where(c => c!["gate"] is null).Select(c => c!.DeepClone()).ToArray());
+        var expressions = new JsonArray(ShippedSettings.Filled(Payload(source))["parameters"]!["computed"]!.AsArray().Where(c => c!["gate"] is null).Select(c => c!.DeepClone()).ToArray());
         RecordReadColumns.FillComputed([row], expressions, new Dictionary<string, object?>(), [], new DateTime(2026, 12, 23, 10, 0, 0), culture);
         return row;
     }
@@ -240,7 +240,7 @@ public sealed class StrategyPagesShippedTests
         var model = ShippedDefinitions.Payload("model", "maintenance.strategy-history");
         Assert.Equal(("MaintenanceStrategyHistories", "MaintenanceStrategyHistoryId"), ((string?)model["adopt"]!["table"]!["name"], (string?)model["adopt"]!["table"]!["key"]));
         Assert.Equal(new[] { "read", "create" }, model["everyone"]!.AsArray().Select(e => (string)e!));   // the steps of an action add a line; no line changes or goes
-        Assert.Subset(model["derivedOff"]!.AsArray().Select(d => (string)d!).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
+        Assert.Subset(ModelDerivedOff.Of(model.AsObject()).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
         var type = Type("strategy-history");
         Assert.False(type.RowAccessDefaultAll);
         Assert.Equal(new[] { View }, type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));

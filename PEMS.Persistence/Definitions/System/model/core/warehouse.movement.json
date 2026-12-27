@@ -69,11 +69,7 @@
       { "slug": "reason", "maxLength": 500 },
       { "slug": "production-batch", "type": "number", "title": { "fa": "بچ تولید", "en": "Production batch" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] }
-    },
+    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] } },
     "list": {
       "inventory-ledger": {
         "title": { "en": "Inventory Transaction Ledger", "fa": "دفتر کل تراکنش‌های موجودی" },

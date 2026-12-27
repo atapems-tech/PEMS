@@ -98,7 +98,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "grants": [
         { "permission": "Equipment.View" },
         {
@@ -839,34 +839,11 @@
             },
             {
               "id": "documents",
-              "table": "/d/equipment-documents?f.id={{params.id|url}}",
               "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک" }, "icon": "bi-file-earmark-text", "showCount": true },
-              "idField": "documentId",
-              "title": { "en": "Engineering documents", "fa": "مدارک مهندسی" },
-              "columns": [
-                { "key": "documentNo", "header": { "en": "Document", "fa": "سند" }, "width": 150 },
-                { "key": "title", "width": 260 },
-                { "key": "documentType", "header": { "en": "Type", "fa": "نوع" }, "width": 120 },
-                { "key": "revisionNo", "header": { "en": "Rev", "fa": "ویرایش" }, "width": 70 },
-                { "key": "status", "width": 110 }
-              ]
+              "component": "def:equipment-documents",
+              "inputs": { "asked": "?f.id={{params.id|url}}" }
             },
-            {
-              "id": "vdr",
-              "table": "/d/equipment-vdr?f.id={{params.id|url}}",
-              "tab": { "key": "documents" },
-              "idField": "vdrItemId",
-              "title": { "en": "Vendor documents (VDR)", "fa": "مدارک فروشنده (VDR)" },
-              "columns": [
-                { "key": "sequenceNo", "header": { "en": "#", "fa": "#" }, "width": 60, "type": "number" },
-                { "key": "documentNumber", "header": { "en": "Document", "fa": "سند" }, "width": 160 },
-                { "field": "vendorName", "width": 160 },
-                { "key": "documentTypeCode", "header": { "en": "Type", "fa": "نوع" }, "width": 90 },
-                { "key": "workflowStatus", "header": { "en": "Status", "fa": "وضعیت" }, "width": 130 },
-                { "key": "plannedFirstIssueDate", "header": { "en": "Planned", "fa": "برنامه‌ریزی" }, "width": 120, "type": "date" },
-                { "key": "isOverdue", "header": { "en": "Overdue", "fa": "عقب‌افتاده" }, "width": 90, "type": "bool" }
-              ]
-            },
+            { "id": "vdr", "tab": { "key": "documents" }, "component": "def:equipment-vdr", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "mrs",
               "component": "def:equipment-mrs",
@@ -938,40 +915,8 @@
               "tab": { "key": "quality", "label": { "en": "Quality & Change", "fa": "کیفیت و تغییر" }, "icon": "bi-shield-exclamation" },
               "inputs": { "asked": "?f.id={{params.id|url}}" }
             },
-            {
-              "id": "mocs",
-              "table": "/d/equipment-mocs?f.id={{params.id|url}}",
-              "tab": { "key": "quality" },
-              "idField": "nodeId",
-              "columns": [
-                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
-                { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-                { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
-                { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                { "field": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "priority", "width": 100 }
-              ],
-              "title": { "en": "Management of change", "fa": "مدیریت تغییر" }
-            },
-            {
-              "id": "tqs",
-              "table": "/d/equipment-tqs?f.id={{params.id|url}}",
-              "tab": { "key": "quality" },
-              "idField": "nodeId",
-              "columns": [
-                { "key": "nodeType", "header": { "en": "Type", "fa": "نوع" }, "width": 100 },
-                { "key": "label", "header": { "en": "Label", "fa": "عنوان" }, "width": 220 },
-                { "key": "subLabel", "header": { "en": "Detail", "fa": "جزئیات" }, "width": 220 },
-                { "key": "relationshipType", "header": { "en": "Relationship", "fa": "رابطه" }, "width": 130 },
-                { "key": "isAIProposed", "header": { "en": "AI proposed", "fa": "پیشنهاد هوشمند" }, "width": 120, "type": "bool" },
-                { "field": "isConfirmed", "width": 100, "type": "bool" },
-                { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
-                { "key": "priority", "width": 100 }
-              ],
-              "title": { "en": "Technical queries", "fa": "پرسش‌های فنی" }
-            },
+            { "id": "mocs", "tab": { "key": "quality" }, "component": "def:equipment-mocs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "tqs", "tab": { "key": "quality" }, "component": "def:equipment-tqs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             {
               "id": "intelligence",
               "table": "/d/equipment-maintenance-intelligence?f.id={{params.id|url}}",
@@ -1598,7 +1543,7 @@
             "title": { "en": "Equipment hierarchy tree", "fa": "ساختار درختی تجهیزات" },
             "description": { "en": "Returns the full parent-child equipment hierarchy tree containing the given equipment.", "fa": "نمایش درخت کامل والد و فرزندان تجهیز." },
             "fields": ["id", "parent-equipment", "tag-number", "name", "equipment-type", "status"],
-            "where": { "parent-equipment": { "treeOf": { "id": "param:id", "active": true } } },
+            "where": { "id": { "tree": { "of": "param:id", "side": "all", "active": true } } },
             "sort": ["tag-number"],
             "as": { "equipmentId": "id", "parentEquipmentId": "parent-equipment", "equipmentType": "equipment-type" },
             "computed": [{ "name": "label", "expression": "isEmpty(row.name) ? row['tag-number'] : row['tag-number'] + ' — ' + row.name" }]

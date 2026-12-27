@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import sys
 
+import filtered_parts
 import model_sections as ms
 from model_sections import size
 
@@ -31,7 +32,7 @@ BUTTONS, WIDTH, WIDE = "buttons", "buttonsWidth", 260   # as in a list
 INPUT_ID = "inputId"   # the id the component is given when it is not the id of the part
 ACTIONS = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}
 HELD = ("settings", "inputs", "bindings")
-OWN = ms.PART | {*KINDS, FILTERS, "list", "blocks", "tiles", "source", BUTTONS, WIDTH, INPUT_ID}   # what a part says itself; the rest is what its component is given
+OWN = ms.PART | {*KINDS, FILTERS, "list", "blocks", "tiles", ms.FILTERED, "source", BUTTONS, WIDTH, INPUT_ID}   # what a part says itself; the rest is what its component is given
 
 
 def whole_part(part):
@@ -76,7 +77,7 @@ def button(written):
 
 def whole_regions(regions):
     """The regions of a page with every part written out."""
-    return change_parts(regions, whole_part)
+    return change_parts(filtered_parts.whole_regions(regions), whole_part)
 
 
 def change_parts(regions, change):

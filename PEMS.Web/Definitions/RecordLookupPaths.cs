@@ -26,20 +26,20 @@ public static class RecordLookupPaths
     public static bool IsPath(JsonNode? node) => node is JsonObject || (On(node));
 
     /// <summary>The separator the path is joined with.</summary>
-    public static string Separator(JsonNode? node) => node is JsonObject o && EntityJson.Str(o["separator"]) is { Length: > 0 } s ? s : DefaultSeparator;
+    public static string Separator(JsonNode? node) => node is JsonObject o && Str(o["separator"]) is { Length: > 0 } s ? s : DefaultSeparator;
 
     /// <summary>The shown path of a row: with <c>own</c> its own label stands first.</summary>
     public static string? Shown(JsonNode? path, IReadOnlyDictionary<int, (int? Parent, string Text)> nodes, int id, int maxDepth)
         => Path(nodes, id, Separator(path), maxDepth) is not { } text ? null : On((path as JsonObject)?[Own]) ? $"{nodes[id].Text} {text}" : text;
 
     private static bool IsShape(JsonNode node)
-        => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key is "separator" or Own) && (o[Own] is null || o[Own] is JsonValue own && own.TryGetValue<bool>(out _)) && (o["separator"] is null || EntityJson.Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
+        => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key is "separator" or Own) && (o[Own] is null || o[Own] is JsonValue own && own.TryGetValue<bool>(out _)) && (o["separator"] is null || Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
 
     /// <summary>The check of <c>path</c> on one lookup of a record grid.</summary>
     public static void Check(JsonObject lookup, int index, List<DefinitionFieldError> errors)
     {
         if (lookup[Property] is not { } node) return;
-        if (!IsShape(node) || lookup["columns"] is not null || lookup["visibleAs"] is not null || EntityJson.Str(lookup["label"]) is not { } label || EntityLabel.IsTemplate(label))
+        if (!IsShape(node) || lookup["columns"] is not null || lookup["visibleAs"] is not null || Str(lookup["label"]) is not { } label || EntityLabel.IsTemplate(label))
             errors.Add(new($"/lookups/{index}/path", "wrong-lookup", "Def_Err_Type", Shape));
     }
 
@@ -47,7 +47,7 @@ public static class RecordLookupPaths
     public static void CheckOptions(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Property] is not { } node) return;
-        if (!IsShape(node) || EntityLabel.IsTemplate(EntityJson.Str(parameters["label"])) || EntityLabel.IsTemplate(EntityJson.Str(parameters["value"])) || parameters["distinct"] is not null)
+        if (!IsShape(node) || EntityLabel.IsTemplate(Str(parameters["label"])) || EntityLabel.IsTemplate(Str(parameters["value"])) || parameters["distinct"] is not null)
             errors.WrongType("/path", "path is true, or { separator (1 to 8 characters), own }, on the options of a tree model: a plain value and label, no distinct.");
     }
 
@@ -78,13 +78,13 @@ public static class RecordLookupPaths
     internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject lookup, string column, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
-        var fieldName = EntityJson.Str(lookup["field"]);
+        var fieldName = Str(lookup["field"]);
         var source = type.Field(fieldName);
         var target = await TargetAsync(services, type, fieldName, ct);
         if (target is null || ParentOf(target) is not { } parent || label.Length == 0 || RecordFields.Of(target, label) is null)
             throw new GridQueryException($"The lookup '{column}' is not set up.");
         // SCRUM-1364: or under the permission the lookup names
-        var seen = await RecordAccess.ReaderAsync(services, target, EntityJson.Str(lookup[RecordAccess.Permission]), roles, ct);
+        var seen = await RecordAccess.ReaderAsync(services, target, Str(lookup[RecordAccess.Permission]), roles, ct);
         target = seen ?? target;
         var key = fieldName == "id" ? "id" : source!.Name;
         var depth = parent.TreeDepth ?? RecordTrees.DefaultDepth;

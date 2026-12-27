@@ -292,7 +292,7 @@ public static partial class EntityFlowCutover
         return ($"SELECT {Col(map.Key)}, {Col(map.From)}, {Col(map.To)}, {Col(map.By)}, {Col(map.At)}, {Col(map.Comment)} FROM {Col(type.GetSchema() ?? "dbo")}.{Col(map.Table)}", null);
     }
 
-    /// <summary>A stored time as UTC: a value read from SQL Server (no kind) is the server's local time, as the services wrote it (<c>DateTime.Now</c>); the model history shows UTC.</summary>
+    /// <summary>A stored time as UTC: a value read from SQL Server (no kind) is the server's local time, as the services wrote it (<c>Clock.Now</c>); the model history shows UTC.</summary>
     internal static DateTime Time(object? raw) => raw switch
     {
         DateTime { Kind: DateTimeKind.Utc } d => d,

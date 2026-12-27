@@ -140,7 +140,7 @@ public sealed class EngineeringDocumentAccessShippedTests
     {
         var access = ShippedDefinitions.ContainerPayload("model", model)["access"]!;
 
-        Assert.Superset(new HashSet<string> { "read", "create", "edit", "delete", "export", "toggle", "transition" }, access["derivedOff"]!.AsArray().Select(v => (string)v!).ToHashSet());
+        Assert.Superset(new HashSet<string> { "read", "create", "edit", "delete", "export", "toggle", "transition" }, ModelDerivedOff.Of(access.AsObject()).ToHashSet());
         Assert.Equal("none", (string?)access["rowAccess"]!["default"]);
         Assert.Equal("EngineeringDocuments.View", (string?)Assert.Single(access["rowAccess"]!["rules"]!.AsArray())!["permission"]);
     }

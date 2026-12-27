@@ -32,7 +32,7 @@
     ],
     "access": {
       "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
       "grants": [{ "permission": "CMFinding.View" }, { "permission": "WorkOrder.View", "fields": ["code", "name", "display-order", "is-active"] }]
     }

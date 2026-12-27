@@ -20,7 +20,7 @@ public static class RecordKeptOption
     {
         if (parameters?[Key] is not { } node) return;
         if (Known.Fit(node) is not { } keep || Param(keep) is null || !KindChecks.IsText(keep["suffix"])
-            || !IsModelName(keep["model"]) || !RecordSql.IsName(EntityJson.Str(keep["field"])))
+            || !IsModelName(keep["model"]) || !RecordSql.IsName(Str(keep["field"])))
             errors.WrongType("/" + Key, "keepCurrent is { id: \"param:name\", model, field, suffix: a text in fa and en }: the field of the stored row whose value stays among the options.");
     }
 
@@ -30,7 +30,7 @@ public static class RecordKeptOption
     {
         if (request.Parameters.Json(Key) is not JsonObject keep || Param(keep) is not { } param) return options;
         if (RecordLookups.Id(request.Query?.GetValueOrDefault(param)) is not { } id) return options;
-        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(keep["model"]), ct) is not { } type || type.Field(EntityJson.Str(keep["field"])) is not { } field)
+        if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(keep["model"]), ct) is not { } type || type.Field(Str(keep["field"])) is not { } field)
             return options;
         var row = await RecordFields.RowAsync(db, type, id, ct);
         var current = EntityJson.Show(RecordValues.Shown(row?.GetValueOrDefault(field.Name)));
@@ -40,5 +40,5 @@ public static class RecordKeptOption
     }
 
     private static string? Param(JsonObject keep)
-        => EntityJson.Str(keep["id"]) is { } id && id.StartsWith(Named, StringComparison.Ordinal) && id.Length > Named.Length ? id[Named.Length..] : null;
+        => Str(keep["id"]) is { } id && id.StartsWith(Named, StringComparison.Ordinal) && id.Length > Named.Length ? id[Named.Length..] : null;
 }

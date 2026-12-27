@@ -93,7 +93,7 @@
               ]
             },
             {
-              "source": "/d/pc-report-summary?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "source": "/d/pc-report-summary",
               "tab": { "key": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-speedometer2", "default": true },
               "tiles": [
                 { "id": "t-total", "value": "total", "label": { "en": "Requests", "fa": "درخواست‌ها" }, "icon": "bi-collection" },
@@ -120,7 +120,8 @@
                   "label": { "en": "Median days to complete", "fa": "میانه‌ی روز تا تکمیل" },
                   "icon": "bi-clock-history"
                 }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "h-chart-trend",
@@ -131,27 +132,29 @@
               "id": "chart-trend",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/pc-report-months?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+                "url": "/d/pc-report-months",
                 "labelField": "month",
                 "series": [{ "field": "created", "name": { "en": "Created", "fa": "ایجاد" } }, { "field": "completed", "name": { "en": "Completed", "fa": "تکمیل" } }],
                 "ariaLabel": { "en": "Requests created and completed by month", "fa": "درخواست‌های ایجادشده و تکمیل‌شده در هر ماه" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
               },
-              "tab": { "key": "summary" }
+              "tab": { "key": "summary" },
+              "filtered": true
             },
             { "id": "h-chart-status", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By status", "fa": "بر اساس وضعیت" }, "level": 6 }] },
             {
               "id": "chart-status",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/pc-report-by-status?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+                "url": "/d/pc-report-by-status",
                 "labelField": "label",
                 "series": [{ "field": "count", "name": { "en": "Requests", "fa": "درخواست‌ها" } }],
                 "kind": "donut",
                 "ariaLabel": { "en": "Requests by status", "fa": "درخواست‌ها بر اساس وضعیت" },
                 "emptyText": { "en": "No data for this period", "fa": "برای این بازه داده‌ای نیست" }
               },
-              "tab": { "key": "summary" }
+              "tab": { "key": "summary" },
+              "filtered": true
             },
             {
               "id": "h-chart-people",
@@ -162,7 +165,7 @@
               "id": "chart-people",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/pc-report-people?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+                "url": "/d/pc-report-people",
                 "labelField": "employeeName",
                 "series": [{ "field": "partNumbersRegistered", "name": { "en": "Part numbers registered", "fa": "پارت‌نامبر ثبت‌شده" } }],
                 "kind": "hbar",
@@ -171,7 +174,8 @@
                 "top": 10,
                 "sort": "-partNumbersRegistered"
               },
-              "tab": { "key": "summary" }
+              "tab": { "key": "summary" },
+              "filtered": true
             },
             {
               "id": "h-chart-equipment",
@@ -182,7 +186,7 @@
               "id": "chart-equipment",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/pc-report-equipment?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+                "url": "/d/pc-report-equipment",
                 "labelField": "tag",
                 "series": [{ "field": "registeredPartNumbers", "name": { "en": "Registered part numbers", "fa": "پارت‌نامبرهای ثبت‌شده" } }],
                 "kind": "hbar",
@@ -191,16 +195,18 @@
                 "top": 10,
                 "sort": "-registeredPartNumbers"
               },
-              "tab": { "key": "summary" }
+              "tab": { "key": "summary" },
+              "filtered": true
             },
             { "id": "h-status", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By status", "fa": "به تفکیک وضعیت" }, "level": 3 }] },
             {
               "id": "by-status",
-              "grid": "/d/pc-report-by-status?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-by-status",
               "tab": { "key": "summary" },
               "settings": { "pageSize": 10, "height": 300 },
               "idField": "key",
-              "columns": [{ "key": "label", "header": { "en": "Status", "fa": "وضعیت" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }]
+              "columns": [{ "key": "label", "header": { "en": "Status", "fa": "وضعیت" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }],
+              "filtered": true
             },
             {
               "id": "h-step",
@@ -209,25 +215,27 @@
             },
             {
               "id": "by-step",
-              "grid": "/d/pc-report-by-step?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-by-step",
               "tab": { "key": "stages" },
               "settings": { "pageSize": 10, "height": 300 },
               "idField": "key",
-              "columns": [{ "key": "label", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }]
+              "columns": [{ "key": "label", "header": { "en": "Step", "fa": "مرحله" }, "width": 240 }, { "key": "count", "width": 100, "type": "number" }],
+              "filtered": true
             },
             { "id": "h-age", "tab": { "key": "stages" }, "blocks": [{ "text": { "en": "Age of open requests", "fa": "سن درخواست‌های باز" }, "level": 3 }] },
             {
               "id": "open-age",
-              "grid": "/d/pc-report-open-age?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-open-age",
               "tab": { "key": "stages" },
               "settings": { "pageSize": 10, "height": 300 },
               "idField": "key",
-              "columns": [{ "key": "label", "header": { "en": "Age", "fa": "سن" }, "width": 200 }, { "key": "count", "width": 100, "type": "number" }]
+              "columns": [{ "key": "label", "header": { "en": "Age", "fa": "سن" }, "width": 200 }, { "key": "count", "width": 100, "type": "number" }],
+              "filtered": true
             },
             { "id": "h-months", "tab": { "key": "summary" }, "blocks": [{ "text": { "en": "By month", "fa": "به تفکیک ماه" }, "level": 3 }] },
             {
               "id": "months",
-              "grid": "/d/pc-report-months?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-months",
               "tab": { "key": "summary" },
               "settings": { "pageSize": 12, "height": 360 },
               "idField": "month",
@@ -235,7 +243,8 @@
                 { "key": "month", "header": { "en": "Month", "fa": "ماه" } },
                 { "field": "created", "width": 100, "type": "number" },
                 { "key": "completed", "header": { "en": "Completed", "fa": "تکمیل" }, "width": 100, "type": "number" }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "h-people",
@@ -244,7 +253,7 @@
             },
             {
               "id": "people",
-              "grid": "/d/pc-report-people?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-people",
               "tab": { "key": "people" },
               "settings": { "pageSize": 15, "height": 420 },
               "idField": "employeeId",
@@ -257,7 +266,8 @@
                 { "key": "cancelled", "header": { "en": "Cancelled", "fa": "لغو" }, "width": 90, "type": "number" },
                 { "key": "partNumbersRegistered", "header": { "en": "Part numbers", "fa": "شماره قطعه" }, "width": 110, "type": "number" },
                 { "key": "total", "header": { "en": "Total", "fa": "جمع" }, "width": 90, "type": "number" }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "h-activity",
@@ -266,7 +276,7 @@
             },
             {
               "id": "activity",
-              "grid": "/d/pc-report-activity?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-activity",
               "tab": { "key": "activity" },
               "settings": { "pageSize": 25, "height": 520 },
               "idField": "requestId",
@@ -281,7 +291,8 @@
                 { "key": "assignedPartNumber", "header": { "en": "Part number", "fa": "شماره قطعه" }, "width": 130 },
                 { "field": "technicalClass", "width": 160 },
                 { "key": "status", "width": 120 }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "h-equipment",
@@ -290,7 +301,7 @@
             },
             {
               "id": "equipment",
-              "grid": "/d/pc-report-equipment?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-equipment",
               "tab": { "key": "equipment" },
               "settings": { "pageSize": 15, "height": 420 },
               "idField": "equipmentKey",
@@ -302,7 +313,8 @@
                 { "key": "registeredPartNumbers", "header": { "en": "Registered parts", "fa": "قطعات ثبت‌شده" }, "width": 120, "type": "number" },
                 { "key": "inProgress", "header": { "en": "In progress", "fa": "در جریان" }, "width": 100, "type": "number" },
                 { "key": "critical", "header": { "en": "Critical", "fa": "بحرانی" }, "width": 90, "type": "number" }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "h-parts",
@@ -311,7 +323,7 @@
             },
             {
               "id": "parts",
-              "grid": "/d/pc-report-parts?f.period={{params.period|url}}&f.from={{params.from|url}}&f.to={{params.to|url}}&f.sectionId={{params.sectionId|url}}&f.requestType={{params.requestType|url}}&f.status={{params.status|url}}&f.employeeId={{params.employeeId|url}}&f.equipmentId={{params.equipmentId|url}}",
+              "grid": "/d/pc-report-parts",
               "tab": { "key": "parts" },
               "settings": { "pageSize": 25, "height": 520 },
               "idField": "requestId",
@@ -326,7 +338,8 @@
                 { "field": "technicalClass", "width": 160 },
                 { "field": "isCritical", "width": 90, "type": "bool" },
                 { "key": "isRegistered", "header": { "en": "Registered", "fa": "ثبت‌شده" }, "width": 100, "type": "bool" }
-              ]
+              ],
+              "filtered": true
             }
           ]
         },
@@ -384,21 +397,7 @@
           { "unpivot": { "columns": ["Draft", "InApproval", "Returned", "OrgResolution", "Completed", "Cancelled"], "name": "key", "value": "count" } },
           { "where": "row.key != 'OrgResolution' or row.count > 0" },
           { "compute": { "label": "row.key", "labelFa": "''" } },
-          {
-            "texts": {
-              "text": {
-                "of": "key",
-                "texts": {
-                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "InApproval": { "en": "In approval", "fa": "در حال تأیید" },
-                  "Returned": { "en": "Returned", "fa": "بازگشتی" },
-                  "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                  "OrgResolution": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" }
-                }
-              }
-            }
-          }
+          { "texts": { "text": { "of": "key", "texts": "part-catalogue.request.status" } } }
         ]
       },
       "pc-report-by-step": {
@@ -939,18 +938,8 @@
                   "RegisterPartNumber": { "en": "Part number registered", "fa": "ثبت شماره قطعه" }
                 }
               },
-              "typeText": { "of": "requestType", "texts": { "Add": { "en": "Add", "fa": "افزودن" }, "Change": { "en": "Change", "fa": "تغییر" } } },
-              "statusText": {
-                "of": "status",
-                "texts": {
-                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "InApproval": { "en": "In approval", "fa": "در حال تأیید" },
-                  "Returned": { "en": "Returned", "fa": "بازگشتی" },
-                  "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                  "OrgResolution": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" }
-                }
-              }
+              "typeText": { "of": "requestType", "texts": "part-catalogue.request.request-type" },
+              "statusText": { "of": "status", "texts": "part-catalogue.request.status" }
             }
           },
           {
@@ -1065,18 +1054,8 @@
           },
           {
             "texts": {
-              "typeText": { "of": "requestType", "texts": { "Add": { "en": "Add", "fa": "افزودن" }, "Change": { "en": "Change", "fa": "تغییر" } } },
-              "statusText": {
-                "of": "status",
-                "texts": {
-                  "Draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "InApproval": { "en": "In approval", "fa": "در حال تأیید" },
-                  "Returned": { "en": "Returned", "fa": "بازگشتی" },
-                  "Completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "Cancelled": { "en": "Cancelled", "fa": "لغوشده" },
-                  "OrgResolution": { "en": "Organization resolution required", "fa": "نیازمند تکمیل ساختار سازمانی" }
-                }
-              },
+              "typeText": { "of": "requestType", "texts": "part-catalogue.request.request-type" },
+              "statusText": { "of": "status", "texts": "part-catalogue.request.status" },
               "criticalText": { "of": "isCritical", "texts": { "true": { "en": "Yes", "fa": "بله" } } },
               "capitalText": { "of": "isCapital", "texts": { "true": { "en": "Yes", "fa": "بله" } } }
             }

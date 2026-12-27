@@ -82,15 +82,15 @@ public static class RecordRanks
     public static RankSpec? Parse(JsonNode? node)
     {
         if (node is not JsonObject o) return null;
-        var scope = (o["scope"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList();
+        var scope = (o["scope"] as JsonArray ?? []).Select(Str).OfType<string>().ToList();
         var targets = (o["scopeTargets"] as JsonObject ?? []).Where(t => t.Value is JsonObject).ToDictionary(t => t.Key, t =>
         {
             var target = (JsonObject)t.Value!;
             TranslatableText? message = null;
             try { message = target["message"] is JsonObject m ? m.Deserialize<TranslatableText>(PemsJson.Options) : null; } catch (JsonException) { }
-            return new RankTarget(target["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, EntityJson.Str(target["same"]), message);
+            return new RankTarget(target["where"] is JsonObject w ? (JsonObject)w.DeepClone() : null, Str(target["same"]), message);
         }, StringComparer.Ordinal);
-        return new RankSpec(scope, EntityJson.Str(o["active"]), o["gate"] is JsonObject g ? (JsonObject)g.DeepClone() : null, targets) { GateName = EntityJson.Str(o["gate"]) };
+        return new RankSpec(scope, Str(o["active"]), o["gate"] is JsonObject g ? (JsonObject)g.DeepClone() : null, targets) { GateName = Str(o["gate"]) };
     }
 
     /// <summary>
@@ -111,16 +111,16 @@ public static class RecordRanks
             else
                 for (var i = 0; i < list.Count; i++)
                 {
-                    var name = EntityJson.Str(list[i]);
+                    var name = Str(list[i]);
                     if (name is null || !fields.Contains(name)) errors.UnknownField($"{at}/scope/{i}", "A scope entry is a field of the model.");
                     else if (scope.Contains(name)) errors.Duplicate($"{at}/scope/{i}", "A scope field is named once.");
                     else scope.Add(name);
                 }
         }
-        if (o["active"] is { } active && (EntityJson.Str(active) is not { } activeName || !fields.Contains(activeName)))
+        if (o["active"] is { } active && (Str(active) is not { } activeName || !fields.Contains(activeName)))
             errors.UnknownField($"{at}/active", "active is the field of the model that tells whether a row is active.");
         // SCRUM-1250 (wave 2, P19): or the name of a row gate of the model (access.gates)
-        if (o["gate"] is { } gate && EntityJson.Str(gate) is not { Length: > 0 } && (gate is not JsonObject g || g.Count != 1 || g["exists"] is not JsonObject))
+        if (o["gate"] is { } gate && Str(gate) is not { Length: > 0 } && (gate is not JsonObject g || g.Count != 1 || g["exists"] is not JsonObject))
             errors.WrongType($"{at}/gate", "gate is { exists: { model, match, user, where } } or the name of a gate of the model.");
 
         if (o["scopeTargets"] is not { } targetsNode) return;
@@ -131,7 +131,7 @@ public static class RecordRanks
             if (!scope.Contains(field)) errors.UnknownField(tat, "A scope target is one of the scope fields.");
             if (value is not JsonObject t) { errors.WrongType(tat, "A scope target is { where, same, message }."); continue; }
             errors.ExpectOnly(t, TargetProperties, tat, "a property of a scope target");
-            if (t["same"] is { } same && (EntityJson.Str(same) is not { } sameName || sameName == field || !scope.Contains(sameName)))
+            if (t["same"] is { } same && (Str(same) is not { } sameName || sameName == field || !scope.Contains(sameName)))
                 errors.UnknownField($"{tat}/same", "same is another scope field, whose value the target row shares with the ranked row.");
             if (t["where"] is { } whereNode)
             {
@@ -301,13 +301,13 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (!Slug.IsValid(EntityJson.Str(parameters?["field"]))) errors.Required("/field", "field is the slug of the rank field (a decimal field with rank).");
+        if (!Slug.IsValid(Str(parameters?["field"]))) errors.Required("/field", "field is the slug of the rank field (a decimal field with rank).");
         return errors;
     }
 
     /// <summary>The rank field of the parameters and its rule, or null when the model has no such rank field (not set up).</summary>
     protected static (RecordField Field, RankSpec Spec)? RankOf(RecordType type, JsonObject p)
-        => type.Fields.FirstOrDefault(f => f.Name == EntityJson.Str(p["field"])) is { Rank: { } spec } field ? (field, spec) : null;
+        => type.Fields.FirstOrDefault(f => f.Name == Str(p["field"])) is { Rank: { } spec } field ? (field, spec) : null;
 
     protected static ActionOutcome Refusal(RankRefusal refusal) => ActionOutcome.Refused(refusal.Message);
 
@@ -448,13 +448,13 @@ public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction
     public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = base.ValidateParameters(parameters).ToList();
-        if (!Slug.IsValid(EntityJson.Str(parameters?["scope"]))) errors.Required("/scope", "scope is the slug of the scope field the row moves in (sprint).");
+        if (!Slug.IsValid(Str(parameters?["scope"]))) errors.Required("/scope", "scope is the slug of the scope field the row moves in (sprint).");
         return errors;
     }
 
     protected override async Task<ActionOutcome> RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject p, ActionInvocation invocation, CancellationToken ct)
     {
-        if (RankOf(type, p) is not { } rank || EntityJson.Str(p["scope"]) is not { } scopeName || !rank.Spec.Scope.Contains(scopeName)
+        if (RankOf(type, p) is not { } rank || Str(p["scope"]) is not { } scopeName || !rank.Spec.Scope.Contains(scopeName)
             || RecordFields.Of(type, scopeName) is not { } scopeField) return ActionOutcome.NotSetUp;
         var (field, spec) = rank;
         if (await VisibleAsync(db, type, invocation, ct) is not { } visible) return type.NotFound();

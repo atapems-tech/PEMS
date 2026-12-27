@@ -25,6 +25,6 @@
       { "slug": "is-local", "type": "bool", "title": { "fa": "داخلی (LOCAL)", "en": "Local" }, "default": false },
       { "slug": "is-wrong", "type": "bool", "title": { "fa": "نادرست", "en": "Wrong" }, "default": false }
     ],
-    "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }
+    "access": { "everyone": ["read", "create"], "derived": "none" }
   }
 }

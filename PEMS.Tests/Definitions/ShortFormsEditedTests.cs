@@ -84,7 +84,7 @@ public sealed class ShortFormsEditedTests(ShippedPackageWorld world) : IClassFix
             Assert.Equal(before.Count - 1, Parts(page.After).Count);
             changed++;
         }
-        Assert.True(changed >= 5, $"{changed} parts");   // it tried what it says
+        Assert.True(changed >= 2, $"{changed} parts");   // the tables of most pages are lists of their models now; two are written in a page
     }
 
     [Fact]

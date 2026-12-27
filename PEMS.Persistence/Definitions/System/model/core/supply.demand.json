@@ -63,7 +63,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "PreProcurement.View" }] },
       "gates": { "decide": { "permission": "PreProcurement.Edit", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } } }
     },

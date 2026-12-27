@@ -36,7 +36,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A crew with the code \"{code}\" already exists.", "fa": "Crew با کد «{code}» قبلاً وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Crew.View" }, { "permission": "Crew.Create" }, { "permission": "Crew.Edit" }] }
     },
     "list": {

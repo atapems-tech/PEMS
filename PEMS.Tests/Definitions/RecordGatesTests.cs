@@ -64,7 +64,7 @@ public sealed class RecordGatesTests
         Assert.Contains("[reporter] IN (SELECT u.[EmployeeId]", sql);
         Assert.Contains("[assigned-by-user] IN (SELECT u.[Id]", sql);
         Assert.Contains(" OR ", sql);
-        Assert.Contains("EXISTS (SELECT 1 FROM [wq].[member] a_m WHERE ", sql);
+        Assert.Contains("EXISTS (SELECT 1 FROM [wq].[member] w_m WHERE ", sql);
         Assert.Contains("a_ae.[IsActive] = 1", sql);
         Assert.Contains("Lead", parameters);
         Assert.Equal(true, parameters[0]);
@@ -110,8 +110,8 @@ public sealed class RecordGatesTests
         var parameters = new List<object?>();
         string Param(object? v) { parameters.Add(v); return "@p" + (parameters.Count - 1); }
         var sql = RecordGates.ValuesSql(Bound("Task.Create"), "create", new Dictionary<string, object?> { ["work-space"] = 7 }, "sara", Param);
-        Assert.StartsWith("EXISTS (SELECT 1 FROM [wq].[member] a_m WHERE ", sql);
-        Assert.Contains("a_m.[work-space] = @p", sql);
+        Assert.StartsWith("EXISTS (SELECT 1 FROM [wq].[member] w_m WHERE ", sql);
+        Assert.Contains("w_m.[work-space] = @p", sql);
         Assert.DoesNotContain("[wq].[item]", sql);   // no row yet: the posted value, not a column of the record
         Assert.Contains(7, parameters);
         Assert.Equal("1 = 0", RecordGates.ValuesSql(Bound("Task.Create"), "create", new Dictionary<string, object?>(), "sara", Param));   // no posted scope

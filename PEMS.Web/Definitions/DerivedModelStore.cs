@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 
 /// <summary>
 /// SCRUM-1258: the runtime read side with the definitions derived from the models (<see cref="ModelDefaults"/>); a stored definition of the same kind and key always wins, and everything else is
-/// <paramref name="inner"/> as it is. The keys, all built from slugs:
+/// <paramref name="stored"/> as it is, a model with the parts it takes from another (<see cref="BorrowedModelParts"/>). The keys, all built from slugs:
 /// <list type="bullet">
 /// <item>page <c>m.x</c>: the list (a module screen <c>m.s</c> when <c>m.s</c> is no model); page <c>m.x._detail</c>: the detail; page <c>m.x.s</c>: the screen <c>s</c> of the model;</item>
 /// <item>form <c>m.x</c>: create and edit; form <c>m.x.s</c> or <c>m.s</c>: a screen with purpose form;</item>
@@ -19,8 +19,10 @@ namespace PEMS.Web.Definitions;
 /// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>. SCRUM-1277: <paramref name="offers"/> holds the index that
 /// <c>OfferedAsync</c> reads (<see cref="OfferCache"/>); null for the one the process shares.
 /// </summary>
-public sealed partial class DerivedModelStore(IDefinitionStore inner, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null, EntityCatalog? catalog = null) : IDefinitionStore
+public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<string, string, string?>? lookup = null, DerivedModelStore.OfferCache? offers = null, EntityCatalog? catalog = null) : IDefinitionStore
 {
+    private readonly IDefinitionStore inner = new BorrowedPartsStore(stored);
+
     private readonly OfferCache _offers = offers ?? OfferCache.Shared;
 
     /// <summary>SCRUM-1302: the entity catalog the options of a lookup to a platform entity are read from (<paramref name="catalog"/>, else the platform's own, <see cref="EntityCatalog.Default"/>).</summary>

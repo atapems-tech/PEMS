@@ -27,17 +27,17 @@
         "type": "choice",
         "title": { "fa": "اقدام", "en": "Action" },
         "choices": [
-          { "slug": "trip", "value": "Trip" },
-          { "slug": "shutdown", "value": "Shutdown" },
-          { "slug": "alarm", "value": "Alarm" },
-          { "slug": "start", "value": "Start" },
-          { "slug": "stop", "value": "Stop" }
+          { "slug": "trip", "value": "Trip", "title": { "en": "Trip", "fa": "تریپ" } },
+          { "slug": "shutdown", "value": "Shutdown", "title": { "en": "Shutdown", "fa": "توقف" } },
+          { "slug": "alarm", "value": "Alarm", "title": { "en": "Alarm", "fa": "آلارم" } },
+          { "slug": "start", "value": "Start", "title": { "en": "Start", "fa": "راه‌اندازی" } },
+          { "slug": "stop", "value": "Stop", "title": { "en": "Stop", "fa": "ایست" } }
         ]
       },
       { "slug": "trip-signal", "title": { "fa": "سیگنال تریپ", "en": "Trip signal" }, "maxLength": 200 },
       { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "instrument-cause-effects": {
         "title": { "en": "Cause and effect", "fa": "علت و معلول" },

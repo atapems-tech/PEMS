@@ -28,7 +28,7 @@
     ],
     "access": {
       "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] },
       "grants": [
         { "permission": "IRN.Create", "fields": ["material-code", "description", "is-stock-item", "is-active"] },

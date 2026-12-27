@@ -34,7 +34,7 @@ public static class DefinitionAdditions
     /// <summary>The names of the entries; null when one has none.</summary>
     private static List<string>? Names(JsonArray list)
     {
-        var names = list.Select(e => e is JsonObject o ? ModelFieldLines.Str(o["slug"]) ?? ModelFieldLines.Str(o["name"]) : null).OfType<string>().ToList();
+        var names = list.Select(e => e is JsonObject o ? Word(o["slug"]) ?? Word(o["name"]) : null).OfType<string>().ToList();
         return names.Count == list.Count ? names : null;
     }
 }

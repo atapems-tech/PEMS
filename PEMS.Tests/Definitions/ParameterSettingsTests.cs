@@ -23,6 +23,30 @@ public sealed class ParameterSettingsTests
     }
 
     [Fact]
+    public void A_required_setting_that_came_after_the_row_was_saved_has_its_default()
+    {
+        var type = ModelRecords.Parse("shop", "settings", """
+            { "singleton": true, "fields": [ { "slug": "days", "type": "number", "required": true, "default": 7, "title": { "fa": "روز", "en": "Days" } }, { "slug": "free", "type": "number", "default": 5, "title": { "fa": "آزاد", "en": "Free" } } ] }
+            """);
+        var row = RecordRules.Filled(type, new Dictionary<string, object?> { ["days"] = null, ["free"] = null });
+        Assert.Equal((7, (object?)null), ((int)row["days"]!, row["free"]));   // a setting that may be empty stays empty
+        var saved = new Dictionary<string, object?> { ["days"] = 3, ["free"] = null };
+        Assert.Same(saved, RecordRules.Filled(type, saved));
+    }
+
+    [Fact]
+    public void A_flow_may_name_a_setting()
+    {
+        const string flow = """
+            { "slug": "order", "model": "order", "statuses": [ { "slug": "open", "initial": true, "title": { "fa": "باز", "en": "Open" } }, { "slug": "sent", "title": { "fa": "ارسال", "en": "Sent" } } ],
+              "transitions": [ { "slug": "send", "from": [ "open" ], "to": "sent", "title": { "fa": "ارسال", "en": "Send" }, "actors": { "roles": [ "Admin" ] },
+                "guards": [ { "when": "record.amount > settings['shop.settings']['most']", "message": { "fa": "زیاد است.", "en": "Too much." } } ] } ] }
+            """;
+        Assert.True(ParameterSettings.Asks(flow));
+        Assert.DoesNotContain(new WorkflowDefinitionKind().Validate(flow, new DefinitionLimits()), e => e.Pointer.Contains("guards"));
+    }
+
+    [Fact]
     public void Every_setting_of_the_parameters_becomes_its_value()
     {
         var given = JsonNode.Parse("""

@@ -12,12 +12,12 @@ public static class RecordListUnique
 {
     public const string Separator = "separator", Against = "against";
 
-    public static bool Is(JsonObject? rule) => EntityJson.Str(rule?[Separator]) is { Length: > 0 };
+    public static bool Is(JsonObject? rule) => Str(rule?[Separator]) is { Length: > 0 };
 
     public static void Check(JsonObject rule, string at, List<DefinitionFieldError> errors)
     {
         if (rule[Separator] is null && rule[Against] is null) return;
-        if (EntityJson.Str(rule[Separator]) is not { Length: 1 } || EntityJson.Names(rule[Against]).Count == 0 || EntityJson.Names(rule["fields"]).Count != 1)
+        if (Str(rule[Separator]) is not { Length: 1 } || EntityJson.Names(rule[Against]).Count == 0 || EntityJson.Names(rule["fields"]).Count != 1)
             errors.Add(new($"{at}/{Separator}", "wrong-fields", "Def_Err_Type", "separator is one character, with against (the fields the entries are compared with), on a rule of exactly one field."));
         RecordFields.CheckNames(EntityJson.Names(rule[Against]), $"{at}/{Against}", errors);
     }
@@ -29,7 +29,7 @@ public static class RecordListUnique
     /// <summary>Whether another row (of those the rule's <c>where</c> names) holds an entry of <paramref name="value"/>.</summary>
     public static async Task<bool> TakenAsync(PEMSDbContext db, RecordType type, JsonObject rule, object? value, int? self, string? userName, CancellationToken ct)
     {
-        var separator = EntityJson.Str(rule[Separator])!;
+        var separator = Str(rule[Separator])!;
         var entries = Entries(value as string, separator);
         if (entries.Count == 0) return false;
         var against = EntityJson.Names(rule[Against]);

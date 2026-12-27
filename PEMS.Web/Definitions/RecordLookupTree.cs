@@ -16,10 +16,10 @@ public static class RecordLookupTree
     /// <summary>The record type and the lookup as <see cref="RecordLookupPaths"/> reads them: the field points to the model the lookup names. Unchanged without a target.</summary>
     public static (RecordType Type, JsonObject Lookup) Over(RecordType type, JsonObject lookup)
     {
-        if (EntityJson.Str(lookup["target"]) is not { } target) return (type, lookup);
+        if (Str(lookup["target"]) is not { } target) return (type, lookup);
         var chained = lookup["from"] is not null;
         if (RecordLookups.SourceOf(type, lookup) is not { Type: "lookup" } source || !chained && !SameRows(source.Target, target))
-            throw new GridQueryException($"The lookup '{EntityJson.Str(lookup["name"])}' is not set up.");
+            throw new GridQueryException($"The lookup '{Str(lookup["name"])}' is not set up.");
         var over = (JsonObject)lookup.DeepClone();
         over.Remove("from");
         over["field"] = source.Name;

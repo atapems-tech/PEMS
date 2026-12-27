@@ -19,7 +19,12 @@ public sealed partial class ParameterSettings(IServiceProvider services)
     /// <summary>The <c>parameters</c> of a definition with its settings and named texts filled in; the same object when it asks none.</summary>
     public async Task<JsonNode?> FilledAsync(JsonNode? parameters, CancellationToken ct)
     {
-        parameters = await WithTextsAsync(await WithStagesAsync(parameters, ct), ct);   // SCRUM-1426, 1427
+        return await WithSettingsAsync(await WithTextsAsync(await WithStagesAsync(parameters, ct), ct), ct);   // SCRUM-1426, 1427
+    }
+
+    /// <summary>The definition with its settings filled in; the same object when it asks none.</summary>
+    public async Task<JsonNode?> WithSettingsAsync(JsonNode? parameters, CancellationToken ct)
+    {
         var asked = Setting().Matches(parameters?.ToJsonString(PemsJson.Options) ?? "").Select(m => m.Groups["model"].Value).ToHashSet(StringComparer.Ordinal);
         if (asked.Count == 0) return parameters;
         var rows = await RecordRules.SettingsAsync(services, services.GetRequiredService<PEMSDbContext>(), asked, ct);
@@ -28,6 +33,9 @@ public sealed partial class ParameterSettings(IServiceProvider services)
 
     /// <summary>The payload as the definition check reads it: a setting is a number there, a named list of texts holds one.</summary>
     public static JsonObject Checked(JsonObject payload) => (JsonObject)WithTexts(Filled(payload, (_, _) => 1), _ => Map([("value", "text", null)]));
+
+    /// <summary>Whether a definition names a setting.</summary>
+    public static bool Asks(string? json) => json is not null && Setting().IsMatch(json);
 
     /// <summary>A copy of <paramref name="node"/> with every setting replaced by its <paramref name="value"/>; one that has none is empty. Pure. (<see cref="PemsJson.Options"/> writes an apostrophe as it is.)</summary>
     public static JsonNode Filled(JsonNode node, Func<string, string, object?> value)

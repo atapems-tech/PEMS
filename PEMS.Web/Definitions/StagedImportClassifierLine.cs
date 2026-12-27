@@ -36,11 +36,23 @@ public static partial class StagedImportClassifier
         public string Normalized(string name, string? text) => StagedImportParser.Normalize(text ?? "", Str(Normalizers?[name]));
     }
 
+    /// <summary>What a message calls a field: its path in the row, and its title in English and in Persian.</summary>
+    private readonly record struct FieldName(string Path, string En, string Fa);
+
+    private static FieldName NameOf(RecordType type, string field) => RecordFields.Of(type, field) is { } known ? new(field, known.Named("en"), known.Named("fa")) : new(field, field, field);
+
+    /// <summary>The name of a field of the numbered child of a group.</summary>
+    private static FieldName NameOf(RecordType type, string field, string group, int number)
+    {
+        var name = NameOf(type, field);
+        return new($"{group}[{number}].{field}", $"{name.En} ({number})", $"{name.Fa} ({number})");
+    }
+
     /// <summary>
     /// The texts of one row or child as values of its record type: a field takes the converted text, a lookup field the row its text finds (<paramref name="pool"/> is the prefix of its candidates),
-    /// or the text the commit creates a row for (<see cref="Creates"/>). <paramref name="label"/> is the name of a field in a message.
+    /// or the text the commit creates a row for (<see cref="Creates"/>). <paramref name="label"/> gives the name of a field in a message: its path, and what a reader of each language sees.
     /// </summary>
-    private sealed class Cells(IReadOnlyList<LookupSpec> lookups, IReadOnlySet<string> lenient, Data data, List<Message> messages, string pool, Func<string, string> label)
+    private sealed class Cells(IReadOnlyList<LookupSpec> lookups, IReadOnlySet<string> lenient, Data data, List<Message> messages, string pool, Func<string, FieldName> label)
     {
         public Dictionary<string, object?> Values { get; } = new(StringComparer.Ordinal);
         public Dictionary<string, string> Creates { get; } = new(StringComparer.Ordinal);
@@ -62,12 +74,12 @@ public static partial class StagedImportClassifier
             {
                 var shown = label(field.Name);
                 if (lenient.Contains(field.Name))
-                    messages.Say(shown, "invalid", Levels.Warning, $"{shown}: invalid value '{text}'; the field is left empty.", $"{shown}: مقدار «{text}» معتبر نیست؛ این فیلد خالی می‌ماند.");
-                else messages.Say(shown, "invalid", Levels.Error, $"{shown}: invalid value '{text}'", $"{shown}: مقدار «{text}» معتبر نیست");
+                    messages.Say(shown.Path, "invalid", Levels.Warning, $"{shown.En}: invalid value '{text}'; the field is left empty.", $"{shown.Fa}: مقدار «{text}» معتبر نیست؛ این فیلد خالی می‌ماند.");
+                else messages.Say(shown.Path, "invalid", Levels.Error, $"{shown.En}: invalid value '{text}'", $"{shown.Fa}: مقدار «{text}» معتبر نیست");
             }
         }
 
-        public void Missing(string name) => messages.Say(label(name), "required", Levels.Error, $"{label(name)}: required", $"{label(name)}: الزامی است");
+        public void Missing(string name) => messages.Say(label(name).Path, "required", Levels.Error, $"{label(name).En}: required", $"{label(name).Fa}: الزامی است");
 
         /// <summary>
         /// SCRUM-1250 (wave 2, E1-a): the lookups by text, in declaration order (a lookup within a parent comes after it). A text matches the pool of its field by the spec's ways in order: one hit is
@@ -87,21 +99,21 @@ public static partial class StagedImportClassifier
             {
                 if (spec.WhenBlank is not { } blank)
                 {
-                    if (spec.WarnBlank) messages.Say(spec.Field, "blank", Levels.Warning, $"{shown}: not given.", $"{shown}: مشخص نشده است.");
+                    if (spec.WarnBlank) messages.Say(spec.Field, "blank", Levels.Warning, $"{shown.En}: not given.", $"{shown.Fa}: مشخص نشده است.");
                     TakeFirst(spec, rows);
                     return;
                 }
                 text = blank;
-                messages.Say(spec.Field, "blank", Levels.Warning, $"{shown}: empty; '{blank}' is used.", $"{shown}: خالی است؛ «{blank}» استفاده می‌شود.");
+                messages.Say(spec.Field, "blank", Levels.Warning, $"{shown.En}: empty; '{blank}' is used.", $"{shown.Fa}: خالی است؛ «{blank}» استفاده می‌شود.");
             }
             var hits = Hits(spec, rows, text);
             if (hits is null) return;
             if (hits.Count == 1) Values[spec.Field] = hits[0].Id;
-            else if (hits.Count > 1) Fail(Outcomes.Ambiguous, spec, "ambiguous", $"{shown}: '{text}' matches more than one row.", $"{shown}: «{text}» با بیش از یک ردیف جور است.");
+            else if (hits.Count > 1) Fail(Outcomes.Ambiguous, spec, "ambiguous", $"{shown.En}: '{text}' matches more than one row.", $"{shown.Fa}: «{text}» با بیش از یک ردیف جور است.");
             else if (TakeFirst(spec, rows) || spec.Ignore) return;   // missing: ignore, the field stays empty without a word (the old matchers answered null)
             else if (spec.Create) Creates[spec.Field] = MultiSpace.Replace(text.Trim(), " ");
-            else if (spec.Soft) messages.Say(spec.Field, "not-found", Levels.Warning, $"{shown}: '{text}' was not found; the field is left empty.", $"{shown}: «{text}» پیدا نشد؛ این فیلد خالی می‌ماند.");
-            else Fail(Outcomes.Unresolved, spec, "not-found", $"{shown}: '{text}' was not found.", $"{shown}: «{text}» پیدا نشد.");
+            else if (spec.Soft) messages.Say(spec.Field, "not-found", Levels.Warning, $"{shown.En}: '{text}' was not found; the field is left empty.", $"{shown.Fa}: «{text}» پیدا نشد؛ این فیلد خالی می‌ماند.");
+            else Fail(Outcomes.Unresolved, spec, "not-found", $"{shown.En}: '{text}' was not found.", $"{shown.Fa}: «{text}» پیدا نشد.");
         }
 
         /// <summary>The rows the text finds by the first way that finds any; null when the parent the lookup depends on is not known (it is reported for the parent).</summary>
@@ -154,7 +166,7 @@ public static partial class StagedImportClassifier
         public Line(Run run, SourceRow source, Piece piece)
         {
             (_run, _source, _piece) = (run, source, piece);
-            _cells = new Cells(run.LookupSpecs, run.Lenient, run.Data, _messages, "", name => name);
+            _cells = new Cells(run.LookupSpecs, run.Lenient, run.Data, _messages, "", name => NameOf(run.Target, name));
             _values = _cells.Values;
         }
 
@@ -373,7 +385,7 @@ public static partial class StagedImportClassifier
             values = texts.ToDictionary(x => x.Key, x => EntityJson.Show(x.Value), StringComparer.Ordinal);
         }
         var before = messages.Count(m => m.Level == Levels.Error);
-        var cells = new Cells(group.Lookups, group.Lenient, data, messages, group.Name + ".", field => $"{group.Name}[{number}].{field}");
+        var cells = new Cells(group.Lookups, group.Lenient, data, messages, group.Name + ".", field => NameOf(type, field, group.Name, number));
         foreach (var (name, text) in values)
             if (RecordFields.Of(type, name) is { } field) cells.Take(field, text ?? "");
         cells.Resolve();

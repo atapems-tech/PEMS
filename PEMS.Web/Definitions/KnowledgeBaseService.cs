@@ -22,8 +22,8 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
     {
         if (await EmbeddingAsync(content) is not { } embedding) return;
         var entry = await context.KnowledgeBaseEntries.FirstOrDefaultAsync(x => x.SourceType == sourceType && x.SourceId == sourceId);
-        if (entry is null) context.KnowledgeBaseEntries.Add(entry = new KnowledgeBaseEntry { SourceType = sourceType, SourceId = sourceId, CreatedDate = DateTime.Now });
-        else entry.UpdatedDate = DateTime.Now;
+        if (entry is null) context.KnowledgeBaseEntries.Add(entry = new KnowledgeBaseEntry { SourceType = sourceType, SourceId = sourceId, CreatedDate = Clock.Now });
+        else entry.UpdatedDate = Clock.Now;
         entry.Content = content;
         entry.EmbeddingJson = JsonSerializer.Serialize(embedding);
         await context.SaveChangesAsync();
@@ -71,7 +71,11 @@ public sealed class KnowledgeBaseService(IServiceProvider services, PEMSDbContex
     {
         if (string.IsNullOrWhiteSpace(text)) return null;
         try { return await model.GenerateEmbeddingAsync(text) is { Length: > 0 } embedding ? embedding : null; }
-        catch (Exception) { return null; }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "The model gave no numbers for a text; it is not searched by meaning.");
+            return null;
+        }
     }
 
     private static float[]? Read(string json)

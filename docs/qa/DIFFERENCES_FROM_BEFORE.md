@@ -655,6 +655,15 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | PL3 | Improvement | Some Persian messages used English words | They are Persian | Storage and emergency access messages |
 | PL4 | Improvement | The largest user export (20,000 rows) was fixed in the program | It is the setting `Users:MaxExportRows`, with the same value | Users, export |
 
+## Short forms of the definitions (SCRUM-1453, 1454, 1462)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| SF1 | Improvement | A failed row of an import named the key of the column, and some reasons stood in one language | It names the title of the field, and every reason is in the language of the reader | Imports from a workbook |
+| SF2 | Improvement | "Now" in a filter was the local time, also for a column that keeps world time, so such a list was hours off | It is the time of the column's own kind | Lists filtered by the present moment |
+| SF3 | Improvement | A side step that failed (a notification, a log line) left no trace | It is written to the log of the program; the user's action goes on as before | Steps that run after a save |
+| SF4 | Improvement | A few edit dialogs showed the number of the record as a field | The number travels hidden | Edit dialogs opened from a list |
+
 ## Non-ERP definitions in their models (SCRUM-1460)
 
 | ID | Kind | Before | Now | Where |
@@ -678,3 +687,7 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 |---|---|---|---|---|
 | ET1 | Improvement | Some statuses, steps and headings of the ERP pages were English words also for a Persian reader (Under Technical Review, Signed, Blocked, Rework, As found and others) | A Persian reader sees the Persian word; the stored values and the English texts are the same. Words that were shown in Persian before keep the same Persian word | Requisitions, purchase orders, contracts, store requisitions, receipts, production batches, NCR, calibration |
 | ET2 | Improvement | Two forms refused a skill or a qualification that exists already with two different sentences | Both say the same sentence | Skills, qualifications |
+| ET3 | Improvement | A new title of a status or a choice, saved in the definition, did not reach the lists that repeated the names by hand | Lists, details and reports show the title of the flow or the field, so one change reaches all of them | Requisitions, purchase orders, contracts, receipts, store requisitions, production orders and batches, strategies, part catalogue report, relationship explorer |
+| ET4 | Improvement | The same status had two Persian words: one in the list, one in its flow (for example a closed receipt, a contract under review) | The word of the list stands everywhere. The part catalogue list takes the words of its report for "In approval" and "Organization resolution required"; the tender report takes those of the contract list; the relationship explorer shows "Under review" for "UnderReview" | The same lists, the steps and the history of a record |
+| ET5 | Improvement | The choices of some fields were English codes in the forms and filters, also for a Persian reader: strategy (type, consequence, task, interval, source, trigger), plan (trigger, meter), alarm, calibration, asset status, risk level, cause and effect, findings of a discipline, attachments of a part request | A Persian reader sees Persian words; a strategy shows the same words as its page in both languages; the stored values are the same | Maintenance strategies and plans, assets, instruments, work orders, part catalogue |
+| ET6 | Improvement | The page Supply dashboard opened empty | It shows its eight figures and two tables (SCRUM-1465) | Procurement, Dashboard |

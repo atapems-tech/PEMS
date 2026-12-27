@@ -27,17 +27,17 @@ public static class RecordLinkTexts
             var column = (JsonObject)list[i]!;
             var at = $"/{Key}/{i}";
             errors.ExpectOnly(column, Properties, at, "a property of a link text");
-            if (EntityJson.Str(column["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name))
+            if (Str(column["name"]) is not { } name || !RecordLookups.ColumnName.IsMatch(name) || fields.Contains(name))
                 errors.WrongType(at + "/name", "name is a new column of the rows (letters and digits, a letter first).");
-            if (EntityJson.Str(column["field"]) is not { } field || !fields.Contains(field))
+            if (Str(column["field"]) is not { } field || !fields.Contains(field))
                 errors.NotExposed(at + "/field", "field is one of the fields of the source: the link-list field whose linked rows are shown.");
-            if (!RecordSql.IsProperty(EntityJson.Str(column["entity"])))
+            if (!RecordSql.IsProperty(Str(column["entity"])))
                 errors.Required(at + "/entity", "A link text names the entity of the linked rows (entity).");
-            if (!RecordSql.IsProperty(EntityJson.Str(column["label"]))) errors.Required(at + "/label", "A link text names the property shown (label).");
+            if (!RecordSql.IsProperty(Str(column["label"]))) errors.Required(at + "/label", "A link text names the property shown (label).");
             foreach (var optional in new[] { "second", "active" })
-                if (column[optional] is { } given && !RecordSql.IsProperty(EntityJson.Str(given)))
+                if (column[optional] is { } given && !RecordSql.IsProperty(Str(given)))
                     errors.WrongType($"{at}/{optional}", $"{optional} names a property of the entity.");
-            if (column["separator"] is { } separator && EntityJson.Str(separator) is not { Length: >= 1 and <= 5 })
+            if (column["separator"] is { } separator && Str(separator) is not { Length: >= 1 and <= 5 })
                 errors.WrongType(at + "/separator", "separator is a text of 1 to 5 characters (\", \" when left out).");
         }
     }
@@ -59,14 +59,14 @@ public static class RecordLinkTexts
                 .Select(t => int.TryParse(t, out var n) ? n : 0).Where(n => n > 0).ToList();
         foreach (var column in list.OfType<JsonObject>())
         {
-            if (EntityJson.Str(column["name"]) is not { } name || EntityJson.Str(column["field"]) is not { } field || EntityJson.Str(column["entity"]) is not { } entity || EntityJson.Str(column["label"]) is not { } label) continue;
-            var second = EntityJson.Str(column["second"]);
-            var active = EntityJson.Str(column["active"]);
+            if (Str(column["name"]) is not { } name || Str(column["field"]) is not { } field || Str(column["entity"]) is not { } entity || Str(column["label"]) is not { } label) continue;
+            var second = Str(column["second"]);
+            var active = Str(column["active"]);
             var linked = rows.Select(row => Ids(row.GetValueOrDefault(field))).ToList();
             var properties = new[] { label, second, active }.OfType<string>().Distinct(StringComparer.Ordinal).ToList();
             var values = await RecordEntityLookups.ValuesAsync(services, entity, properties, linked.SelectMany(x => x).Distinct().ToList(), roles, ct);
             for (var i = 0; i < rows.Count; i++)
-                rows[i][name] = values is null ? "" : Compose(linked[i], values, label, second, active, EntityJson.Str(column["separator"]) ?? ", ");
+                rows[i][name] = values is null ? "" : Compose(linked[i], values, label, second, active, Str(column["separator"]) ?? ", ");
         }
     }
 }

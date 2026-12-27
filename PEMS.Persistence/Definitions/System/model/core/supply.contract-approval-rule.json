@@ -64,11 +64,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] }
-    },
+    "access": { "everyone": ["read", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
     "list": {
       "contract-approval-authority": {
         "title": { "en": "Contract approval authority", "fa": "اختیار تأیید قرارداد" },

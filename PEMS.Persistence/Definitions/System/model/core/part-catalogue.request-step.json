@@ -36,10 +36,6 @@
       { "slug": "activated-date", "type": "datetime", "title": { "fa": "فعال شدن", "en": "Activated" } },
       { "slug": "decided-date", "type": "datetime", "title": { "fa": "تصمیم", "en": "Decided" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] }
-    }
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] } }
   }
 }

@@ -27,7 +27,7 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         RecordFields.CheckKey(parameters, errors);
         OptionInputs.CheckOrder(parameters, errors);   // SCRUM-1009: order, the field that orders the options (for example sortOrder)
         foreach (var k in new[] { "value", "label" })
-            if (parameters?[k] is { } n && !(RecordOptionLabels.IsLabel(EntityJson.Str(n)) && (k == "label" || RecordLookups.Names(EntityJson.Str(n)!).All(RecordSql.IsName))))   // SCRUM-1250 (wave 2, P7)
+            if (parameters?[k] is { } n && !(RecordOptionLabels.IsLabel(Str(n)) && (k == "label" || RecordLookups.Names(Str(n)!).All(RecordSql.IsName))))   // SCRUM-1250 (wave 2, P7)
                 errors.InvalidName("/" + k, $"parameters.{k} is a field name, or a template of field names such as \"{{name}} ({{state}})\".");
         errors.Expect(parameters?["activeOnly"], IsYesNo, "/activeOnly", "activeOnly is true or false.");
         RecordFilter.CheckWhere(parameters, errors);

@@ -180,6 +180,28 @@ public static class StagedImportReader
         }
     }
 
+    /// <summary>
+    /// The lines of the first sheet as texts per column, with their row number, for a list whose columns have a fixed order: <paramref name="skipRows"/> rows, a heading that starts with one of
+    /// the words of <paramref name="heading"/> and the empty lines are left out. Null when there are more than <paramref name="maxRows"/>.
+    /// </summary>
+    public static List<(int Row, string[] Cells)>? Lines(Stream workbookStream, int columns, int skipRows, IReadOnlyList<string> heading, int maxRows)
+    {
+        using var workbook = new XLWorkbook(workbookStream);
+        var sheet = workbook.Worksheets.First();
+        var lines = new List<(int, string[])>();
+        if (sheet.RangeUsed() is not { } used) return lines;
+        var grid = new SheetGrid(sheet);
+        var (start, left) = (used.FirstRow().RowNumber() + skipRows, used.FirstColumn().ColumnNumber());
+        for (var r = start; r <= grid.LastRow; r++)
+        {
+            var cells = Enumerable.Range(left, columns).Select(c => grid.Text(r, c)).ToArray();
+            if (r == start && heading.Contains(cells[0], StringComparer.OrdinalIgnoreCase) || cells.All(c => c.Length == 0)) continue;
+            lines.Add((r, cells));
+            if (lines.Count > maxRows) return null;
+        }
+        return lines;
+    }
+
     /// <summary>What the header row of a sheet says: the text and the normalised header of each column (from 1; "" without a header), the columns of each field and the repeated blocks of each group (E1-a).</summary>
     private sealed record Layout(int HeaderRow, string[] Texts, string[] Headers, Dictionary<string, List<int>> Columns, Dictionary<string, IReadOnlyList<StagedImportGroups.Block>> Blocks);
 
@@ -354,10 +376,14 @@ public static class StagedImportReader
         public string Name => sheet.Name;
         public int LastRow { get; } = sheet.LastRowUsed()?.RowNumber() ?? 0;
         public int LastCol { get; } = sheet.LastColumnUsed()?.ColumnNumber() ?? 0;
-        public string Text(int row, int col) => sheet.Cell(row, col).GetString().Trim();
+        public string Text(int row, int col) => TextOf(sheet.Cell(row, col));
         public DateTime? Date(int row, int col) => sheet.Cell(row, col) is { DataType: XLDataType.DateTime } cell ? cell.GetDateTime() : null;
         public int RowNumber(int row) => row;
     }
+
+    /// <summary>The text of a cell, the same in every language: a whole number without decimals or an exponent (10100), another number with up to nine decimals, else the trimmed text.</summary>
+    private static string TextOf(IXLCell cell)
+        => cell.DataType == XLDataType.Number ? cell.GetDouble().ToString("0.#########", CultureInfo.InvariantCulture) : cell.GetString().Trim();
 
     /// <summary>A CSV file as one sheet; blank lines are dropped by the parser, so a row number counts the non-blank lines (as the old reader did).</summary>
     private sealed class CsvGrid(List<List<string>> lines) : IGrid

@@ -25,15 +25,15 @@ public static class RecordNearest
     public static void Check(JsonObject nearest, string at, IReadOnlySet<string> fields, List<DefinitionFieldError> errors)
     {
         errors.ExpectOnly(nearest, Properties, at, "a property of a nearest column");
-        if (!fields.Contains(EntityJson.Str(nearest["field"]) ?? "")) errors.NotExposed(at + "/field", "field is one of the fields of the rows: the text that is compared.");
-        if (!RecordSql.IsTypeKey(EntityJson.Str(nearest["recordType"])))
+        if (!fields.Contains(Str(nearest["field"]) ?? "")) errors.NotExposed(at + "/field", "field is one of the fields of the rows: the text that is compared.");
+        if (!RecordSql.IsTypeKey(Str(nearest["recordType"])))
             errors.Required(at + "/recordType", "A nearest column names the record type or model it looks in (recordType).");
-        if (!RecordSql.IsName(EntityJson.Str(nearest["code"]))) errors.Required(at + "/code", "A nearest column names the field of the other record that holds its number (code).");
-        if (nearest["list"] is { } list && !RecordSql.IsName(EntityJson.Str(list)))
+        if (!RecordSql.IsName(Str(nearest["code"]))) errors.Required(at + "/code", "A nearest column names the field of the other record that holds its number (code).");
+        if (nearest["list"] is { } list && !RecordSql.IsName(Str(list)))
             errors.WrongType(at + "/list", "list is the field of the other record whose texts are shown.");
         if (nearest["list"] is not null && nearest["everyRow"] is not null)
             errors.Add(new(at + "/everyRow", "not-allowed", "Def_Err_Type", "everyRow gives an id only: a list shows only records the reader may see."));
-        if (nearest["match"] is { } same && (same is not JsonObject { Count: > 0 } map || map.Any(m => !RecordSql.IsName(m.Key) || !fields.Contains(EntityJson.Str(m.Value) ?? ""))))
+        if (nearest["match"] is { } same && (same is not JsonObject { Count: > 0 } map || map.Any(m => !RecordSql.IsName(m.Key) || !fields.Contains(Str(m.Value) ?? ""))))
             errors.WrongType(at + "/match", "match maps a field of the other record to one of the fields of the rows.");
         errors.ExpectWhere(nearest["where"], at + "/where");
         errors.Expect(nearest["everyRow"], IsYesNo, at + "/everyRow", "everyRow is true or false.");
@@ -42,9 +42,9 @@ public static class RecordNearest
     /// <summary>What an entry names that the record types do not have.</summary>
     public static IEnumerable<string> Problems(string at, JsonObject nearest, IReadOnlyDictionary<string, RecordType> types)
     {
-        if (!types.TryGetValue(EntityJson.Str(nearest["recordType"]) ?? "", out var other)) { yield return $"{at}: the record type '{EntityJson.Str(nearest["recordType"])}' does not exist."; yield break; }
-        foreach (var name in (nearest["match"] as JsonObject ?? []).Select(m => m.Key).Append(EntityJson.Str(nearest["code"]) ?? "")
-                     .Concat(nearest["list"] is { } list ? [EntityJson.Str(list) ?? ""] : Array.Empty<string>()).Concat(RecordWhere.FieldNames(nearest["where"] as JsonObject)))
+        if (!types.TryGetValue(Str(nearest["recordType"]) ?? "", out var other)) { yield return $"{at}: the record type '{Str(nearest["recordType"])}' does not exist."; yield break; }
+        foreach (var name in (nearest["match"] as JsonObject ?? []).Select(m => m.Key).Append(Str(nearest["code"]) ?? "")
+                     .Concat(nearest["list"] is { } list ? [Str(list) ?? ""] : Array.Empty<string>()).Concat(RecordWhere.FieldNames(nearest["where"] as JsonObject)))
             if (RecordFields.Of(other, name) is null) yield return $"{at}: '{name}' is not a field of {other.Key}.";
     }
 
@@ -60,15 +60,15 @@ public static class RecordNearest
     {
         foreach (var column in (columns ?? []).OfType<JsonObject>())
         {
-            string name = EntityJson.Str(column["name"])!, field = EntityJson.Str(column["field"])!, code = EntityJson.Str(column["code"])!;
-            var list = EntityJson.Str(column["list"]);
+            string name = Str(column["name"])!, field = Str(column["field"])!, code = Str(column["code"])!;
+            var list = Str(column["list"]);
             foreach (var row in rows) row[name] = null;
-            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(EntityJson.Str(column["recordType"]), ct) is not { } type || RecordFields.Of(type, code) is null || list is not null && RecordFields.Of(type, list) is null)
+            if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(column["recordType"]), ct) is not { } type || RecordFields.Of(type, code) is null || list is not null && RecordFields.Of(type, list) is null)
                 throw new GridQueryException($"The nearest column '{name}' is not set up.");
             if (type.Field(code)?.CanRead(roles) == false || list is not null && type.Field(list)?.CanRead(roles) == false || await RecordAccess.ReaderAsync(services, type, null, roles, ct) is not { } seen) continue;
             var every = On(column["everyRow"]);
             if (!every && !RecordRowAccess.Reaches(seen, roles)) continue;
-            var same = (column["match"] as JsonObject ?? []).Select(m => (Other: m.Key, Own: EntityJson.Str(m.Value)!)).ToList();
+            var same = (column["match"] as JsonObject ?? []).Select(m => (Other: m.Key, Own: Str(m.Value)!)).ToList();
             var groups = rows.Where(r => !string.IsNullOrWhiteSpace(r.GetValueOrDefault(field)?.ToString())).GroupBy(r => string.Join("\u001f", same.Select(s => EntityJson.Show(r.GetValueOrDefault(s.Own)))), StringComparer.Ordinal).ToList();
             if (groups.Count > MaxGroups) throw new GridQueryException($"The nearest column '{name}' is for a short list.");
             foreach (var group in groups)

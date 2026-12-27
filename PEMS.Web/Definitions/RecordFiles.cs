@@ -41,11 +41,11 @@ public static class RecordFiles
     public static IReadOnlyList<DefinitionFieldError> Check(JsonObject field, string at)
     {
         var errors = new List<DefinitionFieldError>();
-        var isFile = EntityJson.Str(field["type"]) == FileType;
+        var isFile = Str(field["type"]) == FileType;
         if (field.ContainsKey("profile"))
         {
             if (!isFile) errors.Add(new(at + "/profile", "not-applicable", "Def_Err_Type", "profile is a property of a file field only."));
-            else if (EntityJson.Str(field["profile"]) is not { } profile || !FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal))
+            else if (Str(field["profile"]) is not { } profile || !FileUploadAction.ProfileNames.Contains(profile, StringComparer.Ordinal))
                 errors.Add(new(at + "/profile", "unknown-profile", "Def_Err_Type", $"profile is one of: {string.Join(", ", FileUploadAction.ProfileNames)}."));
         }
         if (field.ContainsKey("maxFileMb"))
@@ -68,8 +68,8 @@ public static class RecordFiles
     {
         var parameters = new JsonObject
         {
-            ["field"] = EntityJson.Str(field["slug"]),
-            ["profile"] = EntityJson.Str(field["profile"]) ?? DefaultProfile,
+            ["field"] = Str(field["slug"]),
+            ["profile"] = Str(field["profile"]) ?? DefaultProfile,
             ["folder"] = Folder(module, model),
         };
         if (LimitOf(field) is { } mb) parameters["maxFileMb"] = mb;

@@ -108,7 +108,7 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         var running = mine.Where(i => i.Status == "Running").ToList();
         if (running.Count == 0) return;
         var status = flow.Current(row.GetValueOrDefault(_field.Name));
-        await target.AddHistoryAsync(id, new CutoverHistoryRow(null, status, status, null, null, null, DateTime.UtcNow, null, true, "Migrate"), ct);
+        await target.AddHistoryAsync(id, new CutoverHistoryRow(null, status, status, null, null, null, Clock.UtcNow, null, true, "Migrate"), ct);
         if (flow.Status(status) is { Final: false } && !await target.HasTaskAsync(id, ct))
         {
             await target.OpenTaskAsync(id, status!, Utc(running[0].StartDate), null, null, ct);
@@ -136,14 +136,14 @@ public sealed class ModelFlowCutoverRun(PEMSDbContext db, RecordType type, Model
         if (decided is not null) await RowAsync(decided.Slug, first, decided.To, decided.Action ?? "");
         if (!runs) await RowAsync(null, _statuses.GetValueOrDefault(running[0].CurrentStageId ?? 0), legacy.Cancelled!, "Cancel");
         var status = runs ? decided?.To ?? first : legacy.Cancelled!;
-        var task = await target.OpenTaskAsync(id, status, running.Count > 0 ? Utc(running[0].StartDate) : DateTime.UtcNow, null, null, ct);
+        var task = await target.OpenTaskAsync(id, status, running.Count > 0 ? Utc(running[0].StartDate) : Clock.UtcNow, null, null, ct);
         if (status == first) foreach (var vote in votes) await target.AddVoteAsync(task, id, status, vote, ct);
         if (runs) _report.Tasks++;
         foreach (var instance in running) Close(instance, _lines[instance.WorkflowInstanceId].Where(s => s.Status == "Pending").ToList());
         return true;
 
         Task RowAsync(string? step, string? from, string to, string action)
-            => target.AddHistoryAsync(id, new CutoverHistoryRow(step, from, to, null, null, null, DateTime.UtcNow, null, action != "Start", action), ct);
+            => target.AddHistoryAsync(id, new CutoverHistoryRow(step, from, to, null, null, null, Clock.UtcNow, null, action != "Start", action), ct);
     }
 
     /// <summary>Ruling 1: a never-started record whose initial status is responsible starts as record.create starts it, by its creator.</summary>

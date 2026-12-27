@@ -29,7 +29,7 @@
       { "slug": "start-date", "type": "datetime" },
       { "slug": "unit-code", "title": { "en": "Unit code (e.g. 85)", "fa": "کد یونیت" }, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "projects": {
         "title": { "en": "Projects", "fa": "پروژه‌ها" },

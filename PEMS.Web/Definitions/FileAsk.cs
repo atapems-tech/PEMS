@@ -23,7 +23,7 @@ public static class FileAsk
         var (answers, warnings) = (new List<JsonElement>(), new List<string>());
         for (var i = 0; i < pieces.Count; i++)
         {
-            var (found, problem) = await AskAsync(services.GetRequiredService<IOllamaService>(), Prompt((string)ask["prompt"]!, answer, pieces[i], hint), ct);
+            var (found, problem) = await AskAsync(services, Prompt((string)ask["prompt"]!, answer, pieces[i], hint), ct);
             if (found is { } one) answers.Add(one);
             else warnings.Add(FileReading.Say($"Part {i + 1} of {pieces.Count}: ", $"بخش {i + 1} از {pieces.Count}: ") + problem);
         }
@@ -31,16 +31,17 @@ public static class FileAsk
         return read with { UsedOcr = text.UsedOcr, Pieces = pieces.Count, Warnings = [.. warnings, .. read.Warnings] };
     }
 
-    private static async Task<(JsonElement? Answer, string? Problem)> AskAsync(IOllamaService model, string prompt, CancellationToken ct)
+    private static async Task<(JsonElement? Answer, string? Problem)> AskAsync(IServiceProvider services, string prompt, CancellationToken ct)
     {
         try
         {
-            return Json(await model.GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer ? (answer, null)
+            return Json(await services.GetRequiredService<IOllamaService>().GenerateAsync(prompt, new OllamaGenerateOptions { JsonMode = true })) is { } answer ? (answer, null)
                 : (null, FileReading.Say("the answer of the AI could not be read; a larger model may read it.", "پاسخ هوش مصنوعی خوانا نبود؛ شاید مدل بزرگ‌تری لازم باشد."));
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            return (null, FileReading.Say($"the AI engine gave no answer: {ex.Message}", $"موتور هوش مصنوعی پاسخ نداد: {ex.Message}"));
+            services.GetService<ILoggerFactory>()?.CreateLogger(typeof(FileAsk)).LogError(ex, "The AI engine gave no answer for the text of a file.");
+            return (null, FileReading.Say("the AI engine gave no answer.", "موتور هوش مصنوعی پاسخ نداد."));
         }
     }
 

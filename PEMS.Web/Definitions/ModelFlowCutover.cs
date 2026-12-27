@@ -45,11 +45,11 @@ public sealed record CutoverLegacy(IReadOnlyList<string> ObjectTypes, IReadOnlyD
         if (root?["legacy"] is not JsonObject legacy || legacy.ContainsKey("entity")) return null;
         var stages = (legacy["stages"] as JsonObject ?? new JsonObject()).Where(p => Str(p.Value) is not null).ToDictionary(p => p.Key, p => Str(p.Value)!, StringComparer.Ordinal);
         var types = legacy["objectTypes"] as JsonArray ?? [legacy["recordType"]?.DeepClone()];
-        return new(types.Select(EntityJson.Str).OfType<string>().ToList(), stages, Str(legacy["completed"]), Str(legacy["rejected"]), Str(legacy["returned"]),
+        return new(types.Select(Str).OfType<string>().ToList(), stages, Str(legacy["completed"]), Str(legacy["rejected"]), Str(legacy["returned"]),
             Str(legacy["cancelled"]))
         {
             Workflow = Str(legacy["module"]) is { } module && Str(legacy["context"]) is { } context ? (module, context) : null,
-            Permissions = (legacy["permissions"] as JsonArray ?? []).Select(EntityJson.Str).OfType<string>().ToList(),
+            Permissions = (legacy["permissions"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(),
             KeepsStatus = On(legacy["keepsStatus"]),
             Follows = CutoverFollows.Parse(legacy["follows"]),
         };

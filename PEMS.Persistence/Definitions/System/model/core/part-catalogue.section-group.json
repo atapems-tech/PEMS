@@ -31,7 +31,7 @@
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["section", "commodity-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
-    "access": { "everyone": ["read", "create", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
     "list": {
       "pc-admin-section-groups": {
         "title": { "en": "Part Catalogue admin: Section commodity groups", "fa": "مدیریت کاتالوگ قطعه: Section commodity groups" },

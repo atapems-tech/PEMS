@@ -29,7 +29,7 @@ public static class RecordCodeKey
     /// <summary>The condition of one operator on <paramref name="column"/>; <paramref name="param"/> binds a value and gives its name.</summary>
     public static string Condition(string op, string column, JsonNode? typed, Func<object?, string> param)
     {
-        var key = Of(EntityJson.Str(typed));
+        var key = Of(Str(typed));
         if (key.Length == 0 || (op == Has && key.Length < MinHas)) return "1 = 0";
         return op == Equal ? $"{Sql(column)} = {param(key)}" : $"{Sql(column)} LIKE {param(RecordSql.Like(key, true, true))} ESCAPE '\\'";
     }

@@ -43,6 +43,22 @@
  },
  "cases": [
   {
+   "expr": "pick(values.status, 'Final', 'f', 'Draft', 'd', 'x')",
+   "expect": "d"
+  },
+  {
+   "expr": "pick(values.status, 'Final', 'f', 'x')",
+   "expect": "x"
+  },
+  {
+   "expr": "pick(values.status, 'Final', 'f')",
+   "expect": null
+  },
+  {
+   "expr": "pick(values.qty, 3, values.amount, 0)",
+   "expect": 150
+  },
+  {
    "expr": "values.status == 'Draft'",
    "expect": true
   },

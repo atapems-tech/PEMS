@@ -29,7 +29,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "ProcurementPackage.View" }] },
       "gates": { "approve": { "permission": "ProcurementPackage.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
     },

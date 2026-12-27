@@ -40,6 +40,11 @@ internal static class AccessSteps
     public static async Task<int?> UserIdAsync(PEMSDbContext db, string? userName, CancellationToken ct)
         => string.IsNullOrWhiteSpace(userName) ? null : await db.Users.Where(u => u.UserName == userName).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct);
 
+    /// <summary>Writes that an unknown user was refused; a failure to write never becomes an allow.</summary>
+    public static Task UnknownUserAsync(IServiceProvider services, string resource, string action, string? resourceId, string? ipAddress)
+        => SideWork.TryAsync(services.GetService<ILoggerFactory>(), "The audit of an unknown user", () => services.GetRequiredService<IAccessControlService>()
+            .RecordDenialAsync(null, resource, action, resourceId, ipAddress, AccessDecisionReason.DeniedByPolicy, "The signed-in user could not be identified."));
+
     public static string? ResourceId(ActionInvocation invocation) => invocation.Values.GetValueOrDefault(ResourceIdValue) is { } id && !string.IsNullOrWhiteSpace(id) ? id.Trim() : null;
 }
 
@@ -83,8 +88,7 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionH
         if (userId is null)
         {
             if (!strict) return ActionOutcome.Done(null, null, new Dictionary<string, string?>());
-            try { await access.RecordDenialAsync(null, resource, action, resourceId, invocation.IpAddress, AccessDecisionReason.DeniedByPolicy, "The signed-in user could not be identified."); }
-            catch (Exception) { /* a failure to audit never becomes an allow */ }
+            await AccessSteps.UnknownUserAsync(services, resource, action, resourceId, invocation.IpAddress);
             return ActionOutcome.Refused(Refusal(null, true, sod, denied)!);
         }
 
@@ -93,7 +97,11 @@ public sealed class AccessCheckAction(IServiceScopeFactory scopes) : DefinitionH
         {
             decision = await access.AuthorizeAsync(new AccessControlRequest { UserId = userId.Value, ResourceName = resource, ActionName = action, ResourceId = resourceId, IpAddress = invocation.IpAddress });
         }
-        catch (Exception e) when (strict && e is not OperationCanceledException) { decision = null; }
+        catch (Exception fault) when (strict && fault is not OperationCanceledException)
+        {
+            SideWork.Failed(services.GetService<ILoggerFactory>(), fault, "The access decision of a step");
+            decision = null;
+        }
 
         return Refusal(decision, strict, sod, denied) is { } refusal
             ? ActionOutcome.Refused(refusal)
@@ -129,7 +137,7 @@ public sealed class AccessRecordAction(IServiceScopeFactory scopes) : Definition
         if (await AccessSteps.UserIdAsync(db, invocation.UserName, ct) is { } userId)
         {
             db.AuthorizationAuditLogs.Add(Event(userId, Str(invocation.Parameters?["resource"]) ?? "", Str(invocation.Parameters?["action"]) ?? "", resourceId,
-                Str(invocation.Parameters?["reason"]), invocation.IpAddress, DateTime.Now));
+                Str(invocation.Parameters?["reason"]), invocation.IpAddress, Clock.Now));
             await db.SaveChangesAsync(ct);
         }
         return ActionOutcome.Done(null, null, new Dictionary<string, string?>());

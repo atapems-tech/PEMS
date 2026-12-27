@@ -89,7 +89,7 @@ A new or converted definition is merged only when every line holds. Nothing that
 | Models with a `list` section | 40 of 213 | every converted model gets `list`, `form` and `detail` |
 | Flows still in the old stage shape | 32 of 46. Done with SCRUM-1399: 0 | `ShippedApprovalFlowsTests` refuses a new one |
 | Definitions that call module C# | about 1,400 calls | they go to zero, module by module |
-| Kinds kept in C#: shipped data (`RegisteredDefinitions.Data.cs`), components and layouts registered in code | about 2,800 lines | move into module definitions (seed; the menu is there since SCRUM-1387) and component definitions read by the engine |
+| Component templates and layouts the product brings along | 15 files (`PEMS.Application/Definitions/Registered/{kind}/{key}.json`, embedded) | nothing: data since SCRUM-1454; a stored definition of the same key wins |
 | Old `Definitions` table read as a fallback by the store | 1 fallback | removed when no row is read from it |
 
 The order is the module order of the plan. A module is not "partly fixed": all its rows above go to zero in one train.
@@ -203,6 +203,23 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - A new standard text must be the plain name of the thing in both languages. Before one is changed or taken away, the definitions that rely on it get their label back (`tools/unify`).
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
+- **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
+  the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
+- **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
+- **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
+- **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
+  - the section `shared` gives a piece a name, `"shared": { "columns": [ ... ] }`, and `{ "use": "columns" }` stands for it. A piece that is a list goes into the list it is used in;
+  - what stands beside `use` is what differs: an object goes into the object of the piece, any other value takes its place, `null` takes a line away;
+  - `"with": { "word": value }` fills `{word}` in the piece;
+  - `{ "each": [ { "id": "ncrs", "title": {...} } ], "part": { ... } }` in a list is the part once per entry, with `{id}` and `{title}` of the entry;
+  - `"let": { "due": "expression" }` names an expression, read as `let.due` in the object that says it and in all it holds. A later name may use an earlier one.
+  - `shared_pieces.py --blocks 20` lists what stands in several places, `--share <file> <name> <pointer> <pointer>` writes it once and keeps what the container says.
+- **What a model takes from another of its module** (`BorrowedModelParts.cs`, `tools/unify/borrowed_parts.py`): `"access": { "of": "shop.order" }` is the rows, rights, gates and conditions of that model, and what stands
+  beside `of` comes before them; the grants, phases and fixed access stay with each model. `"choices": "shop.order.priority"` is the choices of that field. Use it only where a change of one must change the other.
+  A model that is not there gives no access, and a change that breaks a model which takes the part is refused before it is published.
+- **Pick a value by a word**: `pick(row.kind, 'a', 'First', 'b', 'Second', 'Other')` in place of an `if` in an `if`; without a last value it is null.
+- **A setting always has its value**: a required field with a default gives the default while no row is saved, and where a row was saved before the field came. `settings['shop.settings']['days']` stands in a flow too.
+- **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change.
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out.
 - **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
 - **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
@@ -327,7 +344,7 @@ the platform permission sets.
 | model | `reminders` | `reminders` (SCRUM-1250) |
 | model | `search` | `search` (SCRUM-1250: a model's own search, as a record type's) |
 | model | `index` | `index` (SCRUM-1250 wave 2f: the knowledge-base entry of a record) |
-| model | `everyone`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
+| model | `everyone`, `derived`, `derivedOff` | `access.<same>` (SCRUM-1250, section 12) |
 | model | `gates`, `conditions` | `access.<same>` (SCRUM-1250 wave 2, P19: named row gates) |
 | model | `phaseAccess` | `access.phaseAccess` (SCRUM-1250 ERP round 1: what each phase of a record lets a user do with its parts) |
 | model | `grants`, `fixed` | `access.<same>` (SCRUM-1398: who reads a few fields without the read right; an access that comes with the product) |
@@ -542,6 +559,8 @@ Generic model inputs, so a module whose pages any signed-in user opens today con
 - **`access.everyone`**: `["read", "create", "edit", "steps"]` (any of them, once each). The listed verbs need no permission: the model's read, create and edit permissions are none, the
   derived parts name none, a flow step needs no `m.x.{transition}` (a step with `requirePermission` keeps it). Definition grants (a deny wins), field roles, `rowAccess` and the flow's roles,
   candidates, separation of duties, conditions and guards still decide. Delete is never opened this way (`ModelOpenAccess`).
+- **`access.derived`** says what the engine derives from the model: `"none"`, one verb (`"read"`), or a list of `read`, `create`, `edit`, `delete`, `export`, `toggle`, `transition`. Without it everything is derived.
+  New definitions write this word; `derivedOff` lists the opposite, is still read, and never stands beside it (`tools/unify/derived_words.py`).
 - **`access.derivedOff`**: `["create", "edit", "delete", "export", "toggle"]`. The derived parts offer none of them: no derived delete, export or toggle action (`DELETE /api/m/x/{id}` and
   `GET /api/m/x/export` answer 404), no derived save or form mode (POST or PUT `/api/m/x` is refused), no button on the derived list and detail pages. Stored definitions are not touched
   (`ModelDerivedOff`). **`"transition"`** turns off the derived step action `m.x.transition` (and `POST /api/m/x/{id}/{transition}`) and the step buttons of the derived detail page, so the

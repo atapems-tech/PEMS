@@ -67,7 +67,7 @@ public static class ModelInbox
             {
                 ["record"] = record.ToDictionary(r => r.Key, r => r.Value, StringComparer.Ordinal),
                 ["user"] = user.Root(),
-            }, DateTime.Now);
+            }, Clock.Now);
             return ExpressionCompiler.Compile(condition, SlugWorkflowShape.ConditionRoots).EvaluateCondition(context);
         }
         catch (ExpressionException) { return true; }
@@ -242,7 +242,7 @@ public static class ModelInbox
             var taken = actor is { } taker && flow.Transitions.Any(t => t.Inbox && FlowUser.Whens(t.Deny).Any(FlowUser.NeedsSteps)) ? await FlowUser.StepsAsync(db, type, taker, null, ct) : null;
             var (listed, cut) = await CollectAsync(async page => page == 0 ? first : await RowsAsync(db, type, flow, roleStatuses, mine, selected, roles, userName, page, ct), rows => Items(type, flow, rows, open, actor,
                 (t, record) => Holds(t, record, taken is not null && ModelFlowActors.Employee(record.GetValueOrDefault("id")) is { } id && taken.TryGetValue(id, out var steps) ? conditionUser with { Steps = steps } : conditionUser),
-                title.En, title.Fa, DateTime.Now));
+                title.En, title.Fa, Clock.Now));
             items.AddRange(listed);
             if (cut) services.GetService<ILoggerFactory>()?.CreateLogger(typeof(ModelInbox)).LogWarning("The inbox of {Model} stopped after {Rows} open tasks; older ones are not listed.", type.Key, MaxPages * MaxPerModel);
         }

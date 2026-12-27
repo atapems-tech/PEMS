@@ -26,10 +26,7 @@
       { "slug": "mechanism", "title": { "fa": "سازوکار ارتباط", "en": "Mechanism" }, "maxLength": 400 },
       { "slug": "priority", "type": "number", "min": 1, "max": 5 }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-stakeholder-item": {
         "description": { "fa": "فهرست مورد ذی‌نفع (تعریف صفحه)", "en": "Stakeholder item list (page definition)" },

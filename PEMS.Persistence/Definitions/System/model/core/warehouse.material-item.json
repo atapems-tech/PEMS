@@ -75,7 +75,7 @@
     "rules": { "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] },
       "grants": [
         { "permission": "IRN.Create", "fields": ["material-code", "description", "is-stock-item", "is-active"] },

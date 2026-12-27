@@ -81,11 +81,7 @@
       { "slug": "reviewed-by", "type": "number", "title": { "en": "Reviewed by (user id)", "fa": "بررسی‌کننده (شناسه کاربر)" } },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "file" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "file" }] } },
     "list": {
       "eng-intel-review-classifications": {
         "title": { "en": "AI classification suggestions", "fa": "پیشنهادهای طبقه‌بندی هوشمند" },

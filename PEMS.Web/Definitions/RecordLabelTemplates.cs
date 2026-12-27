@@ -16,8 +16,8 @@ public static class RecordLabelTemplates
 
     /// <summary>The lookup of <paramref name="lookups"/> a filter or sort names, when it shows a template of the looked-up row's own values.</summary>
     public static (JsonObject Lookup, string Field, string Label)? Of(JsonArray? lookups, string name, string culture)
-        => (lookups ?? []).OfType<JsonObject>().FirstOrDefault(l => string.Equals(EntityJson.Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)) is { } found
-           && EntityJson.Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null
+        => (lookups ?? []).OfType<JsonObject>().FirstOrDefault(l => string.Equals(Str(l["name"]), name, StringComparison.OrdinalIgnoreCase)) is { } found
+           && Str(found["field"]) is { } field && !RecordLookupPaths.IsPath(found[RecordLookupPaths.Property]) && found[RecordLookupVia.Property] is null
            && RecordLookups.LabelFor(found["label"], culture) is { Length: > 0 } label && EntityLabel.IsTemplate(label) && RecordLookups.IsLabel(label) && !RecordLookups.Names(label).Any(RecordLookups.IsPath)
             ? (found, field, label) : null;
 
@@ -38,7 +38,7 @@ public static class RecordLabelTemplates
             return $"(SELECT TOP (1) {Text(column.Label, n => "e_s." + table.Columns[n])} FROM {table.Table} e_s WHERE e_s.{table.Key} = {row})";
         }
         if (!RecordSql.IsModel(targetKey) || await services.GetRequiredService<RecordTypeRegistry>().GetAsync(targetKey, ct) is not { } model
-            || await RecordAccess.ReaderAsync(services, model, EntityJson.Str(column.Lookup[RecordAccess.Permission]), roles, ct) is not { RowAccess: null } target
+            || await RecordAccess.ReaderAsync(services, model, Str(column.Lookup[RecordAccess.Permission]), roles, ct) is not { RowAccess: null } target
             || names.Any(n => RecordFields.Of(target, n) is not { IsText: true }) || names.Any(n => target.HiddenFrom(roles).Contains(n))) return null;
         string Value(int i) => "[v" + i.ToString(CultureInfo.InvariantCulture) + "]";
         var read = string.Join(", ", names.Select((n, i) => RecordFields.Shown(target, n, culture) + " AS " + Value(i)));

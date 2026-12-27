@@ -241,7 +241,7 @@ public sealed class KpiPagesShippedTests
         Assert.Equal(("action.steps", "Reliability.Edit"), ((string)save["handler"]!, (string)save["permission"]!));
 
         var access = ShippedDefinitions.ContainerPayload("model", "reliability.kpi-target")["access"]!;
-        Assert.Contains("read", access["derivedOff"]!.AsArray().Select(a => (string)a!));
+        Assert.Contains("read", ModelDerivedOff.Of(access.AsObject()));
         Assert.Equal("none", (string)access["rowAccess"]!["default"]!);
         Assert.Equal(("Reliability.Edit", "Reliability.Edit"), ((string)access["gates"]!["create"]!["permission"]!, (string)access["gates"]!["edit"]!["permission"]!));
     }

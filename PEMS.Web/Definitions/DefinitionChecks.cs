@@ -1,4 +1,6 @@
+global using static PEMS.Application.Definitions.JsonText;
 global using static PEMS.Web.Definitions.DefinitionChecks;
+global using Clock = PEMS.Application.Common.Clock;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
@@ -14,9 +16,6 @@ internal static class DefinitionChecks
 
     /// <summary>The message of a wrong definition in both languages, one text.</summary>
     public static string Both(string en, string fa) => en + " | " + fa;
-
-    /// <summary>The text a node holds; null for a missing node or another kind of value.</summary>
-    public static string? Str(JsonNode? node) => EntityJson.Str(node);
 
     /// <summary>The objects of a list; none for a missing node, and an entry that is no object is left out.</summary>
     public static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
@@ -79,7 +78,7 @@ internal static class DefinitionChecks
 
     public static void OutOfRange(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "range", "Def_Err_Range", message));
 
-    public static void Unknown(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-property", "Def_Err_UnknownProperty", message));
+    public static void Unknown(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(DefinitionFieldError.Unknown(at, message));
 
     public static void NotExposed(this List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "not-exposed", "Def_Err_NotReadable", message));
 

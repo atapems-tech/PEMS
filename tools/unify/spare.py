@@ -21,6 +21,7 @@ import convert as cv
 import model_sections as ms
 import readable as rd
 import shorten
+import shared_pieces
 import step_shapes
 
 STANDARD = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))
@@ -31,10 +32,9 @@ DEFAULTS = {"data-grid": GRID, "button": {"tone": "primary"}, "action-button": {
 
 
 def templates() -> dict[str, dict]:
-    """The defaults the registered components declare for their parameters (RegisteredDefinitions.Data.cs; ComponentDefinitions.Bind takes one for a parameter left out)."""
-    text = (cv.ROOT / "PEMS.Application/Definitions/RegisteredDefinitions.Data.cs").read_text(encoding="utf-8-sig")
-    found = re.findall(r'new\("component", "([\w-]+)", """.*?""", """.*?""",\s*"""\s*\n(.*?)\n\s*"""', text, re.S)
-    return {key: {n: p["default"] for n, p in json.loads(body)["parameters"].items() if "default" in p} for key, body in found}
+    """The defaults the registered components declare for their parameters (Registered/component; ComponentDefinitions.Bind takes one for a parameter left out)."""
+    files = (cv.ROOT / "PEMS.Application/Definitions/Registered/component").glob("*.json")
+    return {f.stem: {n: p["default"] for n, p in json.loads(f.read_text(encoding="utf-8-sig"))["payload"]["parameters"].items() if "default" in p} for f in files}
 
 
 TEMPLATES = templates()
@@ -149,7 +149,7 @@ def lean(served: dict) -> dict:
 
 def meaning(doc: dict) -> str:
     """What a container gives, read lean."""
-    whole = rd.lengthened(step_shapes.whole(doc))
+    whole = rd.lengthened(step_shapes.whole(shared_pieces.whole(doc)))
     tables = {("component", d["key"]): d for d in cv.unpack(whole) if d["kind"] == "component"}   # the lists other containers show
     return ms.norm([sorted((list(at), d) for at, d in lean(served).items()) for served in (rd.given({"x": whole}), ar.served({"x": whole}), tables)])
 

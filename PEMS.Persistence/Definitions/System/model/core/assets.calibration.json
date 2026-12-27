@@ -38,7 +38,11 @@
         "slug": "calibration-type",
         "type": "choice",
         "title": { "fa": "نوع", "en": "Type" },
-        "choices": [{ "slug": "routine", "value": "Routine" }, { "slug": "post-repair", "value": "PostRepair" }, { "slug": "pre-commissioning", "value": "PreCommissioning" }],
+        "choices": [
+          { "slug": "routine", "value": "Routine", "title": { "en": "Routine", "fa": "دوره‌ای" } },
+          { "slug": "post-repair", "value": "PostRepair", "title": { "en": "PostRepair", "fa": "پس از تعمیر" } },
+          { "slug": "pre-commissioning", "value": "PreCommissioning", "title": { "en": "PreCommissioning", "fa": "پیش از راه‌اندازی" } }
+        ],
         "required": true
       },
       { "slug": "standard-reference", "title": { "fa": "مرجع استاندارد", "en": "Standard reference" }, "maxLength": 200 },
@@ -48,7 +52,11 @@
       {
         "slug": "result",
         "type": "choice",
-        "choices": [{ "slug": "pass", "value": "Pass" }, { "slug": "fail", "value": "Fail" }, { "slug": "adjusted", "value": "Adjusted" }],
+        "choices": [
+          { "slug": "pass", "value": "Pass", "title": { "en": "Pass", "fa": "قبول" } },
+          { "slug": "fail", "value": "Fail", "title": { "en": "Fail", "fa": "مردود" } },
+          { "slug": "adjusted", "value": "Adjusted", "title": { "en": "Adjusted", "fa": "تنظیم‌شده" } }
+        ],
         "required": true
       },
       {
@@ -63,7 +71,7 @@
       { "slug": "next-due", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
       { "slug": "remarks", "maxLength": 2000, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "instrument-calibrations": {
         "title": { "en": "Calibration history", "fa": "تاریخچه کالیبراسیون" },

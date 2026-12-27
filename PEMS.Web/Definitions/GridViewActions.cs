@@ -82,7 +82,7 @@ public sealed class GridViewSaveAction(IServiceScopeFactory scopes) : Definition
         {
             if (await db.GridSavedViews.CountAsync(v => v.ViewsKey == viewsKey && v.ScopeKind == parsed.Kind && v.ScopeKey == scopeKey, ct) >= ViewScopes.MaxViewsPerScope)
                 return ActionOutcome.Refused("name", Msg($"At most {ViewScopes.MaxViewsPerScope} views per list.", $"حداکثر {ViewScopes.MaxViewsPerScope} نما برای هر فهرست."));
-            db.GridSavedViews.Add(new GridSavedView { ViewsKey = viewsKey, Name = name, ScopeKind = parsed.Kind, ScopeKey = scopeKey, StateJson = state, CreatedBy = invocation.UserName, CreatedDate = DateTime.UtcNow });
+            db.GridSavedViews.Add(new GridSavedView { ViewsKey = viewsKey, Name = name, ScopeKind = parsed.Kind, ScopeKey = scopeKey, StateJson = state, CreatedBy = invocation.UserName, CreatedDate = Clock.UtcNow });
         }
         else existing.StateJson = state;
         await db.SaveChangesAsync(ct);

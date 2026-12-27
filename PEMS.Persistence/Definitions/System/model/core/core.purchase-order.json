@@ -92,7 +92,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -155,20 +155,7 @@
           "search": ["po-number", "description"],
           "counts": [{ "name": "vdrItems", "recordType": "vdr.item", "parent": "po", "on": "id", "everyRow": true }],
           "lookups": { "project": "project-id.ProjectName", "vendor": "vendor-id.Name", "contract": "contract-id.ContractNo" },
-          "computed": [
-            {
-              "name": "status",
-              "expression": "row.state",
-              "texts": {
-                "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                "approved": { "en": "Approved", "fa": "تاییدشده" },
-                "issued": { "en": "Issued", "fa": "صادرشده" },
-                "closed": { "en": "Closed", "fa": "بسته‌شده" },
-                "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-              }
-            }
-          ],
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "core.purchase-order.state" }],
           "as": { "poId": "id", "poNumber": "po-number" }
         }
       }
@@ -554,6 +541,7 @@
         "columns": 1,
         "title": { "en": "Issue the order", "fa": "صدور سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "issue",
         "save": {
           "permission": "PurchaseOrder.Approve",
           "success": { "en": "The purchase order was issued.", "fa": "سفارش خرید صادر شد." },
@@ -583,8 +571,7 @@
                 "values": { "ok": "'true'" }
               },
               "values": { "state": "step:po.state" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue" } }
+            }
           ]
         },
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
@@ -1017,18 +1004,7 @@
               }
             ],
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
-                  "approved": { "en": "Approved", "fa": "تاییدشده" },
-                  "issued": { "en": "Issued", "fa": "صادرشده" },
-                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
-                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "core.purchase-order.state" },
               { "name": "responsibleNotSet", "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])" },
               {
                 "name": "routeInvalid",

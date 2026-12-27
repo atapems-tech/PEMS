@@ -51,10 +51,7 @@
       },
       { "slug": "sent-on", "type": "date", "title": { "fa": "تاریخ اعلام", "en": "Sent on" } }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-risk-notice": {
         "description": { "fa": "فهرست اعلام برنامه به ریسک (تعریف صفحه)", "en": "Programme risk notice list (page definition)" },

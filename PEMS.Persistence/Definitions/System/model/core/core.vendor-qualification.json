@@ -45,7 +45,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Vendors.View" }] },
       "gates": {
         "record": {

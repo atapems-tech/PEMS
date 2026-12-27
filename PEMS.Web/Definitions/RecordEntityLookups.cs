@@ -115,11 +115,11 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : Definitio
         foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
             if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _)))
                 errors.WrongType("/" + flag, flag + " is true or false.");
-        if (parameters?["firstWithPermission"] is { } right && !(EntityJson.Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }]))
+        if (parameters?["firstWithPermission"] is { } right && !(Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }]))
             errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
         if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace)))
             errors.WrongType("/readers", "readers is a list of role names: any other user gets no options.");
-        if (parameters?["value"] is { } value && EntityJson.Str(value) is not ("id" or "userName"))
+        if (parameters?["value"] is { } value && Str(value) is not ("id" or "userName"))
             errors.WrongType("/value", "value is userName (the default, what a user field stores) or id (what a field with a user id stores).");
     }
 

@@ -79,9 +79,9 @@ public sealed class WorkbookAndImportTests
     [Fact]
     public void The_lines_of_the_first_sheet_are_read_without_headings_and_empty_rows()
     {
-        var lines = RecordImportAction.Lines(Sheet(["The list"], ["Code", "Name"], [10100, " Red "], [null, ""], ["B2", "Blue"]), 2, 1, ["code"], 10)!;
+        var lines = StagedImportReader.Lines(Sheet(["The list"], ["Code", "Name"], [10100, " Red "], [null, ""], ["B2", "Blue"]), 2, 1, ["code"], 10)!;
         Assert.Equal([(3, "10100", "Red"), (5, "B2", "Blue")], lines.Select(l => (l.Row, l.Cells[0], l.Cells[1])));
-        Assert.Null(RecordImportAction.Lines(Sheet(["a"], ["b"], ["c"]), 1, 0, [], 2));   // more than the largest number of rows
+        Assert.Null(StagedImportReader.Lines(Sheet(["a"], ["b"], ["c"]), 1, 0, [], 2));   // more than the largest number of rows
     }
 
     [Fact]

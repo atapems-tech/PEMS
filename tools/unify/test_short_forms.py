@@ -1,0 +1,66 @@
+"""The short forms with a step, the parts that follow the filters and the record line (the same cases as PEMS.Tests/Definitions/ShortFormsTests.cs)."""
+import unittest
+
+import derived_words as dw
+import filtered_parts as fp
+import form_steps as fs
+import model_sections as ms
+
+OWN = "shop.order"
+
+
+def move(**values) -> dict:
+    return {"as": "move", "handler": "workflow.transition", "parameters": {"recordType": OWN}, "values": values}
+
+
+class ShortForms(unittest.TestCase):
+    def test_a_form_that_names_a_step_saves_with_it_and_back(self):
+        for form, step in [
+            ({"step": "reject", "fields": ["id", {"name": "comment", "required": True}]}, move(id="field:id", transition="literal:reject", comment="field:comment")),
+            ({"step": {"take": ["check", "final"], "id": "orderId", "comment": "reason"}, "fields": ["orderId", "reason"]},
+             move(id="field:orderId", transition="literal:check,final", comment="field:reason")),
+            ({"step": "close", "fields": ["id"]}, move(id="field:id", transition="literal:close")),
+        ]:
+            with self.subTest(form=form):
+                whole = fs.whole_form(form, OWN)
+                self.assertEqual({"fields": form["fields"], "save": {"steps": [step]}}, whole)
+                self.assertEqual(form, fs.short_form(whole, OWN))
+
+    def test_the_steps_of_the_save_run_first(self):
+        first = {"as": "a", "handler": "record.update"}
+        form = {"step": "close", "save": {"redirect": "/p/orders", "steps": [first]}, "fields": ["id"]}
+        whole = fs.whole_form(form, OWN)
+        self.assertEqual({"redirect": "/p/orders", "steps": [first, move(id="field:id", transition="literal:close")]}, whole["save"])
+        self.assertEqual(form, fs.short_form(whole, OWN))
+
+    def test_a_step_of_another_shape_stays(self):
+        for step in (move(id="field:id", transition="step:chosen.transition"), move(recordId="field:id", actionType="literal:Approve"), {"as": "a", "handler": "record.update"}):
+            form = {"fields": ["id"], "save": {"steps": [step]}}
+            self.assertIs(form, fs.short_form(form, OWN))
+
+    def test_the_line_id_is_the_record_the_form_works_on(self):
+        lines = ms.Model(OWN, {"payload": {"fields": []}})
+        self.assertTrue(lines.form_line("id")["hidden"])
+        self.assertNotIn("hidden", lines.form_line({"name": "id"}))
+
+    def test_a_part_follows_the_filters_of_its_page_and_back(self):
+        find = {"id": "find", "filters": [{"name": "state"}, {"name": "site"}]}
+        for part, expected in [
+            ({"table": "/d/orders", "filtered": True}, {"table": "/d/orders?f.state={{params.state|url}}&f.site={{params.site|url}}"}),
+            ({"tiles": [], "source": "/d/count", "filtered": ["site"]}, {"tiles": [], "source": "/d/count?f.site={{params.site|url}}"}),
+            ({"table": "/d/orders?f.site=1", "filtered": ["state"]}, {"table": "/d/orders?f.site=1&f.state={{params.state|url}}"}),
+        ]:
+            with self.subTest(part=part):
+                self.assertEqual({"content": [find, expected]}, fp.whole_regions({"content": [find, part]}))
+                self.assertEqual({"payload": {"parts": {"content": [find, part]}}}, fp.short({"payload": {"parts": {"content": [find, expected]}}}))
+
+    def test_one_word_says_what_a_model_derives_and_back(self):
+        for word, off in [("none", dw.VERBS), ("read", dw.VERBS[1:]), (["read", "create", "edit"], ["delete", "export", "toggle", "transition"])]:
+            with self.subTest(word=word):
+                short, whole = ({"payload": {"access": {name: value}}} for name, value in (("derived", word), ("derivedOff", off)))
+                self.assertEqual(whole, dw.whole(short))
+                self.assertEqual(short, dw.short(whole))
+
+
+if __name__ == "__main__":
+    unittest.main()

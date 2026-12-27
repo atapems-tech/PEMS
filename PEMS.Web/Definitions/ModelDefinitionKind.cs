@@ -296,6 +296,7 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         // SCRUM-1425: and those of a number (a level from 1 to 5), each with the number the row holds as its value
         if (type is not (null or "choice" or "text" or "number" or "decimal"))
             errors.WrongType(at + "/choices", Both("choices is for a choice, a text or a number field.", "choices برای فیلد انتخابی، متنی یا عددی است."));
+        if (Str(node) is { } named && RecordSql.IsModel(named[..Math.Max(named.LastIndexOf('.'), 0)])) return;   // the choices of another field (BorrowedModelParts)
         if (node is not JsonArray choices) { errors.WrongType(at + "/choices", "choices is a list."); return; }
         var mapped = (((root["adopt"] as JsonObject)?["columns"] as JsonObject)?[slug ?? ""] as JsonObject)?["values"] is not null;
         var (slugs, values) = (new HashSet<string>(StringComparer.Ordinal), new HashSet<string>(StringComparer.Ordinal));
@@ -353,7 +354,8 @@ public sealed class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefini
         var fields = Objects(root["fields"]).ToList();
         var models = fields.SelectMany(TargetsOf).OfType<string>().Where(target => RecordEntityLookups.EntityName(target) is null).Select(target => new DefinitionRef(Kind, target, "lookup"));
         var lists = fields.Select(f => Str(f["list"])).OfType<string>().Select(list => new DefinitionRef("reference-data", list, "choice"));
-        return models.Concat(lists).Distinct().ToList();
+        var taken = BorrowedModelParts.ModelsOf(root).Select(model => new DefinitionRef(Kind, model, "part"));
+        return models.Concat(lists).Concat(taken).Distinct().ToList();
     }
 
     /// <summary>The target of a lookup or, SCRUM-1302 (A8), the targets of a reference.</summary>

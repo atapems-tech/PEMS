@@ -11,7 +11,11 @@ public sealed class DefinitionLimits
 }
 
 /// <param name="MessageFa">SCRUM-767: the same text in fa, where the check has one (the workbench and the change sets show it); null: only <paramref name="Message"/>.</param>
-public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message, string? MessageFa = null);
+public sealed record DefinitionFieldError(string Pointer, string Code, string MessageKey, string Message, string? MessageFa = null)
+{
+    /// <summary>A property nobody reads stands at <paramref name="pointer"/>.</summary>
+    public static DefinitionFieldError Unknown(string pointer, string message) => new(pointer, "unknown-property", "Def_Err_UnknownProperty", message);
+}
 
 /// <summary>What a registered kind knows about its payload. A kind that is not registered cannot be stored.</summary>
 public interface IDefinitionKind
@@ -167,6 +171,9 @@ public sealed record PublishedDefinition(string Kind, string Key, string AppKey,
 {
     /// <summary>SCRUM-1417: the module the definition belongs to (<see cref="ModuleContents"/>); null when no container holds it.</summary>
     public string? Module { get; init; }
+
+    /// <summary>The payload as it is stored, where <see cref="PayloadJson"/> has the parts written out that it takes from other definitions; null when it takes none.</summary>
+    public string? StoredJson { get; init; }
 }
 
 /// <summary>Read side for the runtime (page host, renderers): the published version only, cached and refreshed by the per-kind stamp.</summary>
