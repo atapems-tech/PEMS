@@ -17,13 +17,13 @@
       }
     },
     "fields": [
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
       {
         "slug": "certification",
         "type": "lookup",
         "title": { "fa": "گواهینامه", "en": "Certification" },
-        "target": "entity:Certification",
-        "targetLabel": "Name",
+        "target": "maintenance.certification",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
@@ -33,11 +33,7 @@
       { "slug": "expiry-date", "type": "date", "title": { "fa": "تاریخ انقضا", "en": "Expiry date" } },
       { "slug": "evidence-document-path", "title": { "fa": "سند مدرک", "en": "Evidence document" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] } },
     "list": {
       "employee-certifications": {
         "title": { "en": "Employee certifications", "fa": "گواهینامه‌های کارمند" },
@@ -59,7 +55,7 @@
           "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },
           "sort": ["-issue-date"],
-          "lookups": { "certificationName": "certification.Name" },
+          "lookups": { "certificationName": "certification.name" },
           "computed": [
             { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
             { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },

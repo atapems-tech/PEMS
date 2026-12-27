@@ -28,6 +28,14 @@
     // ---- choosing
 
     FUNCTIONS['if'] = { min: 3, max: 3, lazy: true, run: function (parts, ev) { return V.truth(ev(parts[0])) ? ev(parts[1]) : ev(parts[2]); } };
+    FUNCTIONS.pick = {   // pick(value, 'a', x, 'b', y, else)
+        min: 3, max: Infinity, lazy: true,
+        run: function (parts, ev) {
+            var value = ev(parts[0]);
+            for (var i = 1; i + 1 < parts.length; i += 2) if (equal(value, ev(parts[i]))) return ev(parts[i + 1]);
+            return i < parts.length ? ev(parts[i]) : null;
+        }
+    };
     FUNCTIONS.coalesce = {
         min: 1, max: Infinity, lazy: true,
         run: function (parts, ev) {

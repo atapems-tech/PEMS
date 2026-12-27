@@ -21,11 +21,11 @@
     },
     "fields": [
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
-      { "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "slug": "employee", "required": true }
+      { "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "slug": "employee", "required": true }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "where": { "employee": "$userEmployee" } }] },
       "gates": { "watch": { "permission": "Task.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
     },

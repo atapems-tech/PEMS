@@ -1084,7 +1084,7 @@
           "equipmentId": "id"
         },
         "where": { "is-active": true, "project": "param:projectId?", "id": "param:equipmentId?" },
-        "lookups": { "disciplineName": "discipline.Name" }
+        "lookups": { "disciplineName": "discipline.name" }
       },
       "relationship-requisition-rows": {
         "title": { "en": "Numbers of the requisitions", "fa": "شماره‌ی درخواست‌های خرید" },

@@ -106,8 +106,8 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal("A plan with this title already exists for this equipment.", (string?)unique["message"]!["en"]);
         var model = ShippedDefinitions.Payload("model", "work.pm-plan");
         var fields = model["fields"]!.AsArray().OfType<JsonObject>().ToDictionary(f => (string)f["slug"]!);
-        Assert.Equal("PM-{field:equipment.TagNumber}-{counter:MaintenancePlan:{field:equipment.TagNumber}:3}", (string?)fields["plan-number"]["numbering"]);
-        Assert.True((bool)fields["job-plan"]["mustExist"]!["where"]!["IsActive"]!);
+        Assert.Equal("PM-{field:equipment.tag-number}-{counter:MaintenancePlan:{field:equipment.tag-number}:3}", (string?)fields["plan-number"]["numbering"]);
+        Assert.True((bool)fields["job-plan"]["mustExist"]!["where"]!["is-active"]!);
         Assert.Equal("The job plan was not found or is inactive.", (string?)fields["job-plan"]["mustExist"]!["message"]!["en"]);
         Assert.Equal("MaintenancePlan.Create", (string?)model["gates"]!["create"]!["permission"]);
     }
@@ -297,8 +297,8 @@ public sealed class PmPlanCreateShippedTests
         // the failure mode and the equipment class are two rows away: the chained lookups read the key an earlier lookup gave
         var lookups = list["lookups"]!.AsArray().OfType<JsonObject>().ToDictionary(l => (string)l["name"]!);
         Assert.Equal(("version-number", "failure-mode"), ((string?)lookups["strategyType"]["columns"]!["strategyVersion"], (string?)lookups["strategyType"]["columns"]!["failureModeId"]));
-        Assert.Equal(("entity:FailureMode", "failureModeId", "Name", "NameFa"), ((string?)lookups["failureModeName"]["target"], (string?)lookups["failureModeName"]["from"], (string?)lookups["failureModeName"]["label"], (string?)lookups["failureModeName"]["columns"]!["failureModeNameFa"]));
-        Assert.Equal(("entity:EquipmentClass", "equipmentClassId", "Name"), ((string?)lookups["equipmentClass"]["target"], (string?)lookups["equipmentClass"]["from"], (string?)lookups["equipmentClass"]["label"]));
+        Assert.Equal(("maintenance.failure-mode", "failureModeId", "name", "name-fa"), ((string?)lookups["failureModeName"]["target"], (string?)lookups["failureModeName"]["from"], (string?)lookups["failureModeName"]["label"], (string?)lookups["failureModeName"]["columns"]!["failureModeNameFa"]));
+        Assert.Equal(("assets.equipment-class", "equipmentClassId", "name"), ((string?)lookups["equipmentClass"]["target"], (string?)lookups["equipmentClass"]["from"], (string?)lookups["equipmentClass"]["label"]));
 
         // every label is read under the right of the page: a planner without MaintenanceStrategy.View, Equipment.View or the master data right sees the list as before
         Assert.All(lookups.Values, l => Assert.True(RecordLookups.UnderGrid(l)));
@@ -338,7 +338,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal((table, entity + "Id"), ((string?)adopt["table"]!["name"], (string?)adopt["table"]!["key"]));
         // the actions of the strategy page change them; nobody adds or removes a row through the model
         Assert.True((bool)adopt["write"]!);
-        Assert.Subset(ShippedDefinitions.Payload("model", "maintenance." + slug)["derivedOff"]!.AsArray().Select(d => (string)d!).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
+        Assert.Subset(ModelDerivedOff.Of(ShippedDefinitions.Payload("model", "maintenance." + slug).AsObject()).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
         Assert.False(type.RowAccessDefaultAll);   // no row for a reader without the right
         Assert.Equal(permission.Split(','), type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
         Assert.DoesNotContain(type.RowAccess!, r => r.Everyone);

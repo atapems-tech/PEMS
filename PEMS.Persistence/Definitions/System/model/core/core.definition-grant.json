@@ -27,7 +27,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"], "owns": ["Definitions", "DefinitionVersions", "DefinitionReferences", "DefinitionStamps"] }
     },
     "form": {

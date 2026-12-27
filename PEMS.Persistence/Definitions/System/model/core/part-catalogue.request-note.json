@@ -27,15 +27,15 @@
         "slug": "author",
         "type": "lookup",
         "title": { "fa": "نویسنده", "en": "Author" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "required": true
       },
       { "slug": "step-key", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 }
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
       "gates": {
         "create": { "anyOf": [{ "on": "request", "gate": "note" }], "message": { "fa": "برای این اقدام مجوز ندارید.", "en": "You are not authorized for this action." } }
@@ -57,7 +57,7 @@
           "fields": ["created-at", "step-key", "text", { "name": "author", "hidden": true }],
           "where": { "request": "param:id" },
           "sort": ["created-at", "id"],
-          "lookups": { "authorName": "author.{FirstName} {LastName}" },
+          "lookups": { "authorName": "author.{first-name} {last-name}" },
           "as": { "createdDate": "created-at", "stepKey": "step-key", "author": "authorName" }
         }
       }

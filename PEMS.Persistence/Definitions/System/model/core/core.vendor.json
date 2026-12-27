@@ -66,8 +66,8 @@
         "slug": "qualification-reviewed-by",
         "type": "lookup",
         "title": { "fa": "بررسی‌کننده", "en": "Reviewed by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       {
@@ -79,7 +79,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Vendors.View" }] },
       "gates": {
         "qualify": {

@@ -21,10 +21,6 @@
       { "slug": "require-isolation", "type": "bool", "title": { "fa": "ایزوله‌سازی تأییدشده لازم است", "en": "Verified isolation is required" } },
       { "slug": "require-gas-test", "type": "bool", "title": { "fa": "تست گاز معتبر لازم است", "en": "A valid gas test is required" } }
     ],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] }
-    }
+    "access": { "everyone": ["read"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] } }
   }
 }

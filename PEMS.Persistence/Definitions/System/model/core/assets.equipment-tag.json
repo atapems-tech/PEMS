@@ -25,7 +25,7 @@
       { "slug": "loop-number", "title": { "en": "Loop number", "fa": "شماره لوپ" } },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" } }
     ],
-    "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "access": { "everyone": ["read", "create"], "derived": "none" },
     "form": {
       "ai-tag-approve": {
         "title": { "en": "Approve tag", "fa": "تأیید تگ" },
@@ -117,7 +117,7 @@
       "fields": ["tag-number", "tag-type", "loop-number", "service", "area"],
       "weights": [1, 0.8, 0.7, 0.6, 0.5],
       "label": "tag-number",
-      "subLabel": ["tag-type", "service", "equipment.TagNumber"],
+      "subLabel": ["tag-type", "service", "equipment.tag-number"],
       "url": ["/p/equipment-passport?id={equipment}"],
       "near": true
     }

@@ -24,10 +24,6 @@
       { "slug": "position", "type": "lookup", "target": "part-catalogue.position", "required": true },
       { "slug": "priority", "type": "number" }
     ],
-    "access": {
-      "everyone": ["read"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] },
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"]
-    }
+    "access": { "everyone": ["read"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" }
   }
 }

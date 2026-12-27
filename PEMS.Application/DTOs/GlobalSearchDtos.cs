@@ -23,7 +23,7 @@ public class GlobalSearchResultItemDto
     // امتیاز تطبیق - برای مرتب‌سازی بر اساس Relevance (Exact > StartsWith > Contains > Fuzzy)
     public int Score { get; set; }
 
-    // SCRUM-1250: the icon of a hit when its record type declares one (search.icon); null = the icon of the group
+    // the icon of a hit when its record type declares one (search.icon); null = the icon of the group
     public string? Icon { get; set; }
 }
 
@@ -44,12 +44,12 @@ public class SearchEntityTypeDto
     public string DisplayName { get; set; } = "";
 }
 
-/// <summary>SCRUM-64: one entity type's results in a search over every provider the user may open.</summary>
+/// <summary>One entity type's results in a search over every provider the user may open.</summary>
 public class GlobalSearchGroupDto
 {
     public string EntityType { get; set; } = "";
 
-    /// <summary>The title and icon the definition of the type gives (SCRUM-1087); null: the text of the type, the common icon.</summary>
+    /// <summary>The title and icon the definition of the type gives; null: the text of the type, the common icon.</summary>
     public string? Title { get; set; }
     public string? Icon { get; set; }
     public int TotalCount { get; set; }

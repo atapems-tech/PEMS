@@ -23,13 +23,20 @@
       { "slug": "work-order", "type": "lookup", "target": "work.work-order" },
       { "slug": "from-status" },
       { "slug": "to-status" },
-      { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "default": "$employee" },
+      {
+        "slug": "changed-by",
+        "type": "lookup",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
+        "labelWith": "model",
+        "default": "$employee"
+      },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
       { "slug": "reason" }
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": { "fromPlan": { "permission": "MaintenancePlan.Edit" } }
     },
@@ -51,7 +58,7 @@
           "fields": ["reason", { "name": "from-status", "hidden": true }, { "name": "to-status", "hidden": true }, "changed-date", { "name": "changed-by", "hidden": true }],
           "where": { "work-order": "param:id" },
           "sort": ["-changed-date"],
-          "lookups": [{ "name": "by", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+          "lookups": [{ "name": "by", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
           "computed": [
             {
               "name": "fromStatus",

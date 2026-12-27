@@ -54,13 +54,13 @@
         "slug": "category",
         "type": "lookup",
         "title": { "fa": "دسته‌بندی", "en": "Category" },
-        "target": "entity:MaterialCategory",
-        "targetLabel": "Name",
+        "target": "warehouse.material-category",
+        "targetLabel": "name",
         "labelWith": "model"
       },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
-      { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Vendor" }, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "manufacturer", "multiline": true },
       { "slug": "manufacturer-part-number", "title": { "fa": "شماره‌ی قطعه‌ی سازنده", "en": "Manufacturer part number" }, "multiline": true },
       { "slug": "specification", "title": { "fa": "مشخصات", "en": "Specification" }, "multiline": true },
@@ -75,7 +75,7 @@
     "rules": { "unique": [{ "fields": ["material-code"], "message": { "en": "This material code is already used.", "fa": "این کد ماده قبلاً استفاده شده است." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaterialItem.View" }] },
       "grants": [
         { "permission": "IRN.Create", "fields": ["material-code", "description", "is-stock-item", "is-active"] },
@@ -182,7 +182,7 @@
           "search": ["material-code", "description"],
           "searchParam": "q",
           "sort": ["material-code"],
-          "lookups": { "categoryName": "category.Name", "disciplineName": "discipline.Name", "uomCode": "uom.Code", "vendorName": "vendor.Name" },
+          "lookups": { "categoryName": "category.name", "disciplineName": "discipline.name", "uomCode": "uom.code", "vendorName": "vendor.name" },
           "counts": [
             {
               "name": "onHandSum",
@@ -535,7 +535,7 @@
               "is-active"
             ],
             "where": { "id": "param:materialItemId" },
-            "lookups": { "categoryName": "category.Name", "disciplineName": "discipline.Name", "uomCode": "uom.Code", "vendorName": "vendor.Name" },
+            "lookups": { "categoryName": "category.name", "disciplineName": "discipline.name", "uomCode": "uom.code", "vendorName": "vendor.name" },
             "as": {
               "materialItemId": "id",
               "materialCode": "material-code",

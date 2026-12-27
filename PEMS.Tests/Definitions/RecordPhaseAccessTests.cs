@@ -33,7 +33,7 @@ public sealed class RecordPhaseAccessTests
             "phases": [
               { "key": "Draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "status": "New", "default": true },
               { "key": "Working", "title": { "fa": "در دست کار", "en": "In work" }, "stage": "In work", "status": "Open" },
-              { "key": "Ready", "title": { "fa": "آماده", "en": "Ready" }, "stageStartsWith": "Ready" },
+              { "key": "Ready", "title": { "fa": "آماده", "en": "Ready" }, "stage": "Ready" },
               { "key": "Checked", "title": { "fa": "بررسی‌شده", "en": "Checked" }, "stage": "Checked" },
               { "key": "Done", "title": { "fa": "پایان‌یافته", "en": "Done" }, "status": "Done", "final": true } ],
             "parts": {
@@ -211,7 +211,8 @@ public sealed class RecordPhaseAccessTests
     [InlineData("New", null, "Draft")]
     [InlineData("Open", null, "Working")]                 // no stage: the status
     [InlineData("New", "In work", "Working")]             // the exact stage is before the status
-    [InlineData("Open", "READY for pickup", "Ready")]     // the text a stage starts with, in any case
+    [InlineData("Open", "Ready", "Ready")]
+    [InlineData("Open", "Ready for pickup", "Working")]   // not the whole stage
     [InlineData("Open", "Checked", "Checked")]
     [InlineData("Open", "checked", "Working")]            // an exact stage is read with its case; then the status
     [InlineData("Done", "In work", "Done")]               // a final status is before the stage
@@ -444,38 +445,33 @@ public sealed class RecordPhaseAccessTests
         Assert.Equal(["required"], step.ValidateParameters(null).Select(e => e.Code));
     }
 
-    // ---- the setting phaseGuard
-
     private sealed class FailingLog : IRecordPhaseAccess
     {
         public List<string> Asked { get; } = [];
-        public Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null)
-        { Asked.Add($"{recordType}|{recordId}|{part}|{action}|{reason}|{recordRef}"); return Task.FromResult(new PhaseDecision(true, "Allowed", new PhaseText("", ""), "Draft", 200)); }
+        public Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null) => throw new NotSupportedException();
         public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null)
-        { Asked.Add($"record {recordId}|{recordRef}|{before}|{after}"); throw new InvalidOperationException("the log is down"); }
+        { Asked.Add($"{recordId}|{recordRef}|{reason}|{before}|{after}"); throw new InvalidOperationException("the log is down"); }
         public Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles) => Task.FromResult<PhasePage?>(null);
     }
 
     [Fact]
-    public async Task The_guard_takes_the_row_and_the_values_before_from_the_answer_and_a_log_that_fails_never_undoes_the_change()
+    public async Task A_log_that_fails_never_undoes_the_change()
     {
+        using var db = Db((1, "New"));
         var phases = new FailingLog();
-        var services = new ServiceCollection().AddSingleton<IRecordPhaseAccess>(phases).BuildServiceProvider();
-        var guard = JsonNode.Parse("""{ "recordType": "desk.ticket", "part": "Lines", "action": "Remove", "recordId": "id", "reason": "why", "audit": "On={on}; At={at:yyyy}", "recordRefFromResult": true, "beforeFromResult": true }""")!.AsObject();
-        var (refusal, plan) = await PhaseGuard.AuthorizeAsync(services, guard, s => s switch { "id" => "4", "why" => "typo", _ => null }, Clerk);
-        Assert.Null(refusal);
-        var arguments = new Dictionary<string, object?> { ["on"] = true, ["at"] = new DateTime(2026, 5, 1) };
-        await PhaseGuard.RecordAsync(services, plan!, Clerk, arguments, (true, "", "Old=1", 12));
-        await PhaseGuard.RecordAsync(services, plan!, Clerk, arguments, 13);
-        Assert.Equal(["desk.ticket|4|Lines|Remove|typo|", "record 4|12|Old=1|On=True; At=2026", "record 4|13||On=True; At=2026"], phases.Asked);
+        var services = new ServiceCollection().AddScoped(_ => db).AddSingleton<IRecordPhaseAccess>(phases).BuildServiceProvider();
+        const string texts = """{ "recordType": "desk.ticket", "part": "Lines", "action": "Remove", "before": "Code={code}", "audit": "Gone={code}" }""";
+        var step = Step(texts, ("recordId", "4"), ("recordRef", "12"), ("reason", "typo"), ("code", "A"));
+        Assert.True((await new PhaseRecordStep(services.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(step, CancellationToken.None)).Ok);
+        Assert.Equal(["4|12|typo|Code=A|Gone=A"], phases.Asked);
     }
 
     [Fact]
-    public async Task Without_the_service_a_guarded_action_is_refused()
+    public async Task Without_the_service_a_guarded_change_is_refused()
     {
-        var guard = JsonNode.Parse("""{ "recordType": "desk.ticket", "part": "Lines", "action": "Edit", "recordId": "field:id" }""")!.AsObject();
-        var (refusal, plan) = await PhaseGuard.AuthorizeAsync(new ServiceCollection().BuildServiceProvider(), guard, _ => "1", Clerk);
-        Assert.Null(plan);
+        var change = JsonNode.Parse("""{ "recordType": "desk.ticket", "part": "Lines", "action": "Edit" }""")!.AsObject();
+        var (refusal, decision) = await PhaseGuard.DecideAsync(new ServiceCollection().BuildServiceProvider(), change, new Dictionary<string, string?> { ["recordId"] = "1" }, Clerk);
+        Assert.Null(decision);
         Assert.Equal(RecordPhaseAccess.NotSetUp.En, refusal!.FormError!.Resolve(new CultureInfo("en")));
     }
 

@@ -107,7 +107,7 @@
         "numbering": "WO-{yyyy}-{counter:WorkOrder:{yyyy}:4}",
         "numberingScheme": { "type": "WorkOrder" }
       },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       {
         "slug": "work-order-type",
         "title": { "fa": "نوع", "en": "Type" },
@@ -134,21 +134,21 @@
       { "slug": "planned-finish", "type": "datetime", "title": { "fa": "پایان برنامه‌ریزی‌شده", "en": "Planned finish" } },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true },
       { "slug": "assigned-to", "title": { "fa": "تخصیص به (متن قدیمی)", "en": "Assigned to (old text)" } },
-      { "slug": "assigned-team", "type": "lookup", "title": { "fa": "تیم", "en": "Team" }, "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "assigned-team", "type": "lookup", "title": { "fa": "تیم", "en": "Team" }, "target": "organization.team", "targetLabel": "name", "labelWith": "model" },
       {
         "slug": "assigned-employee",
         "type": "lookup",
         "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       {
         "slug": "responsible-discipline",
         "type": "lookup",
         "title": { "fa": "دیسیپلین مسئول", "en": "Responsible discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "responsible-organization", "title": { "fa": "سازمان مسئول", "en": "Responsible organization" } },
@@ -157,36 +157,36 @@
         "slug": "originating-discipline",
         "type": "lookup",
         "title": { "fa": "دیسیپلین مبدأ", "en": "Originating discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       {
         "slug": "originating-requested-by",
         "type": "lookup",
         "title": { "fa": "درخواست‌کننده", "en": "Requested by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "source-work-request", "type": "lookup", "title": { "fa": "درخواست کار مبدأ", "en": "Source work request" }, "target": "work.work-request" },
       { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
       { "slug": "failure-effect", "maxLength": 500 },
       { "precision": 9, "slug": "downtime-hours", "type": "decimal", "title": { "fa": "ساعت توقف", "en": "Downtime hours" }, "min": 0 },
-      { "slug": "failure-mode", "type": "lookup", "target": "entity:FailureMode", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode", "targetLabel": "name", "labelWith": "model" },
       { "slug": "failure-mode-code", "title": { "fa": "کد حالت خرابی", "en": "Failure mode code" }, "maxLength": 50 },
       { "slug": "start-date", "type": "datetime", "title": { "en": "Started on", "fa": "تاریخ شروع" } },
       { "slug": "completion-date", "type": "datetime", "title": { "en": "Completed on", "fa": "تاریخ تکمیل" } },
       { "slug": "contractor-name", "title": { "en": "Contractor", "fa": "پیمانکار" }, "maxLength": 200 },
       { "slug": "contractor-cost", "type": "decimal", "title": { "en": "Contractor cost", "fa": "هزینه پیمانکار" } },
-      { "slug": "failure-cause", "type": "lookup", "target": "entity:FailureCause", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "failure-cause", "type": "lookup", "target": "maintenance.failure-cause", "targetLabel": "name", "labelWith": "model" },
       { "slug": "failure-cause-code", "title": { "en": "Failure cause code", "fa": "کد علت خرابی" }, "maxLength": 50 },
       { "slug": "root-cause", "title": { "en": "Root cause", "fa": "ریشه‌ی مشکل" }, "multiline": true },
       { "slug": "maintenance-plan", "type": "lookup", "title": { "en": "Maintenance plan", "fa": "برنامه‌ی نگهداری" }, "target": "work.pm-plan" }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": {
         "create": { "permission": "WorkOrder.Create", "message": { "fa": "شما اختیار ایجاد Work Order را ندارید.", "en": "You do not have Work Order creation authority." } },
@@ -418,9 +418,9 @@
             "planned-finish": { "afterDayStart": "param:date?" }
           },
           "lookups": [
-            { "name": "equipmentText", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "description", "field": "equipment", "label": "Description", "labelAccess": "grid" },
-            { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" }
+            { "name": "equipmentText", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+            { "name": "description", "field": "equipment", "label": "description", "labelAccess": "grid" },
+            { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
           "overlaps": [
             {
@@ -479,10 +479,10 @@
             "$when": [{ "param": "status", "given": false, "where": { "status": { "in": ["Open", "Assigned", "InProgress", "OnHold"] } } }]
           },
           "lookups": [
-            { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "equipmentDescription", "field": "equipment", "label": "Description", "labelAccess": "grid" },
-            { "name": "assignedEmployeeName", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-            { "name": "assignedTeamName", "field": "assigned-team", "label": "Name", "labelAccess": "grid" }
+            { "name": "equipmentTagNumber", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+            { "name": "equipmentDescription", "field": "equipment", "label": "description", "labelAccess": "grid" },
+            { "name": "assignedEmployeeName", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+            { "name": "assignedTeamName", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [{ "name": "overdueCount", "recordType": "work.work-order", "parent": "id", "on": "id", "where": { "due-date": { "lt": "$now" } } }],
           "computed": [
@@ -575,7 +575,7 @@
               "settings": { "view": "calendar", "calendar": "gregorian", "weekStart": 1, "span": "{{params.span}}", "height": 720, "lanes": true },
               "inputs": {
                 "id": "maintenance-calendar-month",
-                "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
+                "url": "/d/maintenance-calendar-items",
                 "fields": {
                   "id": "workOrderId",
                   "title": "title",
@@ -606,7 +606,8 @@
                   { "value": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" } },
                   { "value": "conflict", "label": { "en": "Conflict", "fa": "تداخل" }, "tone": "warning", "dayCount": { "en": "{0} Conflict", "fa": "{0} تداخل" } }
                 ]
-              }
+              },
+              "filtered": true
             },
             {
               "id": "timeline",
@@ -615,7 +616,7 @@
               "settings": { "view": "timeline", "height": 720 },
               "inputs": {
                 "id": "maintenance-calendar-timeline",
-                "url": "/d/maintenance-calendar-items?f.teamId={{params.teamId|url}}&f.employeeId={{params.employeeId|url}}&f.status={{params.status|url}}&f.workOrderType={{params.workOrderType|url}}&f.priority={{params.priority|url}}",
+                "url": "/d/maintenance-calendar-items",
                 "fields": { "id": "workOrderId", "title": "title", "subtitle": "subtitle", "badge": "priority", "date": "plannedStart", "end": "plannedFinish", "flags": "flags" },
                 "texts": {
                   "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
@@ -637,7 +638,8 @@
                   { "value": "overdue", "label": { "en": "Overdue", "fa": "عقب‌افتاده" }, "tone": "danger", "dayCount": { "en": "{0} Overdue", "fa": "{0} عقب‌افتاده" } },
                   { "value": "conflict", "label": { "en": "Conflict", "fa": "تداخل" }, "tone": "warning", "dayCount": { "en": "{0} Conflict", "fa": "{0} تداخل" } }
                 ]
-              }
+              },
+              "filtered": true
             },
             { "id": "h-unscheduled", "blocks": [{ "level": 6, "text": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" } }] },
             { "id": "unscheduled", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact" } }
@@ -669,8 +671,8 @@
             "priority": "param:priority?"
           },
           "lookups": [
-            { "name": "equipmentText", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" }
+            { "name": "equipmentText", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+            { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
           "computed": [{ "name": "criticalFirst", "expression": "row.priority == 'Critical'" }]
         },
@@ -726,9 +728,9 @@
               "priority": "param:priority?"
             },
             "lookups": [
-              { "name": "tag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-              { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" },
-              { "name": "employee", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+              { "name": "tag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+              { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+              { "name": "employee", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }
             ],
             "counts": [
               {
@@ -869,11 +871,11 @@
           ],
           "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?" },
           "sort": ["-created-at"],
-          "search": ["work-order-number", "assigned-to", "equipment.TagNumber"],
+          "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
           "lookups": [
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" },
-            { "name": "employee", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+            { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+            { "name": "employee", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }
           ],
           "as": { "workOrderNumber": "work-order-number", "workOrderType": "work-order-type", "assignedTo": "assigned-to", "createdDate": "created-at" }
         }
@@ -1014,7 +1016,7 @@
             "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" },
             "equipment": { "null": false }
           },
-          "lookups": { "name": "equipment.TagNumber" },
+          "lookups": { "name": "equipment.tag-number" },
           "measures": [{ "name": "number", "fn": "count" }],
           "sort": ["-number"],
           "limit": 10
@@ -1138,25 +1140,25 @@
             {
               "name": "equipmentTag",
               "field": "equipment",
-              "label": "TagNumber",
+              "label": "tag-number",
               "labelAccess": "grid",
-              "columns": { "classId": "EquipmentClassId", "placeId": "FunctionalLocationId", "ownArea": "Area" }
+              "columns": { "classId": "equipment-class", "placeId": "functional-location", "ownArea": "area" }
             },
-            { "name": "equipmentName", "field": "equipment", "label": "Name", "labelAccess": "grid" },
-            { "name": "className", "from": "classId", "target": "entity:EquipmentClass", "label": "Name", "labelAccess": "grid" },
+            { "name": "equipmentName", "field": "equipment", "label": "name", "labelAccess": "grid" },
+            { "name": "className", "from": "classId", "target": "assets.equipment-class", "label": "name", "labelAccess": "grid" },
             {
               "name": "placeName",
               "from": "placeId",
-              "target": "entity:FunctionalLocation",
-              "label": "Name",
+              "target": "assets.functional-location",
+              "label": "name",
               "labelAccess": "grid",
-              "columns": { "placeArea": "Area", "placeUnit": "Unit" }
+              "columns": { "placeArea": "area", "placeUnit": "unit" }
             },
-            { "name": "teamName", "field": "assigned-team", "label": "Name", "labelAccess": "grid" },
-            { "name": "employeeName", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+            { "name": "teamName", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+            { "name": "employeeName", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" },
             { "name": "planNumber", "field": "maintenance-plan", "label": "{plan-number} - {title}", "labelAccess": "grid" },
-            { "name": "originName", "field": "originating-discipline", "label": "Name", "labelAccess": "grid" },
-            { "name": "responsibleName", "field": "responsible-discipline", "label": "Name", "labelAccess": "grid" }
+            { "name": "originName", "field": "originating-discipline", "label": "name", "labelAccess": "grid" },
+            { "name": "responsibleName", "field": "responsible-discipline", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [
             {
@@ -1313,11 +1315,11 @@
             { "name": "assigned-employee", "hidden": true }
           ],
           "sort": ["-created-at"],
-          "search": ["work-order-number", "assigned-to", "equipment.TagNumber"],
+          "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
           "lookups": [
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "team", "field": "assigned-team", "label": "Name", "labelAccess": "grid" },
-            { "name": "employee", "field": "assigned-employee", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+            { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" },
+            { "name": "employee", "field": "assigned-employee", "label": "{first-name} {last-name}", "labelAccess": "grid" }
           ],
           "as": { "workOrderNumber": "work-order-number", "workOrderType": "work-order-type", "assignedTo": "assigned-to", "createdDate": "created-at" },
           "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?", "assigned-employee": "$userEmployee" }
@@ -2837,10 +2839,10 @@
       "type": "WorkOrder",
       "title": { "en": "Work orders", "fa": "دستورهای کار" },
       "icon": "bi-tools",
-      "fields": ["work-order-number", "equipment.TagNumber", "description"],
+      "fields": ["work-order-number", "equipment.tag-number", "description"],
       "weights": [1, 0.8, 0.6],
       "label": "work-order-number",
-      "subLabel": ["equipment.TagNumber", "status", "priority"],
+      "subLabel": ["equipment.tag-number", "status", "priority"],
       "url": "/p/work-order-details?id={id}",
       "near": true
     },
@@ -2925,16 +2927,14 @@
           "where": {
             "is-active": true,
             "equipment-class": {
-              "inTree": {
-                "entity": "EquipmentClass",
-                "parent": "ParentEquipmentClassId",
+              "tree": {
+                "model": "assets.equipment-class",
                 "of": {
                   "recordType": "assets.equipment",
                   "field": "equipment-class",
                   "where": { "exists": { "model": "work.work-order", "match": { "equipment": "id" }, "where": { "id": "param:id" } } },
                   "optional": true
                 },
-                "side": "up",
                 "orEmpty": true
               }
             }

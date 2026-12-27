@@ -48,17 +48,17 @@
         "normalize": ["trim"],
         "numberingScheme": { "type": "PurchaseOrder", "project": "project-id" }
       },
-      { "slug": "project-id", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
+      { "slug": "project-id", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       {
         "slug": "vendor-id",
         "type": "lookup",
         "title": { "en": "Vendor", "fa": "تأمین‌کننده" },
-        "target": "entity:Vendor",
-        "targetLabel": "Name",
+        "target": "core.vendor",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
-      { "slug": "contract-id", "type": "lookup", "target": "entity:Contract", "targetLabel": "ContractNo", "labelWith": "model" },
+      { "slug": "contract-id", "type": "lookup", "target": "supply.contract", "targetLabel": "contract-no", "labelWith": "model" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "maxLength": 1000 },
       { "slug": "value", "type": "decimal", "title": { "en": "Value", "fa": "مبلغ" } },
       { "slug": "currency", "maxLength": 10, "default": "USD" },
@@ -92,7 +92,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -154,7 +154,7 @@
           "sort": ["-created-at", "-id"],
           "search": ["po-number", "description"],
           "counts": [{ "name": "vdrItems", "recordType": "vdr.item", "parent": "po", "on": "id", "everyRow": true }],
-          "lookups": { "project": "project-id.ProjectName", "vendor": "vendor-id.Name", "contract": "contract-id.ContractNo" },
+          "lookups": { "project": "project-id.project-name", "vendor": "vendor-id.name", "contract": "contract-id.contract-no" },
           "computed": [{ "name": "status", "expression": "row.state", "texts": "core.purchase-order.state" }],
           "as": { "poId": "id", "poNumber": "po-number" }
         }
@@ -541,6 +541,7 @@
         "columns": 1,
         "title": { "en": "Issue the order", "fa": "صدور سفارش" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "issue",
         "save": {
           "permission": "PurchaseOrder.Approve",
           "success": { "en": "The purchase order was issued.", "fa": "سفارش خرید صادر شد." },
@@ -570,8 +571,7 @@
                 "values": { "ok": "'true'" }
               },
               "values": { "state": "step:po.state" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue" } }
+            }
           ]
         },
         "fields": [{ "name": "id", "kind": "number", "label": { "en": "Order id", "fa": "شناسه‌ی سفارش" }, "required": true }]
@@ -991,9 +991,9 @@
               { "name": "total", "recordType": "core.po-line", "parent": "order", "measure": "sum", "expr": "row.quantity * row['unit-price']", "everyRow": true }
             ],
             "lookups": [
-              { "name": "project", "field": "project-id", "label": "ProjectName" },
-              { "name": "vendor", "field": "vendor-id", "label": "Name" },
-              { "name": "contract", "field": "contract-id", "label": "ContractNo" },
+              { "name": "project", "field": "project-id", "label": "project-name" },
+              { "name": "vendor", "field": "vendor-id", "label": "name" },
+              { "name": "contract", "field": "contract-id", "label": "contract-no" },
               { "name": "requisition", "field": "requisition-id", "label": "mr-number", "permission": "PurchaseOrder.View" },
               {
                 "name": "ruleRole",
@@ -1068,7 +1068,7 @@
         ],
         "where": { "order": "param:id" },
         "sort": ["line-no", "id"],
-        "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.Code" },
+        "lookups": { "commodityGroup": "commodity-group-id.{code} - {description}", "warehouse": "warehouse-id.code" },
         "computed": [
           { "name": "inCatalogue", "expression": "row['material-item'] != null || row['catalogue-request'] != null" },
           { "name": "lineAmount", "expression": "coalesce(row.quantity, 0) * coalesce(row['unit-price'], 0)" }

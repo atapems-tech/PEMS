@@ -309,7 +309,7 @@ public sealed class ContractOnDefinitionsShippedTests
     private const string Orders = """
         { "model": { "module": "shop", "slug": "order" },
           "fields": [ { "slug": "order-no", "type": "text", "required": true, "numberingScheme": { "type": "Order", "project": "project" } },
-                      { "slug": "project", "type": "lookup", "target": "entity:Project" } ] }
+                      { "slug": "project", "type": "lookup", "target": "core.project" } ] }
         """;
 
     [Theory]

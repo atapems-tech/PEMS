@@ -23,7 +23,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "fmea-analysis", "type": "lookup", "title": { "en": "FMEA analysis", "fa": "تحلیل FMEA" }, "target": "reliability.fmea-analysis", "required": true },
       { "slug": "revision", "type": "number", "default": { "next": { "scope": ["equipment-class"] } } },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
@@ -34,7 +34,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
       "gates": {
         "create": { "permission": "RCMFMEA.Edit" },
@@ -74,21 +74,17 @@
       "rcm-submit": {
         "title": { "en": "Submit the RCM for review", "fa": "ارسال RCM برای بازبینی" },
         "submitLabel": { "en": "Submit the RCM for review", "fa": "ارسال RCM برای بازبینی" },
+        "step": {
+          "take": "submit",
+          "id": "rcmAnalysisId",
+          "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." } }],
+          "permission": "RCMFMEA.Edit"
+        },
         "save": {
           "title": { "en": "Submit RCM for review", "fa": "ارسال RCM برای بازبینی" },
           "permission": "RCMFMEA.Edit",
           "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:rcmAnalysisId",
-              "deny": [{ "when": "row.state != 'draft'", "message": { "en": "This analysis is not in the DRAFT status.", "fa": "این تحلیل در وضعیت DRAFT نیست." } }],
-              "permission": "RCMFMEA.Edit",
-              "values": { "transition": "literal:submit" }
-            }
-          ]
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
         "fields": [
           { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
@@ -98,21 +94,17 @@
       "rcm-approve": {
         "title": { "en": "Approve the RCM", "fa": "تأیید RCM" },
         "submitLabel": { "en": "Approve the RCM", "fa": "تأیید RCM" },
+        "step": {
+          "take": "approve",
+          "id": "rcmAnalysisId",
+          "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." } }],
+          "permission": "RCMFMEA.Approve"
+        },
         "save": {
           "title": { "en": "Approve RCM", "fa": "تأیید RCM" },
           "permission": "RCMFMEA.Approve",
           "success": { "en": "RCM approved.", "fa": "RCM تایید شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:rcmAnalysisId",
-              "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready for approval.", "fa": "این تحلیل آماده‌ی تایید نیست." } }],
-              "permission": "RCMFMEA.Approve",
-              "values": { "transition": "literal:approve" }
-            }
-          ]
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
         "fields": [
           { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },
@@ -122,21 +114,17 @@
       "rcm-reject": {
         "title": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
         "submitLabel": { "en": "Reject the RCM to draft", "fa": "رد RCM به پیش‌نویس" },
+        "step": {
+          "take": "reject",
+          "id": "rcmAnalysisId",
+          "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." } }],
+          "permission": "RCMFMEA.Approve"
+        },
         "save": {
           "title": { "en": "Reject RCM", "fa": "رد RCM" },
           "permission": "RCMFMEA.Approve",
           "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
-          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "id": "field:rcmAnalysisId",
-              "deny": [{ "when": "row.state != 'under-review'", "message": { "en": "This analysis is not ready to be returned.", "fa": "این تحلیل آماده‌ی رد نیست." } }],
-              "permission": "RCMFMEA.Approve",
-              "values": { "transition": "literal:reject" }
-            }
-          ]
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}"
         },
         "fields": [
           { "field": "equipment-class", "kind": "number", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" } },

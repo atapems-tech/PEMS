@@ -28,16 +28,16 @@
         "slug": "material-item",
         "type": "lookup",
         "title": { "en": "Material", "fa": "ماده" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model"
       },
       {
         "slug": "warehouse-id",
         "type": "lookup",
         "title": { "en": "Delivery warehouse", "fa": "انبار تحویل" },
-        "target": "entity:Warehouse",
-        "targetLabel": "Code",
+        "target": "warehouse.warehouse",
+        "targetLabel": "code",
         "labelWith": "model"
       },
       { "slug": "tender", "type": "lookup", "target": "core.tender" },
@@ -46,7 +46,7 @@
     ],
     "access": {
       "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }, { "permission": "IRN.Create" }, { "permission": "PurchaseOrder.View" }] }
     },
     "list": {
@@ -100,7 +100,7 @@
           ],
           "where": { "exists": { "model": "warehouse.irn", "match": { "purchase-order": "order" }, "where": { "id": "param:id" } } },
           "sort": ["line-no", "id"],
-          "lookups": { "material": "material-item.MaterialCode", "warehouse": "warehouse-id.Code", "inspectionPlan": "inspection-plan.itp-number" },
+          "lookups": { "material": "material-item.material-code", "warehouse": "warehouse-id.code", "inspectionPlan": "inspection-plan.itp-number" },
           "counts": [
             {
               "name": "received",
@@ -204,7 +204,7 @@
             { "name": "inspection-plan", "hidden": true }
           ],
           "sort": ["line-no", "id"],
-          "lookups": { "material": "material-item.MaterialCode", "warehouse": "warehouse-id.Code", "inspectionPlan": "inspection-plan.itp-number" },
+          "lookups": { "material": "material-item.material-code", "warehouse": "warehouse-id.code", "inspectionPlan": "inspection-plan.itp-number" },
           "counts": [
             {
               "name": "received",

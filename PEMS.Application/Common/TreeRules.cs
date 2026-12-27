@@ -10,13 +10,15 @@ public enum TreeProblem
 }
 
 /// <summary>
-/// SCRUM-1302 (E1-A7, A11): the shared tree check of a parent field, first the check of the tag tree, for the record engine's <c>tree</c> lookups too.
-/// It walks the parent chain up from the new parent: reaching the node itself, or a node seen before, is a cycle; a chain whose depth plus the moved part's height passes the limit is too deep.
+/// the shared tree check of a parent field, first the check of the tag tree, for the record engine's <c>tree</c> lookups too.
+/// It walks the parent chain up from the new parent: reaching the node itself, or a node seen before, is a cycle; a chain whose depth plus the moved part's
+/// height passes the limit is too deep.
 /// </summary>
 public static class TreeRules
 {
-    /// <summary>The problem of putting <paramref name="id"/> (null while new) under <paramref name="newParent"/>; null when it fits. <paramref name="parentOf"/> gives a node's parent (null for a root
-    /// or a node that is gone). <paramref name="below"/> is the height of the moved part (the node itself = 1).</summary>
+    /// <summary>The problem of putting <paramref name="id"/> (null while new) under <paramref name="newParent"/>; null when it fits.
+    /// <paramref name="parentOf"/> gives a node's parent (null for a root or a node that is gone). <paramref name="below"/> is the height of the moved part
+    /// (the node itself = 1).</summary>
     public static async ValueTask<TreeProblem?> WouldCycleAsync(int? id, int? newParent, Func<int, ValueTask<int?>> parentOf, int maxDepth, int below = 1)
     {
         if (newParent is not int start) return null;
@@ -27,8 +29,9 @@ public static class TreeRules
     }
 
     /// <summary>
-    /// SCRUM-1302 (A11): the height of the subtree under <paramref name="id"/> (the node alone = 1), read one level at a time: <paramref name="childrenOf"/> gives the children of every node of a
-    /// level. A node seen before (a loop in old data) is not counted again; the walk stops once the height passes <paramref name="limit"/> (it answers limit + 1 then).
+    /// the height of the subtree under <paramref name="id"/> (the node alone = 1), read one level at a time: <paramref name="childrenOf"/> gives the children
+    /// of every node of a level. A node seen before (a loop in old data) is not counted again; the walk stops once the height passes <paramref name="limit"/>
+    /// (it answers limit + 1 then).
     /// </summary>
     public static async ValueTask<int> HeightAsync(int id, Func<IReadOnlyList<int>, ValueTask<IReadOnlyList<int>>> childrenOf, int limit)
     {

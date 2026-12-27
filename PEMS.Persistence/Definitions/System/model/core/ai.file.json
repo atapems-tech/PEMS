@@ -78,7 +78,7 @@
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item" },
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter" },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model" },
       { "slug": "file-name", "title": { "en": "File name", "fa": "نام فایل" }, "maxLength": 500, "required": true },
       { "slug": "file-extension", "title": { "en": "Extension", "fa": "پسوند" }, "maxLength": 200 },
       { "slug": "file-path", "title": { "en": "Path", "fa": "مسیر" } },
@@ -88,8 +88,8 @@
         "slug": "uploaded-by",
         "type": "lookup",
         "title": { "en": "Uploaded by", "fa": "بارگذارنده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
       },
@@ -265,7 +265,7 @@
                     "$or": [
                       { "document.discipline": "$userDisciplines" },
                       { "document.discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                     ]
                   }
                 }
@@ -378,7 +378,7 @@
             "fields": ["id", "file-name", "project", "ai-status", "intake-stage", "routed-module", "ai-confidence", "created-at"],
             "where": { "intake-stage": "param:stage?", "$all": [{ "intake-stage": { "null": false } }] },
             "sort": ["-created-at"],
-            "lookups": [{ "name": "projectName", "field": "project", "label": "ProjectName", "labelAccess": "grid" }],
+            "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }],
             "counts": [
               { "name": "predictedCategory", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "category", "everyRow": true },
               { "name": "suggestedModule", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }
@@ -1413,7 +1413,7 @@
             "title": { "en": "File of the intake queue", "fa": "فایل صف دریافت" },
             "fields": ["id", "file-name", "project", "ai-status", "ai-error", "intake-stage", "routed-module"],
             "where": { "$all": [{ "id": "param:id" }, { "intake-stage": { "null": false } }] },
-            "lookups": [{ "name": "projectName", "field": "project", "label": "ProjectName", "labelAccess": "grid" }]
+            "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }]
           },
           "intake-classification": {
             "title": { "en": "Latest AI classification of a file", "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل" },
@@ -1553,7 +1553,7 @@
                   "$or": [
                     { "document.discipline": "$userDisciplines" },
                     { "document.discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               }

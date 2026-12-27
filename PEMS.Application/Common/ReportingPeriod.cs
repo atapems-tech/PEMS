@@ -9,8 +9,9 @@ public enum PeriodType
 }
 
 /// <summary>The one place that computes a reporting period, so no report computes its own week or month.
-/// Left out on purpose: the Jalali calendar (it belongs to the display; no Jalali date text is stored as the truth) and an "operational day" that starts at another hour (no approved business rule).
-/// Day, week and month are plain calendar days of the server's time (00:00 to 23:59:59.999, as DateTime.Now everywhere else).
+/// Left out on purpose: the Jalali calendar (it belongs to the display; no Jalali date text is stored as the truth) and an "operational day" that starts at
+/// another hour (no approved business rule). Day, week and month are plain calendar days of the server's time (00:00 to 23:59:59.999, as Clock.Now everywhere
+/// else).
 /// The start of the week has no default: the caller decides it, a guessed Saturday would be a business rule nobody approved.</summary>
 public static class ReportingPeriod
 {
@@ -28,13 +29,13 @@ public static class ReportingPeriod
         {
             case PeriodType.Day:
             {
-                var day = (anchorOrFrom ?? DateTime.Now).Date;
+                var day = (anchorOrFrom ?? Clock.Now).Date;
                 return new Range(day, day.AddDays(1));
             }
 
             case PeriodType.Month:
             {
-                var anchor = (anchorOrFrom ?? DateTime.Now).Date;
+                var anchor = (anchorOrFrom ?? Clock.Now).Date;
                 var start = new DateTime(anchor.Year, anchor.Month, 1);
                 return new Range(start, start.AddMonths(1));
             }
@@ -46,7 +47,7 @@ public static class ReportingPeriod
                         "شروع هفته (WeekStartDay) هنوز توسط کسب‌وکار تایید نشده - طبق «PEMS Operations Phase 2A» " +
                         "بخش ۱۵/۱۹، این متد هیچ پیش‌فرضی حدس نمی‌زند. مقدار را صریحاً به این متد بدهید.");
 
-                var anchor = (anchorOrFrom ?? DateTime.Now).Date;
+                var anchor = (anchorOrFrom ?? Clock.Now).Date;
                 var diff = ((int)anchor.DayOfWeek - (int)weekStartDay.Value + 7) % 7;
                 var start = anchor.AddDays(-diff);
                 return new Range(start, start.AddDays(7));

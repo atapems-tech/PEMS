@@ -39,10 +39,7 @@
       { "slug": "document", "type": "file", "title": { "fa": "تصویر ضمانت‌نامه", "en": "Scanned copy" } },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
-    "access": {
-      "permissions": { "read": "Supply.View", "create": "Supply.Guarantee", "edit": "Supply.Guarantee", "delete": "Supply.Guarantee" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Guarantee", "edit": "Supply.Guarantee", "delete": "Supply.Guarantee" }, "derived": "read" },
     "list": {
       "page": "/p/supply-guarantees",
       "supply-guarantees": {

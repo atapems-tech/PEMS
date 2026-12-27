@@ -13,7 +13,7 @@
     "storage": {
       "adopt": {
         "table": { "name": "AspNetUsers", "key": "Id" },
-        "same": ["user-name", "full-name", "employee-id"],
+        "same": ["user-name", "full-name"], "columns": { "employee-id": "EmployeeId" },
         "write": false,
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
@@ -21,13 +21,14 @@
     "fields": [
       { "slug": "user-name", "title": { "en": "User name", "fa": "نام کاربری" }, "maxLength": 256 },
       { "slug": "full-name", "title": { "en": "Full name", "fa": "نام کامل" }, "multiline": true, "required": true },
-      { "slug": "employee-id", "type": "number" }
+      { "slug": "employee-id", "type": "lookup", "target": "organization.employee" }
     ],
     "access": {
       "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "fixed": {
         "read": ["SystemAdmin"],
+        "labels": ["user-name", "full-name", "employee-id"],
         "owns": [
           "AspNetUserClaims",
           "AspNetUserLogins",

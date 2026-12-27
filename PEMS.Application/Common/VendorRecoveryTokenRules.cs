@@ -20,7 +20,7 @@ public enum VendorTokenStatus
 public sealed record VendorTokenPayload(int V, string Jti, string Fp, long Iat, long Exp);
 
 /// <summary>
-/// توکن بازیابی امضاشده‌ی فروشنده (SCRUM-356، اختیاری، پیش‌فرض خاموش). قالب: base64url(JSON payload) "." base64url(امضای ECDSA P-256/SHA-256
+/// توکن بازیابی امضاشده‌ی فروشنده (اختیاری، پیش‌فرض خاموش). قالب: base64url(JSON payload) "." base64url(امضای ECDSA P-256/SHA-256
 /// روی بایت‌های همان payload، قالب IEEE P1363). فقط با کلید عمومی فروشنده بررسی می‌شود؛ کلید خصوصی هرگز در محصول نیست.
 /// </summary>
 public static class VendorRecoveryTokenRules

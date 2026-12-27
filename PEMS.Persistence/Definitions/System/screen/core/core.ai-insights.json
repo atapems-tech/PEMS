@@ -242,7 +242,7 @@
         "recordType": "quality.ncr",
         "fields": ["id", "ncr-number", "equipment", { "name": "discipline", "hidden": true }],
         "where": { "is-active": true, "equipment": { "null": false }, "raised-date": { "gte": "$today-180d" } },
-        "lookups": { "tag": "equipment.{TagNumber}", "equipmentName": "equipment.{Name}", "qc": "discipline.{Name}" },
+        "lookups": { "tag": "equipment.{tag-number}", "equipmentName": "equipment.{name}", "qc": "discipline.{name}" },
         "sort": ["id"]
       },
       "ai-insights-ncr-disciplines": {
@@ -270,7 +270,7 @@
         "recordType": "documents.item",
         "fields": ["id", "status", "planned-date", "actual-date", { "name": "discipline", "hidden": true }],
         "where": { "is-active": true, "planned-date": { "null": false } },
-        "lookups": { "disciplineName": "discipline.{Name}" },
+        "lookups": { "disciplineName": "discipline.{name}" },
         "sort": ["id"]
       },
       "ai-insights-planned-vendor-documents": {
@@ -279,7 +279,7 @@
         "recordType": "vdr.item",
         "fields": ["id", "status", "planned-date", "actual-date", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
         "where": { "is-active": true, "planned-date": { "null": false } },
-        "lookups": { "disciplineName": "discipline.{Name}", "vendorName": "vendor.{Name}" },
+        "lookups": { "disciplineName": "discipline.{name}", "vendorName": "vendor.{name}" },
         "sort": ["id"]
       },
       "ai-insights-delayed": {

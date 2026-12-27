@@ -1,0 +1,20 @@
+global using static PEMS.Application.Definitions.JsonText;
+
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Nodes;
+
+namespace PEMS.Application.Definitions;
+
+/// <summary>The text a node of a definition holds.</summary>
+public static class JsonText
+{
+    /// <summary>The text of the node; null for a missing node or another kind of value.</summary>
+    public static string? Str(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var text) ? text : null;
+
+    /// <summary>The value as it is written: the text itself, a number or another kind as JSON; null for a missing node.</summary>
+    [return: NotNullIfNotNull(nameof(node))]
+    public static string? AsText(JsonNode? node) => Str(node) ?? node?.ToJsonString();
+
+    /// <summary>The text of the node when it says something; null for an empty one too.</summary>
+    public static string? Word(JsonNode? node) => Str(node) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
+}

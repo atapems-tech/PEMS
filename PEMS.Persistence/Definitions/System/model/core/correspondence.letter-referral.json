@@ -18,8 +18,8 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
-      { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
+      { "slug": "department", "type": "lookup", "target": "organization.department", "targetLabel": "name", "labelWith": "model" },
       { "slug": "instructions", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due" } },
       {
@@ -37,11 +37,7 @@
       { "slug": "completed-date", "type": "datetime", "title": { "fa": "تاریخ تکمیل", "en": "Completed on" } },
       { "slug": "referral-letter", "type": "number", "title": { "fa": "نامه‌ی ارجاع", "en": "Referral letter" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "letter" }] } },
     "reminders": [
       {
         "name": "referral-overdue",
@@ -81,7 +77,7 @@
         ],
         "where": { "letter": "param:id" },
         "sort": ["-created-at"],
-        "lookups": { "employeeName": "employee.{FirstName} {LastName}", "departmentName": "department.Name" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.name" },
         "computed": [
           { "name": "to", "expression": "if(not isEmpty(row.employeeName), row.employeeName, coalesce(row.departmentName, ''))" },
           { "name": "overdue", "expression": "row.status != 'Completed' and not isEmpty(row['due-date']) and row['due-date'] < now()" },
@@ -97,7 +93,7 @@
         "fields": ["id", "letter", "employee", "department", "instructions", "status", "is-read", "referred-by", "response-note", "created-at", "read-date", "completed-date"],
         "where": { "letter": "param:id" },
         "sort": ["id"],
-        "lookups": { "employeeName": "employee.{FirstName} {LastName}", "departmentName": "department.{Name}" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.{name}" },
         "computed": [
           { "name": "person", "expression": "if(!isEmpty(row.employeeName), row.employeeName, if(!isEmpty(row.departmentName), row.departmentName, '-'))" },
           { "name": "targetIs", "relation": "employee" }

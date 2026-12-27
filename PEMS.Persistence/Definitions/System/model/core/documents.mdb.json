@@ -29,17 +29,17 @@
       }
     },
     "fields": [
-      { "slug": "equipment-id", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
-      { "slug": "vendor-id", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "equipment-id", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
+      { "slug": "vendor-id", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model", "required": true },
       {
         "slug": "po-id",
         "type": "lookup",
         "title": { "fa": "سفارش خرید", "en": "Purchase order" },
-        "target": "entity:PurchaseOrder",
-        "targetLabel": "PoNumber",
+        "target": "core.purchase-order",
+        "targetLabel": "po-number",
         "labelWith": "model"
       },
-      { "slug": "project-id", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
+      { "slug": "project-id", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
       { "slug": "planned-final-issue-date", "type": "date", "title": { "fa": "تاریخ برنامه‌ریزی‌شده‌ی صدور نهایی", "en": "Planned final issue date" } },
       { "slug": "index-submitted-date", "type": "date", "title": { "fa": "تاریخ ارسال فهرست محتوا", "en": "Index of contents submitted" } },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
@@ -48,11 +48,7 @@
       { "slug": "soft-copy-delivered-date", "type": "date", "title": { "fa": "تاریخ تحویل نسخه‌ی نرم", "en": "Soft copy delivered" } },
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] } },
     "list": {
       "mdb": {
         "title": { "en": "Manufacturer data books (MDB)", "fa": "کتاب‌های اطلاعات سازنده (MDB)" },
@@ -114,7 +110,7 @@
           ],
           "where": { "is-active": true, "project-id": "param:projectId?", "vendor-id": "param:vendorId?" },
           "sort": ["-created-at"],
-          "lookups": { "equipment": "equipment-id.TagNumber", "vendor": "vendor-id.Name", "po": "po-id.PoNumber", "project": "project-id.ProjectName" },
+          "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
             {
@@ -205,7 +201,7 @@
             { "name": "project-id", "hidden": true }
           ],
           "where": { "id": "param:id" },
-          "lookups": { "equipment": "equipment-id.TagNumber", "vendor": "vendor-id.Name", "po": "po-id.PoNumber", "project": "project-id.ProjectName" },
+          "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
           "computed": [
             { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
             {
@@ -491,7 +487,7 @@
         "fields": ["id", "part", "title", "notes", "dvd-volume-no", "is-not-applicable", { "name": "document", "hidden": true }, { "name": "created-at", "hidden": true }],
         "where": { "mdb": "param:id", "part": "param:part?" },
         "sort": ["created-at"],
-        "lookups": { "documentNo": "document.DocumentNo" },
+        "lookups": { "documentNo": "document.document-no" },
         "computed": [{ "name": "notApplicable", "expression": "row['is-not-applicable'] == true ? 'x' : null", "texts": { "x": { "fa": "نامرتبط", "en": "Not applicable" } } }],
         "as": { "dvdVolume": "dvd-volume-no" }
       }

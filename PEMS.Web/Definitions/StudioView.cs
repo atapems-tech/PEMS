@@ -7,17 +7,19 @@ using PEMS.Persistence.Services;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1419: one definition as the graphical editor shows it: the draft (otherwise the published version), what was published, and what is wrong with it, read once for a picture or a list of cards.
-/// The addresses come from the data source as templates (<c>/f/some-form?ref={ref}&amp;slug={slug}</c>), so no form, page or definition is named here.
+/// one definition as the graphical editor shows it: the draft (otherwise the published version), what was published, and what is wrong with it, read once for a
+/// picture or a list of cards. The addresses come from the data source as templates (<c>/f/some-form?ref={ref}&amp;slug={slug}</c>), so no form, page or
+/// definition is named here.
 /// </summary>
 public sealed partial class StudioView
 {
     private readonly IReadOnlyList<DefinitionFieldError> _problems;
 
-    private StudioView(string reference, string culture, ServedDefinition served, JsonObject current, JsonObject? published, IReadOnlyList<DefinitionFieldError> problems)
+    private StudioView(string reference, string culture, ServedDefinition served, JsonObject current, JsonObject? published,
+        IReadOnlyList<DefinitionFieldError> problems)
     {
         (Reference, Culture, Served, Current, Published, _problems) = (reference, culture, served, current, published, problems);
-        if (served.Row.Kind == DefinitionSections.Model)   // SCRUM-1443: a field shows the title its name gives; the draft itself is read and saved by the designers
+        if (served.Row.Kind == DefinitionSections.Model)   // a field shows the title its name gives; the draft itself is read and saved by the designers
             foreach (var shown in new[] { current, published }) StandardTexts.WriteOut(shown?["fields"]);
         Changes = DefinitionChanges.Of(published, current, culture);
     }
@@ -38,7 +40,8 @@ public sealed partial class StudioView
     {
         if (await DefinitionEditorProblems.FindAsync(services, reference, ct) is not { } found || found.Version.Root is not { } current) return null;
         var published = await ServedDefinitions.PublishedAsync(services.GetRequiredService<IDefinitionService>(), found.Served.Row, ct);
-        return new(reference, culture, found.Served, current, published is null ? null : ServedDefinitions.Parse(found.Served.DocumentIn(published.PayloadJson)), found.Problems);
+        return new(reference, culture, found.Served, current, published is null ? null
+            : ServedDefinitions.Parse(found.Served.DocumentIn(published.PayloadJson)), found.Problems);
     }
 
     public string Say(string en, string fa) => Persian ? fa : en;
@@ -51,7 +54,8 @@ public sealed partial class StudioView
 
     /// <summary>What is wrong with a part, all findings in it together; null when nothing is.</summary>
     public string? ProblemAt(string pointer)
-        => _problems.Where(p => p.Pointer == pointer || p.Pointer.StartsWith(pointer + "/", StringComparison.Ordinal)).Select(p => p.Message).Distinct().Take(3).ToList() is { Count: > 0 } wrong
+        => _problems.Where(p => p.Pointer == pointer || p.Pointer.StartsWith(pointer + "/", StringComparison.Ordinal)).Select(p => p.Message).Distinct().Take(3)
+            .ToList() is { Count: > 0 } wrong
             ? string.Join(" ", wrong) : null;
 
     /// <summary>How an item of a list differs from the published version, as a mark; null when it does not.</summary>
@@ -69,8 +73,10 @@ public sealed partial class StudioView
         return mark;
     }
 
-    /// <summary>An address of the data source with <c>{ref}</c>, <c>{module}</c>, <c>{model}</c> and the values given, each escaped; null when the source names none or an older definition is only read.</summary>
-    public string? Address(string? template, params (string Name, string Value)[] values) => string.IsNullOrEmpty(template) || Older ? null : Fill(template, Uri.EscapeDataString, values);
+    /// <summary>An address of the data source with <c>{ref}</c>, <c>{module}</c>, <c>{model}</c> and the values given, each escaped; null when the source names
+    /// none or an older definition is only read.</summary>
+    public string? Address(string? template, params (string Name, string Value)[] values) => string.IsNullOrEmpty(template) || Older ? null
+        : Fill(template, Uri.EscapeDataString, values);
 
     /// <summary>A text with its <c>{names}</c> replaced; a name nobody gives stays (<c>{from}</c> of a joining address).</summary>
     public string Fill(string template, Func<string, string> write, params (string Name, string Value)[] values) => Fill(template, Reference, write, values);
@@ -81,7 +87,8 @@ public sealed partial class StudioView
         var key = ServedDefinitions.Plain(reference).Split(':', 3)[^1];
         var (module, model) = key.Split('.', 2) is [var m, var rest] ? (m, rest) : (key, "");
         var all = values.Append(("ref", reference)).Append(("module", module)).Append(("model", model)).ToList();
-        return Named().Replace(template, match => all.FirstOrDefault(v => v.Item1 == match.Groups[1].Value) is { Item1: not null } value ? write(value.Item2) : match.Value);
+        return Named().Replace(template, match => all.FirstOrDefault(v => v.Item1 == match.Groups[1].Value) is { Item1: not null } value ? write(value.Item2)
+            : match.Value);
     }
 
     [GeneratedRegex(@"\{([a-z][A-Za-z]*)\}", RegexOptions.CultureInvariant)]

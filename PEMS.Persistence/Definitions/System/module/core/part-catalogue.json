@@ -537,12 +537,12 @@
         ],
         "where": { "id": "param:id", "is-active": true },
         "lookups": {
-          "originatorName": "requester.{FirstName} {LastName}",
-          "originatorTel": "requester.Phone",
+          "originatorName": "requester.{first-name} {last-name}",
+          "originatorTel": "requester.phone",
           "className": "technical-class.{description}({code})",
           "makerName": "manufacturer.name",
           "supplierName": "supplier.name",
-          "unit": "unit-of-measure.Code",
+          "unit": "unit-of-measure.code",
           "commodityGroup1": "commodity-group-1.code",
           "productFamily": "product-family.code",
           "stockGrade": "stock-grade.grade"
@@ -571,7 +571,8 @@
             "recordType": "part-catalogue.request-equipment",
             "parent": "request",
             "measure": "list",
-            "text": "{equipment.TagNumber}{equipment-text}",
+            "text": "{equipment.tag-number}{equipment-text}",
+            "labelAccess": "grid",
             "separator": ", "
           },
           {
@@ -612,7 +613,7 @@
         "fields": ["step-key", "action-date", { "name": "actor", "hidden": true }, { "name": "action", "hidden": true }],
         "where": { "request": "param:id", "action": { "in": ["Approve", "RegisterPartNumber", "AdminOverride"] } },
         "sort": ["-action-date", "-id"],
-        "lookups": { "name": "actor.{FirstName} {LastName}" },
+        "lookups": { "name": "actor.{first-name} {last-name}" },
         "as": { "stepKey": "step-key", "date": "action-date" }
       },
       "pc-request-print": {

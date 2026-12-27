@@ -37,7 +37,7 @@
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["parent-group", "child-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
-    "access": { "everyone": ["read", "create", "delete"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
+    "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
     "list": {
       "pc-admin-group2-maps": {
         "title": { "en": "Part Catalogue admin: Group 2 maps", "fa": "مدیریت کاتالوگ قطعه: Group 2 maps" },

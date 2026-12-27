@@ -3,8 +3,8 @@ using PEMS.Application.DTOs;
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// حساب‌های مدیر (SCRUM-354 / ۳۵۳.۱): محافظ آخرین مدیر فعال و ریست حساب یک مدیر توسط مدیر دیگر.
-/// ممیزی، ابطال نشست و اعلان ریست از <see cref="IRecoveryEventService"/> (SCRUM-357) می‌آید.
+/// حساب‌های مدیر: محافظ آخرین مدیر فعال و ریست حساب یک مدیر توسط مدیر دیگر.
+/// ممیزی، ابطال نشست و اعلان ریست از <see cref="IRecoveryEventService"/> می‌آید.
 /// </summary>
 public interface IAdminAccountService
 {

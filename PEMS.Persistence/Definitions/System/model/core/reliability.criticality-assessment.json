@@ -44,7 +44,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "framework-version", "title": { "en": "Framework", "fa": "چارچوب" }, "maxLength": 50, "default": "PEMS-CRIT-1.0" },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "assessment-date", "type": "datetime", "title": { "en": "Assessment date", "fa": "تاریخ ارزیابی" } },
@@ -94,7 +94,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "CriticalityAssessment.View" }] },
       "gates": {
         "create": { "permission": "CriticalityAssessment.Create" },
@@ -201,7 +201,7 @@
             ],
             "where": { "is-active": true },
             "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
             "as": {
               "frameworkVersion": "framework-version",
               "preparedBy": "prepared-by",
@@ -459,6 +459,7 @@
       "criticality-assessment-reject": {
         "title": { "en": "Reject to draft", "fa": "بازگشت به پیش‌نویس" },
         "submitLabel": { "en": "Reject", "fa": "رد" },
+        "step": { "take": "reject", "permission": "CriticalityAssessment.Approve" },
         "save": {
           "permission": "CriticalityAssessment.Approve",
           "success": { "en": "Returned to DRAFT.", "fa": "به DRAFT بازگشت داده شد." },
@@ -492,8 +493,7 @@
                 "values": { "ok": "'true'" }
               },
               "values": { "state": "step:a.state", "status": "step:w.status" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "CriticalityAssessment.Approve", "values": { "transition": "literal:reject" } }
+            }
           ]
         },
         "columns": 1,
@@ -566,6 +566,7 @@
       "criticality-assessment-submit": {
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "submitLabel": { "en": "Submit", "fa": "ارسال" },
+        "step": { "take": "submit", "permission": "CriticalityAssessment.Edit" },
         "save": {
           "permission": "CriticalityAssessment.Edit",
           "success": { "en": "Submitted for review.", "fa": "برای بازبینی ارسال شد." },
@@ -634,8 +635,7 @@
               "when": "isEmpty(steps.a['assessment-date'])",
               "parameters": { "gate": "submit", "permission": "CriticalityAssessment.Edit", "map": { "date": "assessment-date" } },
               "values": { "date": "step:c.now" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "CriticalityAssessment.Edit", "values": { "transition": "literal:submit" } }
+            }
           ]
         },
         "columns": 1,
@@ -751,7 +751,7 @@
               { "name": "equipment", "hidden": true }
             ],
             "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
             "as": {
               "frameworkVersion": "framework-version",
               "preparedBy": "prepared-by",
@@ -788,7 +788,7 @@
               { "name": "equipment", "hidden": true }
             ],
             "sort": ["-created-at"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "columns": { "equipmentClassId": "EquipmentClassId" } }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
             "as": {
               "frameworkVersion": "framework-version",
               "preparedBy": "prepared-by",

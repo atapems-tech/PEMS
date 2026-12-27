@@ -42,14 +42,14 @@
         "slug": "uploaded-by",
         "type": "lookup",
         "title": { "fa": "بارگذار", "en": "Uploaded by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "required": true
       }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "from": "request" }] },
       "gates": {
         "edit": {
@@ -91,7 +91,7 @@
           "fields": ["file-name", "kind", "file-size", "created-at", "storage-key", { "name": "uploaded-by", "hidden": true }],
           "where": { "request": "param:id", "is-active": true },
           "sort": ["id"],
-          "lookups": { "uploader": "uploaded-by.{FirstName} {LastName}" },
+          "lookups": { "uploader": "uploaded-by.{first-name} {last-name}" },
           "computed": [{ "name": "canRemove", "gate": "edit" }],
           "as": { "fileName": "file-name", "fileSize": "file-size", "uploadedDate": "created-at", "storageKey": "storage-key", "uploadedBy": "uploader" }
         },

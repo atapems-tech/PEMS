@@ -28,7 +28,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "ProcurementPackage.View" }] },
       "gates": {
         "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },

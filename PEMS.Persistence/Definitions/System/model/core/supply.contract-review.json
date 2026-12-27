@@ -24,7 +24,7 @@
       { "slug": "contract", "type": "lookup", "target": "supply.contract", "required": true },
       { "slug": "discipline", "title": { "en": "Discipline", "fa": "رشته" }, "required": true, "maxLength": 100 },
       { "slug": "is-required", "type": "bool", "title": { "en": "Required", "fa": "الزامی" }, "default": true },
-      { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "decision", "maxLength": 30, "default": "Pending" },
       { "slug": "comment", "title": { "en": "Comment", "fa": "توضیح" }, "multiline": true },
       { "slug": "review-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" } }
@@ -39,7 +39,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": { "decide": { "anyOf": [{ "on": "contract", "gate": "review" }] } }
     },
@@ -62,7 +62,7 @@
           "permission": "Contracts.View",
           "fields": ["discipline", "is-required", "decision", "comment", "review-date", { "name": "reviewer", "hidden": true }],
           "where": { "contract": "param:id" },
-          "lookups": { "reviewerName": "reviewer.{FirstName} {LastName}" },
+          "lookups": { "reviewerName": "reviewer.{first-name} {last-name}" },
           "as": { "disciplineRole": "discipline", "isRequired": "is-required", "reviewDate": "review-date" }
         }
       }

@@ -52,18 +52,18 @@ public sealed class CorrespondenceEnginePartsTests
     [Fact]
     public void The_rows_of_an_exists_are_narrowed_with_the_operators_of_a_where()
     {
-        Assert.True(RecordWhereGroups.MemberShape(JsonNode.Parse("""{ "ne": "Completed" }""")));
-        Assert.True(RecordWhereGroups.MemberShape(JsonNode.Parse("""{ "in": ["a", "b"] }""")));
-        Assert.True(RecordWhereGroups.MemberShape(JsonValue.Create("Pending")));
-        Assert.False(RecordWhereGroups.MemberShape(JsonNode.Parse("""{ "like": "x" }""")));
-        Assert.False(RecordWhereGroups.MemberShape(JsonNode.Parse("{}")));
+        Assert.True(WhereSql.IsValue(JsonNode.Parse("""{ "ne": "Completed" }""")));
+        Assert.True(WhereSql.IsValue(JsonNode.Parse("""{ "in": ["a", "b"] }""")));
+        Assert.True(WhereSql.IsValue(JsonValue.Create("Pending")));
+        Assert.False(WhereSql.IsValue(JsonNode.Parse("""{ "like": "x" }""")));
+        Assert.False(WhereSql.IsValue(JsonNode.Parse("{}")));
         var values = new List<object?>();
         string Param(object? v) { values.Add(v); return "@p" + (values.Count - 1); }
-        var sql = RecordWhereGroups.MemberCondition("c.[Status]", JsonNode.Parse("""{ "notIn": ["Closed", "Rejected"] }""")!.AsObject(), Param);
+        var sql = WhereSql.Operators("c.[Status]", JsonNode.Parse("""{ "notIn": ["Closed", "Rejected"] }""")!.AsObject(), Param);
         Assert.Equal(["Closed", "Rejected"], values.Select(v => v?.ToString()));
         Assert.Contains("NOT IN (@p0, @p1)", sql);
         Assert.DoesNotContain("Closed", sql);   // a value is always a parameter
-        RecordWhereGroups.MemberCondition("c.[Due]", JsonNode.Parse("""{ "gte": "$today-90d", "lte": "$today" }""")!.AsObject(), Param);
+        WhereSql.Operators("c.[Due]", JsonNode.Parse("""{ "gte": "$today-90d", "lte": "$today" }""")!.AsObject(), Param);
         Assert.Equal([DateTime.Today.AddDays(-90), DateTime.Today], values.Skip(2));
     }
 
@@ -88,40 +88,40 @@ public sealed class CorrespondenceEnginePartsTests
     }
 
     [Fact]
-    public void A_timer_by_age_needs_a_where_and_a_move()
+    public void A_timer_by_age_needs_a_where_and_w_move()
     {
         Assert.NotEmpty(SlugWorkflowShape.Validate(JsonNode.Parse(Flow(ByAge.Replace(", \"transition\": \"archive\"", "", StringComparison.Ordinal)))!.AsObject()));
         Assert.NotEmpty(SlugWorkflowShape.Validate(JsonNode.Parse(Flow("""{ "age": { "setting": "S", "unit": "years" }, "transition": "archive" }"""))!.AsObject()));
     }
 
-    // ---------------------------------------------------------------- a row for every row of a platform table
-    private const string Party = """ { "slug": "name", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "code", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "kind", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "title": { "fa": "م", "en": "T" } } """;
+    // ---------------------------------------------------------------- a row for every row of another model
+    private const string Party = """ { "slug": "name", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "code", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "kind", "type": "text", "title": { "fa": "م", "en": "T" } }, { "slug": "vendor", "type": "lookup", "target": "core.vendor", "title": { "fa": "م", "en": "T" } } """;
 
     private static List<DefinitionFieldError> Follow(string follows)
     {
         var errors = new List<DefinitionFieldError>();
-        RecordFollows.Validate(JsonNode.Parse(follows), Model(Party), EntityCatalog.Default(), errors);
+        RecordFollows.Validate(JsonNode.Parse(follows), Model(Party), errors);
         return errors;
     }
 
     [Fact]
-    public void A_model_that_follows_a_table_makes_its_rows_from_the_named_properties()
+    public void A_model_that_follows_another_makes_its_rows_from_the_named_fields()
     {
-        const string follows = """{ "entity": "Vendor", "field": "vendor", "values": { "name": "{Name}", "code": "{VendorCode}", "kind": "Vendor" } }""";
+        const string follows = """{ "field": "vendor", "values": { "name": "{name}", "code": "{vendor-code}", "kind": "Vendor" } }""";
         Assert.Empty(Follow(follows));
-        var row = RecordFollows.RowOf(RecordFollows.Parse(JsonNode.Parse(follows))!, new Dictionary<string, object?> { ["id"] = 7, ["Name"] = " Acme ", ["VendorCode"] = null });
+        var row = RecordFollows.RowOf(RecordFollows.Parse(JsonNode.Parse(follows))!, new Dictionary<string, object?> { ["id"] = 7, ["name"] = " North Works ", ["vendor-code"] = null });
         Assert.Equal(7, row["vendor"]);
-        Assert.Equal("Acme", row["name"]);
+        Assert.Equal("North Works", row["name"]);
         Assert.Null(row["code"]);
         Assert.Equal("Vendor", row["kind"]);
     }
 
     [Theory]
-    [InlineData("""{ "entity": "Nothing", "field": "vendor", "values": { "name": "{Name}" } }""", "/follows/entity")]
-    [InlineData("""{ "entity": "Vendor", "field": "name", "values": { "name": "{Name}" } }""", "/follows/field")]
-    [InlineData("""{ "entity": "Vendor", "field": "vendor", "values": { "other": "x" } }""", "/follows/values/other")]
-    [InlineData("""{ "entity": "Vendor", "field": "vendor", "values": { "name": "{Secret}" } }""", "/follows/values/name")]
-    [InlineData("""{ "entity": "Vendor", "field": "vendor" }""", "/follows/values")]
+    [InlineData("""{ "entity": "Vendor", "field": "vendor", "values": { "name": "{name}" } }""", "/follows/entity")]
+    [InlineData("""{ "field": "name", "values": { "name": "{name}" } }""", "/follows/field")]
+    [InlineData("""{ "field": "vendor", "values": { "other": "x" } }""", "/follows/values/other")]
+    [InlineData("""{ "field": "vendor", "values": { "name": "{not a name}" } }""", "/follows/values/name")]
+    [InlineData("""{ "field": "vendor" }""", "/follows/values")]
     public void A_wrong_follows_is_named(string follows, string pointer) => Assert.Contains(Follow(follows), e => e.Pointer == pointer);
 
     // ---------------------------------------------------------------- a picture inside a text

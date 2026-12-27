@@ -74,7 +74,7 @@
         }
       ]
     },
-    "access": { "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"], "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
+    "access": { "derived": "read", "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }] } },
     "list": {
       "po-authority": {
         "title": { "en": "PO authority levels", "fa": "سطوح اختیار سفارش خرید" },

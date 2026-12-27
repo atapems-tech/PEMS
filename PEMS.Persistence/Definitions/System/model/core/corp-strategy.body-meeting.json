@@ -19,10 +19,7 @@
       { "slug": "decision", "title": { "fa": "مصوبات (انگلیسی)", "en": "Decisions (English)" }, "multiline": true, "maxLength": 2000, "twin": "decision-fa" },
       { "slug": "decision-fa", "title": { "fa": "مصوبات (فارسی)", "en": "Decisions (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-body-meeting": {
         "description": { "fa": "فهرست جلسه‌ی نهاد (تعریف صفحه)", "en": "Body meeting list (page definition)" },
@@ -35,7 +32,7 @@
           "description": { "fa": "خواندن جدول جلسه‌ی نهاد", "en": "Reads the body meeting table" },
           "search": ["body"],
           "sort": ["body"],
-          "lookups": { "bodyName": "body.title", "meetingName": "meeting.Title" },
+          "lookups": { "bodyName": "body.title", "meetingName": "meeting.title" },
           "as": { "meetingId": "meeting", "decisionFa": "decision-fa", "isActive": "is-active" }
         }
       }

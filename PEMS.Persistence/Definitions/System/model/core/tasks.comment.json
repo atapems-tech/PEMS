@@ -24,8 +24,8 @@
       { "slug": "item", "type": "lookup", "title": { "fa": "وظیفه", "en": "Task" }, "target": "tasks.item", "required": true },
       {
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "slug": "author-employee",
         "title": { "fa": "نویسنده (کارمند)", "en": "Author (employee)" }
@@ -37,7 +37,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Task.View", "from": "item" }] },
       "gates": {
         "comment": { "permission": "Task.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },

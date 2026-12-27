@@ -52,10 +52,10 @@
       { "slug": "raised-at", "type": "datetime", "title": { "en": "Raised at", "fa": "زمان ثبت" } },
       { "slug": "raised-by-employee", "type": "number", "title": { "en": "Raised by (employee)", "fa": "ثبت‌کننده (کارمند)" } },
       { "slug": "raised-by-user", "title": { "en": "Raised by", "fa": "ثبت‌کننده" } },
-      { "slug": "material-item", "type": "lookup", "title": { "en": "Stock item", "fa": "قلم انبار" }, "target": "entity:MaterialItem", "targetLabel": "MaterialCode" },
-      { "slug": "uom-id", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Name" },
-      { "slug": "warehouse-id", "type": "lookup", "target": "entity:Warehouse", "targetLabel": "Code" },
-      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber" },
+      { "slug": "material-item", "type": "lookup", "title": { "en": "Stock item", "fa": "قلم انبار" }, "target": "supply.material-part", "targetLabel": "material-code" },
+      { "slug": "uom-id", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "warehouse.unit", "targetLabel": "name" },
+      { "slug": "warehouse-id", "type": "lookup", "target": "warehouse.warehouse", "targetLabel": "code" },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "targetLabel": "work-order-number" },
       { "slug": "decision-reason", "title": { "en": "Reason", "fa": "دلیل" }, "maxLength": 1000 },
       { "slug": "decided-at", "type": "datetime", "title": { "en": "Decided at", "fa": "زمان تصمیم" } },
       { "slug": "decided-by-employee", "type": "number", "title": { "en": "Decided by (employee)", "fa": "تصمیم‌گیرنده (کارمند)" } },
@@ -63,7 +63,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "PreProcurement.View" }] },
       "gates": { "decide": { "permission": "PreProcurement.Edit", "message": { "en": "You do not have permission for this action.", "fa": "برای این کار مجوز ندارید." } } }
     },
@@ -142,10 +142,10 @@
           "orderBy": [{ "expression": "row.status == 'Open'", "desc": true }],
           "sort": ["-raised-at", "-id"],
           "lookups": [
-            { "name": "materialCode", "field": "material-item", "label": "MaterialCode", "permission": "PreProcurement.View" },
-            { "name": "unit", "field": "uom-id", "label": "Name", "permission": "PreProcurement.View" },
-            { "name": "warehouse", "field": "warehouse-id", "label": "Code", "permission": "PreProcurement.View" },
-            { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "permission": "PreProcurement.View" },
+            { "name": "materialCode", "field": "material-item", "label": "material-code", "permission": "PreProcurement.View" },
+            { "name": "unit", "field": "uom-id", "label": "name", "permission": "PreProcurement.View" },
+            { "name": "warehouse", "field": "warehouse-id", "label": "code", "permission": "PreProcurement.View" },
+            { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "permission": "PreProcurement.View" },
             { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
           ],
           "computed": [
@@ -655,10 +655,10 @@
           "pre-procurement-detail": {
             "permission": "PreProcurement.View",
             "lookups": [
-              { "name": "materialCode", "field": "material-item", "label": "MaterialCode", "permission": "PreProcurement.View" },
-              { "name": "unit", "field": "uom-id", "label": "Name", "permission": "PreProcurement.View" },
-              { "name": "warehouse", "field": "warehouse-id", "label": "Code", "permission": "PreProcurement.View" },
-              { "name": "workOrderNumber", "field": "work-order", "label": "WorkOrderNumber", "permission": "PreProcurement.View" },
+              { "name": "materialCode", "field": "material-item", "label": "material-code", "permission": "PreProcurement.View" },
+              { "name": "unit", "field": "uom-id", "label": "name", "permission": "PreProcurement.View" },
+              { "name": "warehouse", "field": "warehouse-id", "label": "code", "permission": "PreProcurement.View" },
+              { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "permission": "PreProcurement.View" },
               { "name": "requisitionNumber", "field": "requisition", "label": "mr-number", "permission": "PreProcurement.View" }
             ],
             "title": { "en": "Procurement demand", "fa": "مورد کارتابل تدارکات" },

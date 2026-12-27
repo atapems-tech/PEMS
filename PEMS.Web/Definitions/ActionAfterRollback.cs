@@ -1,10 +1,11 @@
 using System.Runtime.CompilerServices;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): work of a refused action that must outlive its rollback: the log row that says who was refused. Inside a transaction the row would be undone with everything else, so it
-// is held on the context and written after the rollback, in a scope of its own; it is dropped when the action is committed or throws.
+// work of a refused action that must outlive its rollback: the log row that says who was refused. Inside a transaction the row would be undone with everything
+// else, so it is held on the context and written after the rollback, in a scope of its own; it is dropped when the action is committed or throws.
 //   ActionAfterRollback.Hold(db, async () => { ... });
 // A piece of work that throws never changes the answer of the action.
 public static class ActionAfterRollback
@@ -22,10 +23,7 @@ public static class ActionAfterRollback
     public static async Task ReleaseAsync(PEMSDbContext db)
     {
         foreach (var piece in Take(db))
-        {
-            try { await piece(); }
-            catch (Exception) { /* the refusal stands; only its log is missing */ }
-        }
+            await SideWork.TryAsync(db.GetService<ILoggerFactory>(), "The log of a refused action", piece);
     }
 
     /// <summary>The transaction of <paramref name="db"/> was committed, or the action threw: the held work is dropped.</summary>

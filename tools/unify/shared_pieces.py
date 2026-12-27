@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""What a container writes once and uses in several places, the same rules as PEMS.Application/Definitions/SharedPieces.cs.
+
+    python tools/unify/shared_pieces.py --blocks 10 [text]                       # the largest blocks that stand in several places of one container (whose
+    file name holds the text)
+    python tools/unify/shared_pieces.py --share <file> <name> <pointer> [...]    # makes the block at the first pointer the piece <name>, and uses it at every
+    pointer with what differs there
+
+- `shared` gives a piece a name; `{ "use": "name" }` stands for it, a list goes into the list it is used in;
+- what stands beside `use` differs: an object goes into the object of the piece, another value takes its place, null takes a line away;
+- `with` fills `{word}` in the piece; a text that is only `{word}` becomes the value itself;
+- `{ "each": [...], "part": {...} }` in a list is the part once per entry, filled with the entry;
+- `let` names an expression, read as `let.name` in the object that says it and in all it holds.
+
+In Git Bash write a pointer without its first slash. A block is shared only when the container gives the same definitions as before. Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import re
+import sys
+from collections import defaultdict
+
+SHARED, USE, WITH, EACH, PART, LET = "shared", "use", "with", "each", "part", "let"
+LET_NAME = re.compile(r"\blet\.([A-Za-z][A-Za-z0-9-]*)")
+
+
+def is_use(node) -> bool:
+    return isinstance(node, dict) and isinstance(node.get(USE), str)
+
+
+def is_repeat(node) -> bool:
+    return isinstance(node, dict) and len(node) == 2 and isinstance(node.get(EACH), list) and isinstance(node.get(PART), dict)
+
+
+def holds(node) -> bool:
+    if isinstance(node, dict):
+        return is_use(node) or is_repeat(node) or isinstance(node.get(LET), dict) or any(map(holds, node.values()))
+    return isinstance(node, list) and any(map(holds, node))
+
+
+def whole(container: dict) -> dict:
+    """The container with every piece written out; the container itself when it uses none."""
+    payload = container["payload"]
+    if SHARED not in payload and not holds(payload):
+        return container
+    pieces = payload.get(SHARED) or {}
+    return {**container, "payload": {k: read(v, pieces, ()) for k, v in payload.items() if k != SHARED}}
+
+
+def read(node, pieces: dict, within: tuple):
+    if is_use(node):
+        return read_use(node, pieces, within)
+    if is_repeat(node):
+        raise ValueError("each with part stands in a list")
+    if isinstance(node, dict):
+        return named(read_object(node, pieces, within), node.get(LET))
+    if not isinstance(node, list):
+        return node
+    out = []
+    for entry in node:
+        made = [read(filled(entry[PART], words), pieces, within) for words in entry[EACH]] if is_repeat(entry) else [read(entry, pieces, within)]
+        for one in made:
+            out.extend(one) if isinstance(one, list) and (is_use(entry) or is_repeat(entry)) else out.append(one)
+    return out
+
+
+def read_object(node: dict, pieces: dict, within: tuple) -> dict:
+    return {k: read(v, pieces, within) for k, v in node.items() if not (k == LET and isinstance(v, dict))}
+
+
+def read_use(use: dict, pieces: dict, within: tuple):
+    name = use[USE]
+    if name not in pieces:
+        raise ValueError(f"'{name}' is not a piece of shared")
+    if name in within:
+        raise ValueError(f"the piece '{name}' uses itself")
+    within = (*within, name)
+    said = filled(pieces[name], use.get(WITH) or {})
+    differs = {k: v for k, v in use.items() if k not in (USE, WITH)}
+    if not differs:
+        return read(said, pieces, within)
+    if not isinstance(said, dict):
+        raise ValueError(f"the piece '{name}' is no object, so nothing can differ from it")
+    if is_use(said):
+        said = read(said, pieces, within)
+    let = over(said.get(LET) if isinstance(said.get(LET), dict) else {}, differs.get(LET) if isinstance(differs.get(LET), dict) else {})
+    return named(over(read_object(said, pieces, within), read_object(differs, pieces, within)), let)
+
+
+def named(node: dict, let) -> dict:
+    if not isinstance(let, dict) or not let:
+        return node
+    meant: dict[str, str] = {}
+
+    def say(text: str) -> str:
+        return LET_NAME.sub(lambda m: f"({meant[m[1]]})" if m[1] in meant else m[0], text)
+    for name, expression in let.items():
+        meant[name] = say(expression)
+    return texts(node, say)
+
+
+def texts(node, change):
+    if isinstance(node, dict):
+        return {k: texts(v, change) for k, v in node.items()}
+    if isinstance(node, list):
+        return [texts(v, change) for v in node]
+    return change(node) if isinstance(node, str) else node
+
+
+def over(base: dict, differs: dict) -> dict:
+    out = dict(base)
+    for name, value in differs.items():
+        if value is None:
+            out.pop(name, None)
+        else:
+            out[name] = over(out[name], value) if isinstance(value, dict) and isinstance(out.get(name), dict) else value
+    return out
+
+
+def filled(piece, words: dict):
+    def say(text: str) -> str:
+        for name, value in words.items():
+            if not isinstance(value, (dict, list)) and value is not None:
+                text = text.replace("{" + name + "}", json.dumps(value) if isinstance(value, (bool, int, float)) else value)
+        return text
+    if isinstance(piece, dict):
+        return {say(k): filled(v, words) for k, v in piece.items()}
+    if isinstance(piece, list):
+        return [filled(v, words) for v in piece]
+    if not isinstance(piece, str):
+        return copy.deepcopy(piece)
+    alone = piece[1:-1] if piece[:1] == "{" and piece[-1:] == "}" else None
+    return copy.deepcopy(words[alone]) if alone in words else say(piece)
+
+
+def differing(base, now):
+    """What stands beside `use` so that the piece `base` becomes `now`; None when nothing short says it."""
+    if base == now:
+        return {}
+    if not (isinstance(base, dict) and isinstance(now, dict)):
+        return None
+    if any(v is None for v in now.values()) or USE in now or WITH in now:
+        return None
+    out = {k: None for k in base if k not in now}
+    for name, value in now.items():
+        if name not in base:
+            out[name] = value
+        elif base[name] != value:
+            inner = differing(base[name], value) if isinstance(value, dict) and isinstance(base[name], dict) else None
+            out[name] = value if inner is None else inner
+            if over({name: base[name]}, {name: out[name]}) != {name: value}:
+                return None
+    return out
+
+
+def at(node, pointer: str):
+    """The node that holds the end of a pointer, and the name or place of the end in it."""
+    parts = [p.replace("~1", "/").replace("~0", "~") for p in pointer.strip("/").split("/")]
+    for part in parts[:-1]:
+        node = node[int(part) if isinstance(node, list) else part]
+    return node, int(parts[-1]) if isinstance(node, list) else parts[-1]
+
+
+def share(container: dict, name: str, pointers: list[str]) -> dict:
+    """The container with the block at the first pointer as the piece `name`, used at every pointer."""
+    made = copy.deepcopy(container)
+    payload = made["payload"]
+    if name in (payload.get(SHARED) or {}):
+        raise ValueError(f"shared has a piece '{name}' already")
+    holder, end = at(payload, pointers[0])
+    piece = copy.deepcopy(holder[end])
+    for pointer in pointers:
+        holder, end = at(payload, pointer)
+        differs = differing(piece, holder[end])
+        if differs is None:
+            raise ValueError(f"{pointer} is too different from {pointers[0]}")
+        holder[end] = {USE: name, **differs}
+    head = next(iter(payload))
+    payload = {head: payload.pop(head), SHARED: {**payload.pop(SHARED, {}), name: piece}, **payload}
+    made["payload"] = payload
+    if whole(made)["payload"] != whole(container)["payload"]:
+        raise ValueError("the container would not say the same")
+    return made
+
+
+def blocks(container: dict, least: int = 8):
+    """The blocks of at least `least` values that stand in several places: their size and their pointers, without the ones inside a larger one."""
+    places = defaultdict(list)
+
+    def count(node, pointer: str) -> int:
+        inner = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
+        size = 1 + sum(count(v, f"{pointer}/{str(k).replace('~', '~0').replace('/', '~1')}") for k, v in inner)
+        if size >= least and isinstance(node, (dict, list)):
+            places[json.dumps(node, sort_keys=True, ensure_ascii=False)].append((size, pointer))
+        return size
+    for section, node in container["payload"].items():
+        if section != SHARED:
+            count(node, "/" + section)
+    found = sorted(((p[0][0], [x[1] for x in p]) for p in places.values() if len(p) > 1), key=lambda f: -f[0] * (len(f[1]) - 1))
+    seen: list[str] = []
+    for size, pointers in found:
+        if not all(any(p.startswith(s + "/") for s in seen) for p in pointers):
+            seen += pointers
+            yield size, pointers
+
+
+def main() -> int:
+    import convert as cv
+    import readable as rd
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--blocks", type=int)
+    parser.add_argument("--share", action="store_true")
+    parser.add_argument("words", nargs="*")
+    given = parser.parse_args()
+    folder = cv.ROOT / "PEMS.Persistence/Definitions/System"
+    if given.share:
+        file, name, *pointers = given.words
+        path = next(p for p in folder.glob("*/core/*.json") if p.as_posix().endswith(file if file.endswith(".json") else file + ".json"))
+        made = share(json.loads(path.read_text(encoding="utf-8-sig")), name, pointers)
+        path.write_text(rd.as_before(path.read_text(encoding="utf-8-sig"), made), encoding="utf-8", newline="\n")
+        print(f"{path.name}: {name} in {len(pointers)} places")
+        return 0
+    found = [(size * (len(p) - 1), size, path.name, p) for path in folder.glob("*/core/*.json") if not given.words or given.words[0] in path.name
+             for size, p in blocks(json.loads(path.read_text(encoding="utf-8-sig")))]
+    for _, size, name, pointers in sorted(found, reverse=True)[:given.blocks or 10]:
+        print(f"{size} values, {len(pointers)} times, {name}: {' '.join(pointers)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

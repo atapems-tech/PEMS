@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""A form that takes a step of the flow of its model, the same rules as PEMS.Application/Definitions/FormSteps.cs.
+
+    python tools/unify/form_steps.py --write [module ...]    # writes these forms short (of every module when none is named)
+    python tools/unify/form_steps.py --check [module ...]    # answers 1 when a form could be shorter
+
+- `"step": "reject"`: the save takes this step on the posted record; a list names the steps of which the first that is offered is taken;
+- the field of the form called `comment` is the reason of the step;
+- an object says it in `take`, with what differs: `id` and `comment` name other fields of the form, anything else belongs to the step;
+- the line `id` alone is the record the form works on: a hidden, required number.
+
+Steps written in the save run before it. A form is kept short only when it gives back the same form. Standard library only.
+"""
+from __future__ import annotations
+
+import sys
+
+import model_sections as ms
+
+STEP, TAKE, COMMENT, ID, HANDLER = "step", "take", "comment", "id", "workflow.transition"
+MOVE = {"as": "move", "handler": HANDLER}
+
+
+def whole_form(form: dict, record: str | None) -> dict:
+    """The form with the step in its save."""
+    if STEP not in form:
+        return form
+    save = form.get("save") or {}
+    move = step_shapes.whole_step(move_of(form[STEP], field_names(form)), record)
+    return {**{k: v for k, v in form.items() if k != STEP}, "save": {**save, "steps": [*(save.get("steps") or []), move]}}
+
+
+def move_of(written, fields: set) -> dict:
+    said = written if isinstance(written, dict) else {TAKE: written}
+    take = said[TAKE]
+    values = {ID: posted(said.get(ID) or ID), "transition": "literal:" + (",".join(take) if isinstance(take, list) else take)}
+    if reason := said.get(COMMENT) or (COMMENT if COMMENT in fields else None):
+        values[COMMENT] = posted(reason)
+    move = ms.over(MOVE, {k: v for k, v in said.items() if k not in (TAKE, ID, COMMENT)})
+    return {**move, "values": ms.over(values, said.get("values") or {})}
+
+
+def posted(field: str) -> str:
+    return "field:" + field
+
+
+def field_names(form: dict) -> set:
+    return {f.get("name") if isinstance(f, dict) else f for f in form.get("fields") or []}
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ writing short
+def short_form(form: dict, record: str | None) -> dict:
+    """The shortest way to write a form whose save ends with a step of the flow of its model."""
+    steps = (form.get("save") or {}).get("steps") if isinstance(form.get("save"), dict) and "handler" not in form["save"] else None
+    if STEP in form or not isinstance(steps, list) or not steps or not isinstance(steps[-1], dict):
+        return form
+    last = step_shapes.whole_step(steps[-1], record) if isinstance(steps[-1].get("handler"), str) else {}
+    values = dict(last.get("values") or {})
+    if last.get("handler") != HANDLER:
+        return form
+    take, of, reason = (named(values.pop(n, None), kind) for n, kind in (("transition", "literal:"), (ID, "field:"), (COMMENT, "field:")))
+    if take is None or of is None:
+        return form
+    said = {TAKE: take.split(",") if "," in take else take}
+    said |= {ID: of} if of != ID else {}
+    said |= {COMMENT: reason} if reason not in (None, COMMENT) else {}
+    said |= ({k: v for k, v in step_shapes.short_step({**last, "values": values | {ID: "field:id"}}, record).items() if MOVE.get(k) != v and k != "values"}
+        | ({"values": values} if values else {}))
+    rest = {k: v for k, v in form["save"].items() if k != "steps"} | ({"steps": steps[:-1]} if len(steps) > 1 else {})
+    new = {}
+    for name, value in form.items():
+        if name == "save":
+            new[STEP] = said[TAKE] if len(said) == 1 else said
+            if not rest:
+                continue
+            value = rest
+        new[name] = value
+    return new if ms.same(whole_form(new, record), whole_steps(form, record)) and ms.size(new) < ms.size(form) else form
+
+
+def whole_steps(form: dict, record: str | None) -> dict:
+    save = form["save"]
+    return {**form, "save": {**save, "steps": [step_shapes.whole_step(s, record) if i == len(save["steps"]) - 1 else s for i, s in enumerate(save["steps"])]}}
+
+
+def named(value, kind: str) -> str | None:
+    return value[len(kind):] if isinstance(value, str) and value.startswith(kind) and "{" not in value else None
+
+
+def short(doc: dict) -> dict:
+    """The container with the forms that take a step written short."""
+    record, payload = ms.Model(doc["key"], doc).record, dict(doc["payload"])
+    for section in (ms.FORM, "forms"):
+        if isinstance(payload.get(section), dict):
+            payload[section] = {k: short_form(e, record) if isinstance(e, dict) and "payload" not in e else e for k, e in payload[section].items()}
+    return {**doc, "payload": payload}
+
+
+import step_shapes  # noqa: E402
+
+if __name__ == "__main__":
+    import shorten
+    sys.exit(shorten.shape_files(short, "forms", __doc__))

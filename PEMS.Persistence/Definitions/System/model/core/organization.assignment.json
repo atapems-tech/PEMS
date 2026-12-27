@@ -24,8 +24,8 @@
       {
         "slug": "employee",
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true,
         "mustExist": { "message": { "en": "Employee not found.", "fa": "کارمند یافت نشد." } }
@@ -38,7 +38,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -392,7 +392,7 @@
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "where": { "is-active": true, "$expr": "row['end-date'] != null and row['end-date'] < now()" },
         "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
+        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
         "as": { "positionId": "position" },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
@@ -405,7 +405,7 @@
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
+        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
         "as": { "positionId": "position" },
         "where": { "is-active": true, "$expr": "row['start-date'] > now() and (row['end-date'] == null or row['end-date'] >= now())" },
         "computed": [
@@ -419,12 +419,12 @@
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
+        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
         "as": { "positionId": "position" },
         "where": {
           "is-active": true,
           "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-          "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": false } }
+          "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": false } }
         },
         "computed": [
           { "name": "severity", "expression": "'P1'" },
@@ -437,7 +437,7 @@
         "roles": ["SystemAdmin"],
         "fields": ["id", "position", "employee", "start-date", "end-date"],
         "sort": ["id"],
-        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{FirstName} {LastName}" },
+        "lookups": { "subject": "position.{title} ({position-code})", "holder": "employee.{first-name} {last-name}" },
         "as": { "positionId": "position" },
         "where": {
           "is-active": true,
@@ -457,7 +457,7 @@
         "fields": ["position", "employee", "start-date", "end-date", "notes"],
         "where": { "position.team": "param:teamId" },
         "sort": ["-start-date"],
-        "lookups": { "positionTitle": "position.title", "employeeName": "employee.{FirstName} {LastName}" },
+        "lookups": { "positionTitle": "position.title", "employeeName": "employee.{first-name} {last-name}" },
         "as": { "position": "positionTitle", "employee": "employeeName" },
         "computed": [
           { "name": "started", "expression": "left(text(row['start-date']), 10)" },

@@ -655,6 +655,15 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | PL3 | Improvement | Some Persian messages used English words | They are Persian | Storage and emergency access messages |
 | PL4 | Improvement | The largest user export (20,000 rows) was fixed in the program | It is the setting `Users:MaxExportRows`, with the same value | Users, export |
 
+## Short forms of the definitions (SCRUM-1453, 1454, 1462)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| SF1 | Improvement | A failed row of an import named the key of the column, and some reasons stood in one language | It names the title of the field, and every reason is in the language of the reader | Imports from a workbook |
+| SF2 | Improvement | "Now" in a filter was the local time, also for a column that keeps world time, so such a list was hours off | It is the time of the column's own kind | Lists filtered by the present moment |
+| SF3 | Improvement | A side step that failed (a notification, a log line) left no trace | It is written to the log of the program; the user's action goes on as before | Steps that run after a save |
+| SF4 | Improvement | A few edit dialogs showed the number of the record as a field | The number travels hidden | Edit dialogs opened from a list |
+
 ## Non-ERP definitions in their models (SCRUM-1460)
 
 | ID | Kind | Before | Now | Where |
@@ -690,3 +699,11 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | NT1 | Improvement | "Archive" and "Restore" of tasks turned the state round: a task that was archived already came back when it was archived again, also from the bulk form of a list, where the choice "restore" was not read at all | The state asked for is set, one that is there already stays, and the bulk form does what its choice says | Page of a task, bulk forms of the task lists |
 | NT2 | Improvement | A name left empty or too long gave one general sentence above the form of a space, a sprint, a status or a type, the same for both cases | The sentence stands at the field and says which of the two it is. Lengths and rules are the same | Forms of spaces, sprints, statuses and types |
 | NT3 | Improvement | The rules "start before end" of a sprint, the category and the name of a status and the role of a member stood in each form | They stand once, in the model, so every way to save obeys them | Sprints, statuses, members |
+
+## Lookups that name a model (SCRUM-1463, 1464)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| LM1 | Improvement | A link to a cause of a failure mode showed no name when the cause was switched off | It shows the name | Causes of failure modes |
+| LM2 | Limitation | A list of all fields a table has could be shown through a lookup, also fields no model names | A lookup shows the fields of its model; stored definitions of a customer are read as before | Lookups changed in the database |
+| LM3 | Limitation | Inputs no definition used could be written: sheet name as a value of an import, import without a review, a portrait PDF list, a phase known by the start of a stage name | They are gone; the check of a definition names them | Definitions changed in the database |

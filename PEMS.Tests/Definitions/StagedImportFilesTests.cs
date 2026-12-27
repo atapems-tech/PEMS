@@ -92,7 +92,7 @@ public sealed partial class StagedImportFilesTests
         var rows = new[]
         {
             Staged(2, "TK-001 Printer", "Valid", "Include", null),
-            Staged(3, "TK-002", "Invalid", "Exclude", "code: required; priority: invalid value 'high'"),
+            Staged(3, "TK-002", "Invalid", "Exclude", "code: required; priority: invalid value 'high'", "code: الزامی است; priority: مقدار 'high' معتبر نیست"),
             Staged(4, "TK-003", "DuplicateInFile", "Exclude", null),
         }.Select(StagedImportFiles.ReportRow.FromStaged);
 
@@ -146,10 +146,10 @@ public sealed partial class StagedImportFilesTests
         Assert.All(StagedImportFiles.ReportRow.StagedFields, f => Assert.Contains(f, names));
     }
 
-    private static Dictionary<string, object?> Staged(int rowNumber, string title, string classification, string decision, string? errors) => new(StringComparer.Ordinal)
+    private static Dictionary<string, object?> Staged(int rowNumber, string title, string classification, string decision, string? errors, string? persian = null) => new(StringComparer.Ordinal)
     {
         ["rowNumber"] = rowNumber, ["previewTitle"] = title, ["identityKey"] = title.ToLowerInvariant(),
-        ["classification"] = classification, ["decision"] = decision, ["validationErrors"] = errors,
+        ["classification"] = classification, ["decision"] = decision, ["validationErrors"] = errors, ["validationErrorsFa"] = persian,
     };
 }
 

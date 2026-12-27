@@ -35,7 +35,7 @@
     },
     "fields": [
       { "slug": "step-key", "title": { "fa": "کلید گام", "en": "Step key" }, "maxLength": 40, "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model", "required": true }
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model", "required": true }
     ],
     "rules": {
       "validation": [
@@ -48,11 +48,7 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit", "delete"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] },
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "everyone": ["read", "create", "edit", "delete"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
     "list": {
       "pc-admin-approvers": {
         "title": { "en": "Part Catalogue admin: Step approvers", "fa": "مدیریت کاتالوگ قطعه: Step approvers" },
@@ -67,7 +63,7 @@
           "fields": ["step-key", { "name": "employee", "hidden": true }, "id"],
           "where": { "is-active": true },
           "sort": ["step-key", "id"],
-          "lookups": { "employeeName": "employee.{FirstName} {LastName}" },
+          "lookups": { "employeeName": "employee.{first-name} {last-name}" },
           "as": { "assignmentId": "id", "stepKey": "step-key", "employee": "employeeName" }
         }
       }

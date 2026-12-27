@@ -42,8 +42,8 @@
     },
     "fields": [
       { "slug": "permit", "type": "lookup", "title": { "fa": "مجوز کار", "en": "Permit" }, "target": "permits.permit", "required": true },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
-      { "slug": "asset", "type": "lookup", "title": { "fa": "دارایی", "en": "Asset" }, "target": "entity:Asset", "targetLabel": "AssetNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
+      { "slug": "asset", "type": "lookup", "title": { "fa": "دارایی", "en": "Asset" }, "target": "assets.asset", "targetLabel": "asset-number", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
       {
         "slug": "energy-type",
@@ -74,8 +74,8 @@
         "slug": "isolated-by",
         "type": "lookup",
         "title": { "fa": "ایزوله‌کننده", "en": "Isolated by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "isolated-date", "type": "datetime", "title": { "fa": "تاریخ ایزوله", "en": "Isolated on" } },
@@ -83,8 +83,8 @@
         "slug": "verified-by",
         "type": "lookup",
         "title": { "fa": "تأییدکننده", "en": "Verified by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "verified-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Verified on" } },
@@ -92,15 +92,15 @@
         "slug": "deisolated-by",
         "type": "lookup",
         "title": { "fa": "بردارنده‌ی ایزوله", "en": "De-isolated by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "deisolated-date", "type": "datetime", "title": { "fa": "تاریخ برداشتن ایزوله", "en": "De-isolated on" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Permit.View" }] },
       "gates": {
         "create": { "permission": "LOTO.Create" },
@@ -176,9 +176,9 @@
           "where": { "permit": "param:id", "is-active": true },
           "sort": ["created-at", "id"],
           "lookups": [
-            { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
-            { "name": "isolatedByName", "field": "isolated-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-            { "name": "verifiedByName", "field": "verified-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+            { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
+            { "name": "isolatedByName", "field": "isolated-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+            { "name": "verifiedByName", "field": "verified-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }
           ],
           "counts": [
             {
@@ -217,12 +217,12 @@
         "title": { "en": "Cancel the isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
         "submitLabel": { "en": "Cancel the point", "fa": "لغو نقطه" },
         "warnOnLeave": true,
+        "step": { "take": "cancel", "permission": "LOTO.Cancel", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "Cancel isolation point", "fa": "لغو نقطه‌ی ایزوله‌سازی" },
           "success": { "en": "The isolation point was cancelled.", "fa": "نقطه‌ی ایزوله‌سازی لغو شد." },
           "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Cancel",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "permission": "LOTO.Cancel", "values": { "transition": "literal:cancel", "reason": "field:reason" } }]
+          "permission": "LOTO.Cancel"
         },
         "columns": 1,
         "fields": [
@@ -289,14 +289,12 @@
         "title": { "en": "De-isolate the point", "fa": "برداشتن ایزوله‌سازی" },
         "submitLabel": { "en": "De-isolate", "fa": "برداشتن" },
         "warnOnLeave": true,
+        "step": { "take": "deisolate", "permission": "LOTO.Deisolate", "values": { "reason": "field:reason" } },
         "save": {
           "title": { "en": "De-isolate", "fa": "برداشتن ایزوله‌سازی" },
           "success": { "en": "The isolation was removed.", "fa": "ایزوله‌سازی برداشته شد." },
           "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Deisolate",
-          "steps": [
-            { "as": "move", "handler": "workflow.transition", "permission": "LOTO.Deisolate", "values": { "transition": "literal:deisolate", "reason": "field:reason" } }
-          ]
+          "permission": "LOTO.Deisolate"
         },
         "columns": 1,
         "fields": [
@@ -309,19 +307,12 @@
         "title": { "en": "Isolate the point", "fa": "ایزوله کردن نقطه" },
         "submitLabel": { "en": "Isolate", "fa": "ایزوله" },
         "warnOnLeave": true,
+        "step": { "take": "isolate", "permission": "LOTO.Isolate", "values": { "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" } },
         "save": {
           "title": { "en": "Mark isolation point isolated", "fa": "ایزوله شدن نقطه" },
           "success": { "en": "The point was isolated.", "fa": "نقطه ایزوله شد." },
           "redirect": "/p/permit-details?id={permitId}",
-          "permission": "LOTO.Isolate",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "permission": "LOTO.Isolate",
-              "values": { "transition": "literal:isolate", "reason": "field:reason", "lock": "field:lockNumber", "tag": "field:tagNumber" }
-            }
-          ]
+          "permission": "LOTO.Isolate"
         },
         "columns": 1,
         "fields": [
@@ -336,6 +327,7 @@
         "title": { "en": "Verify the isolation", "fa": "تأیید ایزوله‌سازی" },
         "submitLabel": { "en": "Verify", "fa": "تأیید" },
         "warnOnLeave": true,
+        "step": { "take": "verify", "permission": "LOTO.Verify", "values": { "reason": "field:reason" } },
         "save": {
           "success": { "en": "The isolation was verified.", "fa": "ایزوله‌سازی تایید شد." },
           "redirect": "/p/permit-details?id={permitId}",
@@ -365,8 +357,7 @@
                 "values": { "ok": "true" }
               },
               "values": { "failed": "step:authority.failed", "text": "step:authority.text" }
-            },
-            { "as": "move", "handler": "workflow.transition", "permission": "LOTO.Verify", "values": { "transition": "literal:verify", "reason": "field:reason" } }
+            }
           ]
         },
         "columns": 1,

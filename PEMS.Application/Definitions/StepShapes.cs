@@ -3,11 +3,11 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1444: the short way to write a step of <c>steps</c>, written out before a container is read, so the engine gets the same steps as before:
+/// the short way to write a step of <c>steps</c>, written out before a container is read, so the engine gets the same steps as before:
 /// <list type="bullet">
-/// <item>a parameter of the handler stands on the step itself, without <c>parameters</c>; the parameter <c>values</c> is written <c>compute</c> there,
+/// <item>A parameter of the handler stands on the step itself, without <c>parameters</c>; the parameter <c>values</c> is written <c>compute</c> there,
 /// because <c>values</c> are what the step is given;</item>
-/// <item>a step on the rows of the model it stands in names no <c>recordType</c>;</item>
+/// <item>A step on the rows of the model it stands in names no <c>recordType</c>;</item>
 /// <item><c>id</c> is the value <c>id</c>; a step that works on one record and says none takes the posted one.</item>
 /// </list>
 /// A step that is written out already stays as it is. A name the catalog does not declare for the handler stays on the step, where the check of the
@@ -37,7 +37,7 @@ public static class StepShapes
     {
         if (!StepsOf(payload).Any()) return payload;
         var whole = (JsonObject)payload.DeepClone();
-        var model = ModelFieldLines.Str(new ModelFieldLines(payload).Named()[RecordType]);
+        var model = Word(new ModelFieldLines(payload).Named()[RecordType]);
         foreach (var step in StepsOf(whole).ToList()) WriteOut(step, model);
         return whole;
     }
@@ -45,16 +45,16 @@ public static class StepShapes
     // every step with a handler, in any list of steps
     private static IEnumerable<JsonObject> StepsOf(JsonNode? node, string? place = null) => node switch
     {
-        JsonObject step when place == Steps && ModelFieldLines.Str(step[Handler]) is not null => [step],
+        JsonObject step when place == Steps && Word(step[Handler]) is not null => [step],
         JsonObject parts => parts.SelectMany(p => StepsOf(p.Value, p.Key)),
         JsonArray list => list.SelectMany(item => StepsOf(item, place)),
         _ => [],
     };
 
-    private static void WriteOut(JsonObject step, string? model)
+    internal static void WriteOut(JsonObject step, string? model)
     {
         if (step[Parameters] is not (null or JsonObject) || step[Values] is not (null or JsonObject)) return;   // the check of the steps says what is wrong
-        var handler = ModelFieldLines.Str(step[Handler])!;
+        var handler = Word(step[Handler])!;
         var parameters = step[Parameters] as JsonObject ?? [];
         var values = step[Values] as JsonObject ?? [];
         var key = "action:" + handler;

@@ -325,9 +325,9 @@ public sealed class RecordRanksTests
         var spec = type.Field("rank")!.Rank!;
         var values = new List<object?>();
         var sql = RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, "desk.lead", v => { values.Add(v); return "@p" + values.Count; });
-        Assert.StartsWith("EXISTS (SELECT 1 FROM [tasks].[work-space-member] a_m WHERE ", sql);
-        Assert.Contains("a_m.[work-space] = [tasks].[task].[work-space]", sql);   // the member row of the ranked row's space
-        Assert.Contains("a_m.[role] = @p2", sql);                                // with the where of the A10 hook
+        Assert.StartsWith("EXISTS (SELECT 1 FROM [tasks].[work-space-member] w_m WHERE ", sql);
+        Assert.Contains("w_m.[work-space] = [tasks].[task].[work-space]", sql);   // the member row of the ranked row's space
+        Assert.Contains("w_m.[role] = @p2", sql);                                // with the where of the A10 hook
         Assert.Equal(["desk.lead", "Lead"], values);
     }
 

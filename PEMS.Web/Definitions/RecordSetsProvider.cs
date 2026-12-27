@@ -5,10 +5,10 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1066: the grid provider <c>record-sets</c>: the rows of one row set (<see cref="RecordSets"/>) as a data source.
-/// { "kind": "grid", "provider": "record-sets", "permission": "...", "parameters": { "recordType": "shop.order", "sets": { ... }, "rows": "lines", "columns": [ "id", "total" ] } }.
-/// recordType is the model whose read right opens the source; only the listed columns leave the server. A filter or query value of the request is posted.&lt;name&gt; (and param:&lt;name&gt; in a where);
-/// a grid filter on a listed column narrows the rows, unless a set reads that name itself.
+/// the grid provider <c>record-sets</c>: the rows of one row set (<see cref="RecordSets"/>) as a data source.
+/// { "kind": "grid", "provider": "record-sets", "permission": "...", "parameters": { "recordType": "shop.order", "sets": { ... }, "rows": "lines", "columns": [
+/// "id", "total" ] } }. recordType is the model whose read right opens the source; only the listed columns leave the server. A filter or query value of the
+/// request is posted.&lt;name&gt; (and param:&lt;name&gt; in a where); a grid filter on a listed column narrows the rows, unless a set reads that name itself.
 /// </summary>
 public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
 {
@@ -16,10 +16,10 @@ public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : Definition
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!RecordSql.IsTypeKey(EntityJson.Str(parameters?["recordType"])))
+        if (!RecordSql.IsTypeKey(Str(parameters?["recordType"])))
             errors.Required("/recordType", "recordType is the model whose read right opens this source.");
         var known = RecordSets.Check(parameters?["sets"], "/sets", errors);
-        if (!known.Contains(EntityJson.Str(parameters?["rows"]) ?? "")) errors.Required("/rows", "rows names the row set the source answers with.");
+        if (!known.Contains(Str(parameters?["rows"]) ?? "")) errors.Required("/rows", "rows names the row set the source answers with.");
         if (EntityJson.Names(parameters?["columns"]) is not { Count: > 0 } columns || !columns.All(RecordSets.IsColumn))
             errors.Required("/columns", "columns lists the columns that are sent.");
     }
@@ -39,14 +39,17 @@ public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : Definition
         foreach (var filter in request.Grid.Filters) posted[filter.Field] = filter.Value;
         var texts = RecordSets.Texts(sets).ToList();
         var user = await FlowUser.ForAsync(db, request.UserName, request.Roles, texts, ct);
-        var run = new RecordSets(services, db, posted, user.Root(), DateTime.Now, await RecordSets.PermissionsAsync(services, sets, request.Roles, ct));
+        var run = new RecordSets(services, db, posted, user.Root(), Clock.Now, await RecordSets.PermissionsAsync(services, sets, request.Roles, ct));
         await run.RunAsync(sets, ct);
 
         var columns = EntityJson.Names(JsonNode.Parse(request.Parameters.GetValueOrDefault("columns") ?? "[]"));
         IReadOnlyList<IReadOnlyDictionary<string, object?>> rows = run[request.Parameters.GetValueOrDefault("rows") ?? ""]
-            .Select(r => (IReadOnlyDictionary<string, object?>)columns.ToDictionary(c => c, c => Sent(r.GetValueOrDefault(c)), StringComparer.Ordinal)).ToList();
+            .Select(r => (IReadOnlyDictionary<string, object?>)columns.ToDictionary(c => c, c => Sent(r.GetValueOrDefault(c)), StringComparer.Ordinal))
+                .ToList();
         // a value a set reads itself (param:name, posted.name) is an argument, not a column filter
-        rows = GridRows.Narrow(rows, request.Grid.Search, request.Grid.Filters.Where(f => columns.Contains(f.Field) && !texts.Any(t => t.Contains("posted." + f.Field, StringComparison.Ordinal) || t.TrimEnd('?') == "param:" + f.Field)));
+        rows = GridRows.Narrow(rows, request.Grid.Search,
+            request.Grid.Filters.Where(f => columns.Contains(f.Field)
+            && !texts.Any(t => t.Contains("posted." + f.Field, StringComparison.Ordinal) || t.TrimEnd('?') == "param:" + f.Field)));
         return (GridRows.Page(rows, request.Grid).Cast<object>().ToList(), rows.Count);
     }
 

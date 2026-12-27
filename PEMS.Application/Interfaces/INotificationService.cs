@@ -13,19 +13,20 @@ public interface INotificationService
     Task CreateAsync(int userId, string title, string message, string? linkUrl = null,
         string? relatedType = null, int? relatedId = null);
 
-    /// <summary>SCRUM-1384: the same notification to every user of <paramref name="userIds"/>, however many.</summary>
-    async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null, int? relatedId = null)
+    /// <summary>The same notification to every user of <paramref name="userIds"/>, however many.</summary>
+    async Task CreateManyAsync(IReadOnlyCollection<int> userIds, string title, string message, string? linkUrl = null, string? relatedType = null,
+        int? relatedId = null)
     {
         foreach (var userId in userIds) await CreateAsync(userId, title, message, linkUrl, relatedType, relatedId);
     }
 
-    /// <summary>filter: all (فعال) | unread | read | dismissed.</summary>
+    /// <summary>Filter: all (فعال) | unread | read | dismissed.</summary>
     Task<PagedResult<NotificationDto>> GetInboxAsync(int userId, string? filter, int page, int pageSize);
 
     /// <summary>شمارنده‌ی مرجع نخوانده‌ها (بدون Dismiss شده‌ها).</summary>
     Task<int> GetUnreadCountAsync(int userId);
 
-    /// <summary>false اگر اعلان وجود ندارد یا متعلق به این کاربر نیست.</summary>
+    /// <summary>False اگر اعلان وجود ندارد یا متعلق به این کاربر نیست.</summary>
     Task<bool> MarkAsReadAsync(int userId, int notificationId);
 
     Task MarkAllAsReadAsync(int userId);

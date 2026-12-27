@@ -35,7 +35,7 @@ public sealed class MenuDefinitionKind : IDefinitionKind
     {
         var errors = new List<DefinitionFieldError>();
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A menu is an object.")];
-        // "visibility" and the names of MenuSection.Obsolete were written before SCRUM-1387; a customized menu may still have them, nothing reads them but
+        // "visibility" and the names of MenuSection.Obsolete were written in older versions; a customized menu may still have them, nothing reads them but
         // the fallbacks of MenuDefinitions.From
         foreach (var p in root) if (p.Key is not ("items" or "visibility")) errors.Unknown("/" + p.Key, $"'{p.Key}' is not a property of a menu.");
         if (root["items"] is not JsonArray items || items.Count == 0) { errors.Required("/items", "A menu has at least one item."); return errors; }

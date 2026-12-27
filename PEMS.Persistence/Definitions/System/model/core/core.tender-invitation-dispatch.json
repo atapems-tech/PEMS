@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "tender", "type": "lookup", "target": "core.tender", "required": true },
-      { "slug": "vendor", "type": "lookup", "required": true, "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "required": true, "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "to-address", "title": { "fa": "به", "en": "To" }, "required": true, "maxLength": 256 },
       { "slug": "to-name", "title": { "fa": "نام گیرنده", "en": "Recipient name" }, "maxLength": 256 },
       { "slug": "subject", "required": true, "maxLength": 400 },
@@ -36,7 +36,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
       "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
     },
@@ -70,7 +70,7 @@
           "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],
           "where": { "tender": "param:id" },
           "sort": ["-queued-at", "-id"],
-          "lookups": { "vendorName": "vendor.Name", "tenderStatus": "tender.tender-status" },
+          "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
           "computed": [
             {
               "name": "canResend",

@@ -34,15 +34,15 @@
         "slug": "actor-employee",
         "type": "lookup",
         "title": { "fa": "کارمند", "en": "Employee" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
       }
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "MaintenanceStrategy.View" }] },
       "gates": { "fromDecision": { "permission": "RCMFMEA.Approve" } }
     },

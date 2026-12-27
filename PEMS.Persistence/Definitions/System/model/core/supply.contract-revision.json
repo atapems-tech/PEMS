@@ -40,15 +40,15 @@
       { "slug": "new-value", "type": "decimal", "title": { "en": "New value", "fa": "ارزش جدید" } },
       { "slug": "reason", "multiline": true },
       { "slug": "change-description", "title": { "en": "Change description", "fa": "شرح تغییر" }, "multiline": true },
-      { "slug": "requested-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "requested-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "requested-date", "type": "datetime", "title": { "en": "Requested", "fa": "تاریخ درخواست" } },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
       { "slug": "status", "maxLength": 30, "default": "Pending" }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "Contracts.View" }] },
       "gates": {
         "request": { "permission": "Contracts.Edit", "message": { "en": "You are not allowed to do this.", "fa": "شما مجاز به انجام این کار نیستید." } },
@@ -90,7 +90,7 @@
           ],
           "where": { "contract": "param:id" },
           "sort": ["-revision-no"],
-          "lookups": { "requestedByName": "requested-by.{FirstName} {LastName}", "approvedByName": "approved-by.{FirstName} {LastName}" },
+          "lookups": { "requestedByName": "requested-by.{first-name} {last-name}", "approvedByName": "approved-by.{first-name} {last-name}" },
           "as": {
             "revisionNo": "revision-no",
             "changeType": "change-type",

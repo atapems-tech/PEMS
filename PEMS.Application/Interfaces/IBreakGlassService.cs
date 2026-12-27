@@ -3,7 +3,7 @@ using PEMS.Application.DTOs;
 namespace PEMS.Application.Interfaces;
 
 /// <summary>
-/// بازیابی break-glass روی سرور (SCRUM-356 / ۳۵۳.۳): وقتی فایل درخواست در پوشه‌ی تعریف‌شده قرار گیرد، صفحه‌ی بازیابی ۱۵ دقیقه باز است.
+/// بازیابی break-glass روی سرور: وقتی فایل درخواست در پوشه‌ی تعریف‌شده قرار گیرد، صفحه‌ی بازیابی ۱۵ دقیقه باز است.
 /// محدودیت شبکه (localhost یا شبکه‌ی مدیریتی) در لایه‌ی وب اعمال می‌شود؛ ممیزی/ابطال نشست/اعلان از <see cref="IRecoveryEventService"/> می‌آید.
 /// </summary>
 public interface IBreakGlassService

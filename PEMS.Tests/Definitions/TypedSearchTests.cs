@@ -134,7 +134,7 @@ public sealed class TypedSearchTests
     [Fact]
     public void Every_picker_type_a_field_names_is_declared_by_a_model()
     {
-        var declared = ShippedModels().Select(p => EntityJson.Str(p["search"]?["type"])).OfType<string>().ToHashSet();
+        var declared = ShippedModels().Select(p => JsonText.Str(p["search"]?["type"])).OfType<string>().ToHashSet();
         var asked = Directory.EnumerateFiles(ShippedDefinitions.Folder, "*.json", SearchOption.AllDirectories)
             .SelectMany(f => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(f), "\"searchSource\": \"([A-Za-z]+)\"").Select(m => m.Groups[1].Value)).Distinct().ToList();
 
@@ -144,7 +144,7 @@ public sealed class TypedSearchTests
 
     [Fact]
     public void A_search_type_is_declared_once()
-        => Assert.All(ShippedModels().Select(p => EntityJson.Str(p["search"]?["type"])).OfType<string>().GroupBy(t => t), g => Assert.Single(g));
+        => Assert.All(ShippedModels().Select(p => JsonText.Str(p["search"]?["type"])).OfType<string>().GroupBy(t => t), g => Assert.Single(g));
 
     private static IEnumerable<JsonNode> ShippedModels()
         => Directory.EnumerateFiles(Path.Combine(ShippedDefinitions.Folder, "model"), "*.json", SearchOption.AllDirectories).Select(f => JsonNode.Parse(File.ReadAllText(f))!["payload"]!);
@@ -156,6 +156,5 @@ public sealed class TypedSearchTests
 
         Assert.Equal("global-search", source["provider"]!.GetValue<string>());
         Assert.Empty(new GlobalSearchRowsProvider(null!).ValidateParameters(source["parameters"] as JsonObject));
-        Assert.Contains(new GlobalSearchRowsProvider(null!).ValidateParameters(new JsonObject { ["perType"] = 50 }), e => e.Pointer == "/perType");
     }
 }

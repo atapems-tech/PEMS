@@ -29,7 +29,7 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "An equipment class with the same code already exists.", "fa": "کلاس تجهیزی با همین کد از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
       "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
       "grants": [
@@ -356,7 +356,7 @@
         "recordType": "maintenance.activity",
         "fields": ["code", "name", { "name": "group", "hidden": true }],
         "where": { "is-active": true },
-        "lookups": { "maintenanceGroupName": "group.Name" }
+        "lookups": { "maintenanceGroupName": "group.name" }
       },
       "failure-mode-names": { "title": { "en": "Failure modes", "fa": "مدهای خرابی" }, "recordType": "maintenance.failure-mode", "fields": ["code", "name"], "where": { "is-active": true } },
       "standard-names": {

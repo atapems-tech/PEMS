@@ -1,7 +1,7 @@
 namespace PEMS.Application.Exceptions;
 
 /// <summary>
-/// The error taxonomy of the application (SCRUM-464): what went wrong, not how it is shown. One mapping table (guideline chapter 08, PemsErrorMapper in PEMS.Web)
+/// The error taxonomy of the application: what went wrong, not how it is shown. One mapping table (guideline chapter 08, PemsErrorMapper in PEMS.Web)
 /// turns a kind into the HTTP status, the stable code and the localised text; no exception message ever reaches a user.
 /// </summary>
 public enum PemsErrorKind

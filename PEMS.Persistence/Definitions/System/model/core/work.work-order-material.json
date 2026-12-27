@@ -21,14 +21,14 @@
       }
     },
     "fields": [
-      { "slug": "work-order", "type": "lookup", "required": true, "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber", "labelWith": "model" },
+      { "slug": "work-order", "type": "lookup", "required": true, "target": "work.work-order", "targetLabel": "work-order-number", "labelWith": "model" },
       {
         "slug": "material-item",
         "type": "lookup",
         "title": { "fa": "متریال", "en": "Material" },
         "required": true,
-        "target": "entity:MaterialItem",
-        "targetLabel": "{MaterialCode} - {Description}",
+        "target": "supply.material-part",
+        "targetLabel": "{material-code} - {description}",
         "labelWith": "model"
       },
       { "scale": 3, "slug": "required-quantity", "type": "decimal", "title": { "fa": "مقدار مورد نیاز", "en": "Required quantity" }, "required": true },
@@ -72,7 +72,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "WorkOrder.View" }] },
       "gates": { "add": { "permission": "WorkOrder.Edit" } }
     },
@@ -262,11 +262,7 @@
         "permission": "WorkOrder.View",
         "provider": "record-sets",
         "sets": {
-          "orders": {
-            "entity": "WorkOrder",
-            "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber", "status": "Status" },
-            "where": { "WorkOrderId": "param:id", "IsActive": true }
-          },
+          "orders": { "model": "work.work-order", "fields": { "id": "id", "number": "work-order-number", "status": "status" }, "where": { "id": "param:id", "is-active": true } },
           "needs": {
             "model": "work.work-order-material",
             "fields": { "id": "id", "order": "work-order", "item": "material-item", "uom": "uom", "supply": "supply-code", "quantity": "required-quantity" },
@@ -278,7 +274,7 @@
             "fields": { "id": "id", "code": "material-code", "description": "description", "uom": "uom" },
             "by": { "field": "id", "set": "needs", "column": "item" }
           },
-          "units": { "entity": "MaterialUOM", "fields": { "id": "MaterialUOMId", "name": "Name" } },
+          "units": { "model": "warehouse.unit", "fields": { "id": "id", "name": "name" } },
           "linked": {
             "model": "warehouse.store-requisition-line",
             "fields": { "id": "id", "requisition": "store-requisition", "need": "work-order-material", "requested": "requested-quantity", "approved": "approved-quantity" },
@@ -291,7 +287,7 @@
             "where": { "is-active": true, "state": { "notIn": ["rejected", "cancelled"] } },
             "by": { "field": "id", "set": "linked", "column": "requisition" }
           },
-          "sites": { "entity": "Warehouse", "fields": { "id": "WarehouseId", "code": "Code" } },
+          "sites": { "model": "warehouse.warehouse", "fields": { "id": "id", "code": "code" } },
           "supplies": {
             "from": "linked",
             "join": { "head": { "set": "requisitions", "on": "row.requisition" }, "site": { "set": "sites", "on": "head.warehouse" } },
@@ -358,9 +354,9 @@
         "provider": "record-sets",
         "sets": {
           "orders": {
-            "entity": "WorkOrder",
-            "fields": { "id": "WorkOrderId", "number": "WorkOrderNumber" },
-            "where": { "WorkOrderId": "param:id", "IsActive": true, "Status": { "in": ["Assigned", "InProgress", "OnHold"] } }
+            "model": "work.work-order",
+            "fields": { "id": "id", "number": "work-order-number" },
+            "where": { "id": "param:id", "is-active": true, "status": { "in": ["Assigned", "InProgress", "OnHold"] } }
           },
           "needs": {
             "model": "work.work-order-material",
@@ -398,7 +394,7 @@
         "permission": "WorkOrder.View",
         "fields": ["work-order", "material-item", "required-quantity", "supply-code"],
         "where": { "work-order": "param:id" },
-        "lookups": [{ "name": "material", "field": "material-item", "label": "{MaterialCode} - {Description}", "labelAccess": "grid" }],
+        "lookups": [{ "name": "material", "field": "material-item", "label": "{material-code} - {description}", "labelAccess": "grid" }],
         "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canRemove": "controls:RequiredMaterials" } }
       },
       "work-order-materials": {

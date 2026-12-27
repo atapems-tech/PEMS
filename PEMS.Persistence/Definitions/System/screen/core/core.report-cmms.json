@@ -49,7 +49,7 @@
               "resetUrl": "/p/report-cmms"
             },
             {
-              "source": "/d/report-cmms-totals?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "source": "/d/report-cmms-totals",
               "col": { "sm": 6, "md": 2 },
               "tiles": [
                 {
@@ -81,43 +81,32 @@
                   "icon": "bi-check-circle",
                   "settings": { "iconClass": "bg-icon-green" }
                 }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "kpi-AvgCompletionDays",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-purple" },
               "inputs": { "label": { "en": "Avg. Completion (days)", "fa": "میانگین زمان تکمیل (روز)" }, "icon": "bi-stopwatch" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-cmms-totals?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "AvgCompletionDays" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-cmms-totals", "first": true, "map": { "value": "AvgCompletionDays" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-TotalSpareCost",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-teal" },
               "inputs": { "label": { "en": "Spare Parts Cost", "fa": "هزینه قطعات یدکی" }, "icon": "bi-currency-dollar" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-cmms-spare-cost?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "TotalSpareCost" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-cmms-spare-cost", "first": true, "map": { "value": "TotalSpareCost" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "chart-volume-by-month",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-cmms-chart-volume-by-month?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-cmms-chart-volume-by-month",
                 "labelField": "created-at",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
@@ -126,13 +115,14 @@
               },
               "col": { "lg": 8 },
               "row": "new",
-              "card": { "title": { "en": "Work Orders (last 12 months)", "fa": "دستورکارها (۱۲ ماه اخیر)" } }
+              "card": { "title": { "en": "Work Orders (last 12 months)", "fa": "دستورکارها (۱۲ ماه اخیر)" } },
+              "filtered": true
             },
             {
               "id": "chart-by-priority",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-cmms-chart-by-priority?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-cmms-chart-by-priority",
                 "labelField": "priority",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "donut",
@@ -142,13 +132,14 @@
                 "colors": { "Low": "neutral", "Medium": "primary", "High": "warning", "Critical": "negative" }
               },
               "col": { "lg": 4 },
-              "card": { "title": { "en": "By Priority", "fa": "بر اساس اولویت" } }
+              "card": { "title": { "en": "By Priority", "fa": "بر اساس اولویت" } },
+              "filtered": true
             },
             {
               "id": "chart-by-type",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-cmms-chart-by-type?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-cmms-chart-by-type",
                 "labelField": "work-order-type",
                 "series": [{ "field": "number", "name": { "en": "Work Orders", "fa": "دستورکارها" } }],
                 "kind": "hbar",
@@ -159,14 +150,16 @@
                 "othersLabel": { "en": "Other", "fa": "سایر" }
               },
               "col": { "lg": 6 },
-              "card": { "title": { "en": "By Type", "fa": "بر اساس نوع" } }
+              "card": { "title": { "en": "By Type", "fa": "بر اساس نوع" } },
+              "filtered": true
             },
             {
               "id": "list-top-equipment",
               "component": "def:report-cmms-top-equipment",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Equipment (by Work Order count)", "fa": "تجهیزات برتر (بر اساس تعداد دستورکار)" } },
-              "inputs": { "asked": "?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}" }
+              "inputs": { "asked": "?f.status={{params.status|url}}&f.priority={{params.priority|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}" },
+              "filtered": true
             }
           ]
         },

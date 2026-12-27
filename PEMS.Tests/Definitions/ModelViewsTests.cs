@@ -279,11 +279,10 @@ public sealed class ModelViewsTests
     [Fact]
     public async Task The_move_checks_run_in_the_old_order_and_the_first_refusal_wins()
     {
-        // operation.invoke runs the phase guard before the service; ScheduleWorkOrderAsync then checks finish > start, the row, the instance, status and discipline (guards), the actor (the named
-        // check), then writes. A day move reads the row first (MoveDay's "Not found"), because its new finish comes from the row; a lane move has no span to check.
-        Assert.Equal(new[] { "phase-guard", "duration", "row", "deny", "guards", "write" }, ModelViews.MoveSteps("span"));
-        Assert.Equal(new[] { "phase-guard", "row", "duration", "deny", "guards", "write" }, ModelViews.MoveSteps("day"));
-        Assert.Equal(new[] { "phase-guard", "row", "deny", "guards", "write" }, ModelViews.MoveSteps("lane"));
+        // finish after start, the row, the refusals, then the write. A day move reads the row first (MoveDay's "Not found"), because its new finish comes from the row; a lane move has no span to check.
+        Assert.Equal(new[] { "duration", "row", "deny", "guards", "write" }, ModelViews.MoveSteps("span"));
+        Assert.Equal(new[] { "row", "duration", "deny", "guards", "write" }, ModelViews.MoveSteps("day"));
+        Assert.Equal(new[] { "row", "deny", "guards", "write" }, ModelViews.MoveSteps("lane"));
         Assert.Empty(ModelViews.MoveSteps("diagonal"));
 
         var ran = new List<string>();
@@ -295,7 +294,7 @@ public sealed class ModelViewsTests
             return Task.FromResult(s switch { "duration" => duration, "guards" => guards, _ => null });
         });
         Assert.Equal(("duration", duration), (step, refusal));
-        Assert.Equal(new[] { "phase-guard", "duration" }, ran);   // nothing after the first refusal runs, the write least of all
+        Assert.Equal(new[] { "duration" }, ran);   // nothing after the first refusal runs, the write least of all
 
         ran.Clear();
         var (none, noRefusal) = await ModelViews.RunStepsAsync(ModelViews.MoveSteps("lane"), s => { ran.Add(s); return Task.FromResult<TranslatableText?>(null); });
@@ -412,20 +411,6 @@ public sealed class ModelViewsTests
 
     // ---- SCRUM-1294 (IB1c): view.move
 
-    private sealed class RefusingPhases : IRecordPhaseAccess
-    {
-        public List<(string Model, int? Record, string Part, string Action)> Asked { get; } = [];
-
-        public Task<PhaseDecision> AuthorizeAsync(string recordType, int? recordId, string part, string action, PhaseCaller caller, string? reason = null, string? recordRef = null)
-        {
-            Asked.Add((recordType, recordId, part, action));   // the real service logs each refusal itself (the log of the model)
-            return Task.FromResult(new PhaseDecision(false, "phase", new PhaseText("Scheduling is not allowed in this phase.", "زمان‌بندی در این مرحله مجاز نیست."), "Execution", 409));
-        }
-
-        public Task RecordChangeAsync(string recordType, int recordId, string part, string action, PhaseCaller caller, string? recordRef, string? reason, string? before, string? after, string? status = null) => Task.CompletedTask;
-        public Task<PhasePage?> PageAsync(string recordType, int recordId, IReadOnlyCollection<string> roles) => Task.FromResult<PhasePage?>(null);
-    }
-
     private const string Scheduled = """
         { "fields": [
             { "slug": "planned-start", "type": "datetime", "title": { "fa": "شروع", "en": "Start" } },
@@ -434,28 +419,8 @@ public sealed class ModelViewsTests
 
     private static JsonObject DayMove() => JsonNode.Parse("""
         { "recordType": "desk.ticket", "start": "planned-start", "end": "planned-finish", "mode": "day",
-          "guards": [ { "when": "planned-start == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ],
-          "phaseGuard": { "recordType": "desk.ticket", "part": "Schedule", "action": "Edit", "recordId": "field:id", "audit": "Date={date}" } }
+          "guards": [ { "when": "values['planned-start'] == null", "message": { "en": "Not planned.", "fa": "برنامه‌ریزی نشده." } } ] }
         """)!.AsObject();
-
-    [Fact]
-    public async Task The_phase_guard_runs_first_and_its_refusal_stops_the_move()
-    {
-        // ruling 2: the phase guard before the row; the in-memory database has no model table, so reaching the row would fail
-        var guard = new RefusingPhases();
-        var provider = new ServiceCollection()
-            .AddScoped(_ => PemsDbContextFactory.CreateInMemory("view-move-" + Guid.NewGuid().ToString("N")))
-            .AddSingleton<IDefinitionStore>(new StubDefinitionStore(new PublishedDefinition("model", "desk.ticket", "core", 1, Scheduled, "h1", """{ "en": "Ticket", "fa": "تیکت" }""")))
-            .AddSingleton<IDefinitionAccess>(new OpenDefinitionAccess())
-            .AddSingleton<IRecordPhaseAccess>(guard)
-            .AddScoped<RecordTypeRegistry>()
-            .BuildServiceProvider();
-        var outcome = await new ViewMoveAction(provider.GetRequiredService<IServiceScopeFactory>()).ExecuteAsync(
-            new ActionInvocation(new Dictionary<string, string?> { ["id"] = "42", ["date"] = "2026-03-04", ["version"] = "00000000000007D1" }, "en", ["Desk.Planner"], "desk.planner", DayMove()), default);
-        Assert.False(outcome.Ok);
-        Assert.Equal("Scheduling is not allowed in this phase.", DefaultTexts.In(outcome.FormError!, "en"));
-        Assert.Equal(("desk.ticket", (int?)42, "Schedule", "Edit"), Assert.Single(guard.Asked));
-    }
 
     [Fact]
     public void View_move_checks_its_parameters_and_is_registered()
@@ -463,11 +428,14 @@ public sealed class ModelViewsTests
         var action = new ViewMoveAction(null!);
         Assert.Empty(action.ValidateParameters(DayMove()));
         Assert.Empty(action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "lane": "assigned-team", "mode": "lane" }""")!.AsObject()));
-        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "phaseGuard": { "recordType": "desk.ticket", "part": "No where", "action": "Edit", "recordId": "field:id" } }""")!.AsObject())
+        var unknownRoot = DayMove();
+        unknownRoot["guards"]![0]!["when"] = "state != 'open'";   // a rule reads values.state, so this one would never hold
+        Assert.Equal("/guards/0/when", Assert.Single(action.ValidateParameters(unknownRoot)).Pointer);
+        var errors = action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "range", "guards": "x", "phaseGuard": {} }""")!.AsObject())
             .Select(e => e.Pointer).ToList();
         Assert.Contains("/mode", errors);
         Assert.Contains("/guards", errors);
-        Assert.Contains("/phaseGuard/part", errors);
+        Assert.Contains("/phaseGuard", errors);
         Assert.Contains("/lane", action.ValidateParameters(JsonNode.Parse("""{ "recordType": "desk.ticket", "mode": "lane" }""")!.AsObject()).Select(e => e.Pointer));
         Assert.Equal(ScreenViews.MoveHandler, action.Key);
 

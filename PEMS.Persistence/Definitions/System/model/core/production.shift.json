@@ -16,10 +16,6 @@
       }
     },
     "fields": [{ "slug": "code", "maxLength": 20, "required": true }, { "slug": "name", "maxLength": 100, "required": true }],
-    "access": {
-      "everyone": ["read"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] }
-    }
+    "access": { "everyone": ["read"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] } }
   }
 }

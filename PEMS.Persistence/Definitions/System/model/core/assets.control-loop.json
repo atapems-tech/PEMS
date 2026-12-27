@@ -37,7 +37,7 @@
         }
       ]
     },
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "instrument-control-loop": {
         "title": { "en": "Control loop", "fa": "حلقه کنترل" },

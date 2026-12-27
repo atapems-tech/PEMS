@@ -86,16 +86,12 @@
         {
           "when": "not isEmpty(values['role-name']) and counts.role == 0",
           "field": "role-name",
-          "counts": { "role": { "entity": "ApplicationRole", "match": { "Name": "role-name" } } },
+          "counts": { "role": { "recordType": "core.role", "match": { "name": "role-name" } } },
           "message": { "fa": "این نقش وجود ندارد.", "en": "This role does not exist." }
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "edit"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] },
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "everyone": ["read", "edit"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" },
     "list": {
       "pc-admin-responsibilities": {
         "title": { "en": "Part Catalogue admin: Responsibilities", "fa": "مدیریت کاتالوگ قطعه: مسئولیت‌ها" },
@@ -151,7 +147,7 @@
               "recordType": "part-catalogue.responsibility-position",
               "parent": "responsibility",
               "measure": "list",
-              "text": "{position.title}[ ({position.team.Name})] ({priority})",
+              "text": "{position.title}[ ({position.team.name})] ({priority})",
               "order": "priority",
               "separator": ", "
             }

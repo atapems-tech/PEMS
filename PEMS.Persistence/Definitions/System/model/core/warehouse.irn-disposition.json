@@ -26,8 +26,8 @@
         "slug": "dispositioned-by",
         "type": "lookup",
         "title": { "fa": "ثبت‌کننده", "en": "Dispositioned by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true
       },
@@ -36,11 +36,7 @@
       { "slug": "notes", "multiline": true },
       { "slug": "workflow-outcome", "title": { "fa": "نتیجه‌ی گردش‌کار", "en": "Workflow outcome" }, "maxLength": 30, "required": true }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "IRN.View" }] } },
     "list": {
       "irn-dispositions": {
         "title": { "en": "Dispositions", "fa": "Dispositionها" },
@@ -60,7 +56,7 @@
           "fields": ["id", "dispositioned-date", "overall-result", "notes", "workflow-outcome", { "name": "dispositioned-by", "hidden": true }],
           "where": { "irn": "param:id" },
           "sort": ["-dispositioned-date"],
-          "lookups": [{ "name": "by", "field": "dispositioned-by", "label": "{FirstName} {LastName}" }],
+          "lookups": [{ "name": "by", "field": "dispositioned-by", "label": "{first-name} {last-name}" }],
           "as": { "date": "dispositioned-date", "result": "overall-result", "workflowOutcome": "workflow-outcome" }
         }
       }

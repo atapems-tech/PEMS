@@ -27,7 +27,7 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
       "gates": { "create": { "permission": "RCMFMEA.Edit" } }
     },

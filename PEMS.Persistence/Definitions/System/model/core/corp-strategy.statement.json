@@ -26,7 +26,7 @@
     "menu": { "in": "corp-strategy", "order": 11, "key": "corp-strategy-statement-link" },
     "fields": [
       { "slug": "unit-code", "maxLength": 30 },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "slug": "kpi-prefix", "title": { "fa": "پیشوند بانک شاخص واحد", "en": "Indicator bank prefix of the unit" }, "maxLength": 20 },
       { "slug": "vision", "title": { "fa": "چشم‌انداز (انگلیسی)", "en": "Vision (English)" }, "multiline": true, "maxLength": 2000, "twin": "vision-fa" },
       { "slug": "vision-fa", "title": { "fa": "چشم‌انداز (فارسی)", "en": "Vision (Persian)" }, "multiline": true, "maxLength": 2000 },
@@ -37,10 +37,7 @@
       { "slug": "policy", "title": { "fa": "خط‌مشی (انگلیسی)", "en": "Policy (English)" }, "multiline": true, "maxLength": 2000, "twin": "policy-fa" },
       { "slug": "policy-fa", "title": { "fa": "خط‌مشی (فارسی)", "en": "Policy (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
-    "access": {
-      "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" }, "derived": "read" },
     "list": {
       "corp-strategy-statement": {
         "description": { "fa": "فهرست ارکان جهت‌ساز (تعریف صفحه)", "en": "Direction statement list (page definition)" },
@@ -53,7 +50,7 @@
           "description": { "fa": "خواندن جدول ارکان جهت‌ساز", "en": "Reads the direction statement table" },
           "search": ["unit-code"],
           "sort": ["unit-code"],
-          "lookups": { "unitName": "unit.Name" },
+          "lookups": { "unitName": "unit.name" },
           "as": {
             "unitCode": "unit-code",
             "unitId": "unit",

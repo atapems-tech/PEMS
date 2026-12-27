@@ -24,6 +24,6 @@
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 200, "required": true },
       { "slug": "long-description", "title": { "fa": "شرح کامل", "en": "Long description" }, "multiline": true }
     ],
-    "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] }
+    "access": { "everyone": ["read", "create"], "derived": "none" }
   }
 }

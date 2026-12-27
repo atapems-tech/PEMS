@@ -49,8 +49,8 @@
         "slug": "refer-to",
         "type": "lookup",
         "title": { "fa": "ارجاع به", "en": "Refer to" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "instruction", "title": { "fa": "دستور ارجاع", "en": "Referral instruction" }, "maxLength": 300, "normalize": ["trim", "emptyNull", { "cut": 300 }] },
@@ -103,7 +103,7 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "everyone": true, "where": { "owner": "$userId" } }] }
     },
     "list": {
@@ -211,7 +211,7 @@
             "last-matched"
           ],
           "sort": ["sort-order", "id"],
-          "lookups": { "applyTagName": "apply-tag.name", "referToName": "refer-to.{FirstName} {LastName}" },
+          "lookups": { "applyTagName": "apply-tag.name", "referToName": "refer-to.{first-name} {last-name}" },
           "as": {
             "letterRoutingRuleId": "id",
             "isActive": "active",

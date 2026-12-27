@@ -7,7 +7,7 @@ namespace PEMS.Tests.Definitions;
 
 /// <summary>
 /// SCRUM-1250 (ERP round 1, e13): the failure mode catalogue on the model <c>maintenance.failure-mode</c> in place of the deleted catalogue service, and the generic parts it brought
-/// (where <c>inTree</c>, grid <c>searchWords</c> and <c>linkTexts</c>, normalize <c>replace</c>). No database.
+/// (where <c>tree</c>, grid <c>searchWords</c> and <c>linkTexts</c>, normalize <c>replace</c>). No database.
 /// </summary>
 public sealed class FailureModeCatalogShippedTests
 {
@@ -40,7 +40,7 @@ public sealed class FailureModeCatalogShippedTests
         Assert.Equal("PUMP_SEAL_LEAK", FieldNormalize.Apply(type.Field("code")!.Normalize, "  pump seal leak "));
         Assert.Null(FieldNormalize.Apply(type.Field("name-fa")!.Normalize, "   "));
         Assert.Equal("lookup", type.Field("equipment-class")!.Type);
-        Assert.Equal("entity:EquipmentClass", type.Field("equipment-class")!.Target);
+        Assert.Equal("assets.equipment-class", type.Field("equipment-class")!.Target);
 
         var links = (JsonObject)payload["adopt"]!["columns"]!["causes"]!;
         Assert.Equal("FailureModeCause", links["links"]!.GetValue<string>());
@@ -71,46 +71,9 @@ public sealed class FailureModeCatalogShippedTests
         var where = (JsonObject)Source("failure-mode-grid")["where"]!;
         Assert.True(RecordWhere.IsWhere(where, requireEntry: true));
         var tree = (JsonObject)where["equipment-class"]![RecordTreeWhere.Key]!;
-        Assert.Equal("EquipmentClass", tree["entity"]!.GetValue<string>());
-        Assert.Equal("ParentEquipmentClassId", tree["parent"]!.GetValue<string>());
+        Assert.Equal("assets.equipment-class", tree["model"]!.GetValue<string>());
         Assert.Equal("param:classId?", tree["of"]!.GetValue<string>());
-        Assert.Equal("up", tree["side"]!.GetValue<string>());
         Assert.True(tree["orEmpty"]!.GetValue<bool>());
-    }
-
-    [Fact]
-    public void A_tree_walk_gives_the_node_with_its_ancestors_or_its_descendants_and_ends_on_a_loop()
-    {
-        var parents = new Dictionary<int, int?> { [1] = null, [2] = 1, [3] = 2, [4] = 2, [5] = 1, [9] = null };
-        Assert.Equal(new[] { 1, 2, 3 }, RecordTreeWhere.Walk(parents, 3, down: false));
-        Assert.Equal(new[] { 2, 3, 4 }, RecordTreeWhere.Walk(parents, 2, down: true));
-        Assert.Equal(new[] { 9 }, RecordTreeWhere.Walk(parents, 9, down: false));
-        Assert.Equal(new[] { 77 }, RecordTreeWhere.Walk(parents, 77, down: true));   // a node the table does not hold is only itself
-
-        var loop = new Dictionary<int, int?> { [1] = 2, [2] = 1 };
-        Assert.Equal(new[] { 1, 2 }, RecordTreeWhere.Walk(loop, 1, down: false));
-        Assert.Equal(new[] { 1, 2 }, RecordTreeWhere.Walk(loop, 1, down: true));
-    }
-
-    [Fact]
-    public void The_tree_part_has_a_shape_and_reads_no_row_until_it_is_resolved()
-    {
-        Assert.True(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "EquipmentClass", "parent": "ParentEquipmentClassId", "of": 5 }""")));
-        Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "EquipmentClass", "of": 5 }""")));
-        Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "EquipmentClass", "parent": "P", "of": 5, "side": "sideways" }""")));
-        Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "Equipment Class", "parent": "P", "of": 5 }""")));
-        // the node may be the field of a row another where finds; that where holds no tree itself
-        Assert.True(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "E", "parent": "P", "of": { "recordType": "shop.product", "field": "category", "where": { "code": "param:code" }, "optional": true } }""")));
-        Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "E", "parent": "P", "of": { "recordType": "shop.product", "field": "category" } }""")));
-        Assert.False(RecordTreeWhere.IsShape(JsonNode.Parse("""{ "entity": "E", "parent": "P", "of": { "recordType": "shop.product", "field": "category", "where": { "c": { "inTree": { "entity": "E", "parent": "P", "of": 5 } } } } }""")));
-        // inside "$or" the part is refused: it is resolved at the top level of a where only
-        Assert.False(RecordWhere.IsWhere(JsonNode.Parse("""{ "$or": [ { "a": 1 }, { "b": { "inTree": { "entity": "E", "parent": "P", "of": 5 } } } ] }"""), requireEntry: true));
-
-        Assert.Equal("1 = 0", RecordTreeWhere.Sql("[c]", (JsonObject)JsonNode.Parse("""{ "entity": "E", "parent": "P", "of": 5 }""")!));
-        Assert.Equal("1 = 0", RecordTreeWhere.Sql("[c]", (JsonObject)JsonNode.Parse("""{ "ids": [], "orEmpty": false }""")!));
-        Assert.Equal("[c] IS NULL", RecordTreeWhere.Sql("[c]", (JsonObject)JsonNode.Parse("""{ "ids": [], "orEmpty": true }""")!));
-        Assert.Equal("[c] IN (1, 2)", RecordTreeWhere.Sql("[c]", (JsonObject)JsonNode.Parse("""{ "ids": [1, 2], "orEmpty": false }""")!));
-        Assert.Equal("([c] IS NULL OR [c] IN (1, 2))", RecordTreeWhere.Sql("[c]", (JsonObject)JsonNode.Parse("""{ "ids": [1, 2], "orEmpty": true }""")!));
     }
 
     [Theory]
@@ -140,18 +103,19 @@ public sealed class FailureModeCatalogShippedTests
     {
         var values = new Dictionary<int, Dictionary<string, object?>>
         {
-            [1] = new() { ["Name"] = "Wear", ["NameFa"] = "سایش", ["IsActive"] = true },
-            [2] = new() { ["Name"] = "Corrosion", ["NameFa"] = null, ["IsActive"] = true },
-            [3] = new() { ["Name"] = "Old cause", ["NameFa"] = null, ["IsActive"] = false },
+            [1] = new() { ["name"] = "Wear", ["name-fa"] = "سایش", ["is-active"] = true },
+            [2] = new() { ["name"] = "Corrosion", ["name-fa"] = null, ["is-active"] = true },
+            [3] = new() { ["name"] = "Old cause", ["name-fa"] = null, ["is-active"] = false },
         };
-        Assert.Equal("Corrosion, Wear / سایش", RecordLinkTexts.Compose([1, 2, 3, 8], values, "Name", "NameFa", "IsActive", ", "));
-        Assert.Equal("", RecordLinkTexts.Compose([], values, "Name", "NameFa", "IsActive", ", "));
+        Assert.Equal("Corrosion, Wear / سایش", RecordLinkTexts.Compose([1, 2, 3, 8], values, "name", "name-fa", "is-active", ", "));
+        Assert.Equal("", RecordLinkTexts.Compose([], values, "name", "name-fa", "is-active", ", "));
 
         var errors = new List<DefinitionFieldError>();
-        RecordLinkTexts.Check(JsonNode.Parse("""{ "linkTexts": [ { "name": "code", "field": "nope", "entity": "x y", "label": "Name", "other": 1 } ] }""") as JsonObject, ["code", "causes"], errors);
+        RecordLinkTexts.Check(JsonNode.Parse("""{ "linkTexts": [ { "name": "code", "field": "nope", "model": "x y", "label": "Name", "other": 1 } ] }""") as JsonObject, ["code", "causes"], errors);
         Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/name");
         Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/field");
-        Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/entity");
+        Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/model");
+        Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/label");   // a field of the model, not a column
         Assert.Contains(errors, e => e.Pointer == "/linkTexts/0/other");
     }
 

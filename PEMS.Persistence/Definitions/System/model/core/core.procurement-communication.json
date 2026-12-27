@@ -37,7 +37,7 @@
       },
       { "slug": "subject", "required": true, "maxLength": 300 },
       { "slug": "body", "required": true, "multiline": true },
-      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
       { "slug": "raised-by-name", "default": "$user" },
       { "slug": "raised-date", "type": "datetime", "title": { "fa": "تاریخ ثبت", "en": "Raised" }, "default": "$now" },
       { "slug": "attachment", "type": "number", "title": { "fa": "پیوست", "en": "Attachment" } },
@@ -48,7 +48,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "ProcurementPackage.View" }] },
       "gates": {
         "edit": { "permission": "ProcurementPackage.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
@@ -97,7 +97,7 @@
           ],
           "where": { "package": "param:id" },
           "sort": ["-raised-date", "-id"],
-          "lookups": { "vendorName": "vendor.Name" },
+          "lookups": { "vendorName": "vendor.name" },
           "as": {
             "raisedBy": "raised-by-name",
             "raisedDate": "raised-date",
@@ -136,7 +136,7 @@
             "fields": ["id", "type", "subject", "body", "action-status", { "name": "vendor", "hidden": true }, { "name": "raised-date", "hidden": true }],
             "where": { "tender": "param:id" },
             "sort": ["-raised-date", "-id"],
-            "lookups": { "vendorName": "vendor.Name" },
+            "lookups": { "vendorName": "vendor.name" },
             "counts": [
               {
                 "name": "responses",

@@ -50,7 +50,7 @@
         }
       ]
     },
-    "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "mechanical-equipment-rotating": {
         "title": { "en": "Rotating equipment", "fa": "تجهیز دوار" },

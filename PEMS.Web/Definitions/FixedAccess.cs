@@ -7,8 +7,9 @@ using PEMS.Persistence.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1398: the fixed access of a model (<see cref="FixedModels"/>). Its read roles decide every read and its write roles every write: a permission, all rows or open counts that another
-/// definition names lift nothing (<see cref="RecordAccess.RowsForAsync"/>), and only a record action that passed the write roles writes it (<see cref="RecordWrites.ReadOnly"/>).
+/// the fixed access of a model (<see cref="FixedModels"/>). Its read roles decide every read and its write roles every write: a permission, all rows or open
+/// counts that another definition names lift nothing (<see cref="RecordAccess.RowsForAsync"/>), and only a record action that passed the write roles writes it
+/// (<see cref="RecordWrites.ReadOnly"/>).
 /// </summary>
 public static class FixedAccess
 {
@@ -17,21 +18,27 @@ public static class FixedAccess
     /// <summary>The model with its fixed roles; a side that names none is closed to everybody.</summary>
     public static RecordType Apply(RecordType type, JsonObject root)
         => root[FixedModels.Property] is not { } node ? type
-            : type with { Fixed = true, ReadRoles = EntityJson.Names((node as JsonObject)?["read"]), WriteRoles = EntityJson.Names((node as JsonObject)?["write"]) };
+            : type with { Fixed = true, ReadRoles = EntityJson.Names((node as JsonObject)?["read"]),
+                WriteRoles = EntityJson.Names((node as JsonObject)?["write"]),
+                FixedLabels = EntityJson.Names((node as JsonObject)?["labels"]) };
 
     /// <summary>The definition check of the section itself.</summary>
     public static void Validate(JsonObject root, List<DefinitionFieldError> errors)
     {
         if (root[FixedModels.Property] is not { } node) return;
         const string at = "/" + FixedModels.Property;
-        if (node is not JsonObject access || Allowed.Unknown(access).Any() || access.Any(p => EntityJson.Names(p.Value) is not { Count: > 0 } names || names.Contains("")) || access["read"] is null)
-            errors.WrongType(at, "fixed is { read, write, owns }: the roles that read, the roles that write (left out: nobody) and further tables the model keeps.");
-        else if ((root["adopt"] as JsonObject)?["table"] is null) errors.WrongType(at, "A model with fixed access adopts its table by name (storage.adopt.table).");
+        if (node is not JsonObject access || Allowed.Unknown(access).Any()
+            || access.Any(p => EntityJson.Names(p.Value) is not { Count: > 0 } names || names.Contains("")) || access["read"] is null)
+            errors.WrongType(at, "fixed is { read, write, labels, owns }: the roles that read, the roles that write (left out: nobody), the fields other "
+                + "models may show as a label and further tables the model keeps.");
+        else if ((root["adopt"] as JsonObject)?["table"] is null)
+            errors.WrongType(at, "A model with fixed access adopts its table by name (storage.adopt.table).");
     }
 
     /// <summary>The tables of <paramref name="adopt"/> that a fixed model other than <paramref name="key"/> owns, as <c>table (model)</c>.</summary>
     public static IReadOnlyList<string> Foreign(string key, ModelAdoption adopt, EntityCatalog catalog, IModel? model, FixedModels package)
-        => AdoptedSecrets.Tables(adopt, catalog, model).Select(t => (t.Table, Owner: package.OwnerOf(t.Schema, t.Table))).Where(t => t.Owner is not null && t.Owner != key)
+        => AdoptedSecrets.Tables(adopt, catalog, model).Select(t => (t.Table, Owner: package.OwnerOf(t.Schema, t.Table)))
+            .Where(t => t.Owner is not null && t.Owner != key)
             .Select(t => $"{t.Table} ({t.Owner})").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 }
 
@@ -57,7 +64,8 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
     }
 }
 
-/// <summary>SCRUM-1398: a part of any other definition that names a fixed model names no right of its own beside it (run time would not follow it: <see cref="RecordAccess.RowsForAsync"/>).</summary>
+/// <summary>A part of any other definition that names a fixed model names no right of its own beside it (run time would not follow it:
+/// <see cref="RecordAccess.RowsForAsync"/>).</summary>
 public sealed class FixedPartCheck(string kind, FixedModels package) : IDefinitionKeyedCheck
 {
     /// <summary>The kinds whose parts read or write a model.</summary>
@@ -80,7 +88,8 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
         if (node is not JsonObject part) return;
         if (part.Select(p => Str(p.Value)).OfType<string>().FirstOrDefault(v => package.Of(v) is not null) is { } model)
             foreach (var name in Lifts.Where(part.ContainsKey))
-                errors.Add(new($"{at}/{name}", "fixed-access", "Def_Err_Type", $"The access of {model} is fixed: '{name}' cannot be given here.", $"دسترسیِ {model} ثابت است: «{name}» را نمی‌توان اینجا داد."));
+                errors.Add(new($"{at}/{name}", "fixed-access", "Def_Err_Type",
+                    $"The access of {model} is fixed: '{name}' cannot be given here.", $"دسترسیِ {model} ثابت است: «{name}» را نمی‌توان اینجا داد."));
         foreach (var (name, child) in part) Walk(child, $"{at}/{DefinitionSections.Escape(name)}", errors);
     }
 }

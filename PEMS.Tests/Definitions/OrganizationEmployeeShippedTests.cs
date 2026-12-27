@@ -99,7 +99,7 @@ public sealed class OrganizationEmployeeShippedTests
         Assert.Equal(new[] { "personnel-code" }, Texts(parameters["unique"]![0]!["fields"]));
         Assert.True((bool)parameters["unique"]![0]!["ignoreEmpty"]!);
         var fields = ShippedDefinitions.Payload("model", "organization.employee")["fields"]!.AsArray().ToDictionary(f => (string)f!["slug"]!, f => f!);
-        foreach (var slug in new[] { "department", "discipline" }) Assert.True((bool)fields[slug]["mustExist"]!["where"]!["IsActive"]!);
+        foreach (var slug in new[] { "department", "discipline" }) Assert.True((bool)fields[slug]["mustExist"]!["where"]!["is-active"]!);
     }
 
     [Fact]

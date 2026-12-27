@@ -5,8 +5,8 @@ namespace PEMS.Application.Uploads;
 
 /// <summary>
 /// Images shown inside pages (profile photo, drawn signature, letter editor image) are stored in the file store
-/// outside wwwroot like every other upload and served only by the authenticated <c>Files/Image</c> action (SCRUM-202).
-/// Files written before SCRUM-202 still sit in <c>wwwroot/uploads/...</c>; they are read from there through the same
+/// outside wwwroot like every other upload and served only by the authenticated <c>Files/Image</c> action.
+/// Older files still sit in <c>wwwroot/uploads/...</c>; they are read from there through the same
 /// action, never by the static-file middleware.
 /// </summary>
 public interface IProtectedImageStore
@@ -24,7 +24,7 @@ public sealed partial class ProtectedImageStore : IProtectedImageStore
     public const string Signatures = "signatures";
     public const string LetterImages = "letter-images";
 
-    /// <summary>Folder in the file store -> folder of the files written under wwwroot before SCRUM-202.</summary>
+    /// <summary>Folder in the file store -> folder of the files written under wwwroot by older versions.</summary>
     private static readonly IReadOnlyDictionary<string, string> LegacyFolders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         [ProfilePhotos] = Path.Combine("uploads", "profile-photos"),
@@ -38,7 +38,7 @@ public sealed partial class ProtectedImageStore : IProtectedImageStore
     private readonly IFileStorageService _storage;
     private readonly string _legacyWebRoot;
 
-    /// <param name="legacyWebRoot">wwwroot of the application, only read for images uploaded before SCRUM-202.</param>
+    /// <param name="legacyWebRoot">wwwroot of the application, only read for images uploaded by older versions.</param>
     public ProtectedImageStore(IFileStorageService storage, string legacyWebRoot)
     {
         _storage = storage;

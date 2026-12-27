@@ -112,8 +112,8 @@
             "where": { "RecipientType": "To" },
             "set": { "CreatedDate": "{now}", "IsRead": "0" },
             "max": 500,
-            "target": "entity:Employee",
-            "targetLabel": "{FirstName} {LastName}"
+            "target": "organization.employee",
+            "targetLabel": "{first-name} {last-name}"
           },
           "cc": {
             "links": "LetterRecipient",
@@ -123,8 +123,8 @@
             "where": { "RecipientType": "Cc" },
             "set": { "CreatedDate": "{now}", "IsRead": "0" },
             "max": 500,
-            "target": "entity:Employee",
-            "targetLabel": "{FirstName} {LastName}"
+            "target": "organization.employee",
+            "targetLabel": "{first-name} {last-name}"
           },
           "bcc": {
             "links": "LetterRecipient",
@@ -134,8 +134,8 @@
             "where": { "RecipientType": "Bcc" },
             "set": { "CreatedDate": "{now}", "IsRead": "0" },
             "max": 500,
-            "target": "entity:Employee",
-            "targetLabel": "{FirstName} {LastName}"
+            "target": "organization.employee",
+            "targetLabel": "{first-name} {last-name}"
           },
           "approvers": {
             "links": "LetterApprovalStep",
@@ -144,8 +144,8 @@
             "value": "ApproverUserId",
             "order": "StepOrder",
             "set": { "CreatedDate": "{now}", "Status": "Pending" },
-            "target": "entity:ApplicationUser",
-            "targetLabel": "FullName",
+            "target": "core.user",
+            "targetLabel": "full-name",
             "max": 50
           },
           "linked-documents": {
@@ -156,8 +156,8 @@
             "where": { "LinkType": "EngineeringDocument" },
             "set": { "CreatedDate": "{now}" },
             "max": 20,
-            "target": "entity:EngineeringDocument",
-            "targetLabel": "DocumentNo"
+            "target": "documents.item",
+            "targetLabel": "document-no"
           },
           "linked-vdr-items": { "links": "LetterLink", "table": "LetterLinks", "key": "LetterId", "value": "TargetId", "where": { "LinkType": "VdrItem" }, "set": { "CreatedDate": "{now}" } },
           "linked-requisitions": {
@@ -168,8 +168,8 @@
             "where": { "LinkType": "MaterialRequisition" },
             "set": { "CreatedDate": "{now}" },
             "max": 20,
-            "target": "entity:MaterialRequisition",
-            "targetLabel": "MRNumber"
+            "target": "supply.material-requisition",
+            "targetLabel": "mr-number"
           },
           "linked-transmittals": {
             "links": "LetterLink",
@@ -179,8 +179,8 @@
             "where": { "LinkType": "Transmittal" },
             "set": { "CreatedDate": "{now}" },
             "max": 20,
-            "target": "entity:Transmittal",
-            "targetLabel": "TransmittalNo"
+            "target": "documents.transmittal",
+            "targetLabel": "transmittal-no"
           }
         },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy", "row-version": "RowVersion" },
@@ -193,11 +193,11 @@
         "slug": "letter-number",
         "title": { "fa": "شماره نامه", "en": "Letter number" },
         "maxLength": 100,
-        "numbering": "{user:department.Code@sender-department:GEN}-{yyyy}-{counter:Letter:{user:department.Code@sender-department:GEN}-{yyyy}:5}",
+        "numbering": "{user:department.code@sender-department:GEN}-{yyyy}-{counter:Letter:{user:department.code@sender-department:GEN}-{yyyy}:5}",
         "numberingWhen": [
           {
             "when": { "letter-type": "Incoming", "receipt-channel": "*" },
-            "numbering": "{field:project.ProjectCode:code:GEN}-IN-{jyyyy:received-date}-{counter:Letter:{field:project.ProjectCode:code:GEN}-IN-{jyyyy:received-date}:4}"
+            "numbering": "{field:project.project-code:code:GEN}-IN-{jyyyy:received-date}-{counter:Letter:{field:project.project-code:code:GEN}-IN-{jyyyy:received-date}:4}"
           }
         ]
       },
@@ -246,45 +246,45 @@
         "slug": "registered-by",
         "type": "lookup",
         "title": { "fa": "ثبت‌کننده", "en": "Registered by" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "FullName",
+        "target": "core.user",
+        "targetLabel": "full-name",
         "labelWith": "model"
       },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model" },
       {
         "slug": "discipline",
         "type": "lookup",
         "title": { "fa": "رشته", "en": "Discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "parent-letter", "type": "lookup", "title": { "fa": "نامه‌ی مرجع", "en": "Parent letter" }, "target": "correspondence.letter" },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیاز به پاسخ", "en": "Response required" }, "default": false },
       { "slug": "response-due-date", "type": "datetime", "title": { "fa": "مهلت پاسخ", "en": "Response due date" } },
-      { "slug": "related-document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model" },
+      { "slug": "related-document", "type": "lookup", "target": "documents.document", "targetLabel": "document-no", "labelWith": "model" },
       {
         "slug": "related-mr",
         "type": "lookup",
         "title": { "fa": "درخواست مواد مرتبط", "en": "Related material requisition" },
-        "target": "entity:MaterialRequisition",
-        "targetLabel": "MRNumber",
+        "target": "supply.material-requisition",
+        "targetLabel": "mr-number",
         "labelWith": "model"
       },
       {
         "slug": "receiver-employee",
         "type": "lookup",
         "title": { "fa": "گیرنده‌ی داخلی", "en": "Receiving employee" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       },
       {
         "slug": "receiver-department",
         "type": "lookup",
         "title": { "fa": "دپارتمان گیرنده", "en": "Receiving department" },
-        "target": "entity:Department",
-        "targetLabel": "Name",
+        "target": "organization.department",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       {
@@ -304,14 +304,14 @@
       { "slug": "reference-number", "title": { "fa": "شماره‌ی مرجع", "en": "Reference number" }, "maxLength": 100 },
       { "slug": "signed-by", "title": { "fa": "امضاکننده", "en": "Signed by" }, "maxLength": 200 },
       { "slug": "signed-date", "type": "datetime", "title": { "fa": "تاریخ امضا", "en": "Signed on" } },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "FullName", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "core.user", "targetLabel": "full-name", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "fa": "تاریخ تأیید", "en": "Approved on" } },
       {
         "slug": "returned-by",
         "type": "lookup",
         "title": { "fa": "برگرداننده", "en": "Returned by" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "FullName",
+        "target": "core.user",
+        "targetLabel": "full-name",
         "labelWith": "model"
       },
       { "slug": "returned-date", "type": "datetime", "title": { "fa": "تاریخ برگشت", "en": "Returned on" } },
@@ -320,8 +320,8 @@
         "slug": "rejected-by",
         "type": "lookup",
         "title": { "fa": "ردکننده", "en": "Rejected by" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "FullName",
+        "target": "core.user",
+        "targetLabel": "full-name",
         "labelWith": "model"
       },
       { "slug": "rejected-date", "type": "datetime", "title": { "fa": "تاریخ رد", "en": "Rejected on" } },
@@ -334,8 +334,8 @@
         "slug": "sender-employee",
         "type": "lookup",
         "title": { "fa": "فرستنده‌ی داخلی", "en": "Sending employee" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       },
       { "slug": "sender-title", "title": { "fa": "سمت فرستنده", "en": "Sender title" }, "maxLength": 150 },
@@ -343,16 +343,16 @@
         "slug": "sender-department",
         "type": "lookup",
         "title": { "fa": "دپارتمان فرستنده", "en": "Sending department" },
-        "target": "entity:Department",
-        "targetLabel": "Name",
+        "target": "organization.department",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       {
         "slug": "related-department",
         "type": "lookup",
         "title": { "fa": "دپارتمان مرتبط", "en": "Related department" },
-        "target": "entity:Department",
-        "targetLabel": "Name",
+        "target": "organization.department",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "approval-required", "type": "bool", "title": { "fa": "نیاز به تأیید", "en": "Needs approval" }, "default": false },
@@ -415,14 +415,17 @@
     },
     "access": {
       "everyone": ["read", "create", "edit", "steps", "delete"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"],
+      "derived": "none",
       "rowAccess": {
         "default": "none",
         "rules": [
           { "roles": ["SystemAdmin"] },
           { "permission": "Correspondence.Approve" },
           { "everyone": true, "where": { "registered-by": "$userId" } },
-          { "permission": "Correspondence.View", "where": { "exists": { "entity": "LetterApprovalStep", "match": { "LetterId": "id" }, "userId": "ApproverUserId" } } },
+          {
+            "permission": "Correspondence.View",
+            "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver" } }
+          },
           {
             "permission": "Correspondence.View",
             "where": { "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }, "confidentiality": { "in": ["Public", "Internal"] } }
@@ -431,14 +434,14 @@
             "permission": "Correspondence.View",
             "where": {
               "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
-              "exists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "employee": "ReferredToEmployeeId" }
+              "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee" }
             }
           },
           {
             "permission": "Correspondence.View",
             "where": {
               "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
-              "exists": { "entity": "LetterRecipient", "match": { "LetterId": "id" }, "employee": "EmployeeId" }
+              "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee" }
             }
           }
         ]
@@ -467,7 +470,7 @@
         },
         "author": { "where": { "registered-by": "$userId" } },
         "manage": { "permission": "Correspondence.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-        "approver": { "where": { "exists": { "entity": "LetterApprovalStep", "match": { "LetterId": "id" }, "userId": "ApproverUserId", "where": { "Status": "Pending" } } } },
+        "approver": { "where": { "exists": { "model": "correspondence.letter-approval-step", "match": { "letter": "id" }, "userId": "approver", "where": { "status": "Pending" } } } },
         "decide": { "anyOf": ["manage", "approver"], "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
         "archive": {
           "anyOf": ["manage", "author"],
@@ -1011,7 +1014,8 @@
                   "href": "/a/letter-export-csv?f.letterType={{params.letterType|url}}&f.letterNumber={{params.letterNumber|url}}&f.subject={{params.subject|url}}&f.sender={{params.sender|url}}&f.receiver={{params.receiver|url}}&f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.status={{params.status|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}&f.starred={{params.starred|url}}&f.priority={{params.priority|url}}&f.hasAttachments={{params.hasAttachments|url}}&f.hasReferrals={{params.hasReferrals|url}}&f.overdueReferral={{params.overdueReferral|url}}&f.overdueResponse={{params.overdueResponse|url}}&f.unread={{params.unread|url}}&f.q={{params.q|url}}&f.folder={{params.folder|url}}&f.tagId={{params.tagId|url}}&f.confidentiality={{params.confidentiality|url}}&f.view={{params.view|url}}",
                   "text": { "en": "Export to CSV", "fa": "خروجی CSV" }
                 }
-              ]
+              ],
+              "filtered": true
             }
           ],
           "content": [{ "id": "list", "list": "def:entity-list" }]
@@ -1244,7 +1248,7 @@
           "search": ["letter-number", "subject", "sender", "receiver"],
           "searchParam": "q",
           "sort": ["-letter-date", "-id"],
-          "lookups": { "senderName": "sender-employee.{FirstName} {LastName}", "disciplineName": "discipline.{Name}", "projectName": "project.{ProjectName}" },
+          "lookups": { "senderName": "sender-employee.{first-name} {last-name}", "disciplineName": "discipline.{name}", "projectName": "project.{project-name}" },
           "counts": [
             {
               "name": "toMe",
@@ -1904,12 +1908,12 @@
           ],
           "where": { "id": "param:id", "is-active": true },
           "lookups": {
-            "project": "project.{ProjectName}",
-            "discipline": "discipline.{Name}",
-            "relatedDocument": "related-document.{DocumentNo}",
-            "relatedMr": "related-mr.{MRNumber}",
-            "returnedBy": "returned-by.{FullName}",
-            "rejectedBy": "rejected-by.{FullName}"
+            "project": "project.{project-name}",
+            "discipline": "discipline.{name}",
+            "relatedDocument": "related-document.{document-no}",
+            "relatedMr": "related-mr.{mr-number}",
+            "returnedBy": "returned-by.{full-name}",
+            "rejectedBy": "rejected-by.{full-name}"
           },
           "counts": [
             {
@@ -2683,6 +2687,7 @@
           { "label": { "en": "View the letter", "fa": "مشاهده‌ی نامه" }, "href": "/p/letter-details?id={letterId}" },
           { "label": { "en": "Previous versions", "fa": "نسخه‌های قبلی" }, "href": "/p/letter-history?id={letterId}" }
         ],
+        "step": { "take": "resubmit", "id": "letterId" },
         "save": {
           "title": { "en": "Revise and resubmit the letter", "fa": "اصلاح و ارسال مجدد نامه" },
           "permission": "Correspondence.View",
@@ -2711,8 +2716,7 @@
                 ]
               },
               "values": { "id": "field:letterId", "rowVersion": "field:rowVersion" }
-            },
-            { "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:resubmit" } }
+            }
           ]
         },
         "columns": 1,
@@ -3061,12 +3065,8 @@
         "title": { "en": "Reject the letter", "fa": "رد نامه" },
         "openIn": "dialog",
         "submitLabel": { "en": "Reject the letter", "fa": "رد نامه" },
-        "save": {
-          "permission": "Correspondence.View",
-          "success": { "en": "Letter rejected.", "fa": "نامه رد شد." },
-          "redirect": "/p/letter-details?id={letterId}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:reject", "comment": "field:reason" } }]
-        },
+        "step": { "take": "reject", "id": "letterId", "comment": "reason" },
+        "save": { "permission": "Correspondence.View", "success": { "en": "Letter rejected.", "fa": "نامه رد شد." }, "redirect": "/p/letter-details?id={letterId}" },
         "fields": [
           { "name": "letterId", "kind": "number", "required": true, "hidden": true },
           { "name": "reason", "label": { "en": "Reason (required)", "fa": "دلیل (الزامی)" }, "kind": "textArea", "required": true }
@@ -3141,12 +3141,12 @@
         "title": { "en": "Return for revision", "fa": "بازگشت برای اصلاح" },
         "openIn": "dialog",
         "submitLabel": { "en": "Return for revision", "fa": "بازگشت برای اصلاح" },
+        "step": { "take": "return", "id": "letterId", "comment": "reason" },
         "save": {
           "title": { "en": "Return the letter for revision", "fa": "بازگرداندن نامه برای اصلاح" },
           "permission": "Correspondence.View",
           "success": { "en": "Letter returned for revision.", "fa": "نامه برای اصلاح بازگردانده شد." },
-          "redirect": "/p/letter-details?id={letterId}",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "id": "field:letterId", "values": { "transition": "literal:return", "comment": "field:reason" } }]
+          "redirect": "/p/letter-details?id={letterId}"
         },
         "fields": [
           { "name": "letterId", "kind": "number", "required": true, "hidden": true },
@@ -3738,10 +3738,10 @@
             ],
             "where": { "id": "param:id", "is-active": true, "registered-by": "$userId", "status": { "in": ["Draft", "ReturnedForRevision"] } },
             "lookups": {
-              "senderEmployeeName": "sender-employee.{FirstName} {LastName}",
-              "senderEmployeeActive": "sender-employee.{IsActive}",
-              "registrarEmployee": "registered-by.{EmployeeId}",
-              "projectName": "project.{ProjectName}",
+              "senderEmployeeName": "sender-employee.{first-name} {last-name}",
+              "senderEmployeeActive": "sender-employee.{is-active}",
+              "registrarEmployee": "registered-by.{employee-id}",
+              "projectName": "project.{project-name}",
               "parentReference": "parent-letter.{letter-number} - {subject}"
             },
             "versionAs": "rowVersion"
@@ -3787,10 +3787,10 @@
               "approvers"
             ],
             "lookups": {
-              "senderEmployeeName": "sender-employee.{FirstName} {LastName}",
-              "senderEmployeeActive": "sender-employee.{IsActive}",
-              "registrarEmployee": "registered-by.{EmployeeId}",
-              "projectName": "project.{ProjectName}",
+              "senderEmployeeName": "sender-employee.{first-name} {last-name}",
+              "senderEmployeeActive": "sender-employee.{is-active}",
+              "registrarEmployee": "registered-by.{employee-id}",
+              "projectName": "project.{project-name}",
               "parentReference": "parent-letter.{letter-number} - {subject}"
             },
             "where": { "id": "param:of", "is-active": true }
@@ -3802,7 +3802,7 @@
             "recordType": "correspondence.letter-recipient",
             "fields": ["id", "employee"],
             "where": { "letter": "param:of", "type": "To", "employee": { "null": false } },
-            "lookups": { "active": "employee.{IsActive}" },
+            "lookups": { "active": "employee.{is-active}" },
             "sort": ["id"],
             "computed": [{ "name": "mine", "expression": "row.employee == user.employee" }]
           },
@@ -3823,7 +3823,7 @@
             "sort": ["id"],
             "computed": [{ "name": "mine", "expression": "row.employee == user.employee" }],
             "where": { "letter": "param:id", "letter.registered-by": "$userId", "employee": { "null": false } },
-            "lookups": { "name": "employee.{FirstName} {LastName}", "active": "employee.{IsActive}" }
+            "lookups": { "name": "employee.{first-name} {last-name}", "active": "employee.{is-active}" }
           },
           "letter-compose-overdue-referrals": {
             "title": { "fa": "ارجاع‌های معوق گیرندگان نامه", "en": "Overdue referrals of the recipients of a letter" },
@@ -3960,13 +3960,13 @@
               {
                 "as": "to",
                 "handler": "values.ids",
-                "target": "entity:Employee",
-                "targetLabel": "{FirstName} {LastName}",
+                "target": "organization.employee",
+                "targetLabel": "{first-name} {last-name}",
                 "from": ["toEmployeeIds", "groupEmployeeIds"],
                 "max": 500,
                 "typed": {
                   "file": "recipientList",
-                  "by": ["PersonnelCode", "Email", "{FirstName} {LastName}"],
+                  "by": ["personnel-code", "email", "{first-name} {last-name}"],
                   "unmatched": { "fa": "{count} خط پیدا نشد: {names}", "en": "{count} line(s) could not be matched: {names}" }
                 },
                 "notIn": ["ccEmployeeIds", "bccEmployeeIds"],
@@ -3976,15 +3976,22 @@
               {
                 "as": "cc",
                 "handler": "values.ids",
-                "target": "entity:Employee",
-                "targetLabel": "{FirstName} {LastName}",
+                "target": "organization.employee",
+                "targetLabel": "{first-name} {last-name}",
                 "from": ["ccEmployeeIds"],
                 "max": 500,
                 "notIn": ["bccEmployeeIds"],
                 "repeated": { "fa": "یک نفر بیش از یک بار در گیرندگان آمده است: {names}", "en": "The same person is listed more than once (To / Cc / Bcc): {names}" }
               },
-              { "as": "bcc", "handler": "values.ids", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["bccEmployeeIds"], "max": 500 },
-              { "as": "approvers", "handler": "values.ids", "target": "entity:ApplicationUser", "targetLabel": "FullName", "from": ["approverUserIds"], "max": 50 },
+              {
+                "as": "bcc",
+                "handler": "values.ids",
+                "target": "organization.employee",
+                "targetLabel": "{first-name} {last-name}",
+                "from": ["bccEmployeeIds"],
+                "max": 500
+              },
+              { "as": "approvers", "handler": "values.ids", "target": "core.user", "targetLabel": "full-name", "from": ["approverUserIds"], "max": 50 },
               {
                 "as": "old",
                 "handler": "record.read",
@@ -4738,12 +4745,19 @@
                 "received": "if(isEmpty(values.receivedDate), today(), left(values.receivedDate, 10))"
               }
             },
-            { "as": "owner", "handler": "values.ids", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "from": ["ownerEmployeeId"], "max": 1 },
+            {
+              "as": "owner",
+              "handler": "values.ids",
+              "target": "organization.employee",
+              "targetLabel": "{first-name} {last-name}",
+              "from": ["ownerEmployeeId"],
+              "max": 1
+            },
             {
               "as": "cc",
               "handler": "values.ids",
-              "target": "entity:Employee",
-              "targetLabel": "{FirstName} {LastName}",
+              "target": "organization.employee",
+              "targetLabel": "{first-name} {last-name}",
               "from": ["ccEmployeeIds"],
               "except": ["ownerEmployeeId"],
               "max": 20
@@ -4905,7 +4919,7 @@
               "as": "project",
               "handler": "record.read",
               "match": { "id": "letterId" },
-              "where": { "exists": { "entity": "Project", "match": { "ProjectId": "project" }, "where": { "IsActive": true } } },
+              "where": { "exists": { "model": "core.project", "match": { "id": "project" }, "where": { "is-active": true } } },
               "missing": { "fa": "پروژه پیدا نشد.", "en": "The project was not found." },
               "values": { "letterId": "step:l.id" }
             },
@@ -4914,7 +4928,7 @@
               "handler": "record.read",
               "when": "not isEmpty(values.contractId)",
               "match": { "id": "letterId" },
-              "where": { "exists": { "entity": "Contract", "match": { "ContractId": "contract", "ProjectId": "project" } } },
+              "where": { "exists": { "model": "supply.contract", "match": { "id": "contract", "project": "project" } } },
               "missing": { "fa": "این قرارداد متعلق به این پروژه نیست.", "en": "The contract does not belong to this project." },
               "values": { "letterId": "step:l.id" }
             },
@@ -4923,7 +4937,7 @@
               "handler": "record.read",
               "when": "not isEmpty(values.disciplineId)",
               "match": { "id": "letterId" },
-              "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
+              "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
               "missing": { "fa": "دیسیپلین پیدا نشد.", "en": "The discipline was not found." },
               "values": { "letterId": "step:l.id" }
             },
@@ -5161,7 +5175,7 @@
               "settings": { "tone": "neutral", "css": "pems-btn--floating" },
               "inputs": { "label": { "en": "Correspondence", "fa": "مکاتبات" }, "href": "/p/letters" }
             },
-            { "id": "actions", "component": "def:letter-head-actions", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+            { "id": "actions", "component": "def:letter-head-actions", "inputs": { "asked": "?f.id={{params.id|url}}" }, "filtered": ["id"] }
           ],
           "summary": [
             {
@@ -5248,7 +5262,8 @@
               "component": "stepper",
               "settings": { "variant": "icons" },
               "inputs": { "label": { "en": "Approval chain", "fa": "زنجیره تأیید" }, "hideWhenEmpty": true, "steps": [] },
-              "bindings": { "steps": { "source": "/d/letter-steps?f.id={{params.id|url}}", "labelField": "approver", "detailField": "status", "stateField": "stepState" } }
+              "bindings": { "steps": { "source": "/d/letter-steps", "labelField": "approver", "detailField": "status", "stateField": "stepState" } },
+              "filtered": ["id"]
             }
           ],
           "content": [
@@ -5335,7 +5350,7 @@
               "inputs": { "id": "letter-conversation", "empty": { "en": "This letter has no replies or referrals yet.", "fa": "این نامه هنوز پاسخ یا ارجاعی ندارد." } },
               "bindings": {
                 "threadItems": {
-                  "source": "/d/letter-conversation?f.id={{params.id|url}}",
+                  "source": "/d/letter-conversation",
                   "authorField": "sender",
                   "textField": "text",
                   "whenField": "date",
@@ -5344,43 +5359,50 @@
                   "href": "/p/letter-details?id={id}",
                   "actionLabel": { "en": "Open", "fa": "باز کردن" }
                 }
-              }
+              },
+              "filtered": ["id"]
             },
             {
               "id": "recipients",
               "tab": { "key": "recipients", "label": { "en": "Recipients", "fa": "گیرندگان" }, "icon": "bi-people", "showCount": true },
               "component": "def:letter-recipients",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "filtered": ["id"]
             },
             {
               "id": "referrals",
               "tab": { "key": "referrals", "label": { "en": "Referrals", "fa": "ارجاع‌ها" }, "icon": "bi-forward", "showCount": true },
               "component": "def:letter-referrals",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "filtered": ["id"]
             },
             {
               "id": "attachments",
               "tab": { "key": "attachments", "label": { "en": "Attachments", "fa": "پیوست‌ها" }, "icon": "bi-paperclip", "showCount": true },
               "component": "def:letter-attachments",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "filtered": ["id"]
             },
             {
               "id": "steps",
               "tab": { "key": "steps", "label": { "en": "Approval steps", "fa": "مراحل تأیید" }, "icon": "bi-diagram-3", "showCount": true, "hideWhenEmpty": true },
               "component": "def:letter-steps",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "filtered": ["id"]
             },
             {
               "id": "reviews",
               "tab": { "key": "reviews", "label": { "en": "Reviews", "fa": "بازبینی‌ها" }, "icon": "bi-clipboard-check", "showCount": true, "hideWhenEmpty": true },
               "component": "def:letter-reviews",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "filtered": ["id"]
             },
             {
               "id": "tags",
               "tab": { "key": "tags", "label": { "en": "Tags", "fa": "برچسب‌ها" }, "icon": "bi-tags", "showCount": true, "hideWhenEmpty": true },
               "component": "def:letter-details-tags",
-              "inputs": { "asked": "?f.id={{params.id|url}}" }
+              "inputs": { "asked": "?f.id={{params.id|url}}" },
+              "filtered": ["id"]
             },
             {
               "id": "timeline-filters",
@@ -5461,12 +5483,12 @@
             ],
             "where": { "id": "param:id", "is-active": true },
             "lookups": {
-              "project": "project.{ProjectName}",
-              "discipline": "discipline.{Name}",
-              "relatedDocument": "related-document.{DocumentNo}",
-              "relatedMr": "related-mr.{MRNumber}",
-              "returnedBy": "returned-by.{FullName}",
-              "rejectedBy": "rejected-by.{FullName}"
+              "project": "project.{project-name}",
+              "discipline": "discipline.{name}",
+              "relatedDocument": "related-document.{document-no}",
+              "relatedMr": "related-mr.{mr-number}",
+              "returnedBy": "returned-by.{full-name}",
+              "rejectedBy": "rejected-by.{full-name}"
             },
             "counts": [
               {
@@ -5569,14 +5591,14 @@
               ]
             },
             "sort": ["letter-date", "created-at"],
-            "lookups": { "senderName": "sender-employee.{FirstName} {LastName}" },
+            "lookups": { "senderName": "sender-employee.{first-name} {last-name}" },
             "counts": [
               {
                 "name": "toNames",
                 "recordType": "correspondence.letter-recipient",
                 "parent": "letter",
                 "measure": "list",
-                "text": "[{employee.FirstName} {employee.LastName}]{external-name}",
+                "text": "[{employee.first-name} {employee.last-name}]{external-name}",
                 "separator": "، ",
                 "order": "id",
                 "where": { "type": "To" }
@@ -5586,7 +5608,7 @@
                 "recordType": "correspondence.letter-recipient",
                 "parent": "letter",
                 "measure": "list",
-                "text": "[{employee.FirstName} {employee.LastName}]{external-name}",
+                "text": "[{employee.first-name} {employee.last-name}]{external-name}",
                 "separator": "، ",
                 "order": "id",
                 "where": { "type": "Cc" }
@@ -5887,7 +5909,7 @@
               "id": "sla-gauge",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/letter-report?f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "url": "/d/letter-report",
                 "kind": "gauge",
                 "valueField": "onTimePercent",
                 "unit": "%",
@@ -5895,20 +5917,22 @@
                 "centerLabel": { "en": "On-time SLA", "fa": "پاسخ به‌موقع" },
                 "emptyText": { "en": "No response data for this period", "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد" },
                 "ariaLabel": { "en": "On-time SLA rate", "fa": "نرخ پاسخگویی به‌موقع" }
-              }
+              },
+              "filtered": true
             },
             {
               "id": "sla",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/letter-report-sla?f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "url": "/d/letter-report-sla",
                 "labelField": "label",
                 "series": [{ "field": "count", "name": { "en": "Letters", "fa": "نامه‌ها" } }],
                 "kind": "donut",
                 "centerLabel": { "en": "Total", "fa": "مجموع" },
                 "emptyText": { "en": "No response data for this period", "fa": "برای این بازه داده‌ای از پاسخ‌ها وجود ندارد" },
                 "ariaLabel": { "en": "Response SLA", "fa": "SLA پاسخ" }
-              }
+              },
+              "filtered": true
             }
           ],
           "middle": [
@@ -5917,13 +5941,14 @@
               "id": "months",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/letter-report-months?f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "url": "/d/letter-report-months",
                 "labelField": "label",
                 "series": [{ "field": "count", "name": { "en": "Received", "fa": "دریافت‌شده" } }],
                 "monthly": true,
                 "emptyText": { "en": "No received letters for this period", "fa": "برای این بازه نامه دریافتی وجود ندارد" },
                 "ariaLabel": { "en": "Received by month", "fa": "دریافتی به تفکیک ماه" }
-              }
+              },
+              "filtered": true
             }
           ],
           "side": [
@@ -5932,13 +5957,14 @@
               "id": "disciplines",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/letter-report-disciplines?f.from={{params.from|url}}&f.to={{params.to|url}}",
+                "url": "/d/letter-report-disciplines",
                 "labelField": "label",
                 "series": [{ "field": "count", "name": { "en": "Received", "fa": "دریافت‌شده" } }],
                 "kind": "hbar",
                 "emptyText": { "en": "No discipline data for this period", "fa": "برای این بازه داده‌ای از دیسیپلین‌ها وجود ندارد" },
                 "ariaLabel": { "en": "Received by discipline", "fa": "دریافتی به تفکیک دیسیپلین" }
-              }
+              },
+              "filtered": true
             }
           ],
           "footer": [
@@ -5956,17 +5982,24 @@
             },
             {
               "id": "subordinates",
-              "table": "/d/letter-report-subordinates?f.from={{params.from|url}}&f.to={{params.to|url}}",
-              "columns": [
-                { "key": "name", "width": 240 },
-                { "field": "position", "width": 180 },
-                { "key": "received", "width": 90, "type": "number", "header": { "en": "Received", "fa": "دریافت‌شده" } },
-                { "key": "unread", "width": 90, "type": "number", "header": { "en": "Unread", "fa": "خوانده‌نشده" } },
-                { "key": "openReferrals", "width": 120, "type": "number", "header": { "en": "Open referrals", "fa": "ارجاع‌های باز" } },
-                { "key": "overdueReferrals", "width": 130, "type": "number", "header": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" } },
-                { "key": "completedReferrals", "type": "number", "header": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" } },
-                { "key": "avgReferralDays", "width": 130, "header": { "en": "Average referral days", "fa": "میانگین روز ارجاع" } }
-              ]
+              "component": "def:related-table",
+              "inputs": {
+                "url": "/d/letter-report-subordinates",
+                "idField": "id",
+                "density": "compact",
+                "id": "subordinates",
+                "columns": [
+                  { "key": "name", "width": 240 },
+                  { "field": "position", "width": 180 },
+                  { "key": "received", "width": 90, "type": "number", "header": { "en": "Received", "fa": "دریافت‌شده" } },
+                  { "key": "unread", "width": 90, "type": "number", "header": { "en": "Unread", "fa": "خوانده‌نشده" } },
+                  { "key": "openReferrals", "width": 120, "type": "number", "header": { "en": "Open referrals", "fa": "ارجاع‌های باز" } },
+                  { "key": "overdueReferrals", "width": 130, "type": "number", "header": { "en": "Overdue referrals", "fa": "ارجاع‌های عقب‌افتاده" } },
+                  { "key": "completedReferrals", "type": "number", "header": { "en": "Completed referrals", "fa": "ارجاع‌های انجام‌شده" } },
+                  { "key": "avgReferralDays", "width": 130, "header": { "en": "Average referral days", "fa": "میانگین روز ارجاع" } }
+                ]
+              },
+              "filtered": true
             }
           ]
         },
@@ -6263,7 +6296,7 @@
             "measures": [{ "name": "count", "fn": "count" }],
             "title": { "fa": "نامه‌های دریافتی به تفکیک دیسیپلین", "en": "Received letters by discipline" },
             "groupBy": "discipline",
-            "lookups": { "disciplineName": "discipline.{Name}" }
+            "lookups": { "disciplineName": "discipline.{name}" }
           },
           "letter-subordinates": {
             "title": { "fa": "زیردستان من", "en": "My subordinates" },
@@ -6712,97 +6745,61 @@
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-slate" },
               "inputs": { "label": { "en": "Total", "fa": "کل" }, "icon": "bi-envelope" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "TotalLetters",
-                  "map": { "value": "value" }
-                }
-              },
+              "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalLetters", "map": { "value": "value" } } },
               "col": { "sm": 6, "md": 2 },
-              "row": "new"
+              "row": "new",
+              "filtered": true
             },
             {
               "id": "kpi-TotalIncoming",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-green" },
               "inputs": { "label": { "en": "Incoming", "fa": "ورودی" }, "icon": "bi-envelope-arrow-down" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "TotalIncoming",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalIncoming", "map": { "value": "value" } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-TotalOutgoing",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-blue" },
               "inputs": { "label": { "en": "Outgoing", "fa": "خروجی" }, "icon": "bi-envelope-arrow-up" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "TotalOutgoing",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalOutgoing", "map": { "value": "value" } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-TotalInternal",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-purple" },
               "inputs": { "label": { "en": "Internal", "fa": "داخلی" }, "icon": "bi-envelope" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "TotalInternal",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "TotalInternal", "map": { "value": "value" } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-OverdueReferrals",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-red" },
               "inputs": { "label": { "en": "Overdue Referrals", "fa": "ارجاعات معوق" }, "icon": "bi-exclamation-triangle" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "OverdueReferrals",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "OverdueReferrals", "map": { "value": "value" } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "kpi-AvgReferralCompletionDays",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-amber" },
               "inputs": { "label": { "en": "Avg. Referral Time (days)", "fa": "میانگین زمان ارجاع (روز)" }, "icon": "bi-stopwatch" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-correspondence-grid?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "idField": "field",
-                  "id": "AvgReferralCompletionDays",
-                  "map": { "value": "value" }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-correspondence-grid", "idField": "field", "id": "AvgReferralCompletionDays", "map": { "value": "value" } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "chart-volume-by-month",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-correspondence-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-correspondence-chart-volume-by-month",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Incoming", "fa": "ورودی" } }, { "field": "number2", "name": { "en": "Outgoing", "fa": "خروجی" } }],
                 "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
@@ -6811,13 +6808,14 @@
               },
               "col": { "lg": 8 },
               "row": "new",
-              "card": { "title": { "en": "Correspondence Volume (last 12 months)", "fa": "حجم مکاتبات (۱۲ ماه اخیر)" } }
+              "card": { "title": { "en": "Correspondence Volume (last 12 months)", "fa": "حجم مکاتبات (۱۲ ماه اخیر)" } },
+              "filtered": true
             },
             {
               "id": "chart-by-status",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-correspondence-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-correspondence-chart-by-status",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "donut",
@@ -6826,13 +6824,14 @@
                 "centerLabel": { "en": "Total", "fa": "مجموع" }
               },
               "col": { "lg": 4 },
-              "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } }
+              "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } },
+              "filtered": true
             },
             {
               "id": "chart-by-discipline",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-correspondence-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-correspondence-chart-by-discipline",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "hbar",
@@ -6842,31 +6841,42 @@
                 "top": 10
               },
               "col": { "lg": 6 },
-              "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } }
+              "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } },
+              "filtered": true
             },
             {
               "id": "list-top-tags",
-              "grid": "/d/report-correspondence-top-tags?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" } },
-              "settings": { "pageSize": 10, "height": 360 },
-              "idField": "name",
-              "columns": [
-                { "key": "name", "header": { "en": "Tag", "fa": "برچسب" }, "width": 320 },
-                { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
-              ]
+              "component": "data-grid",
+              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
+              "inputs": {
+                "url": "/d/report-correspondence-top-tags",
+                "id": "list-top-tags",
+                "idField": "name",
+                "columns": [
+                  { "key": "name", "header": { "en": "Tag", "fa": "برچسب" }, "width": 320 },
+                  { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
+                ]
+              },
+              "filtered": true
             },
             {
               "id": "list-top-senders",
-              "grid": "/d/report-correspondence-top-senders?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Senders", "fa": "فرستندگان برتر" } },
-              "settings": { "pageSize": 10, "height": 360 },
-              "idField": "name",
-              "columns": [
-                { "key": "name", "header": { "en": "Sender", "fa": "فرستنده" }, "width": 320 },
-                { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
-              ]
+              "component": "data-grid",
+              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
+              "inputs": {
+                "url": "/d/report-correspondence-top-senders",
+                "id": "list-top-senders",
+                "idField": "name",
+                "columns": [
+                  { "key": "name", "header": { "en": "Sender", "fa": "فرستنده" }, "width": 320 },
+                  { "key": "number", "header": { "en": "Count", "fa": "تعداد" }, "type": "number", "width": 120 }
+                ]
+              },
+              "filtered": true
             }
           ]
         },
@@ -6996,7 +7006,7 @@
                 "$all": [{ "discipline": { "null": false } }]
               },
               "groupBy": "discipline",
-              "lookups": { "disciplineName": "discipline.{Name}" },
+              "lookups": { "disciplineName": "discipline.{name}" },
               "measures": [{ "name": "count", "fn": "count" }]
             }
           },
@@ -7048,7 +7058,7 @@
       "type": "Letter",
       "title": { "en": "Correspondence", "fa": "نامه‌ها" },
       "icon": "bi-envelope-paper",
-      "fields": ["letter-number", "subject", "sender", "receiver", "project.ProjectName"],
+      "fields": ["letter-number", "subject", "sender", "receiver", "project.project-name"],
       "weights": [1, 0.8, 0.6, 0.6, 0.4],
       "label": "letter-number",
       "subLabel": ["subject", "sender", "receiver", "letter-type"],
@@ -7068,7 +7078,7 @@
         "permission": "Correspondence.View",
         "fields": ["id", "letter-number", "subject", "status", "confidentiality", "registered-by"],
         "where": { "id": "param:id", "is-active": true },
-        "lookups": { "author": "registered-by.{FullName}" },
+        "lookups": { "author": "registered-by.{full-name}" },
         "computed": [{ "name": "canAudit", "expression": "row['registered-by'] == user.id or hasPermission('Correspondence.Approve')" }],
         "as": { "number": "letter-number" }
       },
@@ -7091,7 +7101,7 @@
           "signed-date"
         ],
         "where": { "id": "param:id" },
-        "lookups": { "registeredEmployee": "registered-by.{EmployeeId}", "approvedEmployee": "approved-by.{EmployeeId}" },
+        "lookups": { "registeredEmployee": "registered-by.{employee-id}", "approvedEmployee": "approved-by.{employee-id}" },
         "computed": [{ "name": "registeredIs", "relation": "registeredEmployee" }, { "name": "approvedIs", "relation": "approvedEmployee" }],
         "rowsFrom": {
           "columns": ["created-at", "approved-date", "issued-date", "signed-date"],
@@ -7255,14 +7265,14 @@
           "priority"
         ],
         "where": { "id": "param:id", "is-active": true },
-        "lookups": { "senderName": "sender-employee.{FirstName} {LastName}", "senderDepartment": "sender-department.{Name}" },
+        "lookups": { "senderName": "sender-employee.{first-name} {last-name}", "senderDepartment": "sender-department.{name}" },
         "counts": [
           {
             "name": "toNames",
             "recordType": "correspondence.letter-recipient",
             "parent": "letter",
             "measure": "list",
-            "text": "{employee.FirstName} {employee.LastName} {department.Name} {external-name}",
+            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
             "separator": "، ",
             "where": { "type": "To" }
           },
@@ -7271,7 +7281,7 @@
             "recordType": "correspondence.letter-recipient",
             "parent": "letter",
             "measure": "list",
-            "text": "{employee.FirstName} {employee.LastName} {department.Name} {external-name}",
+            "text": "{employee.first-name} {employee.last-name} {department.name} {external-name}",
             "separator": "، ",
             "where": { "type": "Cc" }
           }

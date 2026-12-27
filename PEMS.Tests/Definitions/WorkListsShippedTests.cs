@@ -163,7 +163,7 @@ public sealed class WorkListsShippedTests
         var request = ShippedDefinitions.Payload("model", "work.work-request");
         var field = request["fields"]!.AsArray().Single(f => (string?)f!["slug"] == (string?)disciplines["field"])!;
         Assert.Equal(("organization.discipline", "work.work-request", "name"), ((string?)disciplines["recordType"], (string?)disciplines["model"], (string?)disciplines["label"]));
-        Assert.Equal(("entity:Discipline", "Name", "model"), ((string?)field["target"], (string?)field["targetLabel"], (string?)field["labelWith"]));
+        Assert.Equal(("organization.discipline", "name", "model"), ((string?)field["target"], (string?)field["targetLabel"], (string?)field["labelWith"]));
         Assert.Contains("read", request["everyone"]!.AsArray().Select(e => (string?)e));
         Assert.Equal("none", (string?)request["rowAccess"]!["default"]);   // reading the model opens no row
     }
@@ -187,6 +187,6 @@ public sealed class WorkListsShippedTests
         Assert.Contains(type["rowAccess"]!["rules"]!.AsArray(), r => (string?)r!["permission"] == permission);
         // the flow and the steps write the history, never a page: the derived create, edit and delete are off
         Assert.True((bool)type["adopt"]!["write"]!);
-        Assert.All(new[] { "create", "edit", "delete" }, a => Assert.Contains(a, type["derivedOff"]!.AsArray().Select(d => (string?)d)));
+        Assert.All(new[] { "create", "edit", "delete" }, a => Assert.Contains(a, ModelDerivedOff.Of(type.AsObject())));
     }
 }

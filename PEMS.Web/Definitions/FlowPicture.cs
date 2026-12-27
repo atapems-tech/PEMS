@@ -6,8 +6,8 @@ using PEMS.UI.Components;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1269, SCRUM-88: the picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps away from it. A step from
-/// several statuses is an arrow from each; a step that stays where it is has none. Pure.
+/// the picture of a flow, from its own definition: one box per status, one arrow per step, a status as many rows below the first one as it is steps away from
+/// it. A step from several statuses is an arrow from each; a step that stays where it is has none. Pure.
 /// </summary>
 public static class FlowPicture
 {
@@ -16,8 +16,10 @@ public static class FlowPicture
 
     public static LayeredDiagramOptions Of(JsonObject flow, CultureInfo culture)
     {
-        var statuses = Objects(flow["statuses"]).Where(s => Str(s["slug"]) is not null).DistinctBy(s => Str(s["slug"])).ToDictionary(s => Str(s["slug"])!, StringComparer.Ordinal);
-        var steps = Objects(flow["transitions"]).SelectMany(t => Arrows(t, culture)).Where(a => statuses.ContainsKey(a.From) && statuses.ContainsKey(a.To)).ToList();
+        var statuses = Objects(flow["statuses"]).Where(s => Str(s["slug"]) is not null).DistinctBy(s => Str(s["slug"]))
+            .ToDictionary(s => Str(s["slug"])!, StringComparer.Ordinal);
+        var steps = Objects(flow["transitions"]).SelectMany(t => Arrows(t, culture)).Where(a => statuses.ContainsKey(a.From) && statuses.ContainsKey(a.To))
+            .ToList();
         var first = statuses.FirstOrDefault(s => DefinitionChecks.On(s.Value["initial"])).Key ?? statuses.Keys.FirstOrDefault();
         var depth = Depths(first, steps);
         var last = depth.Count == 0 ? 0 : depth.Values.Max();
@@ -34,7 +36,7 @@ public static class FlowPicture
         };
     }
 
-    /// <summary>SCRUM-1419: the colour a status names; without one the first is primary and an end is success.</summary>
+    /// <summary>The colour a status names; without one the first is primary and an end is success.</summary>
     public static string? ToneOf(JsonObject status, bool first)
         => Str(status["tone"]) ?? (first ? "primary" : DefinitionChecks.On(status["final"]) ? "success" : null);
 
@@ -45,7 +47,7 @@ public static class FlowPicture
     private static IEnumerable<DiagramLink> Arrows(JsonObject step, CultureInfo culture)
     {
         if (Str(step["to"]) is not { } to) return [];
-        var from = step["from"] is JsonArray many ? many.Select(EntityJson.Str) : [Str(step["from"])];
+        var from = step["from"] is JsonArray many ? many.Select(Str) : [Str(step["from"])];
         var label = PageRenderer.TextOf(step["title"], culture) ?? Str(step["slug"]);
         return from.OfType<string>().Where(f => f != to).Select(f => new DiagramLink { From = f, To = to, Label = label });
     }

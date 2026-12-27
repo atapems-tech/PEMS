@@ -6,35 +6,41 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1374 (batch B10): action.queue (a step): runs another action of the store in the background, after the calling action is committed, so slow work (an analysis of a file) does not hold the user:
+// action.queue (a step): runs another action of the store in the background, after the calling action is committed, so slow work (an analysis of a file) does
+// not hold the user:
 //   { "handler": "action.queue", "parameters": { "action": "scan-read", "pass": ["id"] }, "values": { "id": "step:file.id" } }
-// pass names the values of the step the other action is given (nothing else of the form goes along). The action runs as the user who queued it, with the roles they had then, in a transaction
-// of its own; whether the user may run it is asked now, so a queued action is never one its user could not run, and asked again by the run. A rolled-back caller queues nothing. An action that asks for
-// a security key cannot be queued.
-// "failed": "scan-failed" names the action that is run when the queued one is refused or breaks: it is given the same values and reason, so the record shows what happened. Without it the reason is in
-// the log only.
-// "tries": 3 (1 to 5, 1 when left out; SCRUM-1386) runs an action that broke again, after 5 and 10 minutes, before failed is run: a database that was locked for a moment needs no person. Each run starts
-// clean (what a broken run wrote is undone). A refusal is an answer: it is never tried again.
+// pass names the values of the step the other action is given (nothing else of the form goes along). The action runs as the user who queued it, with the roles
+// they had then, in a transaction of its own; whether the user may run it is asked now, so a queued action is never one its user could not run, and asked again
+// by the run. A rolled-back caller queues nothing. An action that asks for a security key cannot be queued.
+// "failed": "scan-failed" names the action that is run when the queued one is refused or breaks: it is given the same values and reason, so the record shows
+// what happened. Without it the reason is in the log only.
+// "tries": 3 (1 to 5, 1 when left out) runs an action that broke again, after 5 and 10 minutes, before failed is run: a database that was locked for a moment
+// needs no person. Each run starts clean (what a broken run wrote is undone). A refusal is an answer: it is never tried again.
 
-public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.queue")), IActionHandler, IAccessGate<ActionInvocation>
+public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.queue")), IActionHandler,
+    IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "action.queue";
     private const int MaxTries = 5;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        if (!Slug.IsValid(EntityJson.Str(parameters?["action"]))) errors.Required("/action", "action is the key of the action to run.");
-        if (parameters?["failed"] is { } failed && !Slug.IsValid(EntityJson.Str(failed))) errors.WrongType("/failed", "failed is the key of the action that notes a failure.");
-        if (parameters?["tries"] is not null && Tries(parameters) is < 1 or > MaxTries) errors.WrongType("/tries", "tries is how often a run that broke is started, 1 to 5.");
-        if (parameters?["pass"] is not JsonArray pass || pass.Count is 0 or > 20 || EntityJson.Names(pass).Count != pass.Count) errors.Required("/pass", "pass is the list of 1 to 20 values the action is given.");
+        if (!Slug.IsValid(Str(parameters?["action"]))) errors.Required("/action", "action is the key of the action to run.");
+        if (parameters?["failed"] is { } failed && !Slug.IsValid(Str(failed)))
+            errors.WrongType("/failed", "failed is the key of the action that notes a failure.");
+        if (parameters?["tries"] is not null && Tries(parameters) is < 1 or > MaxTries)
+            errors.WrongType("/tries", "tries is how often a run that broke is started, 1 to 5.");
+        if (parameters?["pass"] is not JsonArray pass || pass.Count is 0 or > 20 || EntityJson.Names(pass).Count != pass.Count)
+            errors.Required("/pass", "pass is the list of 1 to 20 values the action is given.");
     }
 
     /// <summary>How often a run that broke is started; 1 when left out, 0 for a value that is not a number.</summary>
-    private static int Tries(JsonObject parameters) => parameters["tries"] is not { } node ? 1 : node is JsonValue v && v.TryGetValue<int>(out var tries) ? tries : 0;
+    private static int Tries(JsonObject parameters) => parameters["tries"] is not { } node ? 1 : node is JsonValue v && v.TryGetValue<int>(out var tries)
+        ? tries : 0;
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (EntityJson.Str(invocation.Parameters?["action"]) is not { } key) return false;
+        if (Str(invocation.Parameters?["action"]) is not { } key) return false;
         ActionRunStep.StartFresh();   // the queued action begins on its own, also when it is queued by an action that another one runs
         using var scope = ActionScope.Open(scopes);
         return await scope.ServiceProvider.GetRequiredService<ActionExecutor>().AccessAsync(key, invocation, ct: ct) == ActionAccess.Allowed;
@@ -46,25 +52,33 @@ public sealed class ActionQueueStep(IServiceScopeFactory scopes) : DefinitionHan
         if (!await MayAsync(invocation, ct)) return ActionOutcome.NotPermitted;
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var key = EntityJson.Str(invocation.Parameters!["action"])!;
-        if (services.GetService<IBackgroundJobClient>() is not { } jobs || (await services.GetRequiredService<ActionExecutor>().ResolveAsync(key, ct: ct))?["stepUp"] is not null) return ActionOutcome.NotSetUp;
+        var key = Str(invocation.Parameters!["action"])!;
+        if (services.GetService<IBackgroundJobClient>() is not { } jobs
+            || (await services.GetRequiredService<ActionExecutor>().ResolveAsync(key, ct: ct))?["stepUp"] is not null) return ActionOutcome.NotSetUp;
 
         var values = EntityJson.Names(invocation.Parameters["pass"]).ToDictionary(n => n, n => invocation.Values.GetValueOrDefault(n), StringComparer.Ordinal);
-        var (culture, roles, userName, failed) = (invocation.Culture, invocation.Roles.ToArray(), invocation.UserName, EntityJson.Str(invocation.Parameters["failed"]));
+        var (culture, roles, userName, failed) = (invocation.Culture, invocation.Roles.ToArray(), invocation.UserName, Str(invocation.Parameters["failed"]));
         var tries = Tries(invocation.Parameters);
-        ActionAfterCommit.Run(services.GetRequiredService<PEMSDbContext>(), () => jobs.Enqueue<QueuedActionJob>(job => job.TryAsync(key, failed, values, culture, roles, userName, tries, 1)));
+        ActionAfterCommit.Run(services.GetRequiredService<PEMSDbContext>(),
+            () => jobs.Enqueue<QueuedActionJob>(job => job.TryAsync(key, failed, values, culture, roles, userName, tries, 1)));
         return ActionOutcome.Done();
     }
 }
 
-/// <summary>The one background job of every queued action (see the head of the file). It is not tried again by itself: the step says how often (<c>tries</c>).</summary>
+/// <summary>The one background job of every queued action (see the head of the file). It is not tried again by itself: the step says how often
+/// (<c>tries</c>).</summary>
 [AutomaticRetry(Attempts = 0)]
 public sealed class QueuedActionJob(ActionExecutor actions, IBackgroundJobClient jobs, ILogger<QueuedActionJob> log)
 {
-    /// <summary>The form of a job that an earlier version queued.</summary>
-    public Task RunAsync(string action, string? failed, Dictionary<string, string?> values, string culture, string[] roles, string? userName) => TryAsync(action, failed, values, culture, roles, userName, 1, 1);
+    private static readonly TranslatableText Broken = TranslatableText.Of(("en", "The program had an error; the administrator finds it in the log."),
+        ("fa", "در برنامه خطایی رخ داد؛ مدیر سیستم آن را در گزارش برنامه می‌بیند."));
 
-    public async Task TryAsync(string action, string? failed, Dictionary<string, string?> values, string culture, string[] roles, string? userName, int tries, int run)
+    /// <summary>The form of a job that an earlier version queued.</summary>
+    public Task RunAsync(string action, string? failed, Dictionary<string, string?> values, string culture, string[] roles, string? userName)
+        => TryAsync(action, failed, values, culture, roles, userName, 1, 1);
+
+    public async Task TryAsync(string action, string? failed, Dictionary<string, string?> values, string culture, string[] roles, string? userName, int tries,
+        int run)
     {
         var language = System.Globalization.CultureInfo.GetCultureInfo(culture);
         (System.Globalization.CultureInfo.CurrentCulture, System.Globalization.CultureInfo.CurrentUICulture) = (language, language);
@@ -81,11 +95,14 @@ public sealed class QueuedActionJob(ActionExecutor actions, IBackgroundJobClient
             log.LogError(ex, "The queued action {Action} broke in run {Run} of {Tries}.", action, run, tries);
             if (run < tries)
             {
-                jobs.Schedule<QueuedActionJob>(job => job.TryAsync(action, failed, values, culture, roles, userName, tries, run + 1), TimeSpan.FromMinutes(5 * run));
+                jobs.Schedule<QueuedActionJob>(job => job.TryAsync(action, failed, values, culture, roles, userName, tries, run + 1),
+                    TimeSpan.FromMinutes(5 * run));
                 return;
             }
-            reason = ex.Message;
+            reason = Broken.Resolve(language);
         }
-        if (failed is not null) await actions.RunAsync(failed, new ActionInvocation(new Dictionary<string, string?>(values, StringComparer.Ordinal) { ["reason"] = reason }, culture, roles, userName));
+        if (failed is not null)
+            await actions.RunAsync(failed, new ActionInvocation(new Dictionary<string, string?>(values, StringComparer.Ordinal) { ["reason"] = reason },
+                culture, roles, userName));
     }
 }

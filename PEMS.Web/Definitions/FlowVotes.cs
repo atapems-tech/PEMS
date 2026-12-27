@@ -1,11 +1,11 @@
 namespace PEMS.Web.Definitions;
 
-/// <summary>SCRUM-1304 (E1-B11): what the votes of a status decide. A comment counts as an approval (its text stays in the history) and any reject blocks.</summary>
+/// <summary>What the votes of a status decide. A comment counts as an approval (its text stays in the history) and any reject blocks.</summary>
 public static class FlowVotes
 {
     /// <summary>
-    /// The outcome (Approve, Reject, or the act of the only voter), or null while the votes wait. <paramref name="strategy"/>: any (the first answer), minimum (<paramref name="minimum"/> approvals),
-    /// last (the last answer, once all answered) or all.
+    /// The outcome (Approve, Reject, or the act of the only voter), or null while the votes wait. <paramref name="strategy"/>: any (the first answer), minimum
+    /// (<paramref name="minimum"/> approvals), last (the last answer, once all answered) or all.
     /// </summary>
     public static string? Decide(string? strategy, int? minimum, IReadOnlyList<VoteSlot> votes)
     {

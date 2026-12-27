@@ -160,8 +160,8 @@
             "key": "DocumentId",
             "value": "DisciplineId",
             "set": { "CreatedDate": "{now}", "Status": "Pending" },
-            "target": "entity:Discipline",
-            "targetLabel": "Name"
+            "target": "organization.discipline",
+            "targetLabel": "name"
           }
         },
         "write": true,
@@ -179,14 +179,14 @@
       }
     },
     "fields": [
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       {
         "slug": "document-no",
         "title": { "fa": "شماره مدرک", "en": "Document number" },
         "required": true,
         "maxLength": 200,
-        "numbering": "{field:project.ProjectCode:else:PRJ}-{field:discipline.Code:else:GEN}-{code:document-type:document-type:letters:3:DOC}-{counter:EngineeringDocument:{field:project}:{field:discipline:else:none}:{field:document-type}:4}"
+        "numbering": "{field:project.project-code:else:PRJ}-{field:discipline.code:else:GEN}-{code:document-type:document-type:letters:3:DOC}-{counter:EngineeringDocument:{field:project}:{field:discipline:else:none}:{field:document-type}:4}"
       },
       { "slug": "title", "maxLength": 1000 },
       {
@@ -231,20 +231,20 @@
         "slug": "related-mr",
         "type": "lookup",
         "title": { "fa": "درخواست خرید", "en": "Requisition" },
-        "target": "entity:MaterialRequisition",
-        "targetLabel": "MRNumber",
+        "target": "supply.material-requisition",
+        "targetLabel": "mr-number",
         "labelWith": "model"
       },
-      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "contract", "type": "lookup", "target": "entity:Contract", "targetLabel": "ContractNo", "labelWith": "model" },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model" },
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "targetLabel": "contract-no", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approval date", "fa": "تاریخ تأیید" } },
       {
         "slug": "frozen-by",
         "type": "lookup",
         "title": { "en": "Frozen by", "fa": "منجمدکننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "freeze-reason", "title": { "en": "Freeze reason", "fa": "دلیل انجماد" } },
@@ -253,8 +253,8 @@
         "slug": "unfrozen-by",
         "type": "lookup",
         "title": { "en": "Unfrozen by", "fa": "رفع‌کننده‌ی انجماد" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "unfreeze-reason", "title": { "en": "Unfreeze reason", "fa": "دلیل رفع انجماد" } },
@@ -263,8 +263,8 @@
         "slug": "prepared-by",
         "type": "lookup",
         "title": { "en": "Prepared by (employee)", "fa": "تهیه‌کننده (کارمند)" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "checked-by-name", "title": { "en": "Checked by", "fa": "بررسی‌کننده" } },
@@ -272,8 +272,8 @@
         "slug": "checked-by",
         "type": "lookup",
         "title": { "en": "Checked by (employee)", "fa": "بررسی‌کننده (کارمند)" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "checked-date", "type": "datetime", "title": { "en": "Checked on", "fa": "تاریخ بررسی" } },
@@ -282,8 +282,8 @@
         "slug": "approved-by",
         "type": "lookup",
         "title": { "en": "Approved by (employee)", "fa": "تأییدکننده (کارمند)" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       {
@@ -304,7 +304,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "EngineeringDocuments.View" }] },
       "gates": {
         "hold": { "permission": "EngineeringDocuments.Hold" },
@@ -419,7 +419,7 @@
                     "$or": [
                       { "discipline": "$userDisciplines" },
                       { "discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                     ]
                   }
                 },
@@ -429,7 +429,7 @@
             },
             "search": ["document-no", "title"],
             "sort": ["-created-at", "-id"],
-            "lookups": { "projectName": "project.ProjectName", "disciplineName": "discipline.Name" },
+            "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
             "computed": [
               { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
               { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
@@ -461,14 +461,14 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
                 ]
               },
               "measures": [{ "name": "documents", "fn": "count" }],
-              "lookups": { "projectName": "project.ProjectName" }
+              "lookups": { "projectName": "project.project-name" }
             }
           },
           "document-register-disciplines": {
@@ -507,14 +507,14 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
                 ]
               },
               "measures": [{ "name": "documents", "fn": "count" }],
-              "lookups": { "disciplineName": "discipline.Name" }
+              "lookups": { "disciplineName": "discipline.name" }
             }
           },
           "document-register-status-rows": {
@@ -532,7 +532,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -573,7 +573,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -581,7 +581,7 @@
               },
               "search": ["document-no", "title"],
               "sort": ["-created-at", "-id"],
-              "lookups": { "projectName": "project.ProjectName", "disciplineName": "discipline.Name" },
+              "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
               "computed": [
                 { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
                 { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
@@ -750,7 +750,7 @@
                     "$or": [
                       { "discipline": "$userDisciplines" },
                       { "discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                     ]
                   }
                 },
@@ -767,7 +767,7 @@
             },
             "search": ["document-no", "title"],
             "sort": ["-created-at", "-id"],
-            "lookups": { "projectName": "project.ProjectName", "disciplineName": "discipline.Name" },
+            "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
             "computed": [
               { "name": "revision", "expression": "coalesce(row['revision-no'], '00')" },
               { "name": "statusText", "expression": "coalesce(row['status'], 'Draft')", "texts": "documents.item.state" },
@@ -836,7 +836,7 @@
               "resetUrl": "/p/document-workflow"
             },
             { "id": "queue-heading", "blocks": [{ "text": { "en": "Approval queue", "fa": "صف تأیید" }, "level": 5 }] },
-            { "id": "pending", "component": "def:document-pending", "inputs": { "asked": "?f.status={{params.status|url}}" } },
+            { "id": "pending", "component": "def:document-pending", "inputs": { "asked": "?f.status={{params.status|url}}" }, "filtered": true },
             { "id": "history-heading", "blocks": [{ "text": { "en": "Recent workflow history", "fa": "تاریخچه‌ی اخیر گردش‌کار" }, "level": 5 }] },
             { "id": "history", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 30, "height": 420 } }
           ]
@@ -985,7 +985,7 @@
               "resetUrl": "/p/report-engineering"
             },
             {
-              "source": "/d/report-engineering-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "source": "/d/report-engineering-totals",
               "col": { "sm": 6, "md": 2 },
               "tiles": [
                 {
@@ -1024,28 +1024,23 @@
                   "icon": "bi-exclamation-triangle",
                   "settings": { "iconClass": "bg-icon-purple" }
                 }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "kpi-AvgDaysToApprove",
               "component": "kpi-tile",
               "settings": { "iconClass": "bg-icon-teal" },
               "inputs": { "label": { "en": "Avg. Approval Time (days)", "fa": "میانگین زمان تأیید (روز)" }, "icon": "bi-stopwatch" },
-              "bindings": {
-                "record": {
-                  "source": "/d/report-engineering-totals?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "first": true,
-                  "map": { "value": "AvgDaysToApprove" },
-                  "numbers": { "value": 1 }
-                }
-              },
-              "col": { "sm": 6, "md": 2 }
+              "bindings": { "record": { "source": "/d/report-engineering-totals", "first": true, "map": { "value": "AvgDaysToApprove" }, "numbers": { "value": 1 } } },
+              "col": { "sm": 6, "md": 2 },
+              "filtered": true
             },
             {
               "id": "chart-volume-by-month",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-engineering-chart-volume-by-month?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-engineering-chart-volume-by-month",
                 "labelField": "created-at",
                 "series": [{ "field": "number", "name": { "en": "Created", "fa": "ایجاد شده" } }, { "field": "number2", "name": { "en": "Issued", "fa": "صادر شده" } }],
                 "ariaLabel": { "en": "Volume by month", "fa": "حجم به تفکیک ماه" },
@@ -1054,13 +1049,14 @@
               },
               "col": { "lg": 8 },
               "row": "new",
-              "card": { "title": { "en": "Document Volume (last 12 months)", "fa": "حجم مدارک (۱۲ ماه اخیر)" } }
+              "card": { "title": { "en": "Document Volume (last 12 months)", "fa": "حجم مدارک (۱۲ ماه اخیر)" } },
+              "filtered": true
             },
             {
               "id": "chart-by-status",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-engineering-chart-by-status?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-engineering-chart-by-status",
                 "labelField": "status",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "donut",
@@ -1069,13 +1065,14 @@
                 "centerLabel": { "en": "Total", "fa": "مجموع" }
               },
               "col": { "lg": 4 },
-              "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } }
+              "card": { "title": { "en": "By Status", "fa": "بر اساس وضعیت" } },
+              "filtered": true
             },
             {
               "id": "chart-by-discipline",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/report-engineering-chart-by-discipline?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/report-engineering-chart-by-discipline",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Count", "fa": "تعداد" } }],
                 "kind": "hbar",
@@ -1085,7 +1082,8 @@
                 "top": 10
               },
               "col": { "lg": 6 },
-              "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } }
+              "card": { "title": { "en": "By Discipline", "fa": "بر اساس رشته" } },
+              "filtered": true
             },
             {
               "id": "list-top-projects",
@@ -1105,7 +1103,7 @@
           "measures": [{ "name": "number", "fn": "count" }],
           "sort": ["-number"],
           "groupBy": "project",
-          "lookups": { "name": "project.ProjectName" },
+          "lookups": { "name": "project.project-name" },
           "limit": 10
         },
         "reads": {
@@ -1172,7 +1170,7 @@
               "discipline": { "null": false, "eq": "param:disciplineId?" },
               "created-at": { "gte": "param:fromDate?", "lte": "param:toDate?" }
             },
-            "lookups": { "name": "discipline.Name" },
+            "lookups": { "name": "discipline.name" },
             "measures": [{ "name": "number", "fn": "count" }],
             "sort": ["-number"]
           },
@@ -1232,7 +1230,7 @@
                   "$or": [
                     { "discipline": "$userDisciplines" },
                     { "discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               }
@@ -1415,18 +1413,18 @@
                     "$or": [
                       { "discipline": "$userDisciplines" },
                       { "discipline": null },
-                      { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                     ]
                   }
                 }
               ]
             },
             "lookups": [
-              { "name": "projectName", "field": "project", "label": "ProjectName" },
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber" },
-              { "name": "contractNo", "field": "contract", "label": "ContractNo" },
-              { "name": "frozenByName", "field": "frozen-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+              { "name": "projectName", "field": "project", "label": "project-name" },
+              { "name": "disciplineName", "field": "discipline", "label": "name" },
+              { "name": "equipmentTag", "field": "equipment", "label": "tag-number" },
+              { "name": "contractNo", "field": "contract", "label": "contract-no" },
+              { "name": "frozenByName", "field": "frozen-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
               { "name": "checkedSignature", "from": "checked-by", "target": "organization.employee", "label": "signature", "labelAccess": "grid" },
               { "name": "approvedSignature", "from": "approved-by", "target": "organization.employee", "label": "signature", "labelAccess": "grid" }
             ],
@@ -1692,7 +1690,7 @@
               ]
             },
             "sort": ["updated-at", "id"],
-            "lookups": { "projectName": "project.ProjectName", "disciplineName": "discipline.Name" },
+            "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
             "as": { "documentId": "id", "documentNo": "document-no", "revisionNo": "revision-no" },
             "computed": [{ "name": "statusText", "expression": "row.status", "texts": "documents.item.state" }]
           }
@@ -1914,7 +1912,7 @@
           "description": { "en": "The eight disciplines with the most documents: all, approved, waiting", "fa": "هشت دیسیپلین با بیشترین مدرک: همه، تأییدشده، منتظر" },
           "where": { "discipline": { "null": false } },
           "groupBy": "discipline",
-          "lookups": { "name": "discipline.Name" },
+          "lookups": { "name": "discipline.name" },
           "sort": ["-total"],
           "limit": 8,
           "measures": [
@@ -2085,7 +2083,7 @@
             "permission": "EngineeringDocuments.View",
             "fields": ["id", "document-no", "title", "description", { "name": "discipline", "hidden": true }],
             "where": { "is-active": true, "document-type": { "contains": "param:documentType?" }, "status": "param:status?" },
-            "lookups": { "disciplineName": "discipline.{Name}" },
+            "lookups": { "disciplineName": "discipline.{name}" },
             "sort": ["id"]
           },
           "ai-search-file-hits": {
@@ -3010,26 +3008,22 @@
         "title": { "en": "Revise and resubmit", "fa": "اصلاح و ارسال مجدد" },
         "openIn": "dialog",
         "submitLabel": { "en": "Revise and resubmit", "fa": "اصلاح و ارسال مجدد" },
+        "step": {
+          "take": ["revise-check", "revise-final"],
+          "deny": [
+            {
+              "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
+              "message": {
+                "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود (وضعیت فعلی: {row.status}).",
+                "en": "Only submitted or checked documents can be returned for revision (current status: {row.status})"
+              }
+            }
+          ]
+        },
         "save": {
           "title": { "fa": "بازگرداندن مدرک برای اصلاح", "en": "Return the document for revision" },
           "success": { "fa": "مدرک برای اصلاح بازگردانده شد.", "en": "Document returned for revision." },
-          "redirect": "/p/eng-doc-details?id={id}",
-          "steps": [
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "deny": [
-                {
-                  "when": "!(coalesce(row.status, 'Draft') in ['Submitted', 'Checked'])",
-                  "message": {
-                    "fa": "فقط مدرک ارسال‌شده یا بررسی‌شده برای اصلاح بازگردانده می‌شود (وضعیت فعلی: {row.status}).",
-                    "en": "Only submitted or checked documents can be returned for revision (current status: {row.status})"
-                  }
-                }
-              ],
-              "values": { "transition": "literal:revise-check,revise-final", "comment": "field:comment" }
-            }
-          ]
+          "redirect": "/p/eng-doc-details?id={id}"
         },
         "fields": [
           { "name": "id", "label": { "en": "Document", "fa": "مدرک" }, "kind": "number", "required": true, "hidden": true },
@@ -3041,6 +3035,18 @@
         "title": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
         "openIn": "dialog",
         "submitLabel": { "en": "Submit for review", "fa": "ارسال برای بازبینی" },
+        "step": {
+          "take": "submit",
+          "deny": [
+            {
+              "when": "!(coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",
+              "message": {
+                "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست (وضعیت فعلی: {row.status}).",
+                "en": "Document cannot be submitted in current status (current status: {row.status})"
+              }
+            }
+          ]
+        },
         "save": {
           "title": { "fa": "ارسال مدرک برای بازبینی", "en": "Submit the document for review" },
           "success": { "fa": "مدرک برای بازبینی ارسال شد.", "en": "The document was submitted for review." },
@@ -3051,20 +3057,6 @@
               "handler": "record.update",
               "parameters": { "map": { "idcDisciplineIds": "review-disciplines" } },
               "values": { "idcDisciplineIds": "field:idcDisciplineIds" }
-            },
-            {
-              "as": "move",
-              "handler": "workflow.transition",
-              "deny": [
-                {
-                  "when": "!(coalesce(row.status, 'Draft') in ['Draft', 'Rejected', 'Revise & Resubmit'])",
-                  "message": {
-                    "fa": "این مدرک در وضعیت فعلی قابل ارسال نیست (وضعیت فعلی: {row.status}).",
-                    "en": "Document cannot be submitted in current status (current status: {row.status})"
-                  }
-                }
-              ],
-              "values": { "transition": "literal:submit", "comment": "field:comment" }
             }
           ]
         },
@@ -4079,7 +4071,7 @@
                       "$or": [
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": "$userDisciplines" } } },
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": null } } },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -4157,7 +4149,7 @@
                       "$or": [
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": "$userDisciplines" } } },
                         { "exists": { "model": "documents.item", "match": { "id": "record" }, "where": { "discipline": null } } },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -4208,7 +4200,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -4391,7 +4383,7 @@
             },
             { "id": "h-summary", "blocks": [{ "level": 6, "text": { "en": "Executive Summary", "fa": "خلاصه مدیریتی" } }] },
             {
-              "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+              "source": "/d/eng-dash-summary",
               "tiles": [
                 {
                   "id": "t-total",
@@ -4436,7 +4428,8 @@
                   "icon": "bi-shield-check",
                   "settings": { "iconClass": "bg-icon-teal" }
                 }
-              ]
+              ],
+              "filtered": true
             },
             {
               "id": "h-quality",
@@ -4452,7 +4445,7 @@
               ]
             },
             {
-              "source": "/d/eng-dash-summary?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
+              "source": "/d/eng-dash-summary",
               "settings": { "iconClass": "bg-icon-teal" },
               "tiles": [
                 {
@@ -4462,24 +4455,30 @@
                   "icon": "bi-graph-up-arrow"
                 },
                 { "id": "t-approved-rate", "value": "approvedRate", "label": { "en": "Approved rate", "fa": "نرخ تأیید" }, "icon": "bi-percent" }
-              ]
+              ],
+              "filtered": true
             },
             { "id": "h-rejected", "blocks": [{ "level": 6, "text": { "en": "Most rejected documents", "fa": "پربرگشت‌ترین مدارک" } }] },
             {
               "id": "most-rejected",
-              "grid": "/d/eng-dash-most-rejected?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-              "settings": { "pageSize": 10, "height": 360 },
-              "idField": "documentId",
-              "columns": [
-                { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
-                { "key": "discipline", "width": 160 },
-                { "key": "vendor", "width": 160 },
-                { "key": "status", "width": 130 },
-                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-                { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
-                { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
-              ]
+              "component": "data-grid",
+              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
+              "inputs": {
+                "url": "/d/eng-dash-most-rejected",
+                "id": "most-rejected",
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                  { "key": "discipline", "width": 160 },
+                  { "key": "vendor", "width": 160 },
+                  { "key": "status", "width": 130 },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
+                  { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
+                  { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+                ]
+              },
+              "filtered": true
             },
             {
               "id": "h-revision",
@@ -4496,19 +4495,24 @@
             },
             {
               "id": "revision-pressure",
-              "grid": "/d/eng-dash-revision-pressure?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-              "settings": { "pageSize": 10, "height": 360 },
-              "idField": "documentId",
-              "columns": [
-                { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
-                { "key": "discipline", "width": 160 },
-                { "key": "vendor", "width": 160 },
-                { "key": "status", "width": 130 },
-                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-                { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
-                { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
-              ]
+              "component": "data-grid",
+              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
+              "inputs": {
+                "url": "/d/eng-dash-revision-pressure",
+                "id": "revision-pressure",
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                  { "key": "discipline", "width": 160 },
+                  { "key": "vendor", "width": 160 },
+                  { "key": "status", "width": 130 },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
+                  { "key": "firstPass", "header": { "en": "First pass", "fa": "تأیید در اولین بار" }, "width": 130 },
+                  { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+                ]
+              },
+              "filtered": true
             },
             {
               "id": "mdr-link",
@@ -4517,32 +4521,42 @@
             { "id": "h-attention", "blocks": [{ "level": 6, "text": { "en": "Management attention queue", "fa": "صف توجه مدیریت" } }] },
             {
               "id": "attention",
-              "grid": "/d/eng-dash-attention?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-              "settings": { "pageSize": 10, "height": 360 },
-              "idField": "documentId",
-              "columns": [
-                { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
-                { "key": "discipline", "width": 160 },
-                { "key": "reason", "width": 200 },
-                { "field": "severity", "width": 110 },
-                { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
-                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
-              ]
+              "component": "data-grid",
+              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
+              "inputs": {
+                "url": "/d/eng-dash-attention",
+                "id": "attention",
+                "idField": "documentId",
+                "columns": [
+                  { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 200 },
+                  { "key": "discipline", "width": 160 },
+                  { "key": "reason", "width": 200 },
+                  { "field": "severity", "width": 110 },
+                  { "key": "revisions", "header": { "en": "Revisions", "fa": "بازنگری‌ها" }, "width": 110, "type": "number" },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  { "width": 110, "actions": [{ "key": "open", "url": "/p/eng-doc-details?id={id}" }] }
+                ]
+              },
+              "filtered": true
             },
             { "id": "h-risk", "blocks": [{ "level": 6, "text": { "en": "Discipline risk overview", "fa": "نمای ریسک دیسیپلین‌ها" } }] },
             {
               "id": "discipline-risk",
-              "grid": "/d/eng-dash-discipline-risk?f.projectId={{params.projectId|url}}&f.disciplineId={{params.disciplineId|url}}&f.minRevisionCount={{params.minRevisionCount|url}}",
-              "settings": { "pageSize": 10, "height": 360 },
-              "idField": "discipline",
-              "columns": [
-                { "key": "discipline", "width": 220 },
-                { "key": "documents", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
-                { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
-                { "key": "averageRevisions", "header": { "en": "Avg revisions", "fa": "میانگین بازنگری" } },
-                { "key": "riskScore", "header": { "en": "Risk (0-100)", "fa": "ریسک (۰ تا ۱۰۰)" }, "width": 130, "type": "number" }
-              ]
+              "component": "data-grid",
+              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 },
+              "inputs": {
+                "url": "/d/eng-dash-discipline-risk",
+                "id": "discipline-risk",
+                "idField": "discipline",
+                "columns": [
+                  { "key": "discipline", "width": 220 },
+                  { "key": "documents", "header": { "en": "Documents", "fa": "مدارک" }, "width": 110, "type": "number" },
+                  { "key": "rejections", "header": { "en": "Rejections", "fa": "ردها" }, "width": 110, "type": "number" },
+                  { "key": "averageRevisions", "header": { "en": "Avg revisions", "fa": "میانگین بازنگری" } },
+                  { "key": "riskScore", "header": { "en": "Risk (0-100)", "fa": "ریسک (۰ تا ۱۰۰)" }, "width": 130, "type": "number" }
+                ]
+              },
+              "filtered": true
             }
           ]
         },
@@ -4717,7 +4731,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
@@ -4819,7 +4833,7 @@
                       "$or": [
                         { "discipline": "$userDisciplines" },
                         { "discipline": null },
-                        { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   },
@@ -4837,14 +4851,14 @@
                       "$or": [
                         { "discipline": "param:disciplineId" },
                         { "discipline": null },
-                        { "exists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                        { "exists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                       ]
                     }
                   }
                 ]
               },
               "sort": ["id"],
-              "lookups": { "disciplineName": "discipline.Name", "vendorName": "vendor.Name" },
+              "lookups": { "disciplineName": "discipline.name", "vendorName": "vendor.name" },
               "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
               "as": { "documentNo": "document-no" }
             }
@@ -4877,7 +4891,7 @@
       "fields": ["document-no", "title", "description"],
       "weights": [1, 0.8, 0.6],
       "label": "document-no",
-      "subLabel": ["title", "discipline.Name", "status"],
+      "subLabel": ["title", "discipline.name", "status"],
       "url": "/p/eng-doc-details?id={id}",
       "project": "project",
       "near": true,
@@ -5234,7 +5248,7 @@
         "fields": ["reason", "created-at", "hold-by", "responsible-discipline", "release-date", "release-by", "release-reason"],
         "where": { "document": "param:id" },
         "sort": ["-created-at"],
-        "lookups": { "by": "hold-by.{FirstName} {LastName}", "discipline": "responsible-discipline.{Name}", "releasedBy": "release-by.{FirstName} {LastName}" },
+        "lookups": { "by": "hold-by.{first-name} {last-name}", "discipline": "responsible-discipline.{name}", "releasedBy": "release-by.{first-name} {last-name}" },
         "as": { "held": "created-at", "released": "release-date", "releaseReason": "release-reason" }
       },
       "eng-doc-letters": {
@@ -5255,7 +5269,7 @@
                   "$or": [
                     { "related-document.discipline": "$userDisciplines" },
                     { "related-document.discipline": null },
-                    { "notExists": { "entity": "Employee", "employee": "EmployeeId", "where": { "EmployeeId": { "ne": 0 } } } }
+                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
                   ]
                 }
               }

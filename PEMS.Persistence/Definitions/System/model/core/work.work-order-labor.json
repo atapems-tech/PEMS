@@ -20,8 +20,8 @@
     },
     "fields": [
       { "slug": "work-order", "type": "lookup", "target": "work.work-order", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
-      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "گروه کاری" }, "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
+      { "slug": "team", "type": "lookup", "title": { "en": "Team", "fa": "گروه کاری" }, "target": "organization.team", "targetLabel": "name", "labelWith": "model" },
       { "slug": "work-date", "type": "datetime", "title": { "en": "Work date", "fa": "تاریخ کار" }, "required": true },
       { "slug": "regular-hours", "type": "decimal", "title": { "en": "Regular hours", "fa": "ساعت عادی" } },
       { "slug": "overtime-hours", "type": "decimal", "title": { "en": "Overtime hours", "fa": "ساعت اضافه‌کاری" } },
@@ -32,7 +32,7 @@
     ],
     "access": {
       "everyone": ["read", "create"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "WorkOrder.View" }] },
       "gates": {
         "create": { "permission": "WorkOrder.Execute", "message": { "en": "You do not have Work Order execution authority.", "fa": "شما اختیار اجرای این Work Order را ندارید." } }
@@ -69,7 +69,7 @@
           },
           "sort": ["-work-date"],
           "where": { "is-active": true },
-          "lookups": { "employeeText": "employee.{FirstName} {LastName}", "teamText": "team.Name" }
+          "lookups": { "employeeText": "employee.{first-name} {last-name}", "teamText": "team.name" }
         }
       }
     },

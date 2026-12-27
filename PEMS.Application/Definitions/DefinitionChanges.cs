@@ -9,8 +9,8 @@ namespace PEMS.Application.Definitions;
 public sealed record DefinitionChange(string List, string Slug, string Kind, string Text);
 
 /// <summary>
-/// SCRUM-1419: what a publish changes, in sentences for people who do not read JSON: every item of a list with slugs is found again by its slug, so a new, changed or removed field, status or step is
-/// named by its title. What has no words here is named as it is written in the definition. Pure.
+/// what a publish changes, in sentences for people who do not read JSON: every item of a list with slugs is found again by its slug, so a new, changed or
+/// removed field, status or step is named by its title. What has no words here is named as it is written in the definition. Pure.
 /// </summary>
 public static class DefinitionChanges
 {
@@ -18,12 +18,17 @@ public static class DefinitionChanges
     private static readonly Dictionary<string, (string En, string Fa)> Words = new(StringComparer.Ordinal)
     {
         ["fields"] = ("Field", "فیلد"), ["statuses"] = ("Status", "وضعیت"), ["transitions"] = ("Step", "گام"), ["list"] = ("The list", "فهرست"),
-        ["choices"] = ("choices", "گزینه‌ها"), ["form"] = ("The form", "فرم"), ["rules"] = ("The rules", "قاعده‌ها"), ["access"] = ("The access", "دسترسی"), ["storage"] = ("The storage", "نگهداری داده"),
-        ["title"] = ("name", "نام"), ["type"] = ("type", "نوع"), ["required"] = ("required", "الزامی بودن"), ["help"] = ("help", "راهنما"), ["default"] = ("default value", "مقدار پیش‌فرض"),
-        ["formula"] = ("formula", "فرمول"), ["read"] = ("who may read it", "چه کسی می‌خواند"), ["write"] = ("who may write it", "چه کسی می‌نویسد"), ["maxLength"] = ("size", "اندازه"),
-        ["target"] = ("the model it points to", "مدلی که به آن ارجاع می‌دهد"), ["retired"] = ("in use or not", "در کار بودن"), ["initial"] = ("where records start", "آغاز رکوردها"),
-        ["final"] = ("whether it is an end", "پایان بودن"), ["tone"] = ("colour", "رنگ"), ["from"] = ("where it starts", "مبدأ"), ["to"] = ("where it leads", "مقصد"),
-        ["roles"] = ("who may do it", "چه کسی انجام می‌دهد"), ["condition"] = ("condition", "شرط"), ["effects"] = ("what happens after it", "آنچه پس از آن رخ می‌دهد"),
+        ["choices"] = ("choices", "گزینه‌ها"), ["form"] = ("The form", "فرم"), ["rules"] = ("The rules", "قاعده‌ها"), ["access"] = ("The access", "دسترسی"),
+            ["storage"] = ("The storage", "نگهداری داده"), ["required"] = ("required", "الزامی بودن"), ["help"] = ("help", "راهنما"),
+        ["default"] = ("default value", "مقدار پیش‌فرض"), ["title"] = ("name", "نام"), ["type"] = ("type", "نوع"),
+        ["formula"] = ("formula", "فرمول"), ["read"] = ("who may read it", "چه کسی می‌خواند"),
+        ["write"] = ("who may write it", "چه کسی می‌نویسد"), ["maxLength"] = ("size", "اندازه"),
+        ["target"] = ("the model it points to", "مدلی که به آن ارجاع می‌دهد"), ["retired"] = ("in use or not", "در کار بودن"),
+            ["initial"] = ("where records start", "آغاز رکوردها"),
+        ["final"] = ("whether it is an end", "پایان بودن"), ["tone"] = ("colour", "رنگ"), ["from"] = ("where it starts", "مبدأ"),
+            ["to"] = ("where it leads", "مقصد"),
+        ["roles"] = ("who may do it", "چه کسی انجام می‌دهد"), ["condition"] = ("condition", "شرط"),
+            ["effects"] = ("what happens after it", "آنچه پس از آن رخ می‌دهد"),
         ["responsible"] = ("who is responsible", "مسئول"), ["columns"] = ("columns", "ستون‌ها"),
     };
 
@@ -36,7 +41,7 @@ public static class DefinitionChanges
             var (was, now) = (published?[name], current[name]);
             if (JsonNode.DeepEquals(was, now)) continue;
             if (Items(was) is { } before && Items(now) is { } after && (before.Count > 0 || after.Count > 0)) changes.AddRange(OfList(name, before, after, fa));
-            else changes.Add(new(name, "", "changed", fa ? $"{Word(name, fa)} تغییر کرد." : $"{Word(name, fa)} changed."));
+            else changes.Add(new(name, "", "changed", fa ? $"{Named(name, fa)} تغییر کرد." : $"{Named(name, fa)} changed."));
         }
         return changes;
     }
@@ -45,20 +50,23 @@ public static class DefinitionChanges
 
     /// <summary>The title of an item in the language asked, the other language, or its slug.</summary>
     public static string TitleOf(JsonObject item, bool fa)
-        => item["title"] is JsonObject t && (Str(t[fa ? "fa" : "en"]) ?? Str(t[fa ? "en" : "fa"])) is { } text ? text : Str(item["title"]) ?? Str(item["slug"]) ?? "";
+        => item["title"] is JsonObject t && (Word(t[fa ? "fa" : "en"]) ?? Word(t[fa ? "en" : "fa"])) is { } text ? text : Word(item["title"])
+            ?? Word(item["slug"]) ?? "";
 
     private static IEnumerable<DefinitionChange> OfList(string list, List<JsonObject> before, List<JsonObject> after, bool fa)
     {
         var old = before.ToDictionary(Slug, StringComparer.Ordinal);
-        var what = Word(list, fa);
+        var what = Named(list, fa);
         foreach (var item in after)
         {
             var name = $"{what} {(fa ? "«" : "\"")}{TitleOf(item, fa)}{(fa ? "»" : "\"")}";
             if (!old.Remove(Slug(item), out var was)) yield return new(list, Slug(item), "added", fa ? $"{name} تازه است." : $"{name} is new.");
             else if (!JsonNode.DeepEquals(was, item))
-                yield return new(list, Slug(item), "changed", (fa ? $"{name} تغییر کرد: " : $"{name} changed: ") + string.Join(fa ? "، " : ", ", Differing(was, item).Select(p => Word(p, fa))) + ".");
+                yield return new(list, Slug(item), "changed",
+                    (fa ? $"{name} تغییر کرد: " : $"{name} changed: ") + string.Join(fa ? "، " : ", ", Differing(was, item).Select(p => Named(p, fa))) + ".");
         }
-        foreach (var gone in old.Values) yield return new(list, Slug(gone), "removed", fa ? $"{what} «{TitleOf(gone, fa)}» حذف می‌شود." : $"{what} \"{TitleOf(gone, fa)}\" is removed.");
+        foreach (var gone in old.Values)
+            yield return new(list, Slug(gone), "removed", fa ? $"{what} «{TitleOf(gone, fa)}» حذف می‌شود." : $"{what} \"{TitleOf(gone, fa)}\" is removed.");
         var kept = before.Select(Slug).Where(s => !old.ContainsKey(s)).ToList();
         if (!kept.SequenceEqual(after.Select(Slug).Where(kept.Contains), StringComparer.Ordinal))
             yield return new(list, "", "moved", fa ? $"ترتیب تغییر کرد: {what}." : $"The order changed: {what}.");
@@ -76,9 +84,7 @@ public static class DefinitionChanges
         return items.Count == array.Count ? items : null;
     }
 
-    private static string Slug(JsonObject item) => Str(item["slug"]) ?? "";
+    private static string Slug(JsonObject item) => Word(item["slug"]) ?? "";
 
-    private static string Word(string name, bool fa) => Words.TryGetValue(name, out var word) ? (fa ? word.Fa : word.En) : name;
-
-    private static string? Str(JsonNode? node) => ModelFieldLines.Str(node);
+    private static string Named(string name, bool fa) => Words.TryGetValue(name, out var word) ? (fa ? word.Fa : word.En) : name;
 }

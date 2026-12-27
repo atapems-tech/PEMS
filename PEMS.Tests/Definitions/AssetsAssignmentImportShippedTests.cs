@@ -119,13 +119,12 @@ public sealed class AssetsAssignmentImportShippedTests
     }
 
     [Fact]
-    public void A_scan_finds_each_tag_of_the_text_once_and_a_new_one_starts_chosen()
+    public void A_scan_finds_each_tag_of_the_text_once()
     {
         var spec = StagedImportTextRows.Spec.From(Profile("equipment-scan"))!;
 
         var rows = StagedImportTextRows.Rows(spec, "see 88-B-9001 and 80-PSH-601305, again 88-B-9001; not 1-A-12 nor AB-12");
 
-        Assert.True(spec.Include);   // SCRUM-1386: as on the old page; a tag the project has is skipped by existing
         Assert.Equal(["80-PSH-601305", "88-B-9001"], rows.Select(r => r.Values["tag-number"]));
         Assert.Empty(StagedImportTextRows.Rows(spec, "  "));
     }
@@ -160,7 +159,7 @@ public sealed class AssetsAssignmentImportShippedTests
     [InlineData("""{ "field": "a", "pattern": "(" }""", "/textRows/pattern")]
     [InlineData("""{ "field": "a", "pattern": "(?=x)" }""", "/textRows/pattern")]
     [InlineData("""{ "pattern": "x" }""", "/textRows/field")]
-    [InlineData("""{ "field": "a", "pattern": "x", "include": "no" }""", "/textRows/include")]
+    [InlineData("""{ "field": "a", "pattern": "x", "upper": "no" }""", "/textRows/upper")]
     [InlineData("""{ "field": "a", "pattern": "x", "other": 1 }""", "/textRows/other")]
     public void A_wrong_textRows_is_refused(string json, string path)
     {

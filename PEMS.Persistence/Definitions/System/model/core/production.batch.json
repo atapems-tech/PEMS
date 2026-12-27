@@ -36,13 +36,13 @@
         "slug": "material",
         "type": "lookup",
         "title": { "fa": "متریال / محصول", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model",
         "required": true
       },
       { "slug": "quantity", "type": "decimal", "rollup": { "recordType": "production.output", "parent": "batch", "measure": "sum", "field": "quantity" } },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       { "slug": "produced-date", "type": "datetime", "title": { "fa": "تاریخ تولید", "en": "Produced" }, "default": "$now" },
       { "slug": "quality-status", "type": "status", "title": { "fa": "وضعیت کیفیت", "en": "Quality status" } },
       { "slug": "quality-status-reason", "title": { "fa": "دلیل وضعیت کیفیت", "en": "Quality status reason" }, "maxLength": 1000 },
@@ -51,15 +51,15 @@
         "slug": "quality-status-changed-by",
         "type": "lookup",
         "title": { "fa": "تغییردهنده وضعیت کیفیت", "en": "Quality status changed by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": {
         "default": "none",
         "rules": [
@@ -117,8 +117,8 @@
             "lookups": [
               { "name": "orderNumber", "field": "order", "label": "order-number", "permission": "Production.View" },
               { "name": "runNumber", "field": "run", "label": "run-number", "permission": "Production.View" },
-              { "name": "materialText", "field": "material", "label": "{MaterialCode} {Description}" },
-              { "name": "uomText", "field": "uom", "label": "Code" }
+              { "name": "materialText", "field": "material", "label": "{material-code} {description}" },
+              { "name": "uomText", "field": "uom", "label": "code" }
             ],
             "computed": [{ "name": "qualityStatus", "expression": "row['quality-status']", "texts": "production.batch.quality-status" }],
             "limit": 10,
@@ -131,11 +131,11 @@
       "production-batch-submit-qc": {
         "title": { "en": "Submit the batch for QC", "fa": "ارسال بچ برای کنترل کیفیت" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "submit",
         "save": {
           "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." },
           "redirect": "/p/production-batch-details?id={id}",
-          "permission": "Production.Create",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:submit" } }]
+          "permission": "Production.Create"
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -143,14 +143,12 @@
       "production-batch-release": {
         "title": { "en": "Release the batch", "fa": "Release بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "release",
         "save": {
           "success": { "en": "The batch was released.", "fa": "بچ Release شد." },
           "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Approve",
-          "steps": [
-            { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:release" } }
-          ]
+          "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -159,6 +157,7 @@
         "title": { "en": "Block the batch", "fa": "توقف بچ" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "block",
         "save": {
           "success": { "en": "The batch was blocked.", "fa": "بچ متوقف شد." },
           "redirect": "/p/production-batch-details?id={id}",
@@ -173,8 +172,7 @@
                 "map": { "reason": "quality-status-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:block" } }
+            }
           ]
         },
         "columns": 1,
@@ -186,11 +184,11 @@
       "production-batch-unblock": {
         "title": { "en": "Unblock the batch", "fa": "رفع توقف بچ" },
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "unblock",
         "save": {
           "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." },
           "redirect": "/p/production-batch-details?id={id}",
-          "permission": "Production.ReleaseHold",
-          "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:unblock" } }]
+          "permission": "Production.ReleaseHold"
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
         "columns": 1
@@ -199,6 +197,7 @@
         "title": { "en": "Reject the batch", "fa": "رد بچ" },
         "openIn": "dialog",
         "submitLabel": { "en": "Confirm", "fa": "تأیید" },
+        "step": "reject",
         "save": {
           "success": { "en": "The batch was rejected.", "fa": "بچ رد شد." },
           "redirect": "/p/production-batch-details?id={id}",
@@ -214,8 +213,7 @@
                 "map": { "reason": "quality-status-reason" }
               },
               "values": { "reason": "field:reason" }
-            },
-            { "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:reject" } }
+            }
           ]
         },
         "columns": 1,
@@ -284,10 +282,10 @@
             "lookups": [
               { "name": "orderNumber", "field": "order", "label": "order-number" },
               { "name": "runNumber", "field": "run", "label": "run-number" },
-              { "name": "materialName", "field": "material", "label": "{MaterialCode} {Description}" },
-              { "name": "uomCode", "field": "uom", "label": "Code" },
+              { "name": "materialName", "field": "material", "label": "{material-code} {description}" },
+              { "name": "uomCode", "field": "uom", "label": "code" },
               { "name": "statusName", "field": "quality-status" },
-              { "name": "changedByName", "field": "quality-status-changed-by", "label": "{FirstName} {LastName}" }
+              { "name": "changedByName", "field": "quality-status-changed-by", "label": "{first-name} {last-name}" }
             ],
             "as": {
               "productionBatchId": "id",

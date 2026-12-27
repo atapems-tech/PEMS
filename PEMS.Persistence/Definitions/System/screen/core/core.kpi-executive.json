@@ -43,12 +43,9 @@
               "col": { "sm": 6, "lg": 3 },
               "row": "new",
               "bindings": {
-                "each": {
-                  "source": "/d/kpi-overview-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
-                  "top": 4,
-                  "map": { "label": "status", "value": "count", "tone": "tone", "icon": "icon", "iconClass": "iconClass" }
-                }
-              }
+                "each": { "source": "/d/kpi-overview-grid", "top": 4, "map": { "label": "status", "value": "count", "tone": "tone", "icon": "icon", "iconClass": "iconClass" } }
+              },
+              "filtered": true
             },
             {
               "id": "h-section-cost",
@@ -235,19 +232,21 @@
               "id": "chart-top-equipment-by-cost",
               "component": "def:entity-chart",
               "inputs": {
-                "url": "/d/kpi-chart-top-equipment-by-cost?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+                "url": "/d/kpi-chart-top-equipment-by-cost",
                 "labelField": "name",
                 "series": [{ "field": "number", "name": { "en": "Value", "fa": "مقدار" } }],
                 "kind": "hbar",
                 "ariaLabel": { "en": "Top equipment by cost", "fa": "پرهزینه‌ترین تجهیزات" }
-              }
+              },
+              "filtered": true
             },
             {
               "id": "kpi-breakdown",
-              "grid": "/d/kpi-breakdown-grid?f.fromDate={{params.fromDate|url}}&f.toDate={{params.toDate|url}}",
+              "grid": "/d/kpi-breakdown-grid",
               "settings": { "pageSize": 50, "height": 300 },
               "idField": "name",
-              "columns": [{ "field": "section", "width": 240 }, { "key": "name", "width": 300 }, { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 }]
+              "columns": [{ "field": "section", "width": 240 }, { "key": "name", "width": 300 }, { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 }],
+              "filtered": true
             },
             {
               "id": "not-tracked",

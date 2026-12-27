@@ -33,10 +33,7 @@
       { "slug": "priority", "type": "number", "title": { "fa": "اولویت (۱ بالا - ۳ پایین)", "en": "Priority (1 high - 3 low)" }, "min": 1, "max": 3, "default": 2 },
       { "slug": "package", "type": "lookup", "title": { "fa": "بسته‌ی برنامه", "en": "Plan package" }, "target": "supply.plan-package" }
     ],
-    "access": {
-      "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Plan" },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
-    },
+    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Plan", "edit": "Supply.Plan", "delete": "Supply.Plan" }, "derived": "read" },
     "list": {
       "page": "/p/supply-demand",
       "supply-demand": {

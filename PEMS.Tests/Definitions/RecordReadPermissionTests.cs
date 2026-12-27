@@ -129,14 +129,14 @@ public sealed class RecordReadPermissionTests
 
     /// <summary>
     /// "everyone": ["read"] only lets the model's own sources and steps read, each with its right. Without a row rule it also opens the derived addresses (/api/m/..., /d/m....) to every signed-in user,
-    /// so such a model turns them off ("derivedOff": "read"). SCRUM-1372 closed the last seven; there is no exception.
+    /// so such a model turns them off ("derived": "none"). SCRUM-1372 closed the last seven; there is no exception.
     /// </summary>
     [Fact]
     public void A_model_every_user_may_read_has_a_row_rule_or_no_derived_reads()
     {
         static bool Has(JsonNode? access, string list) => access?[list] is JsonArray verbs && verbs.Any(v => (string?)v == "read");
         var open = Directory.GetFiles(Path.Combine(ShippedDefinitions.Folder, "model", "core"), "*.json").Select(f => Path.GetFileNameWithoutExtension(f)!)
-            .Where(k => Payload(k)["access"] is { } access && Has(access, "everyone") && !Has(access, "derivedOff") && access["rowAccess"] is null).ToList();
+            .Where(k => Payload(k)["access"] is { } access && Has(access, "everyone") && !ModelDerivedOff.Of(access.AsObject()).Contains("read") && access["rowAccess"] is null).ToList();
         Assert.True(open.Count == 0, "Add \"read\" to derivedOff (or a rowAccess) of: " + string.Join(", ", open));
     }
 
@@ -196,7 +196,9 @@ public sealed class RecordReadPermissionTests
             if (of is null || !File.Exists(Path.Combine(folder, of + ".json"))) return;
             var fields = Payload(of)["fields"]!.AsArray();
             foreach (var l in (lookups as JsonArray ?? []).OfType<JsonObject>())
-                if ((string?)fields.FirstOrDefault(f => (string?)f!["slug"] == (string?)l["field"])?["target"] is { } target) await Check(l, permission, $"{where}, lookup {l["name"]}", target);
+                if ((string?)fields.FirstOrDefault(f => (string?)f!["slug"] == (string?)l["field"])?["target"] is { } target
+                    && !ModelLabelWith.Covers(Type(of).Field((string)l["field"]!), Type(target), RecordFieldGrants.LookupNames(l, Type(target)).ToList()))   // the model gives this label with its own right
+                    await Check(l, permission, $"{where}, lookup {l["name"]}", target);
         }
         foreach (var (key, action) in payload["actions"]?.AsObject() ?? [])
         {

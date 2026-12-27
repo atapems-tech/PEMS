@@ -100,8 +100,8 @@
         "slug": "attachment",
         "type": "lookup",
         "title": { "fa": "پیوست", "en": "Attachment" },
-        "target": "entity:DocumentAttachment",
-        "targetLabel": "FileName",
+        "target": "correspondence.letter-attachment",
+        "targetLabel": "file-name",
         "labelWith": "model"
       },
       { "slug": "response-text", "maxLength": 4000 },
@@ -115,8 +115,8 @@
         "slug": "reply-attachment",
         "type": "lookup",
         "title": { "fa": "پیوست پاسخ", "en": "Reply attachment" },
-        "target": "entity:DocumentAttachment",
-        "targetLabel": "FileName",
+        "target": "correspondence.letter-attachment",
+        "targetLabel": "file-name",
         "labelWith": "model"
       },
       { "slug": "closed-by", "title": { "fa": "بسته‌کننده", "en": "Closed by" }, "maxLength": 200 },
@@ -134,14 +134,14 @@
         "slug": "triggered-revision",
         "type": "lookup",
         "title": { "fa": "رویژن ایجادشده", "en": "Revision it triggered" },
-        "target": "entity:DocumentRevision",
-        "targetLabel": "RevisionNo",
+        "target": "documents.revision",
+        "targetLabel": "revision-no",
         "labelWith": "model"
       }
     ],
     "access": {
       "everyone": ["create", "edit"],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],
+      "derived": "read",
       "rowAccess": { "default": "none", "rules": [{ "permission": "VDR.View" }, { "permission": "EngineeringDocuments.View" }] },
       "gates": { "pin": { "permission": "VDR.Edit" }, "engEdit": { "permission": "EngineeringDocuments.Edit" }, "engCreate": { "permission": "EngineeringDocuments.Create" } }
     },

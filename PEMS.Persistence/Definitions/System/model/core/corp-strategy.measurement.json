@@ -62,7 +62,7 @@
         "formula": "values.actual == null or values.target == null or values.actual == 0 or values.target == 0 ? null : min(settings['achievement-up-to'], (values.decreasing == true ? values.target / values.actual : values.actual / values.target) * 100)",
         "settings": "corp-strategy.limits"
       },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "precision": 5, "slug": "weight", "type": "decimal", "title": { "fa": "وزن مصوب هدف", "en": "Approved weight of the objective" }, "min": 0, "max": 100 },
       {
         "precision": 9,
@@ -103,7 +103,7 @@
           { "roles": ["CorpStrategy.UnitManager", "CorpStrategy.UnitRep"], "where": { "unit": "$userDepartment" } }
         ]
       },
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+      "derived": "read"
     },
     "list": {
       "corp-strategy-measurement": {
@@ -117,7 +117,7 @@
           "description": { "fa": "خواندن جدول مقدار شاخص", "en": "Reads the indicator value table" },
           "search": ["indicator-code"],
           "sort": ["indicator-code"],
-          "lookups": { "indicatorName": "indicator.name", "objectiveName": "objective.title", "microObjectiveName": "micro-objective.code", "unitName": "unit.Name" },
+          "lookups": { "indicatorName": "indicator.name", "objectiveName": "objective.title", "microObjectiveName": "micro-objective.code", "unitName": "unit.name" },
           "as": {
             "indicatorCode": "indicator-code",
             "indicatorId": "indicator",
@@ -173,7 +173,7 @@
           "search": ["indicator-code"],
           "sort": ["period-year", "quarter"],
           "where": { "is-active": true, "needs-action": true },
-          "lookups": { "objectiveName": "objective.title", "unitName": "unit.Name" },
+          "lookups": { "objectiveName": "objective.title", "unitName": "unit.name" },
           "as": {
             "indicatorCode": "indicator-code",
             "objectiveId": "objective",
@@ -203,7 +203,7 @@
           "where": { "is-active": true },
           "filterable": ["period-year", "quarter"],
           "groupBy": ["unit", "period-year"],
-          "lookups": { "unitName": "unit.Name" },
+          "lookups": { "unitName": "unit.name" },
           "as": { "unitId": "unit", "periodYear": "period-year" }
         }
       },

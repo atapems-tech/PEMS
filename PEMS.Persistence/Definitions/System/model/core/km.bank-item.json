@@ -108,7 +108,7 @@
           "where": { "access-level": { "in": ["Public", "Internal"] }, "item-status": "Published" }
         }
       ],
-      "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"]
+      "derived": "read"
     },
     "list": {
       "page": "/p/km-bank",

@@ -5,7 +5,8 @@
     python tools/unify/step_shapes.py --check                 # answers 1 when a step could be shorter, or when its short form is not the same step
     python tools/unify/step_shapes.py --largest 15            # the largest step lists with their number of values
 
-- a parameter of the handler stands on the step itself, without `parameters`; the parameter `values` is written `compute` there, because `values` are what the step is given;
+- a parameter of the handler stands on the step itself, without `parameters`; the parameter `values` is written `compute` there, because `values` are what the
+step is given;
 - a step on the rows of the model it stands in names no `recordType`;
 - `id` is the value `id`; a step that works on one record and says none takes the posted one.
 
@@ -24,7 +25,8 @@ from model_sections import size
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
 ID, COMPUTE, POSTED, READ = "id", "compute", "field:id", "record.read"
 # the handlers that work on rows of one model: without a recordType, the model the step stands in
-ON_MODEL = {"record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", "record.read", "record.save", "record.toggle", "record.update",
+ON_MODEL = {"record.create", "record.create-rows", "record.createFrom", "record.delete", "record.merge", "record.number", "record.read", "record.save",
+    "record.toggle", "record.update",
             "record.update-where", "phase.check", "phase.record", "workflow.cancel", "workflow.start", "workflow.transition"}
 ON_ONE = {"record.delete", "record.read", "record.toggle", "record.update", "workflow.transition"}   # the handlers that work on the record the value `id` names
 

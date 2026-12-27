@@ -1,17 +1,20 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1245: the definitions the product registers in code instead of shipping as files: the component templates (<c>entity-list</c>, <c>related-table</c>, ...) and the layouts
-/// (<c>list-page</c>, <c>detail-page</c>, ...). They are composite components: pages keep naming them as before (<c>"template"</c>, <c>"def:{key}"</c>, <c>"layout"</c>).
-/// The definition stores serve a stored definition first; only when none is stored (no row, nothing in the files) is the registered one served. So a definition in the database,
-/// a customised row or an administrator's own definition of the same key always wins, and the kinds <c>component</c> and <c>layout</c> stay editable as data.
+/// the definitions the product brings along beside those of its modules (<c>Registered/{kind}/{key}.json</c>, embedded): the component templates
+/// (<c>entity-list</c>, <c>related-table</c>, ...) and the layouts (<c>list-page</c>, <c>detail-page</c>, ...). They are composite components: pages keep
+/// naming them as before (<c>"template"</c>, <c>"def:{key}"</c>, <c>"layout"</c>). The definition stores serve a stored definition first; only when none is
+/// stored (no row, nothing in the files) is the registered one served. So a definition in the database, a customised row or an administrator's own definition
+/// of the same key always wins, and the kinds <c>component</c> and <c>layout</c> stay editable as data.
 /// </summary>
-public static partial class RegisteredDefinitions
+public static class RegisteredDefinitions
 {
-    /// <summary>One registered definition: kind, key, title and description (fa+en JSON) and the payload, validated by its kind like any stored definition.</summary>
+    /// <summary>One registered definition: kind, key, title and description (fa+en JSON) and the payload, validated by its kind like any stored
+    /// definition.</summary>
     public sealed record Entry(string Kind, string Key, string TitleJson, string? DescriptionJson, string PayloadJson);
 
     /// <summary>Registered definitions belong to the product application only.</summary>
@@ -21,7 +24,24 @@ public static partial class RegisteredDefinitions
 
     /// <summary>Every registered entry (for the package check, the tests and the editor's list).</summary>
     public static IReadOnlyList<Entry> All => _all.Value;
-    private static readonly Lazy<IReadOnlyList<Entry>> _all = new(() => [.. Templates, .. Layouts]);   // lazy: the lists live in another part of this partial class
+    private static readonly Lazy<IReadOnlyList<Entry>> _all = new(() => [.. Files().OrderBy(e => e.Kind, StringComparer.Ordinal)
+        .ThenBy(e => e.Key, StringComparer.Ordinal)]);
+
+    private const string Folder = "PEMS.Registered.";
+
+    private static IEnumerable<Entry> Files()
+    {
+        var assembly = typeof(RegisteredDefinitions).Assembly;
+        foreach (var name in assembly.GetManifestResourceNames().Where(n => n.StartsWith(Folder, StringComparison.Ordinal)))
+        {
+            var path = name[Folder.Length..].Split('/', '\\');   // {kind}/{key}.json
+            using var stream = assembly.GetManifestResourceStream(name)!;
+            using var file = JsonDocument.Parse(stream);
+            var root = file.RootElement;
+            yield return new(path[0], Path.GetFileNameWithoutExtension(path[1]), root.GetProperty("title").GetRawText(),
+                root.TryGetProperty("description", out var said) ? said.GetRawText() : null, root.GetProperty("payload").GetRawText());
+        }
+    }
 
     private static IReadOnlyDictionary<(string Kind, string Key), PublishedDefinition> Build()
     {
@@ -35,7 +55,7 @@ public static partial class RegisteredDefinitions
         return map;
     }
 
-    /// <summary>True when the code registers a definition of this kind and key (SCRUM-1250: the module menus are the menu sections of the module containers, no longer code).</summary>
+    /// <summary>True when the product brings a definition of this kind and key along.</summary>
     public static bool Has(string kind, string key) => ByKey.Value.ContainsKey((kind, key));
 
     /// <summary>The registered definition, or null (another application, or not registered).</summary>

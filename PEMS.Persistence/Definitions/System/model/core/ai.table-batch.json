@@ -27,17 +27,13 @@
         "slug": "staged-by",
         "type": "lookup",
         "title": { "en": "Staged by", "fa": "ثبت‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
       }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
-      "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] }
-    },
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "rowAccess": { "default": "none", "rules": [{ "permission": "TableExtraction.View" }] } },
     "form": {
       "table-extraction-bulk-confirm": {
         "title": { "en": "Confirm the selected rows", "fa": "تأیید ردیف‌های انتخاب‌شده" },
@@ -335,7 +331,7 @@
           "permission": "TableExtraction.View",
           "search": ["tag-number", "description", "junction-box", "cable-no", "dcs-tag-no"],
           "where": { "batch": "param:batchId" },
-          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }],
+          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
           "orderBy": [{ "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" }],
           "sort": ["tag-number"],
           "computed": [

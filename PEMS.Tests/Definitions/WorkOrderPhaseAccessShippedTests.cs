@@ -707,7 +707,7 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
     {
         var field = PEMS.Tests.TestSupport.ShippedDefinitions.Payload("model", "organization.crew")["fields"]!.AsArray().Single(f => f!["slug"]!.GetValue<string>() == "work-order")!;
 
-        Assert.Equal("entity:WorkOrder", field["target"]!.GetValue<string>());
+        Assert.Equal("work.work-order", field["target"]!.GetValue<string>());
         Assert.NotNull(field["mustExist"]!["message"]!["fa"]);
     }
 
@@ -1063,7 +1063,6 @@ public class WorkOrderPhaseAccessShippedTests : WorkOrderGovernanceTestBase
         {
             if (node is JsonArray list) { foreach (var x in list) Walk(x); return; }
             if (node is not JsonObject o) return;
-            if (o["phaseGuard"] is JsonObject guard) Use(guard);
             if (o["handler"] is JsonValue h && (string?)h is PhaseCheckStep.HandlerKey or PhaseRecordStep.HandlerKey) Use(o["parameters"]!.AsObject());
             if (o["phase"] is JsonObject columns && columns["columns"] is JsonObject named)
                 foreach (var (_, spec) in named)
