@@ -52,7 +52,17 @@
         "rawValue": "rawValue",
         "subLabel": "subLabel"
       },
+      "suggested-by-number": [
+        { "where": "not isEmpty(row.targetId)" },
+        { "compute": { "equipmentId": "row.id", "equipmentTag": "row.tagNumber", "nodeType": "'{type}'", "rawValue": "row.{raw}", "subLabel": "'number'", "id": "{id}" } },
+        { "texts": { "subLabel": { "of": "subLabel", "texts": { "number": "{note}" } } } }
+      ],
       "linked-as": [{ "compute": { "nodeType": "coalesce(row.nodeType, '{type}')" } }, { "stages": "relationship-links" }],
+      "link": { "union": { "source": "relationship-{rows}", "args": { "{by}": "row:{from}" }, "columns": { "nodeId": "id", "label": "{label}", "subLabel": "{subLabel}" } } },
+      "linked": [
+        { "each": "{links}", "part": { "use": "link", "with": { "rows": "{rows}", "by": "{by}", "from": "{from}", "label": "{label}", "subLabel": "{subLabel}" } } },
+        { "use": "linked-as", "with": { "type": "{type}" } }
+      ],
       "node": { "sort": ["id"], "asStored": true },
       "node-for-readers-of-the-page": { "use": "node", "permission": "Relationship.View" }
     },
@@ -251,16 +261,18 @@
         "parameters": {
           "stages": [
             {
-              "each": [{ "filter": "vendor", "column": "vendorId" }, { "filter": "package", "column": "packageId" }, { "filter": "tender", "column": "tenderId" }],
-              "part": {
-                "union": {
-                  "source": "relationship-bid-nodes",
-                  "args": { "{filter}": "row:{column}" },
-                  "columns": { "nodeId": "id", "label": "bid-number", "subLabel": "bid-status" }
-                }
+              "use": "linked",
+              "with": {
+                "type": "Bid",
+                "label": "bid-number",
+                "subLabel": "bid-status",
+                "links": [
+                  { "rows": "bid-nodes", "by": "vendor", "from": "vendorId" },
+                  { "rows": "bid-nodes", "by": "package", "from": "packageId" },
+                  { "rows": "bid-nodes", "by": "tender", "from": "tenderId" }
+                ]
               }
-            },
-            { "use": "linked-as", "with": { "type": "Bid" } }
+            }
           ]
         }
       },
@@ -274,16 +286,14 @@
             { "union": { "source": "relationship-tender-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedContract": "contract" } } },
             { "compute": { "linkedContract": "coalesce(row.linkedContract, row.documentContract)" } },
             {
-              "each": [{ "filter": "id", "column": "linkedContract" }, { "filter": "vendor", "column": "vendorId" }],
-              "part": {
-                "union": {
-                  "source": "relationship-contract-nodes",
-                  "args": { "{filter}": "row:{column}" },
-                  "columns": { "nodeId": "id", "label": "contract-no", "subLabel": "statusText" }
-                }
+              "use": "linked",
+              "with": {
+                "type": "Contract",
+                "label": "contract-no",
+                "subLabel": "statusText",
+                "links": [{ "rows": "contract-nodes", "by": "id", "from": "linkedContract" }, { "rows": "contract-nodes", "by": "vendor", "from": "vendorId" }]
               }
-            },
-            { "use": "linked-as", "with": { "type": "Contract" } }
+            }
           ]
         }
       },
@@ -331,22 +341,12 @@
         "use": "from-the-start",
         "parameters": {
           "stages": [
-            {
-              "union": { "source": "relationship-equipment-nodes", "args": { "id": "row:equipmentId" }, "columns": { "nodeId": "id", "label": "tag-number", "subLabel": "name" } }
-            },
+            { "use": "link", "with": { "rows": "equipment-nodes", "by": "id", "from": "equipmentId", "label": "tag-number", "subLabel": "name" } },
             { "use": "proposed-by-ai", "with": { "type": "Equipment", "record": "equipmentId" } },
             { "union": { "source": "relationship-document-tags", "args": { "document": "row:documentId" }, "columns": { "tagEquipment": "equipment" } } },
-            {
-              "union": { "source": "relationship-equipment-nodes", "args": { "id": "row:tagEquipment" }, "columns": { "nodeId": "id", "label": "tag-number", "subLabel": "name" } }
-            },
+            { "use": "link", "with": { "rows": "equipment-nodes", "by": "id", "from": "tagEquipment", "label": "tag-number", "subLabel": "name" } },
             { "use": "proposed-by-ai", "with": { "type": "Document", "record": "linkedDocument" } },
-            {
-              "union": {
-                "source": "relationship-vendor-equipment",
-                "args": { "vendor": "row:vendorId" },
-                "columns": { "nodeId": "id", "label": "tag-number", "subLabel": "name" }
-              }
-            },
+            { "use": "link", "with": { "rows": "vendor-equipment", "by": "vendor", "from": "vendorId", "label": "tag-number", "subLabel": "name" } },
             { "where": "isEmpty(row.list) or row.list == 'equipment'" },
             { "use": "linked-as", "with": { "type": "Equipment" } }
           ]
@@ -362,22 +362,16 @@
         "use": "from-the-start",
         "parameters": {
           "stages": [
-            {
-              "union": {
-                "source": "relationship-itp-nodes",
-                "args": { "package": "row:packageId" },
-                "columns": { "nodeId": "id", "label": "itp-number", "subLabel": "statusText" }
-              }
-            },
             { "use": "contracts-of-the-package" },
             {
-              "union": {
-                "source": "relationship-itp-nodes",
-                "args": { "contract": "row:linkedContract" },
-                "columns": { "nodeId": "id", "label": "itp-number", "subLabel": "statusText" }
+              "use": "linked",
+              "with": {
+                "type": "InspectionTestPlan",
+                "label": "itp-number",
+                "subLabel": "statusText",
+                "links": [{ "rows": "itp-nodes", "by": "package", "from": "packageId" }, { "rows": "itp-nodes", "by": "contract", "from": "linkedContract" }]
               }
-            },
-            { "use": "linked-as", "with": { "type": "InspectionTestPlan" } }
+            }
           ]
         }
       },
@@ -386,18 +380,16 @@
         "use": "from-the-start",
         "parameters": {
           "stages": [
-            {
-              "union": { "source": "relationship-vendor-kickoffs", "args": { "vendor": "row:vendorId" }, "columns": { "nodeId": "id", "label": "title", "subLabel": "status" } }
-            },
             { "use": "contracts-of-the-package" },
             {
-              "union": {
-                "source": "relationship-kickoff-nodes",
-                "args": { "contract": "row:linkedContract" },
-                "columns": { "nodeId": "id", "label": "title", "subLabel": "status" }
+              "use": "linked",
+              "with": {
+                "type": "Meeting",
+                "label": "title",
+                "subLabel": "status",
+                "links": [{ "rows": "vendor-kickoffs", "by": "vendor", "from": "vendorId" }, { "rows": "kickoff-nodes", "by": "contract", "from": "linkedContract" }]
               }
-            },
-            { "use": "linked-as", "with": { "type": "Meeting" } }
+            }
           ]
         }
       },
@@ -412,11 +404,9 @@
         "parameters": {
           "stages": [
             {
-              "union": {
-                "source": "relationship-requisition-nodes",
-                "args": { "id": "row:relatedRequisition" },
-                "columns": { "nodeId": "id", "label": "mr-number", "subLabel": "statusText", "plannedOrDueDate": "required-date" }
-              }
+              "use": "link",
+              "with": { "rows": "requisition-nodes", "by": "id", "from": "relatedRequisition", "label": "mr-number", "subLabel": "statusText" },
+              "union": { "columns": { "plannedOrDueDate": "required-date" } }
             },
             {
               "union": {
@@ -425,16 +415,8 @@
                 "columns": { "nodeId": "id", "label": "mr-number", "tagStatus": "statusText", "plannedOrDueDate": "required-date" }
               }
             },
-            {
-              "each": [{ "filter": "id", "column": "documentRequisition" }, { "filter": "package", "column": "packageId" }],
-              "part": {
-                "union": {
-                  "source": "relationship-requisition-nodes",
-                  "args": { "{filter}": "row:{column}" },
-                  "columns": { "nodeId": "id", "label": "mr-number", "subLabel": "statusText" }
-                }
-              }
-            },
+            { "use": "link", "with": { "rows": "requisition-nodes", "by": "id", "from": "documentRequisition", "label": "mr-number", "subLabel": "statusText" } },
+            { "use": "link", "with": { "rows": "requisition-nodes", "by": "package", "from": "packageId", "label": "mr-number", "subLabel": "statusText" } },
             { "compute": { "tagNote": "if(isEmpty(row.tagStatus), '', 'likely')" } },
             {
               "texts": {
@@ -456,18 +438,16 @@
         "use": "from-the-start",
         "parameters": {
           "stages": [
-            {
-              "union": { "source": "relationship-ntp-nodes", "args": { "vendor": "row:vendorId" }, "columns": { "nodeId": "id", "label": "ntp-number", "subLabel": "status" } }
-            },
             { "use": "contracts-of-the-package" },
             {
-              "union": {
-                "source": "relationship-ntp-nodes",
-                "args": { "contract": "row:linkedContract" },
-                "columns": { "nodeId": "id", "label": "ntp-number", "subLabel": "status" }
+              "use": "linked",
+              "with": {
+                "type": "ContractNTP",
+                "label": "ntp-number",
+                "subLabel": "status",
+                "links": [{ "rows": "ntp-nodes", "by": "vendor", "from": "vendorId" }, { "rows": "ntp-nodes", "by": "contract", "from": "linkedContract" }]
               }
-            },
-            { "use": "linked-as", "with": { "type": "ContractNTP" } }
+            }
           ]
         }
       },
@@ -477,13 +457,14 @@
         "parameters": {
           "stages": [
             {
-              "union": {
-                "source": "relationship-package-nodes",
-                "args": { "id": "row:tenderPackage" },
-                "columns": { "nodeId": "id", "label": "package-number", "subLabel": "title" }
+              "use": "linked",
+              "with": {
+                "type": "ProcurementPackage",
+                "label": "package-number",
+                "subLabel": "title",
+                "links": [{ "rows": "package-nodes", "by": "id", "from": "tenderPackage" }]
               }
-            },
-            { "use": "linked-as", "with": { "type": "ProcurementPackage" } }
+            }
           ]
         }
       },
@@ -514,32 +495,21 @@
         "use": "from-the-start",
         "parameters": {
           "stages": [
-            {
-              "union": {
-                "source": "relationship-equipment-orders",
-                "args": { "equipment": "row:equipmentId" },
-                "columns": { "nodeId": "id", "label": "po-number", "subLabel": "statusText" }
-              }
-            },
-            {
-              "each": [{ "filter": "id", "column": "vdrOrder" }, { "filter": "vendor", "column": "vendorId" }],
-              "part": {
-                "union": {
-                  "source": "relationship-order-nodes",
-                  "args": { "{filter}": "row:{column}" },
-                  "columns": { "nodeId": "id", "label": "po-number", "subLabel": "statusText" }
-                }
-              }
-            },
             { "use": "contracts-of-the-package" },
             {
-              "union": {
-                "source": "relationship-order-nodes",
-                "args": { "contract": "row:linkedContract" },
-                "columns": { "nodeId": "id", "label": "po-number", "subLabel": "statusText" }
+              "use": "linked",
+              "with": {
+                "type": "PurchaseOrder",
+                "label": "po-number",
+                "subLabel": "statusText",
+                "links": [
+                  { "rows": "equipment-orders", "by": "equipment", "from": "equipmentId" },
+                  { "rows": "order-nodes", "by": "id", "from": "vdrOrder" },
+                  { "rows": "order-nodes", "by": "vendor", "from": "vendorId" },
+                  { "rows": "order-nodes", "by": "contract", "from": "linkedContract" }
+                ]
               }
-            },
-            { "use": "linked-as", "with": { "type": "PurchaseOrder" } }
+            }
           ]
         }
       },
@@ -553,16 +523,18 @@
               "union": { "source": "relationship-requisition-nodes", "args": { "tag": "row:tagNumber", "project": "row:projectId" }, "columns": { "requisition": "id" } }
             },
             {
-              "each": [{ "filter": "requisition", "column": "requisition" }, { "filter": "package", "column": "packageId" }, { "filter": "vendorName", "column": "vendorName" }],
-              "part": {
-                "union": {
-                  "source": "relationship-quotation-nodes",
-                  "args": { "{filter}": "row:{column}" },
-                  "columns": { "nodeId": "id", "label": "mrq-number", "subLabel": "quotation-status" }
-                }
+              "use": "linked",
+              "with": {
+                "type": "MRQ",
+                "label": "mrq-number",
+                "subLabel": "quotation-status",
+                "links": [
+                  { "rows": "quotation-nodes", "by": "requisition", "from": "requisition" },
+                  { "rows": "quotation-nodes", "by": "package", "from": "packageId" },
+                  { "rows": "quotation-nodes", "by": "vendorName", "from": "vendorName" }
+                ]
               }
-            },
-            { "use": "linked-as", "with": { "type": "MRQ" } }
+            }
           ]
         }
       },
@@ -593,23 +565,18 @@
         "parameters": {
           "stages": [
             {
-              "union": {
-                "source": "relationship-invited-tenders",
-                "args": { "vendor": "row:vendorId" },
-                "columns": { "nodeId": "id", "label": "tender-number", "subLabel": "tender-status" }
+              "use": "linked",
+              "with": {
+                "type": "Tender",
+                "label": "tender-number",
+                "subLabel": "tender-status",
+                "links": [
+                  { "rows": "invited-tenders", "by": "vendor", "from": "vendorId" },
+                  { "rows": "tender-nodes", "by": "package", "from": "packageId" },
+                  { "rows": "tender-nodes", "by": "id", "from": "tenderId" }
+                ]
               }
-            },
-            {
-              "each": [{ "filter": "package", "column": "packageId" }, { "filter": "id", "column": "tenderId" }],
-              "part": {
-                "union": {
-                  "source": "relationship-tender-nodes",
-                  "args": { "{filter}": "row:{column}" },
-                  "columns": { "nodeId": "id", "label": "tender-number", "subLabel": "tender-status" }
-                }
-              }
-            },
-            { "use": "linked-as", "with": { "type": "Tender" } }
+            }
           ]
         }
       },
@@ -624,28 +591,14 @@
         "parameters": {
           "stages": [
             {
-              "union": {
-                "source": "relationship-active-vdr",
-                "args": { "equipment": "row:equipmentId" },
-                "columns": { "nodeId": "id", "label": "document-number", "subLabel": "workflow-status", "plannedOrDueDate": "planned-date" }
-              }
+              "use": "link",
+              "with": { "rows": "active-vdr", "by": "equipment", "from": "equipmentId", "label": "document-number", "subLabel": "workflow-status" },
+              "union": { "columns": { "plannedOrDueDate": "planned-date" } }
             },
             { "use": "proposed-by-ai", "with": { "type": "Equipment", "record": "equipmentId" } },
-            {
-              "union": {
-                "source": "relationship-vdr-nodes",
-                "args": { "id": "row:vdrId" },
-                "columns": { "nodeId": "id", "label": "document-number", "subLabel": "workflow-status" }
-              }
-            },
+            { "use": "link", "with": { "rows": "vdr-nodes", "by": "id", "from": "vdrId", "label": "document-number", "subLabel": "workflow-status" } },
             { "use": "proposed-by-ai", "with": { "type": "Document", "record": "linkedDocument" } },
-            {
-              "union": {
-                "source": "relationship-active-vdr",
-                "args": { "vendor": "row:vendorId" },
-                "columns": { "nodeId": "id", "label": "document-number", "subLabel": "workflow-status" }
-              }
-            },
+            { "use": "link", "with": { "rows": "active-vdr", "by": "vendor", "from": "vendorId", "label": "document-number", "subLabel": "workflow-status" } },
             { "where": "isEmpty(row.list) or row.list == 'vendor-documents'" },
             { "use": "linked-as", "with": { "type": "VDR" } }
           ]
@@ -656,19 +609,17 @@
         "use": "from-the-start",
         "parameters": {
           "stages": [
-            {
-              "union": {
-                "source": "relationship-equipment-vendors",
-                "args": { "equipment": "row:equipmentId" },
-                "columns": { "nodeId": "id", "label": "name", "subLabel": "risk-level" }
-              }
-            },
             { "compute": { "linkedVendor": "coalesce(row.documentVendor, row.vdrVendor, row.vendorId, row.contractVendor)" } },
             { "union": { "source": "relationship-bid-nodes", "args": { "package": "row:packageId" }, "columns": { "linkedVendor": "vendor" } } },
             {
-              "union": { "source": "relationship-vendor-nodes", "args": { "id": "row:linkedVendor" }, "columns": { "nodeId": "id", "label": "name", "subLabel": "risk-level" } }
-            },
-            { "use": "linked-as", "with": { "type": "Vendor" } }
+              "use": "linked",
+              "with": {
+                "type": "Vendor",
+                "label": "name",
+                "subLabel": "risk-level",
+                "links": [{ "rows": "equipment-vendors", "by": "equipment", "from": "equipmentId" }, { "rows": "vendor-nodes", "by": "id", "from": "linkedVendor" }]
+              }
+            }
           ]
         }
       },
@@ -678,14 +629,12 @@
         "parameters": {
           "stages": [
             {
-              "union": {
-                "source": "relationship-work-order-nodes",
-                "args": { "equipment": "row:equipmentId" },
-                "columns": { "nodeId": "id", "label": "work-order-number", "subLabel": "status", "plannedOrDueDate": "start-date", "priority": "priority" }
-              }
+              "use": "link",
+              "with": { "rows": "work-order-nodes", "by": "equipment", "from": "equipmentId", "label": "work-order-number", "subLabel": "status" },
+              "union": { "columns": { "plannedOrDueDate": "start-date", "priority": "priority" } }
             },
-            { "compute": { "label": "if(isEmpty(row.label), 'WO-' + text(row.nodeId), row.label)", "nodeType": "coalesce(row.nodeType, 'WorkOrder')" } },
-            { "stages": "relationship-links" }
+            { "compute": { "label": "if(isEmpty(row.label), 'WO-' + text(row.nodeId), row.label)" } },
+            { "use": "linked-as", "with": { "type": "WorkOrder" } }
           ]
         }
       },
@@ -748,26 +697,16 @@
               "columns": { "targetId": "id", "label": "mRNumber", "writtenTag": "equipmentTagNumber" }
             }
           },
-          { "where": "not isEmpty(row.targetId)" },
           {
-            "compute": {
-              "equipmentId": "row.id",
-              "equipmentTag": "row.tagNumber",
-              "nodeType": "'MR'",
-              "rawValue": "row.mRNumberRaw",
-              "subLabel": "'number'",
+            "use": "suggested-by-number",
+            "with": {
+              "type": "MR",
+              "raw": "mRNumberRaw",
               "id": "row.equipmentId * 2",
-              "shown": "lower(trim(coalesce(row.writtenTag, ''))) == lower(trim(row.tagNumber))"
+              "note": { "fa": "طبق شماره‌ی خام «{mRNumberRaw}» - نیاز به تایید", "en": "By the raw number \"{mRNumberRaw}\" - needs a confirmation" }
             }
           },
-          {
-            "texts": {
-              "subLabel": {
-                "of": "subLabel",
-                "texts": { "number": { "fa": "طبق شماره‌ی خام «{mRNumberRaw}» - نیاز به تایید", "en": "By the raw number \"{mRNumberRaw}\" - needs a confirmation" } }
-              }
-            }
-          },
+          { "compute": { "shown": "lower(trim(coalesce(row.writtenTag, ''))) == lower(trim(row.tagNumber))" } },
           { "select": { "use": "suggestion-columns", "shown": "shown" } }
         ]
       },
@@ -780,23 +719,13 @@
           { "where": "not isEmpty(row.pONumberRaw)" },
           { "compute": { "numberKey": "lower(trim(row.pONumberRaw))" } },
           { "join": { "source": "relationship-free-document-keys", "match": { "numberKey": "numberKey" }, "columns": { "targetId": "id", "label": "documentNumber" } } },
-          { "where": "not isEmpty(row.targetId)" },
           {
-            "compute": {
-              "equipmentId": "row.id",
-              "equipmentTag": "row.tagNumber",
-              "nodeType": "'VDR'",
-              "rawValue": "row.pONumberRaw",
-              "subLabel": "'number'",
-              "id": "row.equipmentId * 2 + 1"
-            }
-          },
-          {
-            "texts": {
-              "subLabel": {
-                "of": "subLabel",
-                "texts": { "number": { "fa": "طبق شماره‌ی PO خام «{pONumberRaw}» - نیاز به تایید", "en": "By the raw PO number \"{pONumberRaw}\" - needs a confirmation" } }
-              }
+            "use": "suggested-by-number",
+            "with": {
+              "type": "VDR",
+              "raw": "pONumberRaw",
+              "id": "row.equipmentId * 2 + 1",
+              "note": { "fa": "طبق شماره‌ی PO خام «{pONumberRaw}» - نیاز به تایید", "en": "By the raw PO number \"{pONumberRaw}\" - needs a confirmation" }
             }
           },
           { "select": { "use": "suggestion-columns" } }
