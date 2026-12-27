@@ -390,81 +390,9 @@
             "span": 2
           }
         ]
-      },
-      "permission-matrix-edit": {
-        "columns": 1,
-        "title": { "en": "Permissions of the role", "fa": "مجوزهای نقش" },
-        "warnOnLeave": true,
-        "submitActions": [{ "key": "save-now", "label": { "en": "Save now", "fa": "ذخیره‌ی فوری" }, "actionKey": "permission-matrix-edit" }],
-        "autoSave": {
-          "submit": "save-now",
-          "onChange": true,
-          "saved": { "en": "All changes saved", "fa": "همه‌ی تغییرها ذخیره شد" },
-          "failed": { "en": "Could not save.", "fa": "ذخیره ناموفق بود." }
-        },
-        "name": { "en": "Edit permissions of a role", "fa": "ویرایش مجوزهای یک نقش" },
-        "description": { "en": "The permission matrix of one role", "fa": "ماتریس مجوز یک نقش" },
-        "save": {
-          "title": { "en": "Save permissions of a role", "fa": "ذخیره‌ی مجوزهای یک نقش" },
-          "description": { "en": "Save all cells of one role", "fa": "ذخیره‌ی همه‌ی خانه‌های یک نقش" },
-          "success": { "en": "Permissions saved.", "fa": "مجوزها ذخیره شد." },
-          "redirect": "/p/permission-matrix",
-          "handler": "operation.invoke",
-          "model": "PermissionMatrix",
-          "action": "SetRole",
-          "args": { "roleName": "field:id", "cells": "field:cells" },
-          "load": { "operation": { "model": "PermissionMatrix", "action": "CellsOfRole", "args": { "roleName": "param:id" } } }
-        },
-        "fields": [
-          {
-            "name": "cells",
-            "kind": "checkboxMatrix",
-            "label": { "en": "Modules and actions", "fa": "ماژول‌ها و کنش‌ها" },
-            "optionsFrom": "permission-matrix-modules",
-            "columns": [
-              { "value": "View", "label": { "en": "View", "fa": "مشاهده" } },
-              { "value": "Create", "label": { "en": "Create", "fa": "ایجاد" } },
-              { "value": "Edit", "label": { "en": "Edit", "fa": "ویرایش" } },
-              { "value": "Delete", "label": { "en": "Delete", "fa": "حذف" } },
-              { "value": "Approve", "label": { "en": "Approve", "fa": "تأیید" } },
-              { "value": "ManualNumber", "label": { "en": "Manual number", "fa": "شماره‌ی دستی" } },
-              { "value": "Freeze", "label": { "en": "Freeze", "fa": "فریز" } },
-              { "value": "Unfreeze", "label": { "en": "Unfreeze", "fa": "رفع فریز" } },
-              { "value": "Hold", "label": { "en": "Hold", "fa": "نگه‌داشت" } },
-              { "value": "ReleaseHold", "label": { "en": "Release hold", "fa": "رفع نگه‌داشت" } }
-            ],
-            "rowToggles": true,
-            "columnToggles": true,
-            "rowFilter": true
-          }
-        ]
       }
     },
     "sources": {
-      "authorization-effective-user-grid": {
-        "title": { "en": "Effective permissions of a user", "fa": "مجوزهای مؤثر یک کاربر" },
-        "description": { "en": "Effective permissions of a user rows", "fa": "ردیف‌های مجوزهای مؤثر یک کاربر" },
-        "provider": "operation",
-        "model": "Authorization",
-        "action": "EffectiveForUser",
-        "args": { "userId": "param:userId" }
-      },
-      "authorization-simulate-grid": {
-        "title": { "en": "Permission simulator", "fa": "شبیه‌ساز مجوز" },
-        "description": { "en": "Permission simulator rows", "fa": "ردیف‌های شبیه‌ساز مجوز" },
-        "provider": "operation",
-        "model": "Authorization",
-        "action": "Simulate",
-        "args": { "userId": "param:userId", "resourceName": "param:resourceName", "actionName": "param:actionName", "resourceId": "param:resourceId" }
-      },
-      "authorization-user-assignments-grid": {
-        "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
-        "description": { "en": "Role assignments of a user rows", "fa": "ردیف‌های تخصیص‌های نقشی یک کاربر" },
-        "provider": "operation",
-        "model": "Authorization",
-        "action": "AssignmentsOfUser",
-        "args": { "userId": "param:userId" }
-      },
       "change-sets-grid": {
         "version": 1,
         "title": { "en": "Change sets", "fa": "بسته‌های تغییر" },
@@ -565,33 +493,6 @@
         "title": { "en": "Saved views of a list", "fa": "نماهای ذخیره‌شده یک فهرست" },
         "description": { "en": "The views of the signed-in user and of the roles they hold, and the roles they may share a view with", "fa": "نماهای کاربر و نقش‌های او" },
         "payload": { "kind": "grid", "provider": "grid-views", "parameters": {} }
-      },
-      "navigation-visibility-roles": {
-        "title": { "en": "Roles of the navigation visibility", "fa": "نقش‌های نمایش ناوبری" },
-        "description": { "en": "Roles whose navigation can be overridden", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است" },
-        "recordType": "core.role",
-        "fields": ["name", "display-name", "domain", "category"],
-        "as": { "displayName": "display-name", "id": "id" },
-        "search": ["name", "display-name"],
-        "sort": ["name"]
-      },
-      "navigation-visibility-user-rows": {
-        "title": { "en": "Navigation seen by a user", "fa": "ناوبری قابل مشاهده برای یک کاربر" },
-        "description": { "en": "What a user sees", "fa": "آنچه یک کاربر می‌بیند" },
-        "provider": "operation",
-        "model": "NavigationVisibility",
-        "action": "UserRows",
-        "args": { "userId": "param:userId" }
-      },
-      "permission-matrix-modules": {
-        "title": { "en": "Permission matrix modules", "fa": "ماژول‌های ماتریس مجوز" },
-        "description": { "en": "The rows of the permission matrix", "fa": "ردیف‌های ماتریس مجوز" },
-        "kind": "provider",
-        "provider": "operation-options",
-        "model": "PermissionMatrix",
-        "action": "Modules",
-        "value": "module",
-        "label": "module"
       },
       "slug-available": {
         "version": 1,

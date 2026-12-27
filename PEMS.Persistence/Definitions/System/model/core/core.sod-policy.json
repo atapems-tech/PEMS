@@ -21,7 +21,54 @@
       { "slug": "permission-b", "type": "lookup", "title": { "en": "Permission B", "fa": "مجوز دوم" }, "target": "core.permission", "required": true },
       { "slug": "description", "maxLength": 500 }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none", "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] } },
+    "access": { "everyone": ["read", "create", "edit"], "fixed": { "read": ["SystemAdmin"], "write": ["SystemAdmin"] }, "derived": "none" },
+    "list": {
+      "sod-policies": {
+        "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
+        "description": { "en": "Separation of duties list (page definition)", "fa": "فهرست تفکیک وظایف (تعریف صفحه)" },
+        "columns": ["permissionA", "permissionB", { "key": "description", "width": 320 }, { "key": "isActive", "width": 100 }],
+        "width": 260,
+        "buttons": ["toggle"],
+        "buttonsWidth": 280,
+        "args": {
+          "idField": "soDPolicyId",
+          "newUrl": "/f/sod-policies-create",
+          "newLabel": { "en": "New separation policy", "fa": "سیاست تفکیک وظایف جدید" },
+          "texts": { "empty": { "en": "No SoD policies configured", "fa": "هیچ سیاست تفکیک وظایفی تنظیم نشده است" } }
+        },
+        "parts": {
+          "header": [
+            {
+              "id": "sod-policies-intro",
+              "blocks": [
+                {
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "A user who does the first action on a record cannot also do the second on the same record.",
+                    "fa": "کاربری که اقدام اول را روی یک رکورد انجام می‌دهد، نمی‌تواند اقدام دوم را هم روی همان رکورد انجام دهد."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "rows": {
+          "title": { "en": "Separation of duties rows", "fa": "ردیف‌های تفکیک وظایف" },
+          "description": { "en": "The rows of the separation of duties grid", "fa": "ردیف‌های جدول تفکیک وظایف" },
+          "fields": ["description", "is-active", "permission-a", "permission-b"],
+          "as": { "isActive": "is-active", "permissionAId": "permission-a", "permissionBId": "permission-b", "soDPolicyId": "id" },
+          "lookups": { "permissionA": "permission-a.name", "permissionB": "permission-b.name" }
+        },
+        "actions": {
+          "sod-policies-toggle": {
+            "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },
+            "success": { "en": "Status updated.", "fa": "وضعیت به‌روز شد." },
+            "redirect": "/p/sod-policies",
+            "handler": "record.toggle"
+          }
+        }
+      }
+    },
     "form": {
       "sod-policies-create": {
         "title": { "en": "New separation policy", "fa": "سیاست تفکیک وظایف جدید" },
@@ -56,6 +103,32 @@
           { "field": "permission-b", "optionsFrom": "sod-policies-permission-aid-options" },
           { "field": "description", "kind": "textArea", "span": 2 }
         ]
+      }
+    },
+    "detail": {
+      "sod-policies-details": {
+        "title": { "en": "Separation of duties details", "fa": "جزئیات تفکیک وظایف" },
+        "description": { "en": "Details of one record (page definition)", "fa": "جزئیات یک رکورد (تعریف صفحه)" },
+        "template": "entity-details",
+        "route": null,
+        "args": {
+          "id": "sod-policies-record",
+          "url": "/d/sod-policies-grid",
+          "idField": "soDPolicyId",
+          "fields": ["permissionA", "permissionB", { "key": "description", "wide": true }, { "key": "isActive", "type": "bool" }],
+          "backUrl": "/p/sod-policies",
+          "backLabel": { "en": "Back to the list", "fa": "بازگشت به فهرست" }
+        }
+      }
+    },
+    "sources": {
+      "sod-policies-permission-aid-options": {
+        "title": { "en": "Permission A options", "fa": "گزینه‌های مجوز اول" },
+        "description": { "en": "Choices for permission a", "fa": "گزینه‌ها برای مجوز اول" },
+        "kind": "provider",
+        "provider": "record-options",
+        "recordType": "core.permission",
+        "label": "name"
       }
     }
   }
