@@ -10,7 +10,6 @@
       "slug": "flight-request",
       "titleField": "person",
       "legacy": {
-        "recordType": "services-flight-request",
         "choices": [
           { "column": "travellerId", "field": "traveller", "recordType": "services-traveller", "value": "code" },
           { "column": "resultId", "field": "result", "recordType": "services-flight-result", "value": "code" }

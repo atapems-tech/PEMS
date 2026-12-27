@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دوره", "en": "Periods" },
   "payload": {
-    "model": { "module": "erm", "slug": "period", "titleField": "title", "legacy": { "recordType": "erm-period" } },
+    "model": { "module": "erm", "slug": "period", "titleField": "title", "legacy": true },
     "fields": [
       { "slug": "code", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },

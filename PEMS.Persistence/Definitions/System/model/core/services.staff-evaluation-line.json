@@ -9,7 +9,7 @@
       "module": "services",
       "slug": "staff-evaluation-line",
       "titleField": "note",
-      "legacy": { "recordType": "services-staff-evaluation-line", "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }] }
+      "legacy": { "views": [{ "key": "services-staff-evaluation-line", "columns": { "criterionName": "criterion" } }] }
     },
     "fields": [
       { "slug": "evaluation", "type": "lookup", "title": { "fa": "ارزیابی", "en": "Evaluation" }, "required": true, "target": "services.staff-evaluation" },

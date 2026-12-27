@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "کارمند کلیدی", "en": "Key employee" },
   "payload": {
-    "model": { "module": "km", "slug": "key-employee", "titleField": "code", "legacy": { "recordType": "km-key-employee" } },
+    "model": { "module": "km", "slug": "key-employee", "titleField": "code", "legacy": true },
     "menu": { "in": "km", "order": 40, "icon": "bi-person-badge", "page": "km-key-employees" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KE-{seq:3}" },

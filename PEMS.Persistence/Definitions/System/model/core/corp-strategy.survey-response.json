@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "پاسخ نظرسنجی SWOT", "en": "SWOT survey answer" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "survey-response",
-      "titleField": "factor",
-      "legacy": { "recordType": "corp-strategy-survey-response", "columns": { "respondentGroup": "respondent-group" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "survey-response", "titleField": "factor", "legacy": { "columns": { "respondentGroup": "respondent-group" } } },
     "menu": { "in": "corp-strategy", "order": 26, "key": "corp-strategy-survey-response-link" },
     "fields": [
       { "slug": "factor", "type": "lookup", "title": { "fa": "عامل SWOT", "en": "SWOT factor" }, "target": "corp-strategy.factor", "required": true },

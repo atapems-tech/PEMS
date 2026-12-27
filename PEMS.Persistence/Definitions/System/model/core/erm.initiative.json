@@ -9,7 +9,7 @@
     "en": "Initiatives per maturity dimension from the yearly assessment, with target level, dates and progress (the roadmap)."
   },
   "payload": {
-    "model": { "module": "erm", "slug": "initiative", "titleField": "title", "legacy": { "recordType": "erm-initiative" } },
+    "model": { "module": "erm", "slug": "initiative", "titleField": "title", "legacy": true },
     "menu": { "in": "erm", "order": 23, "key": "erm-initiative-link" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "INI-{jyyyy}-{seq:3}" },

@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "مورد ذی‌نفع", "en": "Stakeholder item" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "stakeholder-item",
-      "titleField": "text",
-      "legacy": { "recordType": "corp-strategy-stakeholder-item", "columns": { "itemType": "item-type", "reviewPeriod": "review-period" } }
-    },
+    "model": { "module": "corp-strategy", "slug": "stakeholder-item", "titleField": "text", "legacy": { "columns": { "itemType": "item-type", "reviewPeriod": "review-period" } } },
     "menu": { "in": "corp-strategy", "order": 22, "key": "corp-strategy-stakeholder-item-link" },
     "fields": [
       { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },

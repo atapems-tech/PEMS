@@ -11,7 +11,7 @@
       "slug": "project",
       "titleField": "project-title",
       "workflow": "project",
-      "legacy": { "recordType": "productivity-project", "views": [{ "key": "productivity-projects", "columns": { "inputIdName": "input", "stageIdName": "stage" } }] }
+      "legacy": { "views": [{ "key": "productivity-projects", "columns": { "inputIdName": "input", "stageIdName": "stage" } }] }
     },
     "menu": { "in": "productivity", "order": 9, "key": "productivity-projects", "title": { "en": "Improvement projects", "fa": "پروژه‌های بهبود" } },
     "fields": [

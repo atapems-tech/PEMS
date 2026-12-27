@@ -114,18 +114,9 @@
       }
     ],
     "legacy": {
-      "workflow": "km-suggestion",
       "module": "Knowledge",
       "context": "SuggestionReview",
-      "recordType": "km-suggestion",
-      "stages": {
-        "acknowledgement": "acknowledgement",
-        "screening": "screening",
-        "expert-review": "expert-review",
-        "committee": "committee",
-        "implementation": "implementation",
-        "reward": "reward"
-      },
+      "stages": ["acknowledgement", "screening", "expert-review", "committee", "implementation", "reward"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "acknowledgement",

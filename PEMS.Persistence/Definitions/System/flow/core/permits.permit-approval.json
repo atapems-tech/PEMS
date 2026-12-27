@@ -72,7 +72,7 @@
       "module": "Permit",
       "context": "PermitApproval",
       "objectTypes": ["Permit"],
-      "stages": { "hse-review": "hse-review", "maintenance-approval": "maintenance-approval", "operations-approval": "operations-approval" },
+      "stages": ["hse-review", "maintenance-approval", "operations-approval"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "hse-review",

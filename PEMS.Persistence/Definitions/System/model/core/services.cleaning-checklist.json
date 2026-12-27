@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "چک‌لیست نظافت", "en": "Cleaning checklist" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "cleaning-checklist",
-      "titleField": "area",
-      "legacy": { "recordType": "services-cleaning-checklist", "views": [{ "key": "services-cleaning-checklist" }] }
-    },
+    "model": { "module": "services", "slug": "cleaning-checklist", "titleField": "area", "legacy": { "views": ["services-cleaning-checklist"] } },
     "menu": { "in": "services", "order": 51, "key": "services-cleaning-checklist" },
     "fields": [
       { "slug": "week-start", "type": "date", "title": { "fa": "شروع هفته", "en": "Week start" }, "required": true },

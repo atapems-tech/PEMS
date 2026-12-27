@@ -10,7 +10,7 @@
       "module": "productivity",
       "slug": "program-indicator",
       "titleField": "indicator-name",
-      "legacy": { "recordType": "productivity-program-indicator", "views": [{ "key": "productivity-program-indicators", "columns": { "programIdName": "program" } }] }
+      "legacy": { "views": [{ "key": "productivity-program-indicators", "columns": { "programIdName": "program" } }] }
     },
     "fields": [
       { "slug": "program", "type": "lookup", "title": { "en": "Program", "fa": "برنامه" }, "required": true, "target": "productivity.program" },

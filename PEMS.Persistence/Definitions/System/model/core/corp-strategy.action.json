@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "اقدام", "en": "Action" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title", "legacy": { "recordType": "corp-strategy-action" } },
+    "model": { "module": "corp-strategy", "slug": "action", "titleField": "title", "legacy": true },
     "menu": {
       "links": [
         { "in": "corp-strategy", "order": 43, "key": "corp-strategy-action-link", "page": "corp-strategy-action" },

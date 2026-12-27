@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "stakeholder-review", "titleField": "stakeholder", "legacy": { "recordType": "corp-strategy-stakeholder-review" } },
+    "model": { "module": "corp-strategy", "slug": "stakeholder-review", "titleField": "stakeholder", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 23, "key": "corp-strategy-stakeholder-review-link" },
     "fields": [
       { "slug": "stakeholder", "type": "lookup", "title": { "fa": "ذی‌نفع", "en": "Stakeholder" }, "target": "corp-strategy.stakeholder", "required": true },

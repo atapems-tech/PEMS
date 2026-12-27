@@ -10,7 +10,6 @@
       "slug": "accommodation-inspection-line",
       "titleField": "note",
       "legacy": {
-        "recordType": "services-accommodation-inspection-line",
         "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
         "views": [{ "key": "services-accommodation-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
       }

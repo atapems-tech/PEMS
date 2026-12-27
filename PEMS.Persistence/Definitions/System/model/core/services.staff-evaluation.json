@@ -10,11 +10,7 @@
       "slug": "staff-evaluation",
       "titleField": "number",
       "workflow": "approval",
-      "legacy": {
-        "recordType": "services-staff-evaluation",
-        "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }],
-        "views": [{ "key": "services-staff-evaluation" }]
-      }
+      "legacy": { "choices": [{ "column": "positionId", "field": "position", "recordType": "services-staff-position", "value": "code" }], "views": ["services-staff-evaluation"] }
     },
     "menu": { "in": "services", "order": 54, "key": "services-staff-evaluation" },
     "fields": [

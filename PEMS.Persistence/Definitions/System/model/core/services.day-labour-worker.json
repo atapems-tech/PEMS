@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "کارگر روزمزد", "en": "Day labourer" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "day-labour-worker",
-      "titleField": "worker-name",
-      "legacy": { "recordType": "services-day-labour-worker", "views": [{ "key": "services-day-labour-worker" }] }
-    },
+    "model": { "module": "services", "slug": "day-labour-worker", "titleField": "worker-name", "legacy": { "views": ["services-day-labour-worker"] } },
     "fields": [
       {
         "slug": "request",

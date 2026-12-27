@@ -10,7 +10,7 @@
       "slug": "macro-strategy",
       "titleField": "title",
       "workflow": "approval",
-      "legacy": { "recordType": "corp-strategy-macro-strategy", "columns": { "strategyType": "strategy-type", "changeStatus": "change-status" } }
+      "legacy": { "columns": { "strategyType": "strategy-type", "changeStatus": "change-status" } }
     },
     "shared": {
       "strategy-columns": [

@@ -5,12 +5,7 @@
   "version": 1,
   "title": { "fa": "اقلام خدمات نظافت", "en": "Cleaning service items" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "cleaning-item",
-      "titleField": "title",
-      "legacy": { "recordType": "services-cleaning-item", "views": [{ "key": "services-cleaning-item" }] }
-    },
+    "model": { "module": "services", "slug": "cleaning-item", "titleField": "title", "legacy": { "views": ["services-cleaning-item"] } },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },
       { "slug": "title", "maxLength": 100, "required": true },

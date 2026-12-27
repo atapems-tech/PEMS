@@ -15,7 +15,6 @@
       "titleField": "description",
       "workflow": "change-need",
       "legacy": {
-        "recordType": "productivity-change-need",
         "choices": [
           { "column": "sourceType", "field": "source-type", "recordType": "productivity-option", "value": "code" },
           { "column": "result", "field": "result-choice", "recordType": "productivity-option", "value": "code" }

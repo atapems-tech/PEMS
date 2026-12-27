@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "بندهای چک‌لیست خروج", "en": "Exit checklist items" },
   "payload": {
-    "model": { "module": "km", "slug": "exit-check", "titleField": "title", "legacy": { "recordType": "km-exit-check" } },
+    "model": { "module": "km", "slug": "exit-check", "titleField": "title", "legacy": true },
     "menu": { "in": "km", "order": 170, "title": { "en": "Exit checklist", "fa": "چک‌لیست خروج" }, "icon": "bi-check2-square" },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

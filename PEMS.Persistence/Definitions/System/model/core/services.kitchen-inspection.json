@@ -10,7 +10,6 @@
       "slug": "kitchen-inspection",
       "titleField": "inspection-date",
       "legacy": {
-        "recordType": "services-kitchen-inspection",
         "choices": [{ "column": "mealId", "field": "meal", "recordType": "services-meal", "value": "code" }],
         "views": [{ "key": "services-kitchen-inspection", "columns": { "mealName": "meal" } }]
       }

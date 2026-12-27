@@ -11,7 +11,6 @@
       "titleField": "number",
       "workflow": "approval",
       "legacy": {
-        "recordType": "services-travel-cost-claim",
         "choices": [{ "column": "travelKindId", "field": "travel-kind", "recordType": "services-travel-kind", "value": "code" }],
         "views": [{ "key": "services-travel-cost-claim", "columns": { "travelKindName": "travel-kind" } }]
       }

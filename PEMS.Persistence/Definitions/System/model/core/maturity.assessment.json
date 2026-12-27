@@ -9,13 +9,7 @@
     "fa": "ارزیابی سالانه‌ی بلوغ یک فرآیند (فرم F14). سطح کلی = پایین‌ترین سطحی که همه‌ی معیارهایش احراز شده."
   },
   "payload": {
-    "model": {
-      "module": "maturity",
-      "slug": "assessment",
-      "titleField": "code",
-      "workflow": "assessment",
-      "legacy": { "recordType": "maturity-assessment", "views": [{ "key": "maturity-assessments" }] }
-    },
+    "model": { "module": "maturity", "slug": "assessment", "titleField": "code", "workflow": "assessment", "legacy": { "views": ["maturity-assessments"] } },
     "menu": {
       "links": [
         { "in": "erm", "order": 50, "key": "erm-maturity-link", "icon": "bi-bar-chart-steps" },

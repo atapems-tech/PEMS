@@ -40,8 +40,7 @@
     ],
     "legacy": {
       "workflow": "services-travel-cost-approval",
-      "recordType": "services-travel-cost-claim",
-      "stages": { "manager-approval": "manager-approval", "travel-check": "travel-check", "head-approval": "head-approval", "finance-handoff": "finance-handoff" },
+      "stages": ["manager-approval", "travel-check", "head-approval", "finance-handoff"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "manager-approval",

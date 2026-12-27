@@ -34,7 +34,7 @@
       "module": "TechnicalQuery",
       "context": "Response",
       "objectTypes": ["TechnicalQuery"],
-      "stages": { "pending-response": "pending-response", "pending-confirmation": "pending-confirmation" },
+      "stages": ["pending-response", "pending-confirmation"],
       "completed": "completed",
       "returned": "pending-response"
     }

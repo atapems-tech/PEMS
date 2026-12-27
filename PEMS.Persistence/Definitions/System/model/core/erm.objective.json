@@ -6,7 +6,7 @@
   "title": { "fa": "ساختار شکست اهداف", "en": "Objective breakdown structure" },
   "description": { "fa": "اهدافی که ریسک‌ها به آن‌ها پیوند می‌خورند.", "en": "Objectives that risks are linked to." },
   "payload": {
-    "model": { "module": "erm", "slug": "objective", "titleField": "title", "legacy": { "recordType": "erm-objective" } },
+    "model": { "module": "erm", "slug": "objective", "titleField": "title", "legacy": true },
     "menu": { "in": "erm", "order": 3, "key": "erm-objective-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "required": true },

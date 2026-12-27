@@ -9,7 +9,7 @@
     "en": "The register as it stood when a report was created: one row per active register row, kept unchanged for the monthly report."
   },
   "payload": {
-    "model": { "module": "erm", "slug": "report-line", "titleField": "code", "legacy": { "recordType": "erm-report-line" } },
+    "model": { "module": "erm", "slug": "report-line", "titleField": "code", "legacy": true },
     "menu": { "in": "erm", "order": 17, "key": "erm-report-line-link" },
     "fields": [
       { "slug": "report", "type": "lookup", "target": "erm.report", "title": { "fa": "گزارش", "en": "Report" }, "required": true },

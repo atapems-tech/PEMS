@@ -13,7 +13,7 @@
       "module": "productivity",
       "slug": "readiness",
       "titleField": "code",
-      "legacy": { "recordType": "productivity-readiness", "views": [{ "key": "productivity-readiness", "columns": { "programIdName": "program" } }] }
+      "legacy": { "views": [{ "key": "productivity-readiness", "columns": { "programIdName": "program" } }] }
     },
     "menu": { "in": "productivity", "order": 13, "key": "productivity-readiness", "title": { "en": "Readiness assessments", "fa": "ارزیابی‌های آمادگی" } },
     "fields": [

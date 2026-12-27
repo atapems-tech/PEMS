@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "answer",
       "titleField": "comment",
-      "legacy": { "recordType": "survey-answer", "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
+      "legacy": { "choices": [{ "column": "kindId", "field": "kind", "recordType": "survey-question-kind", "value": "code" }] }
     },
     "shared": {
       "score-measures": [

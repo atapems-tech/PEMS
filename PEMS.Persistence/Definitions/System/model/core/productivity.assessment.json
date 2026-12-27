@@ -9,13 +9,7 @@
     "fa": "خودارزیابی یک معیار EFQM 2025 با نمره‌ی ویژگی‌های RADAR (فرم F17)."
   },
   "payload": {
-    "model": {
-      "module": "productivity",
-      "slug": "assessment",
-      "titleField": "code",
-      "workflow": "assessment",
-      "legacy": { "recordType": "productivity-assessment", "views": [{ "key": "productivity-assessments" }] }
-    },
+    "model": { "module": "productivity", "slug": "assessment", "titleField": "code", "workflow": "assessment", "legacy": { "views": ["productivity-assessments"] } },
     "menu": { "in": "productivity", "order": 1, "key": "productivity-assessments", "title": { "en": "Self-assessments", "fa": "خودارزیابی‌ها" } },
     "fields": [
       { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "EA-{jyyyy}-{seq:3}" },

@@ -15,7 +15,6 @@
       "titleField": "code",
       "workflow": "saving",
       "legacy": {
-        "recordType": "productivity-saving",
         "choices": [
           { "column": "sourceKind", "field": "source-kind", "recordType": "productivity-option", "value": "code" },
           { "column": "savingType", "field": "saving-type", "recordType": "productivity-option", "value": "code" },

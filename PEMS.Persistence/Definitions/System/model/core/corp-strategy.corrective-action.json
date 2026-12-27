@@ -5,13 +5,7 @@
   "version": 1,
   "title": { "fa": "اقدام اصلاحی", "en": "Corrective action" },
   "payload": {
-    "model": {
-      "module": "corp-strategy",
-      "slug": "corrective-action",
-      "titleField": "code",
-      "workflow": "approval",
-      "legacy": { "recordType": "corp-strategy-corrective-action" }
-    },
+    "model": { "module": "corp-strategy", "slug": "corrective-action", "titleField": "code", "workflow": "approval", "legacy": true },
     "shared": {
       "action-columns": [
         { "key": "code" },

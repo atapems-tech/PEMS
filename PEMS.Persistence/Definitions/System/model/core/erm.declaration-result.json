@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "نتیجه‌ی اعلام برنامه", "en": "Programme declaration result" },
   "payload": {
-    "model": { "module": "erm", "slug": "declaration-result", "titleField": "title", "legacy": { "recordType": "erm-declaration-result" } },
+    "model": { "module": "erm", "slug": "declaration-result", "titleField": "title", "legacy": true },
     "fields": [
       { "slug": "code", "maxLength": 40, "required": true, "unique": true },
       { "slug": "title", "maxLength": 200, "required": true, "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "twin": "title-fa" },

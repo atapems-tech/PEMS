@@ -6,7 +6,7 @@
   "title": { "fa": "ارزیابی‌ها", "en": "Assessments" },
   "description": { "fa": "امتیازهای ذاتی و باقیمانده‌ی تاریخ‌دار یک ردیف.", "en": "Dated inherent and residual scores of a register row." },
   "payload": {
-    "model": { "module": "erm", "slug": "assessment", "titleField": "kind", "legacy": { "recordType": "erm-assessment" } },
+    "model": { "module": "erm", "slug": "assessment", "titleField": "kind", "legacy": true },
     "menu": { "in": "erm", "order": 7, "key": "erm-assessment-link" },
     "fields": [
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },

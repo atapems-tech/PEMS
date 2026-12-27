@@ -9,11 +9,7 @@
       "module": "services",
       "slug": "pantry-item",
       "titleField": "title",
-      "legacy": {
-        "recordType": "services-pantry-item",
-        "choices": [{ "column": "frequencyId", "field": "frequency", "recordType": "services-frequency", "value": "code" }],
-        "views": [{ "key": "services-pantry-item" }]
-      }
+      "legacy": { "choices": [{ "column": "frequencyId", "field": "frequency", "recordType": "services-frequency", "value": "code" }], "views": ["services-pantry-item"] }
     },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

@@ -11,7 +11,6 @@
       "titleField": "number",
       "workflow": "approval",
       "legacy": {
-        "recordType": "services-sport-activity-plan",
         "choices": [
           { "column": "activityId", "field": "activity", "recordType": "services-sport-activity", "value": "code" },
           { "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" },

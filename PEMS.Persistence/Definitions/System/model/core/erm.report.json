@@ -6,7 +6,7 @@
   "title": { "fa": "فهرست گزارش‌های ریسک", "en": "Risk report register" },
   "description": { "fa": "گزارش‌های ریسک و بحران با وضعیت اعتبار.", "en": "Risk and crisis reports with validity status." },
   "payload": {
-    "model": { "module": "erm", "slug": "report", "titleField": "title", "legacy": { "recordType": "erm-report" } },
+    "model": { "module": "erm", "slug": "report", "titleField": "title", "legacy": true },
     "menu": { "in": "erm", "order": 16, "key": "erm-report-link" },
     "fields": [
       { "slug": "code", "maxLength": 20, "unique": true, "numbering": "RPT-{jyyyy}-{seq:3}" },

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "عامل SWOT", "en": "SWOT factor" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "factor", "titleField": "title", "legacy": { "recordType": "corp-strategy-factor", "columns": { "swotType": "swot-type" } } },
+    "model": { "module": "corp-strategy", "slug": "factor", "titleField": "title", "legacy": { "columns": { "swotType": "swot-type" } } },
     "shared": {
       "factors-of-a-type": {
         "table": "def:related-table",

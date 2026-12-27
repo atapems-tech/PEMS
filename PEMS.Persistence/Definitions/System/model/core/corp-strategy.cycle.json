@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "دوره‌ی برنامه‌ریزی", "en": "Planning cycle" },
   "payload": {
-    "model": { "module": "corp-strategy", "slug": "cycle", "titleField": "title", "legacy": { "recordType": "corp-strategy-cycle" } },
+    "model": { "module": "corp-strategy", "slug": "cycle", "titleField": "title", "legacy": true },
     "menu": { "in": "corp-strategy", "order": 24, "key": "corp-strategy-cycle-link" },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },

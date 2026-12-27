@@ -9,7 +9,7 @@
       "module": "survey",
       "slug": "campaign",
       "titleField": "title",
-      "legacy": { "recordType": "survey-campaign", "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
+      "legacy": { "views": [{ "key": "survey-campaign", "columns": { "questionnaireName": "questionnaire" } }] }
     },
     "menu": { "in": "survey", "order": 20, "key": "survey-campaign", "icon": "bi-calendar-range" },
     "fields": [

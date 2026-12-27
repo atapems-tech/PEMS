@@ -16,14 +16,6 @@
       { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
     ],
     "transitions": [{ "use": "erm.approval-by-the-committee" }],
-    "legacy": {
-      "workflow": "erm-approval",
-      "module": "Erm",
-      "context": "Approval",
-      "recordType": "erm-appetite",
-      "stages": { "draft": "draft", "review": "review" },
-      "completed": "completed",
-      "returned": "draft"
-    }
+    "legacy": { "workflow": "erm-approval", "module": "Erm", "context": "Approval", "stages": ["draft", "review"], "completed": "completed", "returned": "draft" }
   }
 }

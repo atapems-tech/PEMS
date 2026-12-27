@@ -14,7 +14,6 @@
       "slug": "indicator",
       "titleField": "name",
       "legacy": {
-        "recordType": "indicators-indicator",
         "choices": [
           { "column": "direction", "field": "direction-choice", "recordType": "indicators-option", "value": "code" },
           { "column": "period", "field": "period-choice", "recordType": "indicators-option", "value": "code" },

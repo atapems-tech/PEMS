@@ -5,13 +5,7 @@
   "version": 1,
   "title": { "fa": "تحویل سهمیه‌ی ماهانه", "en": "Monthly quota delivery" },
   "payload": {
-    "model": {
-      "module": "services",
-      "slug": "quota-delivery",
-      "titleField": "number",
-      "workflow": "approval",
-      "legacy": { "recordType": "services-quota-delivery", "views": [{ "key": "services-quota-delivery" }] }
-    },
+    "model": { "module": "services", "slug": "quota-delivery", "titleField": "number", "workflow": "approval", "legacy": { "views": ["services-quota-delivery"] } },
     "menu": { "in": "services", "order": 41, "key": "services-quota-delivery" },
     "fields": [
       { "slug": "number", "maxLength": 30, "numbering": "QD-{jyyyy}-{seq:4}" },

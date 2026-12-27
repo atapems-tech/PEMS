@@ -44,8 +44,7 @@
     ],
     "legacy": {
       "workflow": "services-day-labour-flow",
-      "recordType": "services-day-labour-request",
-      "stages": { "services-approval": "services-approval", "security-approval": "security-approval", "attendance": "attendance" },
+      "stages": ["services-approval", "security-approval", "attendance"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "services-approval",

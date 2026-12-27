@@ -6,7 +6,7 @@
   "title": { "fa": "کنترل‌های موجود", "en": "Existing controls" },
   "description": { "fa": "کنترل‌های یک ریسک با نوع، مالک و اثربخشی.", "en": "Controls of a risk with type, owner and effectiveness." },
   "payload": {
-    "model": { "module": "erm", "slug": "control", "titleField": "description", "legacy": { "recordType": "erm-control" } },
+    "model": { "module": "erm", "slug": "control", "titleField": "description", "legacy": true },
     "menu": { "in": "erm", "order": 8, "key": "erm-control-link" },
     "fields": [
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },

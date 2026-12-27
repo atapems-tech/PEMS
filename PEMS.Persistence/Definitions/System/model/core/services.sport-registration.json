@@ -10,7 +10,6 @@
       "slug": "sport-registration",
       "titleField": "person-name",
       "legacy": {
-        "recordType": "services-sport-registration",
         "choices": [{ "column": "disciplineId", "field": "discipline", "recordType": "services-sport-discipline", "value": "code" }],
         "views": [{ "key": "services-sport-registration", "columns": { "disciplineName": "discipline" } }]
       }

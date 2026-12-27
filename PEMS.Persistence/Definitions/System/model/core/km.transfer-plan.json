@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan" },
   "payload": {
-    "model": { "module": "km", "slug": "transfer-plan", "titleField": "code", "legacy": { "recordType": "km-transfer-plan" } },
+    "model": { "module": "km", "slug": "transfer-plan", "titleField": "code", "legacy": true },
     "menu": { "in": "km", "order": 50, "title": { "en": "Transfer plans", "fa": "برنامه‌های انتقال" }, "icon": "bi-arrow-left-right", "page": "km-transfer-plans" },
     "fields": [
       { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KT-{seq:3}" },

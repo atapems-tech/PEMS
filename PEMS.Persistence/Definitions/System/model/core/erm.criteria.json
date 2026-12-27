@@ -9,7 +9,7 @@
     "en": "Scoring thresholds of a criteria version; the scales are in the reference procedure."
   },
   "payload": {
-    "model": { "module": "erm", "slug": "criteria", "titleField": "title", "workflow": "approval", "legacy": { "recordType": "erm-criteria" } },
+    "model": { "module": "erm", "slug": "criteria", "titleField": "title", "workflow": "approval", "legacy": true },
     "menu": { "in": "erm", "order": 4, "key": "erm-criteria-link" },
     "fields": [
       { "slug": "title", "title": { "fa": "عنوان نسخه (انگلیسی)", "en": "Version title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
