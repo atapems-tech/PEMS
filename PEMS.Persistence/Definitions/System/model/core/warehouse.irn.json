@@ -146,11 +146,11 @@
               "name": "status",
               "expression": "row.state",
               "texts": {
-                "draft": { "fa": "Draft", "en": "Draft" },
-                "submitted": { "fa": "Submitted", "en": "Submitted" },
-                "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
-                "closed": { "fa": "Closed", "en": "Closed" },
-                "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+                "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                "pending-approval": { "fa": "در انتظار تأیید", "en": "PendingApproval" },
+                "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
               }
             }
           ],
@@ -425,11 +425,11 @@
                 "name": "status",
                 "expression": "row.state",
                 "texts": {
-                  "draft": { "fa": "Draft", "en": "Draft" },
-                  "submitted": { "fa": "Submitted", "en": "Submitted" },
-                  "pending-approval": { "fa": "PendingApproval", "en": "PendingApproval" },
-                  "closed": { "fa": "Closed", "en": "Closed" },
-                  "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                  "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                  "pending-approval": { "fa": "در انتظار تأیید", "en": "PendingApproval" },
+                  "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
                 }
               }
             ],

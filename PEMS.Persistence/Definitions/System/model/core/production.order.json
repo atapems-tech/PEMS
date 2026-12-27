@@ -295,14 +295,14 @@
                 "name": "statusText",
                 "expression": "row.status",
                 "texts": {
-                  "draft": { "en": "Draft", "fa": "Draft" },
-                  "planned": { "en": "Planned", "fa": "Planned" },
-                  "released": { "en": "Released", "fa": "Released" },
-                  "in-progress": { "en": "InProgress", "fa": "InProgress" },
-                  "on-hold": { "en": "OnHold", "fa": "OnHold" },
-                  "completed": { "en": "Completed", "fa": "Completed" },
-                  "closed": { "en": "Closed", "fa": "Closed" },
-                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                  "planned": { "en": "Planned", "fa": "برنامه‌ریزی‌شده" },
+                  "released": { "en": "Released", "fa": "آزادشده" },
+                  "in-progress": { "en": "InProgress", "fa": "در جریان" },
+                  "on-hold": { "en": "OnHold", "fa": "معلق" },
+                  "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
+                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
+                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
                 }
               }
             ],
@@ -632,7 +632,7 @@
               "id": "actions",
               "blocks": [
                 { "href": "/f/production-order-plan?id={{params.id}}", "text": { "en": "Plan", "fa": "برنامه‌ریزی" } },
-                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
+                { "href": "/f/production-order-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" } },
                 { "href": "/f/production-order-hold?id={{params.id}}", "text": { "en": "Hold", "fa": "تعلیق" } },
                 { "href": "/f/production-order-resume?id={{params.id}}", "text": { "en": "Resume", "fa": "ازسرگیری" } },
                 { "href": "/f/production-order-complete?id={{params.id}}", "text": { "en": "Complete", "fa": "تکمیل" } },

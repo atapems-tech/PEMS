@@ -509,7 +509,7 @@
         },
         "reads": {
           "shift-handover-head": {
-            "title": { "en": "Shift handover", "fa": "Shift handover" },
+            "title": { "en": "Shift handover", "fa": "تحویل شیفت" },
             "fields": ["outgoing-employee", "incoming-employee", "shift-label", "handover-date", "status", "notes", "prepared-date", "acknowledged-date", "completed-date"],
             "as": {
               "outgoingEmployeeId": "outgoing-employee",

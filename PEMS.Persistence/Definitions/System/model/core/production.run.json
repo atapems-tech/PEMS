@@ -736,7 +736,7 @@
         "label": "{material-code} {description}",
         "order": "material-code"
       },
-      "production-uoms": { "title": { "en": "Units", "fa": "Units" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
+      "production-uoms": { "title": { "en": "Units", "fa": "واحدها" }, "kind": "provider", "provider": "record-options", "recordType": "warehouse.unit", "label": "code" },
       "production-warehouses": {
         "title": { "en": "Warehouses", "fa": "انبارها" },
         "kind": "provider",

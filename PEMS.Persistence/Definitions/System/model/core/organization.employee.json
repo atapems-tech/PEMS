@@ -850,7 +850,7 @@
     },
     "sources": {
       "organization-issue-no-primary": {
-        "title": { "en": "Organization check: no-primary", "fa": "Organization check: no-primary" },
+        "title": { "en": "Organization check: no-primary", "fa": "کنترل سازمان: بدون سمت اصلی" },
         "roles": ["SystemAdmin"],
         "fields": ["id", "first-name", "last-name"],
         "where": {

@@ -317,7 +317,7 @@
         ],
         "args": { "id": "work-requests", "idField": "workRequestId" },
         "rows": {
-          "title": { "en": "equipment work requests", "fa": "equipment work requests" },
+          "title": { "en": "equipment work requests", "fa": "درخواست‌های کار تجهیز" },
           "fields": ["id", "request-number", "title", "status", "priority", "requested-date"],
           "where": {
             "is-active": true,

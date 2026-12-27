@@ -11,17 +11,17 @@
   "payload": {
     "flow": { "slug": "purchase-order", "model": "purchase-order" },
     "statuses": [
-      { "slug": "draft", "title": { "en": "Draft", "fa": "Draft" }, "initial": true },
-      { "slug": "submitted", "title": { "en": "Submitted", "fa": "Submitted" } },
-      { "slug": "approved", "title": { "en": "Approved", "fa": "Approved" } },
-      { "slug": "issued", "title": { "en": "Issued", "fa": "Issued" } },
-      { "slug": "closed", "title": { "en": "Closed", "fa": "Closed" }, "final": true },
-      { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "Cancelled" }, "final": true }
+      { "slug": "draft", "title": { "en": "Draft", "fa": "پیش‌نویس" }, "initial": true },
+      { "slug": "submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
+      { "slug": "approved", "title": { "en": "Approved", "fa": "تأییدشده" } },
+      { "slug": "issued", "title": { "en": "Issued", "fa": "صادرشده" } },
+      { "slug": "closed", "title": { "en": "Closed", "fa": "بسته‌شده" }, "final": true },
+      { "slug": "cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" }, "final": true }
     ],
     "transitions": [
       {
         "slug": "submit",
-        "title": { "en": "Submit for approval", "fa": "Submit for approval" },
+        "title": { "en": "Submit for approval", "fa": "ارسال برای تأیید" },
         "from": ["draft"],
         "to": "submitted",
         "inbox": false,
@@ -159,7 +159,7 @@
       },
       {
         "slug": "approve",
-        "title": { "en": "Approve", "fa": "Approve" },
+        "title": { "en": "Approve", "fa": "تأیید" },
         "from": ["submitted"],
         "to": "approved",
         "inbox": false,
@@ -168,7 +168,7 @@
       },
       {
         "slug": "reject",
-        "title": { "en": "Return to draft", "fa": "Return to draft" },
+        "title": { "en": "Return to draft", "fa": "بازگشت به پیش‌نویس" },
         "from": ["submitted"],
         "to": "draft",
         "inbox": false,
@@ -177,7 +177,7 @@
       },
       {
         "slug": "take-back",
-        "title": { "en": "Take back to draft", "fa": "Take back to draft" },
+        "title": { "en": "Take back to draft", "fa": "بازگرداندن به پیش‌نویس" },
         "from": ["submitted"],
         "to": "draft",
         "inbox": false,
@@ -186,7 +186,7 @@
       },
       {
         "slug": "issue",
-        "title": { "en": "Issue", "fa": "Issue" },
+        "title": { "en": "Issue", "fa": "صدور" },
         "from": ["approved"],
         "to": "issued",
         "inbox": false,

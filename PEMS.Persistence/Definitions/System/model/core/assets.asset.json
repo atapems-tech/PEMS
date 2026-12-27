@@ -112,7 +112,7 @@
         }
       },
       "equipment-asset": {
-        "title": { "en": "equipment asset", "fa": "equipment asset" },
+        "title": { "en": "equipment asset", "fa": "دارایی تجهیز" },
         "table": "data-grid",
         "settings": { "pageSize": 5, "height": 130 },
         "columns": [

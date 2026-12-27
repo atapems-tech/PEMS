@@ -103,7 +103,7 @@
         },
         "reads": {
           "mechanical-equipment-counts": {
-            "title": { "en": "mechanical-equipment-counts", "fa": "mechanical-equipment-counts" },
+            "title": { "en": "mechanical-equipment-counts", "fa": "شمار تجهیزات مکانیکی" },
             "where": { "is-active": true },
             "measures": [
               { "name": "total", "fn": "count" },
@@ -131,7 +131,7 @@
         }
       },
       "equipment-mechanical": {
-        "title": { "en": "equipment mechanical", "fa": "equipment mechanical" },
+        "title": { "en": "equipment mechanical", "fa": "مشخصات مکانیکی تجهیز" },
         "table": "data-grid",
         "settings": { "pageSize": 5, "height": 130 },
         "columns": [

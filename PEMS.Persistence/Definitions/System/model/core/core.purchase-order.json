@@ -160,12 +160,12 @@
               "name": "status",
               "expression": "row.state",
               "texts": {
-                "draft": { "en": "Draft", "fa": "Draft" },
-                "submitted": { "en": "Submitted", "fa": "Submitted" },
-                "approved": { "en": "Approved", "fa": "Approved" },
-                "issued": { "en": "Issued", "fa": "Issued" },
-                "closed": { "en": "Closed", "fa": "Closed" },
-                "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                "draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
+                "approved": { "en": "Approved", "fa": "تأییدشده" },
+                "issued": { "en": "Issued", "fa": "صادرشده" },
+                "closed": { "en": "Closed", "fa": "بسته‌شده" },
+                "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
               }
             }
           ],
@@ -1021,12 +1021,12 @@
                 "name": "status",
                 "expression": "row.state",
                 "texts": {
-                  "draft": { "en": "Draft", "fa": "Draft" },
-                  "submitted": { "en": "Submitted", "fa": "Submitted" },
-                  "approved": { "en": "Approved", "fa": "Approved" },
-                  "issued": { "en": "Issued", "fa": "Issued" },
-                  "closed": { "en": "Closed", "fa": "Closed" },
-                  "cancelled": { "en": "Cancelled", "fa": "Cancelled" }
+                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
+                  "submitted": { "en": "Submitted", "fa": "ارسال‌شده" },
+                  "approved": { "en": "Approved", "fa": "تأییدشده" },
+                  "issued": { "en": "Issued", "fa": "صادرشده" },
+                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
+                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
                 }
               },
               { "name": "responsibleNotSet", "expression": "row.state == 'submitted' && isEmpty(row['approver-role'])" },

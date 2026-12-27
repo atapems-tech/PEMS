@@ -323,7 +323,7 @@
         "columns": [{ "key": "tagNumber", "header": null }, { "key": "name", "width": 220 }],
         "args": { "id": "children", "idField": "equipmentId" },
         "rows": {
-          "title": { "en": "equipment children", "fa": "equipment children" },
+          "title": { "en": "equipment children", "fa": "زیرمجموعه‌های تجهیز" },
           "fields": ["id", "tag-number", "name"],
           "where": { "parent-equipment": "param:id", "is-active": true },
           "sort": ["tag-number"],
@@ -331,7 +331,7 @@
         }
       },
       "equipment-by-location": {
-        "title": { "en": "equipment by location", "fa": "equipment by location" },
+        "title": { "en": "equipment by location", "fa": "تجهیزات بر اساس محل" },
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 460 },
         "width": 150,
@@ -613,7 +613,7 @@
         },
         "reads": {
           "equipment-by-location": {
-            "title": { "en": "equipment by location", "fa": "equipment by location" },
+            "title": { "en": "equipment by location", "fa": "تجهیزات بر اساس محل" },
             "fields": ["id", "tag-number", "name", "equipment-type", "discipline", "pid-number", "status", "functional-location"],
             "where": { "functional-location": "param:functionalLocationId", "is-active": true },
             "sort": ["tag-number"],

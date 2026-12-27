@@ -43,8 +43,8 @@
       },
       { "slug": "standard-reference", "title": { "fa": "مرجع استاندارد", "en": "Standard reference" }, "maxLength": 200 },
       { "slug": "range-unit", "title": { "fa": "واحد محدوده", "en": "Range unit" }, "maxLength": 50 },
-      { "slug": "as-found", "title": { "fa": "As found", "en": "As found" }, "maxLength": 200 },
-      { "slug": "as-left", "title": { "fa": "As left", "en": "As left" }, "maxLength": 200 },
+      { "slug": "as-found", "title": { "fa": "پیش از تنظیم", "en": "As found" }, "maxLength": 200 },
+      { "slug": "as-left", "title": { "fa": "پس از تنظیم", "en": "As left" }, "maxLength": 200 },
       {
         "slug": "result",
         "type": "choice",

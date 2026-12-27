@@ -226,15 +226,15 @@
               "name": "status",
               "expression": "row.state",
               "texts": {
-                "draft": { "fa": "Draft", "en": "Draft" },
-                "submitted": { "fa": "Submitted", "en": "Submitted" },
-                "approved": { "fa": "Approved", "en": "Approved" },
-                "reserved": { "fa": "Reserved", "en": "Reserved" },
-                "partially-issued": { "fa": "PartiallyIssued", "en": "PartiallyIssued" },
-                "issued": { "fa": "Issued", "en": "Issued" },
-                "closed": { "fa": "Closed", "en": "Closed" },
-                "rejected": { "fa": "Rejected", "en": "Rejected" },
-                "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+                "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                "approved": { "fa": "تأییدشده", "en": "Approved" },
+                "reserved": { "fa": "رزروشده", "en": "Reserved" },
+                "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
+                "issued": { "fa": "صادرشده", "en": "Issued" },
+                "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                "rejected": { "fa": "ردشده", "en": "Rejected" },
+                "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
               }
             }
           ],
@@ -886,15 +886,15 @@
                 "name": "status",
                 "expression": "row.state",
                 "texts": {
-                  "draft": { "fa": "Draft", "en": "Draft" },
-                  "submitted": { "fa": "Submitted", "en": "Submitted" },
-                  "approved": { "fa": "Approved", "en": "Approved" },
-                  "reserved": { "fa": "Reserved", "en": "Reserved" },
-                  "partially-issued": { "fa": "PartiallyIssued", "en": "PartiallyIssued" },
-                  "issued": { "fa": "Issued", "en": "Issued" },
-                  "closed": { "fa": "Closed", "en": "Closed" },
-                  "rejected": { "fa": "Rejected", "en": "Rejected" },
-                  "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                  "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                  "approved": { "fa": "تأییدشده", "en": "Approved" },
+                  "reserved": { "fa": "رزروشده", "en": "Reserved" },
+                  "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
+                  "issued": { "fa": "صادرشده", "en": "Issued" },
+                  "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                  "rejected": { "fa": "ردشده", "en": "Rejected" },
+                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
                 }
               },
               {

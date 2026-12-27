@@ -104,12 +104,12 @@
         "fileName": "critical-equipment-without-strategy",
         "get": true,
         "columns": [
-          { "field": "tag", "header": { "en": "Tag", "fa": "Tag" } },
-          { "field": "name", "header": { "en": "Name", "fa": "Name" } },
-          { "field": "equipmentClassName", "header": { "en": "Class", "fa": "Class" } },
-          { "field": "area", "header": { "en": "Area", "fa": "Area" } },
-          { "field": "unit", "header": { "en": "Unit", "fa": "Unit" } },
-          { "field": "criticalityClass", "header": { "en": "Criticality", "fa": "Criticality" } }
+          { "field": "tag", "header": { "en": "Tag", "fa": "تگ" } },
+          { "field": "name", "header": { "en": "Name", "fa": "نام" } },
+          { "field": "equipmentClassName", "header": { "en": "Class", "fa": "کلاس" } },
+          { "field": "area", "header": { "en": "Area", "fa": "منطقه" } },
+          { "field": "unit", "header": { "en": "Unit", "fa": "واحد" } },
+          { "field": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانی‌بودن" } }
         ]
       }
     },

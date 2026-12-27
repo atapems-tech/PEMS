@@ -125,11 +125,11 @@
                 "name": "qualityStatus",
                 "expression": "row['quality-status']",
                 "texts": {
-                  "produced": { "en": "Produced", "fa": "Produced" },
-                  "awaiting-qc": { "en": "AwaitingQC", "fa": "AwaitingQC" },
-                  "released": { "en": "Released", "fa": "Released" },
-                  "blocked": { "en": "Blocked", "fa": "Blocked" },
-                  "rejected": { "en": "Rejected", "fa": "Rejected" }
+                  "produced": { "en": "Produced", "fa": "تولیدشده" },
+                  "awaiting-qc": { "en": "AwaitingQC", "fa": "در انتظار کنترل کیفیت" },
+                  "released": { "en": "Released", "fa": "آزادشده" },
+                  "blocked": { "en": "Blocked", "fa": "مسدود" },
+                  "rejected": { "en": "Rejected", "fa": "ردشده" }
                 }
               }
             ],
@@ -266,7 +266,7 @@
               "id": "actions",
               "blocks": [
                 { "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" } },
-                { "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
+                { "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" } },
                 { "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" } },
                 { "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" } },
                 { "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } }

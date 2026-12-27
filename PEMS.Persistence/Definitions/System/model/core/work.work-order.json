@@ -247,7 +247,7 @@
             "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
           },
           "Crew": {
-            "title": { "fa": "Crew", "en": "Crew" },
+            "title": { "fa": "گروه کاری", "en": "Crew" },
             "permission": "WorkOrder.Edit",
             "default": "read",
             "access": { "Created": "edit", "Planning": "edit", "Preparation": "edit" }
@@ -978,7 +978,7 @@
         ],
         "args": { "id": "work-orders", "idField": "workOrderId" },
         "rows": {
-          "title": { "en": "equipment work orders", "fa": "equipment work orders" },
+          "title": { "en": "equipment work orders", "fa": "دستور کارهای تجهیز" },
           "fields": ["id", "work-order-number", "description", "status", "created-at"],
           "where": { "equipment": "param:id" },
           "sort": ["-created-at"],
@@ -2845,7 +2845,7 @@
               ],
               "idField": null
             },
-            { "id": "h-crew", "blocks": [{ "level": 6, "text": { "en": "Crew", "fa": "Crew" } }] },
+            { "id": "h-crew", "blocks": [{ "level": 6, "text": { "en": "Crew", "fa": "گروه کاری" } }] },
             { "id": "crews", "component": "def:work-order-crews", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         }
