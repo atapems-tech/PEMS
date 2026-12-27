@@ -8,11 +8,11 @@
 (function () {
     'use strict';
 
+    var tpl = window.PemsDom.tpl;   // the pieces are the page's registered templates; no markup string lives here
+
     var KINDS = ['text', 'title', 'card', 'kpi', 'table', 'form'];
 
     function clamp(n, lo, hi, d) { n = parseInt(n, 10); if (isNaN(n)) n = d; return Math.max(lo, Math.min(hi, n)); }
-    // the pieces are the page's registered templates (script-templates, set shell); no markup string lives here
-    function tpl(name) { return window.PemsTemplate.clone(name); }
     function bar(extra) { var b = tpl('skel-bar'); if (extra) extra.trim().split(' ').forEach(function (c) { b.classList.add(c); }); return b; }
 
     function defaultLabel() {
@@ -27,7 +27,7 @@
         var label = opts.label != null ? opts.label : defaultLabel();
         var out = tpl('skel-root');
         out.classList.add('pems-skeleton--' + k);
-        if (label) out.appendChild(window.PemsTemplate.fill(tpl('skel-label'), { text: label }));
+        if (label) out.appendChild(tpl('skel-label', { text: label }));
         var i, r, c, stack, row;
         switch (k) {
             case 'title':

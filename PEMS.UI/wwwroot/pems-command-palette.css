@@ -114,8 +114,6 @@ html.pems-cp-open { overflow: hidden; }
 
 .pems-cp-sub { font-size: 0.78rem; color: var(--pems-text-muted, #5c6f85); }
 
-.pems-cp-all .pems-cp-label { color: var(--pems-focus, #2563eb); }
-
 .pems-cp-foot {
     display: flex;
     justify-content: space-between;

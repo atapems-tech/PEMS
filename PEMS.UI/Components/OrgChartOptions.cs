@@ -2,15 +2,19 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.UI.Components;
 
-// SCRUM-841: the organization chart (the shell of the old Team/OrganizationChart view). The element carries the addresses and the texts; pems-org-chart.js reads the tree (GET {TreeUrl}?disciplineId=), the disciplines (GET {DisciplinesUrl}, a list
-// of { value, label }) and draws the chart from the org-chart script templates. A page definition names the addresses, so no controller or view belongs to the chart.
+// The organization chart: the element carries the addresses and the texts, pems-org-chart.js reads and draws. Its rows come from a data source (Rows), or are
+// made from a nested tree of groups, teams and positions (TreeUrl, narrowed by ?disciplineId=, with its choices from DisciplinesUrl).
 
 /// <summary>The texts of the organization chart (inputs, ADR-0008); the defaults are the platform's two languages.</summary>
 public sealed record OrgChartTexts
 {
     private static TranslatableText T(string en, string fa) => TranslatableText.Of(("en", en), ("fa", fa));
-    public TranslatableText Empty { get; init; } = T("No maintenance organization has been configured yet.", "هیچ ساختار سازمانی تعمیرونگهداری هنوز پیکربندی نشده.");
-    public TranslatableText Error { get; init; } = T("Loading the organization chart failed. Try again.", "بارگذاری نمودار سازمانی با خطا مواجه شد. دوباره تلاش کنید.");
+    public TranslatableText Empty { get; init; } = T(
+        "No maintenance organization has been configured yet.", "هیچ ساختار سازمانی تعمیرونگهداری هنوز پیکربندی نشده.");
+    public TranslatableText Error { get; init; } = T(
+        "Loading the organization chart failed. Try again.", "بارگذاری نمودار سازمانی با خطا مواجه شد. دوباره تلاش کنید.");
+    /// <summary>The node above the first ones.</summary>
+    public TranslatableText Root { get; init; } = T("Organization", "سازمان");
     public TranslatableText Vacant { get; init; } = T("Vacant", "خالی (Vacant)");
     public TranslatableText Positions { get; init; } = T("Positions", "سمت‌ها");
     public TranslatableText Members { get; init; } = T("Members", "اعضا");
@@ -60,18 +64,20 @@ public sealed record OrgChartTexts
 /// <summary>Inputs of <see cref="PemsOrgChart"/>.</summary>
 public sealed record OrgChartOptions : FrameOptions
 {
-    public string Id { get; init; } = "pemsOrgChartRoot";
+    /// <summary>The id of the element; none is written when it is left out, so a page may show several charts.</summary>
+    public string? Id { get; init; }
     /// <summary>The address of the JSON tree (a file-host source, <c>?disciplineId=</c> narrows it). Not used when <see cref="Rows"/> is given.</summary>
     public string? TreeUrl { get; init; }
     /// <summary>The address of the list of disciplines as <c>[{ value, label }]</c>; without it the discipline filter has no choices.</summary>
     public string? DisciplinesUrl { get; init; }
-    /// <summary>The page of a team; the chart adds <c>?teamId=</c>.</summary>
-    public string DetailsUrl { get; init; } = "/p/team-details";
-    public string BackUrl { get; init; } = "/p/teams";
+    /// <summary>With <see cref="TreeUrl"/>: the page of a team; the chart adds <c>?teamId=</c>. Left out, a node has no link.</summary>
+    public string? DetailsUrl { get; init; }
+    /// <summary>The page the back link opens; left out, there is no back link.</summary>
+    public string? BackUrl { get; init; }
     public OrgChartTexts Texts { get; init; } = new();
     /// <summary>Generic d3-org-chart presentation settings. They apply identically to tree and rows data.</summary>
     public OrgChartPresentation Presentation { get; init; } = new();
-    /// <summary>SCRUM-1016 (R3 of the Typed Baseline, the baseline Admin position chart): the chart is drawn from the flat rows of a data source instead of the team tree;
+    /// <summary>The chart is drawn from the flat rows of a data source instead of the team tree;
     /// null keeps the team tree of <see cref="TreeUrl"/>.</summary>
     public OrgChartRows? Rows { get; init; }
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
@@ -105,10 +111,13 @@ public sealed record OrgChartConnection
 }
 
 /// <summary>
-/// SCRUM-1016: a chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields that make the tree
-/// (a row whose parent is empty or unknown is a root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is named and empty, the vacant badge: a position nobody holds)
-/// and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path of this site). The legend is team-only; the filter and the staffing summary
-/// are shown only when <see cref="Filter"/> and <see cref="Summary"/> name them (SCRUM-1299, E2 IB8a).
+/// A chart from the rows of a local data source (<c>/d/{key}</c>, at most 500 rows). <see cref="Id"/> and <see cref="Parent"/> name the row fields
+/// that make the
+/// tree (a row whose parent is empty or unknown stands under the root); a node shows <see cref="Title"/>, <see cref="Subtitle"/> (when that field is
+/// named and empty,
+/// the vacant badge: a position nobody holds) and <see cref="Badge"/>; a selected node links to <see cref="ItemUrl"/> (<c>{id}</c> replaced; a path
+/// of this site).
+/// The filter and the staffing summary are shown only when <see cref="Filter"/> and <see cref="Summary"/> name them; the legend belongs to the nested tree.
 /// </summary>
 public sealed record OrgChartRows
 {
@@ -121,15 +130,15 @@ public sealed record OrgChartRows
     public string? ItemUrl { get; init; }
     /// <summary>The kind written on each node (e.g. Position); null writes none.</summary>
     public TranslatableText? Kind { get; init; }
-    /// <summary>SCRUM-1299 (E2 IB8a): the row field the discipline-style filter narrows by (e.g. <c>discipline</c>). Its choices are the distinct values of the loaded rows,
+    /// <summary>The row field the discipline-style filter narrows by (e.g. <c>discipline</c>). Its choices are the distinct values of the loaded rows,
     /// and a choice keeps the matching rows with their ancestors. Null or blank keeps the filter hidden.</summary>
     public string? Filter { get; init; }
-    /// <summary>SCRUM-1299 (E2 IB8a): the staffing summary and its filled/vacant filter; null (or no <see cref="OrgChartRowsSummary.Vacant"/>) keeps them hidden.</summary>
+    /// <summary>The staffing summary and its filled/vacant filter; null (or no <see cref="OrgChartRowsSummary.Vacant"/>) keeps them hidden.</summary>
     public OrgChartRowsSummary? Summary { get; init; }
 }
 
 /// <summary>
-/// SCRUM-1299 (E2 IB8a): the staffing summary of a rows chart, as the team tree's: the counted rows, each row id counted once, with the filled and vacant counts and the occupancy rate.
+/// The staffing summary of a rows chart: the counted rows, each row id counted once, with the filled and vacant counts and the occupancy rate.
 /// </summary>
 public sealed record OrgChartRowsSummary
 {
@@ -137,6 +146,7 @@ public sealed record OrgChartRowsSummary
     public required string Vacant { get; init; }
     /// <summary>The row field that is false on an inactive row, which is not counted; null counts every row.</summary>
     public string? Active { get; init; }
-    /// <summary>The field values a counted row has (e.g. <c>{ "node-type": "Position" }</c>), so groups and teams are not counted; null counts every row.</summary>
+    /// <summary>The field values a counted row has (e.g. <c>{ "node-type": "Position" }</c>), so groups and teams are not counted; null counts every
+    /// row.</summary>
     public IReadOnlyDictionary<string, string>? Where { get; init; }
 }

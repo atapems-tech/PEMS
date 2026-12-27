@@ -1,14 +1,10 @@
-// SCRUM-1297 (E2 IB6a): the pure helpers of the file-preview pins, exported through the module.exports guard of pems-annotate.js.
+// The pure helpers of the file-preview pins, exported through the module.exports guard of pems-annotate.js.
 // clamp keeps a pin on the page (0..100 percent), mirror flips x in RTL (the layer mirrors the value, the page does not),
-// pageSrc points the PDF frame at one page (#page=). In a page (no module) the script still registers window.PemsAnnotate. Node 18+, no packages.
+// pageSrc points the PDF frame at one page (#page=). In a page (no module) the script still registers window.PemsAnnotate.
 'use strict';
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
 const assert = require('assert');
-
-const file = path.join(__dirname, '..', '..', 'PEMS.UI', 'wwwroot', 'pems-annotate.js');
-const A = require(file);
+const page = require('./page.js');
+const A = require('../../PEMS.UI/wwwroot/pems-annotate.js');
 
 let failed = 0, total = 0;
 function expect(label, run) {
@@ -59,9 +55,7 @@ expect('in a page the script registers window.PemsAnnotate', () => {
         querySelectorAll() { return []; },
     };
     function MutationObserver() { this.observe = function () {}; }
-    const context = { window, document, MutationObserver };
-    vm.createContext(context);
-    vm.runInContext(fs.readFileSync(file, 'utf8'), context, { filename: file });
+    const context = page.run({ window, document, MutationObserver }, 'pems-annotate.js');
     assert.strictEqual(typeof window.PemsAnnotate, 'object');
     assert.strictEqual(typeof window.PemsAnnotate.init, 'function');
     assert.strictEqual(typeof window.PemsAnnotate.scan, 'function');
