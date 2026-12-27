@@ -124,7 +124,7 @@
       "cartable-delegations-given": {
         "title": { "en": "Delegations I gave", "fa": "تفویض‌های من" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "height": 300, "density": null },
+        "settings": { "variant": "minimal", "height": 300, "density": "comfortable" },
         "columns": [
           "delegateName",
           { "key": "delegatePosition", "width": 160, "header": { "en": "Position", "fa": "سمت" } },
@@ -176,7 +176,7 @@
       "cartable-delegations-received": {
         "title": { "en": "Delegations to me", "fa": "تفویض‌های دریافتی" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "height": 300, "density": null },
+        "settings": { "variant": "minimal", "height": 300, "density": "comfortable" },
         "columns": [
           { "key": "delegatorName", "header": { "en": "From colleague", "fa": "از همکار" } },
           { "key": "fromDate", "header": { "en": "From", "fa": "از" }, "width": 110 },

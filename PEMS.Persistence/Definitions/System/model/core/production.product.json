@@ -74,7 +74,7 @@
                 { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
-            { "id": "products", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded", "density": "compact" } }
+            { "id": "products", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded" } }
           ]
         },
         "rows": {

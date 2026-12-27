@@ -845,7 +845,7 @@
             { "id": "queue-heading", "blocks": [{ "text": { "en": "Approval queue", "fa": "صف تأیید" }, "level": 5 }] },
             { "id": "pending", "component": "def:document-pending", "inputs": { "asked": "?f.status={{params.status|url}}" }, "filtered": true },
             { "id": "history-heading", "blocks": [{ "text": { "en": "Recent workflow history", "fa": "تاریخچه‌ی اخیر گردش‌کار" }, "level": 5 }] },
-            { "id": "history", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 30, "height": 420 } }
+            { "id": "history", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 30, "height": 420 } }
           ]
         },
         "rows": {
@@ -1037,7 +1037,7 @@
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Projects", "fa": "پروژه‌های برتر" } },
               "list": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 }
+              "settings": { "variant": "embedded", "pageSize": 10, "height": 360 }
             }
           ]
         },
@@ -1155,7 +1155,7 @@
       "eng-docs-counts": {
         "title": { "en": "Counts of the engineering documents", "fa": "شمار مدارک مهندسی" },
         "table": "data-grid",
-        "settings": { "variant": "collapsible", "pageSize": 1, "height": 90, "density": null },
+        "settings": { "variant": "collapsible", "pageSize": 1, "height": 90, "density": "comfortable" },
         "columns": [
           { "key": "total", "type": "number", "href": "/p/eng-docs", "header": { "en": "Total (Global)", "fa": "جمع (سراسری)" } },
           { "key": "approved", "type": "number", "href": "/p/eng-docs?status=Approved", "header": { "en": "Approved", "fa": "تأییدشده" } },
@@ -1189,7 +1189,7 @@
       "eng-doc-head": {
         "title": { "fa": "سربرگ مدرک مهندسی", "en": "The head of an engineering document" },
         "table": "data-grid",
-        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
+        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": "comfortable" },
         "columns": [{ "key": "waiting", "width": 260, "sortable": false, "filterable": false, "header": { "en": "Waiting", "fa": "در انتظار" } }],
         "buttons": [
           {
@@ -1572,7 +1572,7 @@
       "dw-documents": {
         "title": { "en": "Discipline workspace documents", "fa": "مدارک فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "settings": { "fit": "viewport", "pageSize": 25 },
         "columns": [
           { "key": "documentNo", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 180, "href": "/p/eng-doc-details?id={id}" },
           { "key": "title", "width": 320 },
@@ -1721,7 +1721,7 @@
                 }
               ]
             },
-            { "id": "results", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 20 } }
+            { "id": "results", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 20 } }
           ]
         },
         "rows": {
@@ -1884,7 +1884,7 @@
         "args": { "idField": "total" },
         "parts": {
           "content": [
-            { "id": "eng-intel-counts", "list": "data-grid", "settings": { "variant": "collapsible", "pageSize": 1, "height": 90 } },
+            { "id": "eng-intel-counts", "list": "data-grid", "settings": { "variant": "collapsible", "density": "comfortable", "pageSize": 1, "height": 90 } },
             { "id": "h-stages", "blocks": [{ "level": 6, "text": { "en": "Documents by workflow stage", "fa": "مدارک بر اساس مرحله گردش" } }] },
             { "id": "stages", "table": "/d/eng-intel-stages", "columns": [{ "field": "stage", "width": 220 }, { "key": "count", "width": 100, "type": "number" }] },
             {

@@ -196,7 +196,7 @@
                 { "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" } }
               ]
             },
-            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+            { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
           ]
         },
         "rows": {

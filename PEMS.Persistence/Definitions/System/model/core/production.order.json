@@ -154,7 +154,7 @@
                 { "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } }
               ]
             },
-            { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
+            { "id": "orders", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded" } }
           ]
         },
         "rows": {

@@ -178,6 +178,7 @@
       },
       "variant": {
         "type": "string",
+        "default": "minimal",
         "description": "Typed Baseline (SCRUM-1024: variant, default or none is the baseline): the general look of the grid (minimal: the SCRUM-846 look with an icon toolbar, the filter row behind a button and the page filters docked); none keeps the baseline grid"
       },
       "fit": {

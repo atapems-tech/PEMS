@@ -278,7 +278,7 @@
               "settings": { "tone": "neutral" },
               "inputs": { "action": "employee-export", "label": { "en": "Export to Excel", "fa": "خروجی اکسل" }, "icon": "bi-download" }
             },
-            { "id": "employees", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 560 } }
+            { "id": "employees", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {

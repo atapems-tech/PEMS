@@ -144,7 +144,7 @@
               "inputId": "ledger-filters",
               "resetUrl": "/p/inventory-ledger"
             },
-            { "id": "ledger", "list": "data-grid", "settings": { "pageSize": 30, "height": 620, "variant": "embedded", "density": "compact" } }
+            { "id": "ledger", "list": "data-grid", "settings": { "pageSize": 30, "height": 620, "variant": "embedded" } }
           ]
         },
         "rows": {

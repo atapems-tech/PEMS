@@ -145,7 +145,7 @@
               "inputs": { "action": "reliability-rcm-evidence-generate", "label": { "en": "Generate evidence", "fa": "تولید شواهد" }, "icon": "bi-search" }
             },
             { "use": "reliability.pages" },
-            { "id": "recommendations", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 50, "height": 520 } }
+            { "id": "recommendations", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50, "height": 520 } }
           ]
         },
         "rows": {

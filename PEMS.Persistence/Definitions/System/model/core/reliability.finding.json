@@ -101,7 +101,7 @@
               "inputId": "finding-filters",
               "resetUrl": "/p/findings"
             },
-            { "id": "findings", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
+            { "id": "findings", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

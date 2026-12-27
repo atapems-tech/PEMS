@@ -192,7 +192,7 @@
                 }
               ]
             },
-            { "id": "mocs", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
+            { "id": "mocs", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

@@ -144,7 +144,7 @@
                 { "href": "/f/reliability-cm-reading-mark-review", "text": { "en": "Mark a reading for engineering review", "fa": "علامت‌گذاری قرائت برای بازبینی" } }
               ]
             },
-            { "id": "foundation", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 5, "height": 130 } },
+            { "id": "foundation", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 5, "height": 130 } },
             { "id": "points", "component": "def:rel-condition-points", "inputs": { "asked": "?" }, "filtered": true }
           ]
         },

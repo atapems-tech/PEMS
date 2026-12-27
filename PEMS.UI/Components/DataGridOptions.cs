@@ -213,7 +213,7 @@ public sealed record DataGridOptions : FrameOptions
     public int RowHeight { get; init; } = 36;
     /// <summary>Height of the scroll area in pixels.</summary>
     public int Height { get; init; } = 480;
-    public string Density { get; init; } = "comfortable";
+    public string Density { get; init; } = "compact";
     /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses for this grid; the script maps it
     /// in <c>VARIANTS</c> (<c>minimal</c>: the SCRUM-846 look, icon toolbar, filter row behind a button, page filters and the count strip docked into
     /// the grid; <c>embedded</c>: compact child/dashboard widget with filter row behind a button and slim footer; <c>collapsible</c>: a docked

@@ -454,7 +454,7 @@
                 { "href": "/p/permits?pendingMyApproval=true", "text": { "en": "Waiting for my approval", "fa": "منتظر تأیید من" } }
               ]
             },
-            { "id": "permits", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 560 } }
+            { "id": "permits", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 560 } }
           ]
         },
         "rows": {

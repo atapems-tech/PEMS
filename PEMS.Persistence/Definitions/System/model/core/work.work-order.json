@@ -517,7 +517,7 @@
               "resetUrl": "/p/calendar-my-work"
             },
             { "id": "calendar", "blocks": [{ "href": "/p/maintenance-calendar", "text": { "en": "Maintenance calendar", "fa": "تقویم نگهداری" } }] },
-            { "id": "my-work", "list": "data-grid", "settings": { "pageSize": 25, "height": 480, "variant": "embedded", "density": "compact" } }
+            { "id": "my-work", "list": "data-grid", "settings": { "pageSize": 25, "height": 480, "variant": "embedded" } }
           ]
         },
         "rows": {
@@ -698,7 +698,7 @@
               "filtered": true
             },
             { "id": "h-unscheduled", "blocks": [{ "level": 6, "text": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" } }] },
-            { "id": "unscheduled", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact" } }
+            { "id": "unscheduled", "list": "data-grid", "settings": { "variant": "embedded" } }
           ]
         },
         "rows": {
@@ -842,7 +842,7 @@
       "work-order-counts": {
         "title": { "en": "Work order counters", "fa": "شمارنده‌های دستورکار" },
         "table": "data-grid",
-        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": null },
+        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": "comfortable" },
         "columns": [
           { "key": "open", "width": 110, "type": "number", "href": "/p/work-orders?status=Open", "header": { "en": "Open", "fa": "باز" } },
           { "key": "inProgress", "type": "number", "href": "/p/work-orders?status=InProgress", "header": { "en": "In progress", "fa": "در حال انجام" } },
@@ -999,7 +999,7 @@
       "work-order-head": {
         "title": { "en": "Work order", "fa": "دستورکار" },
         "table": "data-grid",
-        "settings": { "variant": "toolbar", "pageSize": 1, "height": 110, "density": null },
+        "settings": { "variant": "toolbar", "pageSize": 1, "height": 110, "density": "comfortable" },
         "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false }],
         "buttons": [
           {
@@ -1207,7 +1207,7 @@
       "work-orders-mine-counts": {
         "title": { "en": "Work order counters", "fa": "شمارنده‌های دستورکار" },
         "table": "data-grid",
-        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": null },
+        "settings": { "pageSize": 1, "height": 90, "variant": "collapsible", "density": "comfortable" },
         "columns": [
           { "key": "open", "width": 110, "type": "number", "href": "/p/work-orders-mine?status=Open", "header": { "en": "Open", "fa": "باز" } },
           { "key": "inProgress", "type": "number", "href": "/p/work-orders-mine?status=InProgress", "header": { "en": "In progress", "fa": "در حال انجام" } },

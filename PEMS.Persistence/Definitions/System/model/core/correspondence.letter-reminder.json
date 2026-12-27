@@ -114,7 +114,7 @@
               }
             }
           ],
-          "content": [{ "id": "reminders", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }]
+          "content": [{ "id": "reminders", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }]
         },
         "rows": {
           "key": "cartable-reminder-list",

@@ -83,7 +83,7 @@
                 ]
               }
             },
-            { "id": "versions", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport", "density": "compact" } }
+            { "id": "versions", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport" } }
           ]
         },
         "rows": {

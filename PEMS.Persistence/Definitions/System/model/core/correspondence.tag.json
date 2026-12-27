@@ -180,7 +180,7 @@
           ],
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/cartable-tag-edit", "text": { "en": "New tag", "fa": "برچسب جدید" } }] },
-            { "id": "tags", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport", "height": 520 } }
+            { "id": "tags", "list": "data-grid", "settings": { "variant": "minimal", "density": "comfortable", "fit": "viewport", "height": 520 } }
           ]
         },
         "rows": {

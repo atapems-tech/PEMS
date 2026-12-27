@@ -88,7 +88,7 @@
         "parts": {
           "content": [
             { "id": "new", "blocks": [{ "href": "/f/meeting-create", "text": { "en": "Schedule a meeting", "fa": "برگزاری جلسه" } }] },
-            { "id": "meetings", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 520 } }
+            { "id": "meetings", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 25, "height": 520 } }
           ]
         },
         "rows": {

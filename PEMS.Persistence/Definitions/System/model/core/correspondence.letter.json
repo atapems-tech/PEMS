@@ -920,7 +920,7 @@
         "width": 105,
         "buttons": [{ "key": "open", "url": "/p/letter-details?id={id}", "method": null }],
         "buttonsWidth": 100,
-        "args": { "id": "letter-my-referrals", "texts": { "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" } }, "density": null },
+        "args": { "id": "letter-my-referrals", "texts": { "empty": { "en": "No letters have been referred to you", "fa": "نامه‌ای به شما ارجاع نشده است" } }, "density": "comfortable" },
         "parts": { "content": [{ "id": "list", "list": "def:entity-list" }] },
         "rows": {
           "key": "letter-my-referrals",
@@ -1165,7 +1165,7 @@
             "selectRows": { "en": "Select letters to act on them", "fa": "برای انجام عملیات، نامه‌ها را انتخاب کنید" },
             "empty": { "en": "No letters in this folder", "fa": "نامه‌ای در این پوشه وجود ندارد" }
           },
-          "density": null,
+          "density": "comfortable",
           "filtered": [
             "letterType",
             "letterNumber",
@@ -1814,7 +1814,7 @@
       "letter-head-actions": {
         "title": { "fa": "نامه", "en": "Letter" },
         "table": "data-grid",
-        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
+        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": "comfortable" },
         "columns": [],
         "buttons": [
           { "key": "edit", "url": "/f/letter-compose/{id}", "showWhen": "row.canEdit == true", "method": null },

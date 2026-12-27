@@ -172,7 +172,7 @@
                 { "href": "/p/barcode-bulk", "text": { "en": "Generate equipment barcodes in bulk", "fa": "ساخت گروهی بارکد تجهیزات" } }
               ]
             },
-            { "id": "recent", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded", "density": "compact" } }
+            { "id": "recent", "list": "data-grid", "settings": { "pageSize": 25, "height": 520, "variant": "embedded" } }
           ]
         },
         "rows": {
@@ -232,7 +232,7 @@
                 { "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
               ]
             },
-            { "id": "candidates", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 50, "selectable": true } }
+            { "id": "candidates", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50, "selectable": true } }
           ]
         },
         "rows": {

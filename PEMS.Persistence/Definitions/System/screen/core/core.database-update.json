@@ -111,9 +111,7 @@
                 ],
                 "newUrl": "/f/database-update-apply",
                 "newLabel": { "en": "Apply pending updates", "fa": "اعمال به‌روزرسانی‌های در انتظار" },
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
+                "fit": "viewport"
               }
             }
           ]

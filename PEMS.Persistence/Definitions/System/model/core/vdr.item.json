@@ -495,7 +495,7 @@
               "col": { "lg": 6 },
               "card": { "title": { "en": "Top Vendors", "fa": "فروشندگان برتر" } },
               "list": "data-grid",
-              "settings": { "variant": "embedded", "density": "compact", "pageSize": 10, "height": 360 }
+              "settings": { "variant": "embedded", "pageSize": 10, "height": 360 }
             },
             {
               "id": "chart-by-review-category",
@@ -614,7 +614,7 @@
       "vdr-dashboard": {
         "title": { "fa": "شاخص‌های مدارک فروشندگان", "en": "Vendor documents figures" },
         "table": "data-grid",
-        "settings": { "variant": "collapsible", "pageSize": 1, "height": 90, "density": null },
+        "settings": { "variant": "collapsible", "pageSize": 1, "height": 90, "density": "comfortable" },
         "columns": [
           { "key": "total", "type": "number", "header": { "en": "Total", "fa": "جمع" } },
           { "key": "overdue", "type": "number" },
@@ -658,7 +658,7 @@
       "vdr-head": {
         "title": { "en": "Vendor document", "fa": "مدرک فروشنده" },
         "table": "data-grid",
-        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
+        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": "comfortable" },
         "columns": [{ "key": "stage", "width": 160, "sortable": false, "filterable": false, "header": null }],
         "buttons": [
           {
@@ -848,7 +848,7 @@
       "dw-vdr-items": {
         "title": { "en": "Discipline workspace VDR items", "fa": "اقلام VDR فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "settings": { "fit": "viewport", "pageSize": 25 },
         "columns": [
           { "key": "documentNumber", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 200, "href": "/p/vdr-details?id={id}" },
           { "key": "vendor", "width": 240 },

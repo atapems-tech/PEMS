@@ -153,7 +153,7 @@
       "transmittal-head": {
         "title": { "en": "Transmittal", "fa": "ترنسمیتال" },
         "table": "data-grid",
-        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": null },
+        "settings": { "variant": "floating-dock", "pageSize": 1, "height": 110, "density": "comfortable" },
         "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false, "hidden": true }],
         "buttons": [
           {
