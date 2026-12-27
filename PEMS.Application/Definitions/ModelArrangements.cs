@@ -119,7 +119,7 @@ public static class ModelArrangements
             var parts = entry["parts"];
             if (entry["page"] is null && parts is null) { Arrange(entry, "columns", "key", screen); return; }
             var page = new JsonObject { ["layout"] = section + "-page" };
-            if (parts is not null) page["regions"] = Regions(parts.DeepClone());
+            if (parts is not null) page["regions"] = Regions(PartShapes.WholeRegions(parts));
             else (page["template"], page["args"]) = ("entity-list", List(entry));
             screen["page"] = Lines.Over(page, entry["page"] as JsonObject ?? []);
         }
@@ -136,11 +136,7 @@ public static class ModelArrangements
         {
             var columns = Lines.Lines(entry["columns"], n => fields.ListColumn(n, Label(n), entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
-                columns.Add((JsonNode)new JsonObject
-                {
-                    ["key"] = "_actions", ["type"] = "actions", ["width"] = entry["buttonsWidth"]?.DeepClone() ?? 220, ["sortable"] = false, ["filterable"] = false,
-                    ["actions"] = Lines.Lines(buttons, Button, "key"),
-                });
+                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? 220, Lines.Lines(buttons, Button, "key")));
             var args = new JsonObject { ["url"] = "/d/" + model, ["viewsKey"] = model, ["columns"] = columns, ["variant"] = "minimal", ["fit"] = "viewport", ["density"] = "compact" };
             if (entry["new"] is { } label) (args["newUrl"], args["newLabel"]) = (_address + "/new", label.DeepClone());
             return Lines.Over(args, entry["args"] as JsonObject ?? []);

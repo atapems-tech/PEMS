@@ -9,7 +9,7 @@
     "en": "Whether the Services and support module is switched on in this installation. With enabled false every definition whose key starts with \"services-\" or \"services.\" is hidden; nothing is deleted. Its data lives in the 36 models services.x (schema [services]), and its seven workflows are the flows of those models."
   },
   "payload": {
-    "module": { "slug": "services", "enabled": true, "origin": { "kind": "module", "key": "services", "props": ["enabled"] } },
+    "module": { "slug": "services", "enabled": true },
     "contents": {
       "models": [
         "services.accommodation-inspection",
@@ -99,138 +99,63 @@
           ],
           "grants": [
             {
-              "permission": "services.accommodation-inspection.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.accommodation-inspection.write", "roles": ["Services.Manager", "Services.AccommodationOfficer"] },
-            { "permission": "services.accommodation-inspection.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.accommodation-inspection-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.accommodation-inspection-line.write", "roles": ["Services.Manager", "Services.AccommodationOfficer"] },
-            { "permission": "services.accommodation-inspection-line.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.accommodation-item.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.accommodation-item.write", "roles": ["Services.Manager"] },
-            { "permission": "services.accommodation-item.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.cleaning-checklist.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.cleaning-checklist.write", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.cleaning-checklist.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.cleaning-checklist-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.cleaning-checklist-line.write", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.cleaning-checklist-line.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.cleaning-item.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.cleaning-item.write", "roles": ["Services.Manager"] },
-            { "permission": "services.cleaning-item.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.day-labour-request.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
+              "roles": ["Services.Manager"],
+              "permissions": [
+                "services.accommodation-inspection-line.delete",
+                "services.accommodation-inspection.delete",
+                "services.accommodation-item.delete",
+                "services.accommodation-item.write",
+                "services.cleaning-checklist-line.delete",
+                "services.cleaning-checklist.delete",
+                "services.cleaning-item.delete",
+                "services.cleaning-item.write",
+                "services.day-labour-request.approve-services",
+                "services.day-labour-request.delete",
+                "services.day-labour-request.reject-services",
+                "services.flight-request.delete",
+                "services.grounds-log.delete",
+                "services.kitchen-inspection-line.delete",
+                "services.kitchen-inspection.delete",
+                "services.kitchen-item.delete",
+                "services.kitchen-item.write",
+                "services.meal-count-line.delete",
+                "services.meal-count.delete",
+                "services.menu-plan.delete",
+                "services.pantry-checklist-line.delete",
+                "services.pantry-checklist.delete",
+                "services.pantry-item.delete",
+                "services.pantry-item.write",
+                "services.person-group.delete",
+                "services.person-group.write",
+                "services.quota-delivery.delete",
+                "services.settings.delete",
+                "services.settings.write",
+                "services.shuttle-log.delete",
+                "services.sport-activity-plan.approve-plan",
+                "services.sport-activity-plan.delete",
+                "services.sport-activity-plan.reject-plan",
+                "services.staff-criterion.delete",
+                "services.staff-criterion.write",
+                "services.staff-evaluation-line.delete",
+                "services.staff-evaluation.approve",
+                "services.staff-evaluation.delete",
+                "services.staff-evaluation.return-for-review",
+                "services.taxi-request.approve",
+                "services.taxi-request.delete",
+                "services.taxi-request.reject",
+                "services.travel-cost-claim.approve-head",
+                "services.travel-cost-claim.delete",
+                "services.travel-cost-claim.paid",
+                "services.travel-cost-claim.reject-head",
+                "services.vehicle-handover.delete",
+                "services.vehicle-request.approve-head",
+                "services.vehicle-request.delete",
+                "services.vehicle-request.reject-head",
+                "services.work-time.delete",
+                "services.work-time.write"
               ]
             },
             {
-              "permission": "services.day-labour-request.write",
               "roles": [
                 "Services.Manager",
                 "Services.Analyst",
@@ -244,816 +169,110 @@
                 "Services.Security",
                 "Services.SportOfficer",
                 "Services.Requester"
+              ],
+              "permissions": [
+                "services.accommodation-inspection-line.read",
+                "services.accommodation-inspection.read",
+                "services.accommodation-item.read",
+                "services.cleaning-checklist-line.read",
+                "services.cleaning-checklist.read",
+                "services.cleaning-item.read",
+                "services.day-labour-request.read",
+                "services.day-labour-request.write",
+                "services.day-labour-worker.create",
+                "services.day-labour-worker.read",
+                "services.flight-request.read",
+                "services.general-dashboard.read",
+                "services.grounds-log.read",
+                "services.kitchen-inspection-line.read",
+                "services.kitchen-inspection.read",
+                "services.kitchen-item.read",
+                "services.meal-count-line.read",
+                "services.meal-count.read",
+                "services.menu-plan.read",
+                "services.pantry-checklist-line.read",
+                "services.pantry-checklist.read",
+                "services.pantry-item.read",
+                "services.person-group.read",
+                "services.quota-delivery-line.edit",
+                "services.quota-delivery-line.read",
+                "services.quota-delivery.read",
+                "services.report.read",
+                "services.settings.read",
+                "services.shuttle-log.read",
+                "services.sport-activity-plan.read",
+                "services.sport-dashboard.read",
+                "services.sport-registration.create",
+                "services.sport-registration.read",
+                "services.staff-criterion.read",
+                "services.staff-evaluation-line.read",
+                "services.staff-evaluation.read",
+                "services.taxi-leg.delete",
+                "services.taxi-leg.read",
+                "services.taxi-leg.write",
+                "services.taxi-request.read",
+                "services.taxi-request.write",
+                "services.travel-cost-claim.read",
+                "services.travel-cost-claim.write",
+                "services.travel-cost-line.delete",
+                "services.travel-cost-line.read",
+                "services.travel-cost-line.write",
+                "services.travel-dashboard.read",
+                "services.vehicle-handover.read",
+                "services.vehicle-request.read",
+                "services.vehicle-request.write",
+                "services.work-time.read"
               ]
             },
-            { "permission": "services.day-labour-request.delete", "roles": ["Services.Manager"] },
             {
-              "permission": "services.day-labour-worker.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
+              "roles": ["Services.Manager", "Services.AccommodationOfficer"],
+              "permissions": [
+                "services.accommodation-inspection-line.write",
+                "services.accommodation-inspection.write",
+                "services.quota-delivery-line.create",
+                "services.quota-delivery-line.delete",
+                "services.quota-delivery.write"
               ]
             },
             {
-              "permission": "services.day-labour-worker.create",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
+              "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"],
+              "permissions": [
+                "services.cleaning-checklist-line.write",
+                "services.cleaning-checklist.write",
+                "services.day-labour-worker.delete",
+                "services.day-labour-worker.edit",
+                "services.grounds-log.write",
+                "services.pantry-checklist-line.write",
+                "services.pantry-checklist.write",
+                "services.staff-evaluation-line.write",
+                "services.staff-evaluation.write"
               ]
             },
-            { "permission": "services.day-labour-worker.edit", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.day-labour-worker.delete", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            {
-              "permission": "services.flight-request.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
+            { "roles": ["Services.Security"], "permissions": ["services.day-labour-request.approve-entry", "services.day-labour-request.refuse-entry"] },
+            { "roles": ["Services.GeneralServicesOfficer"], "permissions": ["services.day-labour-request.close", "services.staff-evaluation.submit-scores"] },
             { "permission": "services.flight-request.write", "roles": ["Services.Manager", "Services.TravelOfficer"] },
-            { "permission": "services.flight-request.delete", "roles": ["Services.Manager"] },
             {
-              "permission": "services.grounds-log.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
+              "roles": ["Services.Manager", "Services.CateringSupervisor", "Services.NutritionOfficer"],
+              "permissions": [
+                "services.kitchen-inspection-line.write",
+                "services.kitchen-inspection.write",
+                "services.meal-count-line.write",
+                "services.meal-count.write",
+                "services.menu-plan.write"
               ]
             },
-            { "permission": "services.grounds-log.write", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.grounds-log.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.kitchen-inspection.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.kitchen-inspection.write", "roles": ["Services.Manager", "Services.CateringSupervisor", "Services.NutritionOfficer"] },
-            { "permission": "services.kitchen-inspection.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.kitchen-inspection-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.kitchen-inspection-line.write", "roles": ["Services.Manager", "Services.CateringSupervisor", "Services.NutritionOfficer"] },
-            { "permission": "services.kitchen-inspection-line.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.kitchen-item.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.kitchen-item.write", "roles": ["Services.Manager"] },
-            { "permission": "services.kitchen-item.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.meal-count.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.meal-count.write", "roles": ["Services.Manager", "Services.CateringSupervisor", "Services.NutritionOfficer"] },
-            { "permission": "services.meal-count.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.meal-count-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.meal-count-line.write", "roles": ["Services.Manager", "Services.CateringSupervisor", "Services.NutritionOfficer"] },
-            { "permission": "services.meal-count-line.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.menu-plan.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.menu-plan.write", "roles": ["Services.Manager", "Services.CateringSupervisor", "Services.NutritionOfficer"] },
-            { "permission": "services.menu-plan.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.pantry-checklist.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.pantry-checklist.write", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.pantry-checklist.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.pantry-checklist-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.pantry-checklist-line.write", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.pantry-checklist-line.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.pantry-item.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.pantry-item.write", "roles": ["Services.Manager"] },
-            { "permission": "services.pantry-item.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.person-group.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.person-group.write", "roles": ["Services.Manager"] },
-            { "permission": "services.person-group.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.quota-delivery.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.quota-delivery.write", "roles": ["Services.Manager", "Services.AccommodationOfficer"] },
-            { "permission": "services.quota-delivery.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.quota-delivery-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.quota-delivery-line.create", "roles": ["Services.Manager", "Services.AccommodationOfficer"] },
-            {
-              "permission": "services.quota-delivery-line.edit",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.quota-delivery-line.delete", "roles": ["Services.Manager", "Services.AccommodationOfficer"] },
-            {
-              "permission": "services.settings.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.settings.write", "roles": ["Services.Manager"] },
-            { "permission": "services.settings.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.shuttle-log.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.shuttle-log.write", "roles": ["Services.Manager", "Services.VehicleOfficer"] },
-            { "permission": "services.shuttle-log.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.sport-activity-plan.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.sport-activity-plan.write", "roles": ["Services.Manager", "Services.SportOfficer"] },
-            { "permission": "services.sport-activity-plan.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.sport-registration.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.sport-registration.create",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.sport-registration.edit", "roles": ["Services.Manager", "Services.SportOfficer"] },
-            { "permission": "services.sport-registration.delete", "roles": ["Services.Manager", "Services.SportOfficer"] },
-            {
-              "permission": "services.staff-criterion.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.staff-criterion.write", "roles": ["Services.Manager"] },
-            { "permission": "services.staff-criterion.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.staff-evaluation.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.staff-evaluation.write", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.staff-evaluation.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.staff-evaluation-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.staff-evaluation-line.write", "roles": ["Services.Manager", "Services.GeneralServicesOfficer", "Services.GroundsOfficer"] },
-            { "permission": "services.staff-evaluation-line.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.taxi-leg.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.taxi-leg.write",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.taxi-leg.delete",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.taxi-request.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.taxi-request.write",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.taxi-request.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.travel-cost-claim.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.travel-cost-claim.write",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.travel-cost-claim.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.travel-cost-line.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.travel-cost-line.write",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.travel-cost-line.delete",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.vehicle-handover.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.vehicle-handover.write", "roles": ["Services.Manager", "Services.VehicleOfficer"] },
-            { "permission": "services.vehicle-handover.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.vehicle-request.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.vehicle-request.write",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.vehicle-request.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.work-time.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.work-time.write", "roles": ["Services.Manager"] },
-            { "permission": "services.work-time.delete", "roles": ["Services.Manager"] },
-            {
-              "permission": "services.general-dashboard.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.travel-dashboard.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.sport-dashboard.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            {
-              "permission": "services.report.read",
-              "roles": [
-                "Services.Manager",
-                "Services.Analyst",
-                "Services.VehicleOfficer",
-                "Services.TravelOfficer",
-                "Services.CateringSupervisor",
-                "Services.NutritionOfficer",
-                "Services.AccommodationOfficer",
-                "Services.GeneralServicesOfficer",
-                "Services.GroundsOfficer",
-                "Services.Security",
-                "Services.SportOfficer",
-                "Services.Requester"
-              ]
-            },
-            { "permission": "services.taxi-request.approve", "roles": ["Services.Manager"] },
-            { "permission": "services.taxi-request.reject", "roles": ["Services.Manager"] },
-            { "permission": "services.travel-cost-claim.check", "roles": ["Services.TravelOfficer"] },
-            { "permission": "services.travel-cost-claim.reject-check", "roles": ["Services.TravelOfficer"] },
-            { "permission": "services.travel-cost-claim.approve-head", "roles": ["Services.Manager"] },
-            { "permission": "services.travel-cost-claim.reject-head", "roles": ["Services.Manager"] },
-            { "permission": "services.travel-cost-claim.paid", "roles": ["Services.Manager"] },
-            { "permission": "services.vehicle-request.approve-head", "roles": ["Services.Manager"] },
-            { "permission": "services.vehicle-request.reject-head", "roles": ["Services.Manager"] },
-            { "permission": "services.vehicle-request.allocated", "roles": ["Services.Manager", "Services.VehicleOfficer"] },
-            { "permission": "services.vehicle-request.not-feasible", "roles": ["Services.VehicleOfficer"] },
-            { "permission": "services.vehicle-request.returned", "roles": ["Services.VehicleOfficer"] },
             { "permission": "services.quota-delivery.delivered", "roles": ["Services.AccommodationOfficer"] },
-            { "permission": "services.day-labour-request.approve-services", "roles": ["Services.Manager"] },
-            { "permission": "services.day-labour-request.reject-services", "roles": ["Services.Manager"] },
-            { "permission": "services.day-labour-request.approve-entry", "roles": ["Services.Security"] },
-            { "permission": "services.day-labour-request.refuse-entry", "roles": ["Services.Security"] },
-            { "permission": "services.day-labour-request.close", "roles": ["Services.GeneralServicesOfficer"] },
-            { "permission": "services.sport-activity-plan.approve-plan", "roles": ["Services.Manager"] },
-            { "permission": "services.sport-activity-plan.reject-plan", "roles": ["Services.Manager"] },
-            { "permission": "services.sport-activity-plan.done", "roles": ["Services.Manager", "Services.SportOfficer"] },
+            {
+              "roles": ["Services.Manager", "Services.VehicleOfficer"],
+              "permissions": ["services.shuttle-log.write", "services.vehicle-handover.write", "services.vehicle-request.allocated"]
+            },
             { "permission": "services.sport-activity-plan.cancel", "roles": ["Services.SportOfficer"] },
-            { "permission": "services.staff-evaluation.submit-scores", "roles": ["Services.GeneralServicesOfficer"] },
-            { "permission": "services.staff-evaluation.approve", "roles": ["Services.Manager"] },
-            { "permission": "services.staff-evaluation.return-for-review", "roles": ["Services.Manager"] }
+            {
+              "roles": ["Services.Manager", "Services.SportOfficer"],
+              "permissions": ["services.sport-activity-plan.done", "services.sport-activity-plan.write", "services.sport-registration.delete", "services.sport-registration.edit"]
+            },
+            { "roles": ["Services.TravelOfficer"], "permissions": ["services.travel-cost-claim.check", "services.travel-cost-claim.reject-check"] },
+            { "roles": ["Services.VehicleOfficer"], "permissions": ["services.vehicle-request.not-feasible", "services.vehicle-request.returned"] }
           ],
           "replaces": [
             {

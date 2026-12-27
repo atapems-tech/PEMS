@@ -23,7 +23,6 @@
       { "slug": "source", "type": "lookup", "title": { "fa": "وظیفه‌ی مبدأ", "en": "Source task" }, "target": "tasks.item", "required": true },
       {
         "slug": "link-type",
-        "type": "text",
         "title": { "fa": "نوع پیوند", "en": "Link type" },
         "maxLength": 20,
         "required": true,

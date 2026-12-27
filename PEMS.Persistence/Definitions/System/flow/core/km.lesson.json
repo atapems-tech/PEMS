@@ -9,7 +9,7 @@
     "en": "Completeness check within 5 working days, anonymous expert review, publication and follow-up actions."
   },
   "payload": {
-    "flow": { "slug": "approval", "model": "lesson", "origin": { "kind": "workflow", "key": "km.lesson", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "lesson" },
     "statuses": [
       {
         "slug": "completeness-check",

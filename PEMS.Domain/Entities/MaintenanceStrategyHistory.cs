@@ -9,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class MaintenanceStrategyHistory
 {
-    [Key]
     public int MaintenanceStrategyHistoryId { get; set; }
 
     public int MaintenanceStrategyId { get; set; }

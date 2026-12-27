@@ -16,21 +16,20 @@
       "legacy": {
         "recordType": "erm-audit-check",
         "columns": { "auditId": "audit", "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa" }
-      },
-      "origin": { "kind": "model", "key": "erm.audit-check", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": { "in": "erm", "order": 22, "key": "erm-audit-check-link" },
     "fields": [
       { "slug": "audit", "type": "lookup", "target": "erm.audit", "title": { "fa": "ممیزی", "en": "Audit" }, "required": true },
       { "slug": "sort-order", "type": "number", "min": 0 },
-      { "slug": "area", "type": "text", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 100, "twin": "area-fa" },
-      { "slug": "area-fa", "type": "text", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 100 },
-      { "slug": "question", "type": "text", "title": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" }, "maxLength": 500, "required": true, "twin": "question-fa" },
-      { "slug": "question-fa", "type": "text", "title": { "fa": "پرسش (فارسی)", "en": "Question (Persian)" }, "maxLength": 500, "required": true },
-      { "slug": "guide", "type": "text", "title": { "fa": "راهنمای امتیاز (انگلیسی)", "en": "Scoring guide (English)" }, "maxLength": 300, "twin": "guide-fa" },
-      { "slug": "guide-fa", "type": "text", "title": { "fa": "راهنمای امتیاز (فارسی)", "en": "Scoring guide (Persian)" }, "maxLength": 300 },
+      { "slug": "area", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 100, "twin": "area-fa" },
+      { "slug": "area-fa", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 100 },
+      { "slug": "question", "title": { "fa": "پرسش (انگلیسی)", "en": "Question (English)" }, "maxLength": 500, "required": true, "twin": "question-fa" },
+      { "slug": "question-fa", "title": { "fa": "پرسش (فارسی)", "en": "Question (Persian)" }, "maxLength": 500, "required": true },
+      { "slug": "guide", "title": { "fa": "راهنمای امتیاز (انگلیسی)", "en": "Scoring guide (English)" }, "maxLength": 300, "twin": "guide-fa" },
+      { "slug": "guide-fa", "title": { "fa": "راهنمای امتیاز (فارسی)", "en": "Scoring guide (Persian)" }, "maxLength": 300 },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز (۰ تا ۴)", "en": "Score (0-4)" }, "min": 0, "max": 4 },
-      { "slug": "evidence", "type": "text", "multiline": true, "title": { "fa": "شواهد و یادداشت", "en": "Evidence and notes" } }
+      { "slug": "evidence", "multiline": true, "title": { "fa": "شواهد و یادداشت", "en": "Evidence and notes" } }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" },
@@ -38,8 +37,7 @@
     },
     "list": {
       "erm-audit-check": {
-        "columns": ["auditCode", { "key": "sortOrder", "header": null }, { "key": "area", "width": 280 }, "question", "score"],
-        "width": 140,
+        "columns": ["auditCode", { "key": "sortOrder" }, { "key": "area", "width": 280 }, "question", "score"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: ردیف‌های چک‌لیست ممیزی", "en": "New: Audit checklist rows" },
         "rows": {

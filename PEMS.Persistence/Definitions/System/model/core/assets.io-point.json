@@ -18,15 +18,15 @@
     },
     "fields": [
       { "slug": "instrument", "type": "lookup", "title": { "en": "Instrument", "fa": "ابزار دقیق" }, "target": "assets.instrument", "required": true },
-      { "slug": "tag-number", "type": "text", "required": true },
-      { "slug": "io-type", "type": "text", "title": { "en": "IO type", "fa": "نوع IO" } },
-      { "slug": "channel", "type": "text", "title": { "en": "Channel", "fa": "کانال" } },
-      { "slug": "address", "type": "text", "title": { "en": "Address", "fa": "آدرس" } },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
-      { "slug": "plc-name", "type": "text", "title": { "en": "PLC", "fa": "PLC" }, "multiline": true },
-      { "slug": "rack", "type": "text", "title": { "en": "Rack", "fa": "رک" }, "multiline": true },
-      { "slug": "signal-type", "type": "text", "title": { "en": "Signal type", "fa": "نوع سیگنال" }, "multiline": true },
-      { "slug": "slot", "type": "text", "title": { "en": "Slot", "fa": "اسلات" }, "multiline": true }
+      { "slug": "tag-number", "required": true },
+      { "slug": "io-type", "title": { "en": "IO type", "fa": "نوع IO" } },
+      { "slug": "channel", "title": { "en": "Channel", "fa": "کانال" } },
+      { "slug": "address", "title": { "en": "Address", "fa": "آدرس" } },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" } },
+      { "slug": "plc-name", "title": { "en": "PLC", "fa": "PLC" }, "multiline": true },
+      { "slug": "rack", "title": { "en": "Rack", "fa": "رک" }, "multiline": true },
+      { "slug": "signal-type", "title": { "en": "Signal type", "fa": "نوع سیگنال" }, "multiline": true },
+      { "slug": "slot", "title": { "en": "Slot", "fa": "اسلات" }, "multiline": true }
     ],
     "access": { "everyone": ["read", "create"], "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"] },
     "list": {
@@ -34,7 +34,7 @@
         "title": { "en": "IO points", "fa": "نقاط IO" },
         "table": "def:related-table",
         "columns": [
-          { "key": "tagNumber", "width": 130, "header": null },
+          { "key": "tagNumber", "width": 130 },
           "iOType",
           { "key": "signalType", "header": { "en": "Signal", "fa": "سیگنال" } },
           { "key": "pLCName", "width": 110 },

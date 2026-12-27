@@ -19,10 +19,10 @@
       }
     },
     "fields": [
-      { "slug": "material-code", "type": "text", "title": { "en": "Code", "fa": "کد" } },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
-      { "slug": "long-description", "type": "text", "title": { "en": "Long description", "fa": "شرح کامل" } },
-      { "slug": "manufacturer-part-number", "type": "text", "title": { "en": "Manufacturer part number", "fa": "شماره‌ی سازنده" } },
+      { "slug": "material-code", "title": { "en": "Code", "fa": "کد" } },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" } },
+      { "slug": "long-description", "title": { "en": "Long description", "fa": "شرح کامل" } },
+      { "slug": "manufacturer-part-number", "title": { "en": "Manufacturer part number", "fa": "شماره‌ی سازنده" } },
       { "slug": "uom", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
       { "slug": "is-stock-item", "type": "bool", "title": { "en": "Stock item", "fa": "کالای انباری" } }
     ],

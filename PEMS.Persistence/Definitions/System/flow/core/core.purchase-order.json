@@ -9,11 +9,7 @@
     "fa": "پیش‌نویس، ارسال‌شده، تأییدشده، صادرشده. ارسال ردیف‌ها را کنترل و جمع و مسیر را ذخیره می‌کند؛ نقش مسیر تأیید یا برگشت می‌دهد، خریدار سفارشِ بدون مسیر معتبر را پس می‌گیرد؛ سفارش تأییدشده صادر می‌شود."
   },
   "payload": {
-    "flow": {
-      "slug": "purchase-order",
-      "model": "purchase-order",
-      "origin": { "kind": "workflow", "key": "core.purchase-order", "props": ["slug", "model", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "purchase-order", "model": "purchase-order" },
     "statuses": [
       { "slug": "draft", "title": { "en": "Draft", "fa": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "en": "Submitted", "fa": "Submitted" } },

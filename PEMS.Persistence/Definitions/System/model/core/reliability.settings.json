@@ -58,23 +58,21 @@
         "default": 7
       },
       {
+        "precision": 9,
         "slug": "weibull-early-below",
         "type": "decimal",
         "title": { "fa": "خرابی زودرس وقتی β کمتر از", "en": "Early-life failures when beta is below" },
         "required": true,
-        "precision": 9,
-        "scale": 2,
         "min": 0.1,
         "max": 10,
         "default": 0.9
       },
       {
+        "precision": 9,
         "slug": "weibull-wear-above",
         "type": "decimal",
         "title": { "fa": "فرسودگی وقتی β بیشتر از", "en": "Wear-out when beta is above" },
         "required": true,
-        "precision": 9,
-        "scale": 2,
         "min": 0.1,
         "max": 10,
         "default": 1.1
@@ -89,12 +87,12 @@
         "default": 90
       },
       {
+        "precision": 9,
+        "scale": 1,
         "slug": "trend-change-percent",
         "type": "decimal",
         "title": { "fa": "تغییری که روند شمرده می‌شود (درصد)", "en": "Change that counts as a trend (percent)" },
         "required": true,
-        "precision": 9,
-        "scale": 1,
         "min": 0,
         "max": 100,
         "default": 10
@@ -127,12 +125,12 @@
         "default": 3
       },
       {
+        "precision": 9,
+        "scale": 1,
         "slug": "downtime-hours-high",
         "type": "decimal",
         "title": { "fa": "توقف زیاد در بازه از (ساعت)", "en": "High downtime in the window from (hours)" },
         "required": true,
-        "precision": 9,
-        "scale": 1,
         "min": 0,
         "max": 100000,
         "default": 24

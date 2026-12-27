@@ -20,9 +20,9 @@
       }
     },
     "fields": [
-      { "slug": "module", "type": "text" },
-      { "slug": "subject", "type": "text" },
-      { "slug": "context", "type": "text", "title": { "en": "Context", "fa": "زمینه" } },
+      { "slug": "module" },
+      { "slug": "subject" },
+      { "slug": "context", "title": { "en": "Context", "fa": "زمینه" } },
       { "slug": "live-since", "type": "datetime", "title": { "en": "Live since", "fa": "فعال از" } }
     ],
     "access": {

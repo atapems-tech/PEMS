@@ -8,10 +8,8 @@ namespace PEMS.Web.Definitions;
 /// holds, how many problems) and <c>notice</c>. Filters: <c>ref</c>, and <c>done</c> = <c>published</c> after a publish, which gives the notice with the page its users see. Parameters:
 /// <c>problemsUrl</c>, <c>olderUrl</c> (templates with <c>{ref}</c>, <c>{module}</c>, <c>{model}</c>) and <c>page</c> (the reference of the model whose page the users see).
 /// </summary>
-public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : StudioProvider(scopes)
+public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "definition-state")
 {
-    public override string Key => "definition-state";
-
     protected override async Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request, CancellationToken ct)
     {
         var row = new JsonObject { ["title"] = view.TextOf(DefinitionEditorPayload.Parse(view.Served.Row.TitleJson)) ?? view.Served.Row.Key, ["marks"] = Marks(view, request) };

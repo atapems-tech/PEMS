@@ -9,7 +9,7 @@
     "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "intake", "origin": { "kind": "page", "key": "intake" } },
+    "screen": { "module": "core", "slug": "intake" },
     "menu": {
       "in": "admin.sub.ai",
       "order": 10,
@@ -24,38 +24,27 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": { "id": "intake-filters", "resetUrl": "/p/intake", "fields": [{ "name": "stage", "kind": "select", "value": "{{params.stage}}" }] },
-              "bindings": { "filterOptions": [{ "field": "stage", "source": "/d/ai.file.intake-stage.options", "valueField": "value" }] }
+              "filters": [{ "name": "stage", "kind": "select", "source": "/d/ai.file.intake-stage.options" }],
+              "inputId": "intake-filters",
+              "resetUrl": "/p/intake"
             },
             {
               "id": "queue",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "queue",
-                "url": "/d/intake-queue?f.stage={{params.stage|url}}",
-                "idField": "attachmentId",
-                "columns": [
-                  { "field": "fileName", "width": 300 },
-                  { "key": "project", "width": 180 },
-                  { "key": "aiStatusText", "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" }, "width": 140 },
-                  { "field": "stageText", "width": 200 },
-                  { "key": "routedModuleText", "header": { "en": "Routed to", "fa": "مسیریابی به" }, "width": 130 },
-                  { "field": "confidence", "width": 110 },
-                  { "key": "predictedCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 160 },
-                  { "key": "suggestedModuleText", "header": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "width": 150 },
-                  { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150, "type": "date" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}", "method": "get" }]
-                  }
-                ]
-              }
+              "grid": "/d/intake-queue?f.stage={{params.stage|url}}",
+              "settings": { "pageSize": 25, "height": 560 },
+              "idField": "attachmentId",
+              "columns": [
+                { "field": "fileName", "width": 300 },
+                { "key": "project", "width": 180 },
+                { "key": "aiStatusText", "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
+                { "field": "stageText", "width": 200 },
+                { "key": "routedModuleText", "header": { "en": "Routed to", "fa": "مسیریابی به" }, "width": 130 },
+                { "field": "confidence", "width": 110 },
+                { "key": "predictedCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 160 },
+                { "key": "suggestedModuleText", "header": { "en": "Suggested module", "fa": "ماژول پیشنهادی" }, "width": 150 },
+                { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150, "type": "date" },
+                { "width": 120, "actions": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}" }] }
+              ]
             }
           ]
         },
@@ -66,7 +55,6 @@
     "sources": {
       "intake-queue": {
         "title": { "en": "AI intake queue", "fa": "صف دریافت هوشمند" },
-        "provider": "rows-pipeline",
         "source": "intake-queue-read",
         "args": { "stage": "param:stage?" },
         "stages": [{ "sort": ["-uploadDate"] }]

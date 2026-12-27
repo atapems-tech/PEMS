@@ -36,7 +36,7 @@
       }
     },
     "fields": [
-      { "slug": "request-key", "type": "text", "title": { "fa": "کلید درخواست", "en": "Request key" }, "maxLength": 64 },
+      { "slug": "request-key", "title": { "fa": "کلید درخواست", "en": "Request key" }, "maxLength": 64 },
       {
         "slug": "requested-by",
         "type": "lookup",
@@ -47,8 +47,8 @@
       },
       { "slug": "started-at", "type": "datetime", "title": { "fa": "شروع", "en": "Started" } },
       { "slug": "completed-at", "type": "datetime", "title": { "fa": "پایان", "en": "Completed" } },
-      { "slug": "status", "type": "text", "maxLength": 20, "default": "Started" },
-      { "slug": "failure-message", "type": "text", "title": { "fa": "علت شکست", "en": "Failure" }, "maxLength": 500 },
+      { "slug": "status", "maxLength": 20, "default": "Started" },
+      { "slug": "failure-message", "title": { "fa": "علت شکست", "en": "Failure" }, "maxLength": 500 },
       { "slug": "calculator-version", "type": "number", "title": { "fa": "نسخه‌ی محاسبه", "en": "Calculation version" }, "default": 0 },
       { "slug": "results-evaluated", "type": "number", "title": { "fa": "بررسی‌شده", "en": "Evaluated" }, "default": 0 },
       { "slug": "created", "type": "number", "title": { "fa": "جدید", "en": "New" }, "default": 0 },
@@ -58,7 +58,7 @@
       { "slug": "auto-reopened", "type": "number", "title": { "fa": "بازشده‌ی خودکار", "en": "Reopened by the run" }, "default": 0 },
       { "slug": "not-definitive", "type": "number", "title": { "fa": "غیرقطعی", "en": "Not definitive" }, "default": 0 },
       { "slug": "not-comparable", "type": "number", "title": { "fa": "بدون انبار", "en": "Without a warehouse" }, "default": 0 },
-      { "slug": "not-definitive-summary", "type": "text", "title": { "fa": "یادداشت‌ها", "en": "Notes" }, "maxLength": 4000 }
+      { "slug": "not-definitive-summary", "title": { "fa": "یادداشت‌ها", "en": "Notes" }, "maxLength": 4000 }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],

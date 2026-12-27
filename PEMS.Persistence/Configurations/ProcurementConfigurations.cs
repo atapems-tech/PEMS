@@ -1,5 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -9,99 +8,65 @@ namespace PEMS.Persistence.Configurations;
 /// طبق استاندارد جدید (Volume V): یک کلاس به‌ازای هر Entity، همه در یک فایل چون به‌شدت
 /// به‌هم مرتبط‌اند.
 /// </summary>
-public class MaterialRequisitionConfiguration : IEntityTypeConfiguration<MaterialRequisition>
+public sealed class MaterialRequisitionConfiguration() : Mapping<MaterialRequisition>(builder =>
 {
-    public void Configure(EntityTypeBuilder<MaterialRequisition> builder)
-    {
-        // طبق ممیزی مستقل فاز ۶B Wave A (P1): یکتایی MRNumber قبلاً فقط سطح Application بود
-        // (AnyAsync قبل از Insert) که در برابر Race Condition امن نیست - همون الگوی
-        // WorkOrderAssignmentConfiguration.WorkOrderNumber. طول ستون توسط Convention پیش‌فرض
-        // SQL Server برای ستون‌های ایندکس‌شده (nvarchar(450)) تعیین می‌شود.
-        builder.HasIndex(x => x.MRNumber).IsUnique();
+    // طبق ممیزی مستقل فاز ۶B Wave A (P1): یکتایی MRNumber قبلاً فقط سطح Application بود
+    // (AnyAsync قبل از Insert) که در برابر Race Condition امن نیست - همون الگوی
+    // WorkOrderAssignmentConfiguration.WorkOrderNumber. طول ستون توسط Convention پیش‌فرض
+    // SQL Server برای ستون‌های ایندکس‌شده (nvarchar(450)) تعیین می‌شود.
+    builder.HasIndex(x => x.MRNumber).IsUnique();
 
-        builder.Restrict(x => x.Project, x => x.Discipline, x => x.ResponsibleEngineer, x => x.RelatedDocument);
+    builder.Restrict(x => x.Project, x => x.Discipline, x => x.ResponsibleEngineer, x => x.RelatedDocument);
 
-        builder.HasOne(x => x.ProcurementPackage)
-            .WithMany(x => x.MaterialRequisitions)
-            .HasForeignKey(x => x.ProcurementPackageId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.RowOf(x => x.ProcurementPackage, x => x.MaterialRequisitions);
+});
 
 /// <summary>SCRUM-428: optional links of an MR item to the registered part it was resolved to (never cascades).</summary>
-public class MaterialRequisitionItemConfiguration : IEntityTypeConfiguration<MaterialRequisitionItem>
+public sealed class MaterialRequisitionItemConfiguration() : Mapping<MaterialRequisitionItem>(builder =>
 {
-    public void Configure(EntityTypeBuilder<MaterialRequisitionItem> builder)
-    {
-        builder.Ignore(x => x.IsCatalogued);
+    builder.Ignore(x => x.IsCatalogued);
 
-        builder.Restrict(x => x.MaterialItem, x => x.PartCatalogueRequest);
+    builder.Restrict(x => x.MaterialItem, x => x.PartCatalogueRequest);
 
-        // SCRUM-471: origin link to the pre-procurement item
-        builder.Restrict(x => x.ProcurementDemand);
-    }
-}
+    // SCRUM-471: origin link to the pre-procurement item
+    builder.Restrict(x => x.ProcurementDemand);
+});
 
-public class MaterialRequisitionQuotationConfiguration : IEntityTypeConfiguration<MaterialRequisitionQuotation>
+public sealed class MaterialRequisitionQuotationConfiguration() : Mapping<MaterialRequisitionQuotation>(builder =>
 {
-    public void Configure(EntityTypeBuilder<MaterialRequisitionQuotation> builder)
-    {
-        builder.HasOne(x => x.MR)
-            .WithMany(x => x.Quotations)
-            .HasForeignKey(x => x.MRId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.MR, x => x.Quotations);
 
-        builder.HasOne(x => x.ProcurementPackage)
-            .WithMany(x => x.Quotations)
-            .HasForeignKey(x => x.ProcurementPackageId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.RowOf(x => x.ProcurementPackage, x => x.Quotations);
 
-        builder.Property(x => x.QuotedAmount)
-            .HasPrecision(18, 2);
-    }
-}
+    builder.Property(x => x.QuotedAmount)
+        .HasPrecision(18, 2);
+});
 
-public class ProcurementPackageConfiguration : IEntityTypeConfiguration<ProcurementPackage>
+public sealed class ProcurementPackageConfiguration() : Mapping<ProcurementPackage>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ProcurementPackage> builder)
-    {
-        builder.Restrict(x => x.Project, x => x.Discipline);
-    }
-}
+    builder.Restrict(x => x.Project, x => x.Discipline);
+});
 
-public class ProcurementApprovalConfiguration : IEntityTypeConfiguration<ProcurementApproval>
+public sealed class ProcurementApprovalConfiguration() : Mapping<ProcurementApproval>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ProcurementApproval> builder)
-    {
-        builder.HasOne(x => x.ProcurementPackage)
-            .WithMany(x => x.Approvals)
-            .HasForeignKey(x => x.ProcurementPackageId)
-            .OnDelete(DeleteBehavior.Cascade);
-    }
-}
+    builder.PartOf(x => x.ProcurementPackage, x => x.Approvals);
+});
 
 /// <summary>SCRUM-471: pre-procurement items. One live item per source (filtered unique index): no double raising, even under concurrency.</summary>
-public class ProcurementDemandConfiguration : IEntityTypeConfiguration<ProcurementDemand>
+public sealed class ProcurementDemandConfiguration() : Mapping<ProcurementDemand>(builder =>
 {
-    public void Configure(EntityTypeBuilder<ProcurementDemand> builder)
-    {
-        builder.ToTable("ProcurementDemands");
-        builder.HasKey(x => x.ProcurementDemandId);
+    builder.Length(40, x => x.SourceType);
+    builder.Length(20, x => x.Status);
+    builder.Length(500, x => x.Description);
+    builder.Stored("decimal(18,3)", x => x.Quantity);
+    builder.Length(1000, x => x.DecisionReason);
+    builder.Length(256, x => x.RaisedByUserName, x => x.DecidedByUserName);
 
-        builder.Property(x => x.SourceType).HasMaxLength(40).IsRequired();
-        builder.Property(x => x.Status).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.Description).HasMaxLength(500).IsRequired();
-        builder.Property(x => x.Quantity).HasColumnType("decimal(18,3)");
-        builder.Property(x => x.DecisionReason).HasMaxLength(1000);
-        builder.Property(x => x.RaisedByUserName).HasMaxLength(256);
-        builder.Property(x => x.DecidedByUserName).HasMaxLength(256);
+    builder.HasIndex(x => new { x.SourceType, x.SourceId }).IsUnique()
+        .HasFilter("[Status] IN ('Open','Converted','Accepted')")
+        .HasDatabaseName("UX_ProcurementDemands_LiveSource");
+    builder.HasIndex(x => x.Status);
+    builder.HasIndex(x => new { x.MaterialItemId, x.WarehouseId });
 
-        builder.HasIndex(x => new { x.SourceType, x.SourceId }).IsUnique()
-            .HasFilter("[Status] IN ('Open','Converted','Accepted')")
-            .HasDatabaseName("UX_ProcurementDemands_LiveSource");
-        builder.HasIndex(x => x.Status);
-        builder.HasIndex(x => new { x.MaterialItemId, x.WarehouseId });
-
-        builder.Restrict(x => x.MaterialItem, x => x.Uom, x => x.Warehouse, x => x.MaterialRequisition);
-    }
-}
+    builder.Restrict(x => x.MaterialItem, x => x.Uom, x => x.Warehouse, x => x.MaterialRequisition);
+});

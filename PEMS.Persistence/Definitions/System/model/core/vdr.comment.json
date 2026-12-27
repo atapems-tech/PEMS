@@ -50,13 +50,12 @@
     "fields": [
       { "slug": "vdr-item", "type": "lookup", "title": { "fa": "مدرک", "en": "Document" }, "target": "vdr.item", "required": true },
       { "slug": "submission", "type": "lookup", "title": { "fa": "ویرایش", "en": "Revision" }, "target": "vdr.submission" },
-      { "slug": "comment-no", "type": "text", "title": { "fa": "شماره", "en": "No" }, "maxLength": 30, "numbering": "C-{seq:3}", "numberingScope": ["vdr-item"] },
-      { "slug": "sheet", "type": "text", "title": { "fa": "شیت", "en": "Sheet" }, "maxLength": 100 },
-      { "slug": "zone", "type": "text", "title": { "fa": "زون", "en": "Zone" }, "maxLength": 100 },
-      { "slug": "reference", "type": "text", "maxLength": 200 },
+      { "slug": "comment-no", "title": { "fa": "شماره", "en": "No" }, "maxLength": 30, "numbering": "C-{seq:3}", "numberingScope": ["vdr-item"] },
+      { "slug": "sheet", "title": { "fa": "شیت", "en": "Sheet" }, "maxLength": 100 },
+      { "slug": "zone", "title": { "fa": "زون", "en": "Zone" }, "maxLength": 100 },
+      { "slug": "reference", "maxLength": 200 },
       {
         "slug": "comment-category",
-        "type": "text",
         "title": { "fa": "دسته", "en": "Category" },
         "maxLength": 50,
         "choices": [
@@ -72,7 +71,6 @@
       },
       {
         "slug": "comment-severity",
-        "type": "text",
         "title": { "fa": "شدت", "en": "Severity" },
         "maxLength": 50,
         "choices": [
@@ -82,13 +80,12 @@
           { "slug": "critical", "value": "Critical", "title": { "fa": "بحرانی", "en": "Critical" } }
         ]
       },
-      { "slug": "required-action", "type": "text", "title": { "fa": "اقدام لازم", "en": "Required action" }, "maxLength": 1000 },
+      { "slug": "required-action", "title": { "fa": "اقدام لازم", "en": "Required action" }, "maxLength": 1000 },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "مهلت", "en": "Due" } },
-      { "slug": "comment-text", "type": "text", "required": true, "maxLength": 4000 },
-      { "slug": "raised-by", "type": "text", "title": { "fa": "مطرح‌کننده", "en": "Raised by" }, "maxLength": 200 },
+      { "slug": "comment-text", "required": true, "maxLength": 4000 },
+      { "slug": "raised-by", "title": { "fa": "مطرح‌کننده", "en": "Raised by" }, "maxLength": 200 },
       {
         "slug": "action-status",
-        "type": "text",
         "title": { "fa": "وضعیت اقدام", "en": "Action status" },
         "maxLength": 50,
         "choices": [
@@ -107,7 +104,7 @@
         "targetLabel": "FileName",
         "labelWith": "model"
       },
-      { "slug": "response-text", "type": "text", "maxLength": 4000 },
+      { "slug": "response-text", "maxLength": 4000 },
       {
         "slug": "response-date",
         "type": "datetime",
@@ -122,7 +119,7 @@
         "targetLabel": "FileName",
         "labelWith": "model"
       },
-      { "slug": "closed-by", "type": "text", "title": { "fa": "بسته‌کننده", "en": "Closed by" }, "maxLength": 200 },
+      { "slug": "closed-by", "title": { "fa": "بسته‌کننده", "en": "Closed by" }, "maxLength": 200 },
       {
         "slug": "closed-date",
         "type": "datetime",

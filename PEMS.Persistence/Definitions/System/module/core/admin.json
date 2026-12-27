@@ -9,7 +9,7 @@
     "en": "The system module that defines the system itself: modules, models, screens, workflows, versions, change sets and the schema ledger. Its tables are made in schema [admin]."
   },
   "payload": {
-    "module": { "slug": "admin", "enabled": true, "order": 0, "origin": { "kind": "module", "key": "admin", "props": ["enabled", "order", "settings"] } },
+    "module": { "slug": "admin", "enabled": true, "order": 0 },
     "permissions": {
       "admin-defaults": {
         "version": 1,

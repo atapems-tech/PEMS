@@ -635,3 +635,13 @@ Stages, people, steps, rights and hours of the 30 converted approvals are the sa
 | ND11 | Improvement | The reason why a document was found stood in English on the Persian interface | It is shown in the language of the reader | AI search |
 | ND12 | Improvement | The relationship column, the note "probable" of a requisition, the reason of a suggested link and the note of a link found by AI stood in one language only | They are shown in the language of the reader | Relationship explorer, equipment passport, bulk confirmation of links |
 | ND13 | Improvement | A new choice of a number field (the quarter of a measurement, the importance of a critical item) could not be saved from the designer | The option dialog asks for the number a record keeps; after publishing that number is fixed | Designer: choices of a field |
+
+## Shorter definitions (SCRUM-1438, 1443, 1444, 1445, 1446)
+
+| ID | Kind | Before | Now | Where |
+|---|---|---|---|---|
+| NS1 | Improvement | A customer who renamed a screen or a model had to rename its page too when both had the same title | The page follows the new name; a page with a title of its own keeps it | Pages of a renamed screen or model |
+| NS2 | Improvement | A list column of a stored definition without a heading, whose key is a standard name (status, date, notes and others), showed the key | It shows the standard text in the language of the reader | Lists changed in the database |
+| NS3 | Improvement | A customer who changed a default of a component (for example the rows on a page) saw it only on pages that left the value out, and most product pages wrote it | Product pages follow the changed default too | Lists, forms and other components with a changed default |
+| NS4 | Improvement | A stored data source that is no JSON object stopped the page with an error | The page says that it was not found | Data sources changed in the database |
+| NS5 | Improvement | A flow changed in the database stopped the start of a new version that also changed that flow | The change stays, and the new version of the product is kept beside it | Product update |

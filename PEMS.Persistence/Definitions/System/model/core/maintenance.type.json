@@ -19,10 +19,10 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
-      { "slug": "name-fa", "type": "text", "maxLength": 150 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "code", "maxLength": 30, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true },
+      { "slug": "name-fa", "maxLength": 150 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "display-order", "type": "number", "default": 0 }
     ],
@@ -37,12 +37,7 @@
         "title": { "en": "Maintenance types", "fa": "انواع نگهداری" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
-          { "key": "nameFa", "width": 300 },
-          { "key": "isActive", "width": 80 }
-        ],
+        "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, { "key": "nameFa", "width": 300 }, { "key": "isActive", "width": 80 }],
         "buttons": [
           {
             "key": "toggle",

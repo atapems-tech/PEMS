@@ -22,14 +22,13 @@
     },
     "fields": [
       { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
-      { "slug": "file-name", "type": "text", "title": { "fa": "نام فایل", "en": "File name" }, "maxLength": 260, "required": true },
-      { "slug": "storage-key", "type": "text", "title": { "fa": "نشانی فایل", "en": "Stored file" }, "maxLength": 300, "required": true },
-      { "slug": "content-type", "type": "text", "title": { "fa": "نوع فایل", "en": "Content type" }, "maxLength": 150 },
+      { "slug": "file-name", "title": { "fa": "نام فایل", "en": "File name" }, "maxLength": 260, "required": true },
+      { "slug": "storage-key", "title": { "fa": "نشانی فایل", "en": "Stored file" }, "maxLength": 300, "required": true },
+      { "slug": "content-type", "title": { "fa": "نوع فایل", "en": "Content type" }, "maxLength": 150 },
       { "slug": "file-size", "type": "number", "title": { "fa": "حجم", "en": "Size" }, "default": 0 },
-      { "slug": "file-hash", "type": "text", "title": { "fa": "اثر انگشت فایل", "en": "File hash" }, "maxLength": 100 },
+      { "slug": "file-hash", "title": { "fa": "اثر انگشت فایل", "en": "File hash" }, "maxLength": 100 },
       {
         "slug": "kind",
-        "type": "text",
         "choices": [
           { "slug": "document", "value": "Document" },
           { "slug": "datasheet", "value": "Datasheet" },
@@ -73,13 +72,12 @@
           { "key": "kind", "width": 120 },
           { "key": "fileSize", "header": { "en": "Size", "fa": "اندازه" }, "width": 100 },
           { "key": "uploadedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
-          { "key": "uploadedDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 140, "type": "date" }
+          { "key": "uploadedDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" }
         ],
         "buttons": [
           { "key": "download", "label": { "en": "Download", "fa": "دریافت" }, "url": "/a/pc-request-attachment?key={storageKey}&fileName={fileName}" },
           {
             "key": "remove",
-            "label": { "en": "Remove", "fa": "حذف" },
             "url": "/a/pc-request-remove-attachment",
             "method": "post",
             "confirm": { "en": "Remove this attachment?", "fa": "این پیوست حذف شود؟" },
@@ -87,7 +85,7 @@
           }
         ],
         "buttonsWidth": 140,
-        "args": { "id": "attachments", "idField": "id", "texts": { "empty": { "en": "No attachments.", "fa": "پیوستی وجود ندارد." } } },
+        "args": { "id": "attachments", "texts": { "empty": { "en": "No attachments.", "fa": "پیوستی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
           "fields": ["file-name", "kind", "file-size", "created-at", "storage-key", { "name": "uploaded-by", "hidden": true }],

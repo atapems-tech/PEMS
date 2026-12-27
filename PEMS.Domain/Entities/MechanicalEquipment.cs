@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class MechanicalEquipment
 {
-    [Key]
     public int MechanicalEquipmentId { get; set; }
 
     // ارتباط با تجهیز اصلی

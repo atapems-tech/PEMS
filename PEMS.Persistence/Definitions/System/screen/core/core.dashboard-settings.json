@@ -6,7 +6,7 @@
   "title": { "en": "Customize dashboard", "fa": "سفارشی‌سازی داشبورد" },
   "description": { "en": "Choose which widgets appear on your dashboard, their order and size (page definition)", "fa": "انتخاب ابزارک‌ها، ترتیب و اندازه آن‌ها (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "dashboard-settings", "origin": { "kind": "page", "key": "dashboard-settings" } },
+    "screen": { "module": "core", "slug": "dashboard-settings" },
     "pages": {
       "dashboard-settings": {
         "parts": {
@@ -14,8 +14,8 @@
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/f/dashboard-widget", "text": { "en": "Change a widget", "fa": "تغییر یک ابزارک" } },
-                { "type": "link", "href": "/", "text": { "en": "Back to dashboard", "fa": "بازگشت به داشبورد" } }
+                { "href": "/f/dashboard-widget", "text": { "en": "Change a widget", "fa": "تغییر یک ابزارک" } },
+                { "href": "/", "text": { "en": "Back to dashboard", "fa": "بازگشت به داشبورد" } }
               ]
             },
             {
@@ -26,19 +26,16 @@
             },
             {
               "id": "layout",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 460, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "dashboard-layout",
-                "url": "/d/dashboard-layout-grid",
-                "idField": "widgetKey",
-                "columns": [
-                  { "key": "name", "header": { "en": "Widget", "fa": "ابزارک" }, "width": 320 },
-                  { "key": "visible", "header": { "en": "Shown", "fa": "نمایش" }, "width": 100 },
-                  { "field": "displayOrder", "width": 100, "type": "number" },
-                  { "field": "size", "width": 120 }
-                ]
-              }
+              "grid": "/d/dashboard-layout-grid",
+              "inputId": "dashboard-layout",
+              "settings": { "pageSize": 50, "height": 460 },
+              "idField": "widgetKey",
+              "columns": [
+                { "key": "name", "header": { "en": "Widget", "fa": "ابزارک" }, "width": 320 },
+                { "key": "visible", "header": { "en": "Shown", "fa": "نمایش" }, "width": 100 },
+                { "field": "displayOrder", "width": 100, "type": "number" },
+                { "field": "size", "width": 120 }
+              ]
             }
           ]
         },
@@ -145,7 +142,6 @@
       "dashboard-layout-grid": {
         "title": { "en": "Dashboard widgets", "fa": "ابزارک‌های داشبورد" },
         "description": { "en": "The widgets as the signed-in user arranged them, else as they start", "fa": "ابزارک‌ها به ترتیبی که کاربر چیده، وگرنه ترتیب آغازین" },
-        "provider": "rows-pipeline",
         "source": "dashboard-widgets",
         "stages": [
           {

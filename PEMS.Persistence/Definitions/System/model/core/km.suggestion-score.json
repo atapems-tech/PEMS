@@ -10,8 +10,7 @@
       "module": "km",
       "slug": "suggestion-score",
       "titleField": "comment",
-      "legacy": { "recordType": "km-suggestion-score", "columns": { "suggestionId": "suggestion", "criterionId": "criterion" } },
-      "origin": { "kind": "model", "key": "km.suggestion-score", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "rules"] }
+      "legacy": { "recordType": "km-suggestion-score", "columns": { "suggestionId": "suggestion", "criterionId": "criterion" } }
     },
     "fields": [
       { "slug": "suggestion", "type": "lookup", "title": { "fa": "پیشنهاد", "en": "Suggestion" }, "required": true, "target": "km.suggestion" },
@@ -24,7 +23,7 @@
         "min": 0,
         "max": 32
       },
-      { "slug": "comment", "type": "text", "maxLength": 500 }
+      { "slug": "comment", "maxLength": 500 }
     ],
     "rules": {
       "validation": [

@@ -9,7 +9,7 @@
     "en": "Planned, index of contents submitted, final issued, delivered (the final issue, or the soft copy once the hard copy has shipped)."
   },
   "payload": {
-    "flow": { "slug": "mdb", "model": "mdb", "origin": { "kind": "workflow", "key": "documents.mdb", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "mdb", "model": "mdb" },
     "statuses": [
       { "slug": "planned", "title": { "fa": "برنامه‌ریزی‌شده", "en": "Planned" }, "initial": true },
       { "slug": "index-submitted", "title": { "fa": "فهرست محتوا ارسال شد", "en": "Index submitted" } },

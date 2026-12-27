@@ -89,7 +89,7 @@ public sealed partial class DefinitionService
         }
 
         // SCRUM-1316: a container is customized per member: the product upgrades every member the customer did not change and keeps the ones they did
-        var keep = def.IsCustomized && (def.PublishedVersion is not { } served || _kinds[def.Kind].Runs(def.Key, served.PayloadJson));   // SCRUM-1399
+        var keep = def.IsCustomized && (def.PublishedVersion is not { } served || Runs(def, served.PayloadJson));
         var members = keep ? MembersOf(def, shipped, canonical) : null;
         var next = AddVersion(def, canonical, ShippedSummary + " (upgrade)", now, actor, shipped?.DefinitionVersionId);
         (next.TitleJson, next.DescriptionJson) = (item.TitleJson, item.DescriptionJson);
@@ -102,6 +102,9 @@ public sealed partial class DefinitionService
         done.Kinds.Add(item.Kind);
         done.Upgraded++;
     }
+
+    /// <summary>SCRUM-1399: false for a stored document of a shape no engine runs any more. A container without a kind of its own (a flow) always runs: an update merges it part by part.</summary>
+    private bool Runs(Definition def, string payloadJson) => !_kinds.TryGetValue(def.Kind, out var kind) || kind.Runs(def.Key, payloadJson);
 
     /// <summary>The new version is what the product ships and what is served.</summary>
     private async Task PublishShippedAsync(Definition def, DefinitionVersion version, string actor, CancellationToken ct, bool envelopeAlreadyTouched = false)

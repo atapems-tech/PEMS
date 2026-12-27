@@ -24,15 +24,14 @@
           "dueOn": "due-on",
           "actionState": "action-state"
         }
-      },
-      "origin": { "kind": "model", "key": "erm.action", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique", "reminders"] }
+      }
     },
     "menu": { "in": "erm", "order": 9, "key": "erm-action-link" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "ACT-{jyyyy}-{seq:4}" },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "ACT-{jyyyy}-{seq:4}" },
       { "slug": "entry", "type": "lookup", "target": "erm.entry", "title": { "fa": "ریسک", "en": "Risk" }, "required": true },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
-      { "slug": "description-fa", "type": "text", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
+      { "slug": "description", "title": { "fa": "شرح (انگلیسی)", "en": "Description (English)" }, "maxLength": 500, "twin": "description-fa" },
+      { "slug": "description-fa", "title": { "fa": "شرح (فارسی)", "en": "Description (Persian)" }, "maxLength": 500 },
       { "slug": "unit", "type": "lookup", "target": "erm.unit", "title": { "fa": "واحد مسئول", "en": "Responsible unit" } },
       { "slug": "doer", "type": "user", "title": { "fa": "انجام‌دهنده", "en": "Doer" } },
       { "slug": "follow-up-owner", "type": "user", "title": { "fa": "مسئول پیگیری", "en": "Follow-up owner" } },
@@ -49,8 +48,7 @@
     },
     "list": {
       "erm-action": {
-        "columns": [{ "key": "code", "header": null }, "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
-        "width": 140,
+        "columns": [{ "key": "code" }, "entryCode", { "key": "description", "width": 280 }, "doer", "dueOn", "progress", "actionState"],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
         "rows": {
@@ -124,26 +122,23 @@
       "erm-actions-by-state": {
         "title": { "fa": "اقدام‌های تیمار به تفکیک وضعیت", "en": "Treatment actions by state" },
         "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "action-state",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "is-active": true },
         "as": { "actionState": "action-state" }
       },
       "erm-actions-by-unit": {
-        "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
-        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
-        "groupBy": "unit",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "is-active": true },
+        "title": { "fa": "اقدام‌های تیمار به تفکیک واحد", "en": "Treatment actions by unit" },
+        "description": { "fa": "شمارش‌ها برای داشبورد ریسک سازمانی.", "en": "Counts for the enterprise risk dashboard." },
+        "groupBy": "unit",
         "lookups": { "unitName": "unit.title" },
         "as": { "unitId": "unit" }
       },
       "erm-total-actions-open": {
         "title": { "fa": "اقدام‌های تیمار در جریان", "en": "Treatment actions in progress" },
         "description": { "fa": "یک جمع برای داشبورد ریسک سازمانی.", "en": "A total for the enterprise risk dashboard." },
-        "provider": "record-aggregate",
         "groupBy": "action-state",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "action-state": "IN_PROGRESS", "is-active": true },

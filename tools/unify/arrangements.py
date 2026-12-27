@@ -17,6 +17,7 @@ from collections import Counter
 
 import convert as cv
 import model_sections as ms
+import part_shapes
 import readable
 
 PURPOSES = ["list", "form", "detail"]
@@ -82,7 +83,7 @@ def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
             return arrange(e, "columns", "key", screen), actions
         page = {"layout": section + "-page"}
         if "parts" in e:
-            page["regions"] = ms.shown_parts(e["parts"], lambda fields: [ms.line(f, x.detail, "key") for f in fields])
+            page["regions"] = ms.shown_parts(part_shapes.whole_regions(e["parts"]), lambda fields: [ms.line(f, x.detail, "key") for f in fields])
         else:
             page |= {"template": "entity-list", "args": list_of(x, e)}
         screen["page"] = ms.over(page, e.get("page") or {})
@@ -96,8 +97,7 @@ def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
 def list_of(x: Lines, e: dict) -> dict:
     columns = [ms.line(c, lambda n: x.column(n, e.get("width")), "key") for c in e["columns"]]
     if "buttons" in e:
-        columns.append({"key": "_actions", "type": "actions", "width": e.get("buttonsWidth", 220), "sortable": False, "filterable": False,
-                        "actions": [ms.line(b, x.button, "key") for b in e["buttons"]]})
+        columns.append({**ms.BUTTONS_COLUMN, "width": e.get("buttonsWidth", 220), "actions": [ms.line(b, x.button, "key") for b in e["buttons"]]})
     args = {"url": "/d/" + x.model, "viewsKey": x.model, "columns": columns, **LIST}
     if "new" in e:
         args |= {"newUrl": x.address + "/new", "newLabel": e["new"]}
@@ -303,7 +303,7 @@ def served(containers: dict[str, dict]) -> dict[tuple[str, str], dict]:
         app = doc.get("appKey", "core")
         if doc["kind"] == "screen":
             head = doc["payload"]["screen"]
-            if (head.get("origin") or {}).get("kind") != "screen":
+            if cv.origin_of(doc).get("kind") != "screen":
                 continue
             add("screen", doc["key"], {**{k: doc[k] for k in ("version", "title", "description") if k in doc}, "payload": {k: v for k, v in head.items() if k not in DOCUMENT}}, app)
             for key, member in (doc["payload"].get("actions") or {}).items():
@@ -315,7 +315,8 @@ def served(containers: dict[str, dict]) -> dict[tuple[str, str], dict]:
 
 
 def compare(ref: str) -> int:
-    before, now = served(readable.load(ref)), served(readable.load())
+    from spare import lean   # it reads this module
+    before, now = lean(served(readable.load(ref))), lean(served(readable.load()))
     differ = [at for at in sorted({*before, *now}) if not ms.same(before.get(at), now.get(at))]
     for at in differ:
         print("DIFFERENT", *at, "" if at in before and at in now else "(new)" if at in now else "(gone)")

@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace PEMS.Domain.Entities;
 
 /// <summary>
@@ -8,7 +6,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class TableExtractionRow
 {
-    [Key]
     public int TableExtractionRowId { get; set; }
 
     public int TableExtractionBatchId { get; set; }

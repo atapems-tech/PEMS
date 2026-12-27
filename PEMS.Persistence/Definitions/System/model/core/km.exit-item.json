@@ -10,8 +10,7 @@
       "module": "km",
       "slug": "exit-item",
       "titleField": "confirmed-by",
-      "legacy": { "recordType": "km-exit-item", "columns": { "keyEmployeeId": "key-employee", "checkId": "check", "confirmedBy": "confirmed-by", "confirmedOn": "confirmed-on" } },
-      "origin": { "kind": "model", "key": "km.exit-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "km-exit-item", "columns": { "keyEmployeeId": "key-employee", "checkId": "check", "confirmedBy": "confirmed-by", "confirmedOn": "confirmed-on" } }
     },
     "fields": [
       { "slug": "key-employee", "type": "lookup", "title": { "fa": "کارمند کلیدی", "en": "Key employee" }, "required": true, "target": "km.key-employee" },

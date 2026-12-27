@@ -125,6 +125,19 @@
             { "name": "WorkOrder.CorrectActuals", "title": { "en": "Correct actuals before the final approval", "fa": "اصلاح داده‌های واقعی پیش از تصویب نهایی" } }
           ],
           "grants": [
+            { "roles": ["MNT.Manager"], "permissions": ["WorkOrder.Approve", "WorkOrder.CancelExecution", "WorkOrder.Reopen"] },
+            { "roles": ["MNT.DisciplineHead"], "permissions": ["WorkOrder.Assign", "WorkOrder.CorrectActuals", "WorkOrder.Hold"] },
+            { "roles": ["MNT.Manager", "MNT.PlanningHead"], "permissions": ["WorkOrder.CancelPreIssue", "WorkOrder.Reject"] },
+            { "permission": "WorkOrder.Create", "roles": ["MNT.PlanningHead", "MNT.PlanningExpert", "MNT.DisciplineHead"] },
+            { "permission": "WorkOrder.Edit", "roles": ["MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert", "MaintenanceEngineer"] },
+            { "roles": ["MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert"], "permissions": ["WorkOrder.Execute", "WorkOrder.Start"] },
+            {
+              "permission": "WorkOrder.FinalApprove",
+              "roles": ["MNT.Manager", "MNT.DisciplineHead", "OPS.IssueAuthority", "EngineeringSupervisor", "EngineeringManager"]
+            },
+            { "permission": "WorkOrder.Issue", "roles": ["OPS.IssueAuthority"] },
+            { "roles": ["MNT.PlanningHead", "MNT.PlanningExpert"], "permissions": ["WorkOrder.Plan", "WorkOrder.Prepare"] },
+            { "permission": "WorkOrder.Verify", "roles": ["MNT.DisciplineHead", "MNT.SeniorExpert", "OPS.IssueAuthority", "DisciplineEngineer"] },
             {
               "permission": "WorkOrder.View",
               "roles": [
@@ -141,27 +154,7 @@
                 "MaintenanceEngineer",
                 "Viewer"
               ]
-            },
-            { "permission": "WorkOrder.Create", "roles": ["MNT.PlanningHead", "MNT.PlanningExpert", "MNT.DisciplineHead"] },
-            { "permission": "WorkOrder.Edit", "roles": ["MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert", "MaintenanceEngineer"] },
-            { "permission": "WorkOrder.Approve", "roles": ["MNT.Manager"] },
-            { "permission": "WorkOrder.Plan", "roles": ["MNT.PlanningHead", "MNT.PlanningExpert"] },
-            { "permission": "WorkOrder.Prepare", "roles": ["MNT.PlanningHead", "MNT.PlanningExpert"] },
-            { "permission": "WorkOrder.Assign", "roles": ["MNT.DisciplineHead"] },
-            { "permission": "WorkOrder.Issue", "roles": ["OPS.IssueAuthority"] },
-            { "permission": "WorkOrder.Start", "roles": ["MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert"] },
-            { "permission": "WorkOrder.Execute", "roles": ["MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert"] },
-            { "permission": "WorkOrder.Hold", "roles": ["MNT.DisciplineHead"] },
-            { "permission": "WorkOrder.Verify", "roles": ["MNT.DisciplineHead", "MNT.SeniorExpert", "OPS.IssueAuthority", "DisciplineEngineer"] },
-            {
-              "permission": "WorkOrder.FinalApprove",
-              "roles": ["MNT.Manager", "MNT.DisciplineHead", "OPS.IssueAuthority", "EngineeringSupervisor", "EngineeringManager"]
-            },
-            { "permission": "WorkOrder.Reject", "roles": ["MNT.Manager", "MNT.PlanningHead"] },
-            { "permission": "WorkOrder.CancelPreIssue", "roles": ["MNT.Manager", "MNT.PlanningHead"] },
-            { "permission": "WorkOrder.CancelExecution", "roles": ["MNT.Manager"] },
-            { "permission": "WorkOrder.Reopen", "roles": ["MNT.Manager"] },
-            { "permission": "WorkOrder.CorrectActuals", "roles": ["MNT.DisciplineHead"] }
+            }
           ],
           "matrix": [
             { "role": "MNT.Manager", "module": "WorkOrder", "approve": true },

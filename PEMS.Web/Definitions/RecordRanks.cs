@@ -113,7 +113,7 @@ public static class RecordRanks
                 {
                     var name = EntityJson.Str(list[i]);
                     if (name is null || !fields.Contains(name)) errors.UnknownField($"{at}/scope/{i}", "A scope entry is a field of the model.");
-                    else if (scope.Contains(name)) errors.Add(new($"{at}/scope/{i}", "duplicate", "Def_Err_Duplicate", "A scope field is named once."));
+                    else if (scope.Contains(name)) errors.Duplicate($"{at}/scope/{i}", "A scope field is named once.");
                     else scope.Add(name);
                 }
         }

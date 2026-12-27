@@ -38,7 +38,7 @@ public sealed class StagedImportStageAction(IServiceScopeFactory scopes, IUpload
             || await StagedImportGate.MayAsync(scope.ServiceProvider, target, p, StagedImportGate.Stage, invocation.Roles, ct);
     }
 
-    protected override void Check(JsonObject parameters, List<DefinitionFieldError> errors)
+    protected override void CheckGiven(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         RecordFields.CheckKey(parameters, errors);
         if (string.IsNullOrWhiteSpace(Str(parameters["mappingVersion"]))) errors.Required("/mappingVersion", "mappingVersion is required (e.g. npc-rev-08-v1).");

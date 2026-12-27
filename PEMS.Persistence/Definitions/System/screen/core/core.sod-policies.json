@@ -6,7 +6,7 @@
   "title": { "en": "Separation of duties", "fa": "تفکیک وظایف" },
   "description": { "en": "Separation of duties list (page definition)", "fa": "فهرست تفکیک وظایف (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "sod-policies", "origin": { "kind": "page", "key": "sod-policies" } },
+    "screen": { "module": "core", "slug": "sod-policies" },
     "pages": {
       "sod-policies": {
         "buttons": ["toggle"],
@@ -22,26 +22,7 @@
           "idField": "soDPolicyId",
           "newUrl": "/f/sod-policies-create",
           "newLabel": { "en": "New separation policy", "fa": "سیاست تفکیک وظایف جدید" },
-          "texts": {
-            "search": { "en": "Search", "fa": "جستجو" },
-            "columns": { "en": "Columns", "fa": "ستون‌ها" },
-            "density": { "en": "Density", "fa": "تراکم" },
-            "compact": { "en": "Compact", "fa": "فشرده" },
-            "comfortable": { "en": "Comfortable", "fa": "راحت" },
-            "export": { "en": "Export", "fa": "خروجی" },
-            "views": { "en": "Views", "fa": "نماها" },
-            "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-            "viewName": { "en": "View name", "fa": "نام نما" },
-            "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-            "empty": { "en": "No SoD policies configured", "fa": "هیچ سیاست تفکیک وظایفی تنظیم نشده است" },
-            "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-            "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-            "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-            "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-            "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-            "filter": { "en": "Filter", "fa": "فیلتر" },
-            "delete": { "en": "Delete", "fa": "حذف" }
-          }
+          "texts": { "empty": { "en": "No SoD policies configured", "fa": "هیچ سیاست تفکیک وظایفی تنظیم نشده است" } }
         },
         "parts": {
           "header": [
@@ -49,7 +30,6 @@
               "id": "sod-policies-intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "A user who does the first action on a record cannot also do the second on the same record.",

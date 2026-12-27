@@ -19,8 +19,8 @@
       }
     },
     "fields": [
-      { "slug": "module", "type": "text", "multiline": true, "required": true },
-      { "slug": "document-type", "type": "text", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true },
+      { "slug": "module", "multiline": true, "required": true },
+      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع سند" }, "multiline": true },
       {
         "slug": "storage-provider",
         "type": "lookup",
@@ -28,7 +28,7 @@
         "target": "core.storage-provider",
         "required": true
       },
-      { "slug": "relative-root-path", "type": "text", "title": { "en": "Relative root", "fa": "مسیر نسبی" }, "multiline": true },
+      { "slug": "relative-root-path", "title": { "en": "Relative root", "fa": "مسیر نسبی" }, "multiline": true },
       { "slug": "is-enabled", "type": "bool" },
       { "slug": "is-default", "type": "bool" },
       { "slug": "priority", "type": "number" }

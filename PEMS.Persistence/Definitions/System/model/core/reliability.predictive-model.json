@@ -19,11 +19,11 @@
       }
     },
     "fields": [
-      { "slug": "target-name", "type": "text", "required": true },
-      { "slug": "algorithm", "type": "text", "title": { "en": "Algorithm", "fa": "الگوریتم" } },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      { "slug": "training-data-status", "type": "text", "title": { "en": "Training data", "fa": "داده‌ی آموزش" } },
-      { "slug": "validation-status", "type": "text", "title": { "en": "Validation", "fa": "اعتبارسنجی" } }
+      { "slug": "target-name", "required": true },
+      { "slug": "algorithm", "title": { "en": "Algorithm", "fa": "الگوریتم" } },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "training-data-status", "title": { "en": "Training data", "fa": "داده‌ی آموزش" } },
+      { "slug": "validation-status", "title": { "en": "Validation", "fa": "اعتبارسنجی" } }
     ],
     "access": {
       "everyone": ["read"],
@@ -40,53 +40,45 @@
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
               ]
             },
             {
               "id": "readiness",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 130, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "readiness",
-                "url": "/d/rel-predictive-readiness",
-                "idField": "engineStatus",
-                "columns": [
-                  { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" }, "width": 140 },
-                  { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160 },
-                  { "key": "modelCount", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 90, "type": "number" },
-                  { "key": "validatedModelCount", "header": { "en": "Validated", "fa": "اعتبارسنجی‌شده" }, "width": 130, "type": "number" },
-                  { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" },
-                  { "key": "reason", "width": 300 }
-                ]
-              }
+              "grid": "/d/rel-predictive-readiness",
+              "settings": { "pageSize": 5, "height": 130 },
+              "idField": "engineStatus",
+              "columns": [
+                { "key": "engineStatus", "header": { "en": "Engine", "fa": "موتور" } },
+                { "key": "productionModelStatus", "header": { "en": "Production model", "fa": "مدل تولید" }, "width": 160 },
+                { "key": "modelCount", "header": { "en": "Models", "fa": "مدل‌ها" }, "width": 90, "type": "number" },
+                { "key": "validatedModelCount", "header": { "en": "Validated", "fa": "اعتبارسنجی‌شده" }, "width": 130, "type": "number" },
+                { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" },
+                { "key": "reason", "width": 300 }
+              ]
             },
             {
               "id": "models",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 320, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "models",
-                "url": "/d/rel-predictive-models",
-                "idField": "predictiveMaintenanceModelId",
-                "columns": [
-                  { "key": "predictiveMaintenanceModelId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
-                  { "field": "targetName", "width": 160 },
-                  { "field": "algorithm", "width": 140 },
-                  { "key": "description", "width": 260 },
-                  { "key": "trainingDataStatus", "header": { "en": "Training data", "fa": "داده آموزش" }, "width": 140 },
-                  { "field": "validationStatus", "width": 130 },
-                  { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" }
-                ]
-              }
+              "grid": "/d/rel-predictive-models",
+              "settings": { "pageSize": 25, "height": 320 },
+              "idField": "predictiveMaintenanceModelId",
+              "columns": [
+                { "key": "predictiveMaintenanceModelId", "header": { "en": "Id", "fa": "شناسه" }, "width": 70, "type": "number" },
+                { "field": "targetName", "width": 160 },
+                "algorithm",
+                { "key": "description", "width": 260 },
+                { "key": "trainingDataStatus", "header": { "en": "Training data", "fa": "داده آموزش" } },
+                { "field": "validationStatus", "width": 130 },
+                { "key": "resultCount", "header": { "en": "Results", "fa": "نتایج" }, "width": 90, "type": "number" }
+              ]
             }
           ]
         },
@@ -111,13 +103,11 @@
     "sources": {
       "predictive-model-total": {
         "title": { "en": "Number of predictive models", "fa": "شمار مدل‌های پیش‌بینانه" },
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "measures": [{ "name": "modelCount", "fn": "count" }, { "name": "validatedModelCount", "fn": "count", "where": { "validation-status": "VALIDATED" } }]
       },
       "predictive-result-total": {
         "title": { "en": "Number of predictive results", "fa": "شمار نتیجه‌های پیش‌بینانه" },
-        "provider": "record-aggregate",
         "recordType": "reliability.predictive-result",
         "where": { "is-active": true },
         "measures": [{ "name": "resultCount", "fn": "count" }]
@@ -125,7 +115,6 @@
       "rel-predictive-readiness": {
         "title": { "en": "Readiness of predictive maintenance", "fa": "آمادگی نگهداری پیش‌بینانه" },
         "permission": "Reliability.View",
-        "provider": "rows-pipeline",
         "source": "predictive-model-total",
         "stages": [
           { "join": { "source": "predictive-result-total", "columns": { "resultCount": "resultCount" }, "default": 0 } },

@@ -1,11 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PEMS.Domain.Common;
+﻿using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
 public class MaintenanceSpareUsage : BaseEntity
 {
-    [Key]
     public int MaintenanceSpareUsageId { get; set; }
 
     // دستور کار مرتبط

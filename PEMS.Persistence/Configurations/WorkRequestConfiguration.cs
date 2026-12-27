@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -11,10 +10,7 @@ namespace PEMS.Persistence.Configurations;
 /// "" می‌گیرند نه "Manual" (همان قرارداد NodeKind در MaintenanceWorkforceConfigurations).
 /// سایر رفتار/روابط WorkRequest دست‌نخورده و بر پایه‌ی Convention باقی می‌ماند.
 /// </summary>
-public class WorkRequestConfiguration : IEntityTypeConfiguration<WorkRequest>
+public sealed class WorkRequestConfiguration() : Mapping<WorkRequest>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkRequest> builder)
-    {
-        builder.Property(x => x.SourceType).HasMaxLength(30).IsRequired().HasDefaultValue("Manual");
-    }
-}
+    builder.Property(x => x.SourceType).HasMaxLength(30).IsRequired().HasDefaultValue("Manual");
+});

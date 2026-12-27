@@ -2,15 +2,8 @@
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// ==============================================================================
-/// هر موجودیتی که باید توی Global Search Framework قابل‌جستجو باشه، این اینترفیس رو
-/// پیاده‌سازی می‌کنه و در DI ثبت می‌شه (AddScoped&lt;ISearchableEntityProvider, XProvider&gt;).
-/// خودِ Registry (IGlobalSearchService) نیازی به دونستن جزئیات هیچ موجودیتی نداره - فقط از
-/// روی EntityType، Provider مناسب رو از DI پیدا می‌کنه. یعنی طبق خواسته‌ی اصلی: "در آینده
-/// اگر موجودیت جدیدی اضافه شد، فقط با ثبت آن در این سرویس، جستجوی هوشمند خودکار در دسترس".
-/// ==============================================================================
-/// </summary>
+/// <summary>An entity the global search can find: implement this and register it (AddScoped&lt;ISearchableEntityProvider, XProvider&gt;). IGlobalSearchService finds the provider by its EntityType
+/// and knows nothing else about the entity.</summary>
 public interface ISearchableEntityProvider
 {
     // شناسه‌ی یکتای نوع موجودیت - همونی که Frontend توی data-search-type="..." می‌فرسته

@@ -23,12 +23,12 @@
       { "slug": "strategy", "type": "lookup", "title": { "fa": "استراتژی نگهداری", "en": "Maintenance strategy" }, "target": "maintenance.strategy", "required": true },
       { "slug": "assignment", "type": "lookup", "title": { "fa": "تخصیص", "en": "Assignment" }, "target": "maintenance.strategy-assignment" },
       { "slug": "version-number", "type": "number", "title": { "fa": "نسخه", "en": "Version" }, "default": 1 },
-      { "slug": "action", "type": "text", "required": true, "maxLength": 30 },
-      { "slug": "from-status", "type": "text" },
-      { "slug": "to-status", "type": "text", "maxLength": 20 },
-      { "slug": "changes-summary", "type": "text", "title": { "fa": "خلاصه", "en": "Summary" }, "multiline": true },
-      { "slug": "comment", "type": "text", "maxLength": 1000, "multiline": true },
-      { "slug": "actor-name", "type": "text", "title": { "fa": "چه کسی", "en": "Who" }, "default": "$user", "maxLength": 200 },
+      { "slug": "action", "required": true, "maxLength": 30 },
+      { "slug": "from-status" },
+      { "slug": "to-status", "maxLength": 20 },
+      { "slug": "changes-summary", "title": { "fa": "خلاصه", "en": "Summary" }, "multiline": true },
+      { "slug": "comment", "maxLength": 1000, "multiline": true },
+      { "slug": "actor-name", "title": { "fa": "چه کسی", "en": "Who" }, "default": "$user", "maxLength": 200 },
       { "slug": "timestamp", "type": "datetime", "title": { "fa": "زمان", "en": "When" }, "default": "$now" },
       {
         "slug": "actor-employee",
@@ -60,7 +60,7 @@
           { "key": "comment", "width": 240 }
         ],
         "width": 160,
-        "args": { "id": "strategy-history", "idField": "id", "title": null },
+        "args": { "id": "strategy-history", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["timestamp", "actor-name", "action", "from-status", "to-status", "changes-summary", "comment", { "name": "strategy", "hidden": true }],

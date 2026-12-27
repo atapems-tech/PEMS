@@ -14,11 +14,8 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1398: the writes of a table no model writes (the roles, whose audit rows hold the values of the row): <c>entity.create</c> and <c>entity.delete</c>, under the rights of its registration.
 /// Every other table is written by the record handlers.
 /// </summary>
-public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : IActionHandler, IAccessGate<ActionInvocation>
+public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatalog catalog, string key) : DefinitionHandler(key), IActionHandler, IAccessGate<ActionInvocation>
 {
-    public string Key => key;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     protected abstract string? PermissionOf(EntityRegistration e);
     protected abstract Task<ActionOutcome> RunAsync(PEMSDbContext db, EntityRegistration entity, JsonObject p, ActionInvocation invocation, CancellationToken ct);
     protected abstract IReadOnlyList<DefinitionFieldError> Check(EntityRegistration entity, JsonObject p);
@@ -38,7 +35,7 @@ public abstract class EntityWriteAction(IServiceScopeFactory scopes, EntityCatal
         return catalog.Get(Str(invocation.Parameters?["entity"])) is not { } entity || await EntityAccess.CanWriteAsync(scope.ServiceProvider, entity, PermissionOf(entity), invocation.Roles, ct);
     }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
         => catalog.Get(Str(parameters?["entity"])) is { } entity ? Check(entity, parameters!) : [NoEntity(catalog)];
 }
 

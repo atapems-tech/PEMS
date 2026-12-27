@@ -24,13 +24,12 @@
           { "column": "resultId", "field": "result", "recordType": "services-flight-result", "value": "code" }
         ],
         "views": [{ "key": "services-flight-request", "columns": { "personGroupName": "person-group", "travellerName": "traveller", "resultName": "result" } }]
-      },
-      "origin": { "kind": "model", "key": "services.flight-request", "props": ["titleField", "fields", "rules", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 14, "key": "services-flight-request" },
     "fields": [
       { "slug": "register-date", "type": "date", "title": { "fa": "تاریخ ثبت", "en": "Register date" }, "default": "$now" },
-      { "slug": "person", "type": "text", "title": { "fa": "شخص", "en": "Person" }, "maxLength": 100, "required": true },
+      { "slug": "person", "title": { "fa": "شخص", "en": "Person" }, "maxLength": 100, "required": true },
       { "slug": "person-group", "type": "lookup", "title": { "fa": "گروه پرسنلی", "en": "Person group" }, "required": true, "target": "services.person-group" },
       {
         "slug": "traveller",
@@ -43,11 +42,10 @@
           { "slug": "child", "title": { "fa": "فرزند", "en": "Child" } }
         ]
       },
-      { "slug": "route", "type": "text", "title": { "fa": "مسیر", "en": "Route" }, "maxLength": 200, "required": true },
+      { "slug": "route", "title": { "fa": "مسیر", "en": "Route" }, "maxLength": 200, "required": true },
       { "slug": "flight-date", "type": "date", "title": { "fa": "تاریخ پرواز", "en": "Flight date" }, "required": true },
       {
         "slug": "external-request-no",
-        "type": "text",
         "title": { "fa": "شماره‌ی درخواست (سامانه‌ی منابع انسانی یا سفر)", "en": "Request number (HR or travel system)" },
         "maxLength": 50
       },
@@ -61,14 +59,8 @@
           { "slug": "quota-used", "title": { "fa": "اتمام سهمیه", "en": "Quota used up" } }
         ]
       },
-      {
-        "slug": "quota-period",
-        "type": "text",
-        "title": { "fa": "سال سهمیه", "en": "Quota year" },
-        "maxLength": 20,
-        "formula": "text(jalaliYear(values['flight-date']))"
-      },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
+      { "slug": "quota-period", "title": { "fa": "سال سهمیه", "en": "Quota year" }, "maxLength": 20, "formula": "text(jalaliYear(values['flight-date']))" },
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -138,7 +130,6 @@
         "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
         "description": null,
         "permission": "services.flight-request.read",
-        "provider": "record-aggregate",
         "groupBy": "result",
         "measures": [{ "name": "flights", "fn": "count" }],
         "filterable": ["flight-date"]
@@ -147,7 +138,6 @@
         "title": { "fa": "پروازها (کل)", "en": "Flights (total)" },
         "description": null,
         "permission": "services.flight-request.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

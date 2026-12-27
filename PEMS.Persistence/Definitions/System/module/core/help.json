@@ -9,7 +9,7 @@
     "en": "The Help Center: its categories, articles (with the standard references) and visuals, the shipped articles, and who writes the help."
   },
   "payload": {
-    "module": { "slug": "help", "enabled": true, "origin": { "kind": "module", "key": "help", "props": ["enabled", "settings"] } },
+    "module": { "slug": "help", "enabled": true },
     "contents": { "models": ["help.article", "help.category", "help.visual"] },
     "menu": { "title": { "en": "Help", "fa": "راهنما" }, "icon": "bi-life-preserver", "order": 990, "hidden": true },
     "permissions": {
@@ -22,12 +22,7 @@
         },
         "payload": {
           "module": "Help",
-          "grants": [
-            { "permission": "help.article.write", "roles": ["SystemAdmin", "EngineeringManager"] },
-            { "permission": "help.article.delete", "roles": ["SystemAdmin", "EngineeringManager"] },
-            { "permission": "help.visual.write", "roles": ["SystemAdmin", "EngineeringManager"] },
-            { "permission": "help.visual.delete", "roles": ["SystemAdmin", "EngineeringManager"] }
-          ]
+          "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "permissions": ["help.article.delete", "help.article.write", "help.visual.delete", "help.visual.write"] }]
         }
       }
     },

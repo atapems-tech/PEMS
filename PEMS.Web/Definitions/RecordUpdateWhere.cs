@@ -19,7 +19,7 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1350 (ERP round 1): "delete": true in place of set removes the matched rows (a new cycle that starts from nothing), each as record.delete removes one: the delete right of the record
 // type, its rules "on": "delete", its log of changes and the roll-ups; a row another record still points to refuses the step.
 
-public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
+public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.update-where";
     public const int MaxRows = 500;
@@ -34,16 +34,12 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
     public const string Delete = "delete";
     private static bool Deletes(JsonObject? parameters) => On(parameters?[Delete]);
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["count"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.update-where");
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
             errors.Required("/where", "where says which rows change (never every row). " + RecordFilter.WhereShape);
@@ -64,7 +60,6 @@ public sealed class RecordUpdateWhereAction(IServiceScopeFactory scopes) : IActi
         if (parameters["maxRows"] is { } asked && !IsRows(asked, out _))   // SCRUM-1350
             errors.Add(new("/maxRows", "out-of-range", "Def_Err_Range", $"maxRows is a whole number from 1 to {MostRows}."));
         RecordAccess.CheckPermission(parameters[RecordAccess.Permission], "/permission", errors);   // SCRUM-1364
-        return errors;
     }
 
     /// <summary>The <c>TOP (1) </c> prefix and the ORDER BY of the read of the rows: with <c>first</c> one row, the first in that order, else every row by id. Pure.</summary>

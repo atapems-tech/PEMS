@@ -9,25 +9,20 @@
     "en": "Each workflow step of a model record: model, record, transition, from status, to status, comment, role, who, their employee and when; and for a row carried over from the old engine, the legacy mark and the old action name."
   },
   "payload": {
-    "model": {
-      "module": "admin",
-      "slug": "workflow-history",
-      "system": true,
-      "origin": { "kind": "model", "key": "admin.workflow-history", "props": ["system", "fields", "indexes"] }
-    },
+    "model": { "module": "admin", "slug": "workflow-history", "system": true },
     "storage": { "indexes": [{ "fields": ["module", "model", "record"] }] },
     "fields": [
-      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
-      { "slug": "model", "type": "text", "maxLength": 60, "required": true },
+      { "slug": "module", "maxLength": 60, "required": true },
+      { "slug": "model", "maxLength": 60, "required": true },
       { "slug": "record", "type": "number", "title": { "fa": "رکورد", "en": "Record" }, "required": true },
-      { "slug": "transition", "type": "text", "title": { "fa": "گذار", "en": "Transition" }, "maxLength": 60 },
-      { "slug": "from-status", "type": "text", "maxLength": 60 },
-      { "slug": "to-status", "type": "text", "maxLength": 60, "required": true },
-      { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 4000 },
-      { "slug": "role", "type": "text", "maxLength": 256 },
+      { "slug": "transition", "title": { "fa": "گذار", "en": "Transition" }, "maxLength": 60 },
+      { "slug": "from-status", "maxLength": 60 },
+      { "slug": "to-status", "maxLength": 60, "required": true },
+      { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 4000 },
+      { "slug": "role", "maxLength": 256 },
       { "slug": "employee", "type": "number" },
       { "slug": "legacy", "type": "bool", "title": { "fa": "منتقل‌شده از موتور قدیم", "en": "Carried over from the old engine" } },
-      { "slug": "action", "type": "text", "title": { "fa": "اقدام قدیم", "en": "Old action" }, "maxLength": 60 }
+      { "slug": "action", "title": { "fa": "اقدام قدیم", "en": "Old action" }, "maxLength": 60 }
     ]
   }
 }

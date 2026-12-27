@@ -20,12 +20,7 @@
         "write": false
       }
     },
-    "fields": [
-      { "slug": "user", "type": "number" },
-      { "slug": "title", "type": "text" },
-      { "slug": "message", "type": "text" },
-      { "slug": "link", "type": "text", "title": { "en": "Address", "fa": "نشانی" } }
-    ],
+    "fields": [{ "slug": "user", "type": "number" }, { "slug": "title" }, { "slug": "message" }, { "slug": "link", "title": { "en": "Address", "fa": "نشانی" } }],
     "access": {
       "everyone": ["read"],
       "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],

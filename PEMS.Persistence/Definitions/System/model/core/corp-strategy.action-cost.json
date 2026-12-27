@@ -10,16 +10,15 @@
       "module": "corp-strategy",
       "slug": "action-cost",
       "titleField": "action",
-      "legacy": { "recordType": "corp-strategy-action-cost", "columns": { "actionId": "action", "costType": "cost-type", "noteFa": "note-fa" } },
-      "origin": { "kind": "model", "key": "corp-strategy.action-cost", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-action-cost", "columns": { "actionId": "action", "costType": "cost-type", "noteFa": "note-fa" } }
     },
     "menu": { "in": "corp-strategy", "order": 45, "key": "corp-strategy-action-cost-link" },
     "fields": [
       { "slug": "action", "type": "lookup", "target": "corp-strategy.action", "required": true },
       { "slug": "cost-type", "type": "lookup", "title": { "fa": "نوع هزینه", "en": "Cost type" }, "target": "corp-strategy.cost-type", "required": true },
-      { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "precision": 18, "scale": 2, "min": 0, "required": true },
-      { "slug": "note", "type": "text", "title": { "fa": "توضیح (انگلیسی)", "en": "Note (English)" }, "multiline": true, "maxLength": 2000, "twin": "note-fa" },
-      { "slug": "note-fa", "type": "text", "title": { "fa": "توضیح (فارسی)", "en": "Note (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "amount", "type": "decimal", "title": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "min": 0, "required": true },
+      { "slug": "note", "title": { "fa": "توضیح (انگلیسی)", "en": "Note (English)" }, "multiline": true, "maxLength": 2000, "twin": "note-fa" },
+      { "slug": "note-fa", "title": { "fa": "توضیح (فارسی)", "en": "Note (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.UnitEdit", "edit": "CorpStrategy.UnitEdit", "delete": "CorpStrategy.Edit" },

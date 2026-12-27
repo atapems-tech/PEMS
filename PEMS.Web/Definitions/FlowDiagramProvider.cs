@@ -9,10 +9,8 @@ namespace PEMS.Web.Definitions;
 /// wrong at each. Filter <c>ref</c>. Parameters are the templates of the addresses: <c>boxUrl</c>, <c>stepUrl</c>, <c>addUrl</c> (each with <c>{slug}</c>), <c>joinUrl</c> (with <c>{from}</c> and
 /// <c>{to}</c>), and for an empty picture <c>firstUrl</c> (the first status) and <c>missingUrl</c> (the flow itself).
 /// </summary>
-public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioProvider(scopes)
+public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "flow-diagram")
 {
-    public override string Key => "flow-diagram";
-
     protected override Task<IReadOnlyList<JsonObject>> RowsAsync(IServiceProvider services, StudioView view, GridDataRequest request, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<JsonObject>>([Row(view, request.Parameters)]);
 

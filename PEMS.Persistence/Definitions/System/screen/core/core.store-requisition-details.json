@@ -6,48 +6,40 @@
   "title": { "en": "Store requisition", "fa": "درخواست انبار" },
   "description": { "en": "One requisition: status flow, lines, quantities and history (page definition)", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "store-requisition-details", "origin": { "kind": "page", "key": "store-requisition-details" } },
+    "screen": { "module": "core", "slug": "store-requisition-details" },
     "pages": {
       "store-requisition-details": {
         "parts": {
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "sr-record",
-                "fields": [
-                  { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
-                  "status",
-                  { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
-                  { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
-                  "requestedBy",
-                  "approvedBy",
-                  "workOrder",
-                  { "key": "requestedDate", "label": { "en": "Requested", "fa": "تاریخ درخواست" }, "type": "date" },
-                  { "key": "purpose", "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/store-requisition-detail", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/store-requisition-detail",
+              "inputId": "sr-record",
+              "fields": [
+                { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
+                "status",
+                { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
+                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                "requestedBy",
+                "approvedBy",
+                "workOrder",
+                { "key": "requestedDate", "label": { "en": "Requested", "fa": "تاریخ درخواست" }, "type": "date" },
+                { "key": "purpose", "wide": true }
+              ]
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/store-requisition-advance?id={{params.id}}", "text": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" } },
+                { "href": "/f/store-requisition-advance?id={{params.id}}", "text": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" } },
+                { "href": "/f/store-requisition-issue-all?id={{params.id}}", "text": { "en": "Issue everything that is reserved", "fa": "تحویل همه‌ی رزرو" } },
+                { "href": "/f/store-requisition-close-short?id={{params.id}}", "text": { "en": "Close with a shortage", "fa": "بستن با کسری" } },
+                { "href": "/f/store-requisition-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
+                { "href": "/f/store-requisition-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
                 {
-                  "type": "link",
-                  "href": "/f/store-requisition-issue-all?id={{params.id}}",
-                  "text": { "en": "Issue everything that is reserved", "fa": "تحویل همه‌ی رزرو" }
-                },
-                { "type": "link", "href": "/f/store-requisition-close-short?id={{params.id}}", "text": { "en": "Close with a shortage", "fa": "بستن با کسری" } },
-                { "type": "link", "href": "/f/store-requisition-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
-                { "type": "link", "href": "/f/store-requisition-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
-                {
-                  "type": "link",
                   "href": "/f/store-requisition-add-line?storeRequisitionId={{params.id}}",
                   "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" }
                 },
-                { "type": "link", "href": "/p/store-requisitions", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/p/store-requisitions", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "lines", "component": "def:store-requisition-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },

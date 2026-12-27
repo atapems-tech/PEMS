@@ -22,12 +22,12 @@
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       { "slug": "work-order", "type": "lookup", "target": "work.work-order" },
       { "slug": "failure-date", "type": "datetime", "title": { "en": "Failure date", "fa": "تاریخ خرابی" } },
-      { "slug": "failure-mode", "type": "text" },
-      { "slug": "failure-cause", "type": "text" },
-      { "slug": "failure-effect", "type": "text" },
-      { "slug": "root-cause", "type": "text", "title": { "en": "Root cause", "fa": "ریشه‌ی مشکل" } },
-      { "slug": "corrective-action", "type": "text" },
-      { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime hours", "fa": "ساعت توقف" }, "precision": 18, "scale": 2 }
+      { "slug": "failure-mode" },
+      { "slug": "failure-cause" },
+      { "slug": "failure-effect" },
+      { "slug": "root-cause", "title": { "en": "Root cause", "fa": "ریشه‌ی مشکل" } },
+      { "slug": "corrective-action" },
+      { "slug": "downtime-hours", "type": "decimal", "title": { "en": "Downtime hours", "fa": "ساعت توقف" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

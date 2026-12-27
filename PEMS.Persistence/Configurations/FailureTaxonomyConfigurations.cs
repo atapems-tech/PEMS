@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -8,192 +7,114 @@ namespace PEMS.Persistence.Configurations;
 /// طبق «PEMS Phase 2 — Equipment Classification + ISO 14224 Failure Taxonomy + PM/Job Plan
 /// Intelligence»: پیکربندی EF Core تاکسونومی خرابی + PMTemplate + پیوندهای افزودنی.
 /// </summary>
-public class FailureModeConfiguration : IEntityTypeConfiguration<FailureMode>
+public sealed class FailureModeConfiguration() : Mapping<FailureMode>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureMode> builder)
-    {
-        builder.ToTable("FailureModes");
-        builder.HasKey(x => x.FailureModeId);
+    builder.Length(50, x => x.Code);
+    builder.Length(200, x => x.Name, x => x.NameFa);
 
-        builder.Property(x => x.Code).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(200);
+    builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.HasIndex(x => x.Code).IsUnique();
+    builder.Restrict(x => x.EquipmentClass, x => x.FailureEffect, x => x.FailureConsequence);
+});
 
-        builder.Restrict(x => x.EquipmentClass, x => x.FailureEffect, x => x.FailureConsequence);
-    }
-}
-
-public class FailureCauseConfiguration : IEntityTypeConfiguration<FailureCause>
+public sealed class FailureCauseConfiguration() : Mapping<FailureCause>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureCause> builder)
-    {
-        builder.ToTable("FailureCauses");
-        builder.HasKey(x => x.FailureCauseId);
+    builder.Length(50, x => x.Code);
+    builder.Length(200, x => x.Name, x => x.NameFa);
 
-        builder.Property(x => x.Code).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(200);
+    builder.HasIndex(x => x.Code).IsUnique();
+});
 
-        builder.HasIndex(x => x.Code).IsUnique();
-    }
-}
-
-public class FailureMechanismConfiguration : IEntityTypeConfiguration<FailureMechanism>
+public sealed class FailureMechanismConfiguration() : Mapping<FailureMechanism>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureMechanism> builder)
-    {
-        builder.ToTable("FailureMechanisms");
-        builder.HasKey(x => x.FailureMechanismId);
+    builder.Length(50, x => x.Code);
+    builder.Length(200, x => x.Name, x => x.NameFa);
 
-        builder.Property(x => x.Code).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(200);
+    builder.HasIndex(x => x.Code).IsUnique();
+});
 
-        builder.HasIndex(x => x.Code).IsUnique();
-    }
-}
-
-public class FailureEffectConfiguration : IEntityTypeConfiguration<FailureEffect>
+public sealed class FailureEffectConfiguration() : Mapping<FailureEffect>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureEffect> builder)
-    {
-        builder.ToTable("FailureEffects");
-        builder.HasKey(x => x.FailureEffectId);
+    builder.Length(50, x => x.Code);
+    builder.Length(200, x => x.Name, x => x.NameFa);
 
-        builder.Property(x => x.Code).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(200);
+    builder.HasIndex(x => x.Code).IsUnique();
+});
 
-        builder.HasIndex(x => x.Code).IsUnique();
-    }
-}
-
-public class FailureConsequenceConfiguration : IEntityTypeConfiguration<FailureConsequence>
+public sealed class FailureConsequenceConfiguration() : Mapping<FailureConsequence>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureConsequence> builder)
-    {
-        builder.ToTable("FailureConsequences");
-        builder.HasKey(x => x.FailureConsequenceId);
+    builder.Length(50, x => x.Code);
+    builder.Length(200, x => x.Name, x => x.NameFa);
+    builder.Length(30, x => x.Category);
 
-        builder.Property(x => x.Code).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(200);
-        builder.Property(x => x.Category).HasMaxLength(30).IsRequired();
+    builder.HasIndex(x => x.Code).IsUnique();
+});
 
-        builder.HasIndex(x => x.Code).IsUnique();
-    }
-}
-
-public class FailureModeCauseConfiguration : IEntityTypeConfiguration<FailureModeCause>
+public sealed class FailureModeCauseConfiguration() : Mapping<FailureModeCause>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureModeCause> builder)
-    {
-        builder.ToTable("FailureModeCauses");
-        builder.HasKey(x => new { x.FailureModeId, x.FailureCauseId });
+    builder.HasKey(x => new { x.FailureModeId, x.FailureCauseId });
 
-        builder.HasOne(x => x.FailureMode)
-            .WithMany(x => x.Causes)
-            .HasForeignKey(x => x.FailureModeId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.FailureMode, x => x.Causes);
 
-        builder.HasOne(x => x.FailureCause)
-            .WithMany(x => x.Modes)
-            .HasForeignKey(x => x.FailureCauseId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.RowOf(x => x.FailureCause, x => x.Modes);
+});
 
-public class FailureCauseMechanismConfiguration : IEntityTypeConfiguration<FailureCauseMechanism>
+public sealed class FailureCauseMechanismConfiguration() : Mapping<FailureCauseMechanism>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureCauseMechanism> builder)
-    {
-        builder.ToTable("FailureCauseMechanisms");
-        builder.HasKey(x => new { x.FailureCauseId, x.FailureMechanismId });
+    builder.HasKey(x => new { x.FailureCauseId, x.FailureMechanismId });
 
-        builder.HasOne(x => x.FailureCause)
-            .WithMany(x => x.Mechanisms)
-            .HasForeignKey(x => x.FailureCauseId)
-            .OnDelete(DeleteBehavior.Cascade);
+    builder.PartOf(x => x.FailureCause, x => x.Mechanisms);
 
-        builder.HasOne(x => x.FailureMechanism)
-            .WithMany(x => x.Causes)
-            .HasForeignKey(x => x.FailureMechanismId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.RowOf(x => x.FailureMechanism, x => x.Causes);
+});
 
 // طبق بند ۱۹: ارتباط افزودنی/اختیاری WorkOrder/FailureRecord → تاکسونومی مرجع جدید
-public class WorkOrderFailureTaxonomyLinkConfiguration : IEntityTypeConfiguration<WorkOrder>
+public sealed class WorkOrderFailureTaxonomyLinkConfiguration() : Mapping<WorkOrder>(builder =>
 {
-    public void Configure(EntityTypeBuilder<WorkOrder> builder)
-    {
-        builder.HasOne(x => x.FailureModeRef)
-            .WithMany()
-            .HasForeignKey(x => x.FailureModeId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne(x => x.FailureModeRef)
+        .WithMany()
+        .HasForeignKey(x => x.FailureModeId)
+        .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.FailureCauseRef)
-            .WithMany()
-            .HasForeignKey(x => x.FailureCauseId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.HasOne(x => x.FailureCauseRef)
+        .WithMany()
+        .HasForeignKey(x => x.FailureCauseId)
+        .OnDelete(DeleteBehavior.Restrict);
+});
 
-public class FailureRecordFailureTaxonomyLinkConfiguration : IEntityTypeConfiguration<FailureRecord>
+public sealed class FailureRecordFailureTaxonomyLinkConfiguration() : Mapping<FailureRecord>(builder =>
 {
-    public void Configure(EntityTypeBuilder<FailureRecord> builder)
-    {
-        builder.HasOne(x => x.FailureModeRef)
-            .WithMany()
-            .HasForeignKey(x => x.FailureModeId)
-            .OnDelete(DeleteBehavior.Restrict);
+    builder.HasOne(x => x.FailureModeRef)
+        .WithMany()
+        .HasForeignKey(x => x.FailureModeId)
+        .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.FailureCauseRef)
-            .WithMany()
-            .HasForeignKey(x => x.FailureCauseId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.HasOne(x => x.FailureCauseRef)
+        .WithMany()
+        .HasForeignKey(x => x.FailureCauseId)
+        .OnDelete(DeleteBehavior.Restrict);
+});
 
 // طبق بند ۶: سلسله‌مراتب اختیاری EquipmentClass (Self-Reference)
-public class EquipmentClassHierarchyConfiguration : IEntityTypeConfiguration<EquipmentClass>
+public sealed class EquipmentClassHierarchyConfiguration() : Mapping<EquipmentClass>(builder =>
 {
-    public void Configure(EntityTypeBuilder<EquipmentClass> builder)
-    {
-        builder.HasOne(x => x.ParentEquipmentClass)
-            .WithMany(x => x.ChildEquipmentClasses)
-            .HasForeignKey(x => x.ParentEquipmentClassId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
+    builder.RowOf(x => x.ParentEquipmentClass, x => x.ChildEquipmentClasses);
+});
 
-public class PMTemplateConfiguration : IEntityTypeConfiguration<PMTemplate>
+public sealed class PMTemplateConfiguration() : Mapping<PMTemplate>(builder =>
 {
-    public void Configure(EntityTypeBuilder<PMTemplate> builder)
-    {
-        builder.ToTable("PMTemplates");
-        builder.HasKey(x => x.PMTemplateId);
+    builder.Length(50, x => x.Code);
+    builder.Length(200, x => x.Name, x => x.NameFa);
+    builder.Length(20, x => x.TriggerType);
+    builder.Length(30, x => x.MeterType, x => x.ApplicableCriticalityClasses);
 
-        builder.Property(x => x.Code).HasMaxLength(50).IsRequired();
-        builder.Property(x => x.Name).HasMaxLength(200).IsRequired();
-        builder.Property(x => x.NameFa).HasMaxLength(200);
-        builder.Property(x => x.TriggerType).HasMaxLength(20).IsRequired();
-        builder.Property(x => x.MeterType).HasMaxLength(30);
-        builder.Property(x => x.ApplicableCriticalityClasses).HasMaxLength(30);
+    builder.HasIndex(x => x.Code).IsUnique();
 
-        builder.HasIndex(x => x.Code).IsUnique();
-
-        builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.JobPlan, x => x.StandardReference);
-    }
-}
+    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceStrategyType, x => x.MaintenanceType, x => x.JobPlan, x => x.StandardReference);
+});
 
 // طبق بند ۲۳: پیوندهای افزودنی/اختیاری JobPlan → Master Data جدید
-public class JobPlanMasterDataLinkConfiguration : IEntityTypeConfiguration<JobPlan>
+public sealed class JobPlanMasterDataLinkConfiguration() : Mapping<JobPlan>(builder =>
 {
-    public void Configure(EntityTypeBuilder<JobPlan> builder)
-    {
-        builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceActivity, x => x.StandardReference);
-    }
-}
+    builder.Restrict(x => x.EquipmentClass, x => x.MaintenanceActivity, x => x.StandardReference);
+});

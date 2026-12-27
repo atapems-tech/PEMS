@@ -1,11 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PEMS.Domain.Common;
+﻿using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
 public class Equipment : BaseEntity
 {
-    [Key]
     public int EquipmentId { get; set; }
 
     // شماره تگ تجهیز

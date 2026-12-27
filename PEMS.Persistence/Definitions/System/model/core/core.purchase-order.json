@@ -35,7 +35,6 @@
     "fields": [
       {
         "slug": "po-number",
-        "type": "text",
         "title": { "en": "PO number", "fa": "شماره سفارش" },
         "required": true,
         "maxLength": 50,
@@ -53,18 +52,18 @@
         "required": true
       },
       { "slug": "contract-id", "type": "lookup", "target": "entity:Contract", "targetLabel": "ContractNo", "labelWith": "model" },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "maxLength": 1000 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "maxLength": 1000 },
       { "slug": "value", "type": "decimal", "title": { "en": "Value", "fa": "مبلغ" } },
-      { "slug": "currency", "type": "text", "maxLength": 10, "default": "USD" },
+      { "slug": "currency", "maxLength": 10, "default": "USD" },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "requisition-id", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
       { "slug": "submitted-at", "type": "datetime", "title": { "en": "Submitted", "fa": "زمان ارسال" } },
-      { "slug": "submitted-by", "type": "text", "title": { "en": "Submitted by", "fa": "ارسال‌کننده" } },
+      { "slug": "submitted-by", "title": { "en": "Submitted by", "fa": "ارسال‌کننده" } },
       { "slug": "authority-rule", "type": "lookup", "title": { "en": "Authority level", "fa": "سطح اختیار" }, "target": "core.po-authority-rule" },
-      { "slug": "approver-role", "type": "text", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
+      { "slug": "approver-role", "title": { "en": "Approver role", "fa": "نقش تأییدکننده" } },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved", "fa": "زمان تأیید" } },
-      { "slug": "approved-by", "type": "text" },
-      { "slug": "rejection-reason", "type": "text", "title": { "en": "Reason for returning", "fa": "دلیل برگشت" }, "multiline": true, "maxLength": 1000 }
+      { "slug": "approved-by" },
+      { "slug": "rejection-reason", "title": { "en": "Reason for returning", "fa": "دلیل برگشت" }, "multiline": true, "maxLength": 1000 }
     ],
     "rules": {
       "unique": [
@@ -110,7 +109,7 @@
         "permission": "PurchaseOrder.View",
         "columns": [
           { "key": "poNumber", "header": { "en": "PO", "fa": "سفارش" }, "width": 140 },
-          { "key": "project", "width": 180, "header": null },
+          { "key": "project", "width": 180 },
           { "key": "vendor", "width": 200, "header": null },
           { "key": "contract", "width": 130 },
           { "key": "description", "width": 260 },
@@ -128,7 +127,7 @@
         "args": { "idField": "poId", "pageSize": 25, "height": 560, "newUrl": "/f/po-create", "newLabel": { "en": "New purchase order", "fa": "سفارش خرید جدید" } },
         "parts": {
           "content": [
-            { "id": "go", "blocks": [{ "type": "link", "href": "/p/material-requisitions", "text": { "en": "Material requisitions", "fa": "درخواست‌های مواد" } }] },
+            { "id": "go", "blocks": [{ "href": "/p/material-requisitions", "text": { "en": "Material requisitions", "fa": "درخواست‌های مواد" } }] },
             { "id": "orders", "list": "def:entity-list" }
           ]
         },

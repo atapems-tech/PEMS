@@ -27,8 +27,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Recipe code", "fa": "کد فرمول" }, "maxLength": 64, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Recipe name", "fa": "نام فرمول" }, "maxLength": 200, "required": true },
+      { "slug": "code", "title": { "en": "Recipe code", "fa": "کد فرمول" }, "maxLength": 64, "required": true },
+      { "slug": "name", "title": { "en": "Recipe name", "fa": "نام فرمول" }, "maxLength": 200, "required": true },
       {
         "slug": "production-product",
         "type": "lookup",
@@ -36,8 +36,8 @@
         "target": "production.product",
         "requireActive": true
       },
-      { "slug": "product-code", "type": "text", "title": { "en": "Product code", "fa": "کد محصول" }, "maxLength": 64 },
-      { "slug": "product-name", "type": "text", "title": { "en": "Product name", "fa": "نام محصول" }, "maxLength": 200 },
+      { "slug": "product-code", "title": { "en": "Product code", "fa": "کد محصول" }, "maxLength": 64 },
+      { "slug": "product-name", "title": { "en": "Product name", "fa": "نام محصول" }, "maxLength": 200 },
       { "slug": "version-number", "type": "number", "title": { "en": "Version", "fa": "نسخه" }, "default": 1, "min": 1, "defaultInsteadOfRefuse": true },
       {
         "slug": "manufacturing-mode",
@@ -50,16 +50,9 @@
         ],
         "default": "Hybrid"
       },
-      {
-        "slug": "base-output-quantity",
-        "type": "decimal",
-        "title": { "en": "Base output quantity", "fa": "مقدار پایه خروجی" },
-        "precision": 18,
-        "scale": 4,
-        "default": 1
-      },
-      { "slug": "base-output-unit", "type": "text", "title": { "en": "Base unit", "fa": "واحد پایه" }, "maxLength": 32, "default": "EA" },
-      { "slug": "notes", "type": "text", "maxLength": 1000 }
+      { "scale": 4, "slug": "base-output-quantity", "type": "decimal", "title": { "en": "Base output quantity", "fa": "مقدار پایه خروجی" }, "default": 1 },
+      { "slug": "base-output-unit", "title": { "en": "Base unit", "fa": "واحد پایه" }, "maxLength": 32, "default": "EA" },
+      { "slug": "notes", "maxLength": 1000 }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -92,23 +85,19 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "production-recipe-filters",
-                "resetUrl": "/p/production-recipes",
-                "fields": [
-                  { "name": "mode", "label": { "en": "Mode", "fa": "حالت تولید" }, "kind": "select", "value": "{{params.mode}}" },
-                  { "name": "search", "kind": "text", "value": "{{params.search}}" }
-                ]
-              },
-              "bindings": { "filterOptions": [{ "field": "mode", "source": "/d/production.recipe.manufacturing-mode.options", "valueField": "value" }] }
+              "filters": [
+                { "name": "mode", "label": { "en": "Mode", "fa": "حالت تولید" }, "kind": "select", "source": "/d/production.recipe.manufacturing-mode.options" },
+                { "name": "search", "kind": "text" }
+              ],
+              "inputId": "production-recipe-filters",
+              "resetUrl": "/p/production-recipes"
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/production-recipe-create", "text": { "en": "New recipe", "fa": "فرمول جدید" } },
-                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+                { "href": "/f/production-recipe-create", "text": { "en": "New recipe", "fa": "فرمول جدید" } },
+                { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
             { "id": "recipes", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }

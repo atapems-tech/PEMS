@@ -6,7 +6,7 @@
   "title": { "en": "Import Center", "fa": "مرکز ایمپورت" },
   "description": { "en": "All data-import operations in one place (page definition)", "fa": "همه عملیات ایمپورت داده در یک‌جا (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "import-center", "origin": { "kind": "page", "key": "import-center" } },
+    "screen": { "module": "core", "slug": "import-center" },
     "menu": {
       "order": 40,
       "key": "importcenter",
@@ -22,7 +22,6 @@
               "id": "intro",
               "blocks": [
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "All data-import operations in one place. Each import keeps its own module, file format, validation and review workflow - this page only takes you to it.",
@@ -33,28 +32,18 @@
             },
             {
               "id": "entries",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "height": 560, "variant": "cards", "density": "compact" },
-              "inputs": {
-                "id": "import-center",
-                "url": "/d/import-center-grid",
-                "idField": "key",
-                "columns": [
-                  { "field": "category", "width": 180 },
-                  { "key": "title", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
-                  { "key": "description", "header": { "en": "What it does", "fa": "توضیح" }, "width": 420 },
-                  { "key": "fileTypes", "header": { "en": "File types", "fa": "نوع فایل" }, "width": 160 },
-                  { "key": "flow", "header": { "en": "Workflow", "fa": "گردش کار" }, "width": 360 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "{raw.url}", "method": "get" }]
-                  }
-                ]
-              }
+              "grid": "/d/import-center-grid",
+              "inputId": "import-center",
+              "settings": { "pageSize": 25, "height": 560, "variant": "cards" },
+              "idField": "key",
+              "columns": [
+                { "field": "category", "width": 180 },
+                { "key": "title", "header": { "en": "Import", "fa": "ایمپورت" }, "width": 260 },
+                { "key": "description", "header": { "en": "What it does", "fa": "توضیح" }, "width": 420 },
+                { "key": "fileTypes", "header": { "en": "File types", "fa": "نوع فایل" }, "width": 160 },
+                { "key": "flow", "header": { "en": "Workflow", "fa": "گردش کار" }, "width": 360 },
+                { "width": 110, "actions": [{ "key": "open", "url": "{raw.url}" }] }
+              ]
             }
           ]
         },

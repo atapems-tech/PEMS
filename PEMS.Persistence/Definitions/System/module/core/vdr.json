@@ -9,7 +9,7 @@
     "fa": "تعریف‌های مدارک سازندگان (VDR)، منتقل‌شده از تعریف‌های مشترک سامانه با کلیدهای قدیمی‌شان."
   },
   "payload": {
-    "module": { "slug": "vdr", "enabled": true, "origin": { "kind": "module", "key": "vdr", "props": ["enabled"] } },
+    "module": { "slug": "vdr", "enabled": true },
     "contents": { "models": ["vdr.comment", "vdr.file", "vdr.hold-cycle", "vdr.item", "vdr.settings", "vdr.submission"], "flows": ["vdr.item"], "screens": [] },
     "menu": { "title": { "en": "Vendor documents (VDR)", "fa": "مدارک سازندگان (VDR)" }, "icon": "bi-journal-check", "order": 620, "hidden": true },
     "permissions": {

@@ -76,79 +76,67 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": { "id": "rcm-filters", "resetUrl": "/p/reliability-rcm-feedback", "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }] },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/reliability.rcm-recommendation.status.options", "valueField": "value" }] }
+              "filters": [{ "name": "status", "kind": "select", "source": "/d/reliability.rcm-recommendation.status.options" }],
+              "inputId": "rcm-filters",
+              "resetUrl": "/p/reliability-rcm-feedback"
             },
             {
               "id": "generate",
               "component": "action-button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "action": "reliability-rcm-evidence-generate", "label": { "en": "Generate evidence", "fa": "تولید شواهد" }, "icon": "bi-search" }
             },
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
-                { "type": "link", "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
-                { "type": "link", "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
-                { "type": "link", "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
-                { "type": "link", "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
-                { "type": "link", "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
-                { "type": "link", "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
-                { "type": "link", "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
+                { "href": "/p/reliability-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/reliability", "text": { "en": "Reliability analysis", "fa": "تحلیل قابلیت اطمینان" } },
+                { "href": "/p/reliability-intelligence", "text": { "en": "Maintenance intelligence", "fa": "هوشمندی نگهداری" } },
+                { "href": "/p/reliability-data-quality", "text": { "en": "Data quality", "fa": "کیفیت داده" } },
+                { "href": "/p/reliability-rcm-feedback", "text": { "en": "RCM feedback", "fa": "بازخورد RCM" } },
+                { "href": "/p/reliability-cbm-dashboard", "text": { "en": "CBM dashboard", "fa": "داشبورد CBM" } },
+                { "href": "/p/reliability-condition-monitoring", "text": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+                { "href": "/p/reliability-predictive", "text": { "en": "Predictive maintenance", "fa": "نگهداری پیش‌بینانه" } },
+                { "href": "/p/reliability-ai-insights", "text": { "en": "AI insights", "fa": "بینش هوشمند" } }
               ]
             },
             {
               "id": "recommendations",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 520, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "recommendations",
-                "url": "/d/rel-recommendations?f.status={{params.status|url}}",
-                "idField": "rcmReviewRecommendationId",
-                "columns": [
-                  { "field": "equipmentTagNumber", "width": 140 },
-                  { "key": "maintenanceStrategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 130 },
-                  { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 130 },
-                  { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
-                  { "field": "evidence", "width": 260 },
-                  { "field": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100 },
-                  { "field": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" }, "width": 130 },
-                  { "field": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110 },
-                  { "field": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100 },
-                  { "field": "statusText", "width": 110 },
-                  { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
-                  { "field": "reviewedBy", "width": 120 },
-                  { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
-                  { "key": "reviewNotes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 200 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 220,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "accept",
-                        "label": { "en": "Accept", "fa": "پذیرش" },
-                        "url": "/a/reliability-rcm-recommendation-accept",
-                        "method": "post",
-                        "confirm": { "en": "Accept this recommendation?", "fa": "این توصیه پذیرفته شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      },
-                      {
-                        "key": "reject",
-                        "url": "/a/reliability-rcm-recommendation-reject",
-                        "method": "post",
-                        "confirm": { "en": "Reject this recommendation?", "fa": "این توصیه رد شود؟" },
-                        "showWhen": "row.status == 'PENDING'"
-                      }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/rel-recommendations?f.status={{params.status|url}}",
+              "settings": { "pageSize": 50, "height": 520 },
+              "idField": "rcmReviewRecommendationId",
+              "columns": [
+                { "field": "equipmentTagNumber" },
+                { "key": "maintenanceStrategyType", "header": { "en": "Strategy type", "fa": "نوع استراتژی" }, "width": 130 },
+                { "key": "failureModeCode", "header": { "en": "Failure mode", "fa": "حالت خرابی" }, "width": 130 },
+                { "key": "reasonText", "header": { "en": "Trigger", "fa": "علت" }, "width": 180 },
+                { "field": "evidence", "width": 260 },
+                { "field": "repeatFailureCount", "header": { "en": "Repeat failures", "fa": "تکرار" }, "width": 100 },
+                { "field": "failureCountInWindow", "header": { "en": "Failures in the window", "fa": "خرابی در پنجره" }, "width": 130 },
+                { "field": "totalDowntimeHoursInWindow", "header": { "en": "Downtime (h)", "fa": "توقف" }, "width": 110 },
+                { "field": "windowDays", "header": { "en": "Window (days)", "fa": "پنجره" }, "width": 100 },
+                { "field": "statusText", "width": 110 },
+                { "key": "generatedDate", "header": { "en": "Generated", "fa": "تولید" }, "width": 120, "type": "date" },
+                { "field": "reviewedBy", "width": 120 },
+                { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 120, "type": "date" },
+                { "key": "reviewNotes", "header": { "en": "Notes", "fa": "یادداشت" }, "width": 200 }
+              ],
+              "buttons": [
+                {
+                  "key": "accept",
+                  "label": { "en": "Accept", "fa": "پذیرش" },
+                  "url": "/a/reliability-rcm-recommendation-accept",
+                  "confirm": { "en": "Accept this recommendation?", "fa": "این توصیه پذیرفته شود؟" },
+                  "showWhen": "row.status == 'PENDING'"
+                },
+                {
+                  "key": "reject",
+                  "url": "/a/reliability-rcm-recommendation-reject",
+                  "confirm": { "en": "Reject this recommendation?", "fa": "این توصیه رد شود؟" },
+                  "showWhen": "row.status == 'PENDING'"
+                }
+              ],
+              "buttonsWidth": 220
             }
           ]
         },
@@ -206,7 +194,6 @@
               "fa": "استراتژی‌هایی که تجهیزشان همچنان خراب شده و توصیه‌ی در انتظار ندارند"
             },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "parameters": {
               "source": "rcm-strategy-equipment",
               "permission": "Reliability.View",
@@ -275,7 +262,6 @@
           "rcm-window-by-equipment": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز", "en": "Failures of the evidence window per equipment" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "rcm-window-failures",
             "maxRows": 50000,
             "stages": [{ "group": { "by": ["equipmentId"], "measures": { "failures": { "calc": "count" }, "downtime": { "calc": "sum", "of": "downtimeHours" } } } }]
@@ -283,7 +269,6 @@
           "rcm-window-by-mode": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد به تفکیک تجهیز و مد خرابی", "en": "Failures of the evidence window per equipment and failure mode" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "rcm-window-failures",
             "maxRows": 50000,
             "stages": [
@@ -307,7 +292,6 @@
           "rcm-window-failures": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد", "en": "Failures of the evidence window" },
             "permission": "Reliability.View",
-            "provider": "rows-pipeline",
             "source": "failure-rows",
             "maxRows": 50000,
             "stages": [{ "where": "row.failureDate >= addHours(now(), -24 * settings['reliability.settings']['window-days']) and row.failureDate <= now()" }]
@@ -435,7 +419,6 @@
       },
       "rcm-strategy-equipment": {
         "title": { "en": "Each active strategy with each equipment it covers", "fa": "هر استراتژی فعال با هر تجهیزی که می‌پوشاند" },
-        "provider": "rows-pipeline",
         "source": "rcm-strategies-assigned",
         "maxRows": 50000,
         "stages": [

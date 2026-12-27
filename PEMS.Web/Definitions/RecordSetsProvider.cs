@@ -10,22 +10,18 @@ namespace PEMS.Web.Definitions;
 /// recordType is the model whose read right opens the source; only the listed columns leave the server. A filter or query value of the request is posted.&lt;name&gt; (and param:&lt;name&gt; in a where);
 /// a grid filter on a listed column narrows the rows, unless a set reads that name itself.
 /// </summary>
-public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordSetsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "record-sets";
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         if (!RecordSql.IsTypeKey(EntityJson.Str(parameters?["recordType"])))
             errors.Required("/recordType", "recordType is the model whose read right opens this source.");
         var known = RecordSets.Check(parameters?["sets"], "/sets", errors);
         if (!known.Contains(EntityJson.Str(parameters?["rows"]) ?? "")) errors.Required("/rows", "rows names the row set the source answers with.");
         if (EntityJson.Names(parameters?["columns"]) is not { Count: > 0 } columns || !columns.All(RecordSets.IsColumn))
             errors.Required("/columns", "columns lists the columns that are sent.");
-        return errors;
     }
 
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordAccess.MayReadAsync(scopes, request.Parameters, request.Roles, ct);

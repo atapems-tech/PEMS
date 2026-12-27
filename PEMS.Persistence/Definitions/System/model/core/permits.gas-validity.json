@@ -16,10 +16,7 @@
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" }
       }
     },
-    "fields": [
-      { "slug": "permit-type", "type": "text" },
-      { "slug": "validity-minutes", "type": "number", "title": { "fa": "اعتبار (دقیقه)", "en": "Validity (minutes)" }, "required": true }
-    ],
+    "fields": [{ "slug": "permit-type" }, { "slug": "validity-minutes", "type": "number", "title": { "fa": "اعتبار (دقیقه)", "en": "Validity (minutes)" }, "required": true }],
     "access": {
       "everyone": ["read"],
       "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition"],

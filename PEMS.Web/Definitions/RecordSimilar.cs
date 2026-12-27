@@ -66,18 +66,15 @@ public static class SimilarNames
 }
 
 /// <summary>The rows of a model whose name is the typed name or resembles it (see the head of the file).</summary>
-public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-similar"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int MaxCompared = 500;
-    public string Key => "record-similar";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-similar");
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-similar");
         errors.ExpectWhere(parameters["where"], "/where");
         if (!RecordSql.IsName(EntityJson.Str(parameters["field"]))) errors.Required("/field", "field names the field that holds the name of a row.");
@@ -87,7 +84,6 @@ public sealed class RecordSimilarProvider(IServiceScopeFactory scopes) : IGridDa
             errors.WrongType("/text", "text names the request parameter that carries the typed name (letters and digits).");
         errors.ExpectRange(parameters["min"], 1, 20, "/min", "min is a whole number from 1 to 20.");
         errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
-        return errors;
     }
 
     /// <summary>The typed name as it is read: trimmed, runs of white space as one space.</summary>

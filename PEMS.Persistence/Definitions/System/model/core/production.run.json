@@ -33,7 +33,6 @@
       { "slug": "order", "type": "lookup", "title": { "fa": "سفارش تولید", "en": "Production order" }, "target": "production.order", "required": true },
       {
         "slug": "run-number",
-        "type": "text",
         "title": { "fa": "شماره اجرا", "en": "Run number" },
         "maxLength": 80,
         "numbering": "PRN-{field:order.order-number}-{counter:ProductionRun:{field:order.order-number}:3}"
@@ -52,9 +51,9 @@
         "labelWith": "model"
       },
       { "slug": "shift", "type": "lookup", "target": "entity:ShiftDefinition", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "notes", "type": "text", "maxLength": 1000, "multiline": true },
-      { "slug": "hold-reason", "type": "text", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 },
-      { "slug": "cancellation-reason", "type": "text", "maxLength": 1000 }
+      { "slug": "notes", "maxLength": 1000, "multiline": true },
+      { "slug": "hold-reason", "title": { "fa": "دلیل تعلیق", "en": "Hold reason" }, "maxLength": 1000 },
+      { "slug": "cancellation-reason", "maxLength": 1000 }
     ],
     "rules": {
       "validation": [
@@ -97,7 +96,7 @@
         "table": "def:related-table",
         "columns": [
           { "key": "runNumber", "header": { "en": "Run", "fa": "اجرا" }, "width": 140 },
-          { "key": "status", "width": 110, "header": null },
+          { "key": "status", "width": 110 },
           { "key": "startDate", "width": 130, "type": "date" },
           { "key": "endDate", "width": 130, "type": "date" },
           { "key": "totalOutputQuantity", "header": { "en": "Output", "fa": "خروجی" }, "type": "number" },
@@ -133,7 +132,7 @@
           { "key": "actualInputQuantity", "header": { "en": "Actual", "fa": "واقعی" }, "width": 120, "type": "number" },
           { "key": "varianceQuantity", "header": { "en": "Variance", "fa": "اختلاف" }, "type": "number" },
           { "key": "variancePercent", "header": { "en": "Var %", "fa": "درصد اختلاف" }, "width": 100, "type": "number" },
-          { "key": "status", "labels": { "UnitMismatch": { "en": "Units differ", "fa": "واحد متفاوت" } }, "header": null }
+          { "key": "status", "labels": { "UnitMismatch": { "en": "Units differ", "fa": "واحد متفاوت" } } }
         ],
         "width": 110,
         "args": { "id": "variance", "idField": "materialCode" },
@@ -441,22 +440,16 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "production-oee-filters",
-                "resetUrl": "/p/production-oee",
-                "fields": [
-                  { "name": "from", "label": "From (YYYY-MM-DD)", "kind": "text", "value": "{{params.from}}" },
-                  { "name": "to", "label": "To (YYYY-MM-DD)", "kind": "text", "value": "{{params.to}}" }
-                ]
-              }
+              "filters": [{ "name": "from", "label": "From (YYYY-MM-DD)", "kind": "text" }, { "name": "to", "label": "To (YYYY-MM-DD)", "kind": "text" }],
+              "inputId": "production-oee-filters",
+              "resetUrl": "/p/production-oee"
             },
             {
               "id": "nav",
               "blocks": [
-                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
-                { "type": "link", "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
+                { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/production-schedule", "text": { "en": "Schedule & Capacity", "fa": "زمان‌بندی و ظرفیت" } },
+                { "href": "/p/production-recipes", "text": { "en": "Recipes & BOM", "fa": "فرمول‌ها و BOM" } },
                 {
                   "type": "alert",
                   "tone": "info",

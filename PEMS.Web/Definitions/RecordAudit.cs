@@ -275,17 +275,14 @@ public static class RecordAudit
 /// <c>limit</c> is 1 to 500 (100 when left out). The reader needs the read right of the record type, the record must exist and pass row access (a record the reader may not see has no
 /// history), and <c>roles</c>, when given, names who may read the history. Read only: the log feeds no decision.
 /// </summary>
-public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-audit"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int DefaultLimit = 100, MaxLimit = 500, MaxAlso = 5;
-    public string Key => "record-audit";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     private static readonly System.Text.RegularExpressions.Regex EntityName = new("^[A-Za-z][A-Za-z0-9.-]{0,127}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         if (parameters?["also"] is { } also && (also is not JsonArray names || names.Count is 0 or > MaxAlso || names.Any(n => !EntityName.IsMatch(EntityJson.Str(n) ?? ""))))
             errors.WrongType("/also", $"also is a list of 1 to {MaxAlso} entity names whose audit rows carry the same key (for example the rows of a side table).");
@@ -298,7 +295,6 @@ public sealed class RecordAuditProvider(IServiceScopeFactory scopes) : IGridData
             errors.WrongType("/gate", "gate is the name of a row gate of the model.");
         if (parameters?["roles"] is { } roles && (roles is not JsonArray list || list.Count == 0 || list.Any(r => string.IsNullOrWhiteSpace(EntityJson.Str(r)))))
             errors.WrongType("/roles", "roles is a list of role names: who may read the history beside the read right of the record.");
-        return errors;
     }
 
     /// <summary>The roles the definition names (null: none named) hold one of the reader's.</summary>

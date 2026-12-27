@@ -41,7 +41,7 @@
         "default": "Normal"
       },
       { "slug": "rate", "type": "decimal", "title": { "fa": "نرخ", "en": "Rate" }, "required": true },
-      { "slug": "currency", "type": "text", "required": true, "default": "IRR" },
+      { "slug": "currency", "required": true, "default": "IRR" },
       { "slug": "effective-from", "type": "date", "title": { "fa": "از تاریخ", "en": "Effective from" }, "required": true },
       { "slug": "effective-to", "type": "date", "title": { "fa": "تا تاریخ", "en": "Effective to" } }
     ],

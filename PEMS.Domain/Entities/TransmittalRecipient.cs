@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace PEMS.Domain.Entities;
 
 /// <summary>
@@ -10,7 +8,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class TransmittalRecipient
 {
-    [Key]
     public int TransmittalRecipientId { get; set; }
 
     public int TransmittalId { get; set; }

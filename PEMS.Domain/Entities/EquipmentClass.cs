@@ -2,15 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Enterprise Maintenance Master Data &amp; Standards Implementation» بند ۸/۱۷: طبقه‌ی
-/// تجهیز (مثلاً "Centrifugal Pump") - جدا از Equipment.EquipmentType (رشته‌ی آزاد امروز، دست‌نخورده
-/// می‌ماند برای Backward Compatibility با Equipment Import و همه‌ی کدهای موجود). این طبقه‌بندی
-/// پایدار همان چیزی است که AI/Recommendation Engine آینده برای نگاشت Equipment → توصیه‌ی
-/// Maintenance Activity به آن نیاز دارد (بند ۱۷: «Equipment → Equipment Class → Maintenance
-/// Group → Maintenance Activity»). Equipment.EquipmentClassId (Nullable، پایین‌تر در
-/// Equipment.cs) فقط یک ارتباط افزودنی/اختیاری است.
-/// </summary>
+/// <summary>The class of an equipment (for example "Centrifugal Pump"), the stable base for recommending maintenance: equipment, class, maintenance group, activity.
+/// Equipment.EquipmentType stays a free text beside it (the equipment import and older code use it); Equipment.EquipmentClassId is optional.</summary>
 public class EquipmentClass : BaseEntity
 {
     public int EquipmentClassId { get; set; }

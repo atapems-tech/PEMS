@@ -72,7 +72,7 @@ public sealed class OperationCatalog
 /// <c>context:employeeId|roles|userName|culture|ip|userAgent|userId|disciplineId</c>; a parameter without an entry reads the field of the same name). A parameter that is a record (an "actor") is built from the context by the names of its
 /// constructor parameters. The method's answer <c>(bool Success, string? Error)</c>, <c>bool</c> or none is turned into the outcome of the action; a refusal shows the service's own message.
 /// </summary>
-public sealed class OperationInvokeAction(IServiceScopeFactory scopes, OperationCatalog catalog) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class OperationInvokeAction(IServiceScopeFactory scopes, OperationCatalog catalog) : DefinitionHandler("operation.invoke"), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>SCRUM-1283: the gate of the run (<see cref="OperationReader.MayRunAsync"/> for the operation of the parameters); true when they name none.</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -81,9 +81,6 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
         using var scope = ActionScope.Open(scopes);
         return await OperationReader.MayRunAsync(scope.ServiceProvider, op, invocation.Roles, ct);
     }
-
-    public string Key => "operation.invoke";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     /// <summary>SCRUM-635: the upload profiles an operation file argument may name (the checks of the upload guard: allow-list, size, content, malware hook).</summary>
     internal static readonly IReadOnlyDictionary<string, UploadProfile> UploadProfiles = new Dictionary<string, UploadProfile>(StringComparer.Ordinal)
@@ -150,7 +147,7 @@ public sealed class OperationInvokeAction(IServiceScopeFactory scopes, Operation
 
     private static void UnknownParameter(List<DefinitionFieldError> errors, string at, string message) => errors.Add(new(at, "unknown-parameter", "Def_Err_UnknownField", message));
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var model = Str(parameters?["model"]);
         if (catalog.Get(model, Str(parameters?["action"])) is not { } op)

@@ -22,8 +22,8 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true, "normalize": ["trim"] },
-      { "slug": "goal", "type": "text", "title": { "fa": "هدف", "en": "Goal" }, "maxLength": 1000, "normalize": ["trim", "emptyNull"] },
+      { "slug": "name", "maxLength": 150, "required": true, "normalize": ["trim"] },
+      { "slug": "goal", "title": { "fa": "هدف", "en": "Goal" }, "maxLength": 1000, "normalize": ["trim", "emptyNull"] },
       { "slug": "start-date", "type": "date" },
       { "slug": "end-date", "type": "date" },
       { "slug": "status", "type": "status", "title": { "fa": "حالت", "en": "State" } },

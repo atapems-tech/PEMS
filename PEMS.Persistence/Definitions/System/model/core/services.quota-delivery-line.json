@@ -15,8 +15,7 @@
         "columns": { "deliveryId": "delivery" },
         "choices": [{ "column": "itemId", "field": "item", "recordType": "services-quota-item", "value": "code" }],
         "views": [{ "key": "services-quota-delivery-line", "columns": { "itemName": "item" } }]
-      },
-      "origin": { "kind": "model", "key": "services.quota-delivery-line", "props": ["titleField", "rights", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "delivery", "type": "lookup", "title": { "fa": "تحویل سهمیه", "en": "Quota delivery" }, "required": true, "target": "services.quota-delivery" },
@@ -38,7 +37,7 @@
       },
       { "slug": "quantity", "type": "number", "title": { "fa": "تعداد", "en": "Quantity" }, "required": true, "min": 0 },
       { "slug": "confirmed", "type": "bool", "title": { "fa": "تأیید تحویل‌گیرنده", "en": "Confirmed by the receiver" }, "default": false },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "note", "maxLength": 400 }
     ],
     "access": { "rights": ["create", "edit"] },
     "form": {
@@ -68,7 +67,6 @@
         "title": { "fa": "سهمیه‌ی تحویلی به تفکیک قلم", "en": "Quota delivered by item" },
         "description": null,
         "permission": "services.quota-delivery-line.read",
-        "provider": "record-aggregate",
         "groupBy": "item",
         "measures": [{ "name": "deliveries", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }]
       },
@@ -76,7 +74,6 @@
         "title": { "fa": "جمع تحویل سهمیه", "en": "Quota delivery totals" },
         "description": null,
         "permission": "services.quota-delivery-line.read",
-        "provider": "record-aggregate",
         "groupBy": "confirmed",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "quantity", "fn": "sum", "field": "quantity" }, { "name": "share", "fn": "share", "of": "items" }],
         "filterable": ["delivery"]

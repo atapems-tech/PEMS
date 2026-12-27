@@ -9,19 +9,12 @@ namespace PEMS.Web.Definitions;
 /// responsibilityKey (the responsibilities that own the status, the first that applies wins), condition (when each applies). <c>responsible</c>: only the statuses a responsibility owns.
 /// No row while the model has no published flow.
 /// </summary>
-public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class FlowStatusesProvider(IServiceScopeFactory scopes) : DefinitionHandler("flow-statuses", CatalogInputs.Of("source:flow-statuses")), IGridDataProvider
 {
-    public string Key => "flow-statuses";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:flow-statuses");
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of flow-statuses");
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]) ?? "", out _, out _)) errors.Required("/recordType", "recordType is the model the flow belongs to (module.model).");
         errors.Expect(parameters?["responsible"], IsYesNo, "/responsible", "responsible is true or false.");
-        return errors;
     }
 
     /// <summary>The rows of a flow in <paramref name="culture"/>. Pure.</summary>

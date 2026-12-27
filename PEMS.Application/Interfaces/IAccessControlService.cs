@@ -3,15 +3,8 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture بخش ۱۶: سرویس مرکزی تصمیم مجوزدهی -
-/// Authorize(User, Resource, Action, ResourceId, Context). نام «AccessControl» عمداً انتخاب شده
-/// تا با Microsoft.AspNetCore.Authorization.IAuthorizationService تداخل نکند.
-///
-/// IPermissionService.HasPermissionAsync و IRoleModuleActionService.HasActionAsync (مکانیزم‌های
-/// موجود A/B) این‌جا را به‌عنوان موتور تصمیم واقعی صدا می‌زنند (بدون تغییر در فراخوانی‌کننده‌های
-/// ~۱۶ کنترلر موجود) - AuthorizeForRolesAsync دقیقاً برای همین سازگاری رفتاری بدون تغییر است.
-/// </summary>
+/// <summary>The central authorization decision: Authorize(user, resource, action, resourceId, context). Named AccessControl so it does not clash with IAuthorizationService of ASP.NET Core.
+/// IPermissionService.HasPermissionAsync and IRoleModuleActionService.HasActionAsync ask it through AuthorizeForRolesAsync, which keeps their old behaviour exactly.</summary>
 public interface IAccessControlService
 {
     /// <summary>

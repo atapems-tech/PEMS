@@ -6,18 +6,12 @@
   "title": { "fa": "مقادیر شاخص‌ها", "en": "KRI values" },
   "description": { "fa": "مقادیر دوره‌ای یک شاخص.", "en": "Periodic values of a KRI." },
   "payload": {
-    "model": {
-      "module": "erm",
-      "slug": "kri-value",
-      "titleField": "period",
-      "legacy": { "recordType": "erm-kri-value", "columns": { "kriId": "kri" } },
-      "origin": { "kind": "model", "key": "erm.kri-value", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
-    },
+    "model": { "module": "erm", "slug": "kri-value", "titleField": "period", "legacy": { "recordType": "erm-kri-value", "columns": { "kriId": "kri" } } },
     "menu": { "in": "erm", "order": 11, "key": "erm-kri-value-link" },
     "fields": [
       { "slug": "kri", "type": "lookup", "target": "erm.kri", "title": { "fa": "شاخص", "en": "KRI" }, "required": true },
-      { "slug": "period", "type": "text", "maxLength": 20, "title": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" }, "required": true },
-      { "slug": "value", "type": "decimal", "precision": 18, "scale": 2, "title": { "fa": "مقدار", "en": "Value" }, "required": true },
+      { "slug": "period", "maxLength": 20, "title": { "fa": "دوره (مثلا ۱۴۰۴-۰۱)", "en": "Period (e.g. 1404-01)" }, "required": true },
+      { "slug": "value", "type": "decimal", "title": { "fa": "مقدار", "en": "Value" }, "required": true },
       { "slug": "verified", "type": "bool", "title": { "fa": "تأییدشده", "en": "Verified" }, "default": false }
     ],
     "access": {
@@ -27,7 +21,6 @@
     "list": {
       "erm-kri-value": {
         "columns": ["kriCode", "period", "value", "verified"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: مقادیر شاخص‌ها", "en": "New: KRI values" },
         "rows": {

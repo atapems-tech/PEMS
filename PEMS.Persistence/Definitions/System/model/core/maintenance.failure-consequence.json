@@ -20,12 +20,12 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 50 },
-      { "slug": "name", "type": "text", "maxLength": 200 },
-      { "slug": "name-fa", "type": "text", "maxLength": 200 },
+      { "slug": "code", "maxLength": 50 },
+      { "slug": "name", "maxLength": 200 },
+      { "slug": "name-fa", "maxLength": 200 },
       { "slug": "display-order", "type": "number" },
       { "slug": "system-default", "type": "bool", "title": { "en": "Shipped row", "fa": "ردیف پیش‌فرض سامانه" } },
-      { "slug": "category", "type": "text", "maxLength": 50 }
+      { "slug": "category", "maxLength": 50 }
     ],
     "access": {
       "everyone": ["read"],

@@ -15,8 +15,7 @@
         "columns": { "inspectionId": "inspection", "itemId": "item", "itemOrder": "item-order" },
         "choices": [{ "column": "resultId", "field": "result", "recordType": "services-conformity", "value": "code" }],
         "views": [{ "key": "services-kitchen-inspection-line", "columns": { "resultName": "result", "itemName": "item" } }]
-      },
-      "origin": { "kind": "model", "key": "services.kitchen-inspection-line", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "inspection", "type": "lookup", "title": { "fa": "بازرسی", "en": "Inspection" }, "required": true, "target": "services.kitchen-inspection" },
@@ -30,7 +29,7 @@
           { "slug": "na", "title": { "fa": "موضوعیت ندارد", "en": "Not applicable" } }
         ]
       },
-      { "slug": "note", "type": "text", "maxLength": 400 },
+      { "slug": "note", "maxLength": 400 },
       { "slug": "item-order", "type": "number", "title": { "fa": "ترتیب در فهرست", "en": "Order in the list" } }
     ],
     "form": {
@@ -65,17 +64,15 @@
         "title": { "fa": "انطباق بازرسی (همه‌ی بازرسی‌ها)", "en": "Inspection conformity (all inspections)" },
         "description": null,
         "permission": "services.kitchen-inspection-line.read",
-        "provider": "record-aggregate",
         "groupBy": "result",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }]
       },
       "services.kitchen-inspection-line.kitchen-inspection-results": {
-        "title": { "fa": "نتایج بازرسی", "en": "Inspection results" },
-        "description": null,
         "permission": "services.kitchen-inspection-line.read",
-        "provider": "record-aggregate",
         "groupBy": "result",
         "measures": [{ "name": "items", "fn": "count" }, { "name": "share", "fn": "share", "of": "items" }],
+        "title": { "fa": "نتایج بازرسی", "en": "Inspection results" },
+        "description": null,
         "filterable": ["inspection"]
       }
     },

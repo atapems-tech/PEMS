@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using PEMS.Application.Definitions;
 using PEMS.Domain.Entities;
 using PEMS.Tests.TestSupport;
 using PEMS.Web.Definitions;
@@ -26,11 +27,12 @@ public class Wave2gVdrTests
     [InlineData("admin")]
     [InlineData("core")]
     [InlineData("help")]
-    public void A_module_that_holds_settings_names_them_in_its_origin_and_is_enabled(string key)
+    public void A_module_that_holds_settings_serves_them_and_is_enabled(string key)
     {
-        // the file loader sections a module by its "module" block: settings without enabled and the origin props are refused at start (found on a running main for vdr)
-        var module = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", key + ".json")))!["payload"]!["module"]!;
-        Assert.True(module["enabled"]?.GetValue<bool>());
-        Assert.Contains("settings", module["origin"]!["props"]!.AsArray().Select(n => n!.GetValue<string>()));
+        // the file loader sections a module by its "module" block: settings without enabled are refused at start (found on a running main for vdr)
+        var payload = (JsonObject)JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedDefinitions.Folder, "module", "core", key + ".json")))!["payload"]!;
+        var served = JsonNode.Parse(DefinitionSections.Head(DefinitionSections.Module, key, payload)!.PayloadJson)!;
+        Assert.True(served["enabled"]?.GetValue<bool>());
+        Assert.NotNull(served["settings"]);
     }
 }

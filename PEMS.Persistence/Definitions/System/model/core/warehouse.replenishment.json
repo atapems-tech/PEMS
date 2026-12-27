@@ -67,18 +67,18 @@
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "revision", "type": "number", "title": { "fa": "بازنگری", "en": "Revision" }, "default": 1 },
       { "slug": "uom", "type": "number", "title": { "fa": "واحد", "en": "Unit of measure" } },
-      { "slug": "on-hand-quantity", "type": "decimal", "title": { "fa": "موجودی", "en": "On hand" }, "precision": 18, "scale": 3 },
-      { "slug": "reserved-quantity", "type": "decimal", "title": { "fa": "رزرو", "en": "Reserved" }, "precision": 18, "scale": 3 },
-      { "slug": "usable-quantity", "type": "decimal", "title": { "fa": "قابل استفاده", "en": "Usable" }, "precision": 18, "scale": 3 },
-      { "slug": "gross-demand", "type": "decimal", "title": { "fa": "تقاضای کل", "en": "Gross demand" }, "precision": 18, "scale": 3 },
-      { "slug": "covered-quantity", "type": "decimal", "title": { "fa": "پوشش با رزرو", "en": "Covered by reservations" }, "precision": 18, "scale": 3 },
-      { "slug": "unreserved-demand", "type": "decimal", "title": { "fa": "تقاضای رزروشده‌نشده", "en": "Unreserved demand" }, "precision": 18, "scale": 3 },
-      { "slug": "shortage-quantity", "type": "decimal", "title": { "fa": "کمبود", "en": "Shortage" }, "precision": 18, "scale": 3 },
-      { "slug": "recommended-quantity", "type": "decimal", "title": { "fa": "مقدار پیشنهادی", "en": "Recommended quantity" }, "precision": 18, "scale": 3 },
-      { "slug": "notice-codes", "type": "text", "title": { "fa": "هشدارها", "en": "Notices" }, "maxLength": 500 },
+      { "scale": 3, "slug": "on-hand-quantity", "type": "decimal", "title": { "fa": "موجودی", "en": "On hand" } },
+      { "scale": 3, "slug": "reserved-quantity", "type": "decimal", "title": { "fa": "رزرو", "en": "Reserved" } },
+      { "scale": 3, "slug": "usable-quantity", "type": "decimal", "title": { "fa": "قابل استفاده", "en": "Usable" } },
+      { "scale": 3, "slug": "gross-demand", "type": "decimal", "title": { "fa": "تقاضای کل", "en": "Gross demand" } },
+      { "scale": 3, "slug": "covered-quantity", "type": "decimal", "title": { "fa": "پوشش با رزرو", "en": "Covered by reservations" } },
+      { "scale": 3, "slug": "unreserved-demand", "type": "decimal", "title": { "fa": "تقاضای رزروشده‌نشده", "en": "Unreserved demand" } },
+      { "scale": 3, "slug": "shortage-quantity", "type": "decimal", "title": { "fa": "کمبود", "en": "Shortage" } },
+      { "scale": 3, "slug": "recommended-quantity", "type": "decimal", "title": { "fa": "مقدار پیشنهادی", "en": "Recommended quantity" } },
+      { "slug": "notice-codes", "title": { "fa": "هشدارها", "en": "Notices" }, "maxLength": 500 },
       { "slug": "is-definitive", "type": "bool", "title": { "fa": "قطعی", "en": "Definitive" } },
-      { "slug": "blocking-codes", "type": "text", "title": { "fa": "علت غیرقطعی بودن", "en": "Why not definitive" }, "maxLength": 500 },
-      { "slug": "input-fingerprint", "type": "text", "title": { "fa": "اثر ورودی‌ها", "en": "Input fingerprint" }, "maxLength": 64, "required": true },
+      { "slug": "blocking-codes", "title": { "fa": "علت غیرقطعی بودن", "en": "Why not definitive" }, "maxLength": 500 },
+      { "slug": "input-fingerprint", "title": { "fa": "اثر ورودی‌ها", "en": "Input fingerprint" }, "maxLength": 64, "required": true },
       { "slug": "stock-last-updated-at", "type": "datetime", "title": { "fa": "به‌روزرسانی موجودی", "en": "Stock updated" } },
       { "slug": "demand-last-changed-at", "type": "datetime", "title": { "fa": "تغییر تقاضا", "en": "Demand changed" } },
       { "slug": "first-run", "type": "lookup", "title": { "fa": "اولین اجرا", "en": "First run" }, "target": "warehouse.replenishment-run" },
@@ -94,11 +94,11 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "dismissed-reason", "type": "text", "title": { "fa": "دلیل رد", "en": "Dismissal reason" }, "maxLength": 500 },
-      { "slug": "dismissed-shortage", "type": "decimal", "title": { "fa": "کمبود هنگام رد", "en": "Shortage at dismissal" }, "precision": 18, "scale": 3 },
-      { "slug": "dismissed-source-keys", "type": "text", "title": { "fa": "منابع هنگام رد", "en": "Sources at dismissal" }, "maxLength": 4000 },
+      { "slug": "dismissed-reason", "title": { "fa": "دلیل رد", "en": "Dismissal reason" }, "maxLength": 500 },
+      { "scale": 3, "slug": "dismissed-shortage", "type": "decimal", "title": { "fa": "کمبود هنگام رد", "en": "Shortage at dismissal" } },
+      { "slug": "dismissed-source-keys", "title": { "fa": "منابع هنگام رد", "en": "Sources at dismissal" }, "maxLength": 4000 },
       { "slug": "closed-at", "type": "datetime", "title": { "fa": "زمان بسته شدن", "en": "Closed at" } },
-      { "slug": "closed-reason", "type": "text", "title": { "fa": "دلیل بسته شدن", "en": "Closed reason" }, "maxLength": 100 }
+      { "slug": "closed-reason", "title": { "fa": "دلیل بسته شدن", "en": "Closed reason" }, "maxLength": 100 }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
@@ -131,7 +131,7 @@
         "table": "data-grid",
         "settings": { "pageSize": 25, "height": 520 },
         "columns": [
-          { "key": "material", "header": { "en": "Material", "fa": "ماده" }, "width": 320 },
+          { "key": "material", "width": 320 },
           "warehouse",
           { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
           { "key": "unreservedDemand", "header": { "en": "Unreserved demand", "fa": "تقاضای رزروشده‌نشده" }, "width": 150, "type": "number" },
@@ -148,7 +148,7 @@
         "width": 110,
         "buttons": [{ "key": "details", "url": "/p/replenishment-details?id={id}" }],
         "buttonsWidth": 140,
-        "args": { "id": "recommendations", "idField": "id", "texts": { "empty": { "en": "No recommendations.", "fa": "توصیه‌ای وجود ندارد." } } }
+        "args": { "id": "recommendations", "texts": { "empty": { "en": "No recommendations.", "fa": "توصیه‌ای وجود ندارد." } } }
       },
       "replenishment-sources": {
         "title": { "en": "Sources of the demand", "fa": "منابع تقاضا" },
@@ -169,11 +169,11 @@
         "columns": [
           { "key": "date", "width": 160, "type": "date" },
           { "key": "revision", "width": 100 },
-          { "key": "action", "header": { "en": "Action", "fa": "اقدام" }, "width": 140 },
+          { "key": "action", "width": 140 },
           { "key": "status", "width": 180 },
           { "key": "shortage", "header": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
           { "key": "usable", "header": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
-          { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 150 },
+          { "key": "by", "width": 150 },
           { "key": "note", "header": { "en": "Note", "fa": "یادداشت" }, "width": 240 }
         ],
         "width": 110,
@@ -375,7 +375,6 @@
               "id": "note",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "This page only looks at stock. It creates no requisition, order, reservation or stock movement; a shortage reaches procurement only when you send it.",
                     "fa": "این صفحه فقط موجودی را می‌سنجد. هیچ درخواست، سفارش، رزرو یا حرکت موجودی نمی‌سازد؛ کمبود فقط با ارسال شما به خرید می‌رسد."
@@ -385,38 +384,33 @@
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "replenishment-filters",
-                "resetUrl": "/p/replenishment",
-                "fields": [
-                  { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text", "value": "{{params.q}}" },
-                  {
-                    "name": "status",
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
-                      { "value": "Dismissed", "label": { "en": "Dismissed", "fa": "ردشده" } },
-                      { "value": "Closed", "label": { "en": "Closed", "fa": "بسته" } },
-                      { "value": "Converted", "label": { "en": "Converted", "fa": "تبدیل‌شده" } }
-                    ],
-                    "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
-                  },
-                  {
-                    "name": "definitiveOnly",
-                    "label": { "en": "Definitive only", "fa": "فقط قطعی" },
-                    "kind": "select",
-                    "value": "{{params.definitiveOnly}}",
-                    "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
-                  }
-                ]
-              }
+              "filters": [
+                { "name": "q", "label": { "en": "Search", "fa": "جستجو" }, "kind": "text" },
+                {
+                  "name": "status",
+                  "kind": "select",
+                  "options": [
+                    { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
+                    { "value": "Dismissed", "label": { "en": "Dismissed", "fa": "ردشده" } },
+                    { "value": "Closed", "label": { "en": "Closed", "fa": "بسته" } },
+                    { "value": "Converted", "label": { "en": "Converted", "fa": "تبدیل‌شده" } }
+                  ],
+                  "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
+                },
+                {
+                  "name": "definitiveOnly",
+                  "label": { "en": "Definitive only", "fa": "فقط قطعی" },
+                  "kind": "select",
+                  "options": [{ "value": "true", "label": { "en": "Yes", "fa": "بله" } }]
+                }
+              ],
+              "inputId": "replenishment-filters",
+              "resetUrl": "/p/replenishment"
             },
             {
               "id": "run",
               "component": "action-button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "action": "replenishment-run", "label": { "en": "Run the calculation", "fa": "اجرای محاسبه" }, "icon": "bi-calculator" }
             },
             {
@@ -441,7 +435,6 @@
               "id": "fresh",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "The figures are as of the last run; stock and demand may have changed since.",
                     "fa": "ارقام مربوط به آخرین اجرا است؛ موجودی و تقاضا ممکن است از آن زمان تغییر کرده باشند."
@@ -453,14 +446,13 @@
               "id": "h-attribution",
               "blocks": [
                 {
-                  "type": "heading",
                   "text": { "en": "Work-order demand without a warehouse (never assigned by inference)", "fa": "تقاضای دستور کار بدون انبار (هرگز با حدس نسبت داده نمی‌شود)" },
                   "level": 3
                 }
               ]
             },
             { "id": "attribution", "component": "def:replenishment-notes-attribution" },
-            { "id": "h-notrec", "blocks": [{ "type": "heading", "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] },
+            { "id": "h-notrec", "blocks": [{ "text": { "en": "Not recommended in the last run", "fa": "توصیه‌نشده در آخرین اجرا" }, "level": 3 }] },
             { "id": "not-recommended", "component": "def:replenishment-notes-other" },
             {
               "id": "recommendations",
@@ -1397,47 +1389,43 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "replenishment-record",
-                "fields": [
-                  { "key": "material", "wide": true },
-                  "warehouse",
-                  { "key": "revision", "type": null },
-                  "status",
-                  { "key": "definitive", "label": { "en": "Definitive", "fa": "قطعی" }, "type": "bool" },
-                  { "key": "firstDetected", "label": { "en": "First detected", "fa": "اولین شناسایی" }, "type": "date" },
-                  { "key": "lastEvaluated", "label": { "en": "Evaluated", "fa": "آخرین بررسی" }, "type": "date" },
-                  { "key": "usable", "label": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
-                  { "key": "onHand", "label": { "en": "On hand", "fa": "موجودی" }, "type": "number" },
-                  { "key": "reserved", "label": { "en": "Reserved", "fa": "رزرو" }, "type": "number" },
-                  { "key": "grossDemand", "label": { "en": "Gross demand", "fa": "تقاضای کل" }, "type": "number" },
-                  { "key": "covered", "label": { "en": "Covered by reservations", "fa": "پوشش با رزرو" }, "type": "number" },
-                  { "key": "shortage", "label": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
-                  { "key": "blockingIssues", "label": { "en": "Why not definitive", "fa": "علت غیرقطعی بودن" }, "wide": true },
-                  { "key": "notices", "label": { "en": "Notices", "fa": "هشدارها" }, "wide": true },
-                  { "key": "lastRunStarted", "label": { "en": "Calculated from", "fa": "محاسبه از" }, "type": "date" },
-                  { "key": "lastRunCompleted", "label": { "en": "Calculated to", "fa": "محاسبه تا" }, "type": "date" },
-                  { "key": "stockUpdated", "label": { "en": "Stock updated", "fa": "به‌روزرسانی موجودی" }, "type": "date" },
-                  { "key": "demandChanged", "label": { "en": "Demand changed", "fa": "تغییر تقاضا" }, "type": "date" },
-                  { "key": "dismissedAt", "label": { "en": "Dismissed at", "fa": "زمان رد" }, "type": "date" },
-                  { "key": "dismissedReason", "label": { "en": "Dismissal reason", "fa": "دلیل رد" }, "wide": true },
-                  { "key": "closedReason", "label": { "en": "Closed reason", "fa": "دلیل بسته شدن" }, "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/replenishment-detail", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/replenishment-detail",
+              "inputId": "replenishment-record",
+              "fields": [
+                { "key": "material", "wide": true },
+                "warehouse",
+                { "key": "revision", "type": null },
+                "status",
+                { "key": "definitive", "label": { "en": "Definitive", "fa": "قطعی" }, "type": "bool" },
+                { "key": "firstDetected", "label": { "en": "First detected", "fa": "اولین شناسایی" }, "type": "date" },
+                { "key": "lastEvaluated", "label": { "en": "Evaluated", "fa": "آخرین بررسی" }, "type": "date" },
+                { "key": "usable", "label": { "en": "Usable", "fa": "قابل استفاده" }, "type": "number" },
+                { "key": "onHand", "label": { "en": "On hand", "fa": "موجودی" }, "type": "number" },
+                { "key": "reserved", "label": { "en": "Reserved", "fa": "رزرو" }, "type": "number" },
+                { "key": "grossDemand", "label": { "en": "Gross demand", "fa": "تقاضای کل" }, "type": "number" },
+                { "key": "covered", "label": { "en": "Covered by reservations", "fa": "پوشش با رزرو" }, "type": "number" },
+                { "key": "shortage", "label": { "en": "Shortage", "fa": "کمبود" }, "type": "number" },
+                { "key": "blockingIssues", "label": { "en": "Why not definitive", "fa": "علت غیرقطعی بودن" }, "wide": true },
+                { "key": "notices", "label": { "en": "Notices", "fa": "هشدارها" }, "wide": true },
+                { "key": "lastRunStarted", "label": { "en": "Calculated from", "fa": "محاسبه از" }, "type": "date" },
+                { "key": "lastRunCompleted", "label": { "en": "Calculated to", "fa": "محاسبه تا" }, "type": "date" },
+                { "key": "stockUpdated", "label": { "en": "Stock updated", "fa": "به‌روزرسانی موجودی" }, "type": "date" },
+                { "key": "demandChanged", "label": { "en": "Demand changed", "fa": "تغییر تقاضا" }, "type": "date" },
+                { "key": "dismissedAt", "label": { "en": "Dismissed at", "fa": "زمان رد" }, "type": "date" },
+                { "key": "dismissedReason", "label": { "en": "Dismissal reason", "fa": "دلیل رد" }, "wide": true },
+                { "key": "closedReason", "label": { "en": "Closed reason", "fa": "دلیل بسته شدن" }, "wide": true }
+              ]
             },
             {
               "id": "actions",
               "blocks": [
                 {
-                  "type": "link",
                   "href": "/f/pre-procurement-send-recommendation?recommendationId={{params.id}}",
                   "text": { "en": "Send the shortage to procurement (open and definitive only)", "fa": "ارسال کمبود به خرید (فقط باز و قطعی)" }
                 },
-                { "type": "link", "href": "/f/replenishment-dismiss?id={{params.id}}", "text": { "en": "Dismiss", "fa": "رد کردن" } },
-                { "type": "link", "href": "/f/replenishment-reopen?id={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
-                { "type": "link", "href": "/p/replenishment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                { "href": "/f/replenishment-dismiss?id={{params.id}}", "text": { "en": "Dismiss", "fa": "رد کردن" } },
+                { "href": "/f/replenishment-reopen?id={{params.id}}", "text": { "en": "Reopen", "fa": "بازگشایی" } },
+                { "href": "/p/replenishment", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
               ]
             },
             { "id": "sources", "component": "def:replenishment-sources", "inputs": { "asked": "?f.id={{params.id|url}}" } },

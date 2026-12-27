@@ -15,15 +15,14 @@
         "columns": { "claimId": "claim", "tripDate": "trip-date" },
         "choices": [{ "column": "natureId", "field": "nature", "recordType": "services-trip-nature", "value": "code" }],
         "views": [{ "key": "services-travel-cost-line", "columns": { "natureName": "nature" } }]
-      },
-      "origin": { "kind": "model", "key": "services.travel-cost-line", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "claim", "type": "lookup", "title": { "fa": "هزینه‌ی ایاب‌وذهاب", "en": "Claim" }, "required": true, "target": "services.travel-cost-claim" },
       { "slug": "trip-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
-      { "slug": "person", "type": "text", "title": { "fa": "شخص", "en": "Person" }, "maxLength": 100, "required": true },
-      { "slug": "origin", "type": "text", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
-      { "slug": "destination", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "person", "title": { "fa": "شخص", "en": "Person" }, "maxLength": 100, "required": true },
+      { "slug": "origin", "title": { "fa": "مبدأ", "en": "Origin" }, "maxLength": 200, "required": true },
+      { "slug": "destination", "maxLength": 200, "required": true },
       {
         "slug": "nature",
         "type": "choice",
@@ -31,8 +30,8 @@
         "required": true,
         "choices": [{ "slug": "mission", "title": { "fa": "مأموریت", "en": "Business mission" } }, { "slug": "guest", "title": { "fa": "مهمان", "en": "Guest" } }]
       },
-      { "slug": "amount", "type": "decimal", "precision": 18, "scale": 0, "required": true, "min": 0 },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "maxLength": 400 }
+      { "scale": 0, "slug": "amount", "type": "decimal", "required": true, "min": 0 },
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "maxLength": 400 }
     ],
     "form": {
       "services.travel-cost-line.form": {
@@ -60,7 +59,6 @@
         "title": { "fa": "هزینه‌ی ایاب‌وذهاب (کل)", "en": "Travel cost (total)" },
         "description": null,
         "permission": "services.travel-cost-line.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "sum", "field": "amount" }],
         "where": { "is-active": true },
@@ -70,17 +68,15 @@
         "title": { "fa": "هزینه‌ی سفر به تفکیک ماهیت", "en": "Travel cost by nature" },
         "description": null,
         "permission": "services.travel-cost-line.read",
-        "provider": "record-aggregate",
         "groupBy": "nature",
         "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }]
       },
       "services.travel-cost-line.travel-cost-claim-total": {
+        "permission": "services.travel-cost-line.read",
+        "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }],
         "title": { "fa": "جمع هزینه‌ی ایاب‌وذهاب", "en": "Travel cost claim total" },
         "description": null,
-        "permission": "services.travel-cost-line.read",
-        "provider": "record-aggregate",
         "groupBy": "claim",
-        "measures": [{ "name": "rows", "fn": "count" }, { "name": "total", "fn": "sum", "field": "amount" }],
         "filterable": ["claim"]
       }
     },

@@ -89,14 +89,8 @@ public sealed partial class StudioView
 }
 
 /// <summary>What the providers of the graphical editor share: the definition of the filter <c>ref</c>, and one answer of rows.</summary>
-public abstract class StudioProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public abstract class StudioProvider(IServiceScopeFactory scopes, string key) : DefinitionHandler(key, CatalogInputs.Of("source:" + key)), IGridDataProvider
 {
-    public abstract string Key { get; }
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
-        => (parameters ?? []).Where(p => !CatalogInputs.Of("source:" + Key).Contains(p.Key)).Select(p => new DefinitionFieldError("/" + p.Key, "unknown-property", "Def_Err_UnknownProperty", $"'{p.Key}' is not a parameter of {Key}.")).ToList();
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();

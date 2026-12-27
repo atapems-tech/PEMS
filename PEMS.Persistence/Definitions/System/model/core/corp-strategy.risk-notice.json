@@ -10,8 +10,7 @@
       "module": "corp-strategy",
       "slug": "risk-notice",
       "titleField": "unit-strategy",
-      "legacy": { "recordType": "corp-strategy-risk-notice", "columns": { "unitStrategyId": "unit-strategy", "scorecardShare": "scorecard-share", "sentOn": "sent-on" } },
-      "origin": { "kind": "model", "key": "corp-strategy.risk-notice", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-risk-notice", "columns": { "unitStrategyId": "unit-strategy", "scorecardShare": "scorecard-share", "sentOn": "sent-on" } }
     },
     "menu": { "in": "corp-strategy", "order": 47, "key": "corp-strategy-risk-notice-link" },
     "fields": [
@@ -29,7 +28,7 @@
       { "slug": "factor5", "type": "number", "title": { "fa": "عامل پوشش عوامل", "en": "Factor: factor coverage" }, "min": 1, "max": 3 },
       { "slug": "factor6", "type": "number", "title": { "fa": "عامل وابستگی بیرونی", "en": "Factor: external dependency" }, "min": 1, "max": 3 },
       { "slug": "factor7", "type": "number", "title": { "fa": "عامل پیامد شکست", "en": "Factor: consequence of failure" }, "min": 1, "max": 3 },
-      { "slug": "scorecard-share", "type": "decimal", "title": { "fa": "سهم وزن کارت (درصد)", "en": "Scorecard share (%)" }, "precision": 5, "scale": 2 },
+      { "precision": 5, "slug": "scorecard-share", "type": "decimal", "title": { "fa": "سهم وزن کارت (درصد)", "en": "Scorecard share (%)" } },
       {
         "slug": "total",
         "type": "number",
@@ -111,7 +110,6 @@
       "corp-strategy-notice-matrix": {
         "title": { "fa": "ماتریس وابستگی بیرونی و پیامد شکست", "en": "External dependency by consequence of failure" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }],
         "where": { "is-active": true },
         "groupBy": ["factor6", "factor7"]
@@ -119,7 +117,6 @@
       "corp-strategy-total-mandatory-notices": {
         "title": { "fa": "تعداد اعلام‌های الزامی", "en": "Mandatory notices count" },
         "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "provider": "record-aggregate",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true, "mandatory": true }
       }

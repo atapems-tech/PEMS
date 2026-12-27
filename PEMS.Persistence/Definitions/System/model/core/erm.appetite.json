@@ -11,18 +11,17 @@
       "slug": "appetite",
       "titleField": "area",
       "workflow": "approval",
-      "legacy": { "recordType": "erm-appetite", "columns": { "areaFa": "area-fa", "statementFa": "statement-fa", "indicatorFa": "indicator-fa", "approvedOn": "approved-on" } },
-      "origin": { "kind": "model", "key": "erm.appetite", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "erm-appetite", "columns": { "areaFa": "area-fa", "statementFa": "statement-fa", "indicatorFa": "indicator-fa", "approvedOn": "approved-on" } }
     },
     "menu": { "in": "erm", "order": 5, "key": "erm-appetite-link" },
     "fields": [
-      { "slug": "area", "type": "text", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 200, "required": true, "twin": "area-fa" },
-      { "slug": "area-fa", "type": "text", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "area", "title": { "fa": "حوزه (انگلیسی)", "en": "Area (English)" }, "maxLength": 200, "required": true, "twin": "area-fa" },
+      { "slug": "area-fa", "title": { "fa": "حوزه (فارسی)", "en": "Area (Persian)" }, "maxLength": 200, "required": true },
       { "slug": "level", "type": "choice", "list": "erm-appetite-level", "title": { "fa": "سطح اشتها", "en": "Appetite level" }, "required": true },
-      { "slug": "statement", "type": "text", "title": { "fa": "بیانیه (انگلیسی)", "en": "Statement (English)" }, "multiline": true, "twin": "statement-fa" },
-      { "slug": "statement-fa", "type": "text", "title": { "fa": "بیانیه (فارسی)", "en": "Statement (Persian)" }, "multiline": true },
-      { "slug": "indicator", "type": "text", "title": { "fa": "شاخص پذیرش (انگلیسی)", "en": "Acceptance indicator (English)" }, "maxLength": 400, "twin": "indicator-fa" },
-      { "slug": "indicator-fa", "type": "text", "title": { "fa": "شاخص پذیرش (فارسی)", "en": "Acceptance indicator (Persian)" }, "maxLength": 400 },
+      { "slug": "statement", "title": { "fa": "بیانیه (انگلیسی)", "en": "Statement (English)" }, "multiline": true, "twin": "statement-fa" },
+      { "slug": "statement-fa", "title": { "fa": "بیانیه (فارسی)", "en": "Statement (Persian)" }, "multiline": true },
+      { "slug": "indicator", "title": { "fa": "شاخص پذیرش (انگلیسی)", "en": "Acceptance indicator (English)" }, "maxLength": 400, "twin": "indicator-fa" },
+      { "slug": "indicator-fa", "title": { "fa": "شاخص پذیرش (فارسی)", "en": "Acceptance indicator (Persian)" }, "maxLength": 400 },
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
       { "slug": "status", "type": "status" }
     ],
@@ -32,8 +31,7 @@
     },
     "list": {
       "erm-appetite": {
-        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", { "key": "status", "header": null }],
-        "width": 140,
+        "columns": [{ "key": "area", "width": 280 }, "level", "indicator", { "key": "status" }],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: اشتهای ریسک", "en": "New: Risk appetite" },
         "rows": {

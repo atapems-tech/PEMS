@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -13,7 +12,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class ConditionMonitoringPoint : BaseEntity
 {
-    [Key]
     public int ConditionMonitoringPointId { get; set; }
 
     public int EquipmentId { get; set; }
@@ -53,7 +51,6 @@ public class ConditionMonitoringPoint : BaseEntity
 /// </summary>
 public class ConditionReading
 {
-    [Key]
     public int ConditionReadingId { get; set; }
 
     public int ConditionMonitoringPointId { get; set; }

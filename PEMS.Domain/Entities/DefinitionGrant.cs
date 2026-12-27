@@ -9,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class DefinitionGrant
 {
-    [Key]
     public int DefinitionGrantId { get; set; }
 
     /// <summary>page, form, action or data-source.</summary>

@@ -6,21 +6,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// طبق ممیزی امنیتی (P0 - Engineering File Security Containment): تنها مسیر مجاز برای دریافت
-/// بایت‌های واقعی هر پیوست کسب‌وکاری در کل برنامه. جایگزین ~۵ View که قبلاً مستقیم
-/// attachment.FilePath را به‌عنوان یک URL عمومی رندر می‌کردند (که با UseStaticFiles بدون هیچ
-/// احراز هویتی در دسترس بود) و جایگزین EngineeringDocumentsController.DownloadAttachment قدیمی
-/// (که فقط IsActive چک می‌کرد، هیچ محدودیت Scope/دیسیپلینی نداشت).
-///
-/// زنجیره‌ی اجباری طبق دستورالعمل ممیزی:
-/// Authentication (فیلتر سراسری RequireAuthenticatedUser در Program.cs)
-///   → Authorization/Scope (این‌جا، بر اساس نوع والد پیوست)
-///   → Parent Entity Access Check
-///   → Attachment Lookup
-///   → Storage Resolution (IFileStorageService - هرگز مسیر فیزیکی مستقیم)
-///   → Secure Streaming (بدون افشای مسیر فیزیکی، بدون URL دائمی عمومی)
-/// </summary>
+/// <summary>The only way to the bytes of an attachment; files have no public URL. In this order: signed in (the global filter of Program.cs), the scope and access of the parent record (here),
+/// the attachment, IFileStorageService (never a physical path) and a stream that does not show the path.</summary>
 public class FilesController : Controller
 {
     private readonly PEMSDbContext _context;

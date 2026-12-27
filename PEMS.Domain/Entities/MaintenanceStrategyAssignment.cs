@@ -3,19 +3,10 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// ==============================================================================
-/// پیوند «نسخه‌ی استراتژی ← تگ تجهیز» (RCM کلاس‌محور). الگوی استراتژی روی کلاس تجهیز تعریف
-/// می‌شود و اینجا به یک یا چند تگ تخصیص می‌یابد؛ MaintenancePlan از همین تخصیص ساخته می‌شود
-/// (نه از یک جفت آزاد equipmentId + strategyId). هر تگ برای یک الگو فقط یک تخصیص فعال دارد.
-///
-/// Override سطح تگ (تناوب/توضیح کار/توجیه) مجاز است اما فقط پس از تایید مستقل (OverrideStatus=Approved)
-/// روی Plan اعمال می‌شود؛ درخواست‌کننده نمی‌تواند تاییدکننده‌ی Override خودش باشد.
-/// ==============================================================================
-/// </summary>
+/// <summary>Links a version of a strategy, defined on an equipment class, to a tag; a maintenance plan is made from this assignment, not from a free pair of equipment and strategy.
+/// A tag has one active assignment per template. A tag may override the interval, the work text or the justification, but only after an approval by someone other than the requester (OverrideStatus = Approved).</summary>
 public class MaintenanceStrategyAssignment : BaseEntity
 {
-    [Key]
     public int MaintenanceStrategyAssignmentId { get; set; }
 
     public int MaintenanceStrategyId { get; set; }

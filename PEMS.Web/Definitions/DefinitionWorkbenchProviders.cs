@@ -38,11 +38,8 @@ internal static class WorkbenchRows
 /// SCRUM-767: a definition a stored container holds is a row under its old kind and key, with the version, the draft and the revision of its container; its archived old row (an upgraded database)
 /// is not a second one. It is customized when it differs from the shipped one itself, not when another part of its container does.
 /// </remarks>
-public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definitions"), IGridDataProvider
 {
-    public string Key => "definitions";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
@@ -99,11 +96,8 @@ public sealed class DefinitionsGridProvider(IServiceScopeFactory scopes) : IGrid
 /// One row per registered definition kind (SCRUM-451, 455): <c>kind</c>, <c>owner</c> (where the kind lives), <c>definitions</c>, <c>published</c>, <c>drafts</c>, <c>versions</c>, <c>payloadBytes</c> (published payloads). The list of
 /// kinds, their counts and their size on disk are one data source: the kind catalog and the storage report.
 /// </summary>
-public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, DefinitionOwnership ownership) : IGridDataProvider
+public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, DefinitionOwnership ownership) : DefinitionHandler("definition-kinds"), IGridDataProvider
 {
-    public string Key => "definition-kinds";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
@@ -141,11 +135,8 @@ public sealed class DefinitionKindsGridProvider(IServiceScopeFactory scopes, Def
 
 /// <summary>Where a definition is used (SCRUM-450): the definitions whose published version points at the kind and key of the filters <c>toKind</c> and <c>toKey</c>, or of <c>ref</c> (appKey:kind:key): <c>fromKind</c>, <c>fromKey</c>, <c>role</c>.</summary>
 /// <remarks>SCRUM-767: asked of <see cref="IDefinitionImpact.UsedByAsync"/>, which names the definition inside a container that points there, not the container.</remarks>
-public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-usages"), IGridDataProvider
 {
-    public string Key => "definition-usages";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var toKind = WorkbenchRows.FilterValue(request, "toKind");
@@ -164,11 +155,8 @@ public sealed class DefinitionUsagesGridProvider(IServiceScopeFactory scopes) : 
 /// The heaviest definitions (SCRUM-455): one row per definition with <c>ref</c>, <c>kind</c>, <c>key</c>, <c>versions</c>, <c>publishedBytes</c>, <c>totalBytes</c> (every version), ordered by total size, so growth is visible where it
 /// happens. Versions are kept forever; nothing here deletes.
 /// </summary>
-public sealed class DefinitionLargestGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionLargestGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-largest"), IGridDataProvider
 {
-    public string Key => "definition-largest";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
@@ -185,11 +173,8 @@ public sealed class DefinitionLargestGridProvider(IServiceScopeFactory scopes) :
 /// <summary>
 /// Growth of the definition store per month (SCRUM-786): one row per month of version creation with <c>month</c> (yyyy-MM), <c>versions</c> created and <c>bytes</c> of their payloads, newest first. Read only; nothing here deletes.
 /// </summary>
-public sealed class DefinitionGrowthGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionGrowthGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-growth"), IGridDataProvider
 {
-    public string Key => "definition-growth";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
@@ -207,11 +192,9 @@ public sealed class DefinitionGrowthGridProvider(IServiceScopeFactory scopes) : 
 /// The health of the definition store (SCRUM-786): rows <c>metric</c>, <c>value</c>, <c>note</c>: the policy (<c>Definitions:RetainRetiredVersions</c>, only <c>forever</c>), the total size of every version, the warning size
 /// (<c>Definitions:StorageWarnMb</c>, default 1024) and whether it is exceeded, and the cache counters of this process (hits, misses, stamp reads, evictions).
 /// </summary>
-public sealed class DefinitionHealthGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionHealthGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-health"), IGridDataProvider
 {
     public const int DefaultWarnMb = 1024;
-    public string Key => "definition-health";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     /// <summary>The warning size in MB from the setting; a missing or invalid value is the default.</summary>
     public static int WarnMb(string? setting) => int.TryParse(setting, out var mb) && mb > 0 ? mb : DefaultWarnMb;
@@ -247,11 +230,9 @@ public sealed class DefinitionHealthGridProvider(IServiceScopeFactory scopes) : 
 /// Missing translations of published definitions (SCRUM-419, 609): every language map (an object with <c>en</c> or <c>fa</c>) of a published form, page or menu whose other language is empty or absent is one row: <c>ref</c>,
 /// <c>kind</c>, <c>key</c>, <c>path</c> in the payload, <c>missing</c> (the language), <c>shown</c> (the text a user sees through the fallback). Filter <c>kind</c> narrows to one kind.
 /// </summary>
-public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-translations"), IGridDataProvider
 {
     private static readonly string[] Languages = ["en", "fa"];
-    public string Key => "definition-translations";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
@@ -309,11 +290,8 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
 /// Columns: <c>rowId</c>, <c>index</c>, <c>summary</c>, <c>json</c> (SCRUM-439), and for the editor <c>path</c> (the pointer of the row), <c>type</c> (<see cref="DefinitionValueTypes"/>), <c>en</c> and <c>fa</c>
 /// (the two languages of a text, side by side), <c>problem</c> (the first finding of the kind's validator at or under the row), <c>openUrl</c> (an object or a list) and <c>editUrl</c> (the form for its type).
 /// </summary>
-public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-payload"), IGridDataProvider
 {
-    public string Key => "definition-payload";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
@@ -374,11 +352,8 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
 }
 
 /// <summary>The operations of the product as rows for the action designer picker (SCRUM-606): <c>ref</c> (Model.Action), <c>model</c>, <c>action</c>, <c>permission</c>, <c>arguments</c> (the names the operation takes).</summary>
-public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : IGridDataProvider
+public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : DefinitionHandler("operation-catalog"), IGridDataProvider
 {
-    public string Key => "operation-catalog";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var search = (request.Grid.Search ?? "").Trim();
@@ -394,11 +369,8 @@ public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : IGr
 /// The arguments of one operation as rows for the action designer (SCRUM-811): filter <c>ref</c> = <c>Model.Action</c>; one row per argument with <c>argument</c>, <c>source</c> (the source the designer suggests: <c>context:userName</c>
 /// for <c>actor</c> and <c>userName</c>, <c>context:roles</c> for <c>roles</c>, else <c>field:name</c> of the same name) and the <c>json</c> of the whole arguments object, so an action is written without guessing a name.
 /// </summary>
-public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : IGridDataProvider
+public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : DefinitionHandler("operation-arguments"), IGridDataProvider
 {
-    public string Key => "operation-arguments";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>The source a designer suggests for an argument by its name.</summary>
     public static string Suggest(string argument) => argument switch
     {
@@ -425,11 +397,8 @@ public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : I
 /// The items of a menu definition as an indented tree (SCRUM-813): filter <c>ref</c> = <c>appKey:menu:key</c> (the published version, or the draft with <c>draft</c> = <c>1</c>); rows <c>id</c> (<c>ref|/items|index</c>, the row id of the
 /// designer move buttons), <c>key</c>, <c>title</c> (indented by depth), <c>parent</c>, <c>order</c>, <c>target</c>.
 /// </summary>
-public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("menu-tree"), IGridDataProvider
 {
-    public string Key => "menu-tree";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>The items in tree order (children after their parent, siblings by order then key) with their depth; an item whose parent does not exist is shown at the top level. Pure.</summary>
     public static IReadOnlyList<(int Index, JsonElement Item, int Depth)> Walk(JsonElement items)
     {
@@ -490,11 +459,8 @@ public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : IGridDat
 /// Who may design and who may publish (SCRUM-813): one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the permission matrix through the same access check the pages use) and
 /// <c>separation</c>: <c>one person can design and publish</c> when the role holds both Edit and Approve (the two-person rule, SCRUM-808, is what stops the author publishing a protected definition), <c>designs only</c>, <c>publishes only</c> or empty.
 /// </summary>
-public sealed class DefinitionSodGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionSodGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-sod"), IGridDataProvider
 {
-    public string Key => "definition-sod";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>The separation note of a role from what it may do. Pure.</summary>
     public static string Separation(bool edit, bool approve) => edit && approve ? "one person can design and publish" : edit ? "designs only" : approve ? "publishes only" : "";
 

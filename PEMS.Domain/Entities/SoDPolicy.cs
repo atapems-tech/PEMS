@@ -1,15 +1,7 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture بخش ۱۰: «PermissionA CONFLICTS WITH PermissionB»
-/// - اگر کاربری PermissionA را روی یک رکورد مشخص انجام داده باشد، همان کاربر نمی‌تواند PermissionB
-/// را روی همان رکورد انجام دهد (مثلاً EngineeringDocument.Create در تعارض با
-/// EngineeringDocument.Approve - خودتاییدی ممنوع). مدل داده‌محور/قابل‌تنظیم است، نه Hard-Code
-/// شده در سرویس‌ها. تشخیص «قبلاً انجام داده» با کوئری روی AuthorizationAuditLog انجام می‌شود
-/// (که خودِ AccessControlService.AuthorizeAsync دقیقاً به همین منظور با UserId+ResourceId+
-/// Decision=Allow می‌نویسد) - نه AuditLog عمومی سراسری، چون آن فقط سطح Insert/Update/Delete
-/// موجودیت را ثبت می‌کند و مشخص نمی‌کند دقیقاً کدام Action/Permission مجوزدهی شده بود.
-/// </summary>
+/// <summary>"Permission A conflicts with permission B": who did A on a record may not do B on the same record (for example create and approve). The policies are data.
+/// Whether the user did A before is read from AuthorizationAuditLog, where AccessControlService.AuthorizeAsync writes every allowed action; AuditLog only knows inserts, updates and deletes.</summary>
 public class SoDPolicy
 {
     public int SoDPolicyId { get; set; }

@@ -54,6 +54,9 @@ PAGE_OWN = inputs("model.page") - inputs("page") | {"args"}
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
 
 
+BUTTONS_COLUMN = {"key": "_actions", "type": "actions", "sortable": False, "filterable": False}   # nothing to sort or filter
+
+
 def standard(name: str | None) -> dict | None:
     """The standard text of a name (StandardTexts.cs): `order-no`, `orderNo` and `orderNoText` are one name; None when there is none."""
     key = re.sub("[-_](.)", lambda c: c[1].upper(), name or "")
@@ -70,9 +73,16 @@ def with_options(line: dict) -> dict:
     return {**line, "options": [as_value(o, "label") for o in line["options"]]} if isinstance(line.get("options"), list) else line
 
 
+def unsaid(field: dict) -> dict:
+    """What a field of a model is when it does not say it (StandardTexts.cs): a text, and a decimal of 18 digits with 2 after the point."""
+    kind = field.get("type", "text")
+    return {} if "slug" not in field else {"type": "text"} if kind == "text" else {"precision": 18, "scale": 2} if kind == "decimal" else {}
+
+
 def whole_field(field: dict) -> dict:
-    """A field with its title: without one it has the standard text of its name."""
-    out = {**field, "title": text} if "title" not in field and (text := standard(field.get("slug") or field.get("name"))) else field
+    """A field with its title, type and size: without a title it has the standard text of its name."""
+    out = {**unsaid(field), **field}
+    out = {**out, "title": text} if "title" not in field and (text := standard(field.get("slug") or field.get("name"))) else out
     return {**out, "choices": [as_value(c, "title") for c in out["choices"]]} if isinstance(out.get("choices"), list) else out
 
 
@@ -82,6 +92,11 @@ def norm(obj) -> str:
 
 def same(a, b) -> bool:
     return norm(a) == norm(b)
+
+
+def size(node) -> int:
+    """The number of values: a part, a list and a plain value count one each."""
+    return 1 + sum(map(size, node.values() if isinstance(node, dict) else node)) if isinstance(node, (dict, list)) else 1
 
 
 def over(default: dict, written: dict) -> dict:
@@ -122,12 +137,12 @@ class Model:
     @cached_property
     def sources(self) -> dict[str, dict]:
         """What every source of the container asks, by key: a member, or `rows` and `reads` of an entry."""
-        out = {k: e.get("payload") or source(self, e) for k, e in (self.payload.get("sources") or {}).items()}
-        for section in (*SECTIONS, "pages", "forms"):
-            for key, e in (self.payload.get(section) or {}).items():
-                if isinstance(e, dict) and "payload" not in e:
-                    out |= {k: source(self, r) for k, r in [*([(rows_key(key, e), e["rows"])] if "rows" in e else []), *(e.get("reads") or {}).items()]}
-        return {k: p.get("parameters") or {} for k, p in out.items()}
+        held = {k: e["payload"] for k, e in (self.payload.get("sources") or {}).items() if "payload" in e}
+        return {k: p.get("parameters") or {} for k, p in {**held, **{k: source(self, e) for k, e in self.written.items()}}.items()}
+
+    @cached_property
+    def written(self) -> dict[str, dict]:
+        return written_sources(self.payload)
 
     def names_at(self, url) -> dict | None:
         """The names besides the fields that the rows of an address give, when they are rows of the model; else None."""
@@ -147,7 +162,10 @@ class Model:
         return over({"key": name, "header": None if name in SYSTEM else c.get("title"), "type": c.get("type"), "width": width}, {})   # the grid heads a system column itself
 
     def part_column(self, written, names: dict | None):
-        """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are the model's (`names`), else the standard text."""
+        """A column of a table among other parts: a name, or an object that names it in `field`, takes the title and the type of the field when the rows are the model's (`names`), else the standard text.
+        One with `actions` and no `key` is the column of the buttons of a row."""
+        if isinstance(written, dict) and "key" not in written and isinstance(written.get("actions"), list):
+            return over(BUTTONS_COLUMN, written)
         if isinstance(written, dict) and ("key" in written or FIELD not in written):
             return written
         name = written[FIELD] if isinstance(written, dict) else written
@@ -225,9 +243,25 @@ def names_of(parameters: dict) -> dict:
     return names
 
 
+def written_sources(payload: dict) -> dict[str, dict]:
+    """Every source the container writes short, by key: an entry of `sources`, or `rows` and `reads` of an entry."""
+    out = {k: e for k, e in (payload.get("sources") or {}).items() if "payload" not in e}
+    for section in (*SECTIONS, "pages", "forms"):
+        for key, e in (payload.get(section) or {}).items():
+            if isinstance(e, dict) and "payload" not in e:
+                out |= ({rows_key(key, e): e["rows"]} if isinstance(e.get("rows"), dict) else {}) | {k: r for k, r in (e.get("reads") or {}).items() if isinstance(r, dict)}
+    return out
+
+
+def provider_of(entry: dict) -> str:
+    """The provider of a source as it is written: one that names none works its `stages` out, counts its `measures`, or gives the rows of a model."""
+    given = entry.get("parameters") if isinstance(entry.get("parameters"), dict) else entry
+    return entry.get("provider") or ("rows-pipeline" if given.get("stages") is not None else "record-aggregate" if given.get("measures") is not None else "record")
+
+
 def source(m: Model, entry: dict) -> dict:
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in SOURCE_OWN}
-    payload = over({"kind": "grid", "provider": "record"}, {k: v for k, v in entry.items() if k in SOURCE})
+    payload = over({"kind": "grid", "provider": provider_of({"parameters": parameters})}, {k: v for k, v in entry.items() if k in SOURCE})
     if isinstance(parameters.get("lookups"), dict):
         parameters["lookups"] = [{"name": n, "field": v.split(".", 1)[0], "label": v.split(".", 1)[1]} for n, v in parameters["lookups"].items()]
     parameters = over(m.asked(payload.get("provider")), parameters)
@@ -288,8 +322,7 @@ def shown_as(m: Model, key: str, e: dict, names: dict, place: dict | None) -> di
     """What the component of a list is given: its rows, columns and buttons, and what the entry says in `args`."""
     columns = [line(c, lambda n: m.list_column(n, names, e.get("width")), "key") for c in e["columns"]]
     if "buttons" in e:
-        columns.append({"key": "_actions", "type": "actions", "width": e.get("buttonsWidth", 260), "sortable": False, "filterable": False,
-                        "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
+        columns.append({**BUTTONS_COLUMN, "width": e.get("buttonsWidth", 260), "actions": [line(b, lambda n: m.button(n, key), "key") for b in e["buttons"]]})
     return over(list_args(key, e, place) | {"columns": columns} | ({"newUrl": "/f/" + key, "newLabel": e["new"]} if "new" in e else {}), e.get("args") or {})
 
 
@@ -341,7 +374,7 @@ def whole_parts(regions):
     """The regions with their short parts written out: `blocks` is a part of texts and links, `tiles` a row of figures of one source, each tile with the field its `value` shows."""
     def parts(p):
         if not isinstance(p, dict) or "component" in p or not (BLOCKS in p or TILES in p):
-            return [p]
+            return [part_shapes.whole_part(p)]
         if BLOCKS in p:
             return [{**{k: v for k, v in p.items() if k != BLOCKS}, "component": "content-blocks", "inputs": {"id": p["id"], BLOCKS: p[BLOCKS]}}]
         all_of = {k: v for k, v in p.items() if k not in (TILES, "source")}
@@ -503,3 +536,7 @@ def own_page(kind: str, payload: dict) -> str | None:
     pages = pages_of(kind, payload)
     own = [p for p in pages if not (p.endswith(DETAILS) and details_of(p) in pages)]
     return own[0] if len(own) == 1 else None
+
+
+# the short parts read this file, so they come last
+import part_shapes  # noqa: E402

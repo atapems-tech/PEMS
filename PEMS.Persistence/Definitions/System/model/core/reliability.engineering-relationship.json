@@ -20,13 +20,12 @@
       }
     },
     "fields": [
-      { "slug": "source-type", "type": "text", "title": { "en": "Source type", "fa": "نوع مبدأ" }, "maxLength": 50, "required": true },
+      { "slug": "source-type", "title": { "en": "Source type", "fa": "نوع مبدأ" }, "maxLength": 50, "required": true },
       { "slug": "source-id", "type": "number", "title": { "en": "Source", "fa": "مبدأ" }, "required": true },
-      { "slug": "target-type", "type": "text", "title": { "en": "Target type", "fa": "نوع مقصد" }, "maxLength": 50, "required": true },
+      { "slug": "target-type", "title": { "en": "Target type", "fa": "نوع مقصد" }, "maxLength": 50, "required": true },
       { "slug": "target-id", "type": "number", "title": { "en": "Target", "fa": "مقصد" }, "required": true },
       {
         "slug": "relationship-type",
-        "type": "text",
         "title": { "en": "Link", "fa": "نوع ارتباط" },
         "maxLength": 100,
         "default": "RelatesTo",
@@ -36,11 +35,10 @@
           { "slug": "references", "value": "References", "title": { "fa": "ارجاع می‌دهد به", "en": "References" } }
         ]
       },
-      { "slug": "confidence", "type": "decimal", "precision": 9, "scale": 6 },
+      { "precision": 9, "scale": 6, "slug": "confidence", "type": "decimal" },
       { "slug": "ai-proposed", "type": "bool", "title": { "en": "Found by AI", "fa": "یافته‌ی هوش مصنوعی" } },
       {
         "slug": "review-status",
-        "type": "text",
         "title": { "en": "Review status", "fa": "وضعیت بازبینی" },
         "maxLength": 30,
         "default": "Draft",

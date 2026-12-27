@@ -14,12 +14,11 @@
       "legacy": {
         "recordType": "km-interview",
         "columns": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item", "interviewDate": "interview-date", "recordingConsent": "recording-consent" }
-      },
-      "origin": { "kind": "model", "key": "km.interview", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      }
     },
     "menu": { "in": "km", "order": 60, "title": { "en": "Tacit interviews", "fa": "مصاحبه‌های دانش ضمنی" }, "icon": "bi-mic", "page": "km-interviews" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "INT-{seq:3}" },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "INT-{seq:3}" },
       {
         "slug": "key-employee",
         "type": "lookup",
@@ -31,7 +30,7 @@
       { "slug": "interviewer", "type": "user", "title": { "fa": "مصاحبه‌کننده (نام کاربری)", "en": "Interviewer (user name)" }, "required": true },
       { "slug": "interview-date", "type": "date", "title": { "fa": "تاریخ مصاحبه", "en": "Interview date" }, "required": true },
       { "slug": "recording-consent", "type": "bool", "title": { "fa": "رضایت به ضبط", "en": "Consent to record" } },
-      { "slug": "outputs", "type": "text", "title": { "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)", "en": "Outputs (lessons, bank items)" }, "multiline": true },
+      { "slug": "outputs", "title": { "fa": "خروجی‌ها (درس‌آموخته، اقلام بانک دانش)", "en": "Outputs (lessons, bank items)" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
@@ -45,13 +44,13 @@
         "title": { "fa": "مصاحبه‌های دانش ضمنی", "en": "Tacit knowledge interviews" },
         "description": { "fa": "مصاحبه‌های دانش ضمنی (مدیریت دانش).", "en": "Tacit knowledge interviews (knowledge management)." },
         "columns": [
-          { "key": "code", "header": null },
+          { "key": "code" },
           { "key": "keyEmployeeLabel", "width": 200 },
           { "key": "criticalItemLabel", "width": 200 },
           "interviewer",
           { "key": "interviewDate", "width": 130 },
           { "key": "recordingConsent", "width": 110 },
-          { "key": "status", "header": null },
+          { "key": "status" },
           { "key": "isActive", "width": 90 }
         ],
         "width": 150,
@@ -120,56 +119,37 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "km-interview-record",
-                "fields": [
-                  "code",
-                  { "key": "keyEmployeeLabel", "label": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" } },
-                  { "key": "criticalItemLabel", "label": { "fa": "دانش حیاتی", "en": "Critical knowledge" } },
-                  "interviewer",
-                  { "key": "interview-date", "type": null },
-                  "recording-consent",
-                  { "key": "outputs", "wide": null },
-                  "status"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/km-interview-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/km-interview-grid",
+              "inputId": "km-interview-record",
+              "fields": [
+                "code",
+                { "key": "keyEmployeeLabel", "label": { "fa": "مصاحبه‌شونده (کارمند کلیدی)", "en": "Interviewee (key employee)" } },
+                { "key": "criticalItemLabel", "label": { "fa": "دانش حیاتی", "en": "Critical knowledge" } },
+                "interviewer",
+                { "key": "interview-date", "type": null },
+                "recording-consent",
+                { "key": "outputs", "wide": null },
+                "status"
+              ]
             },
             {
               "id": "workflow",
               "component": "def:entity-workflow",
-              "inputs": { "id": "km-interview-workflow", "url": "/d/km-interview-workflow?f.id={{params.id|url}}", "action": "/a/km-interview-workflow-execute", "history": true }
+              "inputs": { "id": "km-interview-workflow", "url": "/d/km-interview-workflow?f.id={{params.id|url}}", "action": "/a/km-interview-workflow-execute" }
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/km-interview/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/f/km-interview-answer", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
-                { "type": "link", "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/km-interview/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/f/km-interview-answer", "text": { "fa": "افزودن پاسخ", "en": "Add an answer" } },
+                { "href": "/p/km-interviews", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
               "id": "km-interview-answer",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "km-interview-answer",
-                "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
-                "url": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "field": "questionLabel", "width": 200 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}", "method": "get" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/km-interview-answer-grid?f.interviewId=eq:{{params.id|url}}",
+              "title": { "fa": "پرسش‌ها و پاسخ‌ها", "en": "Questions and answers" },
+              "columns": [{ "field": "questionLabel", "width": 200 }, { "actions": [{ "key": "edit", "url": "/f/km-interview-answer/{id}" }] }]
             }
           ]
         },

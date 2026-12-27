@@ -26,8 +26,7 @@
           "itemStatus": "item-status",
           "itemStatusFa": "item-status-fa"
         }
-      },
-      "origin": { "kind": "model", "key": "km.bank-item", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "rowAccess", "unique", "search"] }
+      }
     },
     "menu": {
       "links": [
@@ -36,13 +35,12 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "unique": true, "numbering": "KB-{seq:3}" },
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "code", "maxLength": 30, "unique": true, "numbering": "KB-{seq:3}" },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "category", "type": "lookup", "title": { "fa": "دسته‌ی دانش", "en": "Knowledge category" }, "required": true, "target": "km.category" },
       {
         "slug": "item-kind",
-        "type": "text",
         "title": { "fa": "نوع", "en": "Kind" },
         "required": true,
         "maxLength": 40,
@@ -56,14 +54,13 @@
           { "slug": "external-reference", "value": "ExternalReference", "title": { "fa": "مرجع بیرونی", "en": "External reference" } }
         ]
       },
-      { "slug": "item-kind-fa", "type": "text", "maxLength": 60, "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" }, "formula": "choices['item-kind'].fa" },
-      { "slug": "unit", "type": "text", "maxLength": 120, "required": true, "twin": "unit-fa" },
-      { "slug": "unit-fa", "type": "text", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
+      { "slug": "item-kind-fa", "maxLength": 60, "title": { "fa": "نوع (فارسی)", "en": "Kind (Persian)" }, "formula": "choices['item-kind'].fa" },
+      { "slug": "unit", "maxLength": 120, "required": true, "twin": "unit-fa" },
+      { "slug": "unit-fa", "title": { "fa": "واحد (فارسی)", "en": "Unit (Persian)" }, "maxLength": 120, "required": true },
       { "slug": "item-date", "type": "date", "title": { "fa": "تاریخ", "en": "Date" } },
-      { "slug": "item-version", "type": "text", "title": { "fa": "ویرایش", "en": "Version" }, "maxLength": 20 },
+      { "slug": "item-version", "title": { "fa": "ویرایش", "en": "Version" }, "maxLength": 20 },
       {
         "slug": "access-level",
-        "type": "text",
         "title": { "fa": "سطح دسترسی", "en": "Access level" },
         "required": true,
         "maxLength": 40,
@@ -74,25 +71,13 @@
           { "slug": "confidential", "value": "Confidential", "title": { "fa": "محرمانه", "en": "Confidential" } }
         ]
       },
-      {
-        "slug": "access-level-fa",
-        "type": "text",
-        "maxLength": 60,
-        "title": { "fa": "سطح دسترسی (فارسی)", "en": "Access level (Persian)" },
-        "formula": "choices['access-level'].fa"
-      },
+      { "slug": "access-level-fa", "maxLength": 60, "title": { "fa": "سطح دسترسی (فارسی)", "en": "Access level (Persian)" }, "formula": "choices['access-level'].fa" },
       { "slug": "document", "type": "file", "title": { "fa": "سند", "en": "Document" } },
-      {
-        "slug": "origin",
-        "type": "text",
-        "title": { "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)", "en": "Origin (lesson, interview or suggestion code)" },
-        "maxLength": 60
-      },
-      { "slug": "keywords", "type": "text", "title": { "fa": "کلیدواژه‌ها", "en": "Keywords" }, "maxLength": 300 },
+      { "slug": "origin", "title": { "fa": "منشأ (کد درس‌آموخته، مصاحبه یا پیشنهاد)", "en": "Origin (lesson, interview or suggestion code)" }, "maxLength": 60 },
+      { "slug": "keywords", "title": { "fa": "کلیدواژه‌ها", "en": "Keywords" }, "maxLength": 300 },
       { "slug": "next-review-date", "type": "date", "title": { "fa": "بازنگری بعدی", "en": "Next review" } },
       {
         "slug": "item-status",
-        "type": "text",
         "title": { "fa": "وضعیت", "en": "Status" },
         "required": true,
         "maxLength": 40,
@@ -104,7 +89,7 @@
           { "slug": "archived", "value": "Archived", "title": { "fa": "بایگانی‌شده", "en": "Archived" } }
         ]
       },
-      { "slug": "item-status-fa", "type": "text", "maxLength": 60, "title": { "fa": "وضعیت (فارسی)", "en": "Status (Persian)" }, "formula": "choices['item-status'].fa" }
+      { "slug": "item-status-fa", "maxLength": 60, "title": { "fa": "وضعیت (فارسی)", "en": "Status (Persian)" }, "formula": "choices['item-status'].fa" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
     "access": {
@@ -130,8 +115,7 @@
       "km-bank-review": {
         "title": { "fa": "بازنگری بانک دانش", "en": "Knowledge bank review" },
         "description": { "fa": "اقلام بانک دانش به ترتیب تاریخ بازنگری بعدی.", "en": "Bank items ordered by their next review date." },
-        "columns": [{ "key": "code", "width": 120, "header": null }, { "key": "title", "width": 320, "header": null }, "itemStatus", "accessLevel", "nextReviewDate"],
-        "width": 140,
+        "columns": [{ "key": "code", "width": 120 }, { "key": "title", "width": 320 }, "itemStatus", "accessLevel", "nextReviewDate"],
         "buttons": [{ "key": "edit", "url": "/f/km-bank-item/{id}" }],
         "buttonsWidth": 160,
         "rows": {
@@ -155,11 +139,11 @@
         "title": { "fa": "بانک دانش", "en": "Knowledge bank" },
         "description": { "fa": "بانک دانش (مدیریت دانش).", "en": "Knowledge bank (knowledge management)." },
         "columns": [
-          { "key": "code", "header": null },
-          { "key": "title", "width": 220, "header": null },
+          { "key": "code" },
+          { "key": "title", "width": 220 },
           { "key": "categoryLabel", "width": 200 },
           "itemKind",
-          { "key": "unit", "header": null },
+          { "key": "unit" },
           { "key": "itemDate", "width": 130 },
           "itemVersion",
           "accessLevel",
@@ -247,31 +231,28 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "km-bank-item-record",
-                "fields": [
-                  "code",
-                  "title",
-                  { "key": "categoryLabel", "label": { "fa": "دسته‌ی دانش", "en": "Knowledge category" } },
-                  "item-kind",
-                  "unit",
-                  { "key": "item-date", "type": null },
-                  "item-version",
-                  "access-level",
-                  "origin",
-                  "keywords",
-                  { "key": "next-review-date", "type": null },
-                  "item-status"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/km-bank-item-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/km-bank-item-grid",
+              "inputId": "km-bank-item-record",
+              "fields": [
+                "code",
+                "title",
+                { "key": "categoryLabel", "label": { "fa": "دسته‌ی دانش", "en": "Knowledge category" } },
+                "item-kind",
+                "unit",
+                { "key": "item-date", "type": null },
+                "item-version",
+                "access-level",
+                "origin",
+                "keywords",
+                { "key": "next-review-date", "type": null },
+                "item-status"
+              ]
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/km-bank-item/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/km-bank", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/km-bank-item/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/km-bank", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             }
           ]
@@ -290,7 +271,6 @@
       "km-total-bank": {
         "title": { "fa": "اقلام بانک دانش", "en": "Knowledge bank items" },
         "description": { "fa": "اقلام بانک دانش (داشبورد).", "en": "Knowledge bank items (dashboard)." },
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },

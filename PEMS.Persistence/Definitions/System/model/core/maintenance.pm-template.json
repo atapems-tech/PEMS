@@ -33,19 +33,19 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 50, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "name-fa", "type": "text", "maxLength": 200 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "code", "maxLength": 50, "required": true },
+      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "name-fa", "maxLength": 200 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       { "slug": "maintenance-strategy-type", "type": "lookup", "title": { "en": "Strategy type", "fa": "نوع استراتژی" }, "target": "maintenance.strategy-type" },
       { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
       { "slug": "job-plan", "type": "lookup", "target": "work.job-plan" },
-      { "slug": "trigger-type", "type": "text", "title": { "en": "Trigger type", "fa": "نوع محرک" }, "maxLength": 20, "default": "Calendar" },
+      { "slug": "trigger-type", "title": { "en": "Trigger type", "fa": "نوع محرک" }, "maxLength": 20, "default": "Calendar" },
       { "slug": "interval-days", "type": "number", "title": { "en": "Interval (days)", "fa": "بازه (روز)" } },
-      { "slug": "meter-type", "type": "text", "title": { "en": "Meter type", "fa": "نوع کنتور" }, "maxLength": 30 },
-      { "slug": "meter-interval", "type": "decimal", "title": { "en": "Meter interval", "fa": "بازه‌ی کنتور" }, "precision": 18, "scale": 2 },
-      { "slug": "applicable-criticality-classes", "type": "text", "title": { "en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن" }, "maxLength": 30 },
+      { "slug": "meter-type", "title": { "en": "Meter type", "fa": "نوع کنتور" }, "maxLength": 30 },
+      { "slug": "meter-interval", "type": "decimal", "title": { "en": "Meter interval", "fa": "بازه‌ی کنتور" } },
+      { "slug": "applicable-criticality-classes", "title": { "en": "Criticality classes", "fa": "کلاس‌های بحرانی‌بودن" }, "maxLength": 30 },
       { "slug": "standard-reference", "type": "lookup", "title": { "en": "Standard reference", "fa": "استاندارد مرجع" }, "target": "maintenance.standard-reference" },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "display-order", "type": "number", "default": 0 }
@@ -65,13 +65,7 @@
         "title": { "en": "PM templates", "fa": "قالب‌های نگهداری پیشگیرانه" },
         "table": "data-grid",
         "settings": { "pageSize": 15, "height": 360 },
-        "columns": [
-          { "key": "code", "width": 130, "header": null },
-          { "key": "name", "width": 260, "header": null },
-          "equipmentClass",
-          "maintenanceStrategyType",
-          { "key": "isActive", "width": 80 }
-        ],
+        "columns": [{ "key": "code", "width": 130 }, { "key": "name", "width": 260 }, "equipmentClass", "maintenanceStrategyType", { "key": "isActive", "width": 80 }],
         "width": 150,
         "buttons": [
           {

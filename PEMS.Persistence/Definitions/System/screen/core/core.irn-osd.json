@@ -6,30 +6,27 @@
   "title": { "en": "OS&D report", "fa": "گزارش OS&D" },
   "description": { "en": "Over, short and damaged lines of one receipt, for the vendor (page definition)", "fa": "اقلام اضافه، کسری و آسیب‌دیده‌ی یک رسید، برای فروشنده (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "irn-osd", "origin": { "kind": "page", "key": "irn-osd" } },
+    "screen": { "module": "core", "slug": "irn-osd" },
     "pages": {
       "irn-osd": {
         "parts": {
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "irn-osd-record",
-                "fields": [
-                  { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
-                  "status",
-                  "vendorName",
-                  { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
-                  { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
-                  { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
-                  { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
-                  { "key": "notes", "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/irn-detail", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/irn-detail",
+              "inputId": "irn-osd-record",
+              "fields": [
+                { "key": "irnNumber", "label": { "en": "IRN", "fa": "IRN" }, "mono": true },
+                "status",
+                "vendorName",
+                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
+                { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
+                { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
+                { "key": "notes", "wide": true }
+              ]
             },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
+            { "id": "back", "blocks": [{ "href": "/p/irn-details?id={{params.id}}", "text": { "en": "Back to the receipt", "fa": "بازگشت به رسید" } }] },
             { "id": "osd", "component": "def:irn-osd-osd", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },

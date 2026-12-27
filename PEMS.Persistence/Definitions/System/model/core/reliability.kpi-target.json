@@ -20,9 +20,9 @@
       }
     },
     "fields": [
-      { "slug": "kpi-key", "type": "text", "title": { "en": "KPI", "fa": "شاخص" }, "required": true, "maxLength": 60 },
-      { "slug": "target-value", "type": "decimal", "title": { "en": "Target", "fa": "هدف" }, "precision": 18, "scale": 4 },
-      { "slug": "warn-value", "type": "decimal", "title": { "en": "Near-target threshold", "fa": "آستانه نزدیک به هدف" }, "precision": 18, "scale": 4 },
+      { "slug": "kpi-key", "title": { "en": "KPI", "fa": "شاخص" }, "required": true, "maxLength": 60 },
+      { "scale": 4, "slug": "target-value", "type": "decimal", "title": { "en": "Target", "fa": "هدف" } },
+      { "scale": 4, "slug": "warn-value", "type": "decimal", "title": { "en": "Near-target threshold", "fa": "آستانه نزدیک به هدف" } },
       { "slug": "enabled", "type": "bool", "title": { "en": "Has a target", "fa": "هدف دارد" }, "default": true }
     ],
     "access": {

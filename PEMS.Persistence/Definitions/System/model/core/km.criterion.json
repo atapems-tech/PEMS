@@ -10,14 +10,13 @@
       "module": "km",
       "slug": "criterion",
       "titleField": "title",
-      "legacy": { "recordType": "km-criterion", "columns": { "titleFa": "title-fa", "maxScore": "max-score" } },
-      "origin": { "kind": "model", "key": "km.criterion", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      "legacy": { "recordType": "km-criterion", "columns": { "titleFa": "title-fa", "maxScore": "max-score" } }
     },
     "menu": { "in": "km", "order": 140, "title": { "en": "Scoring criteria", "fa": "معیارهای امتیازدهی" }, "icon": "bi-list-ol" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "max-score", "type": "number", "title": { "fa": "حداکثر امتیاز", "en": "Maximum score" }, "min": 0, "max": 100 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
@@ -29,12 +28,7 @@
       "page": "/p/km-criterion-list",
       "km-criterion-list": {
         "description": { "fa": "معیارهای امتیازدهی پیشنهاد (مدیریت دانش).", "en": "Suggestion scoring criteria (knowledge management)." },
-        "columns": [
-          { "key": "code", "width": 150, "header": null },
-          { "key": "title", "width": 220, "header": null },
-          { "key": "maxScore", "width": 120 },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code", "width": 150 }, { "key": "title", "width": 220 }, { "key": "maxScore", "width": 120 }, { "key": "isActive", "width": 90 }],
         "buttons": [{ "key": "edit", "url": "/f/km-criterion/{id}" }, { "key": "toggle", "url": "/a/km-criterion-toggle" }],
         "args": { "newUrl": "/f/km-criterion", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": {

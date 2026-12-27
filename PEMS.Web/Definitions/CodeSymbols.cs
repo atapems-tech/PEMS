@@ -57,18 +57,15 @@ public static class CodeSymbols
 /// The text is the column <c>code</c> of the first row of the grid source, its symbology the column <c>symbology</c> (<see cref="CodeSymbols.Default"/> when left out); <c>format</c> is svg
 /// (when left out) or png. The source is read as the signed-in user, with its own permission, gate and row access; no row is a 404, a refused source a 403.
 /// </summary>
-public sealed class CodeImageProvider : IDataSourceProvider
+public sealed class CodeImageProvider() : DefinitionHandler(ProviderKey), IDataSourceProvider
 {
     public const string ProviderKey = "code-image";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:code-image");
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>It has no choices; it is read through <c>GET /x/{key}</c>.</summary>
     public Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct) => Task.FromResult<IReadOnlyList<FieldOption>>([]);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var p = parameters ?? [];
         var errors = new List<DefinitionFieldError>();

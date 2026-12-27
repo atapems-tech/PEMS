@@ -21,9 +21,9 @@
     },
     "fields": [
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
-      { "slug": "name", "type": "text", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
-      { "slug": "name-fa", "type": "text", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
-      { "slug": "icon", "type": "text", "title": { "fa": "آیکن (کلاس Bootstrap Icons)", "en": "Icon (Bootstrap Icons class)" }, "maxLength": 50, "normalize": ["trim"] },
+      { "slug": "name", "maxLength": 100, "normalize": ["trim"], "twin": "name-fa" },
+      { "slug": "name-fa", "maxLength": 100, "normalize": ["trim", "emptyNull"] },
+      { "slug": "icon", "title": { "fa": "آیکن (کلاس Bootstrap Icons)", "en": "Icon (Bootstrap Icons class)" }, "maxLength": 50, "normalize": ["trim"] },
       { "slug": "is-subtask", "type": "bool", "title": { "fa": "زیروظیفه", "en": "Subtask" } },
       { "slug": "sort-order", "type": "number", "default": { "next": { "scope": ["work-space"] } } }
     ],

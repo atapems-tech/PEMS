@@ -38,7 +38,6 @@
                 "id": "period-note",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "fa": "بازه‌ی تاریخ روی ارقام خودرو، هزینه‌ی سفر، روزمزد، پرواز و ورزش اعمال می‌شود؛ ردیف‌های بازرسی، چک‌لیست، وعده، سهمیه و ارزیابی تاریخ جداگانه ندارند و همه‌ی دوره‌ها را نشان می‌دهند.",
                       "en": "The date range applies to vehicle, travel cost, day-labour, flight and sport figures; inspection, checklist, meal, quota and evaluation rows have no date of their own and show all periods."
@@ -120,8 +119,8 @@
                 "url": "/d/services.kitchen-inspection-line.inspection-conformity",
                 "idField": "result",
                 "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" }, "width": 140 },
-                  { "key": "items", "header": { "fa": "اقلام", "en": "Items" }, "width": 90, "type": "number" },
+                  { "key": "result" },
+                  { "key": "items", "width": 90, "type": "number" },
                   { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
                 ],
                 "density": "compact"
@@ -136,8 +135,8 @@
                 "url": "/d/services.accommodation-inspection-line.accommodation-conformity",
                 "idField": "result",
                 "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" }, "width": 140 },
-                  { "key": "items", "header": { "fa": "اقلام", "en": "Items" }, "width": 90, "type": "number" },
+                  { "key": "result" },
+                  { "key": "items", "width": 90, "type": "number" },
                   { "key": "share", "header": { "fa": "سهم از اقلام (۰ تا ۱)", "en": "Share of items (0 to 1)" }, "width": 150, "type": "number" }
                 ],
                 "density": "compact"
@@ -152,7 +151,7 @@
                 "url": "/d/services.meal-count-line.meals-by-unit",
                 "idField": "unit",
                 "columns": [
-                  { "key": "unit", "width": 140 },
+                  { "key": "unit" },
                   { "key": "days", "header": { "fa": "روز", "en": "Days" }, "width": 90, "type": "number" },
                   { "key": "meals-total", "header": { "fa": "وعده", "en": "Meals" }, "width": 90, "type": "number" }
                 ],
@@ -170,7 +169,7 @@
                 "url": "/d/services.quota-delivery-line.quota-by-item",
                 "idField": "item",
                 "columns": [
-                  { "key": "item", "header": { "fa": "قلم", "en": "Item" }, "width": 140 },
+                  { "key": "item", "header": { "fa": "قلم", "en": "Item" } },
                   { "key": "deliveries", "header": { "fa": "تحویل", "en": "Deliveries" }, "width": 90, "type": "number" },
                   { "key": "quantity", "header": { "fa": "تعداد", "en": "Quantity" }, "width": 90, "type": "number" }
                 ],
@@ -186,7 +185,7 @@
                 "url": "/d/services.staff-evaluation-line.staff-evaluation-by-criterion",
                 "idField": "criterion",
                 "columns": [
-                  { "key": "criterionName", "header": { "fa": "معیار", "en": "Criterion" }, "width": 140 },
+                  { "key": "criterionName", "header": { "fa": "معیار", "en": "Criterion" } },
                   { "key": "rows", "header": { "fa": "ردیف", "en": "Rows" }, "width": 90, "type": "number" },
                   { "key": "avgScore", "header": { "fa": "میانگین امتیاز", "en": "Average score" }, "width": 120, "type": "number" }
                 ],
@@ -216,10 +215,10 @@
                 "url": "/d/services.sport-activity-plan.sport-by-activity?f.activity-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
                 "idField": "activity",
                 "columns": [
-                  { "key": "activity", "header": { "fa": "فعالیت", "en": "Activity" }, "width": 120 },
+                  { "key": "activity", "width": 120 },
                   { "key": "activities", "header": { "fa": "تعداد", "en": "Activities" }, "width": 90, "type": "number" },
                   { "key": "participants", "header": { "fa": "شرکت‌کننده", "en": "Participants" }, "width": 90, "type": "number" },
-                  { "key": "cost", "header": { "fa": "هزینه", "en": "Cost" }, "width": 110, "type": "number" }
+                  { "key": "cost", "width": 110, "type": "number" }
                 ],
                 "density": "compact"
               }
@@ -232,17 +231,13 @@
                 "title": { "fa": "پروازها به تفکیک نتیجه", "en": "Flights by result" },
                 "url": "/d/services.flight-request.flights-by-result?f.flight-date=range:{{params.fromDate|url}}..{{params.toDate|url}}",
                 "idField": "result",
-                "columns": [
-                  { "key": "result", "header": { "fa": "نتیجه", "en": "Result" }, "width": 120 },
-                  { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 90, "type": "number" }
-                ],
+                "columns": [{ "key": "result", "width": 120 }, { "key": "flights", "header": { "fa": "تعداد", "en": "Flights" }, "width": 90, "type": "number" }],
                 "density": "compact"
               }
             }
           ]
         }
-      },
-      "origin": { "kind": "screen", "key": "services.report", "props": ["purpose", "page"] }
+      }
     },
     "menu": { "in": "services", "order": 8, "key": "services-report", "icon": "bi-clipboard-data" }
   }

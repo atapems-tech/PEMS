@@ -9,7 +9,7 @@
     "en": "Whether the Process maturity module is switched on in this installation. With enabled false every definition whose key starts with \"maturity-\" or \"maturity.\" is hidden; nothing is deleted. Its data lives in the models maturity.criterion, maturity.assessment and maturity.row (schema [maturity]), and the flow maturity.assessment runs the assessments."
   },
   "payload": {
-    "module": { "slug": "maturity", "enabled": true, "origin": { "kind": "module", "key": "maturity", "props": ["enabled"] } },
+    "module": { "slug": "maturity", "enabled": true },
     "contents": { "models": ["maturity.assessment", "maturity.criterion", "maturity.row"], "flows": ["maturity.assessment"], "screens": [] },
     "menu": { "title": { "en": "Process maturity", "fa": "بلوغ فرآیند" }, "icon": "bi-bar-chart-steps", "order": 650, "hidden": true },
     "permissions": {
@@ -27,16 +27,15 @@
             { "name": "Maturity.ProcessOwner", "title": { "en": "Process owner", "fa": "متولی فرآیند" } }
           ],
           "grants": [
-            { "permission": "maturity.assessment.read", "roles": ["Maturity.Assessor", "Maturity.ProcessOwner", "SystemAdmin"] },
-            { "permission": "maturity.criterion.read", "roles": ["Maturity.Assessor", "Maturity.ProcessOwner", "SystemAdmin"] },
-            { "permission": "maturity.row.read", "roles": ["Maturity.Assessor", "Maturity.ProcessOwner", "SystemAdmin"] },
-            { "permission": "maturity.assessment.write", "roles": ["Maturity.Assessor", "SystemAdmin"] },
-            { "permission": "maturity.criterion.write", "roles": ["Maturity.Assessor", "SystemAdmin"] },
-            { "permission": "maturity.row.write", "roles": ["Maturity.Assessor", "SystemAdmin"] },
-            { "permission": "maturity.assessment.delete", "roles": ["Maturity.ProcessOwner", "SystemAdmin"] },
-            { "permission": "maturity.criterion.delete", "roles": ["Maturity.ProcessOwner", "SystemAdmin"] },
-            { "permission": "maturity.row.delete", "roles": ["Maturity.ProcessOwner", "SystemAdmin"] },
-            { "permission": "maturity.assessment.approve", "roles": ["Maturity.ProcessOwner", "SystemAdmin"] }
+            {
+              "roles": ["Maturity.ProcessOwner", "SystemAdmin"],
+              "permissions": ["maturity.assessment.approve", "maturity.assessment.delete", "maturity.criterion.delete", "maturity.row.delete"]
+            },
+            {
+              "roles": ["Maturity.Assessor", "Maturity.ProcessOwner", "SystemAdmin"],
+              "permissions": ["maturity.assessment.read", "maturity.criterion.read", "maturity.row.read"]
+            },
+            { "roles": ["Maturity.Assessor", "SystemAdmin"], "permissions": ["maturity.assessment.write", "maturity.criterion.write", "maturity.row.write"] }
           ],
           "replaces": [
             { "permission": "Maturity.View", "by": ["maturity.assessment.read", "maturity.criterion.read", "maturity.row.read"] },

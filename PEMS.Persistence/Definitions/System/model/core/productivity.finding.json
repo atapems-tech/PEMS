@@ -32,12 +32,11 @@
             }
           }
         ]
-      },
-      "origin": { "kind": "model", "key": "productivity.finding", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 2, "key": "productivity-findings", "title": { "en": "Strengths and opportunities", "fa": "قوت‌ها و فرصت‌ها" } },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "OFI-{seq:3}" },
+      { "slug": "code", "title": { "en": "Number", "fa": "شماره" }, "maxLength": 30, "unique": true, "numbering": "OFI-{seq:3}" },
       { "slug": "assessment", "type": "lookup", "title": { "en": "Self-assessment", "fa": "خودارزیابی" }, "required": true, "target": "productivity.assessment" },
       {
         "slug": "finding-type",
@@ -49,10 +48,10 @@
           { "slug": "ofi", "title": { "en": "Opportunity for improvement", "fa": "فرصت بهبود" } }
         ]
       },
-      { "slug": "finding", "type": "text", "title": { "en": "Finding", "fa": "یافته" }, "multiline": true, "required": true },
-      { "slug": "evidence", "type": "text", "title": { "en": "Evidence", "fa": "شاهد" }, "multiline": true },
-      { "slug": "proposed-action", "type": "text", "title": { "en": "Proposed action", "fa": "اقدام پیشنهادی" }, "multiline": true },
-      { "slug": "unit", "type": "text", "title": { "en": "Responsible unit", "fa": "واحد مسئول" }, "maxLength": 100 },
+      { "slug": "finding", "title": { "en": "Finding", "fa": "یافته" }, "multiline": true, "required": true },
+      { "slug": "evidence", "title": { "en": "Evidence", "fa": "شاهد" }, "multiline": true },
+      { "slug": "proposed-action", "title": { "en": "Proposed action", "fa": "اقدام پیشنهادی" }, "multiline": true },
+      { "slug": "unit", "title": { "en": "Responsible unit", "fa": "واحد مسئول" }, "maxLength": 100 },
       {
         "slug": "route-choice",
         "type": "choice",
@@ -64,7 +63,7 @@
           { "slug": "program", "title": { "en": "Transformation program", "fa": "برنامه‌ی تحول" } }
         ]
       },
-      { "slug": "linked-action", "type": "text", "title": { "en": "Linked action", "fa": "اقدام پیوندشده" }, "maxLength": 60 },
+      { "slug": "linked-action", "title": { "en": "Linked action", "fa": "اقدام پیوندشده" }, "maxLength": 60 },
       {
         "slug": "finding-status",
         "type": "choice",

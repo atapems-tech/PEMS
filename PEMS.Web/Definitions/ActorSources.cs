@@ -14,12 +14,9 @@ namespace PEMS.Web.Definitions;
 //       key, requester: the request parameters with the responsibility and the employee who asks; context: a fact of the resolver to the request parameter with its value.
 //       rows: kind (State, Selected, Eligible, Excluded), name, detail; no row until a responsibility and an employee are given.
 
-public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : DefinitionHandler("actor-findings"), IGridDataProvider
 {
-    public string Key => "actor-findings";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
         => NoParameters(parameters, "actor-findings (it has none)");
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -31,23 +28,16 @@ public sealed class ActorFindingsProvider(IServiceScopeFactory scopes) : IGridDa
     }
 }
 
-public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class ActorResolutionProvider(IServiceScopeFactory scopes) : DefinitionHandler("actor-resolution", CatalogInputs.Of("source:actor-resolution")), IGridDataProvider
 {
-    public string Key => "actor-resolution";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:actor-resolution");
-
     private static bool IsParameter(JsonNode? node) => Str(node) is { } name && RecordLookups.ColumnName.IsMatch(name);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of actor-resolution");
         foreach (var name in new[] { "key", "requester" })
             if (!IsParameter(parameters?[name])) errors.Required("/" + name, $"{name} names the request parameter that carries it.");
         if (parameters?["context"] is { } context && !(context is JsonObject { Count: <= 10 } facts && facts.All(f => RecordLookups.ColumnName.IsMatch(f.Key) && IsParameter(f.Value))))
             errors.WrongType("/context", "context is { fact of the resolver: the request parameter with its value }, at most 10.");
-        return errors;
     }
 
     /// <summary>The lines of a result: its state with the reasons, the people it names (selected or only eligible), the people it leaves out and why. Pure.</summary>

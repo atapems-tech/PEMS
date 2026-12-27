@@ -37,8 +37,7 @@
             }
           }
         ]
-      },
-      "origin": { "kind": "model", "key": "indicators.indicator", "props": ["titleField", "fields", "unique", "legacy"] }
+      }
     },
     "menu": {
       "links": [
@@ -48,12 +47,12 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "process", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Indicator (Persian)", "fa": "شاخص (فارسی)" }, "maxLength": 300 },
-      { "slug": "formula", "type": "text", "title": { "en": "Formula", "fa": "فرمول" }, "multiline": true },
-      { "slug": "uom", "type": "text", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "process", "maxLength": 100, "required": true },
+      { "slug": "name", "title": { "en": "Indicator", "fa": "شاخص" }, "maxLength": 300, "required": true },
+      { "slug": "name-fa", "title": { "en": "Indicator (Persian)", "fa": "شاخص (فارسی)" }, "maxLength": 300 },
+      { "slug": "formula", "title": { "en": "Formula", "fa": "فرمول" }, "multiline": true },
+      { "slug": "uom", "title": { "en": "Unit", "fa": "واحد" }, "maxLength": 50 },
       {
         "slug": "direction-choice",
         "type": "choice",
@@ -77,7 +76,7 @@
           { "slug": "year", "title": { "en": "Yearly", "fa": "سالانه" } }
         ]
       },
-      { "slug": "target", "type": "decimal", "precision": 18, "scale": 4 },
+      { "scale": 4, "slug": "target", "type": "decimal" },
       {
         "slug": "source-choice",
         "type": "choice",
@@ -116,7 +115,7 @@
           { "key": "approval-choice_label", "sortable": false, "filterable": false },
           { "key": "is-active", "width": 90 }
         ],
-        "args": { "id": "indicators.indicator", "idField": "id", "newPermission": "indicators.indicator.write" },
+        "args": { "id": "indicators.indicator", "newPermission": "indicators.indicator.write" },
         "page": { "permission": "indicators.indicator.read" }
       }
     },
@@ -137,25 +136,22 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "indicators-indicator-record",
-                "fields": [
-                  "code",
-                  "process",
-                  "name",
-                  "name-fa",
-                  "formula",
-                  "uom",
-                  "direction-choice_label",
-                  "owner",
-                  "period-choice_label",
-                  "target",
-                  "source-choice_label",
-                  "approval-choice_label"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/indicators.indicator", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/indicators.indicator",
+              "inputId": "indicators-indicator-record",
+              "fields": [
+                "code",
+                "process",
+                "name",
+                "name-fa",
+                "formula",
+                "uom",
+                "direction-choice_label",
+                "owner",
+                "period-choice_label",
+                "target",
+                "source-choice_label",
+                "approval-choice_label"
+              ]
             },
             {
               "id": "actions",
@@ -163,8 +159,8 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/indicators/indicator/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/indicators/indicator/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/indicators/indicator", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
@@ -183,20 +179,14 @@
             },
             {
               "id": "indicators-value",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "indicators-value",
-                "title": { "en": "Values", "fa": "مقادیر" },
-                "url": "/d/indicators.value?f.indicator={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "period", "header": { "en": "Period", "fa": "دوره" }, "width": 160 },
-                  { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
-                  { "key": "entered-by", "header": { "en": "Entered by", "fa": "ثبت‌کننده" }, "width": 160 },
-                  { "key": "note", "header": { "en": "Note", "fa": "توضیح" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/indicators.value?f.indicator={{params.id|url}}",
+              "title": { "en": "Values", "fa": "مقادیر" },
+              "columns": [
+                { "key": "period", "width": 160 },
+                { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 160 },
+                { "key": "entered-by", "header": { "en": "Entered by", "fa": "ثبت‌کننده" }, "width": 160 },
+                { "key": "note", "width": 160 }
+              ]
             }
           ]
         }
@@ -207,7 +197,6 @@
         "title": { "en": "Indicators by process", "fa": "شاخص‌ها به تفکیک فرآیند" },
         "description": null,
         "permission": "indicators.indicator.read",
-        "provider": "record-aggregate",
         "groupBy": "process",
         "measures": [{ "name": "indicators", "fn": "count" }],
         "where": { "is-active": true }
@@ -216,7 +205,6 @@
         "title": { "en": "Indicator count", "fa": "تعداد شاخص‌ها" },
         "description": null,
         "permission": "indicators.indicator.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

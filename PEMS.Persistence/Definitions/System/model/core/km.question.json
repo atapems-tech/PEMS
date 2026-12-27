@@ -10,14 +10,13 @@
       "module": "km",
       "slug": "question",
       "titleField": "title",
-      "legacy": { "recordType": "km-question", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } },
-      "origin": { "kind": "model", "key": "km.question", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage", "unique"] }
+      "legacy": { "recordType": "km-question", "columns": { "titleFa": "title-fa", "displayOrder": "display-order" } }
     },
     "menu": { "in": "km", "order": 160, "icon": "bi-question-circle" },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true, "unique": true },
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "code", "maxLength": 30, "required": true, "unique": true },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 200, "required": true },
       { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." }, "ignoreEmpty": true }] },
@@ -29,12 +28,7 @@
       "page": "/p/km-question-list",
       "km-question-list": {
         "description": { "fa": "پرسش‌های مصاحبه (مدیریت دانش).", "en": "Interview questions (knowledge management)." },
-        "columns": [
-          { "key": "code", "width": 150, "header": null },
-          { "key": "title", "width": 220, "header": null },
-          { "key": "displayOrder", "width": 120 },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": [{ "key": "code", "width": 150 }, { "key": "title", "width": 220 }, { "key": "displayOrder", "width": 120 }, { "key": "isActive", "width": 90 }],
         "buttons": [{ "key": "edit", "url": "/f/km-question/{id}" }, { "key": "toggle", "url": "/a/km-question-toggle" }],
         "args": { "newUrl": "/f/km-question", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": {

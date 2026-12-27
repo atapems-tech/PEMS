@@ -9,11 +9,7 @@
     "fa": "تحویل سهمیه‌ی ماهانه: گردش کار مدل services.quota-delivery، برگردانده از گردش کار رکورد services-quota-delivery-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
   },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "quota-delivery",
-      "origin": { "kind": "workflow", "key": "services.quota-delivery", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "quota-delivery" },
     "statuses": [
       { "slug": "delivery", "title": { "fa": "تحویل توسط مسئول اسکان", "en": "Delivery by the accommodation officer" }, "initial": true },
       {

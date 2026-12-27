@@ -9,7 +9,7 @@
     "en": "Whether the Knowledge management module is switched on in this installation. With enabled false every definition whose key starts with \"km-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "km", "enabled": true, "origin": { "kind": "module", "key": "km", "props": ["enabled"] } },
+    "module": { "slug": "km", "enabled": true },
     "contents": {
       "models": [
         "km.bank-item",
@@ -71,6 +71,33 @@
             { "name": "Knowledge.Committee", "title": { "fa": "کمیته‌ی آموزش، یادگیری و دانش", "en": "Learning and knowledge committee" } }
           ],
           "grants": [
+            { "permission": "Knowledge.Admin", "roles": ["Knowledge.ProcessOwner", "SystemAdmin"] },
+            { "permission": "Knowledge.Approve", "roles": ["Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"] },
+            {
+              "permission": "Knowledge.Create",
+              "roles": ["Knowledge.Contributor", "Knowledge.Specialist", "Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"]
+            },
+            { "permission": "Knowledge.Edit", "roles": ["Knowledge.Specialist", "Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"] },
+            { "permission": "Knowledge.Publish", "roles": ["Knowledge.Specialist", "Knowledge.ProcessOwner", "SystemAdmin"] },
+            { "permission": "Knowledge.Review", "roles": ["Knowledge.ExpertReviewer", "Knowledge.Specialist", "SystemAdmin"] },
+            { "permission": "Knowledge.SuggestionCreate", "roles": ["Knowledge.Contributor", "Knowledge.SuggestionSecretary", "SystemAdmin"] },
+            { "permission": "Knowledge.SuggestionDecide", "roles": ["Knowledge.SuggestionCommittee", "Knowledge.SuggestionSecretary", "Knowledge.Hr", "SystemAdmin"] },
+            {
+              "permission": "Knowledge.SuggestionReview",
+              "roles": ["Knowledge.ExpertReviewer", "Knowledge.SuggestionSecretary", "Knowledge.SuggestionCommittee", "SystemAdmin"]
+            },
+            {
+              "permission": "Knowledge.SuggestionView",
+              "roles": [
+                "Knowledge.Contributor",
+                "Knowledge.SuggestionSecretary",
+                "Knowledge.SuggestionCommittee",
+                "Knowledge.ExpertReviewer",
+                "Knowledge.Hr",
+                "Knowledge.ProcessOwner",
+                "SystemAdmin"
+              ]
+            },
             {
               "permission": "Knowledge.View",
               "roles": [
@@ -85,34 +112,7 @@
                 "Knowledge.Committee",
                 "SystemAdmin"
               ]
-            },
-            {
-              "permission": "Knowledge.Create",
-              "roles": ["Knowledge.Contributor", "Knowledge.Specialist", "Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"]
-            },
-            { "permission": "Knowledge.Edit", "roles": ["Knowledge.Specialist", "Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"] },
-            { "permission": "Knowledge.Review", "roles": ["Knowledge.ExpertReviewer", "Knowledge.Specialist", "SystemAdmin"] },
-            { "permission": "Knowledge.Approve", "roles": ["Knowledge.UnitManager", "Knowledge.ProcessOwner", "SystemAdmin"] },
-            { "permission": "Knowledge.Publish", "roles": ["Knowledge.Specialist", "Knowledge.ProcessOwner", "SystemAdmin"] },
-            { "permission": "Knowledge.Admin", "roles": ["Knowledge.ProcessOwner", "SystemAdmin"] },
-            {
-              "permission": "Knowledge.SuggestionView",
-              "roles": [
-                "Knowledge.Contributor",
-                "Knowledge.SuggestionSecretary",
-                "Knowledge.SuggestionCommittee",
-                "Knowledge.ExpertReviewer",
-                "Knowledge.Hr",
-                "Knowledge.ProcessOwner",
-                "SystemAdmin"
-              ]
-            },
-            { "permission": "Knowledge.SuggestionCreate", "roles": ["Knowledge.Contributor", "Knowledge.SuggestionSecretary", "SystemAdmin"] },
-            {
-              "permission": "Knowledge.SuggestionReview",
-              "roles": ["Knowledge.ExpertReviewer", "Knowledge.SuggestionSecretary", "Knowledge.SuggestionCommittee", "SystemAdmin"]
-            },
-            { "permission": "Knowledge.SuggestionDecide", "roles": ["Knowledge.SuggestionCommittee", "Knowledge.SuggestionSecretary", "Knowledge.Hr", "SystemAdmin"] }
+            }
           ]
         }
       }

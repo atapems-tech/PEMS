@@ -11,7 +11,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class WorkOrder : BaseEntity
 {
-    [Key]
     public int WorkOrderId { get; set; }
 
     // تجهیز مرتبط

@@ -1,25 +1,17 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public class CorrespondentPartyConfiguration : IEntityTypeConfiguration<CorrespondentParty>
+public sealed class CorrespondentPartyConfiguration() : Mapping<CorrespondentParty>(builder =>
 {
-    public void Configure(EntityTypeBuilder<CorrespondentParty> builder)
-    {
-        builder.Restrict(x => x.Vendor);
-        builder.HasIndex(x => x.Name);
-        builder.HasIndex(x => x.VendorId);
-    }
-}
+    builder.Restrict(x => x.Vendor);
+    builder.HasIndex(x => x.Name);
+});
 
-public class LetterLinkConfiguration : IEntityTypeConfiguration<LetterLink>
+public sealed class LetterLinkConfiguration() : Mapping<LetterLink>(builder =>
 {
-    public void Configure(EntityTypeBuilder<LetterLink> builder)
-    {
-        builder.HasOne(x => x.Letter).WithMany(x => x.Links).HasForeignKey(x => x.LetterId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasIndex(x => new { x.LetterId, x.LinkType, x.TargetId }).IsUnique();
-        builder.HasIndex(x => new { x.LinkType, x.TargetId });
-    }
-}
+    builder.PartOf(x => x.Letter, x => x.Links);
+    builder.HasIndex(x => new { x.LetterId, x.LinkType, x.TargetId }).IsUnique();
+    builder.HasIndex(x => new { x.LinkType, x.TargetId });
+});

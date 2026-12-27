@@ -6,16 +6,11 @@
   "title": { "fa": "بسته‌های تغییر", "en": "Change sets" },
   "description": { "fa": "واحد انتشار: نام، مالک، وضعیت، منتشرکننده و زمان انتشار.", "en": "The unit of publishing: name, owner, status, who published it and when." },
   "payload": {
-    "model": {
-      "module": "admin",
-      "slug": "change-set",
-      "titleField": "name",
-      "origin": { "kind": "model", "key": "admin.change-set", "props": ["titleField", "fields", "indexes"] }
-    },
+    "model": { "module": "admin", "slug": "change-set", "titleField": "name" },
     "storage": { "indexes": [{ "fields": ["status"] }] },
     "fields": [
-      { "slug": "name", "type": "text", "maxLength": 200, "required": true },
-      { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000 },
+      { "slug": "name", "maxLength": 200, "required": true },
+      { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 2000 },
       { "slug": "owner", "type": "user", "title": { "fa": "مالک", "en": "Owner" }, "required": true },
       {
         "slug": "status",

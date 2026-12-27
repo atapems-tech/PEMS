@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PEMS.Domain.Common;
+﻿using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
@@ -9,7 +8,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class Tag : BaseEntity
 {
-    [Key]
     public int TagId { get; set; }
 
     public string Name { get; set; } = string.Empty;

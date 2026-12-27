@@ -134,6 +134,20 @@ public sealed class ComponentDefinitionTests : IDisposable
     }
 
     [Fact]
+    public void A_table_takes_the_id_of_its_rows_by_default_also_when_its_component_is_customised()   // SCRUM-1446
+    {
+        var registered = (JsonObject)JsonNode.Parse(RegisteredDefinitions.Get("component", "related-table")!.PayloadJson)!;
+        var older = (JsonObject)registered.DeepClone();
+        ((JsonObject)older["parameters"]!["idField"]!).Remove("default");
+        var args = (JsonObject)JsonNode.Parse("""{"id":"lines","url":"/d/lines","columns":[]}""")!;
+
+        Assert.Equal("id", (string?)ComponentTemplate.Bind(registered, args)["idField"]);
+        Assert.Equal("id", (string?)ComponentTemplate.Bind(older, args, registered: registered)["idField"]);
+        args["idField"] = "lineId";
+        Assert.Equal("lineId", (string?)ComponentTemplate.Bind(older, args, registered: registered)["idField"]);
+    }
+
+    [Fact]
     public void An_instance_with_if_is_kept_only_when_the_parameter_is_set()
     {
         var def = (JsonObject)JsonNode.Parse("{\"parameters\":{\"url\":{\"type\":\"string\"}},\"regions\":{\"toolbar\":[{\"id\":\"b\",\"if\":\"${url}\",\"component\":\"button\",\"inputs\":{\"href\":\"${url}\"}}]}}")!;

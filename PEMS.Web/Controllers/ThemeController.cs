@@ -2,15 +2,7 @@
 
 namespace PEMS.Web.Controllers;
 
-/// <summary>
-/// سوییچ تم - طبق Design System (بازبینی معماری، بند ۸).
-/// فقط یک Cookie می‌سازد؛ _Layout.cshtml همان لحظه‌ی Render سمت سرور آن را می‌خواند
-/// تا هیچ Flash محتوای بدون استایل (FOUC) هنگام تغییر تم رخ ندهد.
-///
-/// طبق «PEMS Global Three-Theme Design System»: محصول اکنون دقیقاً سه تم قابل‌انتخاب دارد -
-/// light/dark/turquoise (فیروزه‌ای ایرانی، امضای بصری اختصاصی PEMS).
-/// هر مقدار دیگر یا قدیمی به light برمی‌گردد (Normalize).
-/// </summary>
+/// <summary>Switches the theme: light, dark or turquoise; any other or older value becomes light (Normalize). It only sets a cookie, which _Layout.cshtml reads on the server, so no unstyled content flashes.</summary>
 public class ThemeController : Controller
 {
     public const string CookieName = "pems_theme";

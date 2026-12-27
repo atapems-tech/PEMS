@@ -24,14 +24,14 @@
     },
     "fields": [
       { "slug": "equipment-class", "type": "lookup", "target": "entity:EquipmentClass", "targetLabel": "Name", "labelWith": "model", "required": true },
-      { "slug": "title", "type": "text", "maxLength": 200, "normalize": ["trim"] },
-      { "slug": "description", "type": "text", "multiline": true, "maxLength": 4000 },
+      { "slug": "title", "maxLength": 200, "normalize": ["trim"] },
+      { "slug": "description", "multiline": true, "maxLength": 4000 },
       { "slug": "revision", "type": "number", "default": { "next": { "scope": ["equipment-class"] } } },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "analysis-date", "type": "date", "title": { "en": "Analysis date", "fa": "تاریخ تحلیل" } },
-      { "slug": "prepared-by", "type": "text", "maxLength": 200 },
-      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
-      { "slug": "approved-by", "type": "text", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
+      { "slug": "prepared-by", "maxLength": 200 },
+      { "slug": "reviewed-by", "maxLength": 200 },
+      { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } },
       { "slug": "superseded-by", "type": "number", "title": { "en": "Superseded by", "fa": "جایگزین‌شده با" } }
     ],
@@ -164,14 +164,14 @@
         "label": "choice"
       },
       "rcm-approved-fmea-options": {
-        "title": { "fa": "تحلیل‌های FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA analyses (choices)" },
         "permission": "RCMFMEA.View",
         "fields": ["title", "revision"],
-        "where": { "equipment-class": "param:equipmentClassId", "is-active": true, "state": "approved" },
         "sort": ["-revision"],
         "labels": [{ "name": "choice", "template": "{title} (Rev. {revision})" }],
         "value": "id",
-        "label": "choice"
+        "label": "choice",
+        "title": { "fa": "تحلیل‌های FMEA تأییدشده (گزینه‌ها)", "en": "Approved FMEA analyses (choices)" },
+        "where": { "equipment-class": "param:equipmentClassId", "is-active": true, "state": "approved" }
       },
       "rcm-fmea-analysis-rows": {
         "title": { "en": "FMEA analyses of a class, as stored", "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده" },
@@ -184,7 +184,6 @@
       "rcm-fmea-analyses": {
         "title": { "fa": "تحلیل‌های FMEA یک کلاس تجهیز", "en": "FMEA analyses of an equipment class" },
         "permission": "RCMFMEA.View",
-        "provider": "rows-pipeline",
         "source": "rcm-fmea-analysis-rows",
         "args": { "id": "param:id" },
         "stages": [
@@ -194,7 +193,6 @@
       },
       "rcm-class-fmea-counts": {
         "title": { "en": "FMEA analyses per equipment class", "fa": "شمار تحلیل‌های FMEA هر کلاس تجهیز" },
-        "provider": "record-aggregate",
         "where": { "is-active": true },
         "groupBy": ["equipment-class"],
         "measures": [

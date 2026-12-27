@@ -1,14 +1,7 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Enterprise Barcode System»: یک لایه‌ی شناسایی مستقل و اشتراکی برای کل PEMS -
-/// نه یک موجودیت موازی برای Equipment/Material/Warehouse. بارکد فقط یک توکن پایدار حمل می‌کند
-/// (TargetType+TargetId) که به یک رکورد واقعیِ از قبل موجود در PEMS Resolve می‌شود؛ خودِ داده‌ی
-/// کسب‌وکاری هرگز داخل بارکد کدگذاری نمی‌شود (طبق بند «Barcode Identity Model»).
-///
-/// طبق بند «Stability»: Code به هیچ فیلد تغییرپذیری (Tag، نام، Functional Location، Bin و...)
-/// وابسته نیست - فقط به TargetType+TargetId. تغییر آن فیلدها هرگز بارکد را باطل نمی‌کند.
-/// </summary>
+/// <summary>One identification layer for the whole program. A barcode carries only a stable token (TargetType and TargetId) that leads to an existing record; no business data is encoded in it.
+/// Code depends on no field that may change (tag, name, location, bin), so a change of those never makes a printed barcode wrong.</summary>
 public class BarcodeIdentity
 {
     public int BarcodeIdentityId { get; set; }

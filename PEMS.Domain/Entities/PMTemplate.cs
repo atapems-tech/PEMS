@@ -2,16 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Phase 2 — Equipment Classification + ISO 14224 Failure Taxonomy + PM/Job Plan
-/// Intelligence» بند ۲۰-۲۲: قالب نگهداری پیشگیرانه‌ی قابل‌استفاده‌ی مجدد - داده‌ی مرجع در سطح
-/// EquipmentClass (نه یک تجهیز خاص). جدا از MaintenancePlan موجود (که یک نمونه‌ی واقعی و
-/// اختصاصی به یک Equipment مشخص است، با MaintenanceStrategyId تراکنشی) - PMTemplate هرگز
-/// جایگزین MaintenancePlan نمی‌شود، فقط منبع پیشنهاد/تولید نمونه‌های جدید آن است.
-/// فیلدهای فرکانس عمداً دقیقاً هم‌شکل MaintenancePlan.TriggerType/IntervalDays/MeterType/
-/// MeterInterval هستند (نه واژگان جدید) تا تولید یک MaintenancePlan از روی این Template یک
-/// Copy ساده‌ی فیلد به فیلد باشد.
-/// </summary>
+/// <summary>A reusable preventive maintenance template on an equipment class: the source new plans are proposed or made from, never a plan itself (MaintenancePlan belongs to one equipment).
+/// Its frequency fields have the shape of those of MaintenancePlan, so making a plan copies field by field.</summary>
 public class PMTemplate : BaseEntity
 {
     public int PMTemplateId { get; set; }

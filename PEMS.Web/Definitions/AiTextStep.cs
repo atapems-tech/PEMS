@@ -15,29 +15,25 @@ namespace PEMS.Web.Definitions;
 //       "noAnswer": { fa, en }, "failure": { fa, en } } }                 the refusal when the part gives no text, or cannot reach the engine ({detail})
 // "optional": true (SCRUM-1374) does not refuse: text is then the text of noAnswer or failure, and answered is false (true when the part gave a text).
 // It returns text, answered and model (the name of the model that answered). Name it before the steps that write: the wait for the engine is not a wait of a database transaction then.
-public sealed class AiTextStep(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class AiTextStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "text.generate";
     public const int MaxPrompt = 8000;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:text.generate");
     private static readonly Regex Slot = new(@"\{([a-z][A-Za-z0-9]*)\}", RegexOptions.Compiled);
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["text", "answered", "model"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) return [new("/prompt", "required", "Def_Err_Required", "text.generate needs part and prompt.")];
-        foreach (var name in Properties.Unknown(parameters)) errors.Add(new("/" + name, "unknown-property", "Def_Err_UnknownProperty", $"'{name}' is not a parameter of text.generate."));
-        if (EntityJson.Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Add(new("/part", "required", "Def_Err_Required", "part is the key of a named part of the AI engine (for example grounded-answer)."));
-        if (EntityJson.Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt }) errors.Add(new("/prompt", "required", "Def_Err_Required", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step."));
+        if (parameters is null) { errors.Required("/prompt", "text.generate needs part and prompt."); return; }
+        errors.ExpectOnly(parameters, Properties, "", "a parameter of text.generate");
+        if (EntityJson.Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
+        if (EntityJson.Str(parameters["prompt"]) is not { Length: > 0 and <= MaxPrompt }) errors.Required("/prompt", $"prompt is the wording (at most {MaxPrompt} characters), with {{value}} for a value of the step.");
         if (parameters["temperature"] is { } t && !(t is JsonValue tv && tv.TryGetValue<double>(out var temperature) && temperature is >= 0 and <= 1)) errors.Add(new("/temperature", "out-of-range", "Def_Err_Range", "temperature is a number from 0 to 1."));
         if (parameters["maxTokens"] is { } m && !(m is JsonValue mv && mv.TryGetValue<int>(out var tokens) && tokens is >= 16 and <= 4000)) errors.Add(new("/maxTokens", "out-of-range", "Def_Err_Range", "maxTokens is a whole number from 16 to 4000."));
-        if (parameters["optional"] is { } optional && !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))) errors.Add(new("/optional", "wrong-type", "Def_Err_Type", "optional is true or false."));
+        if (parameters["optional"] is { } optional && !(optional is JsonValue ov && ov.TryGetValue<bool>(out _))) errors.WrongType("/optional", "optional is true or false.");
         foreach (var name in new[] { "noAnswer", "failure" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
-        return errors;
     }
 
     /// <summary>The prompt with each <c>{value}</c> filled in (a value the step was not given is empty).</summary>

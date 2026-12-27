@@ -188,11 +188,13 @@ public static class ComponentTemplate
             var type = (string?)(spec as JsonObject)?["type"] ?? "any";
             JsonNode? value = args is not null && args.ContainsKey(name) ? args[name] : null;
             if (value is null) value = (spec as JsonObject)?["default"];
+            var required = (spec as JsonObject)?["required"] is JsonValue rv && rv.GetValueKind() == JsonValueKind.True;
+            if (value is null && required) value = registered?["parameters"]?[name]?["default"];   // SCRUM-1446: a customised row may be older than the default
             if (value is JsonValue dv && dv.GetValueKind() == JsonValueKind.String && ((string)dv!).Contains(PageToken, StringComparison.Ordinal) && !(args is not null && args.ContainsKey(name)))
                 value = pageKey is null ? null : JsonValue.Create(((string)dv!).Replace(PageToken, pageKey, StringComparison.Ordinal));
             if (value is null)
             {
-                if ((spec as JsonObject)?["required"] is JsonValue rv && rv.GetValueKind() == JsonValueKind.True) throw new ComponentTemplateException($"The parameter '{name}' is required.");
+                if (required) throw new ComponentTemplateException($"The parameter '{name}' is required.");
                 bound[name] = null;
                 continue;
             }

@@ -20,15 +20,15 @@
     },
     "fields": [
       { "slug": "user", "type": "lookup", "target": "core.user" },
-      { "slug": "resource-name", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "action-name", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "resource-id", "type": "text", "title": { "en": "Record", "fa": "رکورد" }, "maxLength": 100 },
-      { "slug": "scope-type", "type": "text", "title": { "en": "Scope", "fa": "دامنه" }, "maxLength": 50 },
-      { "slug": "scope-value", "type": "text", "title": { "en": "Scope value", "fa": "مقدار دامنه" }, "maxLength": 200 },
-      { "slug": "decision", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "reason", "type": "text", "maxLength": 500 },
+      { "slug": "resource-name", "maxLength": 100, "required": true },
+      { "slug": "action-name", "maxLength": 100, "required": true },
+      { "slug": "resource-id", "title": { "en": "Record", "fa": "رکورد" }, "maxLength": 100 },
+      { "slug": "scope-type", "title": { "en": "Scope", "fa": "دامنه" }, "maxLength": 50 },
+      { "slug": "scope-value", "title": { "en": "Scope value", "fa": "مقدار دامنه" }, "maxLength": 200 },
+      { "slug": "decision", "maxLength": 30, "required": true },
+      { "slug": "reason", "maxLength": 500 },
       { "slug": "timestamp", "type": "datetime", "title": { "en": "Time", "fa": "زمان" } },
-      { "slug": "ip-address", "type": "text", "maxLength": 64 }
+      { "slug": "ip-address", "maxLength": 64 }
     ],
     "access": { "everyone": ["read"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"], "fixed": { "read": ["SystemAdmin"] } }
   }

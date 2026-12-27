@@ -9,70 +9,54 @@
     "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "barcode-bulk", "origin": { "kind": "page", "key": "barcode-bulk" } },
+    "screen": { "module": "core", "slug": "barcode-bulk" },
     "pages": {
       "barcode-bulk": {
         "parts": {
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "bulk-filters",
-                "resetUrl": "/p/barcode-bulk",
-                "fields": [
-                  { "name": "disciplineId", "kind": "select", "value": "{{params.disciplineId}}", "options": [] },
-                  {
-                    "name": "equipmentType",
-                    "label": { "en": "Equipment type", "fa": "نوع تجهیز" },
-                    "kind": "select",
-                    "value": "{{params.equipmentType}}",
-                    "options": []
-                  },
-                  { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "تگ شامل" }, "kind": "text", "value": "{{params.tagSearch}}" }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "disciplineId", "source": "/d/barcode-disciplines-filter", "valueField": "value", "labelField": "label" },
-                  { "field": "equipmentType", "source": "/d/barcode-equipment-types-filter", "valueField": "value", "labelField": "label" }
-                ]
-              }
+              "filters": [
+                { "name": "disciplineId", "kind": "select", "options": [], "source": "/d/barcode-disciplines-filter", "labelField": "label" },
+                {
+                  "name": "equipmentType",
+                  "label": { "en": "Equipment type", "fa": "نوع تجهیز" },
+                  "kind": "select",
+                  "options": [],
+                  "source": "/d/barcode-equipment-types-filter",
+                  "labelField": "label"
+                },
+                { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "تگ شامل" }, "kind": "text" }
+              ],
+              "inputId": "bulk-filters",
+              "resetUrl": "/p/barcode-bulk"
             },
             {
               "id": "go",
               "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/barcode-bulk-generate",
-                  "text": { "en": "Generate barcodes for chosen equipment ids", "fa": "ساخت بارکد برای شناسه‌های تجهیز انتخابی" }
-                },
-                { "type": "link", "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
+                { "href": "/f/barcode-bulk-generate", "text": { "en": "Generate barcodes for chosen equipment ids", "fa": "ساخت بارکد برای شناسه‌های تجهیز انتخابی" } },
+                { "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
               ]
             },
             {
               "id": "candidates",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 480, "selectable": true, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "candidates",
-                "url": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
-                "idField": "equipmentId",
-                "columns": [
-                  { "key": "equipmentId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
-                  { "key": "tagNumber", "width": 160 },
-                  { "key": "name", "width": 240 },
-                  { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" }, "width": 140 },
-                  { "key": "alreadyBarcoded", "header": { "en": "Has a barcode", "fa": "بارکد دارد" }, "width": 120, "type": "bool" }
-                ],
-                "bulkActions": [
-                  {
-                    "key": "generate",
-                    "label": { "en": "Generate barcodes for the selected", "fa": "ساخت بارکد برای انتخاب‌شده‌ها" },
-                    "formUrl": "/f/barcode-bulk-generate"
-                  }
-                ]
-              }
+              "grid": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
+              "settings": { "pageSize": 50, "selectable": true },
+              "idField": "equipmentId",
+              "columns": [
+                { "key": "equipmentId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
+                { "key": "tagNumber", "width": 160 },
+                { "key": "name", "width": 240 },
+                { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" } },
+                { "key": "alreadyBarcoded", "header": { "en": "Has a barcode", "fa": "بارکد دارد" }, "width": 120, "type": "bool" }
+              ],
+              "bulkActions": [
+                {
+                  "key": "generate",
+                  "label": { "en": "Generate barcodes for the selected", "fa": "ساخت بارکد برای انتخاب‌شده‌ها" },
+                  "formUrl": "/f/barcode-bulk-generate"
+                }
+              ]
             }
           ]
         },
@@ -129,7 +113,6 @@
       "barcode-candidates": {
         "title": { "en": "Equipment for bulk barcodes", "fa": "تجهیزات برای بارکد گروهی" },
         "permission": "Barcode.Approve",
-        "provider": "rows-pipeline",
         "needs": ["disciplineId", "equipmentType", "tagSearch"],
         "source": "barcode-equipment-found",
         "args": { "disciplineId": "param:disciplineId?", "equipmentType": "param:equipmentType?", "tagSearch": "param:tagSearch?" },
@@ -141,7 +124,6 @@
       "barcode-equipment-disciplines": {
         "title": { "en": "Disciplines that have equipment", "fa": "دیسیپلین‌های دارای تجهیز" },
         "permission": "Barcode.Approve",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.equipment",
           "permission": "Barcode.Approve",
@@ -154,7 +136,6 @@
       "barcode-equipment-types": {
         "title": { "en": "Types the equipment has", "fa": "نوع‌های موجود تجهیز" },
         "permission": "Barcode.Approve",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "assets.equipment",
           "permission": "Barcode.Approve",
@@ -166,14 +147,12 @@
       "barcode-disciplines-filter": {
         "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
         "permission": "Barcode.Approve",
-        "provider": "rows-pipeline",
         "source": "barcode-equipment-disciplines",
         "stages": [{ "compute": { "value": "text(row.discipline)" } }, { "sort": ["label"] }, { "select": { "value": "value", "label": "label" } }]
       },
       "barcode-equipment-types-filter": {
         "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
         "permission": "Barcode.Approve",
-        "provider": "rows-pipeline",
         "source": "barcode-equipment-types",
         "stages": [{ "where": "not isEmpty(row['equipment-type'])" }, { "select": { "value": "equipment-type", "label": "equipment-type" } }, { "sort": ["label"] }]
       },

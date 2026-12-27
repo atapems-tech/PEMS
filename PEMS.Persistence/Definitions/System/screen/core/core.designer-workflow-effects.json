@@ -9,7 +9,7 @@
     "fa": "اثرهای یک گذار (با ?key=module.model&transition=slug باز کنید): تنظیم فیلد، ساخت رکورد یا آگاه کردن"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "designer-workflow-effects", "origin": { "kind": "page", "key": "designer-workflow-effects" } },
+    "screen": { "module": "core", "slug": "designer-workflow-effects" },
     "pages": {
       "designer-workflow-effects": {
         "parts": {
@@ -26,7 +26,7 @@
             {
               "id": "add-effect",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": {
                 "label": { "en": "Add an effect", "fa": "افزودن اثر" },
                 "href": "/f/designer-workflow-effect?ref=core:workflow:{{params.key|url}}&item={{params.transition|url}}"
@@ -37,8 +37,8 @@
             {
               "id": "effects-title",
               "blocks": [
-                { "type": "heading", "level": 2, "text": { "en": "What happens after the step", "fa": "پس از گام چه رخ می‌دهد" } },
-                { "type": "text", "text": { "en": "In this order, after the record has moved.", "fa": "به همین ترتیب، پس از جابه‌جایی رکورد." } }
+                { "level": 2, "text": { "en": "What happens after the step", "fa": "پس از گام چه رخ می‌دهد" } },
+                { "text": { "en": "In this order, after the record has moved.", "fa": "به همین ترتیب، پس از جابه‌جایی رکورد." } }
               ]
             },
             {

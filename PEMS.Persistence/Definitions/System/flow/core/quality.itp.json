@@ -9,7 +9,7 @@
     "en": "Draft, then approval and activation; only existing data holds the closed status."
   },
   "payload": {
-    "flow": { "slug": "itp", "model": "itp", "origin": { "kind": "workflow", "key": "quality.itp", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "itp", "model": "itp" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },

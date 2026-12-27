@@ -203,6 +203,14 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - A new standard text must be the plain name of the thing in both languages. Before one is changed or taken away, the definitions that rely on it get their label back (`tools/unify`).
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
+- **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out.
+- **No provider** (SCRUM-1446): a source with `stages` is a pipeline, one with `measures` an aggregate.
+- **One grant for the same roles** (SCRUM-1446): `{ "roles": [...], "permissions": [ "a", "b" ] }` is a grant of each.
+- `part_shapes.py` and `grant_shapes.py` in `tools/unify` write these forms (`--write <module>`), each only when it gives back the same definitions.
+- **A field without a `type` is a text; a decimal without `precision` and `scale` has 18 digits, 2 after the point** (SCRUM-1446, `StandardTexts.cs`). The designers show both and write them only where they differ.
+- **The column of the buttons of a row** among the `columns` of a part is `{ "actions": [...] }`: without a `key` it is neither sorted nor filtered. A block of `blocks` without a `type` is a link when it has an `href`, a heading when it has a `level`, else a text.
+- **A tab** says its label, icon and flags on its first part; the later parts of the same tab write `"tab": { "key": "files" }`, and `countInTab` where they need it.
+- **Nothing spare**: a property that holds what the engine takes without it is left out. `python tools/unify/spare.py --write` does so; its table names each default and where the engine gives it, and `--check` finds what came back.
 - **One layout of a file**: what fits in 170 characters stands on one line. `python tools/unify/shorten.py <module>` writes a module short and in this layout; it keeps a short version only when it gives back the same definition. `--check` says which files of the modules in `shortened.json` are not.
 
 **The screens at the address of the model (`/shop/order`, SCRUM-1424).** An entry whose key starts with the key of its own model and a dot gives a screen (`shop.order.list`), not a page under `/p`. `ModelArrangements.cs` gives the engines the same screen as a file of the kind screen did; `tools/unify/arrangements.py` moves such files (`--convert <module>`) and proves it (`--compare <revision>`). The inputs are in the catalog (`model.arrangement`). A new list, form or detail page of one model is written here, never as a screen.
@@ -247,8 +255,8 @@ container; its default key is taken by the model flow, so its key is `<module>.<
 | `actions` | old action payloads, by old key |
 | `help` | old help-article payloads read on this screen, by old key (added 2026-12-14: the platform help articles, see section 6) |
 
-A page owned by no model heads its own screen: `screen.origin` is `{ "kind": "page", "key": "<page key>" }` and the page itself is in
-`pages`, with its route and permission unchanged.
+A page owned by no model heads its own screen: the section `screen` holds only `module` and `slug`, and the page itself is in `pages`,
+with its route and permission unchanged.
 
 ## 5. Module, `module/<appKey>/<slug>.json`
 
@@ -278,7 +286,8 @@ the platform permission sets.
 - **`origin`** (in the head section `model`, `flow`, `screen` or `module`): `{ "kind": "<old kind>", "key": "<old key>", "props": [...] }`,
   `props` being the old payload's property names in their order. It is how the old document is given back: for each name in `props`, take
   the value from its section by the table. What the converter added and `props` does not name (`module`, `slug`, a record type's
-  `model.legacy`, a record workflow's `legacy`) is not part of the old document.
+  `model.legacy`, a record workflow's `legacy`) is not part of the old document. A container without `origin` is its own kind's document
+  under its own key, which is what nearly all are, so it is written only where the old kind or key differs (SCRUM-1446).
 - **Unread places (SCRUM-1250).** A filled section that no row of the table (for the head's old kind) and no member section reads, and a
   property inside a read section that its row does not read (in a module `menu`, a property the menu does not read; in `contents`, a list
   other than `models`, `flows`, `screens`), has no effect. Saving or validating a container that adds one gets a problem in fa and en

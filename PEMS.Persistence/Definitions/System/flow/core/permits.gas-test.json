@@ -9,7 +9,7 @@
     "en": "Recorded, then the result (passed or failed) from the readings, and invalidation with a reason."
   },
   "payload": {
-    "flow": { "slug": "gas-test", "model": "gas-test", "origin": { "kind": "workflow", "key": "permits.gas-test", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "gas-test", "model": "gas-test" },
     "statuses": [
       { "slug": "recorded", "title": { "fa": "ثبت‌شده", "en": "Recorded" }, "initial": true },
       { "slug": "passed", "title": { "fa": "قبول", "en": "Passed" } },

@@ -44,11 +44,8 @@ internal static class ChangeSetRows
 /// (<c>me</c> is the user) and <c>id</c> (one set, for the buttons of its page); the search matches name, owner and description. SCRUM-1261: what may be done follows the user's rights as the
 /// handlers check them: publish, undo and export need Definitions.Approve; send and send back need the set to be the user's own, or Definitions.Approve.
 /// </summary>
-public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("change-sets"), IGridDataProvider
 {
-    public string Key => "change-sets";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = scopes.CreateScope();
@@ -99,11 +96,8 @@ public sealed class ChangeSetsGridProvider(IServiceScopeFactory scopes) : IGridD
 /// <c>change-set-items</c>: the definitions of one set (filter <c>id</c>) in publishing order: <c>itemId</c>, <c>kind</c>, <c>key</c>, <c>version</c>, <c>status</c>, <c>statusText</c>,
 /// <c>reference</c>, <c>summary</c>, <c>createdBy</c>, <c>createdAt</c>, <c>editUrl</c>, <c>historyUrl</c>, <c>previewUrl</c>.
 /// </summary>
-public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("change-set-items"), IGridDataProvider
 {
-    public string Key => "change-set-items";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         if (ChangeSetRows.Id(WorkbenchRows.FilterValue(request, "id")) is not { } id) return ([], 0);
@@ -126,11 +120,8 @@ public sealed class ChangeSetItemsGridProvider(IServiceScopeFactory scopes) : IG
 /// <c>change-set-check</c>: the check of one set (filter <c>id</c>), one row per finding: <c>n</c>, <c>section</c>, <c>sectionText</c>, <c>item</c>, <c>severity</c>, <c>severityText</c>,
 /// <c>message</c> (in the language of the request), <c>link</c>, <c>hasLink</c>, <c>sql</c>. Filter <c>section</c> narrows it to one section.
 /// </summary>
-public sealed class ChangeSetCheckGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class ChangeSetCheckGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("change-set-check"), IGridDataProvider
 {
-    public string Key => "change-set-check";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         if (ChangeSetRows.Id(WorkbenchRows.FilterValue(request, "id")) is not { } id) return ([], 0);
@@ -151,12 +142,9 @@ public sealed class ChangeSetCheckGridProvider(IServiceScopeFactory scopes) : IG
 }
 
 /// <summary>The handlers of the change sets: <c>change-set.ready</c>, <c>.send-back</c>, <c>.publish</c>, <c>.undo</c>, <c>.rename</c> (posted <c>id</c>; rename also <c>name</c> and <c>description</c>).</summary>
-public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : IActionHandler
+public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler
 {
     public const string Ready = "change-set.ready", SendBack = "change-set.send-back", Publish = "change-set.publish", Undo = "change-set.undo", Rename = "change-set.rename";
-
-    public string Key => key;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
@@ -170,11 +158,11 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : I
         var change = services.GetRequiredService<ChangeSetService>();
         var detail = $"/p/change-set?id={id}";
 
-        if (key is Ready or SendBack or Rename && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
+        if (Key is Ready or SendBack or Rename && !string.Equals(set.Owner, actor, StringComparison.OrdinalIgnoreCase)
             && !await services.GetRequiredService<IPermissionService>().HasPermissionAsync(invocation.Roles, "Definitions", "Approve"))
             return ActionOutcome.Refused(Msg($"Only {set.Owner}, who owns the change set, or an administrator may do this.", $"این کار را فقط {set.Owner}، صاحب بسته، یا مدیر می‌تواند انجام دهد."));
 
-        switch (key)
+        switch (Key)
         {
             case Ready: return ChangeSetRows.Outcome(await change.MarkReadyAsync(id, actor, ct));
             case SendBack: return ChangeSetRows.Outcome(await change.SendBackAsync(id, actor, ct));
@@ -197,11 +185,9 @@ public sealed class ChangeSetAction(IServiceScopeFactory scopes, string key) : I
 /// <c>change-set.export</c>: a published (or undone) set as one definitions package of the migrator (SCRUM-1272, through <see cref="IDefinitionPackages"/>), the versions the set published in
 /// publishing order. Imported anywhere through the definition import or the migrator center, it becomes drafts in the importer's open change set and so goes through the same check and publish.
 /// </summary>
-public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class ChangeSetExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "change-set.export";
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {

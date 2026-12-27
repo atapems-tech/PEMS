@@ -16,9 +16,9 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "required": true },
-      { "slug": "level", "type": "text", "maxLength": 20, "required": true },
+      { "slug": "level", "maxLength": 20, "required": true },
       { "slug": "is-crew-lead-role", "type": "bool", "title": { "en": "Leads a crew", "fa": "سرپرست گروه کاری" } }
     ],
     "access": {

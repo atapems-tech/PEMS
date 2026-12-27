@@ -16,7 +16,9 @@ from pathlib import Path
 
 import arrangements as ar
 import convert as cv
+import grant_shapes
 import model_sections as ms
+import part_shapes
 import readable as rd
 import step_shapes
 
@@ -51,9 +53,9 @@ def bare_options(line):
 
 
 def bare_field(field: dict) -> dict:
-    """A field of a model without the title its name gives, its choices without the titles their values give."""
+    """A field of a model without the title its name gives and the type and size it has anyway, its choices without the titles their values give."""
     out = {**field, "choices": [bare(c, lambda x: ms.as_value(x, "title"), "title") for c in field["choices"]]} if isinstance(field.get("choices"), list) else field
-    return bare(out, ms.whole_field, "title")
+    return bare(out, ms.whole_field, "title", *ms.unsaid(field))
 
 
 def short_column(m: ms.Model, written, names: dict | None):
@@ -61,6 +63,8 @@ def short_column(m: ms.Model, written, names: dict | None):
     full = m.part_column(written, names)
     if not isinstance(full, dict) or "key" not in full:
         return written
+    if full["key"] == ms.BUTTONS_COLUMN["key"] and isinstance(full.get("actions"), list):
+        return shorter(written, [rd.without(ms.BUTTONS_COLUMN, full)])
     rest = {k: v for k, v in rd.without(m.part_column(full["key"], names), full).items() if k != "key"}
     return shorter(written, [{ms.FIELD: full["key"], **rest} if rest else full["key"]])
 
@@ -177,7 +181,7 @@ def short_parts(regions):
         out, tiles = [], []
         for p in [*parts, None]:
             if tiles and (not isinstance(p, dict) or of_tile(p) != of_tile(tiles[0])):
-                out += [group(tiles)] if len(tiles) > 1 else tiles
+                out.append(group(tiles))
                 tiles = []
             if isinstance(p, dict) and of_tile(p):
                 tiles.append(p)
@@ -273,9 +277,14 @@ def shorten(doc: dict, used: dict) -> dict:
             at = {k: v for k, v in adopt.items() if k != "columns"}
             payload["storage"] = {**payload["storage"], "adopt": {**{k: v for k, v in at.items() if k in ("entity", "table")}, ms.SAME: same, **({"columns": rest} if rest else {}), **{k: v for k, v in at.items() if k not in ("entity", "table")}}}
     new = untitled({**doc, "payload": payload})
-    before, after = ({(d["kind"], d["key"]): rd_member(d) for d in cv.unpack(x)} for x in (doc, new))
-    assert ms.same(sorted(map(ms.norm, before.values())), sorted(map(ms.norm, after.values()))) and ms.same(ar.expand(doc), ar.expand(new)), doc["key"]
+    assert same_documents(doc, new), doc["key"]
     return new
+
+
+def same_documents(doc: dict, new: dict) -> bool:
+    """True when both ways to write a container give the same documents."""
+    before, after = (sorted(ms.norm(rd_member(d)) for d in cv.unpack(x)) for x in (doc, new))
+    return before == after and ms.same(ar.expand(doc), ar.expand(new))
 
 
 def rd_member(d: dict) -> dict:
@@ -293,6 +302,47 @@ def modules(docs: dict) -> dict[str, str]:
     return out
 
 
+def without_provider(doc: dict) -> dict:
+    """The container with no provider at the sources whose stages or measures say it already."""
+    sources = [s for s in ms.written_sources(doc["payload"]).values() if s.get("provider")]
+    spare = {id(s) for s in sources if ms.provider_of({k: v for k, v in s.items() if k != "provider"}) == s["provider"]}
+
+    def go(node):
+        if isinstance(node, list):
+            return [go(x) for x in node]
+        return {k: go(v) for k, v in node.items() if k != "provider" or id(node) not in spare} if isinstance(node, dict) else node
+    return {**doc, "payload": go(doc["payload"])} if spare else doc
+
+
+def shapes(doc: dict) -> dict:
+    """The container with its steps, parts, sources and grants in their short shapes."""
+    return grant_shapes.short(without_provider(part_shapes.short(step_shapes.short(doc))))
+
+
+def shape_files(short, what: str, about: str) -> int:
+    """The command line of one short shape: writes it in the files of the modules, or tells which file could be shorter."""
+    ap = argparse.ArgumentParser(description=about, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("modules", nargs="*")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    base, docs, long, before, after = cv.ROOT / cv.DEFS, rd.files(), [], 0, 0
+    of = modules(docs)
+    for path, doc in sorted(docs.items()):
+        if a.modules and of[path] not in a.modules:
+            continue
+        new = short(doc)
+        assert same_documents(doc, new), path
+        before, after = before + ms.size(doc["payload"]), after + ms.size(new["payload"])
+        if new != doc:
+            long.append(path)
+            if a.write:
+                (base / path).write_text(rd.as_before((base / path).read_text(encoding="utf-8-sig"), new), encoding="utf-8", newline="\n")
+    print(f"{len(long)} containers with {what} that can be shorter: {before} -> {after} values", *(f"NOT SHORT {p}" for p in long if a.check), sep="\n")
+    return 1 if a.check and long else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("modules", nargs="*")
@@ -305,7 +355,7 @@ def main() -> int:
     chosen, before, after, wrong = done if a.check else set(a.modules), 0, 0, []
     for path in sorted(p for p, m in of.items() if m in chosen and p in docs):
         text = (base / path).read_text(encoding="utf-8-sig")
-        new = rd.written(step_shapes.short(shorten(docs[path], used))) + "\n"
+        new = rd.written(shapes(shorten(docs[path], used))) + "\n"
         if len(new) >= len(text):   # another order of the same members is not shorter
             new = text
         before, after = before + text.count("\n"), after + new.count("\n")

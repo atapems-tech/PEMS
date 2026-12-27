@@ -21,14 +21,13 @@
     },
     "fields": [
       { "slug": "file", "type": "lookup", "target": "ai.file", "required": true },
-      { "slug": "related-tag", "type": "text", "title": { "en": "Related tag", "fa": "تگ مرتبط" } },
-      { "slug": "field-name", "type": "text", "title": { "en": "Field", "fa": "فیلد" }, "required": true },
-      { "slug": "field-value", "type": "text", "title": { "en": "Value", "fa": "مقدار" } },
-      { "slug": "unit", "type": "text" },
+      { "slug": "related-tag", "title": { "en": "Related tag", "fa": "تگ مرتبط" } },
+      { "slug": "field-name", "title": { "en": "Field", "fa": "فیلد" }, "required": true },
+      { "slug": "field-value", "title": { "en": "Value", "fa": "مقدار" } },
+      { "slug": "unit" },
       { "slug": "confidence", "type": "decimal" },
       {
         "slug": "review-status",
-        "type": "text",
         "maxLength": 20,
         "default": "Draft",
         "choices": [
@@ -37,7 +36,7 @@
           { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
         ]
       },
-      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
+      { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {
         "slug": "reviewed-by",
         "type": "lookup",

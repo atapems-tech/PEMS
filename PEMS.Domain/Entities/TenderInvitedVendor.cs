@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -10,7 +9,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class TenderInvitedVendor : BaseEntity
 {
-    [Key]
     public int TenderInvitedVendorId { get; set; }
 
     public int TenderId { get; set; }

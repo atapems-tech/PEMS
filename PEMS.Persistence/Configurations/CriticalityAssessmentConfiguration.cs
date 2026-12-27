@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
@@ -11,16 +10,12 @@ namespace PEMS.Persistence.Configurations;
 /// می‌شود)، و EquipmentId چون یک رکورد ارزیابی/شواهد هرگز نباید با حذف زنجیره‌ای Equipment
 /// بی‌صدا ناپدید شود (همان استدلال CalibrationHistoryConfiguration/RcmReviewRecommendationConfiguration).
 /// </summary>
-public class CriticalityAssessmentConfiguration : IEntityTypeConfiguration<CriticalityAssessment>
+public sealed class CriticalityAssessmentConfiguration() : Mapping<CriticalityAssessment>(builder =>
 {
-    public void Configure(EntityTypeBuilder<CriticalityAssessment> builder)
-    {
-        builder.Restrict(x => x.Equipment, x => x.SupersededByAssessment);
+    builder.Restrict(x => x.Equipment, x => x.SupersededByAssessment);
 
-        // طبق بند ۹/۲۳: صفحه‌بندی Queue بر اساس Status/Equipment فیلتر می‌شود - همان الگوی
-        // Query جدید این فاز.
-        builder.HasIndex(x => new { x.EquipmentId, x.Status })
-            .HasDatabaseName("IX_CriticalityAssessments_EquipmentId_Status");
-    }
-}
-
+    // طبق بند ۹/۲۳: صفحه‌بندی Queue بر اساس Status/Equipment فیلتر می‌شود - همان الگوی
+    // Query جدید این فاز.
+    builder.HasIndex(x => new { x.EquipmentId, x.Status })
+        .HasDatabaseName("IX_CriticalityAssessments_EquipmentId_Status");
+});

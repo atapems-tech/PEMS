@@ -129,6 +129,24 @@ public sealed class DefinitionSchemasTests
     }
 
     [Fact]
+    public void A_short_part_of_a_page_offers_the_inputs_of_its_component()   // SCRUM-1446
+    {
+        var catalog = new ComponentManifestCatalog(new PemsComponentRegistry());
+        var page = P("""{"parts":{"content":[{"id":"a","grid":"/d/items","columns":[{"key":"code"}]},{"id":"b","grid":"/d/others","columns":["code"]},{"id":"t","table":"/d/lines","columns":[]}]}}""");
+
+        foreach (var at in new[] { "/parts/content/0/columns/0", "/parts/content/1/columns/0" })
+        {
+            var options = PartSchemaReader.ComponentOptions(catalog, page, at);
+            Assert.NotNull(options);
+            Assert.Equal("/columns/0", options.Value.Under);
+            Assert.Contains(options.Value.Declared, p => p.Name == "width");
+        }
+        Assert.NotNull(PartSchemaReader.ComponentOptions(catalog, page, "/parts/content/0/settings"));
+        Assert.Null(PartSchemaReader.ComponentOptions(catalog, page, "/parts/content/0/id"));        // the part's own
+        Assert.Null(PartSchemaReader.ComponentOptions(catalog, page, "/parts/content/2/columns"));   // a component definition has no manifest here
+    }
+
+    [Fact]
     public void Schema_rows_carry_the_pointer_and_the_form_for_the_type_and_a_list_has_no_links()
     {
         IReadOnlyList<SchemaProperty> props = [new("label", DefinitionValueTypes.Texts, true, 2, 2, [], null, "inferred"), new("span", DefinitionValueTypes.Number, false, 1, 2, ["2"], null, "inferred")];

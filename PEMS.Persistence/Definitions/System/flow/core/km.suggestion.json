@@ -9,11 +9,7 @@
     "en": "Acknowledged within 3 working days, answered within 30 days; accepted suggestions are implemented and rewarded by HR."
   },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "suggestion",
-      "origin": { "kind": "workflow", "key": "km.suggestion", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "suggestion" },
     "statuses": [
       { "slug": "acknowledgement", "title": { "fa": "وصول", "en": "Acknowledgement" }, "initial": true, "slaHours": 72, "escalationRole": "Knowledge.ProcessOwner" },
       { "slug": "screening", "title": { "fa": "بررسی اولیه", "en": "Screening" } },

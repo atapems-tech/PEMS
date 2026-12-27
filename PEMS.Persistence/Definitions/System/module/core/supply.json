@@ -9,7 +9,7 @@
     "en": "Purchasing and supply: material requisitions, pre-procurement, tenders, purchase orders, contracts and vendors. With enabled false everything the module lists in contents is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "supply", "enabled": true, "origin": { "kind": "module", "key": "supply", "props": ["enabled", "settings"] } },
+    "module": { "slug": "supply", "enabled": true },
     "contents": {
       "models": [
         "core.avl-entry",

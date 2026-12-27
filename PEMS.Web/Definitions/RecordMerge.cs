@@ -27,7 +27,7 @@ namespace PEMS.Web.Definitions;
 /// row is written per matching row of <c>from</c> (one row without it). The log row is committed before the merge, so a failed run leaves its trace; a second call with its key answers with the first.
 /// Expressions read row, current, posted, user, sets, counts, notes, run, and in a child saved and child. Every write goes through the model's own write steps.
 /// </summary>
-public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class RecordMergeAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     public const string HandlerKey = "record.merge";
     private const int MaxCases = 20;
@@ -40,19 +40,14 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
     private static readonly string[] ChildRoots = [.. CaseRoots, "saved", "child"];
     private static readonly string[] EndRoots = ["posted", "user", "sets", "counts", "notes", "run", "saved"];
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     /// <summary>The text a log row keeps: every language of it ("fa / en"), because whoever reads the row later may use another language than whoever ran it.</summary>
     public static string? EveryLanguage(TranslatableText? text) => text is null || text.IsEmpty ? null : string.Join(" / ", text.Texts.OrderByDescending(t => t.Key, StringComparer.Ordinal).Select(t => t.Value).Distinct());
 
-
     // ---- the check of the definition
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) { errors.Required("", "record.merge needs parameters."); return errors; }
+        if (parameters is null) { errors.Required("", "record.merge needs parameters."); return; }
         errors.ExpectOnly(parameters, CatalogInputs.Of("action:record.merge"), "", "a parameter of record.merge");
         if (!RecordSql.IsTypeKey(EntityJson.Str(parameters["recordType"]))) errors.Required("/recordType", "recordType is the model that is written.");
         var known = RecordSets.Check(parameters["sets"], "/sets", errors);
@@ -71,7 +66,6 @@ public sealed class RecordMergeAction(IServiceScopeFactory scopes) : IActionHand
         if (parameters["missing"] is not null && parameters["match"] is null) errors.Required("/missing", "missing needs match.");
         if (parameters["log"] is { } log) CheckLog(log, errors);
         RecordSets.CheckColumns(parameters["returns"], "/returns", EndRoots, errors);
-        return errors;
     }
 
     private static void CheckRefusal(JsonNode? node, string at, IReadOnlyCollection<string> roots, List<DefinitionFieldError> errors)

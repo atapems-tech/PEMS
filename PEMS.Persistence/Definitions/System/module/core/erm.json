@@ -9,7 +9,7 @@
     "en": "Whether the Enterprise risk module is switched on in this installation. With enabled false every definition whose key starts with \"erm-\" is hidden; nothing is deleted."
   },
   "payload": {
-    "module": { "slug": "erm", "enabled": true, "origin": { "kind": "module", "key": "erm", "props": ["enabled"] } },
+    "module": { "slug": "erm", "enabled": true },
     "contents": {
       "models": [
         "erm.action",
@@ -81,12 +81,12 @@
             { "name": "Erm.Auditor", "title": { "fa": "ممیز ریسک", "en": "Risk auditor" } }
           ],
           "grants": [
-            { "permission": "Erm.View", "roles": ["Erm.RiskManager", "Erm.RiskExpert", "Erm.RiskOwner", "Erm.Committee", "Erm.Auditor"] },
-            { "permission": "Erm.Identify", "roles": ["Erm.RiskOwner", "Erm.RiskExpert", "Erm.RiskManager"] },
-            { "permission": "Erm.Manage", "roles": ["Erm.RiskExpert", "Erm.RiskManager"] },
             { "permission": "Erm.Approve", "roles": ["Erm.Committee", "Erm.RiskManager"] },
             { "permission": "Erm.Audit", "roles": ["Erm.Auditor", "Erm.RiskExpert"] },
-            { "permission": "Erm.Configure", "roles": ["Erm.RiskManager"] }
+            { "permission": "Erm.Configure", "roles": ["Erm.RiskManager"] },
+            { "permission": "Erm.Identify", "roles": ["Erm.RiskOwner", "Erm.RiskExpert", "Erm.RiskManager"] },
+            { "permission": "Erm.Manage", "roles": ["Erm.RiskExpert", "Erm.RiskManager"] },
+            { "permission": "Erm.View", "roles": ["Erm.RiskManager", "Erm.RiskExpert", "Erm.RiskOwner", "Erm.Committee", "Erm.Auditor"] }
           ]
         }
       }

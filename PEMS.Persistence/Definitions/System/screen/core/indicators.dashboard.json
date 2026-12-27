@@ -39,7 +39,6 @@
                 "url": "/d/indicators.value.by-period",
                 "labelField": "period",
                 "series": [{ "field": "values", "name": { "en": "Values", "fa": "مقادیر" } }],
-                "kind": "bar",
                 "ariaLabel": { "en": "Indicator values entered by period", "fa": "مقادیر ثبت‌شده‌ی شاخص در هر دوره" },
                 "emptyText": { "en": "No data yet", "fa": "هنوز داده‌ای نیست" },
                 "sort": "period"
@@ -54,14 +53,13 @@
                 "id": "indicators",
                 "title": { "en": "Indicators", "fa": "شاخص‌ها" },
                 "url": "/d/indicators.indicator",
-                "idField": "id",
                 "columns": [
                   { "key": "code", "width": 110, "href": "/indicators/indicator/{id}" },
-                  { "key": "process", "header": { "en": "Process", "fa": "فرآیند" }, "width": 140 },
+                  { "key": "process" },
                   { "key": "name", "header": { "en": "Indicator", "fa": "شاخص" }, "width": 220 },
                   { "key": "uom", "header": { "en": "Unit", "fa": "واحد" }, "width": 90 },
                   { "key": "period-choice_label", "header": { "en": "Period", "fa": "دوره" }, "width": 110 },
-                  { "key": "target", "header": { "en": "Target", "fa": "هدف" }, "width": 100, "type": "number" }
+                  { "key": "target", "width": 100, "type": "number" }
                 ],
                 "density": "compact"
               }
@@ -83,8 +81,7 @@
             }
           ]
         }
-      },
-      "origin": { "kind": "screen", "key": "indicators.dashboard", "props": ["purpose", "page"] }
+      }
     },
     "menu": { "in": "indicators", "order": 0, "key": "indicators-dashboard", "title": { "en": "Dashboard", "fa": "داشبورد" } }
   }

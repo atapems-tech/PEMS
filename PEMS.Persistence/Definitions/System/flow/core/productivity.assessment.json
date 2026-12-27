@@ -9,11 +9,7 @@
     "fa": "خودارزیابی تعالی: چرخه‌ی وضعیت productivity.assessment. برگردانده از گردش‌کار productivity-assessment (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
   },
   "payload": {
-    "flow": {
-      "slug": "assessment",
-      "model": "assessment",
-      "origin": { "kind": "workflow", "key": "productivity.assessment", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
-    },
+    "flow": { "slug": "assessment", "model": "assessment" },
     "statuses": [
       { "slug": "scoring", "title": { "en": "Independent scoring", "fa": "نمره‌دهی مستقل" }, "initial": true },
       { "slug": "consensus", "title": { "en": "Consensus", "fa": "اجماع" } },

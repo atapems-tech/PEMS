@@ -13,8 +13,7 @@
       "legacy": {
         "recordType": "corp-strategy-action-component",
         "columns": { "actionId": "action", "componentType": "component-type", "descriptionFa": "description-fa", "detailFa": "detail-fa" }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.action-component", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      }
     },
     "menu": { "in": "corp-strategy", "order": 46, "key": "corp-strategy-action-component-link" },
     "fields": [
@@ -22,7 +21,6 @@
       { "slug": "component-type", "type": "lookup", "title": { "fa": "نوع جزء", "en": "Component type" }, "target": "corp-strategy.component-type", "required": true },
       {
         "slug": "description",
-        "type": "text",
         "title": { "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (انگلیسی)", "en": "Description (name and role, training or execution risk) (English)" },
         "multiline": true,
         "maxLength": 2000,
@@ -31,7 +29,6 @@
       },
       {
         "slug": "description-fa",
-        "type": "text",
         "title": { "fa": "شرح (نام و نقش، عنوان آموزش یا ریسک اجرا) (فارسی)", "en": "Description (name and role, training or execution risk) (Persian)" },
         "multiline": true,
         "maxLength": 2000,
@@ -39,7 +36,6 @@
       },
       {
         "slug": "detail",
-        "type": "text",
         "title": { "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (انگلیسی)", "en": "Detail (training hours or mitigation) (English)" },
         "multiline": true,
         "maxLength": 2000,
@@ -47,7 +43,6 @@
       },
       {
         "slug": "detail-fa",
-        "type": "text",
         "title": { "fa": "توضیح (ساعت آموزش یا اقدام جبرانی) (فارسی)", "en": "Detail (training hours or mitigation) (Persian)" },
         "multiline": true,
         "maxLength": 2000

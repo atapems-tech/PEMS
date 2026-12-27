@@ -6,36 +6,37 @@
   "title": { "en": "Discipline workspace", "fa": "فضای کاری دیسیپلین" },
   "description": { "en": "One discipline: tasks, documents, equipment, VDR and MR/MRQ (page definition)", "fa": "یک دیسیپلین: وظایف، مدارک، تجهیزات، VDR و MR/MRQ (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "discipline-workspace", "origin": { "kind": "page", "key": "discipline-workspace" } },
+    "screen": { "module": "core", "slug": "discipline-workspace" },
     "pages": {
       "discipline-workspace": {
         "parts": {
           "header": [
             {
               "id": "hero",
-              "component": "record-view",
+              "record": "/d/dw-summary?f.id={{params.id|url}}",
+              "inputId": "dw-hero",
               "settings": { "variant": "minimal" },
-              "inputs": { "id": "dw-hero", "hero": { "titleKey": "title" }, "fields": [] },
-              "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true } }
+              "bindings": { "record": { "source": "/d/dw-summary?f.id={{params.id|url}}", "first": true } },
+              "hero": { "titleKey": "title" },
+              "fields": []
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "dw-filters",
-                "resetUrl": "/p/discipline-workspaces",
-                "fields": [
-                  { "name": "id", "label": { "en": "Discipline", "fa": "دیسیپلین" }, "kind": "select", "value": "{{params.id}}", "options": [] },
-                  { "name": "projectId", "kind": "select", "value": "{{params.projectId}}", "options": [] }
-                ]
-              },
-              "bindings": {
-                "filterOptions": [
-                  { "field": "id", "source": "/d/dw-disciplines", "valueField": "disciplineId", "labelField": "name" },
-                  { "field": "projectId", "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" }
-                ]
-              },
-              "settings": { "variant": "minimal" }
+              "filters": [
+                {
+                  "name": "id",
+                  "label": { "en": "Discipline", "fa": "دیسیپلین" },
+                  "kind": "select",
+                  "options": [],
+                  "source": "/d/dw-disciplines",
+                  "valueField": "disciplineId",
+                  "labelField": "name"
+                },
+                { "name": "projectId", "kind": "select", "options": [], "source": "/d/dw-projects", "valueField": "projectId", "labelField": "projectName" }
+              ],
+              "inputId": "dw-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/discipline-workspaces"
             },
             {
               "id": "back",
@@ -73,50 +74,38 @@
             {
               "id": "add-task",
               "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task", "showCount": true, "variant": "minimal" },
-              "blocks": [{ "type": "link", "href": "/f/discipline-task?disciplineId={{params.id|url}}", "text": { "en": "Add a task", "fa": "افزودن وظیفه" } }]
+              "blocks": [{ "href": "/f/discipline-task?disciplineId={{params.id|url}}", "text": { "en": "Add a task", "fa": "افزودن وظیفه" } }]
             },
             {
               "id": "tasks",
               "component": "def:dw-tasks",
-              "tab": { "key": "tasks", "label": { "en": "Tasks", "fa": "وظایف و فعالیت‌ها" }, "icon": "bi-list-task" },
+              "tab": { "key": "tasks" },
               "inputs": { "asked": "?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}" }
             },
             {
               "id": "documents",
-              "component": "data-grid",
-              "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
-              "inputs": {
-                "id": "documents",
-                "idField": "documentId",
-                "columns": [
-                  { "key": "documentNo", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 180, "href": "/p/eng-doc-details?id={id}" },
-                  { "key": "title", "width": 320 },
-                  {
-                    "key": "status",
-                    "width": 140,
-                    "type": "badge",
-                    "tones": {
-                      "Draft": "info",
-                      "Submitted": "warning",
-                      "IDC Review": "warning",
-                      "Approved": "success",
-                      "Issued": "success",
-                      "Client Approved": "success",
-                      "Rejected": "danger"
-                    }
-                  },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}", "method": "get" }]
+              "grid": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}",
+              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "showCount": true },
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+              "idField": "documentId",
+              "columns": [
+                { "key": "documentNo", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 180, "href": "/p/eng-doc-details?id={id}" },
+                { "key": "title", "width": 320 },
+                {
+                  "key": "status",
+                  "type": "badge",
+                  "tones": {
+                    "Draft": "info",
+                    "Submitted": "warning",
+                    "IDC Review": "warning",
+                    "Approved": "success",
+                    "Issued": "success",
+                    "Client Approved": "success",
+                    "Rejected": "danger"
                   }
-                ],
-                "url": "/d/dw-documents?f.disciplineId={{params.id|url}}&f.projectId={{params.projectId|url}}"
-              },
-              "tab": { "key": "documents", "label": { "en": "Documents", "fa": "مدارک مهندسی" }, "icon": "bi-file-earmark-text", "showCount": true }
+                },
+                { "width": 110, "actions": [{ "key": "open", "url": "/EngineeringDocuments/Details/{id}" }] }
+              ]
             },
             {
               "id": "equipment",
@@ -126,32 +115,16 @@
             },
             {
               "id": "vdr",
-              "component": "data-grid",
-              "settings": { "variant": "minimal", "fit": "viewport", "density": "compact", "pageSize": 25 },
-              "inputs": {
-                "id": "vdr",
-                "idField": "vdrItemId",
-                "columns": [
-                  { "key": "documentNumber", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 200, "href": "/p/vdr-details?id={id}" },
-                  { "key": "vendor", "width": 240 },
-                  {
-                    "key": "status",
-                    "width": 140,
-                    "type": "badge",
-                    "tones": { "UnderReview": "warning", "Submitted": "warning", "PendingResubmission": "warning", "Closed": "success" }
-                  },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 110,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/VDR/Details/{id}", "method": "get" }]
-                  }
-                ],
-                "url": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}"
-              },
-              "tab": { "key": "vdr", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check", "showCount": true }
+              "grid": "/d/dw-vdr-items?f.id={{params.id|url}}&f.projectId={{params.projectId|url}}",
+              "tab": { "key": "vdr", "label": { "en": "VDR items", "fa": "اقلام VDR" }, "icon": "bi-journal-check", "showCount": true },
+              "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+              "idField": "vdrItemId",
+              "columns": [
+                { "key": "documentNumber", "header": { "en": "Doc No", "fa": "شماره مدرک" }, "width": 200, "href": "/p/vdr-details?id={id}" },
+                { "key": "vendor", "width": 240 },
+                { "key": "status", "type": "badge", "tones": { "UnderReview": "warning", "Submitted": "warning", "PendingResubmission": "warning", "Closed": "success" } },
+                { "width": 110, "actions": [{ "key": "open", "url": "/VDR/Details/{id}" }] }
+              ]
             },
             {
               "id": "mrs",
@@ -177,7 +150,6 @@
       "dw-summary": {
         "title": { "en": "Discipline workspace totals", "fa": "جمع‌های فضای کاری دیسیپلین" },
         "permission": "DisciplineWorkspace.View",
-        "provider": "rows-pipeline",
         "parameters": {
           "source": "dw-totals",
           "args": { "id": "param:id" },

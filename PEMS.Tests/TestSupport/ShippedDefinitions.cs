@@ -74,9 +74,18 @@ public static class ShippedDefinitions
         return File.Exists(path) ? File.ReadAllText(path, System.Text.Encoding.UTF8) : throw new FileNotFoundException($"The {kind} container '{key}' is not shipped.", path);
     }
 
-    /// <summary>The payload (the sections) of a sectioned container file, with its short members, its short steps, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444).</summary>
+    /// <summary>The payload (the sections) of a sectioned container file, with its short members, steps, parts, sources and grants, the titles of its fields and the columns of its adoption written out (SCRUM-1429, SCRUM-1443, SCRUM-1444, SCRUM-1446).</summary>
     public static JsonObject ContainerPayload(string kind, string key, string? folder = null)
-        => Lengthened(kind, key, StepShapes.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!));
+        => Lengthened(kind, key, WithWholeParts(GrantShapes.Whole(StepShapes.Whole((JsonObject)JsonNode.Parse(ContainerText(kind, key, folder))!["payload"]!))));
+
+    // SCRUM-1446: every short part of the pages written out
+    private static JsonObject WithWholeParts(JsonObject node)
+    {
+        foreach (var (name, value) in node.ToList())
+            if (name == "parts" && value is JsonObject regions) node[name] = PartShapes.WholeRegions(regions);
+            else if (value is JsonObject inner) WithWholeParts(inner);
+        return node;
+    }
 
     /// <summary>SCRUM-1429: the sections with every short page, form, source and action as the document it gives, and every column of an adopted table by its name.</summary>
     public static JsonObject Lengthened(string kind, string key, JsonObject payload)

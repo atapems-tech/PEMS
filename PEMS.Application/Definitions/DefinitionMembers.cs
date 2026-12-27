@@ -93,7 +93,8 @@ public static class DefinitionMembers
         }
         var mine = Units(kind, published);
         var kept = new List<string>();
-        foreach (var unit in Customized(kind, shippedBefore, published, shippedNow))
+        var customized = Customized(kind, shippedBefore, published, shippedNow);
+        foreach (var unit in customized)
         {
             var value = mine.GetValueOrDefault(unit)?.DeepClone();
             if (unit.IsHead)

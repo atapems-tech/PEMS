@@ -6,7 +6,7 @@
   "title": { "en": "Role assignments of a user", "fa": "تخصیص‌های نقشی یک کاربر" },
   "description": { "en": "Role assignments of a user (page definition)", "fa": "تخصیص‌های نقشی یک کاربر (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "authorization-user-assignments", "origin": { "kind": "page", "key": "authorization-user-assignments" } },
+    "screen": { "module": "core", "slug": "authorization-user-assignments" },
     "pages": {
       "authorization-user-assignments": {
         "width": 200,

@@ -2,18 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Phase 4 — RCM/FMEA/FMECA Decision Intelligence» بند ۸-۱۸: این فایل فقط لایه‌ی
-/// «تحلیل» (Analysis Data) را اضافه می‌کند - هرگز تاکسونومی خرابی فاز ۲ را تکرار نمی‌کند.
-/// FMEAItem صرفاً یک ردیف پیوند است که FailureMode/Cause/Mechanism/Effect/Consequence
-/// موجود (فاز ۲) را به یک تحلیل مشخص و یک ارزیابی FMECA وصل می‌کند - نه یک تاکسونومی جدید.
-/// دامنه‌ی تحلیل عمداً EquipmentClass است (نه Equipment) طبق بند ۲۳ («Class First» - هرگز
-/// ۲۱٬۶۲۵ تحلیل جدا ساخته نمی‌شود).
-/// دامنه‌ی تصمیم RCM از MaintenanceStrategy (که در سطح Equipment، تراکنشی و از قبل موجود
-/// است) عمداً جدا نگه داشته شده: RCMDecision یک «توصیه‌ی سطح کلاس» است که به مهندس کمک
-/// می‌کند هنگام ساخت یک MaintenanceStrategy واقعی روی یک Equipment مشخص، تصمیم آگاهانه
-/// بگیرد - هرگز خودکار یک MaintenanceStrategy نمی‌سازد (بند ۲۰: تایید انسانی الزامی است).
-/// </summary>
+/// <summary>The analysis layer of FMEA and RCM; the failure taxonomy is not repeated: an FMEAItem links its mode, cause, mechanism, effect and consequence to one analysis and one FMECA score.
+/// An analysis belongs to an equipment class, not to an equipment (there are more than twenty thousand). RCMDecision is advice for the class: it never makes a MaintenanceStrategy by itself,
+/// an engineer decides.</summary>
 public class FunctionalRequirement : BaseEntity
 {
     public int FunctionalRequirementId { get; set; }

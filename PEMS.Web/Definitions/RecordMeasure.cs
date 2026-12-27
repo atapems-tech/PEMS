@@ -16,25 +16,21 @@ namespace PEMS.Web.Definitions;
 // counts no row (0), never every row. The count is of the rows the where keeps, whoever the reader is: the rights are those of the write step the action also runs (an action with a measure
 // and no write step of its own is the definition's decision).
 
-public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "record.measure";
     public const int MaxMeasures = 12;
-
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
 
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => Measures(parameters).Select(m => EntityJson.Str(m["name"]) ?? "").Where(n => n.Length > 0).ToList();
 
     private static List<JsonObject> Measures(JsonObject? parameters) => (parameters?["measures"] as JsonArray ?? []).OfType<JsonObject>().ToList();
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         if (parameters?["measures"] is not JsonArray { Count: > 0 } list || list.Count > MaxMeasures || list.Any(m => m is not JsonObject))
         {
             errors.Required("/measures", $"measures is a list of 1 to {MaxMeasures} objects with name, recordType and where.");
-            return errors;
+            return;
         }
         var names = new HashSet<string>(StringComparer.Ordinal);
         for (var i = 0; i < list.Count; i++)
@@ -54,7 +50,6 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : IActionHa
             foreach (var extra in m.Select(x => x.Key).Where(k => k is not ("name" or "recordType" or "where" or "measure" or "expr")))
                 errors.Unknown($"/measures/{i}/{extra}", $"'{extra}' is not a property of a measure.");
         }
-        return errors;
     }
 
     public const string Sum = "sum";

@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// آستانه‌های Confidence Gate (طبق سند: High=خودکار، Medium=بازبینی مهندسی، Low=دسته‌بندی دستی).
@@ -8,7 +6,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class AIConfidenceSettings
 {
-    [Key]
     public int AIConfidenceSettingsId { get; set; }
 
     public double HighThreshold { get; set; } = 0.85;

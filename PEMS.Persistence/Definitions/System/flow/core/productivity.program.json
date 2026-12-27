@@ -9,11 +9,7 @@
     "fa": "برنامه‌ی تحول: چرخه‌ی وضعیت productivity.program. برگردانده از گردش‌کار productivity-program (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
   },
   "payload": {
-    "flow": {
-      "slug": "program",
-      "model": "program",
-      "origin": { "kind": "workflow", "key": "productivity.program", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
-    },
+    "flow": { "slug": "program", "model": "program" },
     "statuses": [
       { "slug": "approval", "title": { "en": "Committee approval", "fa": "تصویب کمیته" }, "initial": true },
       { "slug": "running", "title": { "en": "Running", "fa": "در اجرا" } },

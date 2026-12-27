@@ -9,7 +9,7 @@
     "en": "A unit submits; the risk expert accepts into the register or returns; the risk is closed when it no longer applies."
   },
   "payload": {
-    "flow": { "slug": "approval", "model": "entry", "origin": { "kind": "workflow", "key": "erm.entry", "props": ["slug", "model", "legacy", "statuses", "transitions"] } },
+    "flow": { "slug": "approval", "model": "entry" },
     "statuses": [
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" }, "initial": true },
       { "slug": "active", "title": { "fa": "فعال", "en": "Active" } },

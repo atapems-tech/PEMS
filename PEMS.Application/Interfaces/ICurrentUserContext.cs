@@ -1,15 +1,7 @@
 ﻿namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// ==============================================================================
-/// چرا این Abstraction لازم است: Provider های جستجو (مثل NotificationSearchProvider) در
-/// PEMS.Persistence هستند و برای فیلتر کردن نتایج به کاربر (مثلاً نوتیفیکیشن‌های خودِ همون
-/// کاربر) نیاز به شناسه‌ی کاربر جاری دارند. ICurrentUserService واقعی در PEMS.Web است و
-/// PEMS.Persistence نباید به PEMS.Web وابسته شود (خلاف جهت صحیح Clean Architecture).
-/// این Interface کوچک این‌جا (لایه‌ای که استفاده‌اش می‌کند)
-/// تعریف می‌شود و در PEMS.Web (لایه‌ای که واقعاً کاربر لاگین‌شده را می‌شناسد) پیاده‌سازی می‌شود.
-/// ==============================================================================
-/// </summary>
+/// <summary>The current user for the search providers, which filter by it (for example the user's own notifications). They live in PEMS.Persistence, which may not depend on PEMS.Web and its
+/// ICurrentUserService; so the interface stands here, in the layer that uses it, and PEMS.Web implements it.</summary>
 public interface ICurrentUserContext
 {
     int? UserId { get; }

@@ -10,22 +10,14 @@
       "module": "corp-strategy",
       "slug": "map-link",
       "titleField": "logic",
-      "legacy": { "recordType": "corp-strategy-map-link", "columns": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa" } },
-      "origin": { "kind": "model", "key": "corp-strategy.map-link", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "corp-strategy-map-link", "columns": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa" } }
     },
     "menu": { "in": "corp-strategy", "order": 36, "key": "corp-strategy-map-link-link" },
     "fields": [
       { "slug": "from-objective", "type": "lookup", "title": { "fa": "از هدف", "en": "From objective" }, "target": "corp-strategy.objective", "required": true },
       { "slug": "to-objective", "type": "lookup", "title": { "fa": "به هدف", "en": "To objective" }, "target": "corp-strategy.objective", "required": true },
-      {
-        "slug": "logic",
-        "type": "text",
-        "title": { "fa": "منطق علّی (انگلیسی)", "en": "Cause-effect logic (English)" },
-        "multiline": true,
-        "maxLength": 2000,
-        "twin": "logic-fa"
-      },
-      { "slug": "logic-fa", "type": "text", "title": { "fa": "منطق علّی (فارسی)", "en": "Cause-effect logic (Persian)" }, "multiline": true, "maxLength": 2000 }
+      { "slug": "logic", "title": { "fa": "منطق علّی (انگلیسی)", "en": "Cause-effect logic (English)" }, "multiline": true, "maxLength": 2000, "twin": "logic-fa" },
+      { "slug": "logic-fa", "title": { "fa": "منطق علّی (فارسی)", "en": "Cause-effect logic (Persian)" }, "multiline": true, "maxLength": 2000 }
     ],
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },

@@ -21,17 +21,16 @@
     },
     "fields": [
       { "slug": "file", "type": "lookup", "target": "ai.file", "required": true },
-      { "slug": "tag-number", "type": "text", "title": { "en": "Tag number", "fa": "شماره تگ" }, "required": true },
-      { "slug": "tag-type", "type": "text", "title": { "en": "Type", "fa": "نوع" } },
-      { "slug": "area", "type": "text" },
-      { "slug": "service", "type": "text", "title": { "en": "Service", "fa": "سرویس" } },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
+      { "slug": "tag-number", "title": { "en": "Tag number", "fa": "شماره تگ" }, "required": true },
+      { "slug": "tag-type", "title": { "en": "Type", "fa": "نوع" } },
+      { "slug": "area" },
+      { "slug": "service", "title": { "en": "Service", "fa": "سرویس" } },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" } },
       { "slug": "confidence", "type": "decimal" },
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
       { "slug": "created-tag", "type": "lookup", "title": { "en": "Equipment tag", "fa": "تگ تجهیز" }, "target": "assets.equipment-tag" },
       {
         "slug": "review-status",
-        "type": "text",
         "maxLength": 20,
         "default": "Draft",
         "choices": [
@@ -40,7 +39,7 @@
           { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
         ]
       },
-      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
+      { "slug": "review-comment", "title": { "en": "Review comment", "fa": "یادداشت بررسی" } },
       {
         "slug": "reviewed-by",
         "type": "lookup",

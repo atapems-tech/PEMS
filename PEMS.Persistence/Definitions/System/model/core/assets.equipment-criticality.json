@@ -24,7 +24,6 @@
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
       {
         "slug": "criticality-class",
-        "type": "text",
         "title": { "fa": "کلاس بحرانیت", "en": "Criticality class" },
         "choices": [
           { "slug": "a", "value": "A", "title": { "fa": "A - بحرانی", "en": "A - critical" } },
@@ -36,14 +35,13 @@
       },
       {
         "slug": "risk-level",
-        "type": "text",
         "choices": [{ "slug": "low", "value": "Low" }, { "slug": "medium", "value": "Medium" }, { "slug": "high", "value": "High" }],
         "maxLength": 50
       },
-      { "slug": "safety-impact", "type": "text", "title": { "en": "Safety impact", "fa": "اثر ایمنی" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "production-impact", "type": "text", "title": { "en": "Production impact", "fa": "اثر تولید" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "environment-impact", "type": "text", "title": { "en": "Environment impact", "fa": "اثر محیط‌زیست" }, "multiline": true, "maxLength": 4000 },
-      { "slug": "description", "type": "text", "multiline": true, "maxLength": 4000 }
+      { "slug": "safety-impact", "title": { "en": "Safety impact", "fa": "اثر ایمنی" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "production-impact", "title": { "en": "Production impact", "fa": "اثر تولید" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "environment-impact", "title": { "en": "Environment impact", "fa": "اثر محیط‌زیست" }, "multiline": true, "maxLength": 4000 },
+      { "slug": "description", "multiline": true, "maxLength": 4000 }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -107,60 +105,54 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "criticality-filters",
-                "resetUrl": "/p/equipment-criticalities",
-                "fields": [{ "name": "criticalityClass", "label": { "en": "Class", "fa": "کلاس" }, "kind": "select", "value": "{{params.criticalityClass}}" }]
-              },
-              "bindings": { "filterOptions": [{ "field": "criticalityClass", "source": "/d/assets.equipment-criticality.criticality-class.options", "valueField": "value" }] }
+              "filters": [
+                {
+                  "name": "criticalityClass",
+                  "label": { "en": "Class", "fa": "کلاس" },
+                  "kind": "select",
+                  "source": "/d/assets.equipment-criticality.criticality-class.options"
+                }
+              ],
+              "inputId": "criticality-filters",
+              "resetUrl": "/p/equipment-criticalities"
             },
             {
               "id": "links",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "Equipment criticality classes (A = critical, B = important, C = normal) set the maintenance priority, following ISO 55000 / RCM.",
                     "fa": "کلاس‌های بحرانی بودن تجهیز (A = بحرانی، B = مهم، C = عادی) اولویت نگهداری را بر پایه‌ی ISO 55000 / RCM تعیین می‌کنند."
                   }
                 },
-                { "type": "link", "href": "/f/equipment-criticality-assess", "text": { "en": "Assess an equipment", "fa": "ارزیابی تجهیز" } }
+                { "href": "/f/equipment-criticality-assess", "text": { "en": "Assess an equipment", "fa": "ارزیابی تجهیز" } }
               ]
             },
             {
               "id": "counts",
-              "component": "data-grid",
-              "settings": { "pageSize": 5, "height": 120, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "counts",
-                "url": "/d/equipment-criticality-counts",
-                "idField": "id",
-                "columns": [
-                  { "key": "classA", "header": { "en": "Class A", "fa": "کلاس A" }, "width": 100, "type": "number" },
-                  { "key": "classB", "header": { "en": "Class B", "fa": "کلاس B" }, "width": 100, "type": "number" },
-                  { "key": "classC", "header": { "en": "Class C", "fa": "کلاس C" }, "width": 100, "type": "number" },
-                  { "key": "unassessed", "header": { "en": "Unassessed", "fa": "بدون تحلیل" }, "width": 120, "type": "number" }
-                ]
-              }
+              "grid": "/d/equipment-criticality-counts",
+              "settings": { "pageSize": 5, "height": 120 },
+              "idField": "id",
+              "columns": [
+                { "key": "classA", "header": { "en": "Class A", "fa": "کلاس A" }, "width": 100, "type": "number" },
+                { "key": "classB", "header": { "en": "Class B", "fa": "کلاس B" }, "width": 100, "type": "number" },
+                { "key": "classC", "header": { "en": "Class C", "fa": "کلاس C" }, "width": 100, "type": "number" },
+                { "key": "unassessed", "header": { "en": "Unassessed", "fa": "بدون تحلیل" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "list",
-              "component": "data-grid",
-              "settings": { "pageSize": 50, "height": 560, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "list",
-                "url": "/d/equipment-criticality-list?f.criticalityClass={{params.criticalityClass|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
-                  { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
-                  { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 100 },
-                  { "key": "safetyImpact", "header": { "en": "Safety", "fa": "ایمنی" }, "width": 180 },
-                  { "key": "productionImpact", "header": { "en": "Production", "fa": "تولید" }, "width": 180 },
-                  { "key": "environmentImpact", "header": { "en": "Environment", "fa": "محیط‌زیست" }, "width": 180 }
-                ]
-              }
+              "grid": "/d/equipment-criticality-list?f.criticalityClass={{params.criticalityClass|url}}",
+              "settings": { "pageSize": 50, "height": 560 },
+              "idField": "id",
+              "columns": [
+                { "key": "equipmentTag", "header": { "en": "Equipment", "fa": "تجهیز" }, "width": 160 },
+                { "key": "criticalityClass", "header": { "en": "Class", "fa": "کلاس" }, "width": 90 },
+                { "key": "riskLevel", "header": { "en": "Risk", "fa": "ریسک" }, "width": 100 },
+                { "key": "safetyImpact", "header": { "en": "Safety", "fa": "ایمنی" }, "width": 180 },
+                { "key": "productionImpact", "header": { "en": "Production", "fa": "تولید" }, "width": 180 },
+                { "key": "environmentImpact", "header": { "en": "Environment", "fa": "محیط‌زیست" }, "width": 180 }
+              ]
             }
           ]
         },
@@ -168,7 +160,6 @@
           "equipment-criticality-list": {
             "title": { "en": "Equipment criticalities", "fa": "بحرانیت تجهیزات" },
             "permission": "EquipmentCriticality.View",
-            "provider": "rows-pipeline",
             "source": "equipment-criticality-rows",
             "maxRows": 50000,
             "stages": [{ "sort": ["criticalityClass", "equipmentTag", "id"] }]
@@ -176,7 +167,6 @@
           "equipment-criticality-counts": {
             "title": { "en": "Equipment criticalities by class", "fa": "تعداد تجهیزات هر رده‌ی بحرانیت" },
             "permission": "EquipmentCriticality.View",
-            "provider": "rows-pipeline",
             "source": "equipment-criticality-rows",
             "maxRows": 50000,
             "stages": [
@@ -214,7 +204,6 @@
           "equipment-criticality-equipment-total": {
             "title": { "en": "Active equipment, for the criticality counts", "fa": "تجهیزهای فعال، برای شمار بحرانیت" },
             "permission": "EquipmentCriticality.View",
-            "provider": "record-aggregate",
             "recordType": "assets.equipment",
             "byGrant": true,
             "where": { "is-active": true },

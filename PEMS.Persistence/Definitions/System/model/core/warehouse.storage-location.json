@@ -16,8 +16,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "maxLength": 150, "required": true },
+      { "slug": "code", "maxLength": 30, "required": true },
+      { "slug": "name", "maxLength": 150, "required": true },
       { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "required": true },
       { "slug": "parent-location", "type": "lookup", "title": { "en": "Parent location", "fa": "محل والد" }, "target": "warehouse.storage-location" }
     ],
@@ -30,7 +30,7 @@
       "storage-locations": {
         "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },
         "description": { "en": "Storage locations list (page definition)", "fa": "فهرست محل‌های نگهداری (تعریف صفحه)" },
-        "columns": [{ "key": "code", "width": 140, "header": null }, { "key": "name", "width": 240, "header": null }, "warehouse", "parent", { "key": "isActive", "width": 100 }],
+        "columns": [{ "key": "code", "width": 140 }, { "key": "name", "width": 240 }, "warehouse", "parent", { "key": "isActive", "width": 100 }],
         "width": 180,
         "buttons": ["edit", "toggle"],
         "buttonsWidth": 280,

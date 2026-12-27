@@ -6,11 +6,8 @@ namespace PEMS.Web.Definitions;
 // so the catalog list and its details are stored pages over a data source (entity-list and entity-details), not a compiled host. A designer reads the same rows to build its palette.
 
 /// <summary>Grid rows of the registered components: <c>key, component, category, icon, nameKey, parameters, sample, options</c>. Read-only; any signed-in user may read it (it is the vocabulary of the product, no customer data).</summary>
-public sealed class ComponentCatalogGridProvider(ComponentManifestCatalog catalog) : IGridDataProvider
+public sealed class ComponentCatalogGridProvider(ComponentManifestCatalog catalog) : DefinitionHandler("components"), IGridDataProvider
 {
-    public string Key => "components";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var rows = catalog.All().Select(m => new Dictionary<string, object?>

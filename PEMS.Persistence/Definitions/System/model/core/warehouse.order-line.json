@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "order", "type": "lookup", "title": { "en": "Purchase order", "fa": "سفارش خرید" }, "target": "core.purchase-order" },
       { "slug": "line-no", "type": "number", "title": { "en": "Line", "fa": "ردیف" } },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" } },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" } },
       { "slug": "quantity", "type": "decimal", "title": { "en": "Ordered", "fa": "سفارش" } },
       {
         "slug": "material-item",
@@ -61,7 +61,7 @@
           { "key": "ordered", "width": 90 },
           { "key": "received", "header": { "en": "Received", "fa": "دریافتی" }, "width": 90, "type": "number" },
           { "key": "inQc", "header": { "en": "In QC", "fa": "در QC" }, "width": 80, "type": "number" },
-          { "key": "accepted", "header": { "en": "Accepted", "fa": "پذیرفته" }, "width": 90, "type": "number" },
+          { "key": "accepted", "width": 90, "type": "number" },
           { "key": "onHold", "header": { "en": "On hold", "fa": "معلق" }, "width": 80, "type": "number" },
           { "key": "outstanding", "header": { "en": "Outstanding", "fa": "باقی‌مانده" }, "width": 100, "type": "number" },
           {
@@ -179,7 +179,7 @@
           "ordered",
           { "key": "received", "header": { "en": "Received", "fa": "دریافتی" }, "type": "number" },
           { "key": "inQc", "header": { "en": "In QC", "fa": "در QC" }, "width": 80, "type": "number" },
-          { "key": "accepted", "header": { "en": "Accepted", "fa": "پذیرفته" }, "type": "number" },
+          { "key": "accepted", "type": "number" },
           { "key": "onHold", "header": { "en": "On hold", "fa": "معلق" }, "width": 80, "type": "number" },
           { "key": "outstanding", "header": { "en": "Outstanding", "fa": "باقی‌مانده" }, "width": 100, "type": "number" },
           { "key": "overReceived", "header": { "en": "Over", "fa": "اضافه" }, "width": 80, "type": "number" },
@@ -192,8 +192,6 @@
         "buttonsWidth": 180,
         "args": { "id": "receiving", "idField": "purchaseOrderLineId" },
         "rows": {
-          "title": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
-          "permission": "PurchaseOrder.View",
           "fields": [
             "id",
             "line-no",
@@ -205,7 +203,6 @@
             { "name": "tender", "hidden": true },
             { "name": "inspection-plan", "hidden": true }
           ],
-          "where": { "order": "param:id" },
           "sort": ["line-no", "id"],
           "lookups": { "material": "material-item.MaterialCode", "warehouse": "warehouse-id.Code", "inspectionPlan": "inspection-plan.itp-number" },
           "counts": [
@@ -272,7 +269,10 @@
             { "name": "canReceive", "expression": "row['material-item'] != null" },
             { "name": "notCatalogued", "expression": "row['material-item'] == null" }
           ],
-          "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" }
+          "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" },
+          "title": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
+          "permission": "PurchaseOrder.View",
+          "where": { "order": "param:id" }
         }
       }
     },

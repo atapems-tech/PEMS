@@ -21,10 +21,10 @@
     },
     "fields": [
       { "slug": "document", "type": "lookup", "target": "documents.item" },
-      { "slug": "from-status", "type": "text", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
-      { "slug": "to-status", "type": "text", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
-      { "slug": "action", "type": "text", "maxLength": 50 },
-      { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000 },
+      { "slug": "from-status", "title": { "fa": "از", "en": "From" }, "maxLength": 50 },
+      { "slug": "to-status", "title": { "fa": "به", "en": "To" }, "maxLength": 50 },
+      { "slug": "action", "maxLength": 50 },
+      { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000 },
       { "slug": "by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" }
     ],
     "access": {

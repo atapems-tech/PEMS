@@ -39,23 +39,23 @@
         "targetLabel": "TagNumber",
         "labelWith": "model"
       },
-      { "slug": "tag-number", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "equipment-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
-      { "slug": "design-pressure", "type": "decimal", "title": { "fa": "فشار طراحی", "en": "Design pressure" }, "precision": 18, "scale": 4 },
-      { "slug": "design-temperature", "type": "decimal", "title": { "fa": "دمای طراحی", "en": "Design temperature" }, "precision": 18, "scale": 4 },
-      { "slug": "operating-pressure", "type": "decimal", "title": { "fa": "فشار عملیاتی", "en": "Operating pressure" }, "precision": 18, "scale": 4 },
-      { "slug": "operating-temperature", "type": "decimal", "title": { "fa": "دمای عملیاتی", "en": "Operating temperature" }, "precision": 18, "scale": 4 },
-      { "slug": "material", "type": "text", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
-      { "slug": "manufacturer", "type": "text", "maxLength": 200 },
-      { "slug": "model", "type": "text", "maxLength": 200 },
-      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
+      { "slug": "tag-number", "maxLength": 100, "required": true },
+      { "slug": "equipment-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
+      { "scale": 4, "slug": "design-pressure", "type": "decimal", "title": { "fa": "فشار طراحی", "en": "Design pressure" } },
+      { "scale": 4, "slug": "design-temperature", "type": "decimal", "title": { "fa": "دمای طراحی", "en": "Design temperature" } },
+      { "scale": 4, "slug": "operating-pressure", "type": "decimal", "title": { "fa": "فشار عملیاتی", "en": "Operating pressure" } },
+      { "scale": 4, "slug": "operating-temperature", "type": "decimal", "title": { "fa": "دمای عملیاتی", "en": "Operating temperature" } },
+      { "slug": "material", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
+      { "slug": "manufacturer", "maxLength": 200 },
+      { "slug": "model", "maxLength": 200 },
+      { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
       "mechanical-equipments": {
         "title": { "en": "Mechanical equipment", "fa": "تجهیزات مکانیکی" },
         "columns": [
-          { "key": "tagNumber", "width": 160, "header": null },
+          { "key": "tagNumber", "width": 160 },
           { "key": "equipmentType", "width": 180 },
           { "key": "manufacturer", "width": 180 },
           { "key": "model", "width": 160 },
@@ -104,7 +104,6 @@
         "reads": {
           "mechanical-equipment-counts": {
             "title": { "en": "mechanical-equipment-counts", "fa": "mechanical-equipment-counts" },
-            "provider": "record-aggregate",
             "where": { "is-active": true },
             "measures": [
               { "name": "total", "fn": "count" },
@@ -136,7 +135,7 @@
         "table": "data-grid",
         "settings": { "pageSize": 5, "height": 130 },
         "columns": [
-          { "key": "tagNumber", "header": null },
+          { "key": "tagNumber" },
           "equipmentType",
           { "key": "subType", "header": { "en": "Sub-class", "fa": "زیررده" }, "width": 110 },
           "designPressure",

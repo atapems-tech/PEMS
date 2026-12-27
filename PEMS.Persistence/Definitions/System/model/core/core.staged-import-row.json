@@ -67,7 +67,7 @@
           { "key": "rowNumber", "header": { "fa": "ردیف", "en": "Row" }, "width": 75 },
           { "key": "previewTitle", "header": { "fa": "شرکت و گروه تجهیز", "en": "Company & group" }, "width": 280 },
           { "key": "previewSubtitle", "header": { "fa": "دیسیپلین / کد / کشور", "en": "Discipline / Code / Origin" }, "width": 230 },
-          { "key": "classification", "header": { "fa": "وضعیت بررسی", "en": "Classification" }, "width": 140 },
+          { "key": "classification", "header": { "fa": "وضعیت بررسی", "en": "Classification" } },
           { "key": "decision", "header": { "fa": "تصمیم", "en": "Decision" }, "width": 100 },
           { "key": "validationErrors", "width": 220 },
           { "key": "committedRecordId", "header": { "fa": "شناسه ثبت‌شده", "en": "Committed ID" }, "width": 110 }
@@ -77,7 +77,7 @@
           { "key": "exclude", "label": { "fa": "حذف", "en": "Exclude" }, "url": "/a/avl-import-row-exclude", "method": "post" }
         ],
         "buttonsWidth": 160,
-        "args": { "id": "avl-import-rows", "url": "/d/avl-import-rows-grid?f.batchId=eq:{{params.batchId|url}}", "idField": "id" },
+        "args": { "id": "avl-import-rows", "url": "/d/avl-import-rows-grid?f.batchId=eq:{{params.batchId|url}}" },
         "parts": {
           "content": [
             {
@@ -97,9 +97,9 @@
               "inputs": {
                 "id": "avl-batch-actions",
                 "blocks": [
-                  { "type": "link", "href": "/f/avl-import-commit?id={{params.batchId}}", "text": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" } },
-                  { "type": "link", "href": "/f/avl-import-discard?id={{params.batchId}}", "text": { "fa": "لغو دسته", "en": "Discard batch" } },
-                  { "type": "link", "href": "/p/avl-imports", "text": { "fa": "بازگشت به تاریخچه‌ی ایمپورت‌ها", "en": "Back to import history" } }
+                  { "href": "/f/avl-import-commit?id={{params.batchId}}", "text": { "fa": "ثبت نهایی ردیف‌های تأییدشده", "en": "Commit approved rows" } },
+                  { "href": "/f/avl-import-discard?id={{params.batchId}}", "text": { "fa": "لغو دسته", "en": "Discard batch" } },
+                  { "href": "/p/avl-imports", "text": { "fa": "بازگشت به تاریخچه‌ی ایمپورت‌ها", "en": "Back to import history" } }
                 ]
               }
             },
@@ -151,7 +151,7 @@
           { "key": "committedRecordId", "header": { "fa": "شناسه ثبت‌شده", "en": "Committed ID" }, "width": 110 }
         ],
         "width": 260,
-        "args": { "id": "organization-import-rows", "idField": "id" },
+        "args": { "id": "organization-import-rows" },
         "rows": {
           "description": {
             "fa": "ردیف‌های مرحله‌ای یک دسته‌ی ایمپورت با سطح، وضعیت، اقدام و پیام‌ها، برای بازبینی پیش از ثبت نهایی.",
@@ -209,7 +209,7 @@
           }
         ],
         "buttonsWidth": 220,
-        "args": { "id": "staged-import-rows", "url": "/d/staged-import-review-rows", "idField": "id" },
+        "args": { "id": "staged-import-rows", "url": "/d/staged-import-review-rows" },
         "actions": {
           "vdr-import-row-include": {
             "title": { "fa": "پذیرش ردیف برای ثبت نهایی", "en": "Include row for commit" },
@@ -363,7 +363,6 @@
           "fa": "شمار ردیف‌های وابسته‌ی جدید، تغییریافته و بدون تغییر یک دسته‌ی ایمپورت، برای پروفایلی که tally دارد.",
           "en": "How many related rows of an import batch are new, changed or unchanged, for a profile with tally."
         },
-        "provider": "record-aggregate",
         "filterable": ["batchId"],
         "measures": [
           { "name": "newRows", "fn": "count", "where": { "groupKey": "new" } },

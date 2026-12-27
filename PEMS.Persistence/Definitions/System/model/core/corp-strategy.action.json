@@ -23,8 +23,7 @@
           "stepWeight": "step-weight",
           "costTotal": "cost-total"
         }
-      },
-      "origin": { "kind": "model", "key": "corp-strategy.action", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "unique"] }
+      }
     },
     "menu": {
       "links": [
@@ -40,38 +39,30 @@
       ]
     },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 24, "required": true, "unique": true },
+      { "slug": "code", "maxLength": 24, "required": true, "unique": true },
       { "slug": "micro-objective", "type": "lookup", "title": { "fa": "هدف خرد", "en": "Micro objective" }, "target": "corp-strategy.micro-objective", "required": true },
-      { "slug": "title", "type": "text", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "maxLength": 400, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "maxLength": 400, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "maxLength": 400, "required": true },
       {
         "slug": "aim",
-        "type": "text",
         "title": { "fa": "هدف و منافع مورد انتظار (انگلیسی)", "en": "Aim and expected benefit (English)" },
         "multiline": true,
         "maxLength": 2000,
         "twin": "aim-fa"
       },
-      {
-        "slug": "aim-fa",
-        "type": "text",
-        "title": { "fa": "هدف و منافع مورد انتظار (فارسی)", "en": "Aim and expected benefit (Persian)" },
-        "multiline": true,
-        "maxLength": 2000
-      },
+      { "slug": "aim-fa", "title": { "fa": "هدف و منافع مورد انتظار (فارسی)", "en": "Aim and expected benefit (Persian)" }, "multiline": true, "maxLength": 2000 },
       { "slug": "start-date", "type": "date", "title": { "fa": "شروع", "en": "Start" } },
       { "slug": "end-date", "type": "date", "title": { "fa": "پایان", "en": "End" } },
       { "slug": "action-owner", "type": "user", "title": { "fa": "مسئول", "en": "Owner" } },
       { "slug": "co-worker", "type": "user", "title": { "fa": "همکار", "en": "Co-worker" } },
       { "slug": "reporter", "type": "user", "title": { "fa": "گزارش‌دهنده", "en": "Reporter" } },
-      { "slug": "budget", "type": "decimal", "title": { "fa": "بودجه", "en": "Budget" }, "precision": 18, "scale": 2 },
+      { "slug": "budget", "type": "decimal", "title": { "fa": "بودجه", "en": "Budget" } },
       { "slug": "weight", "type": "number", "min": 0, "max": 100 },
       {
+        "precision": 5,
         "slug": "progress",
         "type": "decimal",
         "title": { "fa": "پیشرفت ثبت‌شده (درصد، برای اقدام بی‌گام)", "en": "Entered progress (%, for an action without steps)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100
       },
@@ -85,8 +76,6 @@
         "slug": "cost-total",
         "type": "decimal",
         "title": { "fa": "جمع هزینه‌ها (ریال)", "en": "Total cost (rial)" },
-        "precision": 18,
-        "scale": 2,
         "rollup": { "recordType": "corp-strategy.action-cost", "parent": "action", "measure": "sum", "field": "amount", "where": { "is-active": true } }
       }
     ],
@@ -99,10 +88,10 @@
       "corp-strategy-action": {
         "description": { "fa": "فهرست اقدام (تعریف صفحه)", "en": "Action list (page definition)" },
         "columns": [
-          { "key": "code", "header": null },
+          { "key": "code" },
           "microObjectiveName",
           "title",
-          { "key": "titleFa", "header": null },
+          { "key": "titleFa" },
           "endDate",
           "actionOwner",
           "stepWeight",
@@ -165,107 +154,77 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": {
-                "id": "corp-strategy-action-record",
-                "fields": [
-                  "code",
-                  "microObjectiveName",
-                  "title",
-                  "titleFa",
-                  "aim",
-                  "aimFa",
-                  "startDate",
-                  "endDate",
-                  "actionOwner",
-                  "coWorker",
-                  "reporter",
-                  "budget",
-                  "weight",
-                  "progress",
-                  "stepWeight",
-                  "costTotal",
-                  "isActive"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/corp-strategy-action-grid", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/corp-strategy-action-grid",
+              "inputId": "corp-strategy-action-record",
+              "fields": [
+                "code",
+                "microObjectiveName",
+                "title",
+                "titleFa",
+                "aim",
+                "aimFa",
+                "startDate",
+                "endDate",
+                "actionOwner",
+                "coWorker",
+                "reporter",
+                "budget",
+                "weight",
+                "progress",
+                "stepWeight",
+                "costTotal",
+                "isActive"
+              ]
             },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/corp-strategy-action/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
-                { "type": "link", "href": "/p/corp-strategy-action", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                { "href": "/f/corp-strategy-action/{{params.id}}", "text": { "fa": "ویرایش", "en": "Edit" } },
+                { "href": "/p/corp-strategy-action", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
             {
               "id": "action-step",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-action-action-step",
-                "title": { "fa": "گام اقدام", "en": "Action step" },
-                "url": "/d/corp-strategy-action-step-grid?f.actionId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "width": 160, "type": "number" },
-                  { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                  { "key": "titleFa", "width": 160 },
-                  { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "width": 160, "type": "date" },
-                  { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "width": 160, "type": "date" },
-                  { "field": "weight", "width": 160, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-action-step-grid?f.actionId={{params.id|url}}",
+              "inputId": "corp-strategy-action-action-step",
+              "title": { "fa": "گام اقدام", "en": "Action step" },
+              "columns": [
+                { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "width": 160, "type": "number" },
+                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
+                { "key": "titleFa", "width": 160 },
+                { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "width": 160, "type": "date" },
+                { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "width": 160, "type": "date" },
+                { "field": "weight", "width": 160, "type": "number" }
+              ]
             },
             {
               "id": "action-step-new",
-              "blocks": [{ "type": "link", "href": "/f/corp-strategy-action-step?actionId={{params.id|url}}", "text": { "fa": "جدید: گام اقدام", "en": "New: Action step" } }]
+              "blocks": [{ "href": "/f/corp-strategy-action-step?actionId={{params.id|url}}", "text": { "fa": "جدید: گام اقدام", "en": "New: Action step" } }]
             },
             {
               "id": "action-cost",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-action-action-cost",
-                "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
-                "url": "/d/corp-strategy-action-cost-grid?f.actionId={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "costTypeName", "header": { "fa": "نوع هزینه", "en": "Cost type" }, "width": 160 },
-                  { "key": "amount", "header": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "width": 160, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-action-cost-grid?f.actionId={{params.id|url}}",
+              "inputId": "corp-strategy-action-action-cost",
+              "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
+              "columns": [
+                { "key": "costTypeName", "header": { "fa": "نوع هزینه", "en": "Cost type" }, "width": 160 },
+                { "key": "amount", "header": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "width": 160, "type": "number" }
+              ]
             },
             {
               "id": "action-cost-new",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/corp-strategy-action-cost?actionId={{params.id|url}}",
-                  "text": { "fa": "جدید: هزینه‌ی اقدام", "en": "New: Action cost line" }
-                }
-              ]
+              "blocks": [{ "href": "/f/corp-strategy-action-cost?actionId={{params.id|url}}", "text": { "fa": "جدید: هزینه‌ی اقدام", "en": "New: Action cost line" } }]
             },
             {
               "id": "action-component",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "corp-strategy-action-action-component",
-                "title": { "fa": "جزء اقدام", "en": "Action component" },
-                "url": "/d/corp-strategy-action-component-grid?f.actionId={{params.id|url}}",
-                "idField": "id",
-                "columns": [{ "key": "componentTypeName", "header": { "fa": "نوع جزء", "en": "Component type" }, "width": 160 }],
-                "density": "compact"
-              }
+              "table": "/d/corp-strategy-action-component-grid?f.actionId={{params.id|url}}",
+              "inputId": "corp-strategy-action-action-component",
+              "title": { "fa": "جزء اقدام", "en": "Action component" },
+              "columns": [{ "key": "componentTypeName", "header": { "fa": "نوع جزء", "en": "Component type" }, "width": 160 }]
             },
             {
               "id": "action-component-new",
-              "blocks": [
-                {
-                  "type": "link",
-                  "href": "/f/corp-strategy-action-component?actionId={{params.id|url}}",
-                  "text": { "fa": "جدید: جزء اقدام", "en": "New: Action component" }
-                }
-              ]
+              "blocks": [{ "href": "/f/corp-strategy-action-component?actionId={{params.id|url}}", "text": { "fa": "جدید: جزء اقدام", "en": "New: Action component" } }]
             }
           ]
         }

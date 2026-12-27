@@ -16,8 +16,8 @@
       }
     },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "en": "Work center code (e.g. LINE-01)", "fa": "کد مرکز کار (مثلاً LINE-01)" }, "maxLength": 30, "required": true },
-      { "slug": "name", "type": "text", "title": { "en": "Work center name", "fa": "نام مرکز کار (خط تولید / واحد)" }, "maxLength": 150, "required": true },
+      { "slug": "code", "title": { "en": "Work center code (e.g. LINE-01)", "fa": "کد مرکز کار (مثلاً LINE-01)" }, "maxLength": 30, "required": true },
+      { "slug": "name", "title": { "en": "Work center name", "fa": "نام مرکز کار (خط تولید / واحد)" }, "maxLength": 150, "required": true },
       {
         "slug": "functional-location",
         "type": "lookup",
@@ -26,7 +26,7 @@
         "required": true
       },
       { "slug": "equipment", "type": "lookup", "title": { "en": "Primary equipment (optional)", "fa": "تجهیز اصلی (اختیاری)" }, "target": "assets.equipment" },
-      { "slug": "description", "type": "text", "title": { "en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت" }, "multiline": true }
+      { "slug": "description", "title": { "en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -52,22 +52,14 @@
         "args": { "url": "/d/production-work-centers-list?q={{params.search|url}}", "idField": "productionWorkCenterId" },
         "parts": {
           "content": [
-            {
-              "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "production-work-center-filters",
-                "resetUrl": "/p/production-work-centers",
-                "fields": [{ "name": "search", "kind": "text", "value": "{{params.search}}" }]
-              }
-            },
+            { "id": "filters", "filters": [{ "name": "search", "kind": "text" }], "inputId": "production-work-center-filters", "resetUrl": "/p/production-work-centers" },
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/production-work-center-create", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
-                { "type": "link", "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار (Help)" } },
-                { "type": "link", "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
-                { "type": "link", "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
+                { "href": "/f/production-work-center-create", "text": { "en": "New work center", "fa": "مرکز کار جدید" } },
+                { "href": "/p/production-work-center-help", "text": { "en": "Work Center Guide (Help)", "fa": "راهنمای کامل مرکز کار (Help)" } },
+                { "href": "/p/production-orders", "text": { "en": "Production orders", "fa": "سفارش‌های تولید" } },
+                { "href": "/p/production-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } }
               ]
             },
             { "id": "work-centers", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "embedded", "density": "compact" } }

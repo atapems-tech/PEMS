@@ -24,23 +24,22 @@
           "returnAt": "return-at"
         },
         "views": [{ "key": "services-taxi-request" }]
-      },
-      "origin": { "kind": "model", "key": "services.taxi-request", "props": ["titleField", "fields", "workflow", "rowAccess", "legacy"] }
+      }
     },
     "menu": { "in": "services", "order": 13, "key": "services-taxi-request" },
     "fields": [
-      { "slug": "number", "type": "text", "maxLength": 30, "unique": true, "numbering": "TX-{jyyyy}-{seq:4}" },
+      { "slug": "number", "maxLength": 30, "unique": true, "numbering": "TX-{jyyyy}-{seq:4}" },
       { "slug": "request-date", "type": "date", "title": { "fa": "تاریخ درخواست", "en": "Request date" }, "default": "$now" },
-      { "slug": "for-person", "type": "text", "title": { "fa": "برای شخص", "en": "For person" }, "maxLength": 100, "required": true },
-      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "for-person", "title": { "fa": "برای شخص", "en": "For person" }, "maxLength": 100, "required": true },
+      { "slug": "unit", "maxLength": 100, "required": true },
       { "slug": "requester", "type": "user", "title": { "fa": "درخواست‌کننده", "en": "Requester" }, "default": "$user" },
-      { "slug": "out-origin", "type": "text", "title": { "fa": "مبدأ رفت", "en": "Outbound origin" }, "maxLength": 200, "required": true },
-      { "slug": "out-destination", "type": "text", "title": { "fa": "مقصد رفت", "en": "Outbound destination" }, "maxLength": 200, "required": true },
+      { "slug": "out-origin", "title": { "fa": "مبدأ رفت", "en": "Outbound origin" }, "maxLength": 200, "required": true },
+      { "slug": "out-destination", "title": { "fa": "مقصد رفت", "en": "Outbound destination" }, "maxLength": 200, "required": true },
       { "slug": "out-at", "type": "datetime", "title": { "fa": "زمان رفت", "en": "Outbound time" }, "required": true },
-      { "slug": "return-origin", "type": "text", "title": { "fa": "مبدأ برگشت", "en": "Return origin" }, "maxLength": 200 },
-      { "slug": "return-destination", "type": "text", "title": { "fa": "مقصد برگشت", "en": "Return destination" }, "maxLength": 200 },
+      { "slug": "return-origin", "title": { "fa": "مبدأ برگشت", "en": "Return origin" }, "maxLength": 200 },
+      { "slug": "return-destination", "title": { "fa": "مقصد برگشت", "en": "Return destination" }, "maxLength": 200 },
       { "slug": "return-at", "type": "datetime", "title": { "fa": "زمان برگشت", "en": "Return time" } },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "access": { "rowAccess": { "default": "all", "rules": [{ "roles": ["Services.Requester"], "where": { "$or": [{ "requester": "$user" }, { "candidate": true }] } }] } },
@@ -112,40 +111,28 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/taxi-leg/new?taxi-request={{params.id}}", "text": { "fa": "افزودن مسیر", "en": "Add a route leg" } },
-                  { "type": "link", "href": "/services/taxi-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/taxi-leg/new?taxi-request={{params.id}}", "text": { "fa": "افزودن مسیر", "en": "Add a route leg" } },
+                  { "href": "/services/taxi-request", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
             {
               "id": "legs",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "legs",
-                "title": { "fa": "مسیرها", "en": "Route legs" },
-                "url": "/d/services.taxi-leg?f.taxi-request={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "leg_label", "header": { "fa": "مسیر", "en": "Leg" }, "width": 110 },
-                  { "key": "origin", "header": { "fa": "مبدأ", "en": "Origin" }, "width": 180 },
-                  { "key": "destination", "header": { "fa": "مقصد", "en": "Destination" }, "width": 180 },
-                  { "key": "time-from", "header": { "fa": "از", "en": "From" }, "width": 80 },
-                  { "key": "time-to", "header": { "fa": "تا", "en": "To" }, "width": 80 },
-                  { "key": "note", "width": 200 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 180,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "edit", "url": "/services/taxi-leg/{id}/edit", "method": "get" },
-                      { "key": "delete", "url": "/a/services.taxi-leg.delete", "method": "post", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" } }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/services.taxi-leg?f.taxi-request={{params.id|url}}",
+              "title": { "fa": "مسیرها", "en": "Route legs" },
+              "columns": [
+                { "key": "leg_label", "header": { "fa": "مسیر", "en": "Leg" }, "width": 110 },
+                { "key": "origin", "header": { "fa": "مبدأ", "en": "Origin" }, "width": 180 },
+                { "key": "destination", "width": 180 },
+                { "key": "time-from", "header": { "fa": "از", "en": "From" }, "width": 80 },
+                { "key": "time-to", "header": { "fa": "تا", "en": "To" }, "width": 80 },
+                { "key": "note", "width": 200 }
+              ],
+              "buttons": [
+                { "key": "edit", "url": "/services/taxi-leg/{id}/edit" },
+                { "key": "delete", "url": "/a/services.taxi-leg.delete", "confirm": { "fa": "این مسیر حذف شود؟", "en": "Delete this leg?" } }
+              ],
+              "buttonsWidth": 180
             }
           ]
         }
@@ -156,7 +143,6 @@
         "title": { "fa": "درخواست‌های آژانس (کل)", "en": "Taxi requests (total)" },
         "description": null,
         "permission": "services.taxi-request.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }

@@ -19,6 +19,7 @@ import re
 import sys
 
 import model_sections as ms
+from model_sections import size
 
 STEP = {"as", "handler", "when", "writes", "parameters", "values", "afterRefusal"}   # what a step says itself, whatever its handler reads
 ID, COMPUTE, POSTED, READ = "id", "compute", "field:id", "record.read"
@@ -104,11 +105,6 @@ def short_step(step: dict, record: str | None, flat: bool = True) -> dict:
 def like_text(node) -> bool:
     """True for names that read as languages (`id`, `ok`): the checks of the stored files take such a part for a text, unless it is called `values`."""
     return isinstance(node, dict) and all(re.fullmatch("[a-z]{2}(-[A-Za-z]{2})?", name) for name in node)
-
-
-def size(node) -> int:
-    """The number of values: a part, a list and a plain value count one each."""
-    return 1 + sum(map(size, node.values() if isinstance(node, dict) else node)) if isinstance(node, (dict, list)) else 1
 
 
 def short(doc: dict) -> dict:

@@ -134,15 +134,21 @@ public sealed class ModelFieldLines
     /// <summary>
     /// SCRUM-1443: a column of a table that stands among other parts of a page. Written as a name, or as an object that names it in <c>field</c>, it takes the title and the type of the field when
     /// the rows are the model's (<paramref name="names"/>, <see cref="NamesOfOwn"/>), else the standard text of the name; an object with its <c>key</c> is a column as it is.
+    /// One with <c>actions</c> and no <c>key</c> is the column of the buttons of a row.
     /// </summary>
     public JsonNode? PartColumn(JsonNode? written, IReadOnlyDictionary<string, string>? names)
     {
         var line = written as JsonObject;
+        if (line?["actions"] is JsonArray && !line.ContainsKey("key")) return Over(ButtonsColumn(null, null), line);
         if ((line is null ? Str(written) : line.ContainsKey("key") ? null : Str(line[Fills])) is not { } name) return written?.DeepClone();
         var column = names is null ? new JsonObject { ["key"] = name } : ListColumn(name, names, null);
         if (column["header"] is null && !SystemColumns.ContainsKey(name)) column["header"] = StandardTexts.Of(name);
         return Over(column, line?.Where(p => p.Key != Fills) ?? []);
     }
+
+    /// <summary>The column of the buttons of a row: nothing to sort or filter.</summary>
+    public static JsonObject ButtonsColumn(JsonNode? width, JsonArray? buttons)
+        => new() { ["key"] = "_actions", ["type"] = "actions", ["width"] = width?.DeepClone(), ["sortable"] = false, ["filterable"] = false, ["actions"] = buttons };
 
     /// <summary>A line that is only labelled: a field of the arguments of a page.</summary>
     public JsonObject Labelled(string? name, IReadOnlyDictionary<string, string> names) => new() { ["key"] = name, ["label"] = Shown(name, names).Title ?? StandardTexts.Of(name) };

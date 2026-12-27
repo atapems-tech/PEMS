@@ -72,11 +72,8 @@ internal static class HistoryRows
 /// for an open draft whether it can be published. SCRUM-767: a definition a stored container holds shows the versions of its container that changed it, with the hash of its own document; the verdict is of
 /// taking only it back.
 /// </summary>
-public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-versions"), IGridDataProvider
 {
-    public string Key => "definition-versions";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
@@ -128,11 +125,8 @@ public sealed class DefinitionVersionsGridProvider(IServiceScopeFactory scopes) 
 }
 
 /// <summary>The difference between two versions (filters <c>ref</c>, <c>from</c> and <c>to</c>, the version numbers): <c>pointer</c>, <c>change</c> (added, removed, changed), <c>from</c> and <c>to</c> as text, in the order of the payload.</summary>
-public sealed class DefinitionDiffGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class DefinitionDiffGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-diff"), IGridDataProvider
 {
-    public string Key => "definition-diff";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         var reference = WorkbenchRows.FilterValue(request, "ref");
@@ -150,10 +144,9 @@ public sealed class DefinitionDiffGridProvider(IServiceScopeFactory scopes) : IG
 }
 
 /// <summary>The packages run on this installation (SCRUM-814), newest first: <c>id</c>, <c>kind</c>, <c>version</c>, <c>result</c> (applied or failed), <c>summary</c>, <c>backup</c>, <c>by</c>, <c>at</c>, <c>hash</c> (first 12 characters).</summary>
-public sealed class MigratorHistoryGridProvider(IServiceScopeFactory scopes) : IGridDataProvider
+public sealed class MigratorHistoryGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("migrator-history"), IGridDataProvider
 {
-    public string Key => "migrator-history";
-    public IReadOnlyCollection<string>? AllowedRoles => ["SystemAdmin"];
+    public override IReadOnlyCollection<string>? AllowedRoles => ["SystemAdmin"];
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {

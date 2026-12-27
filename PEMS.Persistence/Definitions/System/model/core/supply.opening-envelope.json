@@ -19,8 +19,7 @@
           "offerAmount": "offer-amount",
           "guaranteeId": "guarantee"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.opening-envelope", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 4 },
     "fields": [
@@ -28,9 +27,9 @@
       { "slug": "vendor-id", "type": "number", "title": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "required": true },
       { "slug": "received-date", "type": "date", "title": { "fa": "تاریخ دریافت", "en": "Received" } },
       { "slug": "seal-intact", "type": "bool", "title": { "fa": "پاکت سالم و لاک‌شده", "en": "Seal intact" }, "default": true },
-      { "slug": "offer-amount", "type": "decimal", "title": { "fa": "مبلغ پیشنهاد", "en": "Offer amount" }, "precision": 18, "scale": 2, "min": 0 },
+      { "slug": "offer-amount", "type": "decimal", "title": { "fa": "مبلغ پیشنهاد", "en": "Offer amount" }, "min": 0 },
       { "slug": "guarantee", "type": "lookup", "title": { "fa": "ضمانت‌نامه‌ی شرکت در مناقصه", "en": "Bid guarantee" }, "target": "supply.guarantee" },
-      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 400 }
+      { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 400 }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" },
@@ -86,7 +85,7 @@
           "note"
         ],
         "width": 160,
-        "args": { "id": "supply-offers", "idField": "id" }
+        "args": { "id": "supply-offers" }
       }
     },
     "form": {

@@ -38,19 +38,18 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "required": true, "multiline": true },
-      { "slug": "vendor-code", "type": "text", "title": { "fa": "کد فروشنده", "en": "Vendor code" }, "multiline": true },
-      { "slug": "country", "type": "text", "title": { "fa": "کشور", "en": "Country" }, "multiline": true },
-      { "slug": "contact-name", "type": "text", "title": { "fa": "نام رابط", "en": "Contact name" }, "multiline": true },
-      { "slug": "contact-email", "type": "text", "title": { "fa": "ایمیل رابط", "en": "Contact email" }, "multiline": true },
-      { "slug": "contact-phone", "type": "text", "title": { "fa": "تلفن رابط", "en": "Contact phone" }, "multiline": true },
-      { "slug": "risk-level", "type": "text", "maxLength": 50, "default": "Unknown" },
+      { "slug": "name", "required": true, "multiline": true },
+      { "slug": "vendor-code", "title": { "fa": "کد فروشنده", "en": "Vendor code" }, "multiline": true },
+      { "slug": "country", "title": { "fa": "کشور", "en": "Country" }, "multiline": true },
+      { "slug": "contact-name", "title": { "fa": "نام رابط", "en": "Contact name" }, "multiline": true },
+      { "slug": "contact-email", "title": { "fa": "ایمیل رابط", "en": "Contact email" }, "multiline": true },
+      { "slug": "contact-phone", "title": { "fa": "تلفن رابط", "en": "Contact phone" }, "multiline": true },
+      { "slug": "risk-level", "maxLength": 50, "default": "Unknown" },
       { "slug": "risk-score", "type": "number", "title": { "fa": "امتیاز ریسک", "en": "Risk score" } },
       { "slug": "risk-assessed-date", "type": "datetime", "title": { "fa": "تاریخ ارزیابی ریسک", "en": "Risk assessed" } },
-      { "slug": "qualification-status", "type": "text", "title": { "fa": "وضعیت صلاحیت", "en": "Qualification status" }, "maxLength": 50, "default": "NotQualified" },
+      { "slug": "qualification-status", "title": { "fa": "وضعیت صلاحیت", "en": "Qualification status" }, "maxLength": 50, "default": "NotQualified" },
       {
         "slug": "qualification-category",
-        "type": "text",
         "title": { "fa": "دسته‌ی صلاحیت", "en": "Qualification category" },
         "normalize": ["trim", "emptyNull", { "cut": 100 }],
         "multiline": true
@@ -59,7 +58,6 @@
       { "slug": "qualification-expiry-date", "type": "date", "title": { "fa": "انقضا", "en": "Expires" } },
       {
         "slug": "qualification-evidence-reference",
-        "type": "text",
         "title": { "fa": "مرجع مدرک", "en": "Evidence reference" },
         "normalize": ["trim", "emptyNull", { "cut": 500 }],
         "multiline": true
@@ -74,7 +72,6 @@
       },
       {
         "slug": "qualification-notes",
-        "type": "text",
         "title": { "fa": "یادداشت صلاحیت", "en": "Qualification notes" },
         "multiline": true,
         "normalize": ["trim", "emptyNull", { "cut": 1000 }]
@@ -110,7 +107,7 @@
         "description": { "en": "Vendors with risk, contracts and VDR load (page definition)", "fa": "فروشندگان با ریسک، قراردادها و بار VDR (تعریف صفحه)" },
         "permission": "Vendors.View",
         "columns": [
-          { "key": "name", "width": 240, "header": null },
+          { "key": "name", "width": 240 },
           { "key": "vendorCode", "header": { "en": "Code", "fa": "کد" } },
           { "key": "country", "width": 120 },
           { "key": "contactName", "header": { "en": "Contact", "fa": "رابط" }, "width": 160 },

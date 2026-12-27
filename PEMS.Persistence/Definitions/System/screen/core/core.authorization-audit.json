@@ -6,7 +6,7 @@
   "title": { "en": "Authorization audit", "fa": "ممیزی دسترسی" },
   "description": { "en": "Authorization audit list (page definition)", "fa": "فهرست ممیزی دسترسی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "authorization-audit", "origin": { "kind": "page", "key": "authorization-audit" } },
+    "screen": { "module": "core", "slug": "authorization-audit" },
     "menu": { "in": "admin.sub.monitoring", "order": 20, "key": "admin.authaudit", "title": { "en": "Authorization Audit", "fa": "گزارش مجوزدهی" }, "icon": "bi-journal-check" },
     "pages": {
       "authorization-audit": {
@@ -14,13 +14,13 @@
         "columns": [
           { "key": "authorizationAuditLogId", "width": 80, "header": { "en": "Id", "fa": "شناسه" }, "type": "number" },
           { "key": "timestamp", "header": { "en": "When", "fa": "زمان" }, "type": "datetime" },
-          { "key": "user", "width": 150, "header": { "en": "User", "fa": "کاربر" } },
+          { "key": "user", "width": 150 },
           { "key": "resourceName", "header": { "en": "Resource", "fa": "منبع" } },
           { "key": "actionName", "width": 120, "header": { "en": "Action", "fa": "عملیات" } },
           { "key": "resourceId", "width": 120, "header": { "en": "Resource id", "fa": "شناسه‌ی منبع" } },
-          { "key": "decision", "width": 100, "header": { "en": "Decision", "fa": "تصمیم" } },
+          { "key": "decision", "width": 100 },
           { "key": "reason", "width": 320 },
-          { "key": "ipAddress", "width": 130, "header": { "en": "IP address", "fa": "نشانی IP" } }
+          { "key": "ipAddress", "width": 130 }
         ],
         "args": { "idField": "authorizationAuditLogId" },
         "layout": "list-page",

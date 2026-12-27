@@ -2,17 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Operations &amp; Production Architecture Spec v1» بخش U/W: «چه چیزی باید تولید شود».
-/// محصول از MaterialItem موجود گرفته می‌شود (بدون Product جدید - طبق ممیزی، MaterialItem همان
-/// Product/Material Master واقعی است). یک ProductionOrder می‌تواند چند ProductionRun داشته باشد.
-///
-/// Status: Draft, Planned, Released, InProgress, OnHold, Completed, Closed, Cancelled - طبق
-/// قرارداد رشته‌ای موجود پروژه (WorkOrder.Status/Priority هم رشته‌اند نه Enum).
-/// گذار به InProgress فقط توسط ProductionRunService (وقتی اولین Run واقعاً Start می‌شود) انجام
-/// می‌شود - نه یک اکشن مستقیم کاربر - تا هیچ‌وقت سفارشی «در حال اجرا» نشان داده نشود که هیچ
-/// Run واقعی‌ای زیرش نیست.
-/// </summary>
+/// <summary>What is to be produced; the product is a MaterialItem. An order may have several runs.
+/// Status is a text: Draft, Planned, Released, InProgress, OnHold, Completed, Closed, Cancelled. Only ProductionRunService sets InProgress, at the first run that starts,
+/// so an order never shows as running without a run.</summary>
 public class ProductionOrder : BaseEntity
 {
     public int ProductionOrderId { get; set; }

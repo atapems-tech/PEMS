@@ -26,14 +26,14 @@
         "target": "assets.mechanical-equipment",
         "required": true
       },
-      { "slug": "equipment-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
-      { "slug": "volume", "type": "decimal", "title": { "fa": "حجم", "en": "Volume" }, "precision": 18, "scale": 4 },
-      { "slug": "design-pressure", "type": "decimal", "title": { "fa": "فشار طراحی", "en": "Design pressure" }, "precision": 18, "scale": 4 },
-      { "slug": "design-temperature", "type": "decimal", "title": { "fa": "دمای طراحی", "en": "Design temperature" }, "precision": 18, "scale": 4 },
-      { "slug": "material", "type": "text", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
-      { "slug": "orientation", "type": "text", "title": { "fa": "جهت", "en": "Orientation" }, "maxLength": 100 },
-      { "slug": "code-standard", "type": "text", "title": { "fa": "کد / استاندارد", "en": "Code / standard" }, "maxLength": 200 },
-      { "slug": "description", "type": "text", "maxLength": 2000, "multiline": true }
+      { "slug": "equipment-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 100, "required": true },
+      { "scale": 4, "slug": "volume", "type": "decimal", "title": { "fa": "حجم", "en": "Volume" } },
+      { "scale": 4, "slug": "design-pressure", "type": "decimal", "title": { "fa": "فشار طراحی", "en": "Design pressure" } },
+      { "scale": 4, "slug": "design-temperature", "type": "decimal", "title": { "fa": "دمای طراحی", "en": "Design temperature" } },
+      { "slug": "material", "title": { "fa": "جنس", "en": "Material" }, "maxLength": 200 },
+      { "slug": "orientation", "title": { "fa": "جهت", "en": "Orientation" }, "maxLength": 100 },
+      { "slug": "code-standard", "title": { "fa": "کد / استاندارد", "en": "Code / standard" }, "maxLength": 200 },
+      { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -61,10 +61,10 @@
           "material",
           { "key": "orientation", "width": 110 },
           { "key": "codeStandard", "width": 150 },
-          { "key": "description", "width": 220, "header": null }
+          { "key": "description", "width": 220 }
         ],
         "width": 120,
-        "args": { "id": "static", "idField": "id" },
+        "args": { "id": "static" },
         "rows": {
           "title": { "en": "Mechanical equipment static", "fa": "تجهیز مکانیکی Static" },
           "fields": ["id", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],

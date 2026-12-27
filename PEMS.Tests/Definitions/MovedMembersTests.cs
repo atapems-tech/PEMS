@@ -52,6 +52,31 @@ public sealed class MovedMembersTests
         Assert.Contains(await after.Db.DefinitionVersions.Select(v => v.PayloadJson).ToListAsync(), p => p.Contains("My edit", StringComparison.Ordinal));   // in the history
     }
 
+    /// <summary>SCRUM-1446: every kind of container, the flow too, takes a product update when it was changed in the database: the change stays, and the new version is kept beside it.</summary>
+    [Theory]
+    [InlineData("flow", "desk.item", "statuses", "label")]
+    [InlineData("model", "desk.item", "fields", "title")]
+    [InlineData("model", "desk.task", "fields", "title")]
+    public async Task A_container_changed_in_the_database_takes_an_update_and_keeps_the_change(string kind, string key, string section, string text)
+    {
+        var world = await HeldMemberWorld.ShippedAsync();
+        await EditAsync(world, kind, key, p => p[section]![0]![text]!["en"] = "Mine");
+        var package = HeldMemberWorld.Package().Select(p =>
+        {
+            if (p.Kind != kind || p.Key != key) return p;
+            var next = (JsonObject)JsonNode.Parse(p.PayloadJson)!;
+            next[section]![0]![text]!["en"] = "Product";
+            return p with { PayloadJson = next.ToJsonString() };
+        }).ToList();
+
+        var shipped = await world.New().Definitions.ShipAsync(package, "system");
+        Assert.Equal((0, 1, 0), (shipped.Problems.Count, shipped.KeptCustomized, shipped.Upgraded));
+        var after = world.New();
+        Assert.Equal("Mine", (string)(await after.PublishedAsync(kind, key))[section]![0]![text]!["en"]!);
+        Assert.Contains(await after.Db.DefinitionVersions.Where(v => v.IsShipped).Select(v => v.PayloadJson).ToListAsync(), p => p.Contains("Product", StringComparison.Ordinal));
+        Assert.Equal(package.Count, (await world.New().Definitions.ShipAsync(package, "system")).Unchanged);   // the next start has nothing to do
+    }
+
     /// <summary>SCRUM-1399: a definition changed outside the definition tables goes the same way: once, and never over a change made in the container.</summary>
     [Fact]
     public async Task A_definition_changed_elsewhere_is_carried_once_and_not_over_a_change_in_its_container()

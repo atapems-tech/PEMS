@@ -1,17 +1,7 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق سند «PEMS Phase 6 — User Module & Navigation Visibility Architecture»: Visibility یک
-/// لایه‌ی کاملاً جدا از Authorization است (مالک Permission: AccessControlService، مالک Scope: ABAC
-/// موجود، مالک Visibility: همین Entity) - این جدول فقط استثنای دستیِ ادمین را ذخیره می‌کند، نه
-/// خودِ منبع مجوز را. عمداً سبک و additive: صفر ردیف = صفر تغییر رفتار (Fallback به پیش‌فرض:
-/// حق صفحه‌ی پیوند، MenuVisibility). دقیقاً هم‌الگو با RolePermissionGrant
-/// (RoleId ساده به‌جای Navigation Property به ApplicationRole - پیوند واقعی در EF Configuration).
-///
-/// «Hidden ≠ Unauthorized»: این جدول هرگز مصرف‌کننده‌ی تصمیم Authorize/Forbid نیست - فقط سایدبار
-/// را می‌خواند. مخفی‌کردن یک آیتم این‌جا هرگز جایگزین [Authorize]/AccessControlService روی
-/// Controller/Action واقعی‌اش نمی‌شود.
-/// </summary>
+/// <summary>The exceptions an administrator sets by hand for what a menu shows; no row means the default (the right of the linked page, MenuVisibility).
+/// Hidden is not unauthorized: only the sidebar reads this table, and hiding an item never takes the place of the permission check of the page.</summary>
 public class NavigationVisibilityOverride
 {
     public int NavigationVisibilityOverrideId { get; set; }

@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ممیزی تأمین‌کننده", "en": "Supplier audit" },
   "payload": {
-    "screen": { "module": "supply", "slug": "audit", "origin": { "kind": "page", "key": "supply-audit" } },
+    "screen": { "module": "supply", "slug": "audit" },
     "pages": {
       "supply-audit": {
         "parts": {
@@ -18,15 +18,15 @@
                 { "id": "score", "value": "resultScore", "label": { "fa": "امتیاز نتیجه", "en": "Result score" }, "icon": "bi-speedometer2" }
               ]
             },
-            { "id": "h-findings", "blocks": [{ "type": "heading", "level": 6, "text": { "fa": "یافته‌ها", "en": "Findings" } }] },
+            { "id": "h-findings", "blocks": [{ "level": 6, "text": { "fa": "یافته‌ها", "en": "Findings" } }] },
             {
               "id": "new-finding",
               "component": "button",
-              "settings": { "tone": "primary" },
+              "settings": {},
               "inputs": { "label": { "fa": "یافته‌ی جدید", "en": "New finding" }, "href": "/f/supply-audit-finding" }
             },
             { "id": "findings", "component": "def:supply-audit-finding-grid", "inputs": { "asked": "?f.auditId={{params.id|url}}" } },
-            { "id": "back", "blocks": [{ "type": "link", "href": "/p/supply-audits", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
+            { "id": "back", "blocks": [{ "href": "/p/supply-audits", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }] }
           ]
         },
         "layout": "detail-page",

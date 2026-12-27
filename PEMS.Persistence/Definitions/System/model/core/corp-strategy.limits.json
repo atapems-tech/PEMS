@@ -13,22 +13,20 @@
     "menu": { "in": "corp-strategy", "order": 49, "icon": "bi-sliders2" },
     "fields": [
       {
+        "precision": 9,
         "slug": "matrix-strong-from",
         "type": "decimal",
         "title": { "fa": "ماتریس: قوی از امتیاز", "en": "Matrix: strong from score" },
-        "precision": 9,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 4,
         "default": 3
       },
       {
+        "precision": 9,
         "slug": "matrix-average-from",
         "type": "decimal",
         "title": { "fa": "ماتریس: متوسط از امتیاز", "en": "Matrix: average from score" },
-        "precision": 9,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 4,

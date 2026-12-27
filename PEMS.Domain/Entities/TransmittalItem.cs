@@ -1,13 +1,10 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// یک ردیف مدرک داخل یک Transmittal (شماره رویژن مدرک در لحظه ارسال ثبت می‌شود).
 /// </summary>
 public class TransmittalItem
 {
-    [Key]
     public int TransmittalItemId { get; set; }
 
     public int TransmittalId { get; set; }

@@ -62,31 +62,8 @@
             { "name": "PartCatalogue.Admin", "title": { "fa": "مدیریت کاتالوگ قطعه", "en": "Administer the part catalogue" } }
           ],
           "grants": [
-            {
-              "permission": "PartCatalogue.View",
-              "roles": [
-                "EngineeringManager",
-                "EngineeringSupervisor",
-                "DisciplineEngineer",
-                "DocumentController",
-                "MaintenanceEngineer",
-                "ContractManager",
-                "QAManager",
-                "Legal",
-                "Finance",
-                "HSE",
-                "MNT.Manager",
-                "MNT.PlanningHead",
-                "MNT.PlanningExpert",
-                "MNT.DisciplineHead",
-                "MNT.SeniorExpert",
-                "MNT.Expert",
-                "OPS.IssueAuthority",
-                "WH.Storekeeper",
-                "WH.Manager",
-                "Viewer"
-              ]
-            },
+            { "permission": "PartCatalogue.Admin", "roles": ["WH.Manager"] },
+            { "permission": "PartCatalogue.Approve", "roles": ["WH.Manager", "EngineeringManager", "ContractManager"] },
             {
               "permission": "PartCatalogue.Create",
               "roles": [
@@ -112,8 +89,31 @@
               ]
             },
             { "permission": "PartCatalogue.Review", "roles": ["WH.Manager", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"] },
-            { "permission": "PartCatalogue.Approve", "roles": ["WH.Manager", "EngineeringManager", "ContractManager"] },
-            { "permission": "PartCatalogue.Admin", "roles": ["WH.Manager"] }
+            {
+              "permission": "PartCatalogue.View",
+              "roles": [
+                "EngineeringManager",
+                "EngineeringSupervisor",
+                "DisciplineEngineer",
+                "DocumentController",
+                "MaintenanceEngineer",
+                "ContractManager",
+                "QAManager",
+                "Legal",
+                "Finance",
+                "HSE",
+                "MNT.Manager",
+                "MNT.PlanningHead",
+                "MNT.PlanningExpert",
+                "MNT.DisciplineHead",
+                "MNT.SeniorExpert",
+                "MNT.Expert",
+                "OPS.IssueAuthority",
+                "WH.Storekeeper",
+                "WH.Manager",
+                "Viewer"
+              ]
+            }
           ]
         }
       }
@@ -618,7 +618,6 @@
       "pc-request-print": {
         "title": { "en": "The printed form of a request", "fa": "فرم چاپی یک درخواست" },
         "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-        "provider": "rows-pipeline",
         "source": "pc-request-print-record",
         "args": { "id": "param:id" },
         "stages": [

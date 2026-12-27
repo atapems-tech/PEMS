@@ -37,7 +37,7 @@ public static class ModelSections
     private const string PageSection = "pages", Forms = "forms", Sources = "sources", Actions = "actions";
     private static readonly string[] Held = [PageSection, Forms, Sources, Actions];
 
-    // a part of a page that names no component: its texts and links, or the figures of one source (each tile with the field its value shows)
+    // a part of a page that names no component: its texts and links, or the figures of one source (each tile with the field its value shows); PartShapes reads the other short parts
     private const string Blocks = "blocks", Tiles = "tiles";
     private static readonly CatalogInputs PartOwn = CatalogInputs.Of("page.instance");
 
@@ -98,14 +98,23 @@ public static class ModelSections
 
     /// <summary>
     /// Writes what the entry that gives (<paramref name="kind"/>, <paramref name="key"/>) holds as members of the model and takes the entry away; nothing when no entry gives it. The engines are
-    /// served the same definitions as before, each now with a place of its own; an entry that took names from its rows (the details page of a list) is written out with it.
+    /// served the same definitions as before, each now with a place of its own; an entry that took names from its rows (the details page of a list), or a source that is like one of its sources, is written out with it.
     /// </summary>
     public static void Unfold(JsonObject payload, string kind, string key)
     {
         var given = Read(payload, []).ToLookup(d => d.Pointer);
         if (given.FirstOrDefault(g => g.Any(d => d.Kind == kind && d.Key == key)) is not { } wanted) return;
-        WriteOut(payload, wanted);
-        foreach (var left in Read(payload, []).ToLookup(d => d.Pointer).Where(g => !g.SequenceEqual(given[g.Key])).ToList()) WriteOut(payload, given[left.Key]);
+        var done = new HashSet<string>(StringComparer.Ordinal);
+        for (var next = new List<IGrouping<string, SectionedDefinition>> { wanted }; next.Count > 0;)
+        {
+            foreach (var entry in next)
+            {
+                WriteOut(payload, entry);
+                done.Add(entry.Key);
+            }
+            var left = Read(payload, []).ToLookup(d => d.Pointer);
+            next = given.Where(g => !done.Contains(g.Key) && !g.SequenceEqual(left[g.Key])).ToList();
+        }
     }
 
     private static void WriteOut(JsonObject payload, IEnumerable<SectionedDefinition> given)
@@ -121,6 +130,30 @@ public static class ModelSections
         if (IsShort(place[0], entries[place[1]]) || !Held.Contains(place[0])) entries.Remove(place[1]);   // a short member was replaced by the long one above
         if (entries.Count == 0) payload.Remove(place[0]);
     }
+
+    /// <summary>The provider of a source as it is written: one that names none works its <c>stages</c> out, counts its <c>measures</c>, or gives the rows of a model (SCRUM-1446).</summary>
+    public static string ProviderOf(JsonObject written)
+    {
+        var given = written["parameters"] as JsonObject ?? written;
+        return Lines.Str(written["provider"]) ?? (given["stages"] is not null ? "rows-pipeline" : given["measures"] is not null ? "record-aggregate" : "record");
+    }
+
+    /// <summary>Every source a container writes short, by key: an entry of <c>sources</c>, or <c>rows</c> and <c>reads</c> of an entry.</summary>
+    public static IEnumerable<(string Key, JsonObject Written)> WrittenSources(JsonObject payload)
+    {
+        foreach (var (key, source) in Entries(payload[Sources]))
+            if (IsShort(Sources, source)) yield return (key, source);
+        foreach (var (key, entry) in Layouts.Keys.Concat([Form, PageSection, Forms]).SelectMany(s => Entries(payload[s])).Where(e => !e.Value.ContainsKey("payload")))
+        {
+            if (entry["rows"] is JsonObject rows) yield return (RowsKey(key, entry), rows);
+            foreach (var (name, read) in Entries(entry["reads"])) yield return (name, read);
+        }
+    }
+
+    // the key of the source of the rows: its own, else that of the table, or of the page with -grid
+    private static string RowsKey(string key, JsonObject entry) => Lines.Str((entry["rows"] as JsonObject)?["key"]) ?? (IsTable(entry) ? key : OwnOf(key) + "-grid");
+
+    private static string OwnOf(string key) => key.Length > Lines.DetailsSuffix.Length && key.EndsWith(Lines.DetailsSuffix, StringComparison.Ordinal) ? key[..^Lines.DetailsSuffix.Length] : key;
 
     // one entry being read
     private sealed class Entry(Lines fields, JsonObject payload, string key, string at)
@@ -147,11 +180,6 @@ public static class ModelSections
             foreach (var (name, action) in Entries(entry["actions"])) Add("action", name, action, Action(action), title);
             return _given;
         }
-
-        // the key of the source of the rows: its own, else that of the table, or of the page with -grid
-        private static string RowsKey(string key, JsonObject entry) => Lines.Str((entry["rows"] as JsonObject)?["key"]) ?? (IsTable(entry) ? key : OwnOf(key) + "-grid");
-
-        private static string OwnOf(string key) => key.Length > Lines.DetailsSuffix.Length && key.EndsWith(Lines.DetailsSuffix, StringComparison.Ordinal) ? key[..^Lines.DetailsSuffix.Length] : key;
 
         // a definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it out
         private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode? fallback)
@@ -192,7 +220,7 @@ public static class ModelSections
 
         private static IEnumerable<JsonNode?> WholePart(JsonNode? written)
         {
-            if (written is not JsonObject part || part.ContainsKey("component") || !(part[Blocks] is JsonArray || part[Tiles] is JsonArray)) return [written?.DeepClone()];
+            if (written is not JsonObject part || part.ContainsKey("component") || !(part[Blocks] is JsonArray || part[Tiles] is JsonArray)) return [PartShapes.Whole(written)];
             if (part[Blocks] is { } blocks)
                 return [Lines.Over(new() { ["component"] = "content-blocks", ["inputs"] = new JsonObject { ["id"] = part["id"]?.DeepClone(), [Blocks] = blocks.DeepClone() } }, part.Where(p => p.Key != Blocks))];
             return ((JsonArray)part[Tiles]!).OfType<JsonObject>().Select(tile => (JsonNode?)Lines.Over(new()
@@ -257,8 +285,7 @@ public static class ModelSections
             if (url?.StartsWith("/d/", StringComparison.Ordinal) != true) return null;
             var source = url[3..].Split('?', '$', '/')[0];
             if ((payload[Sources] as JsonObject)?[source] is JsonObject member) return (member["payload"] as JsonObject ?? Source(member))["parameters"] as JsonObject;
-            var written = Layouts.Keys.Concat([Form, PageSection, Forms]).SelectMany(s => Entries(payload[s])).Where(e => !e.Value.ContainsKey("payload"))
-                .Select(e => e.Value["rows"] is JsonObject rows && RowsKey(e.Key, e.Value) == source ? rows : (e.Value["reads"] as JsonObject)?[source] as JsonObject).FirstOrDefault(s => s is not null);
+            var written = WrittenSources(payload).FirstOrDefault(s => s.Key == source).Written;
             return written is null ? null : Source(written)["parameters"] as JsonObject;
         }
 
@@ -266,11 +293,7 @@ public static class ModelSections
         {
             var columns = Lines.Lines(written, n => fields.ListColumn(n, _names, entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
-                columns.Add((JsonNode)new JsonObject
-                {
-                    ["key"] = "_actions", ["type"] = "actions", ["width"] = entry["buttonsWidth"]?.DeepClone() ?? 260, ["sortable"] = false, ["filterable"] = false,
-                    ["actions"] = Lines.Lines(buttons, n => Lines.Button(n, key), "key"),
-                });
+                columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? 260, Lines.Lines(buttons, n => Lines.Button(n, key), "key")));
             var args = new JsonObject { ["url"] = "/d/" + (Lines.Str((entry["rows"] as JsonObject)?["key"]) ?? key + (IsTable(entry) ? "" : "-grid")), ["columns"] = columns };
             if (place?["id"] is { } id) args["id"] = id.DeepClone();
             if (Lines.Str(place?[List]) == Titled) (args["title"], args["density"]) = (entry["title"]?.DeepClone(), "compact");
@@ -329,7 +352,7 @@ public static class ModelSections
 
         private JsonObject Source(JsonObject written)
         {
-            var source = Lines.Over(new() { ["kind"] = "grid", ["provider"] = "record" }, Written(written, "source"));
+            var source = Lines.Over(new() { ["kind"] = "grid", ["provider"] = ProviderOf(written) }, Written(written, "source"));
             var parameters = Parameters(written, RowsOwn);
             if (parameters["lookups"] is JsonObject texts)
                 parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, Lines.Str(t.Value))).ToArray());

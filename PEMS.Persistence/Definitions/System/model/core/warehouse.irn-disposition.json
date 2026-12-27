@@ -32,9 +32,9 @@
         "required": true
       },
       { "slug": "dispositioned-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "required": true },
-      { "slug": "overall-result", "type": "text", "title": { "fa": "نتیجه", "en": "Result" }, "maxLength": 30, "required": true },
-      { "slug": "notes", "type": "text", "multiline": true },
-      { "slug": "workflow-outcome", "type": "text", "title": { "fa": "نتیجه‌ی گردش‌کار", "en": "Workflow outcome" }, "maxLength": 30, "required": true }
+      { "slug": "overall-result", "title": { "fa": "نتیجه", "en": "Result" }, "maxLength": 30, "required": true },
+      { "slug": "notes", "multiline": true },
+      { "slug": "workflow-outcome", "title": { "fa": "نتیجه‌ی گردش‌کار", "en": "Workflow outcome" }, "maxLength": 30, "required": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -46,14 +46,14 @@
         "title": { "en": "Dispositions", "fa": "Dispositionها" },
         "table": "def:related-table",
         "columns": [
-          { "key": "date", "type": "date", "header": null },
+          { "key": "date", "type": "date" },
           { "key": "by", "header": { "en": "By", "fa": "توسط" }, "width": 160 },
           { "key": "result", "width": 140 },
           { "key": "notes", "width": 260 },
           "workflowOutcome"
         ],
         "width": 150,
-        "args": { "id": "irnDispositions", "idField": "id" },
+        "args": { "id": "irnDispositions" },
         "rows": {
           "title": { "fa": "ثبت‌های Disposition", "en": "Disposition records" },
           "permission": "IRN.View",

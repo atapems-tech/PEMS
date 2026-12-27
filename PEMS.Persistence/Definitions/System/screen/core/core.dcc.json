@@ -6,7 +6,7 @@
   "title": { "en": "Document Control Center (DCC)", "fa": "مرکز کنترل مدارک (DCC)" },
   "description": { "en": "Document Control Center (DCC)", "fa": "مرکز کنترل مدارک (DCC)" },
   "payload": {
-    "screen": { "module": "core", "slug": "dcc", "origin": { "kind": "page", "key": "dcc" } },
+    "screen": { "module": "core", "slug": "dcc" },
     "menu": { "in": "sec.correspondence", "order": 30, "key": "corr.dcc", "title": { "en": "DCC", "fa": "DCC" }, "icon": "bi-building-gear" },
     "pages": {
       "dcc": {
@@ -15,74 +15,53 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/f/dcc-register-incoming", "text": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" } },
-                { "type": "link", "href": "/p/relationship-explorer", "text": { "en": "Relationship Explorer", "fa": "Relationship Explorer" } }
+                { "href": "/f/dcc-register-incoming", "text": { "en": "Register an incoming letter", "fa": "ثبت مکاتبه‌ی وارده" } },
+                { "href": "/p/relationship-explorer", "text": { "en": "Relationship Explorer", "fa": "Relationship Explorer" } }
               ]
             },
             {
               "id": "dcc-counts",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "dcc-counts",
-                "url": "/d/dcc-counts",
-                "idField": "rowKey",
-                "columns": [
-                  { "key": "pendingIssue", "width": 200, "type": "number", "header": { "en": "Pending issue", "fa": "در انتظار صدور" } },
-                  { "key": "unlinkedIncoming", "width": 200, "type": "number", "header": { "en": "Unlinked incoming", "fa": "وارده‌های بدون پیوند" } }
-                ]
-              }
+              "grid": "/d/dcc-counts",
+              "settings": { "pageSize": 1, "height": 90 },
+              "idField": "rowKey",
+              "columns": [
+                { "key": "pendingIssue", "width": 200, "type": "number", "header": { "en": "Pending issue", "fa": "در انتظار صدور" } },
+                { "key": "unlinkedIncoming", "width": 200, "type": "number", "header": { "en": "Unlinked incoming", "fa": "وارده‌های بدون پیوند" } }
+              ]
             },
-            { "id": "h-pending", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" } }] },
+            { "id": "h-pending", "blocks": [{ "level": 6, "text": { "en": "Documents waiting for issue", "fa": "مدارک منتظر صدور" } }] },
             {
               "id": "pending",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "pending",
-                "url": "/d/dcc-pending-issue",
-                "idField": "documentId",
-                "columns": [
-                  { "key": "documentNo", "width": 160, "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                  { "key": "title", "width": 320 },
-                  { "key": "modifiedDate", "width": 130, "type": "date", "header": { "en": "Modified", "fa": "ویرایش‌شده" } }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/dcc-pending-issue",
+              "idField": "documentId",
+              "columns": [
+                { "key": "documentNo", "width": 160, "href": "/p/eng-doc-details?id={id}", "header": { "en": "Document No", "fa": "شماره مدرک" } },
+                { "key": "title", "width": 320 },
+                { "key": "modifiedDate", "width": 130, "type": "date", "header": { "en": "Modified", "fa": "ویرایش‌شده" } }
+              ]
             },
-            { "id": "h-unlinked", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" } }] },
+            { "id": "h-unlinked", "blocks": [{ "level": 6, "text": { "en": "Unlinked incoming letters", "fa": "مکاتبات وارده‌ی وصل‌نشده" } }] },
             {
               "id": "unlinked",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "unlinked",
-                "url": "/d/dcc-unlinked",
-                "idField": "id",
-                "columns": [
-                  { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "field": "sender", "width": 200 },
-                  { "field": "subject", "width": 320 },
-                  { "key": "date", "width": 120, "type": "date" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/dcc-unlinked",
+              "columns": [
+                { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
+                { "field": "sender", "width": 200 },
+                { "field": "subject", "width": 320 },
+                { "key": "date", "width": 120, "type": "date" }
+              ]
             },
-            { "id": "h-recent", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Latest incoming letters", "fa": "آخرین مکاتبات وارده" } }] },
+            { "id": "h-recent", "blocks": [{ "level": 6, "text": { "en": "Latest incoming letters", "fa": "آخرین مکاتبات وارده" } }] },
             {
               "id": "recent",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "recent",
-                "url": "/d/dcc-recent",
-                "idField": "id",
-                "columns": [
-                  { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
-                  { "field": "sender", "width": 200 },
-                  { "field": "subject", "width": 320 },
-                  { "key": "date", "width": 120, "type": "date" },
-                  { "key": "link", "width": 120, "header": { "en": "Link", "fa": "پیوند" } }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/dcc-recent",
+              "columns": [
+                { "key": "number", "width": 160, "href": "/p/letter-details?id={id}" },
+                { "field": "sender", "width": 200 },
+                { "field": "subject", "width": 320 },
+                { "key": "date", "width": 120, "type": "date" },
+                { "key": "link", "width": 120, "header": { "en": "Link", "fa": "پیوند" } }
+              ]
             }
           ]
         },
@@ -623,7 +602,6 @@
       "dcc-counts": {
         "title": { "en": "DCC figures", "fa": "شاخص‌های DCC" },
         "permission": "DCC.View",
-        "provider": "rows-pipeline",
         "source": "dcc-unlinked-count",
         "stages": [{ "join": { "source": "dcc-pending-count", "columns": { "pendingIssue": "pendingIssue" } } }, { "compute": { "rowKey": "1" } }]
       },
@@ -676,7 +654,6 @@
         "title": { "fa": "تعداد مدارک منتظر صدور", "en": "Number of documents waiting for issue" },
         "description": { "fa": "مدارک تاییدشده‌ای که هنوز صادر نشده‌اند.", "en": "The approved documents that are not issued yet." },
         "permission": "DCC.View",
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": { "is-active": true, "status": "Approved" },
         "measures": [{ "name": "pendingIssue", "fn": "count" }]

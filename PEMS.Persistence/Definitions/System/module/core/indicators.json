@@ -9,7 +9,7 @@
     "en": "Whether the Indicator bank module is switched on in this installation. With enabled false every definition whose key starts with \"indicators-\" or \"indicators.\" is hidden; nothing is deleted. Its data lives in the models indicators.indicator and indicators.value (schema [indicators])."
   },
   "payload": {
-    "module": { "slug": "indicators", "enabled": true, "origin": { "kind": "module", "key": "indicators", "props": ["enabled"] } },
+    "module": { "slug": "indicators", "enabled": true },
     "contents": { "models": ["indicators.indicator", "indicators.value"], "screens": ["indicators.dashboard"] },
     "menu": { "title": { "en": "Indicator bank", "fa": "بانک شاخص" }, "icon": "bi-speedometer2", "order": 660, "hidden": true },
     "permissions": {
@@ -27,13 +27,11 @@
             { "name": "Indicators.BankKeeper", "title": { "en": "Indicator bank keeper", "fa": "نگهدارنده‌ی بانک شاخص" } }
           ],
           "grants": [
-            { "permission": "indicators.indicator.read", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
-            { "permission": "indicators.value.read", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
-            { "permission": "indicators.dashboard.read", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
-            { "permission": "indicators.indicator.write", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
-            { "permission": "indicators.value.write", "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"] },
-            { "permission": "indicators.indicator.delete", "roles": ["Indicators.BankKeeper", "SystemAdmin"] },
-            { "permission": "indicators.value.delete", "roles": ["Indicators.BankKeeper", "SystemAdmin"] }
+            {
+              "roles": ["Indicators.Owner", "Indicators.BankKeeper", "SystemAdmin"],
+              "permissions": ["indicators.dashboard.read", "indicators.indicator.read", "indicators.indicator.write", "indicators.value.read", "indicators.value.write"]
+            },
+            { "roles": ["Indicators.BankKeeper", "SystemAdmin"], "permissions": ["indicators.indicator.delete", "indicators.value.delete"] }
           ],
           "replaces": [
             { "permission": "Indicators.View", "by": ["indicators.indicator.read", "indicators.value.read", "indicators.dashboard.read"] },

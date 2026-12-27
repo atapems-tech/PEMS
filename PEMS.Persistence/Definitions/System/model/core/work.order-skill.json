@@ -31,8 +31,8 @@
         "labelWith": "model",
         "required": true
       },
-      { "slug": "minimum-level", "type": "text", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "maxLength": 4000 },
-      { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" }, "precision": 18, "scale": 2 }
+      { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "maxLength": 4000 },
+      { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
     "access": {
       "everyone": ["read", "create", "delete"],
@@ -46,7 +46,7 @@
         "table": "def:related-table",
         "columns": [
           { "key": "skill", "width": 220 },
-          { "key": "minimumProficiencyLevel", "width": 140, "header": { "en": "Minimum Level", "fa": "حداقل سطح" } },
+          { "key": "minimumProficiencyLevel", "header": { "en": "Minimum Level", "fa": "حداقل سطح" } },
           { "key": "plannedHours", "width": 110, "header": { "en": "Planned Hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
         ],
         "buttons": [

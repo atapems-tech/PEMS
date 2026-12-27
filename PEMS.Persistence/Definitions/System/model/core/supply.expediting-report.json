@@ -25,51 +25,46 @@
           "delayDays": "delay-days",
           "inspectionNoticeDate": "inspection-notice-date"
         }
-      },
-      "origin": { "kind": "model", "key": "supply.expediting-report", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "listPage"] }
+      }
     },
     "menu": { "in": "sourcing", "order": 7 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "EX-{jyyyy}-{seq:4}" },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "EX-{jyyyy}-{seq:4}" },
       { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" }, "required": true },
       { "slug": "report-date", "type": "date", "title": { "fa": "تاریخ گزارش", "en": "Report date" }, "required": true },
       { "slug": "overall-status", "type": "lookup", "title": { "fa": "وضعیت کلی", "en": "Overall status" }, "target": "supply.code", "required": true },
       {
+        "precision": 5,
         "slug": "before-order-pct",
         "type": "decimal",
         "title": { "fa": "پیشرفت پیش از سفارش (۲۰٪)", "en": "Before order progress (20%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "after-order-pct",
         "type": "decimal",
         "title": { "fa": "پیشرفت پس از سفارش (۷۰٪)", "en": "After order progress (70%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "completion-pct",
         "type": "decimal",
         "title": { "fa": "پیشرفت تکمیلی (۱۰٪)", "en": "Completion progress (10%)" },
-        "precision": 5,
-        "scale": 2,
         "min": 0,
         "max": 100,
         "required": true
       },
       {
+        "precision": 5,
         "slug": "weighted-progress",
         "type": "decimal",
         "title": { "fa": "پیشرفت وزنی ٪", "en": "Weighted progress %" },
-        "precision": 5,
-        "scale": 2,
         "formula": "values['before-order-pct'] * settings['before-order-weight'] + values['after-order-pct'] * settings['after-order-weight'] + values['completion-pct'] * settings['completion-weight']",
         "settings": "supply.settings"
       },
@@ -84,7 +79,7 @@
       },
       { "slug": "inspection-notice-date", "type": "date", "title": { "fa": "تاریخ اعلام آمادگی بازرسی", "en": "Inspection notice date" } },
       { "slug": "expeditor", "type": "user", "title": { "fa": "کارشناس پیگیری", "en": "Expeditor" }, "default": "$user" },
-      { "slug": "note", "type": "text", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
+      { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
     "access": {
       "permissions": { "read": "Supply.View", "create": "Supply.Expedite", "edit": "Supply.Expedite", "delete": "Supply.Expedite" },
@@ -188,7 +183,6 @@
       "supply-stats-expediting": {
         "title": { "fa": "پیشرفت پیگیری", "en": "Expediting progress" },
         "description": null,
-        "provider": "record-aggregate",
         "measures": [{ "name": "count", "fn": "count" }, { "name": "progress", "fn": "avg", "field": "weighted-progress" }, { "name": "delay", "fn": "avg", "field": "delay-days" }]
       }
     }

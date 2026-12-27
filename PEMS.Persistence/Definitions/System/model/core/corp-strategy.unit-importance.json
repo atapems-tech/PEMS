@@ -10,13 +10,12 @@
       "module": "corp-strategy",
       "slug": "unit-importance",
       "titleField": "objective",
-      "legacy": { "recordType": "corp-strategy-unit-importance", "columns": { "objectiveId": "objective", "unitCode": "unit-code", "unitId": "unit" } },
-      "origin": { "kind": "model", "key": "corp-strategy.unit-importance", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff", "rowAccess"] }
+      "legacy": { "recordType": "corp-strategy-unit-importance", "columns": { "objectiveId": "objective", "unitCode": "unit-code", "unitId": "unit" } }
     },
     "menu": { "in": "corp-strategy", "order": 35, "key": "corp-strategy-unit-importance-link" },
     "fields": [
       { "slug": "objective", "type": "lookup", "title": { "fa": "هدف راهبردی", "en": "Strategic objective" }, "target": "corp-strategy.objective", "required": true },
-      { "slug": "unit-code", "type": "text", "maxLength": 30 },
+      { "slug": "unit-code", "maxLength": 30 },
       { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
       { "slug": "score", "type": "number", "title": { "fa": "امتیاز اهمیت (۱ تا ۵)", "en": "Importance (1-5)" }, "min": 1, "max": 5, "required": true }
     ],

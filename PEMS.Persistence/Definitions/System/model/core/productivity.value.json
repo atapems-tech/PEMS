@@ -14,16 +14,15 @@
         "recordType": "productivity-value",
         "columns": { "nameFa": "name-fa", "descriptionFa": "description-fa", "displayOrder": "display-order" },
         "views": [{ "key": "productivity-values" }]
-      },
-      "origin": { "kind": "model", "key": "productivity.value", "props": ["titleField", "fields", "unique", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 14, "key": "productivity-values", "title": { "en": "Values and behaviour codes", "fa": "ارزش‌ها و کدهای رفتاری" } },
     "fields": [
-      { "slug": "code", "type": "text", "maxLength": 10, "required": true, "unique": true },
-      { "slug": "name", "type": "text", "title": { "en": "Value", "fa": "ارزش" }, "maxLength": 200, "required": true },
-      { "slug": "name-fa", "type": "text", "title": { "en": "Value (Persian)", "fa": "ارزش (فارسی)" }, "maxLength": 200 },
-      { "slug": "description", "type": "text", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
-      { "slug": "description-fa", "type": "text", "title": { "en": "Description (Persian)", "fa": "شرح (فارسی)" }, "multiline": true },
+      { "slug": "code", "maxLength": 10, "required": true, "unique": true },
+      { "slug": "name", "title": { "en": "Value", "fa": "ارزش" }, "maxLength": 200, "required": true },
+      { "slug": "name-fa", "title": { "en": "Value (Persian)", "fa": "ارزش (فارسی)" }, "maxLength": 200 },
+      { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
+      { "slug": "description-fa", "title": { "en": "Description (Persian)", "fa": "شرح (فارسی)" }, "multiline": true },
       { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } }] },
@@ -53,9 +52,9 @@
           "content": [
             {
               "id": "record",
-              "component": "record-view",
-              "inputs": { "id": "productivity-value-record", "fields": ["code", "name", "name-fa", "description", "description-fa", "display-order"] },
-              "bindings": { "record": { "source": "/d/productivity.value", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/productivity.value",
+              "inputId": "productivity-value-record",
+              "fields": ["code", "name", "name-fa", "description", "description-fa", "display-order"]
             },
             {
               "id": "actions",
@@ -63,42 +62,30 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/productivity/value/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
-                  { "type": "link", "href": "/productivity/value", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+                  { "href": "/productivity/value/{{params.id}}/edit", "text": { "en": "Edit", "fa": "ویرایش" } },
+                  { "href": "/productivity/value", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
                 ]
               }
             },
             {
               "id": "productivity-behaviour-code",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "productivity-behaviour-code",
-                "title": { "en": "Behaviour codes", "fa": "کدهای رفتاری" },
-                "url": "/d/productivity.behaviour-code?f.value={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "code", "width": 160 },
-                  { "key": "statement", "header": { "en": "Behaviour", "fa": "رفتار" }, "width": 160 },
-                  { "key": "display-order", "header": { "en": "Order", "fa": "ترتیب" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/productivity.behaviour-code?f.value={{params.id|url}}",
+              "title": { "en": "Behaviour codes", "fa": "کدهای رفتاری" },
+              "columns": [
+                { "key": "code", "width": 160 },
+                { "key": "statement", "header": { "en": "Behaviour", "fa": "رفتار" }, "width": 160 },
+                { "key": "display-order", "header": { "en": "Order", "fa": "ترتیب" }, "width": 160 }
+              ]
             },
             {
               "id": "productivity-adherence",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "productivity-adherence",
-                "title": { "en": "Adherence", "fa": "پایبندی" },
-                "url": "/d/productivity.adherence?f.value={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "period", "header": { "en": "Period", "fa": "دوره" }, "width": 160 },
-                  { "key": "score-pct", "header": { "en": "Adherence (%)", "fa": "پایبندی (٪)" }, "width": 160 },
-                  { "key": "method", "header": { "en": "Method", "fa": "روش" }, "width": 160 }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/productivity.adherence?f.value={{params.id|url}}",
+              "title": { "en": "Adherence", "fa": "پایبندی" },
+              "columns": [
+                { "key": "period", "width": 160 },
+                { "key": "score-pct", "header": { "en": "Adherence (%)", "fa": "پایبندی (٪)" }, "width": 160 },
+                { "key": "method", "width": 160 }
+              ]
             }
           ]
         }

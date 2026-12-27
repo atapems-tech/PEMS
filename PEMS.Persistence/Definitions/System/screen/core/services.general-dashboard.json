@@ -138,7 +138,7 @@
                 "url": "/d/services.grounds-log.grounds-by-activity",
                 "idField": "activity",
                 "columns": [
-                  { "key": "activity", "header": { "fa": "فعالیت", "en": "Activity" }, "width": 140 },
+                  { "key": "activity" },
                   { "key": "logs", "header": { "fa": "گزارش", "en": "Logs" }, "width": 80, "type": "number" },
                   { "key": "workers", "header": { "fa": "کارگر", "en": "Workers" }, "width": 80, "type": "number" }
                 ],
@@ -147,8 +147,7 @@
             }
           ]
         }
-      },
-      "origin": { "kind": "screen", "key": "services.general-dashboard", "props": ["purpose", "page"] }
+      }
     },
     "menu": { "in": "services", "order": 56, "key": "services-general-dashboard", "icon": "bi-speedometer2" }
   }

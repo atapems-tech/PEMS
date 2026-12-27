@@ -10,16 +10,15 @@
       "module": "services",
       "slug": "pantry-checklist",
       "titleField": "pantry",
-      "legacy": { "recordType": "services-pantry-checklist", "columns": { "staffName": "staff-name" }, "views": [{ "key": "services-pantry-checklist" }] },
-      "origin": { "kind": "model", "key": "services.pantry-checklist", "props": ["titleField", "fields", "legacy"] }
+      "legacy": { "recordType": "services-pantry-checklist", "columns": { "staffName": "staff-name" }, "views": [{ "key": "services-pantry-checklist" }] }
     },
     "menu": { "in": "services", "order": 52, "key": "services-pantry-checklist" },
     "fields": [
-      { "slug": "period", "type": "text", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
-      { "slug": "staff-name", "type": "text", "title": { "fa": "نیروی آبدارخانه", "en": "Pantry staff" }, "maxLength": 100, "required": true },
-      { "slug": "pantry", "type": "text", "title": { "fa": "آبدارخانه", "en": "Pantry" }, "maxLength": 150, "required": true },
+      { "slug": "period", "title": { "fa": "ماه (yyyy-mm)", "en": "Month (yyyy-mm)" }, "maxLength": 7, "required": true },
+      { "slug": "staff-name", "title": { "fa": "نیروی آبدارخانه", "en": "Pantry staff" }, "maxLength": 100, "required": true },
+      { "slug": "pantry", "title": { "fa": "آبدارخانه", "en": "Pantry" }, "maxLength": 150, "required": true },
       { "slug": "officer", "type": "user", "title": { "fa": "مسئول خدمات عمومی", "en": "General services officer" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "note", "maxLength": 400 }
     ],
     "list": {
       "services.pantry-checklist.list": {
@@ -30,7 +29,7 @@
           { "key": "period", "header": { "fa": "ماه", "en": "Month" }, "width": 90 },
           { "key": "staff-name", "width": 160 },
           { "key": "pantry", "width": 180 },
-          { "key": "officer", "header": { "fa": "مسئول", "en": "Officer" }, "width": 140 }
+          { "key": "officer", "header": { "fa": "مسئول", "en": "Officer" } }
         ],
         "page": {}
       }
@@ -87,59 +86,37 @@
               "inputs": {
                 "id": "actions",
                 "blocks": [
-                  { "type": "link", "href": "/services/pantry-checklist-line/new?checklist={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
-                  { "type": "link", "href": "/services/pantry-checklist", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
+                  { "href": "/services/pantry-checklist-line/new?checklist={{params.id}}", "text": { "fa": "افزودن ردیف", "en": "Add a row" } },
+                  { "href": "/services/pantry-checklist", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
                 ]
               }
             },
             {
               "id": "totals",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "totals",
-                "title": { "fa": "جمع", "en": "Totals" },
-                "url": "/d/services.pantry-checklist-line.pantry-checklist-totals?f.checklist={{params.id|url}}",
-                "idField": "checklist",
-                "columns": [
-                  { "key": "items", "header": { "fa": "اقلام", "en": "Items" }, "width": 90, "type": "number" },
-                  { "key": "avgRating", "header": { "fa": "میانگین امتیاز", "en": "Average rating" }, "width": 130, "type": "number" },
-                  { "key": "minRating", "header": { "fa": "کمترین امتیاز", "en": "Lowest rating" }, "width": 120, "type": "number" }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/services.pantry-checklist-line.pantry-checklist-totals?f.checklist={{params.id|url}}",
+              "title": { "fa": "جمع", "en": "Totals" },
+              "idField": "checklist",
+              "columns": [
+                { "key": "items", "width": 90, "type": "number" },
+                { "key": "avgRating", "header": { "fa": "میانگین امتیاز", "en": "Average rating" }, "width": 130, "type": "number" },
+                { "key": "minRating", "header": { "fa": "کمترین امتیاز", "en": "Lowest rating" }, "width": 120, "type": "number" }
+              ]
             },
             {
               "id": "rows",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "rows",
-                "title": { "fa": "ردیف‌ها", "en": "Rows" },
-                "url": "/d/services.pantry-checklist-line?f.checklist={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "item_label", "header": { "fa": "مورد خدمت", "en": "Service item" }, "width": 220 },
-                  { "key": "frequency_label", "header": { "fa": "تناوب", "en": "Frequency" }, "width": 110 },
-                  { "key": "rating", "header": { "fa": "امتیاز", "en": "Rating" }, "width": 90, "type": "number" },
-                  { "key": "remarks", "header": { "fa": "ملاحظات", "en": "Remarks" }, "width": 220 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 180,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "edit", "url": "/services/pantry-checklist-line/{id}/edit", "method": "get" },
-                      {
-                        "key": "delete",
-                        "url": "/a/services.pantry-checklist-line.delete",
-                        "method": "post",
-                        "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" }
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/services.pantry-checklist-line?f.checklist={{params.id|url}}",
+              "title": { "fa": "ردیف‌ها", "en": "Rows" },
+              "columns": [
+                { "key": "item_label", "header": { "fa": "مورد خدمت", "en": "Service item" }, "width": 220 },
+                { "key": "frequency_label", "header": { "fa": "تناوب", "en": "Frequency" }, "width": 110 },
+                { "key": "rating", "header": { "fa": "امتیاز", "en": "Rating" }, "width": 90, "type": "number" },
+                { "key": "remarks", "width": 220 }
+              ],
+              "buttons": [
+                { "key": "edit", "url": "/services/pantry-checklist-line/{id}/edit" },
+                { "key": "delete", "url": "/a/services.pantry-checklist-line.delete", "confirm": { "fa": "این ردیف حذف شود؟", "en": "Delete this row?" } }
+              ],
+              "buttonsWidth": 180
             }
           ]
         }

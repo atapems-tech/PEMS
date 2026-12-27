@@ -23,12 +23,11 @@
     "fields": [
       { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "required": true },
       { "slug": "suggested-class", "type": "lookup", "title": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "target": "assets.equipment-class", "required": true },
-      { "slug": "confidence", "type": "text", "maxLength": 20, "required": true },
-      { "slug": "source", "type": "text", "maxLength": 20, "required": true },
-      { "slug": "reason", "type": "text", "maxLength": 1000, "required": true },
+      { "slug": "confidence", "maxLength": 20, "required": true },
+      { "slug": "source", "maxLength": 20, "required": true },
+      { "slug": "reason", "maxLength": 1000, "required": true },
       {
         "slug": "status",
-        "type": "text",
         "choices": [
           { "slug": "pending", "value": "PENDING", "title": { "fa": "در انتظار", "en": "Pending" } },
           { "slug": "accepted", "value": "ACCEPTED", "title": { "fa": "پذیرفته‌شده", "en": "Accepted" } },
@@ -37,9 +36,9 @@
         "maxLength": 20,
         "required": true
       },
-      { "slug": "reviewed-by", "type": "text", "maxLength": 200 },
+      { "slug": "reviewed-by", "maxLength": 200 },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed", "fa": "بازبینی" } },
-      { "slug": "review-comment", "type": "text", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "maxLength": 1000 }
+      { "slug": "review-comment", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "maxLength": 1000 }
     ],
     "access": { "everyone": ["read", "create", "edit"], "derivedOff": ["create", "edit", "delete", "export", "toggle", "transition", "read"] },
     "list": {
@@ -51,8 +50,8 @@
           { "key": "suggestedEquipmentClassName", "width": 200 },
           "confidence",
           "source",
-          { "key": "reason", "width": 280, "header": null },
-          { "key": "status", "header": null }
+          { "key": "reason", "width": 280 },
+          { "key": "status" }
         ],
         "width": 100,
         "buttons": [
@@ -107,13 +106,13 @@
           { "key": "suggestedClass", "header": { "en": "Suggested class", "fa": "کلاس پیشنهادی" }, "width": 180 },
           { "key": "confidence", "width": 100 },
           { "key": "source", "width": 110 },
-          { "key": "reason", "width": 260, "header": null },
-          { "key": "status", "width": 100, "header": null },
-          { "key": "reviewedBy", "header": { "en": "Reviewed by", "fa": "بازبین" }, "width": 120 },
+          { "key": "reason", "width": 260 },
+          { "key": "status", "width": 100 },
+          { "key": "reviewedBy", "width": 120 },
           { "key": "reviewedAt", "header": { "en": "Reviewed", "fa": "بازبینی" }, "width": 110, "type": "date" },
           { "key": "createdDate", "header": { "en": "Created", "fa": "ایجاد" }, "width": 110, "type": "date" }
         ],
-        "args": { "id": "queue", "url": "/d/classification-review-queue", "idField": "id" }
+        "args": { "id": "queue", "url": "/d/classification-review-queue" }
       }
     },
     "detail": {
@@ -124,19 +123,15 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "classification-filters",
-                "resetUrl": "/p/classification-review-queue",
-                "fields": [{ "name": "status", "kind": "select", "value": "{{params.status}}" }]
-              },
-              "bindings": { "filterOptions": [{ "field": "status", "source": "/d/assets.classification-suggestion.status.options", "valueField": "value" }] }
+              "filters": [{ "name": "status", "kind": "select", "source": "/d/assets.classification-suggestion.status.options" }],
+              "inputId": "classification-filters",
+              "resetUrl": "/p/classification-review-queue"
             },
             {
               "id": "links",
               "blocks": [
-                { "type": "link", "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
-                { "type": "link", "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
+                { "href": "/p/classification-dashboard", "text": { "en": "Dashboard", "fa": "داشبورد" } },
+                { "href": "/p/classification-coverage", "text": { "en": "Maintenance intelligence coverage", "fa": "پوشش هوشمندی نگهداری" } }
               ]
             },
             { "id": "queue", "component": "def:classification-review-queue-queue", "inputs": { "asked": "?f.status={{params.status|url}}" } }
@@ -144,10 +139,10 @@
         },
         "reads": {
           "classification-review-queue": {
-            "permission": "MaintenanceMasterData.View",
             "fields": ["id", "equipment", "suggested-class", "confidence", "source", "reason", "status", "reviewed-by", "reviewed-at", "created-at"],
-            "where": { "status": { "byParam": "status", "missing": "PENDING", "map": { "PENDING": "PENDING", "ACCEPTED": "ACCEPTED", "REJECTED": "REJECTED" } } },
             "sort": ["-created-at"],
+            "permission": "MaintenanceMasterData.View",
+            "where": { "status": { "byParam": "status", "missing": "PENDING", "map": { "PENDING": "PENDING", "ACCEPTED": "ACCEPTED", "REJECTED": "REJECTED" } } },
             "lookups": {
               "tagNumber": "equipment.tag-number",
               "equipmentName": "equipment.name",
@@ -190,14 +185,12 @@
       "classification-pending-count": {
         "title": { "en": "Pending suggestions", "fa": "پیشنهادهای در انتظار" },
         "permission": "MaintenanceMasterData.View",
-        "provider": "record-aggregate",
         "where": { "status": "PENDING" },
         "measures": [{ "name": "pending", "fn": "count" }]
       },
       "classification-pending-by-confidence": {
         "title": { "en": "Pending suggestions by confidence", "fa": "پیشنهادهای در انتظار به تفکیک اطمینان" },
         "permission": "MaintenanceMasterData.View",
-        "provider": "record-aggregate",
         "groupBy": ["confidence"],
         "where": { "status": "PENDING" },
         "measures": [{ "name": "count", "fn": "count" }]

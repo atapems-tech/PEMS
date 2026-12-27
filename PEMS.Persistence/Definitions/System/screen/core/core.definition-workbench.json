@@ -6,7 +6,7 @@
   "title": { "en": "Definition workbench", "fa": "میز کار تعریف‌ها" },
   "description": { "en": "Every definition of the store: create, edit as a draft, validate, publish", "fa": "همه تعریف‌ها" },
   "payload": {
-    "screen": { "module": "core", "slug": "definition-workbench", "origin": { "kind": "page", "key": "definition-workbench" } },
+    "screen": { "module": "core", "slug": "definition-workbench" },
     "menu": { "in": "definition-studio", "order": 20, "key": "definition-studio.workbench", "icon": "bi-tools" },
     "pages": {
       "definition-workbench": {
@@ -35,10 +35,10 @@
         "width": 100,
         "columns": [
           { "key": "key", "width": 240 },
-          { "key": "kind", "width": 130, "header": { "en": "Kind", "fa": "نوع" } },
+          { "key": "kind", "width": 130 },
           { "key": "appKey", "width": 90, "header": { "en": "App", "fa": "برنامه" } },
           { "key": "title", "width": 220 },
-          { "key": "origin", "header": { "en": "Origin", "fa": "منشأ" } },
+          "origin",
           { "key": "publishedVersion", "header": { "en": "Published", "fa": "منتشرشده" }, "type": "number" },
           { "key": "hasDraft", "width": 90, "header": { "en": "Draft", "fa": "پیش‌نویس" }, "type": "bool" },
           { "key": "isCustomized", "header": { "en": "Customised", "fa": "سفارشی" }, "type": "bool" }

@@ -9,11 +9,7 @@
     "fa": "پروژه‌ی بهبود: چرخه‌ی وضعیت productivity.project. برگردانده از گردش‌کار productivity-project (SCRUM-1307)؛ legacy مرحله‌ها و پایان‌های آن را برای جابه‌جایی نگاشت می‌کند."
   },
   "payload": {
-    "flow": {
-      "slug": "project",
-      "model": "project",
-      "origin": { "kind": "workflow", "key": "productivity.project", "props": ["slug", "model", "statuses", "transitions", "legacy"] }
-    },
+    "flow": { "slug": "project", "model": "project" },
     "statuses": [
       { "slug": "charter-review", "title": { "en": "Charter review", "fa": "بررسی منشور" }, "initial": true },
       { "slug": "running", "title": { "en": "In progress", "fa": "در حال اجرا" } },

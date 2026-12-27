@@ -6,11 +6,7 @@
   "title": { "fa": "تصویب برنامه‌ی واحد", "en": "Unit programme approval" },
   "description": { "fa": "گردش کار ماژول مدیریت استراتژیک", "en": "Workflow of the strategic management module" },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "unit-strategy",
-      "origin": { "kind": "workflow", "key": "corp-strategy.unit-strategy", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "unit-strategy" },
     "statuses": [
       { "slug": "unit-manager-approval", "title": { "fa": "تأیید مدیر واحد", "en": "Unit manager approval" }, "initial": true },
       { "slug": "alignment-check", "title": { "fa": "بررسی هم‌راستایی", "en": "Alignment check" } },

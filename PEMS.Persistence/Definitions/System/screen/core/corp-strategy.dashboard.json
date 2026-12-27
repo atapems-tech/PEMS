@@ -6,29 +6,25 @@
   "title": { "fa": "داشبورد پایش استراتژی", "en": "Strategy monitoring dashboard" },
   "description": { "fa": "شمارش‌ها، تحقق شاخص‌ها، سهم وزن اهداف و ماتریس اعلام ریسک", "en": "Counts, indicator achievement, objective weight shares and the risk notice matrix" },
   "payload": {
-    "screen": { "module": "corp-strategy", "slug": "dashboard", "origin": { "kind": "page", "key": "corp-strategy-dashboard" } },
+    "screen": { "module": "corp-strategy", "slug": "dashboard" },
     "menu": { "in": "corp-strategy", "order": 51, "key": "corp-strategy-dashboard-link", "title": { "en": "Monitoring dashboard", "fa": "داشبورد پایش" } },
     "pages": {
       "corp-strategy-dashboard": {
         "parts": {
           "kpis": [
             {
-              "id": "objectives",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اهداف راهبردی", "en": "Strategic objectives" }, "icon": "bi-bullseye" },
-              "bindings": { "record": { "source": "/d/corp-strategy-total-objectives", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-total-objectives",
+              "tiles": [{ "id": "objectives", "value": "value", "label": { "fa": "اهداف راهبردی", "en": "Strategic objectives" }, "icon": "bi-bullseye" }]
             },
             {
-              "id": "corrective",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اقدامات اصلاحی", "en": "Corrective actions" }, "icon": "bi-tools" },
-              "bindings": { "record": { "source": "/d/corp-strategy-total-corrective-actions", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-total-corrective-actions",
+              "tiles": [{ "id": "corrective", "value": "value", "label": { "fa": "اقدامات اصلاحی", "en": "Corrective actions" }, "icon": "bi-tools" }]
             },
             {
-              "id": "mandatory",
-              "component": "kpi-tile",
-              "inputs": { "label": { "fa": "اعلام‌های الزامی به ریسک", "en": "Mandatory risk notices" }, "icon": "bi-exclamation-triangle" },
-              "bindings": { "record": { "source": "/d/corp-strategy-total-mandatory-notices", "first": true, "map": { "value": "value" } } }
+              "source": "/d/corp-strategy-total-mandatory-notices",
+              "tiles": [
+                { "id": "mandatory", "value": "value", "label": { "fa": "اعلام‌های الزامی به ریسک", "en": "Mandatory risk notices" }, "icon": "bi-exclamation-triangle" }
+              ]
             }
           ],
           "main": [
@@ -39,7 +35,6 @@
                 "url": "/d/corp-strategy-achievement-by-indicator",
                 "labelField": "indicatorCode",
                 "series": [{ "field": "achievement", "name": { "fa": "میانگین تحقق (درصد)", "en": "Average achievement (%)" } }],
-                "kind": "bar",
                 "ariaLabel": { "fa": "میانگین درصد تحقق هر شاخص", "en": "Average achievement of each indicator" },
                 "emptyText": { "fa": "هنوز داده‌ای نیست", "en": "No data yet" },
                 "sort": "indicatorCode"

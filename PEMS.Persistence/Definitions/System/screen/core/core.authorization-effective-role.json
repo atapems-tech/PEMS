@@ -6,7 +6,7 @@
   "title": { "en": "Effective permissions of a role", "fa": "مجوزهای مؤثر یک نقش" },
   "description": { "en": "Effective permissions of a role (page definition)", "fa": "مجوزهای مؤثر یک نقش (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "authorization-effective-role", "origin": { "kind": "page", "key": "authorization-effective-role" } },
+    "screen": { "module": "core", "slug": "authorization-effective-role" },
     "pages": {
       "authorization-effective-role": {
         "parts": {
@@ -18,7 +18,6 @@
                 "id": "authorization-effective-role-intro",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "See what a Role can do, read live from the authorization engine.",
                       "fa": "ببینید یک نقش چه کارهایی می‌تواند انجام دهد - مستقیماً از موتور مجوزدهی."
@@ -29,21 +28,17 @@
                     "tone": "info",
                     "text": { "en": "SystemAdmin bypasses this matrix by design.", "fa": "SystemAdmin طبق طراحی از این ماتریس عبور می‌کند." }
                   },
-                  { "type": "link", "href": "/p/authorization-effective-role", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
-                  { "type": "link", "href": "/p/authorization-effective-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+                  { "href": "/p/authorization-effective-role", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+                  { "href": "/p/authorization-effective-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
                 ]
               }
             },
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "effective-role-filters",
-                "resetUrl": "/p/authorization-effective-role",
-                "fields": [{ "name": "roleName", "kind": "select", "value": "{{params.roleName}}" }]
-              },
-              "bindings": { "filterOptions": [{ "field": "roleName", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }] },
-              "settings": { "variant": "minimal" }
+              "filters": [{ "name": "roleName", "kind": "select", "source": "/d/navigation-visibility-roles", "valueField": "name", "labelField": "displayName" }],
+              "inputId": "effective-role-filters",
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/authorization-effective-role"
             },
             {
               "id": "list",

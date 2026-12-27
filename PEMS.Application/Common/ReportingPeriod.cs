@@ -8,26 +8,10 @@ public enum PeriodType
     CustomRange
 }
 
-/// <summary>
-/// طبق «PEMS Operations Phase 2A — Foundational Hardening» بخش ۱۹-۲۰: یک نقطه‌ی مشترک برای
-/// محاسبه‌ی بازه‌ی گزارش‌گیری - به‌جای این‌که هر گزارش/Controller محاسبه‌ی هفته/ماه خودش را
-/// جدا بنویسد (که طبق ممیزی، دقیقاً همون چیزی است که قبلاً هیچ‌جای PEMS وجود نداشت).
-///
-/// عمداً هیچ منطق تقویم جلالی/فارسی این‌جا نیست - طبق ممیزی، هیچ تبدیل جلالی واقعی در کدِ برنامه
-/// وجود ندارد و این کلاس قرار نیست حدسی آن را اضافه کند؛ اگر روزی لازم شد، لایه‌ی نمایش/UI باید
-/// آن را اضافه کند، نه این هسته‌ی محاسباتی (طبق دستور صریح «Do not store Jalali date strings as
-/// authoritative»).
-///
-/// عمداً «روز عملیاتی» (ساعت شروع غیر از نیمه‌شب) پیاده‌سازی نشده - طبق ممیزی هیچ تعریف
-/// کسب‌وکاری تاییدشده‌ای برای آن پیدا نشد؛ Day/Week/Month همه روی «روز تقویمی ساده» (۰۰:۰۰ تا
-/// ۲۳:۵۹:۵۹.۹۹۹ به وقت سرور، بدون UTC/Timezone - هم‌خوان با DateTime.Now در کل پروژه) کار
-/// می‌کنند. این محدودیت آگاهانه است، نه فراموشی - طبق بند ۱۷ سند فاز مستند شده.
-///
-/// عمداً هیچ مقدار پیش‌فرضی برای WeekStartDay وجود ندارد (پارامتر اجباری برای PeriodType.Week) -
-/// طبق دستور صریح «It must not silently assume a business calendar rule that has not been
-/// approved»: حدس زدن شنبه (پیش‌فرض منطقه‌ای رایج) به‌عنوان مقدار پیش‌فرض دقیقاً همون حدسِ
-/// ممنوع می‌بود؛ هر مصرف‌کننده‌ی آینده باید آگاهانه این تصمیم را در محل فراخوانی خودش بدهد.
-/// </summary>
+/// <summary>The one place that computes a reporting period, so no report computes its own week or month.
+/// Left out on purpose: the Jalali calendar (it belongs to the display; no Jalali date text is stored as the truth) and an "operational day" that starts at another hour (no approved business rule).
+/// Day, week and month are plain calendar days of the server's time (00:00 to 23:59:59.999, as DateTime.Now everywhere else).
+/// The start of the week has no default: the caller decides it, a guessed Saturday would be a business rule nobody approved.</summary>
 public static class ReportingPeriod
 {
     public readonly record struct Range(DateTime Start, DateTime End);

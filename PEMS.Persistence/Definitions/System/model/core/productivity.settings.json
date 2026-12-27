@@ -32,13 +32,12 @@
           "gapLevel": "gap-level"
         },
         "views": [{ "key": "productivity-settings" }]
-      },
-      "origin": { "kind": "model", "key": "productivity.settings", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 17, "key": "productivity-settings", "title": { "en": "Settings", "fa": "تنظیمات" } },
     "fields": [
-      { "slug": "title", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "title-fa", "type": "text", "title": { "en": "Persian title", "fa": "عنوان فارسی" }, "maxLength": 100 },
+      { "slug": "title", "maxLength": 100, "required": true },
+      { "slug": "title-fa", "title": { "en": "Persian title", "fa": "عنوان فارسی" }, "maxLength": 100 },
       {
         "slug": "points-c1",
         "type": "number",
@@ -96,41 +95,37 @@
         "max": 1000
       },
       {
+        "precision": 6,
         "slug": "success-pct",
         "type": "decimal",
         "title": { "en": "Project success: attainment at least (%)", "fa": "موفقیت پروژه: تحقق دست‌کم (٪)" },
-        "precision": 6,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 100
       },
       {
+        "precision": 6,
         "slug": "factor-confirmed",
         "type": "decimal",
         "title": { "en": "Confidence factor: confirmed by finance", "fa": "ضریب اطمینان: تأییدشده‌ی مالی" },
-        "precision": 6,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 1
       },
       {
+        "precision": 6,
         "slug": "factor-expert",
         "type": "decimal",
         "title": { "en": "Confidence factor: expert estimate", "fa": "ضریب اطمینان: برآورد کارشناسی" },
-        "precision": 6,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 1
       },
       {
+        "precision": 6,
         "slug": "factor-assumed",
         "type": "decimal",
         "title": { "en": "Confidence factor: assumption", "fa": "ضریب اطمینان: فرض" },
-        "precision": 6,
-        "scale": 2,
         "required": true,
         "min": 0,
         "max": 1
@@ -144,7 +139,7 @@
         "max": 3
       },
       { "slug": "gap-level", "type": "number", "title": { "en": "ADKAR gap: score at most", "fa": "شکاف ADKAR: امتیاز حداکثر" }, "required": true, "min": 1, "max": 5 },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "note", "maxLength": 400 }
     ],
     "list": {
       "productivity.settings.list": {

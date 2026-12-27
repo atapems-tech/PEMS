@@ -12,12 +12,10 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1034: <c>"tree": { "parent": "parentId", "label": "title" }</c> reads a hierarchy (a lookup of the type to itself) in tree order: children after their parent, siblings in the
 /// grid's sort, each row with <c>depth</c> and <c>treeLabel</c> (the label indented by its depth); a row whose parent is filtered out stands at the top level. At most <see cref="MaxTreeRows"/> rows.
 /// </summary>
-public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
+public sealed class RecordGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("record"), IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
     public Task<bool> MayAsync(GridDataRequest request, CancellationToken ct) => RecordFieldGrants.MayReadAsync(scopes, request.Parameters, request.Roles, ct);   // SCRUM-1283, SCRUM-1398
 
-    public string Key => "record";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     public const int MaxTreeRows = 2000;
 
     /// <summary>
@@ -59,9 +57,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
         return result;
     }
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
         var fields = EntityJson.Names(parameters?["fields"]);
         if (fields.Count == 0) errors.Required("/fields", "A grid needs the list of fields it exposes.");
@@ -117,9 +114,8 @@ public sealed class RecordGridProvider(IServiceScopeFactory scopes) : IGridDataP
             if (!IsField((nodes as JsonObject)?["parent"])) errors.NotExposed("/nodes/parent", "nodes names its parent lookup (parent), one of the fields.");
             else if (nodes["label"] is { } label && !IsField(label, orId: true))
                 errors.NotExposed("/nodes/label", "The label of the nodes is one of the fields or id.");
-            if (parameters["tree"] is not null) errors.Add(new("/nodes", "overlap", "Def_Err_Overlap", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both."));
+            if (parameters["tree"] is not null) errors.Overlap("/nodes", "A source reads the whole tree in order (tree) or one level at a time (nodes), not both.");
         }
-        return errors;
     }
 
     /// <summary>The <c>name</c> of each entry of a list of columns (<c>lookups</c>, <c>labels</c>).</summary>

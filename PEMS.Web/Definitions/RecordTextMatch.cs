@@ -187,19 +187,16 @@ public sealed class TextRowMatcher
 }
 
 /// <summary>The rows of a model that a typed text names (see the head of the file).</summary>
-public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-text-match"), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const int MaxRows = 20000;
     public const string DefaultLabel = "{code} - {name}";
-    public string Key => "record-text-match";
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:record-text-match");
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         RecordFields.CheckKey(parameters, errors);
-        if (parameters is null) return errors;
+        if (parameters is null) return;
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record-text-match");
         errors.ExpectWhere(parameters["where"], "/where");
         foreach (var k in new[] { "code", "name" })
@@ -211,7 +208,6 @@ public sealed class RecordTextMatchProvider(IServiceScopeFactory scopes) : IGrid
         if (parameters["label"] is { } label && EntityJson.Str(label) is not { Length: > 0 and <= 100 })
             errors.WrongType("/label", "label is a template over {code} and {name}.");
         errors.ExpectRange(parameters["max"], 1, 50, "/max", "max is a whole number from 1 to 50.");
-        return errors;
     }
 
     /// <summary>The rows of a match: the one row as "resolved", else every candidate; the label is the template with {code} and {name} filled.</summary>

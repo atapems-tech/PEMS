@@ -29,7 +29,7 @@ namespace PEMS.Web.Definitions;
 // permission of the case (when the source names none), so who may do the action is told by the checks without the right to list the records.
 // "list" names another record-checks source whose record, facts, cases and checks this one uses. "summary": { "check": "{name}: {detail}", "line": "{case}: {details}", "join": "; ", "lines": "\n" } answers one row
 // instead: id (the record), passed, failed (how many) and text (one line per case with failing checks; a check with "advisory": true never fails the record).
-public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDataProvider, IAccessGate<GridDataRequest>
+public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "record-checks";
     public const int MaxParts = 30;
@@ -40,10 +40,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : IGridDat
 
     private static readonly AsyncLocal<int> Depth = new();   // a fact may read a source that reads checks again; a list that reads itself ends here
 
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    public override IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
     {
         var errors = new List<DefinitionFieldError>();
         void Wrong(string at, string message, string code = "wrong-type") => errors.Add(new(at, code, "Def_Err_Type", message));

@@ -3,27 +3,10 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Security;
 
-/// <summary>
-/// طبق «PEMS Phase 6B Closure Validation»: پیش از این، هیچ راه قانونی برای بازیابی دسترسی
-/// کاربر admin روی این PEMSDB اشتراکی توسعه وجود نداشت - IdentitySeeder فقط "اگر هیچ کاربری
-/// نباشد" اجرا می‌شود (بند ۳)، و بازنشانی رمز موجود (Admin/UsersController.ResetPasswordAsync)
-/// خودش نیاز به ورود قبلی به‌عنوان ادمین دارد (چرخه‌ی بسته). این کلاس دقیقاً همان "کوچک‌ترین
-/// مکانیزم امن Development-only" است که سند درخواست کرده - نه یک راه دور زدن Authorization:
-/// کاربر باز هم باید از فرم Login معمولی با رمز واقعی وارد شود.
-///
-/// دروازه‌های ایمنی (هر پنج مورد باید همزمان برقرار باشند):
-///   ۱) فقط IHostEnvironment.IsDevelopment() - در Production/UAT هرگز فراخوانی محتوا اجرا نمی‌شود.
-///   ۲) فقط با تنظیم صریح متغیر محیطی PEMS_DEV_RESET_ADMIN_PASSWORD=true - در حالت عادی حتی در
-///      Development هم خاموش است (یک اجرای تصادفی dotnet run رمز کسی را عوض نمی‌کند).
-///   ۳) هیچ رمز جدیدی اختراع نمی‌شود - همان seed.Password مستندشده‌ی
-///      موجود (که از روز اول در همین ریپازیتوری هست) دوباره اعمال می‌شود؛ هیچ اعتبار جدیدی به
-///      کد اضافه نشد.
-///   ۴) MustChangePassword=true (هم‌الگوی خودِ Seeder) - رمز پیش‌فرض باید بلافاصله بعد از ورود
-///      تغییر کند.
-///   ۵) هر اجرا با ILogger (سطح Warning) ثبت می‌شود - قابل‌ردیابی، نه مخفی.
-/// هیچ Authorization/[Authorize] ای تغییر نکرد؛ این صرفاً «فراموشی رمز» را در محیط توسعه حل
-/// می‌کند، دقیقاً همان کاری که در محیط واقعی یک Admin دیگر با ResetPasswordAsync انجام می‌دهد.
-/// </summary>
+/// <summary>Gives access back to the admin user of a shared development database, where IdentitySeeder no longer runs and the normal reset needs an administrator who is already signed in.
+/// It changes no authorization: the user still signs in with a password. All of these must hold:
+/// 1) only in Development; 2) only with PEMS_DEV_RESET_ADMIN_PASSWORD=true, so an ordinary run changes nothing; 3) the password is the seed password that is documented already, no new one;
+/// 4) MustChangePassword is set; 5) every run is logged as a warning.</summary>
 public static class DevAdminPasswordReset
 {
     public const string EnableEnvironmentVariable = "PEMS_DEV_RESET_ADMIN_PASSWORD";

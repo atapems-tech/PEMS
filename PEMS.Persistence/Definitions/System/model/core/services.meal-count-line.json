@@ -24,12 +24,11 @@
           "mealsTotal": "meals-total"
         },
         "views": [{ "key": "services-meal-count-line" }]
-      },
-      "origin": { "kind": "model", "key": "services.meal-count-line", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "count", "type": "lookup", "title": { "fa": "آمار روزانه", "en": "Daily meal count" }, "required": true, "target": "services.meal-count" },
-      { "slug": "unit", "type": "text", "maxLength": 100, "required": true },
+      { "slug": "unit", "maxLength": 100, "required": true },
       { "slug": "headcount", "type": "number", "title": { "fa": "تعداد نفرات", "en": "Headcount" }, "min": 0 },
       { "slug": "site-breakfast", "type": "number", "title": { "fa": "صبحانه‌ی سایت", "en": "Site breakfast" }, "default": 0, "min": 0 },
       { "slug": "site-lunch", "type": "number", "title": { "fa": "ناهار سایت", "en": "Site lunch" }, "default": 0, "min": 0 },
@@ -44,7 +43,7 @@
         "title": { "fa": "جمع وعده‌ها", "en": "Meals in total" },
         "formula": "coalesce(values['site-breakfast'], 0) + coalesce(values['site-lunch'], 0) + coalesce(values['site-dinner'], 0) + coalesce(values['site-night'], 0) + coalesce(values['acc-breakfast'], 0) + coalesce(values['acc-lunch'], 0) + coalesce(values['acc-dinner'], 0)"
       },
-      { "slug": "note", "type": "text", "maxLength": 400 }
+      { "slug": "note", "maxLength": 400 }
     ],
     "form": {
       "services.meal-count-line.form": {
@@ -79,7 +78,6 @@
         "title": { "fa": "جمع آمار روزانه‌ی غذا", "en": "Daily meal count totals" },
         "description": null,
         "permission": "services.meal-count-line.read",
-        "provider": "record-aggregate",
         "groupBy": "count",
         "measures": [
           { "name": "units", "fn": "count" },
@@ -98,7 +96,6 @@
         "title": { "fa": "وعده‌ها به تفکیک واحد", "en": "Meals by unit" },
         "description": null,
         "permission": "services.meal-count-line.read",
-        "provider": "record-aggregate",
         "groupBy": "unit",
         "measures": [{ "name": "days", "fn": "count" }, { "name": "mealsTotal", "fn": "sum", "field": "meals-total" }]
       }

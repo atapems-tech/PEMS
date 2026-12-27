@@ -1,6 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 /// <summary>
 /// خروجی AI Classification روی یک فایل در AI Intake Queue، طبق سند AI Engineering Intelligence
@@ -10,7 +8,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class AIDocumentClassification
 {
-    [Key]
     public int AIDocumentClassificationId { get; set; }
 
     public int AttachmentId { get; set; }

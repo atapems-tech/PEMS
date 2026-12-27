@@ -732,7 +732,16 @@
       "list": { "type": "string", "description": { "en": "The list of this entry (columns, buttons, rows) stands here, shown with this component: def:entity-list or data-grid.", "fa": "فهرست همین بخش (ستون‌ها، دکمه‌ها، ردیف‌ها) اینجا می‌آید و با این مؤلفه نشان داده می‌شود: def:entity-list یا data-grid." } },
       "blocks": { "type": "array", "description": { "en": "The headings, texts and links of a part that names no component.", "fa": "عنوان‌ها، متن‌ها و پیوندهای بخشی که مؤلفه‌ای نام نمی‌برد." } },
       "tiles": { "type": "array", "items": { "$ref": "#/inputs/model.part.tile" }, "description": { "en": "The figures of a part that names no component, all read from the first row of its source.", "fa": "عددهای بخشی که مؤلفه‌ای نام نمی‌برد؛ همه از ردیف نخست source خوانده می‌شوند." } },
-      "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." } }
+      "source": { "type": "string", "description": { "en": "The address of the row the tiles show.", "fa": "نشانی ردیفی که کاشی‌ها نشان می‌دهند." } },
+      "inputId": { "type": "string", "description": { "en": "The id the component is given, when it is not the id of the part.", "fa": "شناسه‌ای که به اجزا داده می‌شود، وقتی با شناسه بخش یکی نیست." } },
+      "table": { "type": "string", "description": { "en": "The part is a table of the rows of this address, such as /d/order-lines; any other property is an input of it.", "fa": "این بخش جدولی از ردیف‌های این نشانی است، مانند /d/order-lines؛ هر ویژگی دیگر ورودی آن است." } },
+      "grid": { "type": "string", "description": { "en": "The part is a compact grid of the rows of this address; any other property is an input of it.", "fa": "این بخش شبکه‌ای فشرده از ردیف‌های این نشانی است؛ هر ویژگی دیگر ورودی آن است." } },
+      "record": { "type": "string", "description": { "en": "The part shows the row of this address that the page is opened for (id); any other property is an input of it.", "fa": "این بخش ردیفی از این نشانی را نشان می‌دهد که صفحه برای آن باز شده است (id)؛ هر ویژگی دیگر ورودی آن است." } },
+      "columns": { "type": "array", "description": { "en": "The columns of a table or grid: a field name, or an object with what differs.", "fa": "ستون‌های جدول یا شبکه: نام یک فیلد، یا شیئی با آنچه فرق دارد." } },
+      "fields": { "type": "array", "description": { "en": "The fields of a record: a field name, or an object with what differs.", "fa": "فیلدهای رکورد: نام یک فیلد، یا شیئی با آنچه فرق دارد." } },
+      "buttons": { "type": "array", "description": { "en": "The buttons of a row of a table or grid: key, url, label. One without a method runs an action (/a/) or opens anything else.", "fa": "دکمه‌های هر ردیف جدول یا شبکه: key، url و label. دکمه بدون method کنشی را اجرا می‌کند (‎/a/) یا هر نشانی دیگری را باز می‌کند." } },
+      "filters": { "type": "array", "items": { "type": "object" }, "description": { "en": "The part is the filters of the page: its fields (name, label, kind). The value of a field is the page's value of the same name; source is the address of its choices, with valueField (value), labelField and searched.", "fa": "این بخش فیلترهای صفحه است: فیلدها (name، label، kind). مقدار هر فیلد همان مقدار هم‌نام در صفحه است؛ source نشانی گزینه‌هاست، با valueField (value)، labelField و searched." } },
+      "buttonsWidth": { "type": "integer", "description": { "en": "The width of the column of the buttons; 260 when left out.", "fa": "پهنای ستون دکمه‌ها؛ بدون آن ۲۶۰." } }
     } },
     "model.part.tile": { "type": "object", "include": [ "page.instance" ], "description": { "en": "One figure; any other property is an input of the tile (label, icon, href).", "fa": "یک عدد؛ هر ویژگی دیگر ورودی کاشی است (label، icon، href)." }, "properties": {
       "value": { "type": "string", "description": { "en": "The field of the row it shows.", "fa": "فیلدی از ردیف که نشان می‌دهد." } }
@@ -901,14 +910,14 @@
     } },
     "model.field": { "type": "object", "description": { "en": "The inputs of model.field.", "fa": "ورودی‌های model.field." }, "properties": {
       "slug": { "type": "string", "description": { "en": "The field's slug (a model of the new shape).", "fa": "نامک فیلد (مدل با شکل جدید)." } },
-      "type": { "type": "string", "description": { "en": "The value type: text, number, date, bool, choice, lookup and the others the model engine knows.", "fa": "نوع مقدار: text، number، date، bool، choice، lookup و انواع دیگری که موتور مدل می‌شناسد." } },
+      "type": { "type": "string", "description": { "en": "The value type: text (when left out), number, date, bool, choice, lookup and the others the model engine knows.", "fa": "نوع مقدار: text (اگر نوشته نشود)، number، date، bool، choice، lookup و انواع دیگری که موتور مدل می‌شناسد." } },
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
       "shortTitle": { "description": { "en": "The header of the field's list column, in fa and en.", "fa": "سرستون فیلد در فهرست، به فارسی و انگلیسی." } },
       "help": { "$ref": "#/definitions/texts", "description": { "en": "The help text of the field, in fa and en.", "fa": "متن راهنمای فیلد، به فارسی و انگلیسی." } },
       "maxLength": { "type": "integer", "description": { "en": "The longest text, in characters.", "fa": "بیشترین طول متن به نویسه." } },
       "multiline": { "type": "boolean", "description": { "en": "A text of several lines.", "fa": "متن چندخطی." } },
-      "precision": { "type": "integer", "description": { "en": "The number of digits of a decimal.", "fa": "تعداد رقم‌های عدد اعشاری." } },
-      "scale": { "type": "integer", "description": { "en": "The digits after the decimal point.", "fa": "رقم‌های پس از ممیز." } },
+      "precision": { "type": "integer", "description": { "en": "The number of digits of a decimal; 18 when left out.", "fa": "تعداد رقم‌های عدد اعشاری؛ اگر نوشته نشود ۱۸." } },
+      "scale": { "type": "integer", "description": { "en": "The digits after the decimal point; 2 when left out.", "fa": "رقم‌های پس از ممیز؛ اگر نوشته نشود ۲." } },
       "required": { "type": "boolean", "description": { "en": "Whether a value is required, or the list of required names.", "fa": "اینکه مقدار الزامی است، یا فهرست نام‌های الزامی." } },
       "default": { "description": { "en": "The value used when none is given.", "fa": "مقداری که هنگام نبودن مقدار به‌کار می‌رود." } },
       "choices": { "type": "array", "items": { "$ref": "#/inputs/model.field.choice" }, "description": { "en": "The choices forms and filters offer (m.x.f.options): a choice field takes no other value, a text or number field does.", "fa": "گزینه‌هایی که فرم‌ها و فیلترها نشان می‌دهند (m.x.f.options): فیلد انتخابی مقدار دیگری نمی‌پذیرد، فیلد متنی یا عددی می‌پذیرد." } },
@@ -1155,6 +1164,7 @@
     "permission-set.grant": { "type": "object", "description": { "en": "The inputs of permission-set.grant.", "fa": "ورودی‌های permission-set.grant." }, "properties": {
       "permission": { "of": "permissions", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } },
       "roles": { "description": { "en": "The roles: declared, or allowed for this part.", "fa": "نقش‌ها: اعلام‌شده، یا مجاز برای این بخش." } },
+      "permissions": { "type": "array", "items": { "type": "string" }, "description": { "en": "Several permissions the same roles get, in place of permission.", "fa": "چند مجوز که همین نقش‌ها می‌گیرند، به جای permission." } },
       "keepActive": { "description": { "en": "Keeps a grant that an administrator turned on.", "fa": "اعطایی را که مدیر روشن کرده نگه می‌دارد." } }
     } },
     "permission-set.matrix": { "type": "object", "description": { "en": "The inputs of permission-set.matrix.", "fa": "ورودی‌های permission-set.matrix." }, "properties": {

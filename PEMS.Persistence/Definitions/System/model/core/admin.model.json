@@ -6,12 +6,12 @@
   "title": { "fa": "مدل‌ها", "en": "Models" },
   "description": { "fa": "یک ردیف برای هر مدل؛ جدول آن همیشه [ماژول].[مدل] است.", "en": "One row per model; its table is always [module].[model]." },
   "payload": {
-    "model": { "module": "admin", "slug": "model", "titleField": "slug", "origin": { "kind": "model", "key": "admin.model", "props": ["titleField", "fields", "indexes"] } },
+    "model": { "module": "admin", "slug": "model", "titleField": "slug" },
     "storage": { "indexes": [{ "fields": ["module", "slug"], "unique": true }] },
     "fields": [
-      { "slug": "slug", "type": "text", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
-      { "slug": "module", "type": "text", "maxLength": 60, "required": true },
-      { "slug": "title", "type": "text", "maxLength": 1000, "required": true },
+      { "slug": "slug", "title": { "fa": "شناسه", "en": "Slug" }, "maxLength": 60, "required": true },
+      { "slug": "module", "maxLength": 60, "required": true },
+      { "slug": "title", "maxLength": 1000, "required": true },
       {
         "slug": "origin",
         "type": "choice",
@@ -19,9 +19,9 @@
         "choices": [{ "slug": "system", "title": { "fa": "سیستم", "en": "System" } }, { "slug": "customer", "title": { "fa": "مشتری", "en": "Customer" } }]
       },
       { "slug": "is-customized", "type": "bool", "title": { "fa": "سفارشی‌شده", "en": "Customized" } },
-      { "slug": "payload", "type": "text", "title": { "fa": "محتوا", "en": "Content" }, "multiline": true, "required": true },
+      { "slug": "payload", "title": { "fa": "محتوا", "en": "Content" }, "multiline": true, "required": true },
       { "slug": "version", "type": "number", "required": true },
-      { "slug": "workflow", "type": "text", "title": { "fa": "گردش‌کار", "en": "Workflow" }, "maxLength": 60 }
+      { "slug": "workflow", "title": { "fa": "گردش‌کار", "en": "Workflow" }, "maxLength": 60 }
     ]
   }
 }

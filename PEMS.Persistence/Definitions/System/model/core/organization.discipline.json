@@ -18,17 +18,11 @@
       }
     },
     "fields": [
-      { "slug": "name", "type": "text", "multiline": true, "required": true },
-      { "slug": "code", "type": "text", "multiline": true, "required": true, "normalize": ["trim", "upper"] },
-      { "slug": "description", "type": "text", "multiline": true },
-      {
-        "slug": "import-aliases",
-        "type": "text",
-        "title": { "en": "Names in imports", "fa": "نام‌ها در ورود اطلاعات" },
-        "multiline": true,
-        "normalize": [{ "list": "," }]
-      },
-      { "slug": "transmittal-code", "type": "text", "title": { "en": "Transmittal code", "fa": "کد ترانسمیتال" }, "multiline": true, "normalize": ["trim", "upper"] }
+      { "slug": "name", "multiline": true, "required": true },
+      { "slug": "code", "multiline": true, "required": true, "normalize": ["trim", "upper"] },
+      { "slug": "description", "multiline": true },
+      { "slug": "import-aliases", "title": { "en": "Names in imports", "fa": "نام‌ها در ورود اطلاعات" }, "multiline": true, "normalize": [{ "list": "," }] },
+      { "slug": "transmittal-code", "title": { "en": "Transmittal code", "fa": "کد ترانسمیتال" }, "multiline": true, "normalize": ["trim", "upper"] }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
@@ -59,9 +53,9 @@
         "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
         "description": { "en": "Disciplines list (page definition)", "fa": "فهرست دیسیپلین‌ها (تعریف صفحه)" },
         "columns": [
-          { "key": "code", "width": 120, "header": null },
-          { "key": "name", "width": 240, "header": null },
-          { "key": "description", "width": 280, "header": null },
+          { "key": "code", "width": 120 },
+          { "key": "name", "width": 240 },
+          { "key": "description", "width": 280 },
           { "key": "importAliases", "header": { "en": "Import aliases", "fa": "نام‌های مستعار ایمپورت" }, "width": 220 },
           { "key": "transmittalCode", "width": 120 },
           { "key": "employeeCount", "header": { "en": "Employees", "fa": "کارکنان" }, "type": "number" },

@@ -14,20 +14,12 @@
       "slug": "criteria",
       "titleField": "title",
       "workflow": "approval",
-      "legacy": { "recordType": "erm-criteria", "columns": { "titleFa": "title-fa", "mediumFrom": "medium-from", "highFrom": "high-from", "approvedOn": "approved-on" } },
-      "origin": { "kind": "model", "key": "erm.criteria", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "erm-criteria", "columns": { "titleFa": "title-fa", "mediumFrom": "medium-from", "highFrom": "high-from", "approvedOn": "approved-on" } }
     },
     "menu": { "in": "erm", "order": 4, "key": "erm-criteria-link" },
     "fields": [
-      {
-        "slug": "title",
-        "type": "text",
-        "title": { "fa": "عنوان نسخه (انگلیسی)", "en": "Version title (English)" },
-        "maxLength": 200,
-        "required": true,
-        "twin": "title-fa"
-      },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان نسخه (فارسی)", "en": "Version title (Persian)" }, "maxLength": 200, "required": true },
+      { "slug": "title", "title": { "fa": "عنوان نسخه (انگلیسی)", "en": "Version title (English)" }, "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "عنوان نسخه (فارسی)", "en": "Version title (Persian)" }, "maxLength": 200, "required": true },
       { "slug": "medium-from", "type": "number", "title": { "fa": "متوسط از عدد اولویت", "en": "Medium from RPN" }, "min": 1, "max": 25, "default": 6 },
       { "slug": "high-from", "type": "number", "title": { "fa": "بالا از عدد اولویت", "en": "High from RPN" }, "min": 1, "max": 25, "default": 10 },
       { "slug": "approved-on", "type": "date", "title": { "fa": "تاریخ تصویب", "en": "Approved on" } },
@@ -39,8 +31,7 @@
     },
     "list": {
       "erm-criteria": {
-        "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", { "key": "status", "header": null }],
-        "width": 140,
+        "columns": [{ "key": "title", "width": 280 }, "mediumFrom", "highFrom", "approvedOn", { "key": "status" }],
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: معیارهای ریسک", "en": "New: Risk criteria" },
         "rows": {

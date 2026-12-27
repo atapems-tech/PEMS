@@ -2,20 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS — Standards-Based Mechanical Equipment Passport &amp; Condition Monitoring» بند ۲۴:
-/// آستانه‌ها هرگز مستقیماً روی خودِ نقطه‌ی پایش (ConditionMonitoringPoint) قرار نمی‌گیرند - یک
-/// پروفایل ارزیابی مجزا و نسخه‌دار لازم است تا (الف) بشود چند پروفایل مختلف بسته به Equipment
-/// Class/شرایط عملیاتی/استاندارد مرجع تعریف کرد، (ب) یک قرائت تاریخی هرگز صرفاً به‌خاطر فعال‌شدن
-/// نسخه‌ی تازه‌ی یک پروفایل، تفسیرش عوض نشود (بند ۲۶ - ConditionReading نسخه‌ی دقیق پروفایلِ
-/// اعمال‌شده را در لحظه‌ی ثبت منجمد می‌کند).
-///
-/// الگوی این Entity عیناً از GasParameterLimit (PEMS.Domain/Entities/GasParameterLimit.cs - یک
-/// جدول محدودیتِ پارامتر-محور، جدا از خودِ قرائت) اقتباس شده، با افزودن دقیقاً همان چیزی که
-/// GasParameterLimit ندارد: پیوند به StandardReference/EquipmentClass و نسخه‌بندی با بازه‌ی
-/// اعتبار. جدول مستقل خودش است - نه اشتراک با GasParameterLimit (آن دامنه‌ی مجزای Permit-to-Work
-/// گاز-تست باقی می‌ماند).
-/// </summary>
+/// <summary>The limits a reading is judged by, in a versioned profile and not on the monitoring point: there may be several by equipment class, operating condition and standard, and a new version
+/// never changes the meaning of an old reading (ConditionReading keeps the version it was judged by). Separate from GasParameterLimit, which belongs to the gas test of the work permits.</summary>
 public class EvaluationProfile : BaseEntity
 {
     public int EvaluationProfileId { get; set; }

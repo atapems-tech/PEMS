@@ -9,7 +9,7 @@
     "fa": "یک مناقصه با فروشندگان، پیشنهادها، شفاف‌سازی‌ها و گام‌های بعدی (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "tender-details", "origin": { "kind": "page", "key": "tender-details" } },
+    "screen": { "module": "core", "slug": "tender-details" },
     "pages": {
       "tender-details": {
         "version": 2,
@@ -18,88 +18,78 @@
           "content": [
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "head",
-                "fields": [
-                  { "key": "tenderNumber", "label": { "en": "Tender No", "fa": "شماره مناقصه" } },
-                  "title",
-                  { "key": "packageNumber", "label": { "en": "Package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}" },
-                  { "key": "status", "type": "badge" },
-                  { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "datetime" },
-                  { "key": "requiresVendorQualification", "label": { "en": "Requires vendor qualification", "fa": "نیازمند احراز صلاحیت فروشنده" }, "type": "bool" },
-                  { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }
+              "record": "/d/tender-head?f.id={{params.id|url}}",
+              "bindings": { "record": { "source": "/d/tender-head?f.id={{params.id|url}}", "first": true } },
+              "fields": [
+                { "key": "tenderNumber", "label": { "en": "Tender No", "fa": "شماره مناقصه" } },
+                "title",
+                { "key": "packageNumber", "label": { "en": "Package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{procurementPackageId}}" },
+                { "key": "status", "type": "badge" },
+                { "key": "responseDeadline", "label": { "en": "Deadline", "fa": "مهلت" }, "type": "datetime" },
+                { "key": "requiresVendorQualification", "label": { "en": "Requires vendor qualification", "fa": "نیازمند احراز صلاحیت فروشنده" }, "type": "bool" },
+                { "key": "awardedTo", "label": { "en": "Awarded to", "fa": "برنده" }, "wide": true }
+              ],
+              "hero": {
+                "titleKey": "tenderNumber",
+                "subtitleKey": "title",
+                "metaTemplate": "{{packageNumber}}",
+                "badges": [{ "key": "status", "tone": "info", "tones": { "Draft": "neutral", "Open": "warning", "Closed": "info", "Awarded": "success", "Cancelled": "danger" } }],
+                "actions": [
+                  {
+                    "label": { "en": "Open for bidding", "fa": "بازکردن" },
+                    "href": "/f/tender-open-for-bidding?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canOpen",
+                    "primary": true
+                  },
+                  {
+                    "label": { "en": "Close bidding", "fa": "بستن" },
+                    "href": "/f/tender-close-bidding?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canClose",
+                    "primary": true
+                  },
+                  { "label": { "en": "Invite a vendor", "fa": "دعوت از فروشنده" }, "href": "/f/tender-invite-vendor?tenderId={{id}}", "modal": true, "when": "canInvite" },
+                  {
+                    "label": { "en": "Send invitations by email", "fa": "ارسال دعوت‌نامه با ایمیل" },
+                    "href": "/f/tender-send-invitations?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canSendInvitations"
+                  },
+                  { "label": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" }, "href": "/f/tender-submit-bid?tenderId={{id}}", "modal": true, "when": "canBid" },
+                  { "label": { "en": "Raise a clarification", "fa": "طرح شفاف‌سازی" }, "href": "/f/tender-raise-clarification?tenderId={{id}}", "modal": true },
+                  {
+                    "label": { "en": "Create contract draft", "fa": "ایجاد پیش‌نویس قرارداد" },
+                    "href": "/f/tender-create-contract?tenderId={{id}}",
+                    "modal": true,
+                    "when": "canCreateContract",
+                    "primary": true
+                  },
+                  {
+                    "label": { "en": "View contract", "fa": "مشاهده‌ی قرارداد" },
+                    "href": "/p/contract-details?id={{contractId}}",
+                    "icon": "bi-file-earmark-text",
+                    "when": "hasContract"
+                  }
                 ],
-                "hero": {
-                  "titleKey": "tenderNumber",
-                  "subtitleKey": "title",
-                  "metaTemplate": "{{packageNumber}}",
-                  "badges": [
-                    { "key": "status", "tone": "info", "tones": { "Draft": "neutral", "Open": "warning", "Closed": "info", "Awarded": "success", "Cancelled": "danger" } }
-                  ],
-                  "actions": [
-                    {
-                      "label": { "en": "Open for bidding", "fa": "بازکردن" },
-                      "href": "/f/tender-open-for-bidding?tenderId={{id}}",
-                      "modal": true,
-                      "when": "canOpen",
-                      "primary": true
+                "notices": [
+                  {
+                    "text": {
+                      "en": "Email is switched off on this server, or the mail server is not set. Ask the system administrator.",
+                      "fa": "ایمیل روی این سرور خاموش است یا سرور ایمیل تنظیم نشده است. با مدیر سامانه هماهنگ کنید."
                     },
-                    {
-                      "label": { "en": "Close bidding", "fa": "بستن" },
-                      "href": "/f/tender-close-bidding?tenderId={{id}}",
-                      "modal": true,
-                      "when": "canClose",
-                      "primary": true
-                    },
-                    {
-                      "label": { "en": "Invite a vendor", "fa": "دعوت از فروشنده" },
-                      "href": "/f/tender-invite-vendor?tenderId={{id}}",
-                      "modal": true,
-                      "when": "canInvite"
-                    },
-                    {
-                      "label": { "en": "Send invitations by email", "fa": "ارسال دعوت‌نامه با ایمیل" },
-                      "href": "/f/tender-send-invitations?tenderId={{id}}",
-                      "modal": true,
-                      "when": "canSendInvitations"
-                    },
-                    { "label": { "en": "Submit a bid", "fa": "ثبت پیشنهاد" }, "href": "/f/tender-submit-bid?tenderId={{id}}", "modal": true, "when": "canBid" },
-                    { "label": { "en": "Raise a clarification", "fa": "طرح شفاف‌سازی" }, "href": "/f/tender-raise-clarification?tenderId={{id}}", "modal": true },
-                    {
-                      "label": { "en": "Create contract draft", "fa": "ایجاد پیش‌نویس قرارداد" },
-                      "href": "/f/tender-create-contract?tenderId={{id}}",
-                      "modal": true,
-                      "when": "canCreateContract",
-                      "primary": true
-                    },
-                    {
-                      "label": { "en": "View contract", "fa": "مشاهده‌ی قرارداد" },
-                      "href": "/p/contract-details?id={{contractId}}",
-                      "icon": "bi-file-earmark-text",
-                      "when": "hasContract"
-                    }
-                  ],
-                  "notices": [
-                    {
-                      "text": {
-                        "en": "Email is switched off on this server, or the mail server is not set. Ask the system administrator.",
-                        "fa": "ایمیل روی این سرور خاموش است یا سرور ایمیل تنظیم نشده است. با مدیر سامانه هماهنگ کنید."
-                      },
-                      "when": "emailOff",
-                      "tone": "info",
-                      "icon": "bi-envelope-slash"
-                    },
-                    {
-                      "text": { "en": "Invitations can be sent while the tender is Draft or Open.", "fa": "دعوت‌نامه فقط وقتی مناقصه در وضعیت پیش‌نویس یا باز است ارسال می‌شود." },
-                      "when": "inviteClosedHint",
-                      "tone": "info",
-                      "icon": "bi-info-circle"
-                    }
-                  ]
-                }
-              },
-              "bindings": { "record": { "source": "/d/tender-head?f.id={{params.id|url}}", "first": true } }
+                    "when": "emailOff",
+                    "tone": "info",
+                    "icon": "bi-envelope-slash"
+                  },
+                  {
+                    "text": { "en": "Invitations can be sent while the tender is Draft or Open.", "fa": "دعوت‌نامه فقط وقتی مناقصه در وضعیت پیش‌نویس یا باز است ارسال می‌شود." },
+                    "when": "inviteClosedHint",
+                    "tone": "info",
+                    "icon": "bi-info-circle"
+                  }
+                ]
+              }
             },
             { "id": "vendors", "component": "def:tender-vendors", "inputs": { "asked": "?f.tenderId=eq:{{params.id|url}}" } },
             { "id": "invitation-log", "component": "def:tender-invitation-log", "inputs": { "asked": "?f.id={{params.id|url}}" } },

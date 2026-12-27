@@ -9,13 +9,12 @@
     "fa": "داشبورد مدیریتی: بسته داشبوردها که با کامپوننت script-island سوار می‌شود (تعریف صفحه)"
   },
   "payload": {
-    "screen": { "module": "core", "slug": "executive-dashboard", "origin": { "kind": "page", "key": "executive-dashboard" } },
+    "screen": { "module": "core", "slug": "executive-dashboard" },
     "menu": { "order": 15, "key": "exec.dashboard", "icon": "bi-graph-up-arrow" },
     "sources": {
       "executive-documents": {
         "title": { "en": "Engineering documents in numbers", "fa": "مدارک مهندسی به عدد" },
         "description": { "en": "The active documents the reader may see, by management state", "fa": "مدارک فعالی که خواننده می‌بیند، به تفکیک وضعیت مدیریتی" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": {
           "is-active": true,
@@ -37,14 +36,13 @@
         ]
       },
       "executive-completeness": {
-        "title": { "en": "Completeness of the documents", "fa": "کامل‌بودن مدارک" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
           "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
         },
+        "title": { "en": "Completeness of the documents", "fa": "کامل‌بودن مدارک" },
         "measures": [
           { "name": "total", "fn": "count" },
           { "name": "withDiscipline", "fn": "count", "where": { "discipline": { "null": false } } },
@@ -62,15 +60,14 @@
         ]
       },
       "executive-disciplines": {
-        "title": { "en": "Documents of the disciplines", "fa": "مدارک دیسیپلین‌ها" },
-        "description": { "en": "The ten disciplines with the most documents", "fa": "ده دیسیپلین با بیشترین مدرک" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
           "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
         },
+        "title": { "en": "Documents of the disciplines", "fa": "مدارک دیسیپلین‌ها" },
+        "description": { "en": "The ten disciplines with the most documents", "fa": "ده دیسیپلین با بیشترین مدرک" },
         "groupBy": "discipline",
         "lookups": { "name": "discipline.Name" },
         "sort": ["-total"],
@@ -85,14 +82,13 @@
         ]
       },
       "executive-projects": {
-        "title": { "en": "Documents of the projects", "fa": "مدارک پروژه‌ها" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": {
           "is-active": true,
           "project": "param:projectId?",
           "$when": [{ "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "discipline": "$userDisciplines" }, { "discipline": null }] } }]
         },
+        "title": { "en": "Documents of the projects", "fa": "مدارک پروژه‌ها" },
         "groupBy": "project",
         "lookups": { "name": "project.ProjectName", "code": "project.ProjectCode" },
         "sort": ["-total"],
@@ -104,7 +100,6 @@
           "en": "Up to five projects with at least one percent of the documents, and one row for the others",
           "fa": "تا پنج پروژه با دست‌کم یک درصد مدارک، و یک ردیف برای بقیه"
         },
-        "provider": "rows-pipeline",
         "source": "executive-projects",
         "stages": [
           { "window": { "order": ["-total"], "columns": { "place": { "calc": "rank" }, "all": { "calc": "sum", "of": "total" } } } },
@@ -122,7 +117,6 @@
       },
       "executive-responses": {
         "title": { "en": "Client responses", "fa": "پاسخ‌های کارفرما" },
-        "provider": "record-aggregate",
         "recordType": "documents.item",
         "where": {
           "is-active": true,
@@ -137,7 +131,6 @@
       },
       "executive-revisions": {
         "title": { "en": "Revisions of the documents", "fa": "بازنگری‌های مدارک" },
-        "provider": "record-aggregate",
         "recordType": "documents.revision",
         "where": {
           "is-active": true,
@@ -151,7 +144,6 @@
       },
       "executive-issued": {
         "title": { "en": "Revisions issued by month", "fa": "بازنگری‌های صادرشده در هر ماه" },
-        "provider": "record-aggregate",
         "recordType": "documents.revision",
         "where": {
           "is-active": true,
@@ -170,14 +162,11 @@
       "executive-issuance": {
         "title": { "en": "Issuance of revisions", "fa": "صدور بازنگری‌ها" },
         "description": { "en": "The rows of each month and the running total", "fa": "ردیف‌های هر ماه و جمع تجمعی" },
-        "provider": "rows-pipeline",
         "source": "executive-issued",
         "args": { "projectId": "param:projectId?" },
         "stages": [{ "window": { "order": ["issued-date"], "columns": { "cumulative": { "calc": "runningSum", "of": "number" } } } }]
       },
       "executive-pressure": {
-        "title": { "en": "Documents with the most revisions", "fa": "مدارک با بیشترین بازنگری" },
-        "provider": "record-aggregate",
         "recordType": "documents.revision",
         "where": {
           "is-active": true,
@@ -187,6 +176,7 @@
             { "without": "EngineeringDocuments.ViewAllDisciplines", "where": { "$or": [{ "document.discipline": "$userDisciplines" }, { "document.discipline": null }] } }
           ]
         },
+        "title": { "en": "Documents with the most revisions", "fa": "مدارک با بیشترین بازنگری" },
         "groupBy": "document",
         "lookups": { "number-text": "document.document-no", "title": "document.title", "state": "document.status" },
         "sort": ["-number", "document"],
@@ -195,21 +185,18 @@
       },
       "executive-packages": {
         "title": { "en": "Procurement packages", "fa": "بسته‌های تدارکات" },
-        "provider": "record-aggregate",
         "recordType": "core.procurement-package",
         "where": { "is-active": true, "project": "param:projectId?" },
         "measures": [{ "name": "packages", "fn": "count" }]
       },
       "executive-tenders": {
         "title": { "en": "Tenders of the packages", "fa": "مناقصه‌های بسته‌ها" },
-        "provider": "record-aggregate",
         "recordType": "core.tender",
         "where": { "package": { "inRows": { "model": "core.procurement-package", "where": { "is-active": true, "project": "param:projectId?" } } } },
         "measures": [{ "name": "tenders", "fn": "count" }]
       },
       "executive-bids": {
         "title": { "en": "Bids of the packages", "fa": "پیشنهادهای بسته‌ها" },
-        "provider": "record-aggregate",
         "recordType": "core.bid",
         "where": {
           "tender": {
@@ -223,7 +210,6 @@
       },
       "executive-contracts": {
         "title": { "en": "Contracts of the packages", "fa": "قراردادهای بسته‌ها" },
-        "provider": "record-aggregate",
         "recordType": "supply.contract",
         "where": {
           "id": {
@@ -238,7 +224,6 @@
       },
       "executive-ntps": {
         "title": { "en": "Notices to proceed of the packages", "fa": "ابلاغ‌های شروع کار بسته‌ها" },
-        "provider": "record-aggregate",
         "recordType": "supply.contract-ntp",
         "where": {
           "contract": {
@@ -253,7 +238,6 @@
       },
       "executive-requisitions": {
         "title": { "en": "Material requisitions", "fa": "درخواست‌های مواد" },
-        "provider": "record-aggregate",
         "recordType": "supply.material-requisition",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "measures": [
@@ -264,7 +248,6 @@
       },
       "executive-requisition-states": {
         "title": { "en": "Material requisitions by status", "fa": "درخواست‌های مواد به تفکیک وضعیت" },
-        "provider": "record-aggregate",
         "recordType": "supply.material-requisition",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "groupBy": "state",
@@ -273,14 +256,12 @@
       },
       "executive-orders": {
         "title": { "en": "Purchase orders", "fa": "سفارش‌های خرید" },
-        "provider": "record-aggregate",
         "recordType": "core.purchase-order",
         "where": { "is-active": true, "project-id": "param:projectId?", "state": { "notIn": ["draft", "cancelled"] } },
         "measures": [{ "name": "purchaseOrders", "fn": "count" }]
       },
       "executive-order-value": {
         "title": { "en": "Value of the purchase orders by currency", "fa": "ارزش سفارش‌های خرید به تفکیک ارز" },
-        "provider": "record-aggregate",
         "recordType": "core.purchase-order",
         "where": { "is-active": true, "project-id": "param:projectId?", "state": { "notIn": ["draft", "cancelled"] } },
         "groupBy": "currency",
@@ -289,14 +270,12 @@
       },
       "executive-transmittals": {
         "title": { "en": "Transmittals", "fa": "ترنسمیتال‌ها" },
-        "provider": "record-aggregate",
         "recordType": "documents.transmittal",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "measures": [{ "name": "total", "fn": "count" }, { "name": "sent", "fn": "count", "where": { "state": "sent" } }]
       },
       "executive-transmittal-months": {
         "title": { "en": "Transmittals by month", "fa": "ترنسمیتال‌ها در هر ماه" },
-        "provider": "record-aggregate",
         "recordType": "documents.transmittal",
         "where": { "is-active": true, "project-id": "param:projectId?" },
         "groupBy": "transmittal-date",
@@ -307,14 +286,12 @@
       "executive-transmittal-series": {
         "title": { "en": "Transmittals over time", "fa": "ترنسمیتال‌ها در طول زمان" },
         "description": { "en": "The rows of each month and the running total", "fa": "ردیف‌های هر ماه و جمع تجمعی" },
-        "provider": "rows-pipeline",
         "source": "executive-transmittal-months",
         "args": { "projectId": "param:projectId?" },
         "stages": [{ "window": { "order": ["transmittal-date"], "columns": { "cumulative": { "calc": "runningSum", "of": "number" } } } }]
       },
       "executive-work-orders": {
         "title": { "en": "Work orders in numbers", "fa": "دستورکارها به عدد" },
-        "provider": "record-aggregate",
         "recordType": "work.work-order",
         "where": { "is-active": true },
         "measures": [
@@ -326,7 +303,6 @@
       },
       "executive-work-order-priorities": {
         "title": { "en": "Work orders by priority", "fa": "دستورکارها به تفکیک اولویت" },
-        "provider": "record-aggregate",
         "recordType": "work.work-order",
         "where": { "is-active": true },
         "groupBy": "priority",
@@ -336,7 +312,6 @@
       "executive-equipment": {
         "title": { "en": "Number of equipment", "fa": "تعداد تجهیزات" },
         "description": { "en": "All equipment", "fa": "همه تجهیزات" },
-        "provider": "record-aggregate",
         "recordType": "assets.equipment",
         "openCounts": true,
         "measures": [{ "name": "equipment", "fn": "count" }]
@@ -344,7 +319,6 @@
       "executive-letters": {
         "title": { "en": "Letters in numbers", "fa": "نامه‌ها به عدد" },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "correspondence.letter",
           "permission": "Correspondence.View",
@@ -373,7 +347,6 @@
       "executive-referrals": {
         "title": { "en": "Overdue referrals", "fa": "ارجاعات سررسیدگذشته" },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "correspondence.letter-referral",
           "permission": "Correspondence.View",

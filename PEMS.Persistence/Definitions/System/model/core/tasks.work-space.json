@@ -23,7 +23,7 @@
     "fields": [
       { "slug": "key", "type": "text", "maxLength": 10, "normalize": ["trim", "upper"] },
       { "slug": "name", "type": "text", "maxLength": 150, "normalize": ["trim"], "twin": "name-fa" },
-      { "slug": "name-fa", "type": "text", "maxLength": 150, "normalize": ["trim", "emptyNull"] },
+      { "slug": "name-fa", "type": "text", "title": { "fa": "نام فارسی", "en": "Persian name" }, "maxLength": 150, "normalize": ["trim", "emptyNull"] },
       { "slug": "description", "type": "text", "title": { "fa": "شرح", "en": "Description" }, "maxLength": 1000, "normalize": ["trim", "emptyNull"] },
       {
         "slug": "owner-department",
@@ -90,40 +90,25 @@
                 "id": "task-manager-links",
                 "blocks": [
                   {
-                    "type": "text",
                     "text": {
                       "en": "Pick a space to open its backlog or board, or see your own work across all spaces.",
                       "fa": "یک فضا را برای دیدن بک‌لاگ یا بُرد باز کنید، یا کارهای خودتان را در همه‌ی فضاها ببینید."
                     }
                   },
-                  { "type": "link", "href": "/p/task-all-work?assignee=me&statusCategory=NotDone", "text": { "en": "My tasks", "fa": "کارهای من" } },
-                  { "type": "link", "href": "/p/task-followup", "text": { "en": "Tasks I assigned", "fa": "کارهای ارجاع‌شده توسط من" } },
-                  { "type": "link", "href": "/p/task-all-work?statusCategory=NotDone", "text": { "en": "All work", "fa": "همه‌ی کارها" } }
+                  { "href": "/p/task-all-work?assignee=me&statusCategory=NotDone", "text": { "en": "My tasks", "fa": "کارهای من" } },
+                  { "href": "/p/task-followup", "text": { "en": "Tasks I assigned", "fa": "کارهای ارجاع‌شده توسط من" } },
+                  { "href": "/p/task-all-work?statusCategory=NotDone", "text": { "en": "All work", "fa": "همه‌ی کارها" } }
                 ]
               }
             },
             {
               "id": "head",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "task-manager-head",
-                "url": "/d/task-manager-head",
-                "idField": "id",
-                "columns": [
-                  { "key": "notice", "width": 480, "sortable": false, "filterable": false, "header": { "en": "Notice", "fa": "تذکر" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 260,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "admin", "url": "/p/task-admin", "method": "get", "showWhen": "row.isAdmin == true", "label": { "en": "Administration", "fa": "مدیریت" } }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/task-manager-head",
+              "inputId": "task-manager-head",
+              "settings": { "pageSize": 1, "height": 90 },
+              "idField": "id",
+              "columns": [{ "key": "notice", "width": 480, "sortable": false, "filterable": false, "header": { "en": "Notice", "fa": "تذکر" } }],
+              "buttons": [{ "key": "admin", "url": "/p/task-admin", "showWhen": "row.isAdmin == true", "label": { "en": "Administration", "fa": "مدیریت" } }]
             },
             {
               "id": "spaces",
@@ -131,15 +116,14 @@
               "inputs": {
                 "id": "task-manager-spaces",
                 "url": "/d/task-manager-spaces",
-                "idField": "id",
                 "viewsKey": "task-manager-spaces",
                 "columns": [
                   { "key": "key", "width": 100 },
                   { "key": "name", "width": 260 },
                   { "key": "ownerDepartment", "width": 200, "header": { "en": "Owner Department", "fa": "واحد مالک" } },
-                  { "field": "role", "width": 100 },
+                  { "key": "role", "width": 100 },
                   { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
-                  { "field": "members", "width": 100, "type": "number" },
+                  { "key": "members", "width": 100, "type": "number" },
                   {
                     "key": "_actions",
                     "type": "actions",
@@ -147,8 +131,8 @@
                     "sortable": false,
                     "filterable": false,
                     "actions": [
-                      { "key": "backlog", "url": "/p/task-backlog?key={raw.key}", "method": "get", "label": { "en": "Backlog", "fa": "بک‌لاگ" } },
-                      { "key": "board", "url": "/p/task-board?key={raw.key}", "method": "get", "label": { "en": "Board", "fa": "برد" } }
+                      { "key": "backlog", "url": "/p/task-backlog?key={raw.key}", "label": { "en": "Backlog", "fa": "بک‌لاگ" } },
+                      { "key": "board", "url": "/p/task-board?key={raw.key}", "label": { "en": "Board", "fa": "برد" } }
                     ]
                   }
                 ],
@@ -208,10 +192,10 @@
         "title": { "en": "Task manager administration", "fa": "مدیریت فضاهای کاری" },
         "permission": "Task.View",
         "columns": [
-          { "key": "key", "header": null },
-          { "key": "name", "width": 260, "header": null },
+          { "key": "key" },
+          { "key": "name", "width": 260 },
           { "key": "department", "width": 200, "header": { "en": "Department", "fa": "واحد" } },
-          { "key": "members", "type": "number", "header": { "en": "Members", "fa": "اعضا" } },
+          { "key": "members", "type": "number" },
           { "key": "openItems", "width": 110, "type": "number", "header": { "en": "Open Items", "fa": "اقلام باز" } },
           { "key": "active", "width": 90 }
         ],
@@ -220,7 +204,6 @@
         "buttonsWidth": 160,
         "args": {
           "id": "task-admin-spaces",
-          "idField": "id",
           "viewsKey": "task-admin-spaces",
           "newUrl": "/f/tm-create-space",
           "newLabel": { "en": "New space", "fa": "فضای جدید" },
@@ -234,9 +217,8 @@
               "inputs": {
                 "id": "task-admin-links",
                 "blocks": [
-                  { "type": "link", "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } },
+                  { "href": "/p/task-manager", "text": { "en": "Task manager", "fa": "مدیریت وظایف" } },
                   {
-                    "type": "text",
                     "text": {
                       "en": "Create spaces for organizational units, add members and leads, and configure statuses, transitions and types. Nothing is inferred: membership comes only from explicit members and the owner department.",
                       "fa": "برای واحدهای سازمانی فضا بسازید، عضو و سرپرست اضافه کنید و وضعیت‌ها، گذارها و انواع را پیکربندی کنید. هیچ چیزی حدس زده نمی‌شود: عضویت فقط از اعضای صریح و واحد مالک است."
@@ -598,52 +580,37 @@
           "content": [
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "task-admin-space-head",
-                "fields": [
-                  "key",
-                  "name",
-                  { "key": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-                  "isActive"
-                ]
-              },
-              "bindings": { "record": { "source": "/d/task-admin-space-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/task-admin-space-head",
+              "inputId": "task-admin-space-head",
+              "fields": [
+                "key",
+                "name",
+                { "key": "nameFa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
+                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                "isActive"
+              ]
             },
             {
               "id": "tools",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "task-admin-tools",
-                "url": "/d/task-admin-space-head?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "name", "width": 240, "sortable": false, "filterable": false },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 900,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "edit", "url": "/f/tm-update-space?id={id}", "method": "get" },
-                      { "key": "add-member", "url": "/f/tm-add-member?workSpaceId={id}", "method": "get", "label": { "en": "Add a member", "fa": "افزودن عضو" } },
-                      { "key": "add-type", "url": "/f/tm-add-type?workSpaceId={id}", "method": "get", "label": { "en": "Add a type", "fa": "افزودن نوع" } },
-                      { "key": "add-status", "url": "/f/tm-add-status?workSpaceId={id}", "method": "get", "label": { "en": "Add a status", "fa": "افزودن وضعیت" } },
-                      { "key": "list", "url": "/p/task-admin", "method": "get", "label": { "en": "List", "fa": "فهرست" } }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/task-admin-space-head?f.id={{params.id|url}}",
+              "inputId": "task-admin-tools",
+              "settings": { "pageSize": 1, "height": 90 },
+              "idField": "id",
+              "columns": [{ "key": "name", "width": 240, "sortable": false, "filterable": false }],
+              "buttons": [
+                { "key": "edit", "url": "/f/tm-update-space?id={id}" },
+                { "key": "add-member", "url": "/f/tm-add-member?workSpaceId={id}", "label": { "en": "Add a member", "fa": "افزودن عضو" } },
+                { "key": "add-type", "url": "/f/tm-add-type?workSpaceId={id}", "label": { "en": "Add a type", "fa": "افزودن نوع" } },
+                { "key": "add-status", "url": "/f/tm-add-status?workSpaceId={id}", "label": { "en": "Add a status", "fa": "افزودن وضعیت" } },
+                { "key": "list", "url": "/p/task-admin", "label": { "en": "List", "fa": "فهرست" } }
+              ],
+              "buttonsWidth": 900
             },
             {
               "id": "h-members",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Members", "fa": "اعضا" } },
+                { "level": 6, "text": { "en": "Members", "fa": "اعضا" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Explicit members. Leads manage sprints, ranking, assignment and archiving in this space.",
                     "fa": "اعضای صریح. سرپرست‌ها اسپرینت، رتبه‌بندی، ارجاع و بایگانی را در این فضا مدیریت می‌کنند."
@@ -653,72 +620,43 @@
             },
             {
               "id": "members",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "task-admin-members",
-                "url": "/d/task-admin-members?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "name", "width": 240 },
-                  { "field": "role", "width": 140 },
-                  { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 160,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "change",
-                        "url": "/f/tm-set-member?workSpaceId={{params.id}}&memberId={id}&role={raw.roleCode}&isActive={raw.active}",
-                        "method": "get",
-                        "label": { "en": "Change", "fa": "تغییر" }
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/task-admin-members?f.id={{params.id|url}}",
+              "inputId": "task-admin-members",
+              "columns": [{ "key": "name", "width": 240 }, { "key": "role" }, { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }],
+              "buttons": [
+                {
+                  "key": "change",
+                  "url": "/f/tm-set-member?workSpaceId={{params.id}}&memberId={id}&role={raw.roleCode}&isActive={raw.active}",
+                  "label": { "en": "Change", "fa": "تغییر" }
+                }
+              ],
+              "buttonsWidth": 160
             },
-            { "id": "h-types", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Types", "fa": "انواع" } }] },
+            { "id": "h-types", "blocks": [{ "level": 6, "text": { "en": "Types", "fa": "انواع" } }] },
             {
               "id": "types",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "task-admin-types",
-                "url": "/d/task-admin-types?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "name", "width": 240 },
-                  { "field": "icon", "width": 160 },
-                  { "key": "subtask", "width": 90, "type": "bool", "header": { "en": "Subtask", "fa": "زیروظیفه" } },
-                  { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 200,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "toggle",
-                        "url": "/f/tm-set-type-active?workSpaceId={{params.id}}&typeId={id}&isActive={raw.nextActive}",
-                        "method": "get",
-                        "label": { "en": "Toggle", "fa": "تغییر وضعیت" }
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/task-admin-types?f.id={{params.id|url}}",
+              "inputId": "task-admin-types",
+              "columns": [
+                { "key": "name", "width": 240 },
+                { "key": "icon", "width": 160 },
+                { "key": "subtask", "width": 90, "type": "bool", "header": { "en": "Subtask", "fa": "زیروظیفه" } },
+                { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
+              ],
+              "buttons": [
+                {
+                  "key": "toggle",
+                  "url": "/f/tm-set-type-active?workSpaceId={{params.id}}&typeId={id}&isActive={raw.nextActive}",
+                  "label": { "en": "Toggle", "fa": "تغییر وضعیت" }
+                }
+              ],
+              "buttonsWidth": 200
             },
             {
               "id": "h-statuses",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Statuses", "fa": "وضعیت‌ها" } },
+                { "level": 6, "text": { "en": "Statuses", "fa": "وضعیت‌ها" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Status category drives My Work counters and the Done state. A status in use cannot be deactivated or change category.",
                     "fa": "دسته‌ی وضعیت شمارنده‌های کارهای من و حالت انجام‌شده را تعیین می‌کند. وضعیتی که در حال استفاده است غیرفعال نمی‌شود و دسته‌اش تغییر نمی‌کند."
@@ -728,41 +666,28 @@
             },
             {
               "id": "statuses",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "task-admin-statuses",
-                "url": "/d/task-admin-statuses?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "name", "width": 200 },
-                  { "key": "nameFa", "width": 200, "header": { "en": "Name Persian", "fa": "نام فارسی" } },
-                  { "field": "category", "width": 140 },
-                  { "key": "sortOrder", "width": 90, "type": "number", "header": { "en": "Sort Order", "fa": "ترتیب نمایش" } },
-                  { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 160,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "edit",
-                        "url": "/f/tm-edit-status?workSpaceId={{params.id}}&statusId={id}&name={raw.name}&nameFa={raw.nameFa}&category={raw.categoryCode}&sortOrder={raw.sortOrder}&isActive={raw.active}",
-                        "method": "get"
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/task-admin-statuses?f.id={{params.id|url}}",
+              "inputId": "task-admin-statuses",
+              "columns": [
+                { "key": "name", "width": 200 },
+                { "key": "nameFa", "width": 200, "header": { "en": "Name Persian", "fa": "نام فارسی" } },
+                { "key": "category" },
+                { "key": "sortOrder", "width": 90, "type": "number", "header": { "en": "Sort Order", "fa": "ترتیب نمایش" } },
+                { "key": "active", "width": 90, "type": "bool", "header": { "en": "Active", "fa": "فعال" } }
+              ],
+              "buttons": [
+                {
+                  "key": "edit",
+                  "url": "/f/tm-edit-status?workSpaceId={{params.id}}&statusId={id}&name={raw.name}&nameFa={raw.nameFa}&category={raw.categoryCode}&sortOrder={raw.sortOrder}&isActive={raw.active}"
+                }
+              ],
+              "buttonsWidth": 160
             },
             {
               "id": "h-transitions",
               "blocks": [
-                { "type": "heading", "level": 6, "text": { "en": "Transitions", "fa": "گذارها" } },
+                { "level": 6, "text": { "en": "Transitions", "fa": "گذارها" } },
                 {
-                  "type": "text",
                   "text": {
                     "en": "Plain status changes only. Formal approvals use the workflow platform.",
                     "fa": "فقط تغییر وضعیت عادی. تأیید رسمی از سکوی گردش‌کار انجام می‌شود."
@@ -810,152 +735,99 @@
           "content": [
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "task-backlog-head",
-                "fields": [
-                  { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
-                  "key",
-                  "role",
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-                  { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/task-backlog-head", "idField": "key", "id": "{{params.key}}" } }
+              "record": "/d/task-backlog-head",
+              "inputId": "task-backlog-head",
+              "bindings": { "record": { "source": "/d/task-backlog-head", "idField": "key", "id": "{{params.key}}" } },
+              "fields": [
+                { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
+                "key",
+                { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
+                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
+              ]
             },
             {
               "id": "tools",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "task-backlog-tools",
-                "url": "/d/task-backlog-head?f.key={{params.key|url}}",
-                "idField": "key",
-                "columns": [
-                  { "key": "name", "width": 240, "sortable": false, "filterable": false },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 760,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "board", "url": "/p/task-board?key={raw.key}", "method": "get", "label": { "en": "Board", "fa": "برد" } },
-                      {
-                        "key": "filter",
-                        "url": "/p/task-all-work?spaceKey={raw.key}&statusCategory=NotDone",
-                        "method": "get",
-                        "label": { "en": "Filter", "fa": "فیلتر" }
-                      },
-                      {
-                        "key": "create",
-                        "url": "/f/tm-create-item?workSpaceId={raw.id}",
-                        "method": "get",
-                        "showWhen": "row.canCreate == true",
-                        "label": { "en": "Create", "fa": "ایجاد" }
-                      },
-                      {
-                        "key": "new-sprint",
-                        "url": "/f/tm-create-sprint?workSpaceId={raw.id}&key={raw.key}",
-                        "method": "get",
-                        "showWhen": "row.canManageSprints == true",
-                        "label": { "en": "New sprint", "fa": "اسپرینت جدید" }
-                      },
-                      { "key": "spaces", "url": "/p/task-manager", "method": "get", "label": { "en": "Spaces", "fa": "فضاها" } }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/task-backlog-head?f.key={{params.key|url}}",
+              "inputId": "task-backlog-tools",
+              "settings": { "pageSize": 1, "height": 90 },
+              "idField": "key",
+              "columns": [{ "key": "name", "width": 240, "sortable": false, "filterable": false }],
+              "buttons": [
+                { "key": "board", "url": "/p/task-board?key={raw.key}", "label": { "en": "Board", "fa": "برد" } },
+                { "key": "filter", "url": "/p/task-all-work?spaceKey={raw.key}&statusCategory=NotDone", "label": { "en": "Filter", "fa": "فیلتر" } },
+                { "key": "create", "url": "/f/tm-create-item?workSpaceId={raw.id}", "showWhen": "row.canCreate == true", "label": { "en": "Create", "fa": "ایجاد" } },
+                {
+                  "key": "new-sprint",
+                  "url": "/f/tm-create-sprint?workSpaceId={raw.id}&key={raw.key}",
+                  "showWhen": "row.canManageSprints == true",
+                  "label": { "en": "New sprint", "fa": "اسپرینت جدید" }
+                },
+                { "key": "spaces", "url": "/p/task-manager", "label": { "en": "Spaces", "fa": "فضاها" } }
+              ],
+              "buttonsWidth": 760
             },
             {
               "id": "sprints",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "task-backlog-sprints",
-                "url": "/d/task-backlog-sprints?f.key={{params.key|url}}",
-                "idField": "id",
-                "columns": [
-                  { "key": "name", "width": 200 },
-                  { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
-                  { "field": "period", "width": 200 },
-                  { "key": "counts", "width": 220, "header": { "en": "Counts", "fa": "تعداد‌ها" } },
-                  { "key": "goal", "width": 300, "header": { "en": "Goal", "fa": "هدف" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 360,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "start",
-                        "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}",
-                        "method": "get",
-                        "showWhen": "row.canStart == true",
-                        "label": { "en": "Start", "fa": "شروع" }
-                      },
-                      {
-                        "key": "complete",
-                        "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
-                        "method": "get",
-                        "showWhen": "row.canComplete == true",
-                        "label": { "en": "Complete", "fa": "تکمیل" }
-                      },
-                      { "key": "edit", "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}", "method": "get", "showWhen": "row.canManage == true" }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/task-backlog-sprints?f.key={{params.key|url}}",
+              "inputId": "task-backlog-sprints",
+              "columns": [
+                { "key": "name", "width": 200 },
+                { "key": "state", "width": 110, "header": { "en": "State", "fa": "حالت" } },
+                { "key": "period", "width": 200 },
+                { "key": "counts", "width": 220, "header": { "en": "Counts", "fa": "تعداد‌ها" } },
+                { "key": "goal", "width": 300, "header": { "en": "Goal", "fa": "هدف" } }
+              ],
+              "buttons": [
+                {
+                  "key": "start",
+                  "url": "/f/tm-start-sprint?sprintId={id}&key={{params.key}}",
+                  "showWhen": "row.canStart == true",
+                  "label": { "en": "Start", "fa": "شروع" }
+                },
+                {
+                  "key": "complete",
+                  "url": "/f/tm-complete-sprint?sprintId={id}&key={{params.key}}",
+                  "showWhen": "row.canComplete == true",
+                  "label": { "en": "Complete", "fa": "تکمیل" }
+                },
+                { "key": "edit", "url": "/f/tm-update-sprint?sprintId={id}&key={{params.key}}", "showWhen": "row.canManage == true" }
+              ],
+              "buttonsWidth": 360
             },
             {
               "id": "items",
-              "component": "data-grid",
-              "settings": { "selectable": true, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "task-backlog-items",
-                "url": "/d/task-backlog-items?f.key={{params.key|url}}",
-                "idField": "id",
-                "viewsKey": "task-backlog-items",
-                "columns": [
-                  { "key": "key", "width": 110 },
-                  { "key": "title", "width": 320 },
-                  { "key": "type", "width": 110 },
-                  { "key": "status", "width": 120 },
-                  { "key": "priority", "width": 100 },
-                  { "field": "assignee", "width": 160 },
-                  { "key": "dueDate", "width": 110, "type": "date", "header": { "en": "Due date", "fa": "مهلت" } },
-                  { "field": "overdue", "width": 90, "type": "bool" },
-                  { "key": "points", "width": 80, "type": "number", "header": { "en": "Points", "fa": "امتیاز" } },
-                  { "key": "sprint", "width": 160, "header": { "en": "Sprint", "fa": "اسپرینت" } },
-                  { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 360,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "open", "url": "/Task/Details/{id}", "method": "get" },
-                      { "key": "up", "url": "/a/tm-rank-up", "method": "post", "showWhen": "row.canRank == true", "label": { "en": "Move up", "fa": "بالا" } },
-                      { "key": "down", "url": "/a/tm-rank-down", "method": "post", "showWhen": "row.canRank == true", "label": { "en": "Move down", "fa": "پایین" } },
-                      {
-                        "key": "sprint",
-                        "url": "/f/tm-set-sprint?id={id}&key={{params.key}}",
-                        "method": "get",
-                        "showWhen": "row.canRank == true",
-                        "label": { "en": "Sprint", "fa": "اسپرینت" }
-                      }
-                    ]
-                  }
-                ],
-                "bulkActions": [
-                  { "key": "status", "label": { "en": "Change status", "fa": "تغییر وضعیت" }, "formUrl": "/f/tm-bulk-status?key={{params.key|url}}" },
-                  { "key": "assign", "label": { "en": "Assign", "fa": "تخصیص" }, "formUrl": "/f/tm-bulk-assign?key={{params.key|url}}" },
-                  { "key": "sprint", "label": { "en": "Move to sprint", "fa": "انتقال به اسپرینت" }, "formUrl": "/f/tm-bulk-sprint?key={{params.key|url}}" },
-                  { "key": "archive", "label": { "en": "Archive", "fa": "بایگانی" }, "formUrl": "/f/tm-bulk-archive?key={{params.key|url}}" }
-                ]
-              }
+              "grid": "/d/task-backlog-items?f.key={{params.key|url}}",
+              "inputId": "task-backlog-items",
+              "settings": { "selectable": true },
+              "idField": "id",
+              "viewsKey": "task-backlog-items",
+              "columns": [
+                { "key": "key", "width": 110 },
+                { "key": "title", "width": 320 },
+                { "key": "type", "width": 110 },
+                { "key": "status", "width": 120 },
+                { "key": "priority", "width": 100 },
+                { "key": "assignee", "width": 160 },
+                { "key": "dueDate", "width": 110, "type": "date", "header": { "en": "Due date", "fa": "مهلت" } },
+                { "key": "overdue", "width": 90, "type": "bool" },
+                { "key": "points", "width": 80, "type": "number", "header": { "en": "Points", "fa": "امتیاز" } },
+                { "key": "sprint", "width": 160, "header": { "en": "Sprint", "fa": "اسپرینت" } },
+                { "key": "archived", "width": 90, "type": "bool", "header": { "en": "Archived", "fa": "بایگانی‌شده" } }
+              ],
+              "bulkActions": [
+                { "key": "status", "label": { "en": "Change status", "fa": "تغییر وضعیت" }, "formUrl": "/f/tm-bulk-status?key={{params.key|url}}" },
+                { "key": "assign", "label": { "en": "Assign", "fa": "تخصیص" }, "formUrl": "/f/tm-bulk-assign?key={{params.key|url}}" },
+                { "key": "sprint", "label": { "en": "Move to sprint", "fa": "انتقال به اسپرینت" }, "formUrl": "/f/tm-bulk-sprint?key={{params.key|url}}" },
+                { "key": "archive", "label": { "en": "Archive", "fa": "بایگانی" }, "formUrl": "/f/tm-bulk-archive?key={{params.key|url}}" }
+              ],
+              "buttons": [
+                { "key": "open", "url": "/Task/Details/{id}" },
+                { "key": "up", "url": "/a/tm-rank-up", "showWhen": "row.canRank == true", "label": { "en": "Move up", "fa": "بالا" } },
+                { "key": "down", "url": "/a/tm-rank-down", "showWhen": "row.canRank == true", "label": { "en": "Move down", "fa": "پایین" } },
+                { "key": "sprint", "url": "/f/tm-set-sprint?id={id}&key={{params.key}}", "showWhen": "row.canRank == true", "label": { "en": "Sprint", "fa": "اسپرینت" } }
+              ],
+              "buttonsWidth": 360
             }
           ]
         },
@@ -1070,62 +942,37 @@
           "content": [
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "task-board-head",
-                "fields": [
-                  { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
-                  "key",
-                  "role",
-                  { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
-                  { "key": "sprint", "label": { "en": "Sprint", "fa": "اسپرینت" }, "wide": true },
-                  { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/task-board-head", "idField": "key", "id": "{{params.key}}" } }
+              "record": "/d/task-board-head",
+              "inputId": "task-board-head",
+              "bindings": { "record": { "source": "/d/task-board-head", "idField": "key", "id": "{{params.key}}" } },
+              "fields": [
+                { "key": "name", "label": { "en": "Space", "fa": "فضا" } },
+                "key",
+                { "key": "role", "label": { "en": "Role", "fa": "نقش" } },
+                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" }, "wide": true },
+                { "key": "sprint", "label": { "en": "Sprint", "fa": "اسپرینت" }, "wide": true },
+                { "key": "hint", "label": { "en": "Hint", "fa": "راهنما" }, "wide": true }
+              ]
             },
             {
               "id": "tools",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "embedded", "density": "compact" },
-              "inputs": {
-                "id": "task-board-tools",
-                "url": "/d/task-board-head?f.key={{params.key|url}}",
-                "idField": "key",
-                "columns": [
-                  { "key": "name", "width": 240, "sortable": false, "filterable": false },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 600,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "backlog", "url": "/p/task-backlog?key={raw.key}", "method": "get", "label": { "en": "Backlog", "fa": "بک‌لاگ" } },
-                      {
-                        "key": "filter",
-                        "url": "/p/task-all-work?spaceKey={raw.key}&statusCategory=NotDone",
-                        "method": "get",
-                        "label": { "en": "Filter", "fa": "فیلتر" }
-                      },
-                      {
-                        "key": "create",
-                        "url": "/f/tm-create-item?workSpaceId={raw.id}",
-                        "method": "get",
-                        "showWhen": "row.canCreate == true",
-                        "label": { "en": "Create", "fa": "ایجاد" }
-                      },
-                      { "key": "spaces", "url": "/p/task-manager", "method": "get", "label": { "en": "Spaces", "fa": "فضاها" } }
-                    ]
-                  }
-                ]
-              }
+              "grid": "/d/task-board-head?f.key={{params.key|url}}",
+              "inputId": "task-board-tools",
+              "settings": { "pageSize": 1, "height": 90 },
+              "idField": "key",
+              "columns": [{ "key": "name", "width": 240, "sortable": false, "filterable": false }],
+              "buttons": [
+                { "key": "backlog", "url": "/p/task-backlog?key={raw.key}", "label": { "en": "Backlog", "fa": "بک‌لاگ" } },
+                { "key": "filter", "url": "/p/task-all-work?spaceKey={raw.key}&statusCategory=NotDone", "label": { "en": "Filter", "fa": "فیلتر" } },
+                { "key": "create", "url": "/f/tm-create-item?workSpaceId={raw.id}", "showWhen": "row.canCreate == true", "label": { "en": "Create", "fa": "ایجاد" } },
+                { "key": "spaces", "url": "/p/task-manager", "label": { "en": "Spaces", "fa": "فضاها" } }
+              ],
+              "buttonsWidth": 600
             },
             {
               "id": "board-hint",
               "blocks": [
                 {
-                  "type": "text",
                   "text": {
                     "en": "Drag a card to another column, or use its Move to control. Only allowed transitions are accepted.",
                     "fa": "کارت را به ستون دیگر بکشید یا از کنترل «انتقال به» استفاده کنید. فقط گذارهای مجاز پذیرفته می‌شوند."

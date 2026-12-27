@@ -1,10 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
-
-namespace PEMS.Domain.Entities;
+﻿namespace PEMS.Domain.Entities;
 
 public class MaintenanceHistory
 {
-    [Key]
     public int MaintenanceHistoryId { get; set; }
 
     // تجهیز مرتبط

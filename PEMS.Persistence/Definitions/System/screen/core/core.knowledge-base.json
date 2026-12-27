@@ -6,7 +6,7 @@
   "title": { "en": "Knowledge base semantic search", "fa": "جستجوی معنایی پایگاه دانش" },
   "description": { "en": "Semantic search over the AI summaries of the system (page definition)", "fa": "جستجوی معنایی روی خلاصه‌های هوش مصنوعی سیستم (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "knowledge-base", "origin": { "kind": "page", "key": "knowledge-base" } },
+    "screen": { "module": "core", "slug": "knowledge-base" },
     "menu": {
       "in": "sec.ai",
       "order": 20,

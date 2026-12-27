@@ -18,12 +18,11 @@
         "columns": { "processName": "process-name" },
         "choices": [{ "column": "decision", "field": "decision-choice", "recordType": "productivity-option", "value": "code" }],
         "views": [{ "key": "productivity-redesigns", "columns": { "decisionName": "decision-choice", "decision": "decision-choice" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.redesign", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "productivity", "order": 15, "key": "productivity-redesign", "title": { "en": "Redesign priority", "fa": "اولویت بازطراحی" } },
     "fields": [
-      { "slug": "process-name", "type": "text", "maxLength": 200, "required": true },
+      { "slug": "process-name", "maxLength": 200, "required": true },
       {
         "slug": "strategy",
         "type": "number",
@@ -60,7 +59,7 @@
           { "slug": "no", "title": { "en": "Not needed", "fa": "لازم نیست" } }
         ]
       },
-      { "slug": "note", "type": "text", "multiline": true }
+      { "slug": "note", "multiline": true }
     ],
     "list": {
       "productivity.redesign.list": {

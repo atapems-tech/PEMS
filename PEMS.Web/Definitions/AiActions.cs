@@ -23,7 +23,7 @@ namespace PEMS.Web.Definitions;
 // The context row is read under the model's read right and row access (a row the reader may not see is "missing"); without a posted match value the context is "none".
 // The answer is shown once on the result page of an action (as a revealed value), with the way back.
 
-public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, IAccessGate<ActionInvocation>
+public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>The gate the surface asks: the read right of the model the context names (the run checks the same, then the row access).</summary>
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
@@ -35,18 +35,15 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
 
     public const string HandlerKey = "answer.ask";
     public const int DefaultMaxQuestion = 1000, MaxPrompt = 8000, MaxContext = 12000;
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:answer.ask");
     private static readonly CatalogInputs ContextProperties = CatalogInputs.Of("action:answer.ask.context");
     private static readonly CatalogInputs AnswerProperties = CatalogInputs.Of("action:answer.ask.answer");
     private static readonly Regex Slot = new(@"\{([A-Za-z][A-Za-z0-9-]*)\}", RegexOptions.Compiled);
     private static readonly Regex Tags = new("<[^>]+>", RegexOptions.Compiled);
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) return [new("", "required", "Def_Err_Required", "answer.ask needs part, question, context and prompt.")];
+        if (parameters is null) { errors.Required("", "answer.ask needs part, question, context and prompt."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of answer.ask");
         if (Str(parameters["part"]) is not { Length: > 0 and <= 60 }) errors.Required("/part", "part is the key of a named part of the AI engine (for example grounded-answer).");
         if (Str(parameters["question"]) is not { Length: > 0 and <= 64 }) errors.Required("/question", "question is the name of the posted value with the question.");
@@ -78,7 +75,6 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : IActionHandler, I
             foreach (var name in new[] { "back", "backNone" })
                 if (answer[name] is { } back && (Str(back) is not { } path || !path.StartsWith('/') || path.StartsWith("//"))) errors.Add(new("/answer/" + name, "invalid-redirect", "Def_Err_Redirect", name + " is a path of this site."));
         }
-        return errors;
     }
 
     /// <summary>The content of one record for the prompt: the text with each <c>{field}</c> filled in, tags stripped; cut at <see cref="MaxContext"/>.</summary>

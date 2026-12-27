@@ -14,15 +14,14 @@
         "recordType": "productivity-adherence",
         "columns": { "valueId": "value", "scorePct": "score-pct", "surveyRef": "survey-ref" },
         "views": [{ "key": "productivity-adherences", "columns": { "valueIdName": "value" } }]
-      },
-      "origin": { "kind": "model", "key": "productivity.adherence", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "fields": [
       { "slug": "value", "type": "lookup", "title": { "en": "Value", "fa": "ارزش" }, "required": true, "target": "productivity.value" },
-      { "slug": "period", "type": "text", "maxLength": 20, "required": true },
-      { "slug": "score-pct", "type": "decimal", "title": { "en": "Adherence (%)", "fa": "پایبندی (٪)" }, "precision": 5, "scale": 1, "min": 0, "max": 100 },
-      { "slug": "method", "type": "text", "maxLength": 200 },
-      { "slug": "survey-ref", "type": "text", "title": { "en": "Survey reference", "fa": "ارجاع نظرسنجی" }, "maxLength": 60 }
+      { "slug": "period", "maxLength": 20, "required": true },
+      { "precision": 5, "scale": 1, "slug": "score-pct", "type": "decimal", "title": { "en": "Adherence (%)", "fa": "پایبندی (٪)" }, "min": 0, "max": 100 },
+      { "slug": "method", "maxLength": 200 },
+      { "slug": "survey-ref", "title": { "en": "Survey reference", "fa": "ارجاع نظرسنجی" }, "maxLength": 60 }
     ],
     "list": {
       "productivity.adherence.list": {

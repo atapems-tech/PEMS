@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
@@ -11,7 +10,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class AdminRecoveryCode
 {
-    [Key]
     public int AdminRecoveryCodeId { get; set; }
 
     /// <summary>شناسه‌ی کاربر Identity (AspNetUsers.Id) مالک کد.</summary>

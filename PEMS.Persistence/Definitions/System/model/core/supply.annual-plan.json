@@ -10,16 +10,15 @@
       "slug": "annual-plan",
       "titleField": "title",
       "workflow": "approval",
-      "legacy": { "recordType": "supply-annual-plan", "columns": { "planYear": "plan-year", "titleFa": "title-fa" } },
-      "origin": { "kind": "model", "key": "supply.annual-plan", "props": ["titleField", "fields", "workflow", "legacy", "permissions", "derivedOff", "listPage"] }
+      "legacy": { "recordType": "supply-annual-plan", "columns": { "planYear": "plan-year", "titleFa": "title-fa" } }
     },
     "menu": { "in": "sourcing", "order": 13 },
     "fields": [
-      { "slug": "code", "type": "text", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "AP-{jyyyy}-{seq:4}" },
+      { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "AP-{jyyyy}-{seq:4}" },
       { "slug": "plan-year", "type": "number", "title": { "fa": "سال", "en": "Year" }, "required": true, "min": 1300, "max": 2100 },
-      { "slug": "title", "type": "text", "maxLength": 200, "required": true, "twin": "title-fa" },
-      { "slug": "title-fa", "type": "text", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
-      { "slug": "basis", "type": "text", "title": { "fa": "مبنای برنامه‌ریزی", "en": "Planning basis" }, "multiline": true },
+      { "slug": "title", "maxLength": 200, "required": true, "twin": "title-fa" },
+      { "slug": "title-fa", "title": { "fa": "عنوان فارسی", "en": "Persian title" }, "maxLength": 200 },
+      { "slug": "basis", "title": { "fa": "مبنای برنامه‌ریزی", "en": "Planning basis" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
     "access": {
@@ -32,14 +31,7 @@
         "title": { "fa": "برنامه‌های سالانه", "en": "Annual plans" },
         "description": null,
         "permission": "Supply.View",
-        "columns": [
-          "code",
-          { "key": "planYear", "width": 160 },
-          { "key": "title", "header": null },
-          "titleFa",
-          { "key": "status", "header": null },
-          { "key": "isActive", "width": 90 }
-        ],
+        "columns": ["code", { "key": "planYear", "width": 160 }, { "key": "title" }, "titleFa", { "key": "status" }, { "key": "isActive", "width": 90 }],
         "width": 200,
         "buttons": [
           { "key": "open", "url": "/p/supply-plan?id={id}" },

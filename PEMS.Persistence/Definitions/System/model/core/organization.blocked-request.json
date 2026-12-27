@@ -20,10 +20,10 @@
       }
     },
     "fields": [
-      { "slug": "request-number", "type": "text", "title": { "en": "Request number", "fa": "شماره درخواست" } },
-      { "slug": "status", "type": "text" },
+      { "slug": "request-number", "title": { "en": "Request number", "fa": "شماره درخواست" } },
+      { "slug": "status" },
       { "slug": "requester", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
-      { "slug": "reason", "type": "text", "title": { "en": "Reason", "fa": "علت" } },
+      { "slug": "reason", "title": { "en": "Reason", "fa": "علت" } },
       { "slug": "submitted-date", "type": "datetime", "title": { "en": "Submitted", "fa": "ثبت" } }
     ],
     "access": {
@@ -36,7 +36,7 @@
         "title": { "en": "Requests blocked by the organization", "fa": "درخواست‌های متوقف‌شده" },
         "description": { "en": "Requests blocked by the organization (page definition)", "fa": "درخواست‌های متوقف‌شده (تعریف صفحه)" },
         "columns": [
-          { "key": "module", "header": { "en": "Module", "fa": "ماژول" }, "width": 140 },
+          { "key": "module" },
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
           { "key": "requesterName", "width": 220 },
           { "key": "reason", "width": 360, "header": null },
@@ -59,7 +59,7 @@
         "title": { "en": "Requests waiting for organization resolution", "fa": "درخواست‌های منتظر تعیین ساختار سازمانی" },
         "table": "def:related-table",
         "columns": [
-          { "key": "module", "header": { "en": "Module", "fa": "ماژول" }, "width": 140 },
+          { "key": "module" },
           { "key": "requestNumber", "header": { "en": "Request", "fa": "درخواست" }, "width": 160 },
           { "key": "requesterName", "header": { "en": "Requester", "fa": "درخواست‌دهنده" }, "width": 220 },
           { "key": "reason", "width": 360, "header": null },

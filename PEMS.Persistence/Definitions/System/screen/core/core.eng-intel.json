@@ -6,7 +6,7 @@
   "title": { "en": "Document intelligence", "fa": "هوشمندسازی مدارک" },
   "description": { "en": "Document intelligence", "fa": "هوشمندسازی مدارک" },
   "payload": {
-    "screen": { "module": "core", "slug": "eng-intel", "origin": { "kind": "page", "key": "eng-intel" } },
+    "screen": { "module": "core", "slug": "eng-intel" },
     "menu": { "in": "sec.ai", "order": 10, "key": "ai.docintel", "title": { "en": "Document Intelligence", "fa": "هوشمندی مدرک" }, "icon": "bi-diagram-3-fill" },
     "pages": {
       "eng-intel": {
@@ -14,65 +14,35 @@
           "content": [
             {
               "id": "eng-intel-counts",
-              "component": "data-grid",
-              "settings": { "pageSize": 1, "height": 90, "variant": "collapsible" },
-              "inputs": {
-                "id": "eng-intel-counts",
-                "url": "/d/eng-intel-counts",
-                "idField": "total",
-                "columns": [
-                  { "key": "total", "width": 110, "type": "number", "header": { "en": "Total", "fa": "جمع" } },
-                  { "key": "pendingClassification", "width": 200, "type": "number", "header": { "en": "Pending classification", "fa": "در انتظار طبقه‌بندی" } },
-                  { "key": "pendingTags", "width": 160, "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" } },
-                  { "key": "openComments", "width": 140, "type": "number", "header": { "en": "Open comments", "fa": "نظرهای باز" } }
-                ]
-              }
+              "grid": "/d/eng-intel-counts",
+              "settings": { "variant": "collapsible", "pageSize": 1, "height": 90, "density": null },
+              "idField": "total",
+              "columns": [
+                { "key": "total", "width": 110, "type": "number", "header": { "en": "Total", "fa": "جمع" } },
+                { "key": "pendingClassification", "width": 200, "type": "number", "header": { "en": "Pending classification", "fa": "در انتظار طبقه‌بندی" } },
+                { "key": "pendingTags", "width": 160, "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" } },
+                { "key": "openComments", "type": "number", "header": { "en": "Open comments", "fa": "نظرهای باز" } }
+              ]
             },
-            { "id": "h-stages", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents by workflow stage", "fa": "مدارک بر اساس مرحله گردش" } }] },
-            {
-              "id": "stages",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "stages",
-                "url": "/d/eng-intel-stages",
-                "idField": "id",
-                "columns": [{ "field": "stage", "width": 220 }, { "key": "count", "width": 100, "type": "number" }],
-                "density": "compact"
-              }
-            },
+            { "id": "h-stages", "blocks": [{ "level": 6, "text": { "en": "Documents by workflow stage", "fa": "مدارک بر اساس مرحله گردش" } }] },
+            { "id": "stages", "table": "/d/eng-intel-stages", "columns": [{ "field": "stage", "width": 220 }, { "key": "count", "width": 100, "type": "number" }] },
             {
               "id": "intro",
               "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
-              "blocks": [{ "type": "link", "href": "/p/intake", "text": { "en": "AI intake queue", "fa": "صف ورودی هوشمند" } }]
+              "blocks": [{ "href": "/p/intake", "text": { "en": "AI intake queue", "fa": "صف ورودی هوشمند" } }]
             },
-            {
-              "id": "h-pending",
-              "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Documents waiting for engineering review", "fa": "مدارک منتظر بازبینی مهندسی" } }]
-            },
+            { "id": "h-pending", "blocks": [{ "level": 6, "text": { "en": "Documents waiting for engineering review", "fa": "مدارک منتظر بازبینی مهندسی" } }] },
             {
               "id": "pending",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "pending",
-                "url": "/d/eng-intel-pending",
-                "idField": "id",
-                "columns": [
-                  { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                  { "key": "title", "width": 300 },
-                  { "field": "stage", "width": 160 },
-                  { "key": "pendingClassifications", "width": 170, "type": "number", "header": { "en": "Pending Classifications", "fa": "طبقه‌بندی‌های در انتظار" } },
-                  { "key": "pendingTags", "width": 140, "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 120,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "review", "url": "/p/eng-intel-review?id={id}", "method": "get" }]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/eng-intel-pending",
+              "columns": [
+                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
+                { "key": "title", "width": 300 },
+                { "field": "stage", "width": 160 },
+                { "key": "pendingClassifications", "width": 170, "type": "number", "header": { "en": "Pending Classifications", "fa": "طبقه‌بندی‌های در انتظار" } },
+                { "key": "pendingTags", "type": "number", "header": { "en": "Pending tags", "fa": "تگ‌های در انتظار" } },
+                { "width": 120, "actions": [{ "key": "review", "url": "/p/eng-intel-review?id={id}" }] }
+              ]
             }
           ]
         },
@@ -84,7 +54,6 @@
       "eng-intel-documents": {
         "title": { "fa": "مدارک بر اساس مرحله‌ی بازبینی", "en": "Documents by stage of the review" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "documents.item",
           "permission": "EngineeringDocuments.View",
@@ -106,7 +75,6 @@
       "eng-intel-count-classifications": {
         "title": { "fa": "طبقه‌بندی‌های در انتظار بازبینی", "en": "Classifications waiting for the review" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "ai.classification",
           "permission": "EngineeringDocuments.View",
@@ -117,7 +85,6 @@
       "eng-intel-count-tags": {
         "title": { "fa": "پیوندهای تگ در انتظار بازبینی", "en": "Tag links waiting for the review" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "documents.tag-link",
           "permission": "EngineeringDocuments.View",
@@ -128,7 +95,6 @@
       "eng-intel-count-comments": {
         "title": { "fa": "نظرهای باز", "en": "Open comments" },
         "permission": "EngineeringDocuments.View",
-        "provider": "record-aggregate",
         "parameters": {
           "recordType": "vdr.comment",
           "permission": "EngineeringDocuments.View",
@@ -139,7 +105,6 @@
       "eng-intel-counts": {
         "title": { "fa": "ارقام هوشمندی مدارک", "en": "Figures of the document intelligence" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-intel-documents",
         "stages": [
           { "join": { "source": "eng-intel-count-classifications", "columns": { "pendingClassification": "pendingClassification" }, "default": 0 } },
@@ -151,7 +116,6 @@
       "eng-intel-stages": {
         "title": { "fa": "مدارک بر اساس مرحله گردش", "en": "Documents by workflow stage" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-intel-documents",
         "stages": [
           {

@@ -13,21 +13,16 @@ namespace PEMS.Web.Definitions;
 /// SCRUM-1080: <c>relatedType</c> may be a list of kinds; <c>"resolve": true</c> marks the notifications as done instead, those of the user of the employee in the value <c>employee</c> (a step after the
 /// work they ask for was written; without the value, those of the signed-in user).
 /// </summary>
-public sealed class NotificationReadAction(IServiceScopeFactory scopes) : IActionHandler
+public sealed class NotificationReadAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "notification.read";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:notification.read");
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
-
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         errors.Expect(parameters?["resolve"], IsYesNo, "/resolve", "resolve is true or false.");
         if (Kinds(parameters) is not { Count: > 0 and <= 5 } kinds || kinds.Any(k => k.Length is 0 or > 100)) errors.Required("/relatedType", "relatedType is the kind of record the notifications are about, as the notification effect writes it.");
         errors.ExpectOnly(parameters, Properties, "", "a parameter of notification.read");
-        return errors;
     }
 
     /// <summary>The kinds of <c>relatedType</c>: one text, or a list.</summary>

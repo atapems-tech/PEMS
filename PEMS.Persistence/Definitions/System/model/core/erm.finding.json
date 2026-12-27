@@ -10,17 +10,16 @@
       "module": "erm",
       "slug": "finding",
       "titleField": "text",
-      "legacy": { "recordType": "erm-finding", "columns": { "auditId": "audit", "findingClass": "finding-class", "textFa": "text-fa", "dueOn": "due-on", "capaRef": "capa-ref" } },
-      "origin": { "kind": "model", "key": "erm.finding", "props": ["titleField", "fields", "legacy", "permissions", "derivedOff"] }
+      "legacy": { "recordType": "erm-finding", "columns": { "auditId": "audit", "findingClass": "finding-class", "textFa": "text-fa", "dueOn": "due-on", "capaRef": "capa-ref" } }
     },
     "menu": { "in": "erm", "order": 20, "key": "erm-finding-link" },
     "fields": [
       { "slug": "audit", "type": "lookup", "target": "erm.audit", "title": { "fa": "ممیزی", "en": "Audit" }, "required": true },
       { "slug": "finding-class", "type": "choice", "list": "erm-finding-class", "title": { "fa": "طبقه", "en": "Class" }, "required": true },
-      { "slug": "text", "type": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "maxLength": 1000, "twin": "text-fa" },
-      { "slug": "text-fa", "type": "text", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "maxLength": 1000 },
+      { "slug": "text", "title": { "fa": "یافته (انگلیسی)", "en": "Finding (English)" }, "maxLength": 1000, "twin": "text-fa" },
+      { "slug": "text-fa", "title": { "fa": "یافته (فارسی)", "en": "Finding (Persian)" }, "maxLength": 1000 },
       { "slug": "due-on", "type": "date", "title": { "fa": "مهلت", "en": "Deadline" } },
-      { "slug": "capa-ref", "type": "text", "maxLength": 40, "title": { "fa": "شماره‌ی NCR/CAPA", "en": "NCR/CAPA reference" } }
+      { "slug": "capa-ref", "maxLength": 40, "title": { "fa": "شماره‌ی NCR/CAPA", "en": "NCR/CAPA reference" } }
     ],
     "access": {
       "permissions": { "read": "Erm.View", "create": "Erm.Audit", "edit": "Erm.Audit", "delete": "Erm.Manage" },
@@ -29,7 +28,6 @@
     "list": {
       "erm-finding": {
         "columns": ["auditCode", "findingClass", { "key": "text", "width": 280 }, "dueOn"],
-        "width": 140,
         "buttons": ["edit", "toggle"],
         "new": { "fa": "جدید: یافته‌های ممیزی", "en": "New: Audit findings" },
         "rows": {

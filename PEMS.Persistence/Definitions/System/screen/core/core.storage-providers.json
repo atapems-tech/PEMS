@@ -6,7 +6,7 @@
   "title": { "en": "Storage providers", "fa": "ارائه‌دهندگان ذخیره‌سازی" },
   "description": { "en": "Storage providers list (page definition)", "fa": "فهرست ارائه‌دهندگان ذخیره‌سازی (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "storage-providers", "origin": { "kind": "page", "key": "storage-providers" } },
+    "screen": { "module": "core", "slug": "storage-providers" },
     "pages": {
       "storage-providers": {
         "buttons": [
@@ -52,35 +52,13 @@
           { "key": "providerType", "header": { "en": "Type", "fa": "نوع" } },
           { "key": "rootPath", "width": 260, "header": { "en": "Root path", "fa": "مسیر ریشه" } },
           { "key": "activeRouteCount", "width": 90, "header": { "en": "Routes", "fa": "مسیرها" }, "type": "number" },
-          { "key": "isEnabled", "width": 100, "header": { "en": "Enabled", "fa": "فعال" }, "type": "bool" },
-          { "key": "isDefault", "width": 100, "header": { "en": "Default", "fa": "پیش‌فرض" }, "type": "bool" },
+          { "key": "isEnabled", "width": 100, "type": "bool" },
+          { "key": "isDefault", "width": 100, "type": "bool" },
           { "key": "lastHealthStatus", "header": { "en": "Health", "fa": "وضعیت سلامت" } },
           { "key": "lastHealthCheckAt", "width": 170, "header": { "en": "Checked", "fa": "آخرین بررسی" }, "type": "datetime" }
         ],
         "new": { "en": "New storage provider", "fa": "ارائه‌دهنده‌ی ذخیره‌سازی جدید" },
-        "args": {
-          "idField": "storageProviderId",
-          "texts": {
-            "search": { "en": "Search", "fa": "جستجو" },
-            "columns": { "en": "Columns", "fa": "ستون‌ها" },
-            "density": { "en": "Density", "fa": "تراکم" },
-            "compact": { "en": "Compact", "fa": "فشرده" },
-            "comfortable": { "en": "Comfortable", "fa": "راحت" },
-            "export": { "en": "Export", "fa": "خروجی" },
-            "views": { "en": "Views", "fa": "نماها" },
-            "saveView": { "en": "Save view", "fa": "ذخیره نما" },
-            "viewName": { "en": "View name", "fa": "نام نما" },
-            "loading": { "en": "Loading", "fa": "در حال بارگذاری" },
-            "empty": { "en": "No storage providers configured yet.", "fa": "هنوز محل ذخیره‌سازی تعریف نشده است." },
-            "error": { "en": "Could not load", "fa": "بارگذاری نشد" },
-            "rows": { "en": "{0} rows", "fa": "{0} ردیف" },
-            "selected": { "en": "{0} selected", "fa": "{0} انتخاب شد" },
-            "selectAllMatching": { "en": "Select all {0}", "fa": "انتخاب همه {0}" },
-            "clearSelection": { "en": "Clear", "fa": "پاک کردن" },
-            "filter": { "en": "Filter", "fa": "فیلتر" },
-            "delete": { "en": "Delete", "fa": "حذف" }
-          }
-        },
+        "args": { "idField": "storageProviderId", "texts": { "empty": { "en": "No storage providers configured yet.", "fa": "هنوز محل ذخیره‌سازی تعریف نشده است." } } },
         "parts": {
           "header": [
             {
@@ -95,7 +73,6 @@
                   }
                 },
                 {
-                  "type": "text",
                   "css": "text-muted small",
                   "text": {
                     "en": "Local, network share, FTP and SFTP storage destinations that the administrator configures.",

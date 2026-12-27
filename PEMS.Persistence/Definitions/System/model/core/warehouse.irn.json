@@ -27,7 +27,7 @@
       }
     },
     "fields": [
-      { "slug": "irn-number", "type": "text", "title": { "fa": "شماره‌ی IRN", "en": "IRN number" }, "maxLength": 50, "numbering": "IRN-{yyyy}-{counter:IRN:{yyyy}:4}" },
+      { "slug": "irn-number", "title": { "fa": "شماره‌ی IRN", "en": "IRN number" }, "maxLength": 50, "numbering": "IRN-{yyyy}-{counter:IRN:{yyyy}:4}" },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
       { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
       { "slug": "receiving-date", "type": "datetime", "title": { "fa": "تاریخ دریافت", "en": "Receiving date" }, "required": true, "default": "$now" },
@@ -50,7 +50,7 @@
         "required": true,
         "default": "$employee"
       },
-      { "slug": "notes", "type": "text", "multiline": true }
+      { "slug": "notes", "multiline": true }
     ],
     "rules": {
       "validation": [
@@ -105,54 +105,35 @@
           "content": [
             {
               "id": "filters",
-              "component": "page-filters",
-              "inputs": {
-                "id": "irn-filters",
-                "resetUrl": "/p/irn-receipts",
-                "fields": [
-                  {
-                    "name": "status",
-                    "kind": "select",
-                    "value": "{{params.status}}",
-                    "options": [
-                      { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
-                      { "value": "Submitted", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
-                      { "value": "PendingApproval", "label": { "en": "PendingApproval", "fa": "در انتظار تأیید" } },
-                      { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
-                      { "value": "Cancelled", "label": { "en": "Cancelled", "fa": "لغوشده" } }
-                    ],
-                    "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
-                  }
-                ]
-              }
+              "filters": [
+                {
+                  "name": "status",
+                  "kind": "select",
+                  "options": [
+                    { "value": "Draft", "label": { "en": "Draft", "fa": "پیش‌نویس" } },
+                    { "value": "Submitted", "label": { "en": "Submitted", "fa": "ارسال‌شده" } },
+                    { "value": "PendingApproval", "label": { "en": "PendingApproval", "fa": "در انتظار تأیید" } },
+                    { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
+                    { "value": "Cancelled", "label": { "en": "Cancelled", "fa": "لغوشده" } }
+                  ],
+                  "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }
+                }
+              ],
+              "inputId": "irn-filters",
+              "resetUrl": "/p/irn-receipts"
             },
             {
               "id": "new",
               "blocks": [
-                { "type": "link", "href": "/f/irn-create", "text": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" } },
-                { "type": "link", "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
+                { "href": "/f/irn-create", "text": { "en": "New incoming receipt", "fa": "رسید ورودی جدید" } },
+                { "href": "/p/inventory", "text": { "en": "Inventory dashboard", "fa": "داشبورد موجودی" } }
               ]
             },
             { "id": "receipts", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
           ]
         },
         "rows": {
-          "key": "irn-grid",
-          "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
           "permission": "IRN.View",
-          "fields": [
-            "id",
-            "irn-number",
-            { "name": "state", "hidden": true },
-            "receiving-date",
-            { "name": "vendor", "hidden": true },
-            { "name": "warehouse", "hidden": true },
-            { "name": "received-by", "hidden": true }
-          ],
-          "where": { "is-active": true, "state": "param:status?" },
-          "sort": ["-receiving-date", "-id"],
-          "lookups": { "vendorName": "vendor.Name", "warehouseCode": "warehouse.Code", "receivedBy": "received-by.{FirstName} {LastName}" },
-          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }],
           "computed": [
             {
               "name": "status",
@@ -166,7 +147,22 @@
               }
             }
           ],
-          "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
+          "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" },
+          "key": "irn-grid",
+          "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
+          "fields": [
+            "id",
+            "irn-number",
+            { "name": "state", "hidden": true },
+            "receiving-date",
+            { "name": "vendor", "hidden": true },
+            { "name": "warehouse", "hidden": true },
+            { "name": "received-by", "hidden": true }
+          ],
+          "where": { "is-active": true, "state": "param:status?" },
+          "sort": ["-receiving-date", "-id"],
+          "lookups": { "vendorName": "vendor.Name", "warehouseCode": "warehouse.Code", "receivedBy": "received-by.{FirstName} {LastName}" },
+          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }]
         }
       }
     },

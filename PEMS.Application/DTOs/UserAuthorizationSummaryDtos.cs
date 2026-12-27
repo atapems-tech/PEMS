@@ -16,15 +16,8 @@ public class EffectivePermissionDto
     public string? Detail { get; set; }
 }
 
-/// <summary>
-/// طبق ممیزی این فاز: SoD در PEMS هیچ‌گاه یک وضعیت ایستای «این کاربر Conflict دارد/ندارد» را
-/// محاسبه نکرده - فقط در لحظه‌ی یک تصمیم واقعی، روی یک resourceId مشخص، از روی تاریخچه‌ی
-/// AuthorizationAuditLog بررسی می‌شود (AccessControlService.DecideForUserAsync). این DTO عمداً
-/// «قرارگرفتن در معرض» (Exposure) نام دارد، نه «Conflict» - یعنی نقش‌های کاربر هر دو طرف یک
-/// سیاست فعال را همزمان دارند؛ این هرگز به معنای رخ‌دادن واقعی یک تخلف نیست (آن فقط در لحظه‌ی
-/// یک اقدام واقعی روی یک رکورد مشخص قابل‌تشخیص است) - UI هرگز نباید این را به‌عنوان «Clear/Violation»
-/// قطعی نشان دهد.
-/// </summary>
+/// <summary>How far a user is exposed to a segregation-of-duties policy: the user's roles hold both sides of an active policy. It is not a conflict: a violation only shows at a real decision on
+/// one record, from the history in AuthorizationAuditLog (AccessControlService.DecideForUserAsync). The page never shows this as "clear" or "violation".</summary>
 public class SoDExposureDto
 {
     public string PermissionAName { get; set; } = string.Empty;

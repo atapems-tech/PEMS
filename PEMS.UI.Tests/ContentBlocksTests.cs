@@ -65,7 +65,7 @@ public sealed class ContentBlocksTests
         Assert.True(Draws("text"));
         Assert.False(Draws("paragraph"));
 
-        var used = Shipped().SelectMany(s => s.Blocks.Select(b => (s.FileName, Type: (string?)b!["type"] ?? ""))).Distinct().ToList();
+        var used = Shipped().SelectMany(s => s.Blocks.Select(b => (s.FileName, b.Deserialize<ContentBlock>(PEMS.UI.Abstractions.PemsJson.Options)!.Type))).Distinct().ToList();
         Assert.Contains(used, u => u.Type == "text");
         var known = used.Select(u => u.Type).Distinct().Where(Draws).ToHashSet();
         Assert.Empty(used.Where(u => !known.Contains(u.Type)));
@@ -174,6 +174,14 @@ public sealed class ContentBlocksTests
     {
         public Microsoft.AspNetCore.Http.HttpContext? HttpContext { get; set; } = new Microsoft.AspNetCore.Http.DefaultHttpContext { Request = { Path = path } };
     }
+
+    [Theory]
+    [InlineData("""{ "href": "/p/a", "text": "Open" }""", "link")]
+    [InlineData("""{ "level": 6, "text": "Costs" }""", "heading")]
+    [InlineData("""{ "text": "A note" }""", "text")]
+    [InlineData("""{ "type": "alert", "href": "/p/a", "level": 2 }""", "alert")]
+    public void A_block_without_a_type_is_what_it_holds(string json, string type)   // SCRUM-1446
+        => Assert.Equal(type, JsonSerializer.Deserialize<ContentBlock>(json, PEMS.UI.Abstractions.PemsJson.Options)!.Type);
 
     [Fact]
     public async Task The_button_of_the_current_page_is_primary_and_the_others_outline()

@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using PEMS.Domain.Common;
+﻿using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
@@ -12,7 +11,6 @@ namespace PEMS.Domain.Entities;
 /// </summary>
 public class ProcurementPackage : BaseEntity
 {
-    [Key]
     public int ProcurementPackageId { get; set; }
 
     public string PackageNumber { get; set; } = string.Empty;

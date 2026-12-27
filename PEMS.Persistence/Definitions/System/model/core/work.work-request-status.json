@@ -20,11 +20,11 @@
     },
     "fields": [
       { "slug": "work-request", "type": "lookup", "title": { "en": "Work request", "fa": "درخواست کار" }, "target": "work.work-request" },
-      { "slug": "from-status", "type": "text" },
-      { "slug": "to-status", "type": "text" },
+      { "slug": "from-status" },
+      { "slug": "to-status" },
       { "slug": "changed-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "default": "$employee" },
       { "slug": "changed-date", "type": "datetime", "title": { "en": "Date", "fa": "تاریخ" }, "default": "$now" },
-      { "slug": "reason", "type": "text" }
+      { "slug": "reason" }
     ],
     "access": {
       "everyone": ["read", "create"],
@@ -40,10 +40,10 @@
           { "key": "toStatus", "header": { "en": "To", "fa": "به" }, "sortable": false, "filterable": false },
           { "key": "changedBy", "header": { "en": "By", "fa": "توسط" }, "width": 160, "sortable": false, "filterable": false },
           { "key": "changedDate", "width": 170, "sortable": false, "filterable": false },
-          { "key": "reason", "width": 320, "sortable": false, "filterable": false, "header": null }
+          { "key": "reason", "width": 320, "sortable": false, "filterable": false }
         ],
         "width": 120,
-        "args": { "id": "status-history", "idField": "id" },
+        "args": { "id": "status-history" },
         "rows": {
           "permission": "WorkRequest.View",
           "fields": ["from-status", "to-status", "reason", "changed-date", { "name": "changed-by", "hidden": true }],

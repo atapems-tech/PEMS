@@ -9,7 +9,7 @@
     "en": "Draft, submitted for inspection, disposition (every line by one mode, or line by line), the QA decision: an approval posts the accepted quantity to stock and closes the receipt, a rejection sends it back for re-inspection; after closing, the warehouse manager resolves the hold of a line. Every step writes a status history row."
   },
   "payload": {
-    "flow": { "slug": "irn", "model": "irn", "origin": { "kind": "workflow", "key": "warehouse.irn", "props": ["slug", "model", "statuses", "transitions", "legacy"] } },
+    "flow": { "slug": "irn", "model": "irn" },
     "statuses": [
       { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
       { "slug": "submitted", "title": { "fa": "ارسال‌شده", "en": "Submitted" } },

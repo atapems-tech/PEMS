@@ -24,19 +24,16 @@ namespace PEMS.Web.Definitions;
 // SCRUM-1350: or the rows come from a grid data source and one action runs for each: "source", "args", "maxRows", "action", "partial" (RecordBulkSource).
 
 public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, ActionInvocation, CancellationToken, Task<bool>>? run = null,
-    Func<ActionInvocation, CancellationToken, Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>>? read = null) : IActionHandler
+    Func<ActionInvocation, CancellationToken, Task<(IReadOnlyList<Dictionary<string, object?>> Rows, ActionOutcome? Refused)>>? read = null) : DefinitionHandler(RecordBulkAction.HandlerKey), IActionHandler
 {
     public const string HandlerKey = "record.bulk";
     public const int DefaultMax = 200, MaxMax = 500, MaxActions = 16, MaxReasons = 5;
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => null;
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:record.bulk");
     private static bool IsValueName(string? name) => name is { Length: > 0 and <= 64 } && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-' or '.');
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        if (parameters is null) return [new("", "required", "Def_Err_Required", "record.bulk needs ids, choose and actions.")];
+        if (parameters is null) { errors.Required("", "record.bulk needs ids, choose and actions."); return; }
         errors.ExpectOnly(parameters, Properties, "", "a parameter of record.bulk");
         RecordBulkSource.Check(parameters, errors);   // SCRUM-1350
         var fromSource = RecordBulkSource.Is(parameters);
@@ -57,7 +54,6 @@ public sealed class RecordBulkAction(IServiceScopeFactory scopes, Func<string, A
             else foreach (var (choice, text) in perChoice) if (text is not null) DataSourceDefinitionKind.CheckLabel(text, "/results/" + choice, errors);
         }
         foreach (var name in new[] { "result", "unknown", "none" }) if (parameters[name] is { } text) DataSourceDefinitionKind.CheckLabel(text, "/" + name, errors);
-        return errors;
     }
 
     /// <summary>The selected ids of a posted text ("3, 7,12"): whole numbers above 0, each once, in their order; null when a part is no id.</summary>

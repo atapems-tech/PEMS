@@ -9,11 +9,7 @@
     "fa": "تأیید درخواست نیروی روزمزد: گردش کار مدل services.day-labour-request، برگردانده از گردش کار رکورد services-day-labour-flow (SCRUM-1308). رکوردها، تاریخچه و کارهای باز آن یک بار منتقل می‌شوند (legacy)."
   },
   "payload": {
-    "flow": {
-      "slug": "approval",
-      "model": "day-labour-request",
-      "origin": { "kind": "workflow", "key": "services.day-labour-request", "props": ["slug", "model", "legacy", "statuses", "transitions"] }
-    },
+    "flow": { "slug": "approval", "model": "day-labour-request" },
     "statuses": [
       { "slug": "services-approval", "title": { "fa": "تأیید خدمات", "en": "Services approval" }, "initial": true },
       { "slug": "security-approval", "title": { "fa": "تأیید ورود توسط حراست", "en": "Security approval of entry" } },

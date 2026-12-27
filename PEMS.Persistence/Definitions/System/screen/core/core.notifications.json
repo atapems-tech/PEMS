@@ -6,7 +6,7 @@
   "title": { "en": "Notifications", "fa": "اعلان‌ها" },
   "description": { "en": "Your notification inbox (page definition)", "fa": "صندوق اعلان‌های شما (تعریف صفحه)" },
   "payload": {
-    "screen": { "module": "core", "slug": "notifications", "origin": { "kind": "page", "key": "notifications" } },
+    "screen": { "module": "core", "slug": "notifications" },
     "pages": {
       "notifications": {
         "parts": {
@@ -43,45 +43,37 @@
             },
             {
               "id": "inbox",
-              "component": "data-grid",
-              "settings": { "pageSize": 25, "variant": "minimal", "fit": "viewport", "density": "compact" },
-              "inputs": {
-                "id": "notifications",
-                "idField": "notificationId",
-                "emphasisField": "isUnread",
-                "columns": [
-                  { "key": "title", "width": 260, "href": "/x/notification-open?id={id}" },
-                  { "field": "message", "width": 420 },
-                  { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date", "width": 150 },
-                  { "key": "status", "type": "badge", "tones": { "Unread": "primary", "Read": "neutral", "Dismissed": "neutral" }, "width": 135 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 140,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      { "key": "open", "url": "/x/notification-open?id={id}", "method": "get" },
-                      {
-                        "key": "read",
-                        "label": { "en": "Mark read", "fa": "خوانده شد" },
-                        "url": "/a/notification-mark-read",
-                        "method": "post",
-                        "showWhen": "row.status == 'Unread'"
-                      },
-                      {
-                        "key": "dismiss",
-                        "label": { "en": "Dismiss", "fa": "رد کردن" },
-                        "url": "/a/notification-dismiss",
-                        "method": "post",
-                        "showWhen": "row.status != 'Dismissed'",
-                        "confirm": { "en": "Dismiss this notification?", "fa": "این اعلان رد شود؟" }
-                      }
-                    ]
-                  }
-                ],
-                "url": "/d/notifications-grid?f.filter={{params.filter|url}}"
-              }
+              "grid": "/d/notifications-grid?f.filter={{params.filter|url}}",
+              "inputId": "notifications",
+              "settings": { "pageSize": 25, "variant": "minimal", "fit": "viewport" },
+              "idField": "notificationId",
+              "emphasisField": "isUnread",
+              "columns": [
+                { "key": "title", "width": 260, "href": "/x/notification-open?id={id}" },
+                { "field": "message", "width": 420 },
+                { "key": "createdDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date", "width": 150 },
+                { "key": "status", "type": "badge", "tones": { "Unread": "primary", "Read": "neutral", "Dismissed": "neutral" }, "width": 135 },
+                {
+                  "actions": [
+                    { "key": "open", "url": "/x/notification-open?id={id}" },
+                    {
+                      "key": "read",
+                      "label": { "en": "Mark read", "fa": "خوانده شد" },
+                      "url": "/a/notification-mark-read",
+                      "method": "post",
+                      "showWhen": "row.status == 'Unread'"
+                    },
+                    {
+                      "key": "dismiss",
+                      "label": { "en": "Dismiss", "fa": "رد کردن" },
+                      "url": "/a/notification-dismiss",
+                      "method": "post",
+                      "showWhen": "row.status != 'Dismissed'",
+                      "confirm": { "en": "Dismiss this notification?", "fa": "این اعلان رد شود؟" }
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },

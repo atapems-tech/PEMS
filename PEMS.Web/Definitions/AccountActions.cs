@@ -26,26 +26,23 @@ public static class AccountRights
     public static readonly IReadOnlyCollection<string> Roles = [SystemRoles.SystemAdmin, SystemRoles.EngineeringManager];
 }
 
-public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHandler, IStepResultKeys
+public sealed class AccountCreateAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "account.create";
     private static readonly CatalogInputs Properties = CatalogInputs.Of("action:account.create"), SecretProperties = CatalogInputs.Of("action:account.create.secret");
     private static readonly string[] Texts = ["title", "label", "note", "backLabel"];
     private static ActionOutcome Refuse(string en, string fa) => ActionOutcome.Refused(Msg(en, fa));
 
-    public string Key => HandlerKey;
-    public IReadOnlyCollection<string>? AllowedRoles => AccountRights.Roles;
+    public override IReadOnlyCollection<string>? AllowedRoles => AccountRights.Roles;
     public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => ["id"];
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
         errors.ExpectOnly(parameters, Properties, "", "a parameter of account.create");
-        if (parameters?["secret"] is not JsonObject secret) { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return errors; }
+        if (parameters?["secret"] is not JsonObject secret) { errors.Required("/secret", "secret holds the texts of the page that shows the one-time password."); return; }
         errors.ExpectOnly(secret, SecretProperties, "/secret", "a part of secret");
         foreach (var name in Texts) if (Text(secret, name) is null) errors.Required("/secret/" + name, $"{name} is a text in fa and en.");
         if (secret["backUrl"] is { } back && Str(back)?.StartsWith('/') != true) errors.WrongType("/secret/backUrl", "backUrl is an address of this site.");
-        return errors;
     }
 
     private static TranslatableText? Text(JsonObject secret, string name)
@@ -87,21 +84,16 @@ public sealed class AccountCreateAction(IServiceScopeFactory scopes) : IActionHa
 }
 
 /// <summary><c>accounts</c>: the sign-in account of one person with its role names (see the head of this file).</summary>
-public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : IGridDataProvider
+public sealed class AccountsProvider(IServiceScopeFactory? scopes = null) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:accounts")), IGridDataProvider
 {
     public const string ProviderKey = "accounts";
-    public string Key => ProviderKey;
-    public IReadOnlyCollection<string>? AllowedRoles => AccountRights.Roles;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:accounts");
+    public override IReadOnlyCollection<string>? AllowedRoles => AccountRights.Roles;
     private const string Prefix = "param:";
 
-    public IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters)
+    protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        var errors = new List<DefinitionFieldError>();
-        errors.ExpectOnly(parameters, Properties, "", "a parameter of accounts");
         if (Str(parameters?["employeeId"]) is not { } text || !text.StartsWith(Prefix, StringComparison.Ordinal) || !RecordSql.IsName(text[Prefix.Length..]))
             errors.Required("/employeeId", "employeeId is param:name, the request parameter that names the person: the accounts are never listed.");
-        return errors;
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

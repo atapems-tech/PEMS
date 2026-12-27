@@ -21,11 +21,10 @@
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
       { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
       { "slug": "department", "type": "lookup", "target": "entity:Department", "targetLabel": "Name", "labelWith": "model" },
-      { "slug": "instructions", "type": "text", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
+      { "slug": "instructions", "title": { "fa": "دستورالعمل", "en": "Instructions" } },
       { "slug": "due-date", "type": "datetime", "title": { "fa": "سررسید", "en": "Due" } },
       {
         "slug": "status",
-        "type": "text",
         "maxLength": 20,
         "choices": [
           { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
@@ -34,8 +33,8 @@
       },
       { "slug": "is-read", "type": "bool", "title": { "fa": "خوانده‌شده", "en": "Read" } },
       { "slug": "read-date", "type": "datetime", "title": { "fa": "تاریخ خواندن", "en": "Read on" } },
-      { "slug": "referred-by", "type": "text", "title": { "fa": "ارجاع‌دهنده", "en": "Referred by" } },
-      { "slug": "response-note", "type": "text", "title": { "fa": "یادداشت پاسخ", "en": "Response note" } },
+      { "slug": "referred-by", "title": { "fa": "ارجاع‌دهنده", "en": "Referred by" } },
+      { "slug": "response-note", "title": { "fa": "یادداشت پاسخ", "en": "Response note" } },
       { "slug": "completed-date", "type": "datetime", "title": { "fa": "تاریخ تکمیل", "en": "Completed on" } },
       { "slug": "referral-letter", "type": "number", "title": { "fa": "نامه‌ی ارجاع", "en": "Referral letter" } }
     ],
@@ -116,7 +115,6 @@
         "title": { "fa": "شمار ارجاع‌های باز", "en": "Open referral counts" },
         "description": { "fa": "ارجاع‌های باز نامه‌هایی که خواننده می‌بیند.", "en": "The open referrals of the letters the reader may see." },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
         "where": { "letter.is-active": true, "status": { "ne": "Completed" } },
         "measures": [
           { "name": "openReferrals", "fn": "count" },
@@ -127,7 +125,6 @@
       "letter-report-referrals": {
         "title": { "fa": "ارجاع‌های من در بازه", "en": "My referrals of the period" },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
         "where": { "created-at": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }, "employee": "$userEmployee" },
         "measures": [
           { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
@@ -142,11 +139,7 @@
         ]
       },
       "letter-report-people-referrals": {
-        "title": { "fa": "ارجاع‌های هر کارمند در بازه", "en": "Referrals of each employee in the period" },
         "permission": "Correspondence.View",
-        "provider": "record-aggregate",
-        "where": { "created-at": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }, "letter.is-active": true },
-        "groupBy": "employee",
         "measures": [
           { "name": "openReferrals", "fn": "count", "where": { "status": { "ne": "Completed" } } },
           { "name": "overdueReferrals", "fn": "count", "where": { "status": { "ne": "Completed" }, "due-date": { "lt": "$now" } } },
@@ -157,11 +150,13 @@
             "days": { "from": "created-at", "to": "completed-date" },
             "where": { "status": "Completed", "completed-date": { "null": false } }
           }
-        ]
+        ],
+        "title": { "fa": "ارجاع‌های هر کارمند در بازه", "en": "Referrals of each employee in the period" },
+        "where": { "created-at": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } }, "letter.is-active": true },
+        "groupBy": "employee"
       },
       "report-correspondence-referrals": {
         "title": { "fa": "شمارش‌های گزارش مکاتبات", "en": "Counts of the correspondence report" },
-        "provider": "record-aggregate",
         "parameters": {
           "permission": "Correspondence.View",
           "where": {

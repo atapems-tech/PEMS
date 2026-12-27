@@ -59,7 +59,6 @@ public static class RecordWhereGroups
         _ => node is JsonValue && EntityJson.Str(node) is { } text && text.StartsWith(WhereWords.ParamPrefix, StringComparison.Ordinal) && text.EndsWith(WhereWords.OptionalParamSuffix, StringComparison.Ordinal),
     };
 
-    public static IEnumerable<JsonObject> Groups(JsonNode? node) => (node as JsonArray ?? []).OfType<JsonObject>();
 
     /// <summary>The shape of <c>onBehalf</c> and <c>under</c> on an <c>exists</c>.</summary>
     public static bool ExistsShape(JsonObject exists)

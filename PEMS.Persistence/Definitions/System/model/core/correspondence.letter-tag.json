@@ -39,7 +39,6 @@
       },
       "report-correspondence-top-tags-counts": {
         "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
-        "provider": "record-aggregate",
         "parameters": {
           "permission": "Correspondence.View",
           "where": {
@@ -55,7 +54,6 @@
       },
       "report-correspondence-top-tags": {
         "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },
-        "provider": "rows-pipeline",
         "source": "report-correspondence-top-tags-counts",
         "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
         "stages": [{ "sort": ["-count"] }, { "limit": 10 }, { "select": { "name": "tagName", "number": "count" } }]

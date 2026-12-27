@@ -2,6 +2,7 @@ using System.Collections;
 using System.Globalization;
 using System.Text.Json.Nodes;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Persistence.Context;
 
 namespace PEMS.Tests.TestSupport;
@@ -13,6 +14,9 @@ namespace PEMS.Tests.TestSupport;
 /// </summary>
 public static class ShippedSeedRows
 {
+    // the in-memory provider knows only the table names a mapping writes; a table named after its set is known to SQL Server's conventions
+    private static readonly Lazy<IModel> Tables = new(() => new PEMSDbContext(new DbContextOptionsBuilder<PEMSDbContext>().UseSqlServer("Server=none").Options).Model);
+
     public static async Task ApplyAsync(PEMSDbContext db, params string[] lists)
     {
         foreach (var name in lists)
@@ -20,7 +24,7 @@ public static class ShippedSeedRows
             var list = ShippedDefinitions.Payload("reference-data", name);
             var adopt = (JsonObject)ShippedDefinitions.Payload("model", list["recordType"]!.GetValue<string>())["adopt"]!;
             var table = adopt["table"]!["name"]!.GetValue<string>();
-            var type = db.Model.GetEntityTypes().Single(t => t.GetTableName() == table).ClrType;
+            var type = Tables.Value.GetEntityTypes().Single(t => t.GetTableName() == table).ClrType;
             var columns = ((JsonObject)adopt["columns"]!).Where(c => c.Value is JsonValue).ToDictionary(c => c.Key, c => c.Value!.GetValue<string>(), StringComparer.Ordinal);
             var identity = list["addMissing"]!.AsArray().Select(f => columns[f!.GetValue<string>()]).ToList();
             string Key(object row) => string.Join('\u001f', identity.Select(p => Convert.ToString(type.GetProperty(p)!.GetValue(row), CultureInfo.InvariantCulture)));

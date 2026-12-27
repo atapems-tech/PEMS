@@ -9,7 +9,7 @@
     "en": "Produced, awaiting QC, then released, blocked (and unblocked) or rejected; each change is kept with its time, user and reason."
   },
   "payload": {
-    "flow": { "slug": "batch", "model": "batch", "origin": { "kind": "workflow", "key": "production.batch", "props": ["slug", "model", "statuses", "transitions"] } },
+    "flow": { "slug": "batch", "model": "batch" },
     "statuses": [
       { "slug": "produced", "title": { "fa": "تولیدشده", "en": "Produced" }, "initial": true },
       { "slug": "awaiting-qc", "title": { "fa": "در انتظار QC", "en": "AwaitingQC" } },

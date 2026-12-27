@@ -19,7 +19,7 @@ public sealed partial class DefinitionStudio
             var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
             var written = Ways(owner, entry).Select(way => Written(way.Block).ToList()).ToList();   // SCRUM-1429: a form whose steps list the fields they write gets the field in each list, filled under a name of its own
             var listed = section == "form" && written.All(way => way.Count == 1);
-            if (!listed && !(section == "form" ? Saves(owner, entry, field, reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)) : Reads(owner, field))) return Own;
+            if (!listed && !(section == "form" ? Saves(owner, entry, field, reference.Split(':')[^1].Replace(ServedDefinitions.StoredMark, "", StringComparison.Ordinal)) : Reads(root, owner, field))) return Own;
             if (listed)
                 foreach (var slugs in written.Select(way => way[0]).Where(slugs => slugs.All(s => Str(s) != field))) slugs.Add(field);
             var last = lines.Count > 0 && lines[^1] is JsonObject buttons && Str(buttons["type"]) == "actions" ? 1 : 0;   // the buttons of a row stay at its end
@@ -85,10 +85,10 @@ public sealed partial class DefinitionStudio
     public static string? NameOf(JsonNode? line) => line is JsonObject o ? Str(o["key"]) ?? Str(o["name"]) ?? Str(o[ModelFieldLines.Fills]) : Str(line);
 
     /// <summary>Whether the rows of a list give the field: rows of the model with no list of fields give every one; a list of fields gets it, or gives it when it only read it.</summary>
-    private static bool Reads(JsonObject owner, string field)
+    private static bool Reads(JsonObject root, JsonObject owner, string field)
     {
         if (owner["rows"] is not JsonObject rows) return owner["rows"] is null;
-        if (Str(rows["provider"]) is not (null or "record")) return false;
+        if (ModelSections.ProviderOf(rows) != "record") return false;
         if (rows["fields"] is not JsonArray read) return true;
         if (read.FirstOrDefault(f => NameOf(f) == field) is not { } there) read.Add(field);
         else (there as JsonObject)?.Remove("hidden");

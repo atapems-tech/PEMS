@@ -40,12 +40,11 @@
     "fields": [
       {
         "slug": "plan-number",
-        "type": "text",
         "title": { "fa": "شماره برنامه", "en": "Plan number" },
         "maxLength": 50,
         "numbering": "PM-{field:equipment.TagNumber}-{counter:MaintenancePlan:{field:equipment.TagNumber}:3}"
       },
-      { "slug": "title", "type": "text", "required": true, "maxLength": 200 },
+      { "slug": "title", "required": true, "maxLength": 200 },
       { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
       { "slug": "strategy", "type": "lookup", "title": { "fa": "استراتژی نگهداری", "en": "Maintenance strategy" }, "target": "maintenance.strategy", "required": true },
       { "slug": "strategy-assignment", "type": "lookup", "title": { "fa": "تخصیص استراتژی", "en": "Strategy assignment" }, "target": "maintenance.strategy-assignment" },
@@ -71,21 +70,9 @@
         "title": { "fa": "نوع کنتور", "en": "Meter type" },
         "choices": [{ "slug": "running-hours", "value": "RunningHours" }, { "slug": "cycles", "value": "Cycles" }, { "slug": "production-units", "value": "ProductionUnits" }]
       },
-      { "slug": "meter-interval", "type": "decimal", "title": { "fa": "بازه‌ی کنتور", "en": "Meter interval" }, "precision": 18, "scale": 2 },
-      {
-        "slug": "last-execution-meter-reading",
-        "type": "decimal",
-        "title": { "fa": "قرائت کنتور در آخرین اجرا", "en": "Meter reading at the last execution" },
-        "precision": 18,
-        "scale": 2
-      },
-      {
-        "slug": "next-due-meter-reading",
-        "type": "decimal",
-        "title": { "fa": "قرائت کنتور سررسید بعدی", "en": "Meter reading of the next due" },
-        "precision": 18,
-        "scale": 2
-      },
+      { "slug": "meter-interval", "type": "decimal", "title": { "fa": "بازه‌ی کنتور", "en": "Meter interval" } },
+      { "slug": "last-execution-meter-reading", "type": "decimal", "title": { "fa": "قرائت کنتور در آخرین اجرا", "en": "Meter reading at the last execution" } },
+      { "slug": "next-due-meter-reading", "type": "decimal", "title": { "fa": "قرائت کنتور سررسید بعدی", "en": "Meter reading of the next due" } },
       {
         "slug": "schedule-mode",
         "type": "choice",
@@ -99,7 +86,7 @@
       { "slug": "last-execution-date", "type": "datetime", "title": { "fa": "آخرین اجرا", "en": "Last execution" } },
       { "slug": "last-completion-date", "type": "datetime", "title": { "fa": "آخرین تکمیل", "en": "Last completion" } },
       { "slug": "next-due-date", "type": "datetime", "title": { "fa": "سررسید بعدی", "en": "Next due" } },
-      { "slug": "description", "type": "text", "multiline": true, "maxLength": 4000 }
+      { "slug": "description", "multiline": true, "maxLength": 4000 }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "delete"],
@@ -118,7 +105,7 @@
           { "key": "planNumber", "header": { "en": "Plan", "fa": "برنامه" } },
           { "key": "equipmentTag", "width": 140 },
           { "key": "equipmentName", "header": { "en": "Name", "fa": "نام" }, "width": 200 },
-          { "key": "title", "width": 260, "header": null },
+          { "key": "title", "width": 260 },
           { "key": "criticalityClass", "header": { "en": "Criticality", "fa": "بحرانیت" }, "width": 100 },
           { "key": "strategyType", "header": { "en": "Strategy", "fa": "استراتژی" } },
           { "key": "triggerType", "header": { "en": "Trigger", "fa": "محرک" }, "width": 90 },
@@ -148,8 +135,8 @@
             {
               "id": "actions",
               "blocks": [
-                { "type": "link", "href": "/p/maintenance-plan-assignments", "text": { "en": "New plan", "fa": "برنامه‌ی جدید" } },
-                { "type": "link", "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" } }
+                { "href": "/p/maintenance-plan-assignments", "text": { "en": "New plan", "fa": "برنامه‌ی جدید" } },
+                { "href": "/f/maintenance-plan-generate-due", "text": { "en": "Generate every due work order", "fa": "ساخت همه‌ی دستورکارهای سررسید" } }
               ]
             },
             { "id": "plans", "list": "data-grid", "settings": { "pageSize": 25, "height": 560, "variant": "embedded", "density": "compact" } }
@@ -234,12 +221,11 @@
         "columns": [
           { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
           { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "sortable": false, "filterable": false },
-          { "key": "title", "width": 240, "header": null },
-          { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" }, "sortable": false, "filterable": false },
+          { "key": "title", "width": 240 },
+          { "key": "version", "width": 80, "sortable": false, "filterable": false },
           { "key": "outOfSync", "width": 110, "type": "bool", "header": { "en": "Out Of Sync", "fa": "ناهمگام" }, "sortable": false, "filterable": false }
         ],
-        "width": 140,
-        "args": { "id": "strategy-plans", "idField": "id", "title": null },
+        "args": { "id": "strategy-plans", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["plan-number", "title", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }, { "name": "strategy-assignment", "hidden": true }],
@@ -262,8 +248,8 @@
         "title": { "en": "Plans of a tag", "fa": "برنامه‌های تگ" },
         "table": "def:related-table",
         "columns": [
-          { "key": "planNumber", "width": 140, "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
-          { "key": "title", "width": 240, "header": null },
+          { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
+          { "key": "title", "width": 240 },
           {
             "key": "strategyVersion",
             "width": 90,
@@ -274,7 +260,7 @@
           },
           { "key": "nextDueDate", "width": 120, "type": "date", "header": { "en": "Next Due Date", "fa": "سررسید بعدی" } }
         ],
-        "args": { "id": "strategy-tag-plans", "idField": "id", "title": null },
+        "args": { "id": "strategy-tag-plans", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
           "fields": ["plan-number", "title", "next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],

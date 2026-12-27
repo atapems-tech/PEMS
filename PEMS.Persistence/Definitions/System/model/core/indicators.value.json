@@ -14,16 +14,15 @@
         "recordType": "indicators-value",
         "columns": { "indicatorId": "indicator", "enteredBy": "entered-by" },
         "views": [{ "key": "indicators-values", "columns": { "indicatorIdName": "indicator" } }]
-      },
-      "origin": { "kind": "model", "key": "indicators.value", "props": ["titleField", "fields", "legacy"] }
+      }
     },
     "menu": { "in": "indicators", "order": 2, "key": "indicators-values", "title": { "en": "Values", "fa": "مقادیر" } },
     "fields": [
       { "slug": "indicator", "type": "lookup", "title": { "en": "Indicator", "fa": "شاخص" }, "required": true, "target": "indicators.indicator" },
-      { "slug": "period", "type": "text", "maxLength": 20, "required": true },
-      { "slug": "value", "type": "decimal", "title": { "en": "Value", "fa": "مقدار" }, "precision": 18, "scale": 4, "required": true },
+      { "slug": "period", "maxLength": 20, "required": true },
+      { "scale": 4, "slug": "value", "type": "decimal", "title": { "en": "Value", "fa": "مقدار" }, "required": true },
       { "slug": "entered-by", "type": "user", "title": { "en": "Entered by", "fa": "ثبت‌کننده" }, "default": "$user" },
-      { "slug": "note", "type": "text", "maxLength": 500 }
+      { "slug": "note", "maxLength": 500 }
     ],
     "list": {
       "indicators.value.list": {
@@ -39,7 +38,7 @@
           "entered-by",
           { "key": "is-active", "width": 90 }
         ],
-        "args": { "id": "indicators.value", "idField": "id", "newPermission": "indicators.value.write" },
+        "args": { "id": "indicators.value", "newPermission": "indicators.value.write" },
         "page": { "permission": "indicators.value.read" }
       }
     },
@@ -58,7 +57,6 @@
         "title": { "en": "Indicator values by period", "fa": "مقادیر شاخص به تفکیک دوره" },
         "description": null,
         "permission": "indicators.value.read",
-        "provider": "record-aggregate",
         "groupBy": "period",
         "measures": [{ "name": "values", "fn": "count" }],
         "where": { "is-active": true }
@@ -67,7 +65,6 @@
         "title": { "en": "Indicator value count", "fa": "تعداد مقادیر شاخص" },
         "description": null,
         "permission": "indicators.value.read",
-        "provider": "record-aggregate",
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true }
@@ -76,7 +73,6 @@
         "title": { "en": "Values of one indicator by period", "fa": "مقادیر یک شاخص به تفکیک دوره" },
         "description": null,
         "permission": "indicators.value.read",
-        "provider": "record-aggregate",
         "groupBy": "period",
         "measures": [{ "name": "value", "fn": "avg", "field": "value" }, { "name": "entries", "fn": "count" }],
         "where": { "is-active": true },

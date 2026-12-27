@@ -22,8 +22,8 @@
     },
     "fields": [
       { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
-      { "slug": "step-key", "type": "text", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 },
-      { "slug": "action", "type": "text", "maxLength": 30, "required": true },
+      { "slug": "step-key", "title": { "fa": "گام", "en": "Step" }, "maxLength": 50 },
+      { "slug": "action", "maxLength": 30, "required": true },
       {
         "slug": "actor",
         "type": "lookup",
@@ -32,9 +32,9 @@
         "targetLabel": "{FirstName} {LastName}",
         "required": true
       },
-      { "slug": "comment", "type": "text", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000, "multiline": true },
-      { "slug": "from-status", "type": "text", "maxLength": 20 },
-      { "slug": "to-status", "type": "text", "maxLength": 20 },
+      { "slug": "comment", "title": { "fa": "توضیح", "en": "Comment" }, "maxLength": 2000, "multiline": true },
+      { "slug": "from-status", "maxLength": 20 },
+      { "slug": "to-status", "maxLength": 20 },
       { "slug": "action-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "required": true }
     ],
     "access": {

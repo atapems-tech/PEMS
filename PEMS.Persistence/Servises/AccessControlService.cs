@@ -7,21 +7,9 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>
-/// طبق سند RBAC-ABAC Authorization Architecture (فاز ۱): موتور تصمیم مرکزی مجوزدهی -
-/// AuthorizeForRolesAsync عمداً باید رفتار HasPermissionAsync (PermissionService) و
-/// HasActionAsync (RoleModuleActionService) را دقیقاً بازتولید کند (اثبات‌شده با
-/// AccessControlParityTests) چون آن دو سرویس در فاز ۱ پیاده‌سازی خودشان را به این‌جا واگذار
-/// می‌کنند - هیچ کنترلر موجودی نباید رفتارش تغییر کند. به همین دلیل DecideAsync (مسیر فقط-نقش،
-/// بدون Scope/SoD) در فاز ۲ دست‌نخورده می‌ماند؛ Scope/SoD واقعی فقط در مسیر جدید AuthorizeAsync
-/// (آگاه از کاربر) اضافه شده - مسیری که در فاز ۱ هیچ فراخوان واقعی نداشت، پس افزودن منطق جدید
-/// این‌جا هیچ رفتار موجودی را نمی‌شکند.
-///
-/// نکته‌ی امنیتی حیاتی (طبق سند PEMS-SEC-PERMIT-AUTH-001 بند ۱۲، عیناً از RoleModuleActionService
-/// کپی شده): Bypass عمومی SystemAdmin برای ExecutionGate.EmergencyOverride عمداً اعمال نمی‌شود
-/// (Break-Glass authority نباید ضمنی باشد) - این استثنا در هر دو مسیر (فقط-نقش و آگاه-از-کاربر)
-/// باید دقیقاً حفظ شود.
-/// </summary>
+/// <summary>The central engine of the authorization decisions. AuthorizeForRolesAsync must repeat HasPermissionAsync and HasActionAsync exactly (AccessControlParityTests), as both hand over to it;
+/// so DecideAsync (roles only) has no scope and no segregation of duties: those stand only in AuthorizeAsync, which knows the user.
+/// Security: the bypass of SystemAdmin does not count for ExecutionGate.EmergencyOverride, on both ways; a break-glass right is never implicit.</summary>
 public class AccessControlService : IAccessControlService
 {
     private readonly PEMSDbContext _context;

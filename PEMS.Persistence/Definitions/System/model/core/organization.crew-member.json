@@ -75,7 +75,7 @@
         "columns": [{ "key": "crew", "width": 200 }, { "key": "employee", "width": 220 }, { "key": "role", "width": 160 }],
         "buttons": [{ "key": "remove", "label": { "en": "Remove", "fa": "خروج" }, "url": "/f/crew-remove-member?crewMemberId={id}" }],
         "buttonsWidth": 120,
-        "args": { "id": "members", "idField": "id" },
+        "args": { "id": "members" },
         "rows": {
           "permission": "Crew.View",
           "fields": ["crew", "employee", "role"],

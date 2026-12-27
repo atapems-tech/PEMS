@@ -6,7 +6,7 @@
   "title": { "en": "Document intelligence review", "fa": "بازبینی هوشمندسازی مدرک" },
   "description": { "en": "Document intelligence review", "fa": "بازبینی هوشمندسازی مدرک" },
   "payload": {
-    "screen": { "module": "core", "slug": "eng-intel-review", "origin": { "kind": "page", "key": "eng-intel-review" } },
+    "screen": { "module": "core", "slug": "eng-intel-review" },
     "pages": {
       "eng-intel-review": {
         "parts": {
@@ -19,180 +19,116 @@
             },
             {
               "id": "head",
-              "component": "record-view",
-              "inputs": {
-                "id": "eng-intel-review-head",
-                "fields": [
-                  { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
-                  "title",
-                  "stage",
-                  "status",
-                  { "key": "aiStatus", "label": { "en": "AI", "fa": "هوش مصنوعی" } }
-                ]
-              },
-              "bindings": { "record": { "source": "/d/eng-intel-review-head", "idField": "id", "id": "{{params.id}}" } }
+              "record": "/d/eng-intel-review-head",
+              "inputId": "eng-intel-review-head",
+              "fields": [
+                { "key": "documentNo", "label": { "en": "Document no.", "fa": "شماره مدرک" } },
+                "title",
+                "stage",
+                "status",
+                { "key": "aiStatus", "label": { "en": "AI", "fa": "هوش مصنوعی" } }
+              ]
             },
-            {
-              "id": "open",
-              "blocks": [{ "type": "link", "href": "/EngineeringDocuments/Details/{{params.id|url}}", "text": { "en": "Open the document", "fa": "باز کردن مدرک" } }]
-            },
-            { "id": "h-stages", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Workflow stage", "fa": "مرحله گردش" } }] },
+            { "id": "open", "blocks": [{ "href": "/EngineeringDocuments/Details/{{params.id|url}}", "text": { "en": "Open the document", "fa": "باز کردن مدرک" } }] },
+            { "id": "h-stages", "blocks": [{ "level": 6, "text": { "en": "Workflow stage", "fa": "مرحله گردش" } }] },
             {
               "id": "stages",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "stages",
-                "url": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "field": "stage", "width": 220 },
-                  { "key": "current", "width": 100, "type": "bool", "header": { "en": "Current", "fa": "جاری" } },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 200,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "set",
-                        "url": "/f/eng-intel-advance-stage?documentId={{params.id}}&newStage={id}",
-                        "method": "get",
-                        "showWhen": "row.current == false",
-                        "label": { "en": "Set", "fa": "تنظیم" }
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/eng-intel-review-stages?f.id={{params.id|url}}",
+              "columns": [
+                { "field": "stage", "width": 220 },
+                { "key": "current", "width": 100, "type": "bool", "header": { "en": "Current", "fa": "جاری" } },
+                {
+                  "width": 200,
+                  "actions": [
+                    {
+                      "key": "set",
+                      "url": "/f/eng-intel-advance-stage?documentId={{params.id}}&newStage={id}",
+                      "showWhen": "row.current == false",
+                      "label": { "en": "Set", "fa": "تنظیم" }
+                    }
+                  ]
+                }
+              ]
             },
-            { "id": "h-class", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "AI classification suggestions", "fa": "پیشنهادهای طبقه‌بندی هوشمند" } }] },
+            { "id": "h-class", "blocks": [{ "level": 6, "text": { "en": "AI classification suggestions", "fa": "پیشنهادهای طبقه‌بندی هوشمند" } }] },
             {
               "id": "classifications",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "classifications",
-                "url": "/d/eng-intel-review-classifications?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "field": "confidenceText", "width": 110 },
-                  { "field": "statusText", "width": 110 },
-                  { "key": "discipline", "width": 120 },
-                  { "key": "vendor", "width": 160 },
-                  { "key": "mr", "width": 120, "header": { "en": "Mr", "fa": "MR" } },
-                  { "field": "revision", "width": 90 },
-                  { "field": "purpose", "width": 120 },
-                  { "key": "type", "width": 140 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 300,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "approve",
-                        "url": "/f/eng-intel-approve-classification?documentId={{params.id}}&classificationId={id}&applyDiscipline=true&applyVendor={raw.hasVendor}&applyMR={raw.hasMr}&applyRevision={raw.hasRevision}&applyIssuePurpose={raw.hasPurpose}",
-                        "method": "get",
-                        "showWhen": "row.canReview == true"
-                      },
-                      {
-                        "key": "reject",
-                        "url": "/f/eng-intel-reject-classification?documentId={{params.id}}&classificationId={id}",
-                        "method": "get",
-                        "showWhen": "row.canReview == true",
-                        "tone": "danger"
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/eng-intel-review-classifications?f.id={{params.id|url}}",
+              "columns": [
+                { "field": "confidenceText", "width": 110 },
+                { "field": "statusText", "width": 110 },
+                { "key": "discipline", "width": 120 },
+                { "key": "vendor", "width": 160 },
+                { "key": "mr", "width": 120, "header": { "en": "Mr", "fa": "MR" } },
+                { "field": "revision", "width": 90 },
+                { "field": "purpose", "width": 120 },
+                { "key": "type" },
+                {
+                  "width": 300,
+                  "actions": [
+                    {
+                      "key": "approve",
+                      "url": "/f/eng-intel-approve-classification?documentId={{params.id}}&classificationId={id}&applyDiscipline=true&applyVendor={raw.hasVendor}&applyMR={raw.hasMr}&applyRevision={raw.hasRevision}&applyIssuePurpose={raw.hasPurpose}",
+                      "showWhen": "row.canReview == true"
+                    },
+                    {
+                      "key": "reject",
+                      "url": "/f/eng-intel-reject-classification?documentId={{params.id}}&classificationId={id}",
+                      "showWhen": "row.canReview == true",
+                      "tone": "danger"
+                    }
+                  ]
+                }
+              ]
             },
-            { "id": "h-tags", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط تجهیز" } }] },
+            { "id": "h-tags", "blocks": [{ "level": 6, "text": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط تجهیز" } }] },
             {
               "id": "tags",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "tags",
-                "url": "/d/eng-intel-review-tags?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "field": "tagNumber", "width": 160 },
-                  { "field": "source", "width": 120 },
-                  { "key": "status", "width": 110 },
-                  { "field": "confidenceText", "width": 100 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 260,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "approve",
-                        "url": "/f/eng-intel-approve-tag-link?documentId={{params.id}}&tagLinkId={id}",
-                        "method": "get",
-                        "showWhen": "row.canReview == true"
-                      },
-                      {
-                        "key": "reject",
-                        "url": "/f/eng-intel-reject-tag-link?documentId={{params.id}}&tagLinkId={id}",
-                        "method": "get",
-                        "showWhen": "row.canReview == true",
-                        "tone": "danger"
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/eng-intel-review-tags?f.id={{params.id|url}}",
+              "columns": [
+                { "field": "tagNumber", "width": 160 },
+                { "field": "source", "width": 120 },
+                { "key": "status", "width": 110 },
+                { "field": "confidenceText", "width": 100 },
+                {
+                  "width": 260,
+                  "actions": [
+                    { "key": "approve", "url": "/f/eng-intel-approve-tag-link?documentId={{params.id}}&tagLinkId={id}", "showWhen": "row.canReview == true" },
+                    {
+                      "key": "reject",
+                      "url": "/f/eng-intel-reject-tag-link?documentId={{params.id}}&tagLinkId={id}",
+                      "showWhen": "row.canReview == true",
+                      "tone": "danger"
+                    }
+                  ]
+                }
+              ]
             },
-            { "id": "h-comments", "blocks": [{ "type": "heading", "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }] },
+            { "id": "h-comments", "blocks": [{ "level": 6, "text": { "en": "Comment management", "fa": "مدیریت نظرات" } }] },
             {
               "id": "comments",
-              "component": "def:related-table",
-              "inputs": {
-                "id": "comments",
-                "url": "/d/eng-intel-review-comments?f.id={{params.id|url}}",
-                "idField": "id",
-                "columns": [
-                  { "field": "comment", "width": 320 },
-                  { "key": "raisedBy", "width": 140, "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
-                  { "key": "raised", "width": 140, "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
-                  { "key": "status", "width": 140 },
-                  { "field": "response", "width": 260 },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 300,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [
-                      {
-                        "key": "status",
-                        "url": "/f/eng-intel-comment-action?documentId={{params.id}}&commentId={id}",
-                        "method": "get",
-                        "label": { "en": "Status", "fa": "وضعیت" }
-                      },
-                      {
-                        "key": "respond",
-                        "url": "/f/eng-intel-comment-response?documentId={{params.id}}&commentId={id}",
-                        "method": "get",
-                        "showWhen": "row.canRespond == true",
-                        "label": { "en": "Respond", "fa": "پاسخ" }
-                      }
-                    ]
-                  }
-                ],
-                "density": "compact"
-              }
+              "table": "/d/eng-intel-review-comments?f.id={{params.id|url}}",
+              "columns": [
+                { "field": "comment", "width": 320 },
+                { "key": "raisedBy", "header": { "en": "Raised By", "fa": "مطرح‌کننده" } },
+                { "key": "raised", "type": "date", "header": { "en": "Raised", "fa": "مطرح‌شده" } },
+                { "key": "status" },
+                { "field": "response", "width": 260 },
+                {
+                  "width": 300,
+                  "actions": [
+                    { "key": "status", "url": "/f/eng-intel-comment-action?documentId={{params.id}}&commentId={id}", "label": { "en": "Status", "fa": "وضعیت" } },
+                    {
+                      "key": "respond",
+                      "url": "/f/eng-intel-comment-response?documentId={{params.id}}&commentId={id}",
+                      "showWhen": "row.canRespond == true",
+                      "label": { "en": "Respond", "fa": "پاسخ" }
+                    }
+                  ]
+                }
+              ]
             },
-            {
-              "id": "add",
-              "blocks": [{ "type": "link", "href": "/f/eng-intel-add-comment?documentId={{params.id|url}}", "text": { "en": "Add a comment", "fa": "افزودن نظر" } }]
-            }
+            { "id": "add", "blocks": [{ "href": "/f/eng-intel-add-comment?documentId={{params.id|url}}", "text": { "en": "Add a comment", "fa": "افزودن نظر" } }] }
           ]
         },
         "layout": "detail-page",
@@ -620,7 +556,6 @@
       "eng-intel-review-stages": {
         "title": { "en": "Workflow stages", "fa": "مراحل گردش" },
         "permission": "EngineeringDocuments.View",
-        "provider": "rows-pipeline",
         "source": "eng-intel-review-head",
         "args": { "id": "param:id" },
         "stages": [

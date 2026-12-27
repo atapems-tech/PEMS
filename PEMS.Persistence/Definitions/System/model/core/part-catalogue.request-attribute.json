@@ -22,8 +22,8 @@
     },
     "fields": [
       { "slug": "request", "type": "lookup", "target": "part-catalogue.request", "required": true },
-      { "slug": "name", "type": "text", "maxLength": 100, "required": true },
-      { "slug": "value", "type": "text", "title": { "fa": "مقدار", "en": "Value" }, "multiline": true },
+      { "slug": "name", "maxLength": 100, "required": true },
+      { "slug": "value", "title": { "fa": "مقدار", "en": "Value" }, "multiline": true },
       { "slug": "sort-order", "type": "number", "default": 0 }
     ],
     "access": {
@@ -42,7 +42,7 @@
       "pc-request-attributes": {
         "title": { "en": "Attributes", "fa": "ویژگی‌ها" },
         "table": "def:related-table",
-        "columns": [{ "key": "name", "width": 240, "header": null }, { "key": "value", "width": 360 }],
+        "columns": [{ "key": "name", "width": 240 }, { "key": "value", "width": 360 }],
         "args": { "id": "attributes", "idField": "name" },
         "rows": {
           "title": { "en": "Part Catalogue request: Attributes", "fa": "درخواست کاتالوگ قطعه: Attributes" },

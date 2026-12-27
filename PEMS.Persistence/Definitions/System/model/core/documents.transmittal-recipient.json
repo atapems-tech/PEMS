@@ -21,9 +21,9 @@
     },
     "fields": [
       { "slug": "transmittal", "type": "lookup", "title": { "fa": "ترنسمیتال", "en": "Transmittal" }, "target": "documents.transmittal", "required": true },
-      { "slug": "name", "type": "text", "required": true, "maxLength": 300 },
-      { "slug": "recipient-type", "type": "text", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 50, "default": "External" },
-      { "slug": "organization", "type": "text", "title": { "fa": "سازمان", "en": "Organization" }, "maxLength": 300 },
+      { "slug": "name", "required": true, "maxLength": 300 },
+      { "slug": "recipient-type", "title": { "fa": "نوع", "en": "Type" }, "maxLength": 50, "default": "External" },
+      { "slug": "organization", "title": { "fa": "سازمان", "en": "Organization" }, "maxLength": 300 },
       { "slug": "response-required", "type": "bool", "title": { "fa": "نیازمند پاسخ", "en": "Response required" }, "default": false },
       { "slug": "acknowledged-at", "type": "datetime", "title": { "fa": "تایید دریافت", "en": "Acknowledged" } },
       {
@@ -34,7 +34,7 @@
         "targetLabel": "{FirstName} {LastName}",
         "labelWith": "model"
       },
-      { "slug": "acknowledgement-note", "type": "text", "title": { "fa": "یادداشت تایید", "en": "Acknowledgement note" }, "multiline": true }
+      { "slug": "acknowledgement-note", "title": { "fa": "یادداشت تایید", "en": "Acknowledgement note" }, "multiline": true }
     ],
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
