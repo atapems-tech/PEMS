@@ -46,7 +46,21 @@
       { "slug": "final-value", "type": "decimal", "title": { "fa": "مبلغ نهایی", "en": "Final value" } },
       { "slug": "technical-submission-reference", "title": { "fa": "مرجع فنی", "en": "Technical reference" }, "maxLength": 200 },
       { "slug": "commercial-submission-reference", "title": { "fa": "مرجع بازرگانی", "en": "Commercial reference" }, "maxLength": 200 },
-      { "slug": "bid-status", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Submitted" }
+      {
+        "slug": "bid-status",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 50,
+        "default": "Submitted",
+        "choices": [
+          { "slug": "submitted", "value": "Submitted", "title": { "en": "Submitted", "fa": "ارسال‌شده" } },
+          { "slug": "under-technical-evaluation", "value": "UnderTechnicalEvaluation", "title": { "en": "Under technical evaluation", "fa": "در ارزیابی فنی" } },
+          { "slug": "under-commercial-evaluation", "value": "UnderCommercialEvaluation", "title": { "en": "Under commercial evaluation", "fa": "در ارزیابی بازرگانی" } },
+          { "slug": "under-negotiation", "value": "UnderNegotiation", "title": { "en": "Under negotiation", "fa": "در مذاکره" } },
+          { "slug": "won", "value": "Won", "title": { "en": "Won", "fa": "برنده" } },
+          { "slug": "lost", "value": "Lost", "title": { "en": "Lost", "fa": "بازنده" } },
+          { "slug": "withdrawn", "value": "Withdrawn", "title": { "en": "Withdrawn", "fa": "انصراف‌داده" } }
+        ]
+      }
     ],
     "rules": {
       "unique": [

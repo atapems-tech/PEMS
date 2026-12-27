@@ -64,6 +64,57 @@
           }
         ],
         "notExists": { "model": "supply.demand", "match": { "source-requisition": "id" }, "where": { "source-type": "MaterialRequisition", "status": "Open" } }
+      },
+      "requisition": {
+        "as": "mr",
+        "handler": "record.read",
+        "recordType": "supply.material-requisition",
+        "match": { "id": "mrId" },
+        "where": { "use": "open-requisitions" },
+        "optional": true,
+        "permission": "PurchaseOrder.{right}",
+        "values": { "mrId": "field:mrId" }
+      },
+      "award-of-requisition": {
+        "as": "award",
+        "handler": "record.read",
+        "when": "!isEmpty(steps.mr.package)",
+        "recordType": "core.tender",
+        "match": { "package": "packageId" },
+        "where": { "is-active": true, "awarded-bid": { "null": false } },
+        "order": "id",
+        "desc": true,
+        "optional": true,
+        "permission": "PurchaseOrder.{right}",
+        "values": { "packageId": "step:mr.package" }
+      },
+      "lines-of-requisition": {
+        "as": "lines",
+        "handler": "record.createFrom",
+        "parameters": {
+          "recordType": "core.po-line",
+          "parent": "order",
+          "limit": 500,
+          "source": {
+            "recordType": "supply.mr-item",
+            "match": { "requisition": "mrId" },
+            "order": "id",
+            "where": { "notExists": { "model": "core.po-line", "match": { "requisition-item": "id" } } },
+            "lookups": [{ "name": "demandWarehouse", "field": "demand", "label": "warehouse-id", "permission": "PurchaseOrder.{right}" }],
+            "permission": "PurchaseOrder.{right}"
+          },
+          "map": { "unit": "unit", "part-number": "part-number", "material-item": "material-item", "catalogue-request": "catalogue-request" },
+          "values": { "use": "line-of-requisition" },
+          "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
+        },
+        "values": { "parentId": "step:po.id", "requiredDate": "step:mr.required-date", "tenderId": "step:award.id", "bidId": "step:award.awarded-bid" }
+      },
+      "requisition-not-open": {
+        "when": "values.found != 'true'",
+        "message": {
+          "en": "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
+          "fa": "از این MR نمی‌توان سفارش خرید ساخت: باید به تدارکات ارسال شده باشد (و در کارتابل تدارکات پذیرفته شده باشد) یا از کارتابل تدارکات ساخته شده باشد."
+        }
       }
     },
     "menu": {
@@ -285,27 +336,12 @@
           "success": { "en": "The purchase order was created.", "fa": "سفارش خرید ساخته شد." },
           "redirect": "/p/purchase-orders",
           "steps": [
-            {
-              "as": "mr",
-              "handler": "record.read",
-              "recordType": "supply.material-requisition",
-              "match": { "id": "mrId" },
-              "where": { "use": "open-requisitions" },
-              "optional": true,
-              "permission": "PurchaseOrder.Create",
-              "values": { "mrId": "field:mrId" }
-            },
+            { "use": "requisition", "with": { "right": "Create" } },
             {
               "as": "c",
               "handler": "values.compute",
               "refuse": [
-                {
-                  "when": "values.found != 'true'",
-                  "message": {
-                    "en": "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
-                    "fa": "از این MR نمی‌توان سفارش خرید ساخت: باید به تدارکات ارسال شده باشد (و در کارتابل تدارکات پذیرفته شده باشد) یا از کارتابل تدارکات ساخته شده باشد."
-                  }
-                },
+                { "use": "requisition-not-open" },
                 { "when": "isEmpty(trim(coalesce(values.currency, '')))", "message": { "en": "Enter the currency.", "fa": "ارز را وارد کنید." } }
               ],
               "compute": { "currency": "upper(trim(values.currency))", "description": "left('From ' + values.mrNumber + ': ' + coalesce(values.mrDescription, ''), 1000)" },
@@ -336,40 +372,8 @@
               },
               "values": { "projectId": "step:mr.project-id", "description": "step:c.description", "currency": "step:c.currency" }
             },
-            {
-              "as": "award",
-              "handler": "record.read",
-              "when": "!isEmpty(steps.mr.package)",
-              "recordType": "core.tender",
-              "match": { "package": "packageId" },
-              "where": { "is-active": true, "awarded-bid": { "null": false } },
-              "order": "id",
-              "desc": true,
-              "optional": true,
-              "permission": "PurchaseOrder.Create",
-              "values": { "packageId": "step:mr.package" }
-            },
-            {
-              "as": "lines",
-              "handler": "record.createFrom",
-              "parameters": {
-                "recordType": "core.po-line",
-                "parent": "order",
-                "limit": 500,
-                "source": {
-                  "recordType": "supply.mr-item",
-                  "match": { "requisition": "mrId" },
-                  "order": "id",
-                  "where": { "notExists": { "model": "core.po-line", "match": { "requisition-item": "id" } } },
-                  "lookups": [{ "name": "demandWarehouse", "field": "demand", "label": "warehouse-id", "permission": "PurchaseOrder.Create" }],
-                  "permission": "PurchaseOrder.Create"
-                },
-                "map": { "unit": "unit", "part-number": "part-number", "material-item": "material-item", "catalogue-request": "catalogue-request" },
-                "values": { "use": "line-of-requisition" },
-                "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
-              },
-              "values": { "parentId": "step:po.id", "requiredDate": "step:mr.required-date", "tenderId": "step:award.id", "bidId": "step:award.awarded-bid" }
-            },
+            { "use": "award-of-requisition", "with": { "right": "Create" } },
+            { "use": "lines-of-requisition", "with": { "right": "Create" } },
             {
               "as": "made",
               "handler": "access.record",
@@ -398,16 +402,7 @@
           "redirect": "/p/purchase-order-details?id={id}",
           "steps": [
             { "use": "read-order" },
-            {
-              "as": "mr",
-              "handler": "record.read",
-              "recordType": "supply.material-requisition",
-              "match": { "id": "mrId" },
-              "where": { "use": "open-requisitions" },
-              "optional": true,
-              "permission": "PurchaseOrder.Edit",
-              "values": { "mrId": "field:mrId" }
-            },
+            { "use": "requisition", "with": { "right": "Edit" } },
             {
               "as": "c",
               "handler": "values.compute",
@@ -419,13 +414,7 @@
                     "fa": "ردیف‌ها فقط وقتی سفارش پیش‌نویس است تغییر می‌کنند (وضعیت فعلی: {state})."
                   }
                 },
-                {
-                  "when": "values.found != 'true'",
-                  "message": {
-                    "en": "This MR cannot feed a purchase order: it must be issued to procurement (and accepted in the procurement cartable) or raised from the cartable.",
-                    "fa": "از این MR نمی‌توان سفارش خرید ساخت: باید به تدارکات ارسال شده باشد (و در کارتابل تدارکات پذیرفته شده باشد) یا از کارتابل تدارکات ساخته شده باشد."
-                  }
-                },
+                { "use": "requisition-not-open" },
                 {
                   "when": "text(values.mrProject) != text(values.poProject)",
                   "message": { "en": "The MR belongs to another project.", "fa": "این MR مال پروژه‌ی دیگری است." }
@@ -440,40 +429,8 @@
                 "linked": "step:po.requisition-id"
               }
             },
-            {
-              "as": "award",
-              "handler": "record.read",
-              "when": "!isEmpty(steps.mr.package)",
-              "recordType": "core.tender",
-              "match": { "package": "packageId" },
-              "where": { "is-active": true, "awarded-bid": { "null": false } },
-              "order": "id",
-              "desc": true,
-              "optional": true,
-              "permission": "PurchaseOrder.Edit",
-              "values": { "packageId": "step:mr.package" }
-            },
-            {
-              "as": "lines",
-              "handler": "record.createFrom",
-              "parameters": {
-                "recordType": "core.po-line",
-                "parent": "order",
-                "limit": 500,
-                "source": {
-                  "recordType": "supply.mr-item",
-                  "match": { "requisition": "mrId" },
-                  "order": "id",
-                  "where": { "notExists": { "model": "core.po-line", "match": { "requisition-item": "id" } } },
-                  "lookups": [{ "name": "demandWarehouse", "field": "demand", "label": "warehouse-id", "permission": "PurchaseOrder.Edit" }],
-                  "permission": "PurchaseOrder.Edit"
-                },
-                "map": { "unit": "unit", "part-number": "part-number", "material-item": "material-item", "catalogue-request": "catalogue-request" },
-                "values": { "use": "line-of-requisition" },
-                "empty": { "en": "Every item of this MR is already on a purchase order.", "fa": "همه‌ی اقلام این MR از قبل روی سفارش خرید هستند." }
-              },
-              "values": { "parentId": "field:id", "requiredDate": "step:mr.required-date", "tenderId": "step:award.id", "bidId": "step:award.awarded-bid" }
-            },
+            { "use": "award-of-requisition", "with": { "right": "Edit" } },
+            { "use": "lines-of-requisition", "with": { "right": "Edit" }, "values": { "parentId": "field:id" } },
             { "as": "link", "handler": "record.update", "when": "steps.c.link == 'true'", "parameters": { "gate": "edit", "map": { "mrId": "requisition-id" } } }
           ]
         },

@@ -92,7 +92,16 @@
         "labelWith": "model"
       },
       { "slug": "effective-date", "type": "datetime", "title": { "en": "Effective", "fa": "تاریخ اثربخشی" } },
-      { "slug": "criticality-class", "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" }, "maxLength": 10 },
+      {
+        "slug": "criticality-class",
+        "title": { "en": "Criticality class", "fa": "کلاس بحرانی‌بودن" },
+        "maxLength": 10,
+        "choices": [
+          { "slug": "a", "value": "A", "title": { "en": "A - critical", "fa": "A - بحرانی" } },
+          { "slug": "b", "value": "B", "title": { "en": "B - important", "fa": "B - مهم" } },
+          { "slug": "c", "value": "C", "title": { "en": "C - normal", "fa": "C - عادی" } }
+        ]
+      },
       { "slug": "requires-inspection", "type": "bool", "title": { "en": "Requires inspection", "fa": "نیازمند بازرسی" }, "default": false },
       { "slug": "completed-date", "type": "datetime", "title": { "en": "Completed", "fa": "تاریخ تکمیل" } },
       { "slug": "terminated-date", "type": "datetime", "title": { "en": "Terminated", "fa": "تاریخ فسخ" } },

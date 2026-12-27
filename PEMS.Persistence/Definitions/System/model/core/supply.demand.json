@@ -84,7 +84,15 @@
       }
     },
     "fields": [
-      { "slug": "source-type", "title": { "en": "Source", "fa": "منبع" } },
+      {
+        "slug": "source-type",
+        "title": { "en": "Source", "fa": "منبع" },
+        "choices": [
+          { "slug": "replenishment", "value": "Replenishment", "title": { "en": "Stock shortage", "fa": "کمبود انبار" } },
+          { "slug": "work-order-direct-purchase", "value": "WorkOrderDirectPurchase", "title": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستورکار" } },
+          { "slug": "material-requisition", "value": "MaterialRequisition", "title": { "en": "Engineering MR", "fa": "MR مهندسی" } }
+        ]
+      },
       { "slug": "source-requisition", "type": "lookup", "title": { "en": "Source MR", "fa": "MR منبع" }, "target": "supply.material-requisition" },
       { "slug": "source-row", "type": "number", "title": { "en": "Source row", "fa": "ردیف منبع" } },
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
@@ -154,16 +162,7 @@
               "id": "filters",
               "filters": [
                 { "name": "status", "kind": "select", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }, "source": "/d/supply.demand.status.options" },
-                {
-                  "name": "source",
-                  "kind": "select",
-                  "options": [
-                    { "value": "Replenishment", "label": { "en": "Stock shortage", "fa": "کمبود انبار" } },
-                    { "value": "WorkOrderDirectPurchase", "label": { "en": "Work-order direct purchase", "fa": "خرید مستقیم دستورکار" } },
-                    { "value": "MaterialRequisition", "label": { "en": "Engineering MR", "fa": "MR مهندسی" } }
-                  ],
-                  "allText": { "en": "All sources", "fa": "همه‌ی منابع" }
-                }
+                { "name": "source", "kind": "select", "source": "/d/supply.demand.source-type.options", "allText": { "en": "All sources", "fa": "همه‌ی منابع" } }
               ],
               "inputId": "ppr-filters",
               "settings": { "variant": "minimal" },

@@ -93,7 +93,20 @@
       { "slug": "commercial-requirements", "title": { "fa": "الزامات تجاری", "en": "Commercial requirements" }, "multiline": true },
       { "slug": "inspection-requirements", "title": { "fa": "الزامات بازرسی", "en": "Inspection requirements" }, "multiline": true },
       { "slug": "contractual-requirements", "title": { "fa": "الزامات قراردادی", "en": "Contractual requirements" }, "multiline": true },
-      { "slug": "tender-status", "title": { "fa": "وضعیت", "en": "Status" }, "maxLength": 50, "default": "Draft" },
+      {
+        "slug": "tender-status",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "maxLength": 50,
+        "default": "Draft",
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
+          { "slug": "issued", "value": "Issued", "title": { "en": "Issued", "fa": "صادرشده" } },
+          { "slug": "open", "value": "Open", "title": { "en": "Open", "fa": "باز" } },
+          { "slug": "closed", "value": "Closed", "title": { "en": "Closed", "fa": "بسته‌شده" } },
+          { "slug": "cancelled", "value": "Cancelled", "title": { "en": "Cancelled", "fa": "لغوشده" } },
+          { "slug": "awarded", "value": "Awarded", "title": { "en": "Awarded", "fa": "برنده تعیین شد" } }
+        ]
+      },
       {
         "slug": "awarded-bid",
         "type": "lookup",
@@ -972,24 +985,17 @@
             "handler": "record.measure",
             "measures": [
               {
-                "name": "technicalFailed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Technical", "decision": "Failed" }
-              },
-              {
-                "name": "technicalPassed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Technical", "decision": "Passed" }
-              },
-              {
-                "name": "commercialFailed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Commercial", "decision": "Failed" }
-              },
-              {
-                "name": "commercialPassed",
-                "recordType": "core.bid-evaluation",
-                "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "Commercial", "decision": "Passed" }
+                "each": [
+                  { "id": "technicalFailed", "type": "Technical", "decision": "Failed" },
+                  { "id": "technicalPassed", "type": "Technical", "decision": "Passed" },
+                  { "id": "commercialFailed", "type": "Commercial", "decision": "Failed" },
+                  { "id": "commercialPassed", "type": "Commercial", "decision": "Passed" }
+                ],
+                "part": {
+                  "name": "{id}",
+                  "recordType": "core.bid-evaluation",
+                  "where": { "bid": "param:bidKey", "is-active": true, "evaluation-type": "{type}", "decision": "{decision}" }
+                }
               },
               {
                 "name": "confirmed",

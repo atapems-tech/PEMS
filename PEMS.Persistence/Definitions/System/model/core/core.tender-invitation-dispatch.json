@@ -27,7 +27,19 @@
       { "slug": "to-name", "title": { "fa": "نام گیرنده", "en": "Recipient name" }, "maxLength": 256 },
       { "slug": "subject", "required": true, "maxLength": 400 },
       { "slug": "body", "required": true, "multiline": true },
-      { "slug": "dispatch-status", "title": { "fa": "وضعیت", "en": "Status" }, "required": true, "maxLength": 20, "default": "Queued" },
+      {
+        "slug": "dispatch-status",
+        "title": { "fa": "وضعیت", "en": "Status" },
+        "required": true,
+        "maxLength": 20,
+        "default": "Queued",
+        "choices": [
+          { "slug": "queued", "value": "Queued", "title": { "en": "Queued", "fa": "در صف ارسال" } },
+          { "slug": "sent", "value": "Sent", "title": { "en": "Sent", "fa": "ارسال‌شده" } },
+          { "slug": "failed", "value": "Failed", "title": { "en": "Failed", "fa": "ناموفق" } },
+          { "slug": "skipped", "value": "Skipped", "title": { "en": "Skipped (no email)", "fa": "ردشده (بدون ایمیل)" } }
+        ]
+      },
       { "slug": "attempts", "type": "number", "title": { "fa": "تلاش‌ها", "en": "Attempts" }, "default": 0 },
       { "slug": "last-error", "title": { "fa": "آخرین خطا", "en": "Last error" }, "maxLength": 1000 },
       { "slug": "queued-by", "title": { "fa": "ثبت‌کننده", "en": "Queued by" }, "maxLength": 256 },
