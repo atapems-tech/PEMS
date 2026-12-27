@@ -11,6 +11,7 @@ from functools import cached_property
 from pathlib import Path
 from section_words import BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, as_value, details_of, inputs, line, names_of, norm, over, parts_of, provider_of, same, size, standard, unsaid, whole_field, with_options   # noqa: F401
 from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list
+from adopted_columns import SAME, column_of, whole, whole_storage   # noqa: F401
 
 PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
 HELD = ("pages", "forms", "sources", "actions")   # the member sections whose entries may be short
@@ -26,7 +27,6 @@ SYSTEM = {n: {"title": t, "type": k} for names, t, k in (
 MODES = ("create", "edit")
 ON_ROWS = {"record.create", "record.read", "record.update", "record.delete"}   # the handlers a step names no model for when they work on the rows of its own
 TABLES = "components"   # the member section of what such a list gives
-SAME = "same"
 ASKED = "asked"   # the one parameter of such a list: what the page asks of its rows, as the query of their address
 FIELD = "field"   # a column of a part, or a line of a form, that takes what the field of this name says
 
@@ -368,26 +368,6 @@ def expand(key: str, doc: dict) -> list[tuple[str, str, dict, str]]:
             given = [made, *attached(m, k, e, e["title"])] if made else form(m, k, e)
             out += [(s, name, d, f"/{section}/{k}") for s, name, d in given]
     return out
-
-
-def column_of(field: dict | None, slug: str) -> str:
-    """The column of an adopted table that has the name of its field: OrderDate of order-date, and SupplierId of the lookup supplier."""
-    return "".join(w[:1].upper() + w[1:] for w in slug.split("-")) + ("Id" if (field or {}).get("type") == "lookup" else "")
-
-
-def whole(payload: dict) -> dict:
-    """The sections of a model with what its fields and its storage leave out."""
-    return whole_storage({**payload, "fields": [whole_field(f) for f in payload["fields"]]} if isinstance(payload.get("fields"), list) else payload)
-
-
-def whole_storage(payload: dict) -> dict:
-    """The sections of a model with every column its adoption names: `same` lists the fields whose column has their own name."""
-    adopt = (payload.get("storage") or {}).get("adopt")
-    if not isinstance(adopt, dict) or SAME not in adopt:
-        return payload
-    fields = {f.get("slug"): f for f in payload.get("fields") or []}
-    columns = {**{slug: column_of(fields.get(slug), slug) for slug in adopt[SAME]}, **(adopt.get("columns") or {})}
-    return {**payload, "storage": {**payload["storage"], "adopt": {**{k: v for k, v in adopt.items() if k != SAME}, "columns": columns}}}
 
 
 def pages_of(kind: str, payload: dict) -> list[str]:

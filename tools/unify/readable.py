@@ -26,6 +26,7 @@ import step_shapes
 from folding import ASKED, LISTS, fold_action, fold_form, fold_line, fold_member, fold_page, fold_source, fold_table, list_url, open_lists, places, shown_list, without, written_records   # noqa: F401
 from file_text import as_before, without_members, without_screens, written
 from member_users import DEF, MEMBERS, members, named, split_details, users
+from moved_screens import model_of, record_names, sources_of
 
 
 TABLES = (*LISTS, ms.TITLED)   # the components that show rows of a model beside other parts of a page
@@ -127,43 +128,6 @@ def _entry(m: ms.Model, section: str, key: str, old: dict, held: dict, mine: dic
             out[name] = lines
     last = [ms.TABLE, "settings", "create", "edit", "save", "fields", "columns", "width", "buttons", "buttonsWidth", "new", "record", "args", "parts", "rows", "reads", "actions"]
     return {k: out[k] for k in sorted(out, key=lambda k: last.index(k) if k in last else -2 if k in ("name", "title", "description") else -1)}
-
-
-# -------------------------------------------------------------------------------------------------- the screens that show one model only
-def record_names(containers: dict[str, dict]) -> dict[str, str]:
-    """The model of each record type: a model answers to its own key and to the key it was made from."""
-    out = {}
-    for path, doc in containers.items():
-        if doc["kind"] == "model":
-            origin = (doc["payload"].get("model") or {}).get("origin") or {}
-            out |= {doc["key"]: path} | ({origin["key"]: path} if origin.get("kind") == "record-type" else {})
-    return out
-
-
-def sources_of(containers: dict[str, dict]) -> dict[str, tuple[str, dict]]:
-    """Every source by key: its container and its document."""
-    return {d["key"]: (path, d["payload"]) for path, doc in containers.items() for d in cv.unpack(doc) if d["kind"] == "data-source"}
-
-
-def model_of(doc: dict, records: dict[str, str], sources: dict[str, tuple[str, dict]]) -> str | None:
-    """The one model whose rows every source of a screen reads; None when it reads another thing too, or its container says more than its page."""
-    p = doc["payload"]
-    head = p.get("screen") or {}
-    if cv.origin_of(doc).get("kind", "page") != "page" or set(head) - {"module", "slug", "origin"} or len(p.get("pages") or {}) != 1 or set(p) - {"screen", "menu", *MEMBERS}:
-        return None
-    (page,) = p["pages"].values()
-    found = set()
-    for section, key in named(page["payload"]):
-        if section not in ("", "sources") or key not in sources:
-            continue
-        home, source = sources[key]
-        record = (source.get("parameters") or {}).get("recordType")
-        found.add(records.get(record) if record else home if home.startswith("model/") else None)
-    if len(found) == 1:
-        return found.pop()
-    # a page about one model may read others beside it, for a filter or a tile: its list says whose page it is
-    source = sources.get(list_url(page["payload"]), (None, {}))[1]
-    return records.get((source.get("parameters") or {}).get("recordType")) if source.get("provider", "record") == "record" else None
 
 
 def move_screen(screen: dict, model: dict) -> None:
