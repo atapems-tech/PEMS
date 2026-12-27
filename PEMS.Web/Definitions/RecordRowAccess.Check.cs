@@ -8,7 +8,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The definition check of the row access of a model.</summary>
 public static partial class RecordRowAccess
 {
-    /// <summary>The definition check of <c>rowAccess</c>; <paramref name="type"/> is the record type parsed from the same payload (its fields and system
+    /// <summary>The definition check of <c>rowAccess</c>; <paramref name="type"/> is the model parsed from the same payload (its fields and system
     /// columns).</summary>
     public static void Validate(JsonNode? node, RecordType type, List<DefinitionFieldError> errors, string root = "/rowAccess")
     {
@@ -63,7 +63,6 @@ public static partial class RecordRowAccess
         }
     }
 
-    /// <summary>A rule is for roles, for the holders of one permission, or for every signed-in user: exactly one of the three.</summary>
     private static void CheckForWhom(JsonObject rule, string at, List<DefinitionFieldError> errors)
     {
         var forWhom = (rule["roles"] is null ? 0 : 1) + (rule["permission"] is null ? 0 : 1) + (rule["everyone"] is null ? 0 : 1);
@@ -75,17 +74,15 @@ public static partial class RecordRowAccess
         }
         else if (rule["everyone"] is { } everyoneNode)
         {
-            if (everyoneNode is not JsonValue ev || !ev.TryGetValue<bool>(out var every) || !every)
+            if (!On(everyoneNode))
                 errors.WrongType($"{at}/everyone", "everyone is true: the rule is for every signed-in user.");
         }
         else if (rule["roles"] is not JsonArray roles || roles.Count == 0 || roles.Any(r => string.IsNullOrWhiteSpace(Str(r))))
             errors.Required($"{at}/roles", "roles is a list of role names.");
     }
 
-    /// <summary>
-    /// the check of one where at <paramref name="at"/> (a gate's, a condition's, a branch of a <c>$or</c>), by the check of the row access rules itself:
-    /// the where is checked as the one rule of every user and the pointers are moved to <paramref name="at"/>.
-    /// </summary>
+    /// <summary>The check of one where at <paramref name="at"/> (a gate's, a condition's, a branch of a <c>$or</c>), by the check of the row access rules
+    /// itself.</summary>
     public static void ValidateWhere(JsonNode? where, RecordType type, string at, List<DefinitionFieldError> errors)
     {
         if (where is not JsonObject w || w.Count == 0) { errors.WrongType(at, "A where is an object: field to value."); return; }
@@ -95,7 +92,6 @@ public static partial class RecordRowAccess
         errors.AddRange(found.Select(e => e with { Pointer = e.Pointer.StartsWith(inRule, StringComparison.Ordinal) ? at + e.Pointer[inRule.Length..] : at }));
     }
 
-    /// <summary>The check of a where entry that is a <c>$or</c>, an <c>activeEmployee</c> or a path; false when the entry is none of them.</summary>
     private static bool ValidateMore(string name, JsonNode? value, RecordType type, string at, List<DefinitionFieldError> errors)
     {
         if (name == Or)
@@ -116,7 +112,7 @@ public static partial class RecordRowAccess
         }
         if (name == Candidate)
         {
-            if (!On(value) || !type.IsModel)
+            if (!On(value))
                 errors.WrongType(at, "candidate is true: the user is a selected candidate of the record's open flow task (a model's rows only).");
             return true;
         }
@@ -132,11 +128,6 @@ public static partial class RecordRowAccess
         return true;
     }
 
-    /// <summary>
-    /// the check of a grant: <c>field</c> a field of the type, <c>source</c> the name of a grant source (lowercase slugs joined by dots), and the optional
-    /// <c>through</c> a field name of the target of <c>field</c>, which is then a lookup. Whether the target has that field is checked when the grant is bound
-    /// (missing = no row).
-    /// </summary>
     private static void ValidateGrant(JsonNode node, RecordType type, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject grant) { errors.WrongType(at, "grant is { field, source, through }."); return; }
@@ -149,11 +140,6 @@ public static partial class RecordRowAccess
             errors.WrongType($"{at}/through", "through names a field of the target of field, which is then a lookup.");
     }
 
-    /// <summary>
-    /// the check of an <c>exists</c> membership: <c>model</c> a model key m.y, <c>match</c> 1 to 3 entries member field (a slug) to a field of this type,
-    /// <c>user</c> the member's user field, and an optional <c>where</c> of member fields (slugs) to plain values. Whether m.y has these fields is checked at
-    /// start (<see cref="Problems"/>).
-    /// </summary>
     private static void ValidateExists(JsonNode? node, RecordType type, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject e) { errors.WrongType(at, "exists is { model, match, user, where }."); return; }
@@ -172,7 +158,7 @@ public static partial class RecordRowAccess
                 if (!IsMemberName(member) || RecordFields.Of(type, Str(own)) is null)
                     errors.UnknownField($"{at}/match/{member}", "A match entry is { member field: field of this record }.");
         var userKeys = new[] { "user", "userId", "employee" }.Where(k => e[k] is not null).ToList();
-        // a membership may name no user field when a where value is a user word ($userDepartment, $userEmployee, $userId): the member row is then picked by the
+        // A membership may name no user field when a where value is a user word ($userDepartment, $userEmployee, $userId): the member row is then picked by the
         // user's own value
         if (userKeys.Count > 1 || userKeys.Count == 0 && !AsksUserWord(e) || userKeys.Count == 1 && !IsMemberName(Str(e[userKeys[0]])))
             errors.Required($"{at}/user", "One of user (the user name), userId or employee names the member's user field.");
@@ -186,16 +172,13 @@ public static partial class RecordRowAccess
 
     private static bool AsksUserWord(JsonObject exists) => (exists["where"] as JsonObject ?? []).Any(w => Str(w.Value) is { } word && UserWords.Contains(word));
 
-    /// <summary>
-    /// the start check of the memberships of <paramref name="type"/>'s row access: the member model exists among <paramref name="types"/> and has the match,
-    /// user and where fields (a missing one would give no row; it is reported, not hidden).
-    /// </summary>
+    /// <summary>The start check of the memberships of <paramref name="type"/>'s row access.</summary>
     public static IEnumerable<string> Problems(RecordType type, IReadOnlyDictionary<string, RecordType> types)
     {
         foreach (var rule in type.RowAccess ?? [])
         {
             if (rule.Where?[Exists] is not JsonObject e || e["entity"] is not null) continue;   // an entity membership is resolved when bound
-            var what = $"{(type.IsModel ? "model" : "record-type")} {type.Key}: rowAccess exists";
+            var what = $"model {type.Key}: rowAccess exists";
             var modelKey = Str(e["model"]) ?? "";
             if (!types.TryGetValue(modelKey, out var member))
             {

@@ -10,12 +10,8 @@ using static PEMS.Web.Definitions.EntityExpressions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The choices of a field from a registered table: <c>{ "kind": "provider", "provider": "entity-options", "parameters": { "entity": "Permission", "value":
-/// "PermissionId", "label": "Name", "active": "IsActive" } }</c>. <c>label</c> is a property or an <see cref="EntityLabel"/> template (<c>"{Code} -
-/// {Name}"</c>); <c>active</c> keeps the rows where that property is true. A stored data source may name it; the choices of a model's lookup come from
-/// <c>record-options</c>.
-/// </summary>
+/// <summary>The choices of a field from a registered table: <c>{ "kind": "provider", "provider": "entity-options", "parameters": { "entity": "Permission",
+/// "value": "PermissionId", "label": "Name", "active": "IsActive" } }</c>.</summary>
 public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler("entity-options"), IDataSourceProvider,
     IAccessGate<DataSourceRequest>
 {
@@ -24,12 +20,10 @@ public sealed class EntityOptionsProvider(IServiceScopeFactory scopes, EntityCat
 
     public bool Searches(IReadOnlyDictionary<string, string?> parameters) => OptionSearch.InDatabase(parameters);
 
-    /// <summary>The properties the choices read.</summary>
     private static IEnumerable<string> Reads(IReadOnlyDictionary<string, string?> p)
         => EntityLabel.Fields(p.GetValueOrDefault("label")).Append(p.GetValueOrDefault("value")).Append(p.GetValueOrDefault("active")).OfType<string>()
             .Where(n => n.Length > 0);
 
-    /// <summary>Whether the reader may read the choices with the rights of the table.</summary>
     private static async Task<bool> GateAsync(IServiceProvider services, EntityRegistration entity, DataSourceRequest request, CancellationToken ct)
         => await EntityAccess.ReadableAsync(services, entity, request.Roles, ct) is { } readable && Reads(request.Parameters).All(readable.Contains);
 

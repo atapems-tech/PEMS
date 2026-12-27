@@ -4,13 +4,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// the grid data source calendar: the reporting period a page asks for, as rows, so a report made of definitions (rows-pipeline) can count within it and show
+// The grid data source calendar: the reporting period a page asks for, as rows, so a report made of definitions (rows-pipeline) can count within it and show
 // its empty months.
-//   { "kind": "grid", "provider": "calendar", "parameters": { "unit": "month", "preset": "ThisYear", "openMonths": 12 } }
-// The request names the period: f.period = All, ThisMonth, LastMonth, ThisQuarter, ThisYear or Custom with f.from and f.to (both days included; a missing one
-// leaves that side open; given the wrong way round they are swapped); another value, or none, is "preset". unit "period" gives one row, "month" one row per
-// month of the period, at most MaxMonths; a side that is open starts openMonths back and ends with this month. Columns: key (yyyy-MM, or the period), start and
-// end (yyyy-MM-dd, end is the first day after), last (the last day), periodStart, periodEnd, periodLast (empty when open).
 public sealed class CalendarProvider() : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:calendar")), IGridDataProvider
 {
     public const string ProviderKey = "calendar", Custom = "Custom";
@@ -22,8 +17,8 @@ public sealed class CalendarProvider() : DefinitionHandler(ProviderKey, CatalogI
         if (Str(parameters?["unit"]) is not ("period" or "month")) errors.Required("/unit", "unit is period or month.");
         if (parameters?["preset"] is { } preset && !(Str(preset) is { } named && named != Custom && Presets.Contains(named)))
             errors.WrongType("/preset", "preset is one of: " + string.Join(", ", Presets.Where(p => p != Custom)) + ".");
-        if (parameters?["openMonths"] is { } open && WholeNumber(open) is not (>= 1 and <= MaxMonths))
-            errors.WrongType("/openMonths", $"openMonths is a whole number from 1 to {MaxMonths}.");
+        errors.Expect(parameters?["openMonths"], n => WholeNumber(n) is >= 1 and <= MaxMonths, "/openMonths",
+            $"openMonths is a whole number from 1 to {MaxMonths}.");
     }
 
     /// <summary>The period as [start, end): the end is the first day after it; null is an open side.</summary>

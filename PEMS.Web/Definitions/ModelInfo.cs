@@ -8,10 +8,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the text keys of a model (design §3.4d): <c>m</c> the module, <c>m.x</c> the model, <c>m.x.f</c> a field, <c>m.x.f.c</c> a choice of a field. A key found in
-/// the text resources (fa and en) wins; otherwise the model's own title is used, then the other language, then the slug.
-/// </summary>
+/// <summary>The text keys of a model: <c>m</c> the module, <c>m.x</c> the model, <c>m.x.f</c> a field, <c>m.x.f.c</c> a choice of a field. A key found in the
+/// text resources (fa and en) wins; otherwise the model's own title is used, then the other language, then the slug.</summary>
 public static class ModelTexts
 {
     /// <summary>The text of <paramref name="key"/> in both languages: the resource text of each language when <paramref name="lookup"/> has one, else
@@ -66,10 +64,8 @@ public sealed record ModelFieldInfo(string Slug, string Type, JsonObject Label, 
     /// <summary>The engine writes the field (a formula or a rollup), never a form.</summary>
     public bool ByEngine => Formula is not null || Rollup;
 
-    /// <summary>
-    /// the number pattern of a numbered text field (<see cref="RecordNumbering"/>): the engine gives the number on save when the field is empty, so the derived
-    /// form shows it read-only and not required; the save still carries it, so a number a form of its own posts is kept.
-    /// </summary>
+    /// <summary>The number pattern of a numbered text field (<see cref="RecordNumbering"/>): the engine gives the number on save when the field is empty, so
+    /// the derived form shows it read-only and not required.</summary>
     public string? Numbering { get; init; }
 
     /// <summary>The roles that may read the field (null = all who read the model); the form hides it from the others.</summary>
@@ -140,16 +136,11 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     /// <summary>The permission of changing a row; Null when everyone changes.</summary>
     public string? EditPermission => Everyone.Contains(ModelOpenAccess.Edit) ? null : Permission(ModelRights.Edit);
 
-    /// <summary>The permission of deleting a row.</summary>
     public string DeletePermission => Permission("delete");
 
     private string Permission(string verb) => ModelRights.Permission(Module, Slug, verb, Rights, NamedPermissions);
 
-    /// <summary>
-    /// the permission of the form and save action that serve both verbs (<see cref="ModelRights.Shared"/>). Null when it opens for everyone (<c>m.x.write</c>
-    /// while everyone adds or changes, <c>m.x.read</c> while everyone reads); the save still checks the verb's own permission per row (RecordCreateAction,
-    /// RecordUpdateAction).
-    /// </summary>
+    /// <summary>The permission of the form and save action that serve both verbs (<see cref="ModelRights.Shared"/>).</summary>
     public string? SavePermission
     {
         get
@@ -161,8 +152,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         }
     }
 
-    /// <summary>The model of a published <c>model</c> definition (key <c>m.x</c>); null for a key that is not a slug address. <paramref name="lookup"/> gives
-    /// the text resources (<see cref="ModelTexts"/>).</summary>
+    /// <summary>The model of a published <c>model</c> definition (key <c>m.x</c>); null for a key that is not a slug address.</summary>
     public static ModelInfo? From(PublishedDefinition model, Func<string, string, string?>? lookup = null)
     {
         if (!RecordSql.IsModelKey(model.Key, out var module, out var slug)) return null;
@@ -176,7 +166,7 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         {
             var node = nodes[field.Name].First();
             // "derived": false - only the definitions that name the field read it
-            if (node["derived"] is JsonValue shown && shown.TryGetValue<bool>(out var onPages) && !onPages) continue;
+            if (Off(node["derived"])) continue;
             var fieldKey = key + "." + field.Name;
             var choices = (field.Choices ?? [])
                 .Select(c => (c.Value, ModelTexts.Text(fieldKey + "." + c.Slug, new JsonObject { ["en"] = c.En, ["fa"] = c.Fa }, c.Slug, lookup))).ToList();
@@ -204,13 +194,11 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
         };
     }
 
-    /// <summary>The default of a field as text; null for none and for a token the engine fills in (E5: the time, the user, the employee, a new id).</summary>
     private static string? DefaultText(JsonNode? value)
         => value is not JsonValue given || given.GetValueKind() is JsonValueKind.Null
             || Str(given) is "$now" or "$utcnow" or "$user" or RecordValues.EmployeeDefault or RecordValues.GuidDefault
             ? null : AsText(given)!;
 
-    /// <summary>The hash of a text, in small letters.</summary>
     internal static string HashOf(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
 
     public ModelFieldInfo? Field(string? slug) => Fields.FirstOrDefault(f => f.Slug == slug);

@@ -8,17 +8,14 @@ namespace PEMS.Web.Definitions;
 /// writes.</summary>
 internal static class EntityExpressions
 {
-    /// <summary>The type under Nullable.</summary>
     public static Type Plain(Type type) => Nullable.GetUnderlyingType(type) ?? type;
 
     /// <summary>Whether a property of this type can hold no value.</summary>
     public static bool CanBeEmpty(Type type) => !type.IsValueType || Nullable.GetUnderlyingType(type) is not null;
 
-    /// <summary><c>x.Property == value</c>.</summary>
     public static Expression Same(Expression x, PropertyInfo property, object? value)
         => Expression.Equal(Expression.Property(x, property), Expression.Constant(value, property.PropertyType));
 
-    /// <summary><c>x =&gt; condition</c>.</summary>
     public static Expression<Func<T, bool>> Where<T>(Expression condition, ParameterExpression x) => Expression.Lambda<Func<T, bool>>(condition, x);
 
     /// <summary>The rows by one property, descending with <c>-</c> before its name; <paramref name="then"/>: within the order they have.</summary>

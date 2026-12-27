@@ -1,4 +1,4 @@
-"""SCRUM-1328: the readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a). SCRUM-1429: a
+"""The readable sections of a model, `list`, `form`, `detail` and `views` (docs/guidelines/14-four-kinds-structure.md, section 2a). a
 page, form, source or action
 in the member section of any container may be written the same short way (`HELD`): an entry without a `payload`.
 
@@ -12,7 +12,8 @@ from functools import cached_property
 from pathlib import Path
 # noqa: F401
 from section_words import (
-    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, as_value, details_of, inputs, line, names_of,
+    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
+    details_of, inputs, line, names_of,
     norm, over, parts_of, provider_of, same, size, standard, unsaid, whole_field, with_options,
 )
 from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list
@@ -162,7 +163,7 @@ def held(m: Model, doc: dict) -> list[tuple[str, str, dict, str]]:
 
 
 def gives_screen(payload: dict, section: str, key: str) -> bool:
-    """SCRUM-1424: an entry under the key of its own model gives a screen (arrangements.py), no page, table or form."""
+    """An entry under the key of its own model gives a screen (arrangements.py), no page, table or form."""
     head = payload.get("model") or {}
     return section != "views" and key.startswith(f"{head.get('module')}.{head.get('slug')}.")
 

@@ -14,11 +14,8 @@ public sealed partial class ChangeSetService
 {
     // ------------------------------------------------------------------ undo
 
-    /// <summary>
-    /// Publishes again the version each definition of a published set had before it; a definition the set published first is published no more; a model keeps
-    /// the fields the set added as retired (hidden) fields, so no column and no data is lost; A type the set changed changes back with its values. Refused when
-    /// a definition was published again after the set or has an open draft.
-    /// </summary>
+    /// <summary>Publishes again the version each definition of a published set had before it; a definition the set published first is published no
+    /// more.</summary>
     public async Task<ChangeSetOutcome> UndoAsync(int id, string actor, CancellationToken ct = default)
     {
         var set = await ChangeSetTables.GetAsync(db, id, ct);
@@ -62,24 +59,20 @@ public sealed partial class ChangeSetService
         return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.undone"));
     }
 
-    /// <summary>The undo of one item, or why it cannot be undone: it is gone, was published again after the set, or has an open draft.</summary>
     private async Task<(UndoStep? Step, ChangeSetText? Refusal)> UndoStepAsync(ChangeSetItem item, Dictionary<(string Kind, string Key), int> ids,
         CancellationToken ct)
     {
         if (!ids.TryGetValue((item.Kind, item.Key), out var defId) || await definitions.GetAsync(defId, ct) is not { Success: true } detail)
-            return (null, new($"{item.Reference} no longer exists.", $"{item.Reference} دیگر وجود ندارد."));
+            return (null, ChangeSetText.Of("changeSet.itemGone", item.Reference));
         var summary = detail.Value!.Summary;
         if (summary.PublishedVersion != item.Version)
             return (null, ChangeSetText.Of("changeSet.versionMoved", item.Reference, summary.PublishedVersion?.ToString() ?? "-", item.Version));
-        if (summary.HasDraft)
-            return (null, new($"{item.Reference} has an open draft; "
-                + "publish or discard it first.", $"{item.Reference} پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
+        if (summary.HasDraft) return (null, ChangeSetText.Of("changeSet.itemHasDraft", item.Reference));
         var previous = detail.Value.Versions.Where(v => v.Number < item.Version && v.PublishedAtUtc is not null)
             .OrderByDescending(v => v.PublishedAtUtc).ThenByDescending(v => v.Number).Select(v => (int?)v.Number).FirstOrDefault();
         return (new(item, defId, summary.Revision, previous), null);
     }
 
-    /// <summary>One definition goes back to its version before the set, or is published no more when it had none; the refusal, or null.</summary>
     private async Task<ChangeSetOutcome?> GoBackAsync(UndoStep step, string actor, string note, CancellationToken ct)
     {
         var (item, defId, revision, previous) = step;
@@ -90,8 +83,6 @@ public sealed partial class ChangeSetService
         return Refusal(item, await definitions.RollbackAsync(defId, back, revision, actor, ct, note));
     }
 
-    /// <summary>A model goes back to its previous version plus the fields the set added, retired, and the types it changed, changed back; without either it is
-    /// a plain rollback.</summary>
     private async Task<ChangeSetOutcome?> UndoModelAsync(ChangeSetItem item, int defId, long revision, int previous, string actor, string note,
         CancellationToken ct)
     {
@@ -108,10 +99,8 @@ public sealed partial class ChangeSetService
         return Refusal(item, await definitions.PublishAsync(defId, saved.Value!.Info.Revision, actor, ct));
     }
 
-    /// <summary>
-    /// The payload of the previous model with the fields <paramref name="setJson"/> added appended as retired fields (not required, so a hidden field never
-    /// blocks a save) and the types it changed as changes back (<see cref="FieldChange.Undo"/>); null when the set did neither. Pure.
-    /// </summary>
+    /// <summary>The payload of the previous model with the fields <paramref name="setJson"/> added appended as retired fields (not required, so a hidden field
+    /// never blocks a save) and the types it changed as changes back (<see cref="FieldChange.Undo"/>). Pure.</summary>
     public static string? RetireNewFields(string beforeJson, string setJson)
     {
         JsonObject? before, mine;

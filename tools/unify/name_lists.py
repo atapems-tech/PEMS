@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1479: a list of names in place of an object whose names only repeat each other, the same rules as PEMS.Application/Definitions/ModelFieldLines.cs.
+"""A list of names in place of an object whose names only repeat each other, the same rules as PEMS.Application/Definitions/ModelFieldLines.cs.
 
     python tools/unify/name_lists.py [module ...] --write     # writes the names of the containers short (of every module when none is named)
     python tools/unify/name_lists.py --check                 # answers 1 when a container could be shorter
@@ -64,7 +64,8 @@ def short(doc: dict) -> dict:
 
 def written(doc: dict, shared: bool) -> dict:
     m = ms.Model(doc["key"], doc)
-    sources = {id(s.get("parameters", s)) for s in ms.written_sources(doc["payload"]).values() if "use" not in s and ms.provider_of(s) in ("record", "record-aggregate", "rows-pipeline")}
+    sources = {id(s.get("parameters", s)) for s in ms.written_sources(doc["payload"]).values()
+               if "use" not in s and ms.provider_of(s) in ("record", "record-aggregate", "rows-pipeline")}
     if shared:
         sources |= {id(p) for p in (doc["payload"].get("shared") or {}).values() if isinstance(p, dict) and "use" not in p}
 

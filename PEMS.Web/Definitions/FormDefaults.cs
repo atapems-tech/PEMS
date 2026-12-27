@@ -3,10 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the hydrate stage of a form whose field starts with a setting: <c>"default": "settings['shop.settings']['answer-days']"</c>. The value of the setting
-/// (<see cref="ParameterSettings"/>) takes its place in this request's copy of the form; a setting without a value leaves the field empty.
-/// </summary>
+/// <summary>The hydrate stage of a form whose field starts with a setting: <c>"default": "settings['shop.settings']['answer-days']"</c>.</summary>
 public sealed class FormDefaultsHydrator(ParameterSettings settings) : IDefinitionHydrator
 {
     private const string Default = "default";

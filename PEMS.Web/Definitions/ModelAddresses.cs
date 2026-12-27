@@ -4,20 +4,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the slug addresses of a model and its screens, mapped onto the generic hosts. Only a published model or screen is mapped, so every address that
-/// works today keeps working; the first segment is never one of the reserved names (<c>p f d a preview api account admin ...</c>,
-/// <see cref="Slug.ReservedModules"/>).
-/// <list type="bullet">
-/// <item><c>/m/x</c> → <c>/p/m.x</c> (the list), <c>/m/x/new</c> → <c>/f/m.x</c>, <c>/m/x/{id}</c> → <c>/p/m.x._detail?id={id}</c>, <c>/m/x/{id}/edit</c> →
-/// <c>/f/m.x/{id}</c>;</item>
-/// <item><c>/m/x/s</c> → <c>/p/m.x.s</c> (or <c>/f/m.x.s</c> for a screen with purpose form), <c>/m/s</c> → <c>/p/m.s</c> (or <c>/f/m.s</c>) for a module
-/// screen;</item>
-/// <item><c>/api/m/x</c> is answered by <see cref="PEMS.Web.Controllers.ModelApiController"/>.</item>
-/// </list>
-/// <c>/m/x/new</c> and <c>/m/x/{id}/edit</c> open the form <c>m.x</c> in its create or edit mode; a mode the form does not offer (<c>"create": false</c>, a
-/// form screen's <c>modes</c>) is not found there (<see cref="FormModes.Offers"/>).
-/// </summary>
+/// <summary>The slug addresses of a model and its screens, mapped onto the generic hosts. Only a published model or screen is mapped, so every address that
+/// works today keeps working; the first segment is never one of the reserved names (<c>p f d a preview api account admin...</c>,
+/// <see cref="Slug.ReservedModules"/>).</summary>
 public static class ModelAddresses
 {
     /// <summary>The segments of a slug address (lower-case slugs, an id of digits, <c>new</c> or <c>edit</c>); null for any other path, a reserved first
@@ -32,13 +21,6 @@ public static class ModelAddresses
         return segments;
     }
 
-    /// <summary>
-    /// The host address of <paramref name="segments"/> (from <see cref="Segments"/>), or null. <paramref name="modelExists"/> tells whether <c>m.x</c> is a
-    /// published model; <paramref name="screenOf"/> gives whether the screen key is published, and whether it is a form (purpose form, or its own form and no
-    /// page).
-    /// </summary>
-    /// <param name="singleton">whether a model is a singleton and its newest active row (<see cref="ModelSingletons.NewestAsync"/>): its address <c>/m/x</c>
-    /// opens that row's edit form, or the create form when there is none.</param>
     public static async Task<string?> RewriteAsync(string[] segments, Func<string, Task<bool>> modelExists,
         Func<string, Task<(bool Exists, bool IsForm)>> screenOf, string? query = null,
         Func<string, Task<(bool Singleton, int? Row)>>? singleton = null, Func<string, Task<string?>>? detailPage = null)
@@ -86,10 +68,8 @@ public static class ModelAddresses
     /// <summary>Where the id of a record goes in <see cref="OfModel"/>.</summary>
     public const string IdSlot = "{id}";
 
-    /// <summary>
-    /// the slug addresses of the model <c>m.x</c> and the host address each maps to, with <see cref="IdSlot"/> where the record id goes: the one table
-    /// <see cref="RewriteAsync"/> reads.
-    /// </summary>
+    /// <summary>The slug addresses of the model <c>m.x</c> and the host address each maps to, with <see cref="IdSlot"/> where the record id goes: the one table
+    /// <see cref="RewriteAsync"/> reads.</summary>
     public static IReadOnlyList<(string Slug, string Host)> OfModel(string m, string x)
     {
         var key = Slug.Address(m, x);
@@ -123,7 +103,6 @@ public static class ModelAddresses
         catch (System.Text.Json.JsonException) { return false; }
     }
 
-    /// <summary>The detail page a model payload names (<c>detailPage</c>), or null.</summary>
     public static string? DetailPageOf(string? payloadJson)
     {
         try { return JsonNode.Parse(payloadJson ?? "") is JsonObject o ? Str(o["detailPage"]) : null; }
@@ -143,10 +122,8 @@ public static class ModelAddresses
             async key => await store.GetPublishedAsync(SlugKinds.Model, key, "core", ct) is { } model ? DetailPageOf(model.PayloadJson) : null);
     }
 
-    /// <summary>
-    /// The middleware, before routing: a GET or HEAD of a slug address of a published model or screen is served by the generic host it maps to (the address in
-    /// the browser stays the slug address). Everything else passes on untouched.
-    /// </summary>
+    /// <summary>The middleware, before routing: a GET or HEAD of a slug address of a published model or screen is served by the generic host it maps to (the
+    /// address in the browser stays the slug address).</summary>
     public static IApplicationBuilder UseModelAddresses(this IApplicationBuilder app) => app.Use(async (context, next) =>
     {
         var request = context.Request;

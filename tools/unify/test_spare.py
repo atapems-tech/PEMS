@@ -1,4 +1,4 @@
-"""SCRUM-1446: spare.py takes out what the engine takes anyway, and nothing else."""
+"""Spare.py takes out what the engine takes anyway, and nothing else."""
 import unittest
 
 import convert as cv

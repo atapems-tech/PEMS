@@ -5,18 +5,7 @@ using PEMS.Persistence.Workflow;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the workflow of the redesign, the status lifecycle of ONE model (key <c>module.model</c>, one workflow per model):
-/// <code>{ "slug": "approval", "model": "order", "legacy": { ... },
-///   "statuses": [ { "slug": "draft", "title": { "en", "fa" }, "initial": true }, { "slug": "done", "title": {...}, "final": true } ],
-///   "transitions": [ { "slug": "finish", "title": {...}, "from": [ "draft" ], "to": "done", "roles": [ "Shop.Manager" ], "condition": "record.total &gt; 0",
-///   "forbidInitiator": true, "start": false,
-///                      "effects": [ { "kind": "set-field", "field": "closed-at", "value": "now" }, { "kind": "notify", "roles": [...], "text": {...} },
-///                                   { "kind": "create-record", "model": "shop.invoice" } ] } ] }</code>
-/// Statuses and transitions are named by slug, each unique within the workflow; a status may be retired, never removed once published. The old workflow
-/// document (module, context, stages) stays valid through <see cref="WorkflowDefinitionKind"/>; a payload with <c>statuses</c>, <c>model</c> or <c>slug</c> is
-/// this shape.
-/// </summary>
+/// <summary>The workflow of the redesign, the status lifecycle of ONE model (key <c>module.model</c>, one workflow per model).</summary>
 public static partial class SlugWorkflowShape
 {
     // update-records; B9: clone-record
@@ -26,7 +15,6 @@ public static partial class SlugWorkflowShape
     /// <summary>The roots a transition condition may read: the record (its fields by slug, <c>record["due-date"]</c>) and the user.</summary>
     public static readonly string[] ConditionRoots = ["record", "user"];
 
-    /// <summary>The roots of a step's deny rules.</summary>
     public static readonly string[] DenyRoots = ["row", "user"];
 
     /// <summary>The roots the <c>values</c> and <c>set</c> of an effect may read: the record, the user and <c>posted</c>, the values the step's request posted
@@ -42,12 +30,10 @@ public static partial class SlugWorkflowShape
     // responsible (the owner of the status as the old responsibility stage has it; only its candidates act)
     private static readonly CatalogInputs Status = CatalogInputs.Of("flow.status");   // the SLA; B11: vote
     // forbidInitiator (separation of duties, the old ForbidInitiator) and start (the step starts the flow again; its actor becomes the initiator)
-    // requirePermission (the old RequiredPermission: m.x.<transition> is checked on a responsible status too)
-    // inbox (false keeps the step out of My Work) // lifecycle (flow or legacy) // guards (record rules over the record)
+    // requirePermission inbox (false keeps the step out of My Work) // lifecycle (flow or legacy) // guards (record rules over the record)
     private static readonly CatalogInputs Transition = CatalogInputs.Of("flow.transition");
     // to, exceptActor, when, title (and link) of notify // values of create-record; B8: update-records; B9: clone-record
     private static readonly CatalogInputs Effect = CatalogInputs.Of("flow.effect");
-    /// <summary>The longest SLA of a status, one year in hours.</summary>
     public const int MaxSlaHours = 8760;
 
     // when (the first entry of a list whose when holds), key (kind responsibility)
@@ -56,8 +42,7 @@ public static partial class SlugWorkflowShape
     /// <summary>The kinds of a status's owner, the shapes of the old stage's <c>responsible</c> (<see cref="ShippedResponsible"/>).</summary>
     public static readonly IReadOnlyList<string> ResponsibleKinds = [ShippedResponsible.RequesterManager, ShippedResponsible.RecordField, ResponsibilityKind];
 
-    /// <summary>An owner that names a WorkflowActorResponsibility row (the old stage's responsibilityKey), so an admin changes the routing without a
-    /// release.</summary>
+    /// <summary>An owner that names a WorkflowActorResponsibility row, so an admin changes the routing without a release.</summary>
     public const string ResponsibilityKind = "responsibility";
 
     /// <summary>True for a payload of the redesign shape (it names statuses, its model or its own slug) rather than the old workflow document.</summary>
@@ -66,7 +51,7 @@ public static partial class SlugWorkflowShape
     public static IReadOnlyList<DefinitionFieldError> Validate(JsonObject root)
     {
         var errors = new List<DefinitionFieldError>();
-        KindChecks.UnknownProperties(root, "", Root, errors);
+        errors.ExpectOnly(root, Root, "");
         if (!IsSlug(root["slug"]))
             errors.Add(new("/slug", "slug", "Def_Err_Type",
                 "slug is the workflow's slug: lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
@@ -109,16 +94,13 @@ public static partial class SlugWorkflowShape
     {
         public HashSet<string> Statuses { get; } = new(StringComparer.Ordinal);
         public HashSet<string> Transitions { get; } = new(StringComparer.Ordinal);
-        /// <summary>The statuses with an owner.</summary>
         public HashSet<string> Responsible { get; } = new(StringComparer.Ordinal);
-        /// <summary>The statuses each transition leaves.</summary>
         public Dictionary<string, List<string>> Leaves { get; } = new(StringComparer.Ordinal);
-        /// <summary>The skip transition each owner names, and (E1-B11) the approve and reject steps of each vote.</summary>
+        /// <summary>The skip transition each owner names, and the approve and reject steps of each vote.</summary>
         public List<(string Status, string Step, string At)> Skips { get; } = [];
         /// <inheritdoc cref="Skips"/>
         public List<(string Status, string Step, string At)> VoteSteps { get; } = [];
 
-        /// <summary>Whether the transition <paramref name="step"/> leaves <paramref name="status"/>.</summary>
         public bool Leave(string step, string status) => Leaves.TryGetValue(step, out var from) && from.Contains(status, StringComparer.Ordinal);
     }
 
@@ -133,7 +115,6 @@ public static partial class SlugWorkflowShape
     private static void UnknownStep(List<DefinitionFieldError> errors, string at, string message)
         => errors.Add(new(at, "unknown-transition", "Def_Err_UnknownField", message));
 
-    /// <summary>Each of these properties is true or false when it is there.</summary>
     private static void Flags(JsonObject item, string at, List<DefinitionFieldError> errors, params string[] names)
     {
         foreach (var name in names)
@@ -143,7 +124,7 @@ public static partial class SlugWorkflowShape
     private static void CheckStatus(JsonObject s, string at, Found found, List<DefinitionFieldError> errors)
     {
         var slug = Str(s["slug"]) ?? "";
-        KindChecks.UnknownProperties(s, at, Status, errors);
+        errors.ExpectOnly(s, Status, at);
         Named(s, at, "statuses", found.Statuses, errors);
         if (s["enter"] is { } enter) Effects(enter, at + "/enter", errors);
         Flags(s, at, errors, "initial", "final", "retired", "aside");
@@ -172,7 +153,7 @@ public static partial class SlugWorkflowShape
 
     private static void CheckTransition(JsonObject t, string at, Found found, List<DefinitionFieldError> errors)
     {
-        KindChecks.UnknownProperties(t, at, Transition, errors);
+        errors.ExpectOnly(t, Transition, at);
         Named(t, at, "transitions", found.Transitions, errors);
         var from = t["from"] as JsonArray ?? [];
         if (from.Count == 0) errors.Required(at + "/from", "from lists the statuses the transition leaves (one or more).");
@@ -181,8 +162,7 @@ public static partial class SlugWorkflowShape
                 UnknownStatus(errors, at + "/from", $"'{status}' is not a status of the workflow.");
         var leaving = from.Select(Str).OfType<string>().ToList();
         if (Str(t["slug"]) is { } slug) found.Leaves.TryAdd(slug, leaving);
-        // a responsible status has no role gate (the old engine checked none there), and one step serves one kind of status (ruling 8: split it, one per kind)
-        // by: "gate" is taken by who passes its gate, whatever the status
+        // A responsible status has no role gate, and one step serves one kind of status by: "gate" is taken by who passes its gate, whatever the status
         var fromResponsible = ModelFlowRouting.ByGate(t) ? 0 : leaving.Count(found.Responsible.Contains);
         if (fromResponsible > 0 && fromResponsible < leaving.Count)
             errors.Add(new(at + "/from", "mixed-owners", "Def_Err_Type",
@@ -215,15 +195,10 @@ public static partial class SlugWorkflowShape
             && name.All(char.IsAsciiLetter), at + "/action", "action is the act the step is, in letters: Approve, Reject, Return, Submit, Cancel.");
     }
 
-    /// <summary>
-    /// the owner of a responsible status, in the old stage's shape: <c>{ "kind": "requester-manager", "level": 1, "skip": "approve" }</c> (the initiator's
-    /// manager, level 1 to 3) or <c>{ "kind": "record-field", "field": "requested-by", "skip": "approve" }</c> (the user in a user field of the record; the
-    /// keyed check checks the field against the model). The shape is the old one's (<see cref="ShippedResponsible.Problem"/>); <c>skip</c> is required.
-    /// </summary>
     private static void Owner(JsonNode node, string at, string status, List<(string Status, string Step, string At)> skips, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject r) { errors.WrongType(at, "responsible is an object: { kind, level or field, skip }."); return; }
-        KindChecks.UnknownProperties(r, at, Responsible, errors);
+        errors.ExpectOnly(r, Responsible, at);
         var kind = Str(r["kind"]);
         if (kind is null || !ResponsibleKinds.Contains(kind))
             errors.Add(new(at + "/kind", "unknown-kind", "Def_Err_Type", "kind is one of " + string.Join(", ", ResponsibleKinds) + "."));
@@ -245,13 +220,11 @@ public static partial class SlugWorkflowShape
         else skips.Add((status, skip, at + "/skip"));
     }
 
-    /// <summary>The most owners of an approver chain.</summary>
     public const int MaxChain = 10;
 
     private static readonly CatalogInputs TimerProperties = CatalogInputs.Of("flow.timer");
     private static readonly CatalogInputs NotifyProperties = CatalogInputs.Of("flow.timer.notify");
 
-    /// <summary>The most timers of a flow.</summary>
     public const int MaxTimers = 20;
 
     private static readonly CatalogInputs VoteProperties = CatalogInputs.Of("flow.vote");   // perRole, eachVote
@@ -289,7 +262,7 @@ public static partial class SlugWorkflowShape
             errors.Add(new(at + "/slug", "slug", "Def_Err_Type",
                 "slug is lowercase letters, digits and single dashes, a letter first, at most 60 characters."));
         else if (!seen.Add(slug!)) errors.Duplicate(at + "/slug", $"Two {what} of the workflow have the slug '{slug}'.", "Def_Err_Type");
-        if (!KindChecks.IsText(item["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
+        if (!IsInBoth(item["title"])) errors.Required(at + "/title", "title is a text in fa and en.");
     }
 
     private static void Roles(JsonNode? node, string at, List<DefinitionFieldError> errors)

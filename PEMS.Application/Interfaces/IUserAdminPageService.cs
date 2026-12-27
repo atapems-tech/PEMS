@@ -60,8 +60,7 @@ public class UserAuditRowDto
     public int UserId { get; set; }
 }
 
-/// <summary>Create (Id = 0) and edit input of an account; every id is optional text turned into a number by the engine. Employee: link an existing one, or give
-/// a department (and discipline, position) to create one.</summary>
+/// <summary>Create (Id = 0) and edit input of an account; every id is optional text turned into a number by the engine.</summary>
 public sealed record UserSaveInput(int Id, string UserName, string Email, string FullName, string? Password, bool IsActive, string? Roles,
     int? ExistingEmployeeId, int? DepartmentId, int? DisciplineId, int? PositionId);
 
@@ -76,8 +75,7 @@ public sealed record UserResetResult(bool Success, string? Error, string? Secret
 /// <summary>An exported file (the engine downloads a result with Bytes) or a refusal.</summary>
 public sealed record UserExportResult(bool Success, string? Error, byte[]? Bytes = null, string? FileName = null, string? ContentType = null);
 
-/// <summary>The Admin Users pages as operations. The rules stay here (Identity validation before any side effect, employee creation with rollback, last active
-/// administrator, role diff and synchronisation, password reset with recovery audit, administrator reset); the pages are definitions.</summary>
+/// <summary>The Admin Users pages as operations.</summary>
 public interface IUserAdminPageService
 {
     [PEMS.Application.Common.PemsOperation("Users", "Rows", Roles = "SystemAdmin")]

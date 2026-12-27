@@ -10,32 +10,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// record-checks, a data source that judges ONE record by a named list of checks: one row per check with its answer and its text. The page shows the rows, an
+// Record-checks, a data source that judges ONE record by a named list of checks: one row per check with its answer and its text. The page shows the rows, an
 // action refuses by them (the step rows.read over this source, then a refusal of values.compute), so the list a user sees and the list that stops an action are
 // one definition.
-//   { "kind": "grid", "provider": "record-checks", "permission": "Module.View", "parameters": {
-//       "recordType": "shop.order", "when": "record.state in ['open', 'held']",
-//       "facts": [ { "as": "rule", "recordType": "shop.order-rule", "where": { "kind": "param:record.kind" } }, the first row (order, desc), readable as
-//       facts.rule.<field>; facts.rule is null without one
-//                  { "as": "late", "recordType": "shop.line", "count": true, "where": { "order": "param:id", "due": { "lt": "$today" } } }, a number
-//                  { "as": "waiting", "source": "order-tasks", "args": { "id": "param:id" } } ], the first row (or the count) of another grid source, read as
-//                  the user
-//       "cases": [ { "key": "close", "title": { "fa", "en" }, "permission": "Order.Close", "when": "record.state == 'open'" } ], every check is asked once per
-//       case, readable as case.key, case.holds
-//       "checks": [ { "name": { "fa", "en" }, "category": "Required", "when": "facts.rule != null", "pass": "facts.late == 0",
-//                     "passed": { "fa", "en" }, "failed": { "fa", "en": "{= facts.late} lines are late." } } ] } }
-// The record is the filter id. Roots: record, facts, user (name, roles, employee, active) and case. A status or choice field of an adopted table is also there
-// as the table keeps it: record['state.stored']. Facts run in order; the where of one may hold param:id, param:record.<field>, param:user.employee,
-// param:case.<name> and param:facts.<name>.<field> of an earlier fact (a value that is not there finds no row). A fact is read whoever the reader is: the right
-// to the record and the permission of the source decide. failed may be a list of { when, text }: the first that holds is the text. It fails closed: a condition
-// that cannot be worked out counts as asked, a check that cannot be worked out as failed.
-// Only the facts that a check, a condition or another asked fact names are read.
-// A request may name a case (filter case): only that one is asked, also when its own "when" does not hold, and a record that is not there is refused, never
-// passed. The record is then read under the permission of the case (when the source names none), so who may do the action is told by the checks without the
-// right to list the records.
-// "list" names another record-checks source whose record, facts, cases and checks this one uses. "summary": { "check": "{name}: {detail}", "line": "{case}:
-// {details}", "join": "; ", "lines": "\n" } answers one row
-// instead: id (the record), passed, failed (how many) and text (one line per case with failing checks; a check with "advisory": true never fails the record).
 public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "record-checks";
@@ -72,7 +49,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
     private static void CheckExpression(JsonNode? node, string at, List<DefinitionFieldError> errors)
         => errors.ExpectExpression(node, Roots, at, "An expression over record, facts, user and case is expected.", int.MaxValue);
 
-    /// <summary>Checks a text in both languages and the expressions worked out in it.</summary>
     private static void CheckText(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         DataSourceDefinitionKind.CheckLabel(node, at, errors);
@@ -80,7 +56,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             CheckExpression(JsonValue.Create(part.Groups[1].Value), at, errors);
     }
 
-    /// <summary>The objects of the list <paramref name="key"/>, each with its place; none when the list is left out or is not one.</summary>
     private static List<(JsonObject Item, string At)> ItemsOf(JsonObject parameters, string key, CatalogInputs inputs, List<DefinitionFieldError> errors)
     {
         var items = new List<(JsonObject, string)>();
@@ -105,7 +80,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         {
             if (Str(fact["as"]) is not { } name || !Name.IsMatch(name) || !names.Add(name))
                 errors.WrongType(at + "/as", "as is the name of the fact, each once.");
-            if (fact["count"] is { } count && !IsYesNo(count)) errors.WrongType(at + "/count", "count is true or false.");
+            errors.Expect(fact["count"], IsYesNo, at + "/count", "count is true or false.");
             if (fact["source"] is not null)
             {
                 RowsReadStep.CheckSource(fact, RowsReadStep.MaxRows, errors);
@@ -175,7 +150,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         }
     }
 
-    /// <summary>The one row of a <c>summary</c>. Pure.</summary>
     public static Dictionary<string, object?> Summary(int id, IReadOnlyList<Answer> answers, JsonObject shape)
     {
         var failed = answers.Where(a => !a.Passed && !a.Advisory).ToList();
@@ -188,7 +162,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
             ["text"] = string.Join(Part("lines", "\n"), lines) };
     }
 
-    /// <summary>The parameters with the ones of the source <c>list</c> names below them; null when that source is not one of this kind.</summary>
     private static async Task<JsonObject?> ShapeAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters, CancellationToken ct)
     {
         var own = new JsonObject();
@@ -237,8 +210,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         return await ReaderAsync(scope.ServiceProvider, await ShapeAsync(scope.ServiceProvider, request.Parameters, ct), request, ct) is not null;
     }
 
-    /// <summary>A row as the expressions read it: a date with its time as text, and a status or choice of an adopted table also as the table keeps
-    /// it.</summary>
     private static Dictionary<string, object?> Shown(RecordType type, IReadOnlyDictionary<string, object?> row)
     {
         var shown = RecordPosting.Shown(row);
@@ -276,7 +247,7 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         await filter.WhereAsync(services, fact["where"] as JsonObject, Value, request.UserName, ct);
         var from = $" FROM {RecordSql.Quoted(type.Key)}{filter.Sql}";
         if (count) return await RecordDb.CountAsync(db, $"SELECT COUNT(*){from};", parameters, ct);
-        var (id, desc) = (RecordSql.Sys(type, "id"), On(fact["desc"]) ? " DESC" : "");
+        var (id, desc) = (RecordSql.Column(type, "id"), On(fact["desc"]) ? " DESC" : "");
         var order = Str(fact["order"]) is { } by && RecordFields.Of(type, by) is not null ? $"{RecordSql.Column(type, by)}{desc}, {id}{desc}" : id + desc;
         if (RecordLookups.Id(await RecordDb.ScalarAsync(db, $"SELECT TOP (1) {id}{from} ORDER BY {order};", parameters, ct)) is not { } first
             || await RecordFields.RowAsync(db, type, first, ct) is not { } row)
@@ -359,7 +330,6 @@ public sealed class RecordChecksProvider(IServiceScopeFactory scopes) : Definiti
         ["detail"] = a.Detail, ["advisory"] = a.Advisory,
     };
 
-    /// <summary>The names of the facts that read the case, themselves or through a fact before them.</summary>
     private static HashSet<string> OfCase(IEnumerable<JsonObject> facts)
     {
         var ofCase = new HashSet<string>(StringComparer.Ordinal);

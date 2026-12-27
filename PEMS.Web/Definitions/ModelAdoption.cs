@@ -6,45 +6,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a model may adopt the dbo table of a platform entity instead of having a table of its own:
-//   { "adopt": { "entity": "Order", "columns": { "title": "Title", "order-date": "OrderDate" },
-//                "system": { "is-active": "IsActive", "created-at": "CreatedDate" }, "write": false },
-//     "fields": [ { "slug": "title", "type": "text", ... }, { "slug": "order-date", "type": "date", ... } ] }
-// The entity must be in the EntityCatalog; its table and the columns of the named properties come from the EF metadata at start (Register), never from free
-// text. The schema applier plans no DDL for it (ModelSchemaPlanner). Every record path reads it through RecordSql (Quoted, Column, Sys) as it reads any model:
-// id is the entity's key, each field and each mapped system column is the property's column. A model maps is-active and created-at (the derived list reads
-// them); a writable one (write: true) maps every system column, and may not adopt an entity the catalog itself writes (one writer per table). A read-only
-// adoption refuses every write (RecordWrites.ReadOnly). a reference field may map to the entity's two columns, its key column and (where the entity has one)
-// its type or module column with the value each target holds:
-//   "columns": { "related": { "id": "RelatedId", "type": "RelatedType", "types": { "post.letter": "Letter", "sales.order": "Order" } } }
-// A read composes the value target/id from them (a type value no target names reads empty); a write splits it into the two columns. With one target the type
-// column may be left out. a writable adoption names every system column, each mapped to a property or to null when the table has no such
-// column ("system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" });
-// is-active and created-at are always properties. A write stamps only the columns the table has (HasSystem, Stamp). A field may keep the values the entity
-// stores (its services and readers keep reading them) while the model sees its own slugs: "columns": { "status": { "column": "Status", "values": {
-// "under-review": "UnderReview", ... } } }. A read gives the slug of a listed stored value (an unlisted one as stored); a write stores the listed value of a
-// slug (an unlisted one as given).
-// is-active and created-at may be mapped to null too, for a table that has no such column: the model then reads a constant (active; no creation time), is never
-// switched off (no toggle, no deactivating delete) and an insert leaves the columns out. A name left out is still refused: the definition says what the table
-// lacks.
-// "base": "Document" adopts an entity mapped over two tables (table per type): the model reads one view [module].[model] over the child and the base table
-// (ViewSql, made at start) and every write goes to the real table that owns each column (Parts, Owner; RecordAudit.UpdateAsync, RecordWrites.InsertAsync,
-// RecordAudit.DeleteAsync). a field may live in a side table, in the one row picked by fixed values: "columns": { "title": { "child": "ArticleTranslation",
-// "key": "ArticleId",
-// "where": { "LanguageCode": "en" }, "column": "Title" } }. It reads as a sub-select and is written after the record's own row (RecordSideRows).
-// a text field may be the list of the ids a join table links the record to: "columns": { "related": { "links": "RelatedArticle", "key": "ArticleId",
-// "value": "RelatedArticleId", "exceptSelf": true, "set": { } } }. It reads as "3,7,12" (ascending) and a write replaces the record's link rows
-// (RecordSideRows). with "text" the rows are named texts, not ids: { "links": "PartProperty", "key": "PartId", "value": "Name", "text": "Value", "order":
-// "Place", "separator": " = ",
-// "always": { "name": "SUMMARY", "text": " " } } reads as one line per row, "SUMMARY = ...", and a write replaces the rows by the lines (a name once, in any
-// case; always: the row a list always has). a model may adopt a table without any CLR entity: "adopt": { "entity": "Order", "table": { "name": "Orders", "key":
-// "OrderId" }, "columns": { "key": "Key" } }. The table, its key and the columns are the definition's own names (identifiers, bracketed at start; never free
-// SQL); "entity" is then only the label of the audit trail and need not be in the catalog. A table-per-type table names its base: "table": { "name":
-// "Invoices", "key": "DocumentId", "base": { "name": "Documents", "key": "DocumentId", "columns": [ "Title", "Status" ] } }, the base columns being the ones
-// the base table owns (the model reads the view over both, as with "base" of an entity). No EF entity, no catalog row, no configuration, no DbSet is needed, so
-// the class can be deleted from the model (an empty "forget" migration keeps the tables).
-// a field with no entry in "columns" has a column of its own in that table, [x-slug] (IsOwn, OwnColumns), which the schema applier adds. It is read and written
-// as any mapped column. Until the table has it, it reads empty and takes no value (Waits).
+// A model may adopt the dbo table of a platform entity instead of having a table of its own. A read gives the slug of a listed stored value (an unlisted one as
+// stored).
 
 /// <summary>The <c>adopt</c> of a model: the catalog entity, its field and system columns (slug to property), and whether the record engine may write
 /// it.</summary>

@@ -4,11 +4,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// the choices of a lookup field of another model, on record-options:
-//   { "recordType": "shop.supplier", "label": "name", "model": "shop.order", "field": "supplier" }
-// When that field reads its label with the model's right ("labelWith": "model"), a reader of the model reads the choices too: the id, the label the field
-// itself shows (its targetLabel) and which rows are active, nothing else. A part that reads more, or another table, falls back to the rights of the rows
-// themselves.
+// The choices of a lookup field of another model, on record-options.
 
 /// <summary>The gate of the choices of another model's lookup field (<c>model</c> and <c>field</c> of record-options).</summary>
 public static class RecordChoicesOf
@@ -30,7 +26,7 @@ public static class RecordChoicesOf
         if (parameters.GetValueOrDefault(Model) is { Length: > 0 } modelKey && parameters.GetValueOrDefault(Field) is { Length: > 0 } fieldName)
         {
             var registry = services.GetRequiredService<RecordTypeRegistry>();
-            if (await registry.GetAsync(modelKey, ct) is { IsModel: true } model
+            if (await registry.GetAsync(modelKey, ct) is { } model
                 && await registry.GetAsync(parameters.GetValueOrDefault("recordType"), ct) is { } type
                 && Covers(model.Field(fieldName), type, own)
                     && await RecordAccess.CanReadAsync(services, model, roles, ct)) return (RecordAccess.EveryRow(type), true);
@@ -38,7 +34,6 @@ public static class RecordChoicesOf
         return await RecordFieldGrants.GateAsync(services, own, roles, ct);
     }
 
-    /// <summary>Whether the field points to <paramref name="type"/>, reads its label with its model, and the choices read no more than that label.</summary>
     private static bool Covers(RecordField? field, RecordType type, IReadOnlyDictionary<string, string?> parameters)
         => RecordFieldGrants.SourceNames(type, parameters) is { } names
             && ModelLabelWith.Covers(field, type, names.Where(n => n is not ("id" or "is-active")).ToList());

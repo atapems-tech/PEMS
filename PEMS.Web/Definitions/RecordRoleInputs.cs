@@ -9,14 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a record that names a role in a text field (a rule table that says which role decides).
-//
-// 1. The choices of that field: the role names, or only the roles that hold a permission.
-//      { "kind": "provider", "provider": "role-options", "parameters": { "permission": "Shop.Approve" } }
-// 2. A root of a save rule and of a flow guard: whether the role a field names exists and holds a permission.
-//      { "holds": { "approver": { "role": "approver-role", "permission": "Shop.Approve" }, "known": { "role": "approver-role" } },
-//        "when": "not holds.known or (values['is-active'] and not holds.approver)", "message": { ... } }
-//    holds.{name} is true when the field holds the name of an existing role and, with a permission, that role holds it. An empty field gives false.
+// A record that names a role in a text field (a rule table that says which role decides). 1.
 
 /// <summary>The role names as the options of a field (value and label the role name), optionally only the roles that hold <c>permission</c>
 /// ("Module.Action").</summary>
@@ -96,7 +89,6 @@ public static class RecordRuleHolds
         }
     }
 
-    /// <summary>The answers of <paramref name="holds"/> for <paramref name="row"/>, by name.</summary>
     public static async Task<IReadOnlyDictionary<string, object?>> ReadAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<RecordRuleHold> holds,
         IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {

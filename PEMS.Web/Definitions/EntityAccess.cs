@@ -16,11 +16,9 @@ internal static class EntityAccess
         CancellationToken ct)
         => (e.WriteRoles is null || InRole(e.WriteRoles, roles)) && await scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(permission, roles, ct);
 
-    /// <summary>
-    /// the properties this user may read: every readable one with the entity's read permission and roles (<see cref="EntityRegistration.Readable"/> itself),
-    /// else the fields of the read grants whose permission (or one of whose roles) the user holds (the roles of the full read do not apply to a grant), else
-    /// null (nothing).
-    /// </summary>
+    /// <summary>The properties this user may read: every readable one with the entity's read permission and roles (<see cref="EntityRegistration.Readable"/>
+    /// itself), else the fields of the read grants whose permission (or one of whose roles) the user holds (the roles of the full read do not apply to a
+    /// grant), else null (nothing).</summary>
     public static async Task<IReadOnlySet<string>?> ReadableAsync(IServiceProvider scope, EntityRegistration e, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {

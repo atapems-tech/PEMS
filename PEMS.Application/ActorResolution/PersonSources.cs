@@ -5,28 +5,19 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Application.ActorResolution;
 
-// a model says that its rows name responsible persons (storage.persons), and the actor resolver reads every such model in the same way.
-//   "persons": { "kind": "RegionPosition", "key": "responsibility", "group": "region", "facts": ["RegionId"], "employee": "employee", "position": "position",
-//                "priority": "priority", "from": "valid-from", "to": "valid-to", "where": { "is-active": true }, "words": { ... } }
-//     kind: the kind of the responsibilities that take their persons here; a row belongs to the responsibility its key field names.
-//     group, facts: only the rows of the record's group count; the first fact whose group has a row decides.
-//   "persons": { "scope": "Crew", "group": "crew", "employee": "employee" }
-//     scope: a responsibility with this scope keeps only the persons of the chosen groups; without group the chosen rows count themselves, with the rows below
-//     them when the model is a tree.
+// A model says that its rows name responsible persons (storage.persons), and the actor resolver reads every such model in the same way.
 
 /// <summary>The persons input of a model: what its rows are a source of, the fields that carry it, and the words the resolution shows for it.</summary>
 public sealed record PersonSource(string Model, string? Kind, string? Scope, IReadOnlyDictionary<string, string> Fields)
 {
     public const string Property = "persons";
 
-    /// <summary>The inputs that name a field of the model.</summary>
     public static readonly IReadOnlyList<string> FieldInputs = ["key", "employee", "position", "discipline", "group", "priority", "from", "to"];
 
     public JsonObject? Where { get; init; }
     public IReadOnlyList<string> Facts { get; init; } = [];
     public IReadOnlyDictionary<string, string> Words { get; init; } = new Dictionary<string, string>();
 
-    /// <summary>The model of the groups; null when the group is no lookup to a model.</summary>
     public string? GroupModel { get; init; }
 
     /// <summary>The parent field of a model that is a tree.</summary>
@@ -36,7 +27,6 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
 
     public string Word(string name) => Words.GetValueOrDefault(name) ?? "";
 
-    /// <summary>The source of the model <paramref name="model"/>; null when it says none.</summary>
     public static PersonSource? Parse(string model, JsonObject root)
     {
         if (root[Property] is not JsonObject persons) return null;
@@ -49,7 +39,7 @@ public sealed record PersonSource(string Model, string? Kind, string? Scope, IRe
             Facts = (persons["facts"] as JsonArray ?? []).Select(Str).OfType<string>().ToList(),
             Words = (persons["words"] as JsonObject ?? []).ToDictionary(w => w.Key, w => Str(w.Value) ?? "", StringComparer.Ordinal),
             GroupModel = named.GetValueOrDefault("group") is { } group ? Str(fields.FirstOrDefault(f => Str(f["slug"]) == group)?["target"]) : null,
-            Tree = Str(fields.FirstOrDefault(f => f["tree"] is JsonValue v && v.TryGetValue<bool>(out var tree) && tree)?["slug"]),
+            Tree = Str(fields.FirstOrDefault(f => On(f["tree"]))?["slug"]),
         };
     }
 }
@@ -60,8 +50,7 @@ public sealed record PersonRow(int Id, int? Employee, int? Position, int? Discip
     public bool ValidAt(DateTime time) => (From is null || From <= time) && (To is null || To >= time);
 }
 
-/// <summary>The sources of persons among the published models, and their rows. The caller is trusted: no right of a user is asked
-/// (<see cref="IRecordRows"/>).</summary>
+/// <summary>The sources of persons among the published models, and their rows.</summary>
 public sealed class PersonSources(IDefinitionStore store, IRecordRows rows)
 {
     private const int MaxRows = 5000;
@@ -79,7 +68,6 @@ public sealed class PersonSources(IDefinitionStore store, IRecordRows rows)
         return null;
     }
 
-    /// <summary>The rows of the responsibility <paramref name="key"/>, by their id.</summary>
     public async Task<IReadOnlyList<PersonRow>> OfResponsibilityAsync(PersonSource source, string key, CancellationToken ct)
     {
         var where = source.Where?.DeepClone() as JsonObject ?? [];

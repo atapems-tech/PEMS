@@ -4,11 +4,9 @@ using PEMS.Web.Api;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// one shape of a field error for the API, the form post and the import: <see cref="ApiFieldError"/> (pointer, code, messageKey, message in the user's
+/// <summary>One shape of a field error for the API, the form post and the import: <see cref="ApiFieldError"/> (pointer, code, messageKey, message in the user's
 /// language, params). The API and the validator already build it; this adapter gives the other two the same members, so a client or a form component renders
-/// one thing. Stable constraint codes are the catalog's; an action that refuses with free text has the code <c>refused</c>.
-/// </summary>
+/// one thing.</summary>
 public static class ErrorShape
 {
     public const string RefusedCode = "refused";

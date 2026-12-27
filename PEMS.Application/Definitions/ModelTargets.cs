@@ -4,10 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// what a lookup field may point to, and its name for a reader: a model by its key (<c>supply.contract</c>), or a table of the platform
-/// (<c>entity:WorkOrder</c>), which has the title of the model of the same name (<c>work.work-order</c>) when there is one, else its own name in words.
-/// </summary>
+/// <summary>What a lookup field may point to, and its name for a reader.</summary>
 public static partial class ModelTargets
 {
     public const string Platform = "entity:";

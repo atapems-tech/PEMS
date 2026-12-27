@@ -8,10 +8,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The checks of the timers and the votes of a flow.</summary>
 public static partial class SlugWorkflowShape
 {
-    /// <summary>
-    /// the timers of a flow: after <c>afterHours</c> in <c>status</c> (and again every <c>repeatHours</c>), either <c>notify</c> roles or take
-    /// <c>transition</c> (a step leaving the status) as the system, never both.
-    /// </summary>
+    /// <summary>The timers of a flow: after <c>afterHours</c> in <c>status</c> (and again every <c>repeatHours</c>), either <c>notify</c> roles or take
+    /// <c>transition</c> (a step leaving the status) as the system, never both.</summary>
     private static void Timers(JsonNode node, Found found, List<DefinitionFieldError> errors)
     {
         if (node is not JsonArray { Count: > 0 and <= MaxTimers })
@@ -21,13 +19,12 @@ public static partial class SlugWorkflowShape
         }
         foreach (var (timer, at) in errors.EachObject(node, "/timers", "A timer is { status, afterHours, repeatHours, notify or transition }."))
         {
-            KindChecks.UnknownProperties(timer, at, TimerProperties, errors);
+            errors.ExpectOnly(timer, TimerProperties, at);
             if (timer["where"] is { } rows) RowsTimer(timer, rows, at, found, errors);
             else StatusTimer(timer, at, found, errors);
         }
     }
 
-    /// <summary>A timer over rows.</summary>
     private static void RowsTimer(JsonObject timer, JsonNode rows, string at, Found found, List<DefinitionFieldError> errors)
     {
         if (!RecordFilter.IsWhere(rows) || rows is JsonObject { Count: 0 }) errors.WrongType(at + "/where", RecordFilter.WhereShape);
@@ -54,10 +51,10 @@ public static partial class SlugWorkflowShape
         if (timer["notify"] is { } node)
         {
             if (node is not JsonObject notify) { errors.WrongType(at + "/notify", "notify is { roles, text }."); return; }
-            KindChecks.UnknownProperties(notify, at + "/notify", NotifyProperties, errors);
+            errors.ExpectOnly(notify, NotifyProperties, at + "/notify");
             if (notify["roles"] is null) errors.Required(at + "/notify/roles", "notify names the roles it tells.");
             Roles(notify["roles"], at + "/notify/roles", errors);
-            errors.Expect(notify["text"], KindChecks.IsText, at + "/notify/text", "text is a text in fa and en.");
+            errors.Expect(notify["text"], IsInBoth, at + "/notify/text", "text is a text in fa and en.");
         }
         if (moves && status is not null && !(Str(timer["transition"]) is { } step && found.Leave(step, status)))
             UnknownStep(errors, at + "/transition", $"transition is the slug of a transition that leaves the status '{status}'.");
@@ -66,14 +63,10 @@ public static partial class SlugWorkflowShape
     /// <summary>The strategy of a stage that is not parallel: the first vote that is cast is its outcome.</summary>
     public const string LastVote = "last";
 
-    /// <summary>
-    /// a status's parallel vote: its participants (roles or a field of user names), its strategy and minimum, and the steps taken when the
-    /// votes approve or reject.
-    /// </summary>
     private static void Vote(JsonNode node, string at, string status, List<(string Status, string Step, string At)> steps, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject v) { errors.WrongType(at, "vote is { participants, strategy, minimum, approve, reject }."); return; }
-        KindChecks.UnknownProperties(v, at, VoteProperties, errors);
+        errors.ExpectOnly(v, VoteProperties, at);
         var roles = Participants(v["participants"], at + "/participants", errors);
         var strategy = Str(v["strategy"]);
         if (strategy is null || !VoteStrategies.Contains(strategy))
@@ -98,7 +91,6 @@ public static partial class SlugWorkflowShape
             && choices.Contains("reject");
     }
 
-    /// <summary>Who votes; returns how many roles do when the participants are a list of roles.</summary>
     private static int? Participants(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject p || p["each"] is null && p.Count != (p["given"] is not null && p["roles"] is not null ? 2 : 1))
@@ -114,11 +106,9 @@ public static partial class SlugWorkflowShape
         return null;
     }
 
-    /// <summary><c>participants: { each, voters: { entity, match, active }, title: { entity, label }, legacyRole }</c>, one voter group per value of the
-    /// record's list field.</summary>
     private static void VoteEach(JsonObject p, string at, List<DefinitionFieldError> errors)
     {
-        KindChecks.UnknownProperties(p, at, EachProperties, errors);
+        errors.ExpectOnly(p, EachProperties, at);
         if (!IsSlug(p["each"])) errors.InvalidName(at + "/each", "each is the slug of a field of the record: a link list or a comma list of values.");
         if (p["voters"] is not JsonObject voters || !IsProperty(voters["entity"]) || !IsProperty(voters["match"]) || voters["active"] is { } active
             && !IsProperty(active)

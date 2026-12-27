@@ -1,9 +1,6 @@
 namespace PEMS.Application.DTOs;
 
-/// <summary>
-/// یک «کارِ منتظر اقدام من» از کارتابل مشترک گردش‌کارها.
-/// این یک Task جدا نیست؛ همان مرحله‌ی Pending است که کاربر طبق قواعد خود موتور (نقش یا Snapshot کاندیدها + تفکیک وظایف) مجاز به اقدام روی آن است.
-/// </summary>
+/// <summary>یک «کارِ منتظر اقدام من» از کارتابل مشترک گردش‌کارها.</summary>
 public class MyApprovalItemDto
 {
     public int WorkflowInstanceId { get; set; }
@@ -19,7 +16,6 @@ public class MyApprovalItemDto
     public DateTime? DueDate { get; set; }
     public bool IsOverdue { get; set; }
 
-    /// <summary>True = مستقیماً به خود کاربر ارجاع شده (کاندیدای انتخاب‌شده)؛ false = صف نقش.</summary>
     public bool IsPersonal { get; set; }
 
     /// <summary>The module's own title (en, fa) for a source whose module has no resx key <c>MyWork_Module_&lt;Module&gt;</c>, such as a model module; null for
@@ -42,11 +38,8 @@ public class MyApprovalsSummaryDto
     public int Overdue { get; set; }
     public int Personal { get; set; }
 
-    /// <summary>تعداد کارهایی که مرحله‌شان مهلت (SLA) پیکربندی‌شده دارد. 0 = هیچ SLA ای تعریف نشده؛ «عقب‌افتاده» در آن حالت معنا ندارد و نباید نمایش داده
-    /// شود.</summary>
     public int WithSla { get; set; }
 
-    /// <summary>تعداد منتظر اقدام به تفکیک ماژول (Module موتور گردش‌کار).</summary>
     public Dictionary<string, int> ByModule { get; set; } = new();
 }
 

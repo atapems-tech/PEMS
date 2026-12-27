@@ -7,10 +7,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the saved views of a generic list live on the server, per user and per role, so a view follows its owner to another device and a role view is shared by its
-// members. Everything is a data source (grid-views) and two actions (grid.view.save, grid.view.delete): the list component reads and writes them through the
-// same /d and /a hosts as any definition, with the rights of the signed-in user. A user reads their own views and the views of the roles they hold; they write
-// their own views and the views of a role they hold. Every change is in the audit log through the context.
+// The saved views of a generic list live on the server, per user and per role, so a view follows its owner to another device and a role view is shared by its
+// members.
 
 internal static class ViewScopes
 {
@@ -35,11 +33,7 @@ internal static class ViewScopes
             : roles.FirstOrDefault(r => string.Equals(r, scope.Key, StringComparison.OrdinalIgnoreCase));
 }
 
-/// <summary>
-/// The saved views of a list for the signed-in user (filter <c>viewsKey</c>): <c>kind</c> <c>view</c> rows (<c>id</c>, <c>name</c>, <c>scope</c> = <c>user</c>
-/// or <c>role:Name</c>, <c>state</c> as JSON text) and <c>kind</c> <c>role</c> rows (<c>scope</c>, the roles the user may share a view with). A user view of
-/// another user is never returned.
-/// </summary>
+/// <summary>The saved views of a list for the signed-in user (filter <c>viewsKey</c>). A user view of another user is never returned.</summary>
 public sealed class GridViewsProvider(IServiceScopeFactory scopes) : DefinitionHandler("grid-views"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -66,7 +60,7 @@ public sealed class GridViewsProvider(IServiceScopeFactory scopes) : DefinitionH
 }
 
 /// <summary><c>grid.view.save</c>: posted <c>viewsKey</c>, <c>name</c>, <c>scope</c> (<c>user</c> or <c>role:Name</c> of a role the user holds) and
-/// <c>state</c> (a JSON object, at most 20000 characters). Saving a name that exists replaces it; 50 views per list and scope at most.</summary>
+/// <c>state</c> (a JSON object, at most 20000 characters).</summary>
 public sealed class GridViewSaveAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler
 {
     public const string HandlerKey = "grid.view.save";

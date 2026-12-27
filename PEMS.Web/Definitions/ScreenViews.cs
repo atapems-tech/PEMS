@@ -4,11 +4,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the view of a screen. A screen of a model names a short "view" (board, calendar, timeline, gantt, cards, tree, org-chart; ScreenFields checks it) and the
-// engine expands it to the existing components: the data-view (with the default fa/en texts of the shipped calendar and board pages) or the org chart in rows
-// mode. Its rows come from the data source of the screen's key (provider model-view), a move posts to the screen's own view.move action, a board on a status to
-// the model's workflow.move (m.x.move), or to a named action. Pure, so it is tested without a database; the binding into the derived pages
-// (ScreenArrangement.View, the custom case, ListPage and DetailPage) is A13.
+// The view of a screen. Pure, so it is tested without a database; the binding into the derived pages (ScreenArrangement.View, the custom case, ListPage and
+// DetailPage) is A13.
 
 /// <summary>The expansion of a screen's <c>view</c> into component instances, pages, its data source and its move actions.</summary>
 public static partial class ScreenViews
@@ -22,7 +19,6 @@ public static partial class ScreenViews
     /// <summary>The slug of the model's workflow move action, <c>m.x.move</c>.</summary>
     public const string MoveSuffix = "move";
 
-    /// <summary>The instance ids of the view and its filter bar on a page.</summary>
     public const string InstanceId = "screen-view", FiltersId = "screen-view-filters";
 
     private static readonly string[] Movable = ["board", "calendar", "timeline", "gantt"];
@@ -38,7 +34,6 @@ public static partial class ScreenViews
     private static string? Shown(ModelInfo model, string? path)
         => path is null ? null : path.Contains('.') ? path : HasLabel(model.Field(path)) ? ModelDefaults.LabelColumn(path) : path;
 
-    /// <summary>A board whose group is the model's status field: the board of its workflow.</summary>
     private static bool IsFlowBoard(ModelInfo model, JsonObject view) => Kind(view) == "board" && model.Field(Str(view["group"]))?.Type == "status";
 
     /// <summary>The query parameter name of a filter: the slug path in camel case (<c>assigned-team</c> is <c>assignedTeam</c>).</summary>
@@ -68,11 +63,8 @@ public static partial class ScreenViews
         return IsFlowBoard(model, view) ? "/a/" + model.Key + "." + MoveSuffix : "/a/" + screenKey;
     }
 
-    /// <summary>
-    /// The derived <c>view.move</c> action at the screen's key: day mode for a calendar (start, end, lane), span mode for a timeline and a gantt (start, end),
-    /// lane mode for a board on a field that is not a status (the group). Null when the view names its own mover, is read only, is a board on a status
-    /// (workflow.move) or cannot move.
-    /// </summary>
+    /// <summary>The derived <c>view.move</c> action at the screen's key: day mode for a calendar (start, end, lane), span mode for a timeline and a gantt
+    /// (start, end), lane mode for a board on a field that is not a status (the group).</summary>
     public static JsonObject? MoveAction(ModelInfo model, JsonObject view)
     {
         var kind = Kind(view);
@@ -106,10 +98,7 @@ public static partial class ScreenViews
         };
     }
 
-    /// <summary>
-    /// The data source at the screen's key (provider <c>model-view</c>): the kind of view, the fields it places rows by, the paths through lookups it shows,
-    /// and its flags (a conflict's window is the view's date and end unless the flag names its own).
-    /// </summary>
+    /// <summary>The data source at the screen's key (provider <c>model-view</c>).</summary>
     public static JsonObject Source(ModelInfo model, JsonObject view)
     {
         var parameters = new JsonObject { ["recordType"] = model.Key, ["view"] = Kind(view) };
@@ -144,7 +133,6 @@ public static partial class ScreenViews
         };
     }
 
-    /// <summary>The default texts of a view, those of the shipped calendar and board pages.</summary>
     private static JsonObject Texts(bool flowBoard)
     {
         var texts = new JsonObject
@@ -165,7 +153,6 @@ public static partial class ScreenViews
         return texts;
     }
 
-    /// <summary>The marks of the flags a view names, in its order (the shipped maintenance calendar's).</summary>
     private static JsonArray Flags(JsonObject view)
     {
         var list = new JsonArray();
@@ -190,11 +177,8 @@ public static partial class ScreenViews
     /// them).</summary>
     private static JsonArray Groups(ModelFieldInfo? field, ModelFlow? flow) => field is null ? [] : ModelDefaults.Listed(field, flow);
 
-    /// <summary>
-    /// The component instance of a view: the data-view (cards, kanban, calendar, timeline, gantt, tree) or the org chart in rows mode, at the source of
-    /// <paramref name="screenKey"/>, its settings and inputs where the shipped pages put them. <paramref name="flow"/> is the model's workflow (the columns of
-    /// a board on its status).
-    /// </summary>
+    /// <summary>The component instance of a view: the data-view (cards, kanban, calendar, timeline, gantt, tree) or the org chart in rows mode, at the source
+    /// of <paramref name="screenKey"/>, its settings and inputs where the shipped pages put them.</summary>
     public static JsonObject Instance(ModelInfo model, string screenKey, JsonObject view, ModelFlow? flow = null)
     {
         var kind = Kind(view);
@@ -279,11 +263,9 @@ public static partial class ScreenViews
         return options;
     }
 
-    /// <summary>
-    /// The filter bar of a view (null without filters): a choice is a select of its choices, a status of the flow's live statuses, a lookup a select fed by the
-    /// rows of its model (<c>bindings.filterOptions</c>, labelled by <paramref name="targetTitles"/>), yes or no for a flag, a date picker for a date, else
-    /// text. The view reads the values from the page's query.
-    /// </summary>
+    /// <summary>The filter bar of a view (null without filters): a choice is a select of its choices, a status of the flow's live statuses, a lookup a select
+    /// fed by the rows of its model (<c>bindings.filterOptions</c>, labelled by <paramref name="targetTitles"/>), yes or no for a flag, a date picker for a
+    /// date, else text.</summary>
     public static JsonObject? FilterBar(ModelInfo model, string screenKey, JsonObject view, ModelFlow? flow = null,
         IReadOnlyDictionary<string, string?>? targetTitles = null)
     {
@@ -335,7 +317,6 @@ public static partial class ScreenViews
         return item;
     }
 
-    /// <summary>The parts of a view on a page: its filter bar (when it has filters), then the view.</summary>
     private static JsonArray Parts(ModelInfo model, string screenKey, JsonObject view, ModelFlow? flow, IReadOnlyDictionary<string, string?>? targetTitles)
     {
         var parts = new JsonArray();

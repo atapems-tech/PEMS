@@ -5,31 +5,20 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the parts of a record where that a folder list needs.
-/// <para><c>"$all": [ { ... }, { ... } ]</c>: every group holds, so two <c>exists</c> may stand in one where.</para>
-/// <para>On an <c>exists</c>: <c>"department": "DepartmentId"</c> (the member names the reader's department); <c>"onBehalf": { "model": "m.delegation",
-/// "giver": "from", "taker": "to", "expr": "..." }</c> (the user columns name somebody who handed their work to the reader, by a row of the model that holds
-/// <c>expr</c>); <c>"under": { "member": "tag", "model": "m.tag", "parent": "parent", "id": "param:tagId" }</c> (the member is that row or a row below it in
-/// its tree, four levels in all; <c>owner</c>: only shared rows and the reader's own).</para>
-/// <para>A value of the <c>where</c> of an <c>exists</c> may be operators: <c>"status": { "ne": "Completed" }</c>, <c>"due-date": { "lt": "$now" }</c> (eq, ne,
-/// gt, gte, lt, lte, in, notIn, null).</para>
-/// A part that is not set up keeps no row: it never widens the read.
-/// </summary>
+/// <summary>The parts of a record where that a folder list needs. <c>"$all": [ {... }, {... } ]</c>: every group holds, so two <c>exists</c> may stand in one
+/// where.</summary>
 public static class RecordWhereGroups
 {
     public const string AllKey = "$all";
     public const string Department = "department", OnBehalf = "onBehalf", Under = "under";
     public const int MaxAll = 20;
 
-    /// <summary>How many levels of a tree <c>under</c> reads, the row itself included.</summary>
     private const int Levels = 4;
 
     public static bool AllShape(JsonNode? node) => node is JsonArray { Count: >= 1 and <= MaxAll } groups
         && groups.All(g => g is JsonObject o && !o.ContainsKey(RecordWhereWhen.Key) && !o.ContainsKey(AllKey)
         && !o.Any(p => p.Value is JsonObject v && v.ContainsKey(RecordWhere.ByParam)) && RecordWhere.IsWhere(o, requireEntry: true) && !HasOptional(o));
 
-    /// <summary>An optional parameter ("param:x?") may not stand in a group: without a value it would drop the whole list and widen the read.</summary>
     private static bool HasOptional(JsonNode? node) => node switch
     {
         JsonObject o => o.Any(p => HasOptional(p.Value)),
@@ -38,8 +27,6 @@ public static class RecordWhereGroups
             && text.EndsWith(WhereWords.OptionalParamSuffix, StringComparison.Ordinal),
     };
 
-
-    /// <summary>The shape of <c>onBehalf</c> and <c>under</c> on an <c>exists</c>.</summary>
     public static bool ExistsShape(JsonObject exists)
     {
         if (exists[OnBehalf] is { } behalf
@@ -70,10 +57,8 @@ public static class RecordWhereGroups
             + $"w_t.[UserName] = {param(userName)}){held})";
     }
 
-    /// <summary>
-    /// The condition of <c>under</c> on the member column <paramref name="member"/>: the row <c>id</c> of the tree or one below it, over active rows only and,
-    /// with <c>owner</c>, over the rows that belong to nobody or to the reader. "1 = 0" when it is not set up or the id is no whole number.
-    /// </summary>
+    /// <summary>The condition of <c>under</c> on the member column <paramref name="member"/>: the row <c>id</c> of the tree or one below it, over active rows
+    /// only and, with <c>owner</c>, over the rows that belong to nobody or to the reader.</summary>
     public static string UnderCondition(JsonObject under, string member, string? userName, Func<object?, string> param)
     {
         if (Str(under["model"]) is not { } model || !RecordSql.IsModel(model) || LookupTargets.Column(model, Str(under["parent"])) is not { } parent
@@ -93,8 +78,7 @@ public static class RecordWhereGroups
         string Seen(string alias) => (active is null ? "" : $" AND {(active.StartsWith('[') ? alias + "." : "")}{active} = 1")
             + (owner is null ? "" : $" AND ({alias}.{owner} IS "
                 + $"NULL{(me is null ? "" : $" OR {alias}.{owner} IN (SELECT w_o.[Id] FROM [AspNetUsers] w_o WHERE w_o.[UserName] = {me})")})");
-        // one more level each time: the node, the rows whose parent is the node, whose parent's parent is the node, ... (a recursive query may not stand inside
-        // an EXISTS)
+        // One more level each time: the node, the rows whose parent is the node, whose parent's parent is the node,...
         var level = $"SELECT w_t0.{id} FROM {table} w_t0 WHERE w_t0.{id} = {node}{Seen("w_t0")}";
         var branches = new List<string>();
         for (var i = 1; i <= Levels; i++)

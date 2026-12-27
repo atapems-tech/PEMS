@@ -490,17 +490,13 @@ public sealed class DefinitionSectionsTests : IDisposable
     private static PublishedDefinition Def(string kind, string key, string payload) => new(kind, key, "core", 1, payload, "h");
 
     [Fact]
-    public async Task A_record_type_converted_to_a_model_answers_by_its_old_key_and_a_published_record_type_still_wins()
+    public async Task A_model_answers_by_the_key_of_the_record_type_it_was()
     {
         var model = Def("model", "survey.answer", "{\"fields\":[{\"slug\":\"comment\",\"type\":\"text\"}],\"legacy\":{\"recordType\":\"survey-answer\"}}");
         var other = Def("model", "survey.question", "{\"fields\":[{\"slug\":\"text\",\"type\":\"text\"}],\"legacy\":{\"recordType\":\"survey-question\"}}");
 
         var converted = await new RecordTypeRegistry(new MemoryStore(other, model)).GetAsync("survey-answer", CancellationToken.None);
-        Assert.Equal(("survey.answer", true), (converted!.Key, converted.IsModel));
-
-        var kept = await new RecordTypeRegistry(new MemoryStore(model, Def("record-type", "survey-answer", "{\"fields\":[{\"name\":\"Comment\",\"type\":\"text\"}]}"))).GetAsync("survey-answer", CancellationToken.None);
-        Assert.Equal(("survey-answer", false), (kept!.Key, kept.IsModel));
-
+        Assert.Equal("survey.answer", converted!.Key);
         Assert.Null(await new RecordTypeRegistry(new MemoryStore(model)).GetAsync("survey-response", CancellationToken.None));
     }
 

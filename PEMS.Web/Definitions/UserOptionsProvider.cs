@@ -6,12 +6,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The options of a <c>user</c> field: <c>{ "kind": "provider", "provider": "user-options", "parameters": { "activeOnly": true } }</c>. The value is the user
-/// name a user field stores, the label the user's full name (the user name when it is empty). <c>"value": "id"</c> gives the user id (for a field that stores
-/// one), <c>"exceptSelf": true</c> leaves the signed-in user out, <c>"withEmployee": true</c> keeps only the users with an active employee; inactive users are
-/// left out unless <c>activeOnly</c> is false. Any signed-in user may read it, as an assignment picker needs.
-/// </summary>
+/// <summary>The options of a <c>user</c> field: <c>{ "kind": "provider", "provider": "user-options", "parameters": { "activeOnly": true } }</c>.</summary>
 public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("user-options"), IDataSourceProvider
 {
     public const int MaxOptions = 2000;
@@ -19,8 +14,7 @@ public sealed class UserOptionsProvider(IServiceScopeFactory scopes) : Definitio
     protected override void Check(System.Text.Json.Nodes.JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         foreach (var flag in new[] { "activeOnly", "exceptSelf", "withEmployee", "byRelation" })
-            if (parameters?[flag] is { } a && !(a is System.Text.Json.Nodes.JsonValue av && av.TryGetValue<bool>(out _)))
-                errors.WrongType("/" + flag, flag + " is true or false.");
+            errors.Expect(parameters?[flag], IsYesNo, "/" + flag, flag + " is true or false.");
         if (parameters?["firstWithPermission"] is { } right && !(Str(right) is { } name && name.Split('.') is [{ Length: > 0 }, { Length: > 0 }]))
             errors.WrongType("/firstWithPermission", "firstWithPermission is a permission name, as in Module.Action.");
         if (parameters?["readers"] is { } readers && (EntityJson.Names(readers).Count == 0 || EntityJson.Names(readers).Any(string.IsNullOrWhiteSpace)))

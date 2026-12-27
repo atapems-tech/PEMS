@@ -11,10 +11,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>What an effect does with the balances: allocate, release, settle, and the lines of the ledger.</summary>
 public static partial class RecordAllocations
 {
-    /// <summary>
-    /// One conditional UPDATE of the balance row: on-hand and reserved move by their deltas only while the row still covers them (<paramref name="floor"/>:
-    /// reserved never below zero, no condition). False when the row no longer covers the move (another user took it meanwhile, or it never did).
-    /// </summary>
+    /// <summary>One conditional UPDATE of the balance row: on-hand and reserved move by their deltas only while the row still covers them
+    /// (<paramref name="floor"/>: reserved never below zero, no condition).</summary>
     private static async Task<bool> MoveAsync(Run run, RecordType model, Dictionary<string, object?> balance, decimal onHandDelta, decimal reservedDelta,
         bool floor)
     {
@@ -29,7 +27,7 @@ public static partial class RecordAllocations
         var onHandColumn = ModelAdoptions.WriteColumn(model, onHandName, onHand).Column;
         var reservedColumn = ModelAdoptions.WriteColumn(model, reservedName, reserved).Column;
         var set = new List<string>();
-        var where = new List<string> { $"{RecordSql.Sys(model, "id")} = @p0" };
+        var where = new List<string> { $"{RecordSql.Column(model, "id")} = @p0" };
         if (onHandDelta != 0)
         {
             set.Add($"{onHandColumn} = {onHandColumn} + {P(onHandDelta)}");
@@ -63,7 +61,6 @@ public static partial class RecordAllocations
         return await RecordAudit.UpdateAsync(run.Db, model, assignments, string.Join(" AND ", where), parameters, changes, run.Invocation.UserName, run.Ct) > 0;
     }
 
-    /// <summary>The field of the model that a property of a definition names; null when it names none.</summary>
     private static string? FieldOf(RecordType model, JsonObject? spec, string property) => Str(spec?[property]) is { } name && model.Field(name) is not null
         ? name : null;
 
@@ -72,8 +69,6 @@ public static partial class RecordAllocations
         => RecordWrites.UpdateAsync(run.Services, run.Db, model, Whole(row["id"])
             ?? 0, new Dictionary<string, object?>(row, StringComparer.Ordinal), changes, run.Invocation.UserName, run.Ct);
 
-    /// <summary>The values of a written row: the target's defaults, then each expression of <paramref name="values"/>; null when one does not fit its
-    /// field.</summary>
     private static Dictionary<string, object?>? Written(Run run, RecordType target, JsonObject? values, Dictionary<string, object?> context)
     {
         var row = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -162,8 +157,6 @@ public static partial class RecordAllocations
         return null;
     }
 
-    /// <summary>Settle: when no child row fits <c>none.when</c>, the record lands in <c>to</c> (the status column, its audit row and <paramref name="row"/>,
-    /// which the rest of the step reads).</summary>
     private static async Task<ActionOutcome?> SettleAsync(Run run, Dictionary<string, object?> row, RecordField statusField)
     {
         var none = run.Effect["none"] as JsonObject;
@@ -173,7 +166,7 @@ public static partial class RecordAllocations
         if (lines.Rows.Any(line => condition.EvaluateCondition(new ExpressionContext(run.Context(line, null, null, null), Clock.Now)))) return null;
         if (row.GetValueOrDefault(statusField.Name) as string == to) return null;
         var (column, stored) = ModelAdoptions.WriteColumn(run.Type, statusField.Name, to);
-        await RecordAudit.UpdateAsync(run.Db, run.Type, $"{column} = @p0", $"{RecordSql.Sys(run.Type, "id")} = @p1", [stored, run.Id],
+        await RecordAudit.UpdateAsync(run.Db, run.Type, $"{column} = @p0", $"{RecordSql.Column(run.Type, "id")} = @p1", [stored, run.Id],
             new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = to }, run.Invocation.UserName, run.Ct);
         row[statusField.Name] = to;
         return null;

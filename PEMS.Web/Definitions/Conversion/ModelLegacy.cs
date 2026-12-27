@@ -1,19 +1,9 @@
-using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 using PEMS.Application.Definitions;
-using PEMS.Persistence.Context;
-using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the record type a model was converted from. Its table <c>[mod].[key_with_underscores]</c> is moved to <c>[module].[model]</c> once, when the model's
-/// table does not exist yet, with every row: the system columns take their slugs (<c>Id</c> to <c>id</c> ...; <c>RecordKey</c> to <c>record-key</c>, kept for
-/// the shipped rows), the <see cref="Columns"/> (old field name to field slug) are renamed, and each <see cref="Choices"/> fills a choice field from the row of
-/// a value list the old column pointed to. A column the model does not name stays as it is. Nothing is dropped.
-/// </summary>
+/// <summary>Conversion of an existing customer database: the record type a model was converted from.</summary>
 public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, string> Columns, IReadOnlyList<ModelLegacyChoice> Choices)
 {
     /// <summary>The system columns of a record table and the slug each takes in the model table.</summary>
@@ -23,6 +13,14 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
             ("UpdatedAtUtc", "updated-at"), ("UpdatedBy", "updated-by"),
         ("RowVersion", "row-version"),
     ];
+
+    /// <summary>The old table of a record type, <c>[mod].[key_with_underscores]</c>.</summary>
+    public static string Table(string recordType) => $"[mod].[{TableName(recordType)}]";
+
+    public static string TableName(string recordType) => RecordSql.TypeKey.IsMatch(recordType) && recordType.Length <= 100 ? recordType.Replace('-', '_')
+        : throw new ArgumentException($"'{recordType}' is not a record type key.", nameof(recordType));
+
+    private static bool IsSystem(string name) => SystemColumns.Any(c => string.Equals(c.Old, name, StringComparison.OrdinalIgnoreCase));
 
     private static readonly CatalogInputs LegacyProperties = CatalogInputs.Of("model.legacy");
     private static readonly CatalogInputs ViewProperties = CatalogInputs.Of("model.legacy.view");
@@ -64,7 +62,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
     {
         if (node is null) return;
         if (node is not JsonObject o) { errors.WrongType("/legacy", "legacy is an object { recordType, columns, choices }."); return; }
-        KindChecks.UnknownProperties(o, "/legacy", LegacyProperties, errors);
+        errors.ExpectOnly(o, LegacyProperties, "/legacy");
         if (Str(o["recordType"]) is not { } rt || !RecordSql.TypeKey.IsMatch(rt))
             errors.Required("/legacy/recordType", "recordType is the key of the record type the model was converted from.");
         if (o["columns"] is { } cols)
@@ -76,7 +74,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
                 foreach (var (old, slug) in map)
                 {
                     var at = "/legacy/columns/" + old;
-                    if (!RecordSql.FieldName.IsMatch(old) || RecordSql.IsReserved(old))
+                    if (!RecordSql.FieldName.IsMatch(old) || IsSystem(old))
                         errors.InvalidName(at, $"'{old}' is not a field name of a record type (system columns are renamed by themselves).");
                     if (Str(slug) is not { } s || !fieldTypes.ContainsKey(s)) errors.UnknownField(at, "A column is renamed to a field slug of the model.");
                     else if (!targets.Add(s)) errors.Duplicate(at, $"Two columns are renamed to '{s}'.");
@@ -88,7 +86,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
             if (vs is not JsonArray views) errors.WrongType("/legacy/views", "views is a list of { key, columns }.");
             else foreach (var (v, at) in errors.EachObject(views, "/legacy/views", "A view move is { key, columns }."))
             {
-                KindChecks.UnknownProperties(v, at, ViewProperties, errors);
+                errors.ExpectOnly(v, ViewProperties, at);
                 if (Str(v["key"]) is not { } key || !ViewsKey.IsMatch(key)) errors.Required(at + "/key", "key is the views key of the old list.");
                 if (v["columns"] is null) continue;
                 if (v["columns"] is not JsonObject map)
@@ -103,7 +101,7 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
             if (ch is not JsonArray list) { errors.WrongType("/legacy/choices", "choices is a list."); return; }
             foreach (var (c, at) in errors.EachObject(list, "/legacy/choices", "A choice fill is { column, field, recordType, value }."))
             {
-                KindChecks.UnknownProperties(c, at, ChoiceProperties, errors);
+                errors.ExpectOnly(c, ChoiceProperties, at);
                 if (Str(c["column"]) is not { } col || !RecordSql.FieldName.IsMatch(col))
                     errors.Required(at + "/column", "column is the old field that held the id of a value list row.");
                 if (Str(c["field"]) is not { } f || !fieldTypes.TryGetValue(f, out var type) || type != "choice")
@@ -120,103 +118,6 @@ public sealed record ModelLegacy(string RecordType, IReadOnlyDictionary<string, 
 /// <summary>The saved views of an old list (<see cref="Key"/>, its views key) and its grid column keys that are not old field names (a label column) to field
 /// slugs.</summary>
 public sealed record ModelLegacyView(string Key, IReadOnlyDictionary<string, string> Columns);
-
-/// <summary>
-/// the saved grid views of a converted module's old lists move to the model's list (views key <c>m.x</c>): the views key changes and the column keys of the
-/// saved state (columns, sort, filters) take the model's (old field name to field slug through <c>legacy.columns</c> and the view's own <c>columns</c>; a
-/// lookup, choice or status field is its label column, which neither sorts nor filters, so its sort and filter are dropped). A view whose name the model's list
-/// already has for the same user or role stays where it is. Runs at start, after the schema; once moved, nothing matches the old key any more.
-/// </summary>
-public static class ModelLegacyViews
-{
-    /// <summary>The camel-case grid keys of the system columns of a record type and their slugs.</summary>
-    private static readonly IReadOnlyDictionary<string, string> SystemKeys = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["id"] = "id", ["recordKey"] = "record-key", ["isActive"] = "is-active", ["createdAtUtc"] = "created-at", ["createdBy"] = "created-by",
-            ["updatedAtUtc"] = "updated-at", ["updatedBy"] = "updated-by",
-    };
-
-    /// <summary>Old grid key to new grid key, for a model with its legacy and the view.</summary>
-    public static Dictionary<string, (string Key, bool Label)> KeyMap(ModelTable model, ModelLegacy legacy, ModelLegacyView view)
-    {
-        var map = new Dictionary<string, (string Key, bool Label)>(StringComparer.Ordinal);
-        foreach (var (old, slug) in SystemKeys) map[old] = (slug, false);
-        foreach (var (old, slug) in legacy.Columns.Concat(view.Columns))
-        {
-            var field = model.Fields.FirstOrDefault(f => f.Slug == slug);
-            var label = field?.Type is "lookup" or "choice" or "status";
-            map[old] = (label ? ModelDefaults.LabelColumn(slug) : slug, label);
-        }
-        foreach (var f in model.Fields)   // a field whose name did not change (title, note): a label column when it has one
-            if (!map.ContainsKey(f.Slug) && f.Type is "lookup" or "choice" or "status") map[f.Slug] = (ModelDefaults.LabelColumn(f.Slug), true);
-        return map;
-    }
-
-    /// <summary>The saved state of a grid view (<c>{ cols: [ { key, ... } ], sort: [ { key, desc } ], filters: { key: value }, search, density }</c>) with its
-    /// column keys renamed; the text as it was when it does not parse.</summary>
-    public static string Rename(string stateJson, IReadOnlyDictionary<string, (string Key, bool Label)> map)
-    {
-        JsonObject? state;
-        try { state = JsonNode.Parse(stateJson) as JsonObject; }
-        catch (JsonException) { return stateJson; }
-        if (state is null) return stateJson;
-        foreach (var col in Objects(state["cols"]))
-            if (Str(col["key"]) is { } k && map.TryGetValue(k, out var to)) col["key"] = to.Key;
-        if (state["sort"] is JsonArray sort)
-        {
-            foreach (var s in sort.OfType<JsonObject>().ToList())
-            {
-                if (Str(s["key"]) is not { } k || !map.TryGetValue(k, out var to)) continue;
-                if (to.Label) sort.Remove(s); else s["key"] = to.Key;
-            }
-        }
-        if (state["filters"] is JsonObject filters)
-        {
-            foreach (var (k, v) in filters.ToList())
-            {
-                if (!map.TryGetValue(k, out var to)) continue;
-                filters.Remove(k);
-                if (!to.Label) filters[to.Key] = v?.DeepClone();
-            }
-        }
-        return state.ToJsonString();
-    }
-
-    public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
-    {
-        var problems = new List<string>();
-        var db = services.GetRequiredService<PEMSDbContext>();
-        var moved = 0;
-        foreach (var definition in await services.GetRequiredService<IDefinitionStore>().ListPublishedAsync(SlugKinds.Model, "core", ct))
-        {
-            if (ModelTable.From(definition) is not { Legacy: { Views.Count: > 0 } legacy } model) continue;
-            foreach (var view in legacy.Views)
-            {
-                var rows = await db.GridSavedViews.Where(v => v.ViewsKey == view.Key).ToListAsync(ct);
-                if (rows.Count == 0) continue;
-                var map = KeyMap(model, legacy, view);
-                foreach (var row in rows)
-                {
-                    if (await db.GridSavedViews.AnyAsync(v => v.ViewsKey == definition.Key && v.ScopeKind == row.ScopeKind && v.ScopeKey == row.ScopeKey
-                        && v.Name == row.Name, ct))
-                    {
-                        problems.Add(InstallNote.Kept($"model {definition.Key}: the saved view '{row.Name}' of {row.ScopeKind} {row.ScopeKey} on the old list "
-                            + $"{view.Key} is kept there; the model's list has a view of that name."));
-                        continue;
-                    }
-                    row.ViewsKey = definition.Key;
-                    row.StateJson = Rename(row.StateJson, map);
-                    moved++;
-                }
-            }
-        }
-        if (moved > 0) await db.SaveChangesAsync(ct);
-        if (moved > 0)
-            services.GetService<ILoggerFactory>()?.CreateLogger("ModelLegacyViews")
-                .LogInformation("Saved grid views moved to the lists of the models: {Count}.", moved);
-        return problems;
-    }
-}
 
 /// <summary>A choice field filled from a value list: the old <see cref="Column"/> held the id of a row of <see cref="RecordType"/>, whose <see cref="Value"/>
 /// in lower case is the choice slug.</summary>

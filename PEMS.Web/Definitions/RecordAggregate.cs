@@ -6,20 +6,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// Aggregates of a record type for dashboards and reports: <c>{ "kind": "grid", "provider": "record-aggregate", "parameters": { "recordType":
-/// "tool-loans-loan", "groupBy": "status",
-/// "measures": [ { "name": "loans", "fn": "count" }, { "name": "items", "fn": "sum", "field": "quantity" } ], "where": { "isActive": true }, "maxRows": 50000 }
-/// }</c>. Same grouping (in the database, <see cref="RecordAggregateSql"/>; <c>maxRows</c> is the most groups), sorting and paging as
-/// <see cref="AggregateGroups"/>. <c>groupBy</c> may be a list of two fields (a likelihood by impact matrix in one read); a measure <c>{ "fn": "share", "of":
-/// "loans" }</c> is a measure's part of its total over all groups (0 to 1) and <c>{ "fn": "ratio", "of": "weighted", "by": "weights" }</c> one measure divided
-/// by another (a weighted average); both name earlier measures and give null when they would divide by zero. <c>{ "name": "score", "fn": "expr", "expr":
-/// "measures.weight * measures.rating" }</c> works out an expression (ADR-0015) per group over <c>measures</c> (the group's values and the measures before it)
-/// and, with <c>"settings": "x-settings"</c>, <c>settings</c> (the newest active row of that record type, as in a computed field); null when it does not work
-/// out or the settings row is missing. Without <c>groupBy</c> the result is one row of totals (a KPI strip over the whole record type). <c>"filterable":
-/// ["parentId"]</c> lets the page filter those fields (<c>/d/x?f.parentId=7</c>, the operators of the record grid); other request filters are refused, and
-/// without it none is applied.
-/// </summary>
+/// <summary>Aggregates of a model for dashboards and reports.</summary>
 public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes) : DefinitionHandler("record-aggregate"),
     IGridDataProvider, IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
@@ -37,10 +24,8 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         catch (System.Text.Json.JsonException) { return true; }   // a malformed definition: refused for that, not for the user
     }
 
-    /// <summary>
-    /// What the query reads, from its parameters: the group fields, the measures (the derived ones included), the fields the plain measures read and the fields
-    /// a page may filter. and the fields the measures' own <c>where</c> test.
-    /// </summary>
+    /// <summary>What the query reads, from its parameters: the group fields, the measures (the derived ones included), the fields the plain measures read and
+    /// the fields a page may filter. and the fields the measures' own <c>where</c> test.</summary>
     private sealed record Reads(IReadOnlyList<string> Groups, IReadOnlyList<JsonObject> Measures, List<string> ValueFields, List<string> Filterable)
     {
         public List<string> Conditioned { get; init; } = [];
@@ -66,8 +51,6 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         };
     }
 
-    /// <summary>Whether a total, group or filter is over a field the reader may not read, which would show its values. One check, asked by the query and by
-    /// <see cref="MayAsync"/>.</summary>
     private static bool ReadsHidden(RecordType type, IReadOnlyCollection<string> roles, Reads reads)
         => type.HiddenFrom(roles) is { Count: > 0 } hidden
            && new[] { reads.Groups, reads.ValueFields, reads.Filterable, reads.Conditioned, reads.Other }.Any(names => names.Any(hidden.Contains));
@@ -91,7 +74,6 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
     /// are kept, a month without rows counting 0.</summary>
     public sealed record MonthBucket(int? Months, DateTime Now, bool Empty = false);   // Empty, every month between the first and the last
 
-    /// <summary><c>"bucket": "month"</c> (and <c>"months": n</c>) of the parameters; null when the source does not bucket.</summary>
     private static MonthBucket? BucketOf(IReadOnlyDictionary<string, string?> parameters)
     {
         if (parameters.GetValueOrDefault("bucket") != "month") return null;
@@ -252,7 +234,6 @@ public sealed partial class RecordAggregateProvider(IServiceScopeFactory scopes)
         RecordLookups.Check(parameters, groups, "groupBy fields", errors);   // the label of a lookup group
     }
 
-    /// <summary>What the rows are grouped by: one or two fields, or the months of a date field.</summary>
     private static void CheckGroups(JsonObject? parameters, IReadOnlyList<string> groups, List<DefinitionFieldError> errors)
     {
         var groupNode = parameters?["groupBy"];

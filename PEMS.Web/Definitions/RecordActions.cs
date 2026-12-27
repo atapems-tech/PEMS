@@ -7,13 +7,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// ADR-0017: writes of record types, with the parameter vocabulary of the entity handlers (chapter 4 section 7) so a module builder learns one language:
-// recordType; map (form field to record field, create and update); required; defaults (create: a literal, "$now", "$utcnow" or "$user"); unique ({ fields,
-// message, ignoreEmpty, where }); deny ({ when, message } over row, values and user); deactivate (delete: set isActive to false instead of removing the row);
-// field (toggle: a bool field, isActive when omitted); redirect (create: a path with
-// {id} and {field} placeholders). The record type adds its own rules: a required field must have a value, a unique field may not repeat, a value must fit the
-// type, size and range of its field. The posted id names the row for update, delete and toggle. The new row's id is returned as "id", so a following step reads
-// it as step:{as}.id.
+// writes of models, with the parameter vocabulary of the entity handlers (chapter 4 section 7) so a module builder learns one language: recordType; map (form
+// field to record field, create and update); required. The new row's id is returned as "id", so a following step reads it as step:{as}.id.
 
 public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key) : DefinitionHandler(key), IActionHandler, IAccessGate<ActionInvocation>
 {
@@ -52,7 +47,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                 if (rule["where"] is { } w && w is not JsonObject) errors.WrongType($"/unique/{i}/where", "where is an object: field to value.");
                 if (rule["message"] is { } msg) RefusalTexts.Check(msg, $"/unique/{i}/message", ["values"], errors);
                 RecordListUnique.Check(rule, $"/unique/{i}", errors);
-                if (rule["symmetric"] is { } sym && (!(sym is JsonValue sv && sv.TryGetValue<bool>(out _)) || EntityJson.Names(rule["fields"]).Count != 2))
+                if (rule["symmetric"] is { } sym && (!IsYesNo(sym) || EntityJson.Names(rule["fields"]).Count != 2))
                     errors.Add(new($"/unique/{i}/symmetric", "wrong-fields", "Def_Err_Type",
                         "symmetric is true or false, on a rule of exactly two fields: (A, B) is the same pair as (B, A)."));
             }
@@ -90,15 +85,11 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         using var scope = ActionScope.Open(scopes);
         var (type, gate) = await GateAsync(scope.ServiceProvider, invocation, ct);
         if (gate.Denied) return false;
-        // the named row gate is part of the decision, so a control the run would refuse is not shown (what no row can pass is hidden; a row condition is the
+        // The named row gate is part of the decision, so a control the run would refuse is not shown (what no row can pass is hidden; a row condition is the
         // run's)
         return type is null || Str(invocation.Parameters?["gate"]) is not { } named || RecordGates.Possible(type, named);
     }
 
-    /// <summary>
-    /// the checks before the run, no row read: the record type of the parameters and what the definition may write (else not set up), then the type's write
-    /// roles and the permission of the verb (else denied), then <see cref="GateMoreAsync"/>.
-    /// </summary>
     private async Task<(RecordType? Type, GateResult Gate)> GateAsync(IServiceProvider services, ActionInvocation invocation, CancellationToken ct)
     {
         var p = invocation.Parameters;
@@ -109,15 +100,15 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
         // a definition writes fields and isActive only: the id, the record key and the stamps are the engine's
         var targets = ((p["map"] as JsonObject)?.Select(m => Str(m.Value) ?? "") ?? []).Concat((p["defaults"] as JsonObject)?.Select(d => d.Key) ?? []);
         // the engine writes a rollup; Is-active in a model
-        if (targets.Any(t => (type.Field(t) is null && t != RecordSql.SystemName(type, "isActive")) || type.Field(t)?.Rollup is not null))
+        if (targets.Any(t => (type.Field(t) is null && t != "is-active") || type.Field(t)?.Rollup is not null))
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         // the table has no active column
-        if (ModelAdoptions.LacksActive(type) && targets.Contains(RecordSql.SystemName(type, "isActive"), StringComparer.Ordinal))
+        if (ModelAdoptions.LacksActive(type) && targets.Contains("is-active", StringComparer.Ordinal))
             return (null, GateResult.Stop(ActionOutcome.NotSetUp));
         if (ModelSystemTables.Refuse(type) is { } kept) return (null, GateResult.Deny(kept));   // users only read a system model
         if (!await RecordAccess.CanWriteAsync(services, type, PermissionOf(type), invocation.Roles, ct))
             return (null, GateResult.Deny(ActionOutcome.NotPermitted));
-        // the row grant of the user, for the row checks of the run; Or, for a change of a row, the permission the step names (the write right and the gate
+        // The row grant of the user, for the row checks of the run; Or, for a change of a row, the permission the step names (the write right and the gate
         // still decide)
         if (await RecordAccess.RowsForAsync(services, type, FindsRow ? Str(p[RecordAccess.Permission]) : null, invocation.Roles, ct) is not { } seen)
             return (null, GateResult.Deny(ActionOutcome.NotPermitted));
@@ -135,19 +126,15 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
     protected static int? Id(ActionInvocation invocation)
         => int.TryParse(invocation.Values.GetValueOrDefault("id"), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
 
-    /// <summary>
-    /// Applies the mapped form values to <paramref name="row"/>; the first value that does not fit refuses on its form field. A field the user may not write
-    /// (its read and write roles) is left as it is when the post does not carry it or carries its <paramref name="current"/> value (none while the record is
-    /// new); a post that changes it is refused on its form field.
-    /// </summary>
+    /// <summary>Applies the mapped form values to <paramref name="row"/>; the first value that does not fit refuses on its form field.</summary>
     protected static ActionOutcome? Apply(RecordType type, JsonObject p, ActionInvocation invocation, Dictionary<string, object?> row,
         IReadOnlyDictionary<string, object?>? current = null)
     {
         foreach (var (formField, target) in p["map"] as JsonObject ?? [])
         {
-            // a change of a model row keeps a field the form or the call does not carry (a screen that arranges a few fields, a PUT of some of them); a form
+            // A change of a model row keeps a field the form or the call does not carry (a screen that arranges a few fields, a PUT of some of them); a form
             // carries every field it declares
-            if (current is not null && type.IsModel && !invocation.Values.ContainsKey(formField)) continue;
+            if (current is not null && !invocation.Values.ContainsKey(formField)) continue;
             var field = RecordFields.Of(type, Str(target))!;
             var locked = type.Field(field.Name) is { } own && !own.CanWrite(invocation.Roles);
             if (locked && !invocation.Values.ContainsKey(formField)) continue;
@@ -157,7 +144,7 @@ public abstract class RecordWriteAction(IServiceScopeFactory scopes, string key)
                 if (value is not EntityJson.NotConvertible && Same(value, current?.GetValueOrDefault(field.Name))) continue;
                 return ActionOutcome.Refused(formField, EngineText("record.youMayNotChangeField"));
             }
-            // a choice the row already holds is kept although it is not one of the field's choices (removed later, or carried from a customer's value list); a
+            // A choice the row already holds is kept although it is not one of the field's choices (removed later, or carried from a customer's value list); a
             // new value must be one
             if (value is EntityJson.NotConvertible && current is not null && field.Type == "choice"
                 && Same(invocation.Values.GetValueOrDefault(formField), current.GetValueOrDefault(field.Name)))
@@ -210,14 +197,14 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
         // a preset owner the user may edit
         if (await RecordFormInputs.CheckOwnersAsync(services, db, type, p, row, null, invocation.Roles, invocation.UserName, ct) is { } foreignOwner)
             return foreignOwner;
-        // the steps of the write in RecordWrites; deny is the gate, after required and before the rules, where it ran here
-        // user.employee, user.discipline and hasPermission in a create's deny
+        // The steps of the write in RecordWrites; deny is the gate, after required and before the rules, where it ran here user.employee, user.discipline and
+        // hasPermission in a create's deny
         var denyUser = await FlowUser.ForDenyAsync(services, db, p["deny"], invocation.UserName, invocation.Roles, ct);
         Task<ActionOutcome?> Create() => RecordWrites.CreateAsync(services, db, type, row, invocation.UserName, invocation.Roles,
                 () => EntityJson.Denied(p["deny"], (IReadOnlyDictionary<string, object?>?)null, invocation.Values, denyUser) is { } denied
                     ? ActionOutcome.Refused(RefusalTexts.Fill(denied, RefusalTexts.DenyRoots(null, invocation.Values, denyUser), "values", type: type)) : null,
                 ct, p);
-        // the seeded rows and the effects after the record, in its transaction (the steps' one, else its own); without them the create runs as before
+        // The seeded rows and the effects after the record, in its transaction (the steps' one, else its own); without them the create runs as before
         var more = RecordSeeds.Has(p) || RecordEffects.Has(p) || RecordLines.Has(p);   // lines
         if (await (more
                 ? RecordTransaction.RunAsync(db, async () => await Create() ?? await RecordSeeds.WriteAsync(services, db, type, p, row, invocation, ct)
@@ -234,19 +221,9 @@ public sealed class RecordCreateAction(IServiceScopeFactory scopes) : RecordWrit
     }
 }
 
-/// <summary>
-/// <c>record.createFrom</c> creates one child record for each row of a template record type (a list shipped as <c>reference-data</c> or kept by the customer),
-/// usually as the step after the parent's record.create: <c>{ "as": "items", "handler": "record.createFrom", "parameters": { "recordType": "audit-item",
-/// "source": { "recordType": "audit-template-item",
-/// "where": { "isActive": true }, "match": { "category": "category" }, "order": "sortOrder" }, "map": { "title": "title", "weight": "weight" }, "parent":
-/// "auditId", "defaults": { "status": "open" } },
-/// "values": { "parentId": "step:audit.id" } }</c>. <c>map</c> is source field to child field; <c>match</c> is source field to a value of the step (a posted
-/// value or an earlier step's result), so the template rows can follow the parent's choice; <c>parent</c> is the child's lookup field set to the value
-/// <c>parentId</c> (else <c>id</c>). The rows are copied once: after that they are the record's own. The user needs the read permission of the source and the
-/// create permission of the child; each row gets the defaults, computed fields, required and unique checks and numbering of record.create; all rows are written
-/// in one transaction (the steps' one, else its own) and more than <c>limit</c> rows (500 when left out, at most 5000) refuse the whole step. Returns
-/// <c>count</c>.
-/// </summary>
+/// <summary><c>record.createFrom</c> creates one child record for each row of a template model (a list shipped as <c>reference-data</c> or kept by the
+/// customer), usually as the step after the parent's record.create. The user needs the read permission of the source and the create permission of the child;
+/// each row gets the defaults, computed fields, required and unique checks and numbering of record.create.</summary>
 public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.createFrom")
 {
     public const int MaxRows = 500;
@@ -281,13 +258,13 @@ public sealed partial class RecordCreateFromAction(IServiceScopeFactory scopes) 
         if (parameters["map"] is JsonObject map) RecordFields.CheckNames(map.Select(x => x.Key), "/map", errors);
         if (parameters["parent"] is { } parent && !RecordSql.IsName(Str(parent)))
             errors.InvalidName("/parent", "parent is the child's lookup field to the parent record.");
-        if (parameters["limit"] is { } l && !(l is JsonValue lv && lv.TryGetValue<int>(out var limit) && limit is >= 1 and <= MostRows))
+        if (parameters["limit"] is { } l && WholeNumber(l) is not (>= 1 and <= MostRows))
             errors.Add(new("/limit", "out-of-range", "Def_Err_Range", $"limit is a whole number from 1 to {MostRows}."));
         return errors;
     }
 
     /// <summary>The most rows the step copies: <c>limit</c>, else <see cref="MaxRows"/>.</summary>
-    public static int Limit(JsonObject p) => p["limit"] is JsonValue v && v.TryGetValue<int>(out var l) && l is >= 1 and <= MostRows ? l : MaxRows;
+    public static int Limit(JsonObject p) => WholeNumber(p["limit"]) is { } l and >= 1 and <= MostRows ? l : MaxRows;
 
     /// <summary>One child row from one source row through <c>map</c> (source field to child field); null in <paramref name="row"/> and the source field name
     /// when a value does not fit its child field.</summary>

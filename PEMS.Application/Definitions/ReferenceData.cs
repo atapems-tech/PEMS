@@ -6,10 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-// reference data (lookups, templates, numbering schemes) that the product ships. A list has an owner (platform or application) and so has every row; a shipped
-// row is identified by a stable key. The update rule is pure and proven by tests: what the product ships is added and updated by us, what the customer owns or
-// edited is never overwritten (a difference is reported as an upstream change), and a row the product no longer ships is retired (inactive), never deleted. The
-// table of lists with their owner is data (one definition per list), confirmed by the owner before a list is moved.
+// Reference data (lookups, templates, numbering schemes) that the product ships.
 
 /// <summary>The owner of a list or a row: the platform ships and may update it; the application (the customer) owns it and nothing of ours overwrites
 /// it.</summary>
@@ -29,39 +26,29 @@ public sealed class ReferenceDataKind : IDefinitionKind
     private static readonly Regex KeyShape = new("^[A-Za-z0-9]+([._-]+[A-Za-z0-9]+)*$", RegexOptions.Compiled);
     private static readonly Regex RecordTypeKey = new("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.Compiled);
 
-    /// <summary>The record type the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>
+    /// <summary>The model the rows go to (null: a platform list bound in ReferenceDataCatalog) and whether the list is sample data.</summary>
     public static (string? RecordType, bool Sample) Target(string payloadJson)
-        => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), root["sample"] is JsonValue v && v.TryGetValue<bool>(out var b) && b)
+        => JsonNode.Parse(payloadJson) is JsonObject root ? (Str(root["recordType"]), On(root["sample"]))
             : (null, false);
 
-    /// <summary>The field of a model whose value is each row's key (<c>keyField</c>); null: the model's only unique field. Record types key their rows by
-    /// RecordKey.</summary>
+    /// <summary>The field of a model whose value is each row's key (<c>keyField</c>); null: the model's only unique field.</summary>
     public static string? KeyField(string payloadJson) => JsonNode.Parse(payloadJson) is JsonObject root ? Str(root["keyField"]) : null;
 
-    /// <summary>A target of the rows: a record type key, or the address <c>m.x</c> of a model.</summary>
+    /// <summary>A target of the rows: the address <c>m.x</c> of a model.</summary>
     public static bool IsTargetKey(string key) => key.Length <= 100
         && (RecordTypeKey.IsMatch(key) || (key.Contains('.') && Slug.TryParseKey(SlugKinds.Model, key, out _, out _, out _)));
 
-    /// <summary>
-    /// the seed inputs of a list that writes into a model (all optional, none names a module or a model): <c>retire</c> (<c>{ "field": "is-published", "value":
-    /// "false" }</c>: the field and the value that switch a row the product stopped shipping off; without it the system column is-active), <c>defaults</c>
-    /// (field to value, written only when a row is inserted), <c>ensure</c> (rows of a model that must exist before the rows, added when missing and never
-    /// changed), <c>legacy</c> (<c>{ "list", "names", "keys" }</c>: the list key and the value names the rows were remembered under before the list moved here,
-    /// so a row nobody edited keeps being the product's), <c>addMissing</c> (field slugs: the rows are only added, a row whose values of these fields match a
-    /// stored row is skipped, nothing is changed, retired or remembered), <c>onlyEmpty</c> (the list is applied only while the table has no row), <c>file</c>
-    /// (the rows come from a shipped data file, in place of <c>rows</c>). A row may also carry <c>fill</c> (values written only into fields that are still
-    /// empty) and <c>links</c> (link-list field to the keys of the rows it links to).
-    /// </summary>
+    /// <summary>The seed inputs of a list that writes into a model (all optional, none names a module or a model).</summary>
     public static SeedOptions Options(string payloadJson)
     {
         var root = JsonNode.Parse(payloadJson) as JsonObject ?? [];
         static IReadOnlyDictionary<string, string?> Texts(JsonNode? node)
-            => (node as JsonObject ?? []).ToDictionary(p => p.Key, p => p.Value is JsonValue v && v.TryGetValue<string>(out var t) ? t
-            : p.Value?.ToJsonString(), StringComparer.Ordinal);
+            => (node as JsonObject ?? []).ToDictionary(p => p.Key, p => Str(p.Value)
+            ?? p.Value?.ToJsonString(), StringComparer.Ordinal);
         var retire = root["retire"] as JsonObject;
         var legacy = root["legacy"] as JsonObject;
         return new SeedOptions(
-            Str(retire?["field"]), retire?["value"] is { } rv ? (rv is JsonValue rj && rj.TryGetValue<string>(out var rt) ? rt : rv.ToJsonString()) : null,
+            Str(retire?["field"]), retire?["value"] is { } rv ? (Str(rv) ?? rv.ToJsonString()) : null,
             Texts(root["defaults"]),
             (root["ensure"] as JsonArray ?? []).OfType<JsonObject>()
                 .Select(e => new SeedEnsure(Str(e["recordType"]) ?? "", Str(e["key"]) ?? "", Texts(e["values"]))).ToList(),
@@ -69,7 +56,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
                 ?? "", Texts(legacy["names"])!, (legacy["keys"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()),
             root["addMissing"] is JsonArray am ? am.Select(Str).OfType<string>().ToList() : null)
         {
-            OnlyEmpty = root["onlyEmpty"] is JsonValue oe && oe.TryGetValue<bool>(out var only) && only,
+            OnlyEmpty = On(root["onlyEmpty"]),
             File = root["file"] is JsonObject file
                 ? new SeedFile(Str(file["name"]) ?? "", (file["columns"] as JsonArray ?? []).Select(Str).OfType<string>().ToList()) : null,
         };
@@ -77,13 +64,11 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
     public string Key => "reference-data";
 
-    /// <summary>A definition is one list, or a bundle <c>{ "lists": [ { "key": "...", "list": ..., "rows": [...] } ] }</c> holding the lists of one module.
-    /// Each inner key is the list's own key (the key its rows are remembered under in ReferenceDataRowStates and the key a record type's choice field names),
-    /// so bundling changes no stored state.</summary>
+    /// <summary>A definition is one list, or a bundle <c>{ "lists": [ { "key": "...", "list":..., "rows": [...] } ] }</c> holding the lists of one module. Each
+    /// inner key is the list's own key (the key its rows are remembered under in ReferenceDataRowStates and the key a model's choice field names), so bundling
+    /// changes no stored state.</summary>
     public static bool IsBundle(string payloadJson) => JsonNode.Parse(payloadJson) is JsonObject root && root.ContainsKey("lists");
 
-    /// <summary>The lists of a definition as (key, single-list payload). A single-list definition gives one entry with
-    /// <paramref name="definitionKey"/>.</summary>
     public static IReadOnlyList<(string Key, string PayloadJson)> Lists(string definitionKey, string payloadJson)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
@@ -143,17 +128,17 @@ public sealed class ReferenceDataKind : IDefinitionKind
             errors.Add(DefinitionFieldError.Unknown($"{prefix}/{name}", $"'{name}' is not a property of a reference data list."));
         ValidateSeedInputs(root, prefix, errors);
         errors.AddRange(ReferenceTable.Problems(root).Select(p => new DefinitionFieldError(prefix + p.Pointer, "invalid-table", "Def_Err_Type", p.Message)));
-        // the rows of a list may go to a record type of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are
-        // switched on) or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
+        // The rows of a list may go to a model of a module (no catalog line), and a list may be synthetic sample data (applied only where samples are switched
+        // on) or to a model (m.x), keyed by its unique field (keyField, else the model's only unique field)
         if (root["recordType"] is { } rt && (Str(rt) is not { } recordType || !IsTargetKey(recordType)))
             errors.Add(new(prefix + "/recordType", "invalid-key", "Def_Err_Key",
                 "recordType is the key of a record type (small letters, digits and -) or the address of a model (module.model)."));
         if (root["keyField"] is { } kf && (Str(kf) is not { } keyField || !Slug.IsValid(keyField) || !(Str(root["recordType"]) ?? "").Contains('.')))
             errors.Add(new(prefix + "/keyField", "invalid-key", "Def_Err_Key",
                 "keyField is the slug of a unique field of the model the rows go to (recordType module.model), or record-key, its system row key."));
-        if (root["sample"] is { } sample && !(sample is JsonValue sv && sv.TryGetValue<bool>(out _)))
+        if (root["sample"] is { } sample && !IsYesNo(sample))
             errors.Add(new(prefix + "/sample", "wrong-type", "Def_Err_Type", "sample is true or false."));
-        if (root["sample"] is JsonValue sf && sf.TryGetValue<bool>(out var isSample) && isSample && root["recordType"] is null)
+        if (On(root["sample"]) && root["recordType"] is null)
             errors.Add(new(prefix + "/sample", "needs-record-type", "Def_Err_Type", "Sample rows go to a record type (recordType)."));
 
         if (Str(root["list"]) is not { } list || !KeyShape.IsMatch(list) || list.Length > 80)
@@ -183,7 +168,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
                 foreach (var v in values)
                     if (v.Value is not null && !(v.Value is JsonValue))
                         errors.Add(new($"{at}/values/{v.Key}", "wrong-type", "Def_Err_Type", "A value is text, a number, true or false."));
-                // a Persian value {x}Fa comes with its English value {x}, both filled (the platform lists' name/nameFa and the record types' twins)
+                // a Persian value {x}Fa comes with its English value {x}, both filled (the platform lists' name/nameFa and the models' twins)
                 foreach (var v in values)
                     if (v.Key.Length > 2 && v.Key.EndsWith("Fa", StringComparison.Ordinal)
                         && (string.IsNullOrWhiteSpace(Str(v.Value)) || string.IsNullOrWhiteSpace(Str(values[v.Key[..^2]]))))
@@ -194,7 +179,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         return errors;
     }
 
-    // the seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is
+    // The seed inputs (Options) are for a list that writes into a model (recordType module.model); each is checked here, the fields they name when the list is
     // applied
     private static void ValidateSeedInputs(JsonObject root, string prefix, List<DefinitionFieldError> errors)
     {
@@ -230,7 +215,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
         if (root["addMissing"] is { } add && (add is not JsonArray fields || fields.Count == 0 || fields.Any(f => Str(f) is not { } fs || !Slug.IsValid(fs))))
             errors.Add(new(prefix + "/addMissing", "wrong-type", "Def_Err_Type",
                 "addMissing is the list of field slugs that identify a row (a row whose values of them match a stored row is skipped)."));
-        if (root["onlyEmpty"] is { } onlyEmpty && !(onlyEmpty is JsonValue oev && oev.TryGetValue<bool>(out _)))
+        if (root["onlyEmpty"] is { } onlyEmpty && !IsYesNo(onlyEmpty))
             errors.Add(new(prefix + "/onlyEmpty", "wrong-type", "Def_Err_Type", "onlyEmpty is true or false."));
         if (root["file"] is { } file && (file is not JsonObject fo || Str(fo["name"]) is not { Length: > 0 }
             || fo["columns"] is not JsonArray { Count: > 0 } fileColumns || fileColumns.Any(c => Str(c) is not { } cs || !Slug.IsValid(cs))
@@ -253,8 +238,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
 
     public IReadOnlyList<DefinitionRef> References(string payloadJson) => [];
 
-
-    /// <summary>The rows of a valid list definition, each with the list's owner unless it names its own. Values are written as text.</summary>
+    /// <summary>The rows of a valid list definition, each with the list's owner unless it names its own.</summary>
     public static IReadOnlyList<ShippedRow> Rows(string payloadJson)
     {
         var root = (JsonObject)JsonNode.Parse(payloadJson)!;
@@ -264,12 +248,12 @@ public sealed class ReferenceDataKind : IDefinitionKind
         {
             var values = new SortedDictionary<string, string?>(StringComparer.Ordinal);
             foreach (var v in (JsonObject)row["values"]!)
-                values[v.Key] = v.Value is JsonValue jv && jv.TryGetValue<string>(out var text) ? text : v.Value?.ToJsonString();
+                values[v.Key] = Str(v.Value) ?? v.Value?.ToJsonString();
             result.Add(new ShippedRow(Str(row["key"])!, Str(row["owner"]) ?? listOwner, values)
             {
                 Fill = (row["fill"] as JsonObject ?? [])
-                    .ToDictionary(p => p.Key, p => p.Value is JsonValue fv && fv.TryGetValue<string>(out var ft) ? ft
-                    : p.Value?.ToJsonString(), StringComparer.Ordinal),
+                    .ToDictionary(p => p.Key, p => Str(p.Value)
+                    ?? p.Value?.ToJsonString(), StringComparer.Ordinal),
                 Links = (row["links"] as JsonObject ?? [])
                     .ToDictionary(p => p.Key, p => (IReadOnlyList<string>)((JsonArray)p.Value!).Select(Str).OfType<string>().ToList(), StringComparer.Ordinal),
             });
@@ -332,10 +316,8 @@ public static class ReferenceDataSync
         => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(values.OrderBy(v => v.Key, StringComparer.Ordinal)
             .ToDictionary(v => v.Key, v => v.Value))))) [..16].ToLowerInvariant();
 
-    /// <summary>
-    /// the fingerprint of <paramref name="values"/> when <paramref name="hash"/> is what the same values had under the names of <paramref name="oldNames"/>
-    /// (name to old name): the row was not edited since the product wrote it, only its fields got new names. Else <paramref name="hash"/> as it is.
-    /// </summary>
+    /// <summary>The fingerprint of <paramref name="values"/> when <paramref name="hash"/> is what the same values had under the names of
+    /// <paramref name="oldNames"/> (name to old name).</summary>
     public static string? Renamed(IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, string> oldNames, string? hash)
         => oldNames.Count > 0 && Fingerprint(values.ToDictionary(v => oldNames.GetValueOrDefault(v.Key)
             ?? v.Key, v => v.Value, StringComparer.Ordinal)) == hash ? Fingerprint(values) : hash;
@@ -344,11 +326,6 @@ public static class ReferenceDataSync
         => shipped.Keys.Union(stored.Keys).Where(k => !string.Equals(shipped.GetValueOrDefault(k), stored.GetValueOrDefault(k), StringComparison.Ordinal))
             .OrderBy(k => k, StringComparer.Ordinal).ToList();
 
-    /// <summary>
-    /// The plan of one list. Nothing the customer owns or edited is ever written: an application-owned row, a row whose values differ from what the product
-    /// last wrote, and a row with no record of what the product wrote are only reported when they differ. A row not shipped any more is retired when it was
-    /// shipped and is still active; the customer's own rows are never touched.
-    /// </summary>
     public static IReadOnlyList<RowPlan> Plan(IEnumerable<ShippedRow> shipped, IEnumerable<StoredRow> stored)
     {
         var current = stored.ToDictionary(r => r.Key, StringComparer.Ordinal);

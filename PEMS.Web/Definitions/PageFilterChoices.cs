@@ -5,13 +5,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The choices of the select filters of a <c>page-filters</c> bar (batch 5): <c>bindings.filterOptions</c> is a list of <c>{ field, source, valueField,
-/// labelField, searched }</c>; every row of the /d/ source, read with the rights of the user, becomes one of the <c>options</c> of the field with that name. A
-/// value that is not text is shown as it is. A source that is a list of options (the same one a form field names) gives its options as they are, value and
-/// label in fa and en. With <c>searched</c> such a list is not read; the field gets the address of its search (<see cref="OptionSearch"/>) and the value now on
-/// the page.
-/// </summary>
+/// <summary>The choices of the select filters of a <c>page-filters</c> bar (batch 5): <c>bindings.filterOptions</c> is a list of <c>{ field, source,
+/// valueField, labelField, searched }</c>.</summary>
 public static partial class PageFilterChoices
 {
     [GeneratedRegex("^/d/([a-z0-9][a-z0-9._-]*)$")]

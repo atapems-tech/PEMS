@@ -16,14 +16,9 @@ public sealed record HeldDefinition(PublishedDefinition Definition, string Conta
     public bool SameRow => ContainerKind == Definition.Kind && ContainerKey == Definition.Key && ContainerAppKey == Definition.AppKey;
 }
 
-/// <summary>
-/// the definition tables hold the four kinds (model, flow, screen, module) as the stored source of truth, and the
-/// engines keep asking for the old (kind, key). This index answers them: built from the published container rows by the section loader
-/// (<see cref="DefinitionSections.Expand"/>), the same rule the files use, so a page, a form, a record type or a workflow is served from the container that
-/// holds it. Pure: the store builds it on load and again when a container kind's stamp moves (a publish). A container row of today's flat shape is not a
-/// container here; it is an old row and serves itself. A (kind, key) two containers give is served by the first one (ordered by kind and key), the order the
-/// loader would have refused at load; so a page that moved from a screen into its model is served by the model while the old screen is still stored.
-/// </summary>
+/// <summary>The definition tables hold the four kinds (model, flow, screen, module) as the stored source of truth, and the engines keep asking for the old
+/// (kind, key). This index answers them: built from the published container rows by the section loader (<see cref="DefinitionSections.Expand"/>), the same rule
+/// the files use, so a page, a form, a record type or a workflow is served from the container that holds it.</summary>
 public sealed class DefinitionSectionIndex
 {
     private readonly Dictionary<(string AppKey, string Kind, string Key), HeldDefinition> _held;
@@ -35,11 +30,7 @@ public sealed class DefinitionSectionIndex
         _containers = containers;
     }
 
-    /// <summary>
-    /// Every old definition the given rows hold; rows of other kinds and rows that are not sectioned are skipped. <paramref name="ownRows"/> are published rows
-    /// of their own that keep winning over what a container gives (a module menu an administrator changed while it was still a row of its own): the index
-    /// leaves those out.
-    /// </summary>
+    /// <summary>Every old definition the given rows hold; rows of other kinds and rows that are not sectioned are skipped.</summary>
     public static DefinitionSectionIndex Build(IEnumerable<StoredContainer> rows, IReadOnlySet<(string AppKey, string Kind, string Key)>? ownRows = null)
     {
         var held = new Dictionary<(string, string, string), HeldDefinition>();
@@ -85,7 +76,6 @@ public sealed class DefinitionSectionIndex
         return new DefinitionSectionIndex(held, containers) { Pieces = pieces, Texts = texts };
     }
 
-    /// <summary>The pieces the modules among the rows share.</summary>
     public ModulePieces Pieces { get; private init; } = new();
 
     /// <summary>The engine texts the modules change (<c>settings.texts</c>), by key: English and Persian; the first module that names one wins.</summary>

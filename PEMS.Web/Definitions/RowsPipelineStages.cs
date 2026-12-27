@@ -5,22 +5,6 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-// the stages of the data source rows-pipeline (RowsPipeline.cs) as pure functions over rows in memory; nothing here reads a source. One stage is an object with
-// one key:
-//   split    { column, as, separator? }              one row per part of a list text (",", trimmed); a row whose text is empty is left out
-//   where    "expression over row and param"         keeps the rows for which it holds (one that cannot be worked out does not hold)
-//   compute { name: "expression" | { calc, ... } } adds columns in order (a later one may read an earlier one); calc: days or hours { from, to } with the time
-//   of day, ln, exp { of }, pow { of, by } join { source, args?, match?, columns, default?, many? } columns of the first row of another source whose keys are
-//   equal (match: own column to its column); without match the first row, for every row; many: true gives one row per matching row union { source, args?,
-//   columns? } the rows of another source after the rows so far; columns: new name to its column (every column under its own name when left out) group { by,
-//   measures: { name: { calc, of?, when? } } } one row per value of by; by [] is one row of totals, also of no rows window { by?, order, columns: { name: {
-//   calc, of? } } } a value read over the neighbours of the row in its group: rank, previous, next, runningSum, sum, count ancestors, simulate a series of
-//   values made from a row (RowsPipelineSeries.cs)
-//   unpivot { columns, name?, value?, skipEmpty? } one row per named column of a row: its name (in "key") and its value (in "value"), beside the other columns
-//   (a row of totals as a list) texts { name: { of, texts: { "Open": { fa, en } } } } the text of a code in the reader's language ({column} in it is that
-//   column of the row); a value without an entry stays as it is ancestors, simulate a series of values made from a row (RowsPipelineSeries.cs)
-//   stages "order-lines-shown" the stages of that source in this place, put in before the run (ParameterStages.cs)
-//   sort     [ "-count", "name" ]    limit  10    select  { "new": "old" }
 public static class RowsPipelineStages
 {
     public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal) { "split", "where", "compute", "join", "union", "group",
@@ -32,8 +16,6 @@ public static class RowsPipelineStages
         "min", "max", "count" };
     public static readonly string[] Roots = ["row", "param"], Request = ["param"];
 
-    /// <summary>Runs the stages in order. <paramref name="joined"/> gives the rows of the source a join or union stage names, read before (by the place of the
-    /// stage).</summary>
     public static List<Dictionary<string, object?>> Run(JsonArray stages, List<Dictionary<string, object?>> rows,
         IReadOnlyDictionary<int, List<Dictionary<string, object?>>> joined,
         IReadOnlyDictionary<string, object?> param, DateTime now, string? culture = null)

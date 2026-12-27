@@ -6,21 +6,15 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-// A component definition is a named, parameterized fragment of component instances stored in the database: the list page, the details page, a header block
-// are definitions, not code. A page uses one as a whole-page template (`"template": "entity-list", "args": {...}`) or an instance uses one inline
-// (`"component": "def:key", "inputs": {args}`). Only the registered PEMS.UI components can render (the code owns the vocabulary); a definition only arranges
-// them. Parameters are typed and checked; `${name}` in a text is the value of the parameter (a text that is only the placeholder keeps the type of the value: a
-// list stays a list).
+// A component definition is a named, parameterized fragment of component instances stored in the database: the list page, the details page, a header block are
+// definitions, not code.
 
-/// <summary>
-/// The component definition kind: <c>{ "parameters": { "id": { "type": "string", "required": true }, "texts": { "type": "object", "default": {...} } },
-/// "regions": { "content": [ instance ], "toolbar": [ instance ] } }</c> (a page template) or <c>{ "parameters": {...}, "instances": [ instance ] }</c> (an
-/// inline component); exactly one of regions and instances.
-/// </summary>
+/// <summary>The component definition kind: <c>{ "parameters": { "id": { "type": "string", "required": true }, "texts": { "type": "object", "default": {...} }
+/// }, "regions": { "content": [ instance ], "toolbar": [ instance ] } }</c> (a page template) or <c>{ "parameters": {...}, "instances": [ instance ] }</c> (an
+/// inline component).</summary>
 public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : IDefinitionKind
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("component");
-    /// <summary><c>permission</c> (often a parameter, <c>${newPermission}</c>) shows the instance only to a user who has that permission.</summary>
     private static readonly CatalogInputs AllowedInstance = CatalogInputs.Of("component.instance");
     private static readonly CatalogInputs AllowedParameter = CatalogInputs.Of("component.parameter");
     public static readonly string[] Types = ["string", "number", "boolean", "object", "array", "text", "any"];
@@ -47,12 +41,11 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
                     declared.Add(name);
                     if (node is not JsonObject d) { errors.WrongType(at, "A parameter is an object (type, required, default)."); continue; }
                     errors.ExpectOnly(d, AllowedParameter, at, "a property of a parameter");
-                    var type = d["type"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : null;
+                    var type = Str(d["type"]);
                     if (type is null || !Types.Contains(type))
                         errors.Add(new(at + "/type", "invalid-type", "Def_Err_Type", "type is one of " + string.Join(", ", Types) + "."));
                     else if (d["default"] is { } def && !ComponentTemplate.Fits(type, def)) errors.WrongType(at + "/default", $"The default is not a {type}.");
-                    if (d["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False))
-                        errors.WrongType(at + "/required", "required is true or false.");
+                    errors.Expect(d["required"], IsYesNo, at + "/required", "required is true or false.");
                 }
         }
 
@@ -81,10 +74,10 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
                 { errors.Add(new(at, "too-many-instances", "Def_Err_TooMany", $"At most {limits.MaxInstancesPerPage} component instances.")); return; }
             if (items[i] is not JsonObject inst) { errors.WrongType(path, "A component instance is an object."); continue; }
             errors.ExpectOnly(inst, AllowedInstance, path, "a property of a component instance");
-            var id = inst["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String ? (string?)idv : null;
+            var id = Str(inst["id"]);
             if (string.IsNullOrWhiteSpace(id)) errors.Required(path + "/id", "An instance needs an id.");
             else if (!ids.Add(id)) errors.Duplicate(path + "/id", $"The instance id '{id}' is used twice.");
-            var component = inst["component"] is JsonValue cv && cv.GetValueKind() == JsonValueKind.String ? (string?)cv : null;
+            var component = Str(inst["component"]);
             if (string.IsNullOrWhiteSpace(component)) errors.Required(path + "/component", "An instance needs a component key.");
             else if (!ComponentTemplate.IsDefinitionRef(component) && !registry.Keys.Contains(component, StringComparer.OrdinalIgnoreCase))
                 errors.Add(new(path + "/component", "unknown-component", "Def_Err_UnknownComponent",
@@ -96,10 +89,10 @@ public sealed class ComponentDefinitionKind(IPemsComponentRegistry registry) : I
             var inScope = new HashSet<string>(declared, StringComparer.Ordinal);
             if (inst["each"] is { } each)
             {
-                var m = each is JsonValue ev && ev.GetValueKind() == JsonValueKind.String ? Placeholder.Match((string)ev!) : null;
+                var m = Str(each) is { } text ? Placeholder.Match(text) : null;
                 if (m is null || !m.Success || m.Length != ((string)each!).Length || m.Groups[1].Value.Contains('.') || !declared.Contains(m.Groups[1].Value))
                     errors.Add(new(path + "/each", "invalid", "Def_Err_Each", "each is the placeholder of an array parameter, such as ${tiles}."));
-                inScope.Add(inst["as"] is JsonValue av && av.GetValueKind() == JsonValueKind.String ? (string)av! : "item");
+                inScope.Add(Str(inst["as"]) ?? "item");
             }
             else if (inst["as"] is not null) errors.Overlap(path + "/as", "as needs each.");
             foreach (var (pointer, name) in Placeholders(inst, path))
@@ -149,27 +142,22 @@ public static class ComponentTemplate
 
     public static bool Fits(string type, JsonNode value) => type switch
     {
-        "string" => value is JsonValue v && v.GetValueKind() == JsonValueKind.String,
+        "string" => Str(value) is not null,
         "number" => value is JsonValue v && v.GetValueKind() == JsonValueKind.Number,
-        "boolean" => value is JsonValue v && v.GetValueKind() is JsonValueKind.True or JsonValueKind.False,
+        "boolean" => IsYesNo(value),
         "object" => value is JsonObject,
         "array" => value is JsonArray,
-        "text" => value is JsonValue sv && sv.GetValueKind() == JsonValueKind.String || value is JsonObject o
-            && o.All(p => p.Value is JsonValue pv && pv.GetValueKind() == JsonValueKind.String),
+        "text" => Str(value) is not null || value is JsonObject o
+            && o.All(p => Str(p.Value) is not null),
         _ => true
     };
 
     /// <summary>The page key in a parameter default: <c>"default": "${page}"</c> takes the key of the page that uses the template.</summary>
     public const string PageToken = "${page}";
 
-    /// <summary>
-    /// Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default.
-    /// a text default may name <see cref="PageToken"/>; it is the key of the page (<paramref name="pageKey"/>), and with no page the default is not there.
-    /// <paramref name="registered"/> is the registered definition of the same key when a customised row of it wins (<see cref="RegisteredDefinitions"/>): a
-    /// parameter the row does not declare and the registered one does (one a later version added, such as <c>newPermission</c> of <c>entity-list</c>) is
-    /// declared as the registered one declares it, so a page written for the newer template still binds; the row's own regions and declarations stay as they
-    /// are (they do not use such a parameter, so it is never required of a use of the row).
-    /// </summary>
+    /// <summary>Resolves the arguments against the declared parameters: required ones must be present and fit their type, the others take their default. a text
+    /// default may name <see cref="PageToken"/>. <paramref name="registered"/> is the registered definition of the same key when a customised row of it wins
+    /// (<see cref="RegisteredDefinitions"/>).</summary>
     public static Dictionary<string, JsonNode?> Bind(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
     {
         var bound = new Dictionary<string, JsonNode?>(StringComparer.Ordinal);
@@ -202,11 +190,11 @@ public static class ComponentTemplate
             var type = (string?)(spec as JsonObject)?["type"] ?? "any";
             JsonNode? value = args is not null && args.ContainsKey(name) ? args[name] : null;
             if (value is null) value = (spec as JsonObject)?["default"];
-            var required = (spec as JsonObject)?["required"] is JsonValue rv && rv.GetValueKind() == JsonValueKind.True;
+            var required = On((spec as JsonObject)?["required"]);
             if (value is null && required) value = registered?["parameters"]?[name]?["default"];   // a customised row may be older than the default
-            if (value is JsonValue dv && dv.GetValueKind() == JsonValueKind.String && ((string)dv!).Contains(PageToken, StringComparison.Ordinal)
+            if (Str(value) is { } dv && dv.Contains(PageToken, StringComparison.Ordinal)
                 && !(args is not null && args.ContainsKey(name)))
-                value = pageKey is null ? null : JsonValue.Create(((string)dv!).Replace(PageToken, pageKey, StringComparison.Ordinal));
+                value = pageKey is null ? null : JsonValue.Create(dv.Replace(PageToken, pageKey, StringComparison.Ordinal));
             if (value is null)
             {
                 if (required) throw new ComponentTemplateException($"The parameter '{name}' is required.");
@@ -233,8 +221,8 @@ public static class ComponentTemplate
                 {
                     var x = Resolve(values, m.Groups[1].Value);
                     if (x is null) return "";
-                    return x is JsonValue xv && xv.GetValueKind() == JsonValueKind.String ? (string)xv! : x is JsonValue ? x.ToJsonString().Trim('"')
-                        : throw new ComponentTemplateException($"'${{{m.Groups[1].Value}}}' is inside a text but is not a simple value.");
+                    return Str(x) ?? (x is JsonValue ? x.ToJsonString().Trim('"')
+                        : throw new ComponentTemplateException($"'${{{m.Groups[1].Value}}}' is inside a text but is not a simple value."));
                 }));
             case JsonObject o:
                 var copy = new JsonObject();
@@ -255,9 +243,7 @@ public static class ComponentTemplate
                     if (child is JsonObject inst && inst.ContainsKey("if"))
                     {
                         var keep = Substitute(inst["if"], values);
-                        if (keep is null || (keep is JsonValue kv
-                            && (kv.GetValueKind() == JsonValueKind.False
-                            || (kv.GetValueKind() == JsonValueKind.String && string.IsNullOrEmpty((string)kv!))))) continue;
+                        if (keep is null || Off(keep) || Str(keep) == "") continue;
                         var withoutIf = (JsonObject)inst.DeepClone();
                         withoutIf.Remove("if");
                         var r2 = Substitute(withoutIf, values);
@@ -277,19 +263,18 @@ public static class ComponentTemplate
     private static IEnumerable<JsonObject> Repeated(JsonObject rep, IReadOnlyDictionary<string, JsonNode?> values)
     {
         var source = Substitute(rep["each"], values) as JsonArray;
-        var name = rep["as"] is JsonValue nv && nv.GetValueKind() == JsonValueKind.String ? (string)nv! : "item";
+        var name = Str(rep["as"]) ?? "item";
         var template = (JsonObject)rep.DeepClone();
         template.Remove("each"); template.Remove("as");
         for (var i = 0; source is not null && i < source.Count; i++)
         {
             var scoped = new Dictionary<string, JsonNode?>(values, StringComparer.Ordinal) { [name] = source[i]?.DeepClone() };
             if (Substitute(template, scoped) is not JsonObject made) continue;
-            if (made["id"] is JsonValue idv && idv.GetValueKind() == JsonValueKind.String) made["id"] = (string)idv! + "-" + (i + 1);
+            if (Str(made["id"]) is { } idv) made["id"] = idv + "-" + (i + 1);
             yield return made;
         }
     }
 
-    /// <summary>A value by its name or a dotted path into an object value (tile.label).</summary>
     private static JsonNode? Resolve(IReadOnlyDictionary<string, JsonNode?> values, string path)
     {
         var parts = path.Split('.');
@@ -298,7 +283,6 @@ public static class ComponentTemplate
         return node;
     }
 
-    /// <summary>The regions of a page template for the arguments (<paramref name="registered"/> as in <see cref="Bind"/>).</summary>
     public static JsonObject ExpandRegions(JsonObject definition, JsonObject? args, string? pageKey = null, JsonObject? registered = null)
     {
         var values = Bind(definition, args, pageKey, registered);
@@ -313,7 +297,7 @@ public static class ComponentTemplate
         JsonArray list;
         if (definition["instances"] is null && definition["regions"] is JsonObject)
         {
-            // a component definition written with regions (entity-list, entity-details: a toolbar and a content) used as an inline component writes its regions
+            // A component definition written with regions (entity-list, entity-details: a toolbar and a content) used as an inline component writes its regions
             // one after the other, the toolbar first
             var regions = (JsonObject?)Substitute(definition["regions"], values) ?? new JsonObject();
             list = [];

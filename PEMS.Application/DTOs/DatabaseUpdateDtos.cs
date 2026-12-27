@@ -22,7 +22,7 @@ public enum DatabaseSetupState
     DatabaseNewerThanApplication = 5
 }
 
-/// <summary>Pure rule that tells an install from an update. Kept free of EF so it is trivially testable.</summary>
+/// <summary>Pure rule that tells an install from an update.</summary>
 public static class DatabaseSetupClassifier
 {
     public static DatabaseSetupState Classify(
@@ -57,10 +57,7 @@ public class DatabaseUpdateStatusDto
     /// <summary>Migrations in the database that this application does not contain (a feature branch, or a newer version).</summary>
     public List<string> UnknownMigrations { get; set; } = new();
 
-    /// <summary>
-    /// the database came from another branch: it has migrations this version does not know, and this version has some it never got. Nothing can be applied
-    /// safely, and a start would meet missing tables. A newer database with nothing pending (a roll-back of the application) is not this case.
-    /// </summary>
+    /// <summary>The database came from another branch: it has migrations this version does not know, and this version has some it never got.</summary>
     public bool IsMixed => UnknownMigrations.Count > 0 && PendingMigrations.Count > 0;
     public List<DatabaseUpdateRunDto> RecentRuns { get; set; } = new();
 

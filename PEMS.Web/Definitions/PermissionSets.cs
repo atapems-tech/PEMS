@@ -4,20 +4,11 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// ADR-0017: the permissions and roles of a module as a definition, instead of a C# seeder per module. A permission set declares the module's permissions
-// (Module.Action), its roles and the default grants; PermissionSetApplier writes them when they are installed or published, additive only: a missing permission
-// or role is created, a missing grant is added; nothing is renamed, deactivated or removed, and a grant an administrator switched off stays off. A set may
-// grant only its own permissions (it cannot widen access to anything else), to its own roles or to roles that already exist (Admin, a platform role).
+// the permissions and roles of a module as a definition, instead of a C# seeder per module.
 
 /// <summary>The <c>permission-set</c> definition kind: <c>{ "module": "ToolLoans", "permissions": [ { "name": "ToolLoans.View", "title": { fa, en },
-/// "destructive": false } ],
-/// "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission": "ToolLoans.View", "roles":
-/// ["ToolLoans.StoreKeeper"] } ] }</c>. A grant may say <c>"keepActive": true</c> (switched on again at start when an administrator switched it off), and
-/// <c>"separationOfDuties": [ { "first": "ToolLoans.Create", "second": "ToolLoans.Approve", "description": { fa, en } } ]</c> lists pairs of the set's own
-/// permissions that one person may not both use on the same record (an active policy is added when none exists for the pair in either order). <c>"replaces": [
-/// { "permission":
-/// "Survey.View", "by": ["survey.results.read"] } ]</c> carries the grants of an old permission of the module, of every role (custom roles and Admin too), to
-/// the permissions that replace it (<see cref="PermissionSetApplier.CarryAsync"/>).</summary>
+/// "destructive": false } ], "roles": [ { "name": "ToolLoans.StoreKeeper", "title": { fa, en }, "description": { fa, en } } ], "grants": [ { "permission":
+/// "ToolLoans.View", "roles": ["ToolLoans.StoreKeeper"] } ] }</c>.</summary>
 public sealed class PermissionSetKind : IDefinitionKind
 {
     public static readonly Regex ModuleName = new("^[A-Z][A-Za-z0-9]{0,63}$", RegexOptions.Compiled);
@@ -26,10 +17,8 @@ public sealed class PermissionSetKind : IDefinitionKind
 
     public string Key => "permission-set";
 
-    /// <summary>
-    /// a permission the module's models and screens derive, <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c>, <c>m.x.{transition}</c> or <c>m.s.read</c>,
-    /// with <c>m</c> the module's slug. A set grants it to its roles without declaring it (the model adds the permission, <see cref="ModelPermissions"/>).
-    /// </summary>
+    /// <summary>A permission the module's models and screens derive, <c>m.x.read</c>, <c>m.x.write</c>, <c>m.x.delete</c>, <c>m.x.{transition}</c> or
+    /// <c>m.s.read</c>, with <c>m</c> the module's slug.</summary>
     public static bool IsDerived(string? module, string? name)
     {
         if (module is null || name is null) return false;
@@ -87,8 +76,7 @@ public sealed class PermissionSetKind : IDefinitionKind
                 Label(role, at);
                 foreach (var word in new[] { "domain", "category" })
                     if (system && Str(role[word]) is null) Add($"{at}/{word}", "required", "Def_Err_Required", $"A base role names its {word}.");
-                Errors.Expect(role["sortOrder"], n => n is JsonValue number
-                    && number.TryGetValue<int>(out _), $"{at}/sortOrder", "sortOrder is a whole number.");
+                Errors.Expect(role["sortOrder"], n => WholeNumber(n) is not null, $"{at}/sortOrder", "sortOrder is a whole number.");
             }
         }
 
@@ -145,7 +133,6 @@ public sealed class PermissionSetKind : IDefinitionKind
 
         private void Add(string at, string code, string text, string message) => Errors.Add(new(at, code, text, message));
 
-        /// <summary>The objects of the list <paramref name="part"/> with their places; a list, an item or a property that is none is an error.</summary>
         private IEnumerable<(JsonObject Item, string At)> Each(string part, string item, string shape, CatalogInputs inputs)
         {
             Errors.Expect(Root[part], n => n is JsonArray, "/" + part, $"{part} is a list.");

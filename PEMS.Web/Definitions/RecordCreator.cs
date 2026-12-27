@@ -4,10 +4,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <see cref="IRecordCreator"/> over <see cref="RecordWrites.CreateAsync"/>. It works in the scope of the caller (the same database context, so a transaction
-/// the caller holds is the write's too) and names no model: the record type comes from the caller.
-/// </summary>
+/// <summary><see cref="IRecordCreator"/> over <see cref="RecordWrites.CreateAsync"/>. It works in the scope of the caller (the same database context, so a
+/// transaction the caller holds is the write's too) and names no model: the model comes from the caller.</summary>
 public sealed class RecordCreator(IServiceProvider services) : IRecordCreator
 {
     public async Task<RecordCreateResult> CreateAsync(string recordType, IReadOnlyDictionary<string, object?> values, string? userName = null,

@@ -6,12 +6,8 @@ using PEMS.Persistence.Initialization;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The roles the permission sets declare. Only additive: a missing role is made; a role is never removed, renamed or merged, and nobody is added to one.
-/// a role with <c>system</c> is a base role of the platform (before: the C# role catalogue): it is marked as such, and of an existing one only what is empty is
-/// filled (title, description, domain, category, sort order), so what an administrator wrote stays. A custom role that looks like a base role is only told.
-/// Names are compared without case, as the unique index does.
-/// </summary>
+/// <summary>The roles the permission sets declare. Only additive: a missing role is made; a role is never removed, renamed or merged, and nobody is added to
+/// one. a role with <c>system</c> is a base role of the platform (before: the C# role catalogue).</summary>
 public static class PermissionSetRoles
 {
     public static async Task<int> ApplyAsync(PEMSDbContext db, IReadOnlyList<JsonObject> declared, List<string> problems, CancellationToken ct = default)
@@ -43,7 +39,6 @@ public static class PermissionSetRoles
         return byName.Count - before;
     }
 
-    /// <summary>Fills what is empty of <paramref name="role"/> from its declaration.</summary>
     private static void Complete(ApplicationRole role, JsonObject r)
     {
         static string? Or(string? stored, string? shipped) => string.IsNullOrWhiteSpace(stored) ? shipped : stored;
@@ -52,7 +47,7 @@ public static class PermissionSetRoles
         role.Description = Or(role.Description, PermissionSetApplier.Text(r["description"], system ? "en" : "fa"));
         role.Domain = Or(role.Domain, Str(r["domain"]));
         role.Category = Or(role.Category, Str(r["category"]) ?? "Functional");
-        if (role.SortOrder == 0 && r["sortOrder"] is JsonValue order && order.TryGetValue<int>(out var sort)) role.SortOrder = sort;
+        if (role.SortOrder == 0 && WholeNumber(r["sortOrder"]) is { } sort) role.SortOrder = sort;
         role.IsSystemRole |= system;
     }
 

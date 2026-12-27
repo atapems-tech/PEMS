@@ -10,12 +10,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>record-attachments</c>: the files of one record of a model with <c>attachments</c>. Parameters: <c>recordType</c> (the model, <c>m.x</c>). The record is
-/// the grid filter <c>id</c> (<c>/d/{key}?f.id=12</c>); without one there are no rows. The model's read right is the gate; a record the user may not see (row
-/// access) or that does not exist has no files.
-/// Rows: <c>attachmentId</c>, <c>fileName</c>, <c>fileSize</c>, <c>uploadDate</c>, oldest first; the download is <c>/Files/Download/{attachmentId}</c>.
-/// </summary>
+/// <summary><c>record-attachments</c>: the files of one record of a model with <c>attachments</c>.</summary>
 public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     public const string ProviderKey = "record-attachments";
@@ -24,13 +19,11 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var (name, _) in parameters ?? [])
-            if (name != "recordType") errors.Unknown("/" + name, $"'{name}' is not a setting of {ProviderKey}; it takes recordType.");
+        errors.ExpectOnly(parameters, CatalogInputs.Of("source:" + ProviderKey), "", "a setting of " + ProviderKey);
         if (!RecordSql.IsModelKey(Str(parameters?["recordType"]), out _, out _))
             errors.Required("/recordType", "recordType is the address of the model (m.x) whose attachments are listed.");
     }
 
-    /// <summary>The record id of the grid filter <c>id</c>; null when none is given.</summary>
     public static int? RecordId(PEMS.Application.Grids.GridRequest grid)
         => grid.Filters.FirstOrDefault(f => string.Equals(f.Field, "id", StringComparison.OrdinalIgnoreCase)) is { } filter
            && int.TryParse(FormEngine.NormalizeDigits(filter.Value.Trim()), NumberStyles.None, CultureInfo.InvariantCulture, out var id) && id > 0 ? id : null;
@@ -40,7 +33,7 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var (type, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // the gate MayAsync asks
-        if (type is not { IsModel: true }) throw new PEMS.Application.Grids.GridQueryException("unknown model");
+        if (type is null) throw new PEMS.Application.Grids.GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         var spec = await ModelAttachments.SpecAsync(services, type.Key, ct)
             ?? throw new PEMS.Application.Grids.GridQueryException("the model declares no attachments");
@@ -50,14 +43,7 @@ public sealed class RecordAttachmentsProvider(IServiceScopeFactory scopes) : Def
     }
 }
 
-/// <summary>
-/// <c>record.attach</c>: one posted file added to a record of a model with <c>attachments</c>. Parameters: <c>recordType</c> (the model, <c>m.x</c>), <c>id</c>
-/// (the posted value with the record id, default <c>id</c>), <c>file</c> (the form field of the file, default <c>file</c>), <c>nameField</c> (optional: a
-/// posted text with the name to store, extension included). In the old order: a file is chosen, it fits the model's limit, the upload guard accepts it for the
-/// model's profile; then the record must exist and be readable by the user (the model's read right and row access); then the file is stored in the model's
-/// folder by the storage provider and its row written (the link column, the user's employee, local time, the AI status NotApplicable, the plain byte type), as
-/// the old upload of a module function wrote it. Returns <c>attachmentId</c>. The definition's own permission and <c>success</c>/<c>redirect</c> say the rest.
-/// </summary>
+/// <summary><c>record.attach</c>: one posted file added to a record of a model with <c>attachments</c>.</summary>
 public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler,
     IAccessGate<ActionInvocation>
 {
@@ -68,10 +54,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        foreach (var (name, _) in parameters ?? [])
-            if (!Allowed.Contains(name))
-                errors.Unknown("/" + name, $"'{name}' is not a setting of {HandlerKey}; it takes recordType, id, file, nameField, multiple, optional, "
-                    + "maxFiles, role, official and hash.");
+        errors.ExpectOnly(parameters, Allowed, "", "a setting of " + HandlerKey);
         foreach (var name in new[] { "multiple", "optional", "official", "hash" })
             errors.Expect(parameters?[name], IsYesNo, "/" + name, $"{name} is true or false.");
         if (parameters?["role"] is { } role && Str(role) is not { Length: > 0 and <= 30 })
@@ -105,7 +88,7 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
         // "multiple": true stores every file of the field, "optional": true does nothing without one; all are checked before the first is stored
         var files = (invocation.Files ?? []).Where(f => f.Field == fileField && f.Length > 0).Take(On(p["multiple"]) ? int.MaxValue : 1).ToList();
         if (files.Count == 0) return On(p["optional"]) ? Stored("") : ActionOutcome.Refused(fileField, ModelAttachments.ChooseFile);
-        if (p["maxFiles"] is JsonValue limit && limit.TryGetValue<int>(out var most) && files.Count > most)
+        if (WholeNumber(p["maxFiles"]) is { } most && files.Count > most)
             return ActionOutcome.Refused(fileField, EngineText("model.atMostFilesAllowed", most));
         var names = new List<string>();
         foreach (var file in files)
@@ -151,15 +134,11 @@ public sealed class RecordAttachAction(IUploadGuard guard, IServiceScopeFactory 
     private static ActionOutcome Stored(string id) => ActionOutcome.Done(returned: new Dictionary<string, string?> { ["attachmentId"] = id });
 }
 
-/// <summary>
-/// The decision of <c>/Files/Download</c> and <c>/Files/Preview</c> for a file that a model owns: a file whose link column a published model declares
-/// (<c>attachments.link</c>) opens for whoever may read that record (<see cref="ModelAttachments.MayReadRecordAsync"/>); when several models claim it, every
-/// one must allow it. A file no link column ties to a record is the file of the records that hold its number (<c>attachments.fields</c>), else a record of its
-/// own (<c>attachments.own</c>); a file no published model opens stays closed. Scoped: it reads with the request's services.
-/// </summary>
+/// <summary>The decision of <c>/Files/Download</c> and <c>/Files/Preview</c> for a file that a model owns. A file no link column ties to a record is the file
+/// of the records that hold its number (<c>attachments.fields</c>), else a record of its own (<c>attachments.own</c>); a file no published model opens stays
+/// closed.</summary>
 public sealed class ModelAttachmentAccess(IServiceProvider services)
 {
-    /// <summary>Whether the user may open the file. Closed unless a published model says it is its own and opens it.</summary>
     public async Task<bool> MayOpenAsync(IStoredFile attachment, IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
         if (await MayReadAsync(attachment, roles, userName, ct) is { } linked) return linked;

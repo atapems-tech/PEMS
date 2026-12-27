@@ -100,7 +100,7 @@ public sealed class ModelAdoptionTableTests
         Assert.Empty(ModelAdoptions.Register(type, new EntityCatalog(), EmptyModel()));
         var table = ModelAdoptions.TableOf(type.Key)!;
         Assert.Equal("[dbo].[Gatherings]", table.Table);
-        Assert.Equal(("[Title]", "[GatheringId]", "[HeldOn]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Sys(type, "id"), RecordSql.Column(type, "held-on"), RecordSql.Sys(type, "isActive")));
+        Assert.Equal(("[Title]", "[GatheringId]", "[HeldOn]", "[IsActive]"), (RecordSql.Column(type, "title"), RecordSql.Column(type, "id"), RecordSql.Column(type, "held-on"), RecordSql.Column(type, "is-active")));
         Assert.Null(table.Parts);
     }
 

@@ -5,12 +5,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// the "takes" input of record.create and record.update: a posted value that only some users may send.
-//   "takes": { "letterNumber": { "when": "values.useManualNumber == 'true'", "permission": "Correspondence.ManualNumber" } }
-// The entry names a posted value (the form field, as map does). It is taken only when its permission is held by the user and its when (over values and user, as
-// deny) holds; otherwise the value is left out of the posted ones, as if the form had not sent it, so the write goes on without it (a numbered field the form
-// left empty is numbered by the engine, a default applies). Nothing is
-// refused: the user who may not choose the value simply gets what the system gives. Without the input every posted value is taken, as before.
+// The "takes" input of record.create and record.update: a posted value that only some users may send. It is taken only when its permission is held by the user
+// and its when (over values and user, as deny) holds.
 
 public static class RecordTakes
 {

@@ -28,7 +28,7 @@ public class LicenceFileResult
 
 public sealed record LicenceApplyResult(bool Success, string? Error);
 
-/// <summary>The customer licence page as operations (status, request file, licence upload). All rules stay in LicenseManager.</summary>
+/// <summary>The customer licence page as operations (status, request file, licence upload).</summary>
 public interface ILicencePageService
 {
     [PEMS.Application.Common.PemsOperation("Licence", "Status", Roles = "SystemAdmin")]

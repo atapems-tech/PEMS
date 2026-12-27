@@ -6,8 +6,6 @@ namespace PEMS.Application.Definitions;
 
 /// <summary>Where a reference <c>appKey:kind:key</c> is stored: the row that is read and changed, and, when a stored container holds the definition, what it
 /// holds there.</summary>
-/// <param name="Row">The row: the container, or the definition's own row.</param>
-/// <param name="Held">The definition inside the container <paramref name="Row"/> (a member, or its head); null for a row that is read as it is.</param>
 public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Held)
 {
     /// <summary>True for a definition inside a container under another kind or key; false for a row of its own, also when that row is a container that is its
@@ -22,10 +20,7 @@ public sealed record ServedDefinition(DefinitionSummary Row, HeldDefinition? Hel
             ?? Row.TitleJson, DescriptionJson = Held.DescriptionJson,
     };
 
-    /// <summary>
-    /// The definition's own document in a payload of the row: what the container holds for it (null when that payload does not hold it). A flat payload over a
-    /// container is the head's alone: the other definitions are still as they are published.
-    /// </summary>
+    /// <summary>The definition's own document in a payload of the row: what the container holds for it (null when that payload does not hold it).</summary>
     public string? DocumentIn(string payloadJson)
     {
         if (Held is null) return payloadJson;
@@ -42,28 +37,20 @@ public sealed record ServedPayload(DefinitionVersionInfo Info, string RowPayload
     public JsonObject? Root => ServedDefinitions.Parse(OwnJson);
 }
 
-/// <summary>
-/// the one lookup by which a definition is read and changed under its own kind and key, wherever it is stored. The editor, the designers, the workbench, the
-/// history, the export and the preview ask it, so what is shown and what is changed is always the same document: a definition a container holds is read from
-/// the container and put back at its place there, and a container that is its own head (a model, screen or module kept under its old key) is shown and changed
-/// as that old document; the other definitions it holds are opened by their own references.
-/// </summary>
+/// <summary>The one lookup by which a definition is read and changed under its own kind and key, wherever it is stored. The editor, the designers, the
+/// workbench, the history, the export and the preview ask it, so what is shown and what is changed is always the same document.</summary>
 public static class ServedDefinitions
 {
     public const string BadReference = "The reference is appKey:kind:key.";
 
-    /// <summary>
-    /// the mark at the end of a reference (<c>appKey:kind:key@stored</c>) that asks for the row as it is stored: a container with all its sections, not the old
-    /// document it gives back as its head. The editor, its forms and the designer operations get the reference from each other, so the whole editor then shows
-    /// and changes the sections themselves (a model's <c>import</c>, a screen's <c>replaces</c>, a module's <c>contents</c>: places no old document has). Every
-    /// check of the container still runs when the draft is saved, validated and published.
-    /// </summary>
+    /// <summary>The mark at the end of a reference (<c>appKey:kind:key@stored</c>) that asks for the row as it is stored: a container with all its sections,
+    /// not the old document it gives back as its head. The editor, its forms and the designer operations get the reference from each other, so the whole editor
+    /// then shows and changes the sections themselves (a model's <c>import</c>, a screen's <c>replaces</c>, a module's <c>contents</c>: places no old document
+    /// has).</summary>
     public const string StoredMark = "@stored";
 
-    /// <summary>True when the reference asks for the row as it is stored.</summary>
     public static bool IsStored(string? reference) => reference is not null && reference.EndsWith(StoredMark, StringComparison.Ordinal);
 
-    /// <summary>The reference without the mark.</summary>
     public static string Plain(string? reference)
     {
         var plain = reference ?? "";
@@ -71,17 +58,13 @@ public static class ServedDefinitions
         return plain;
     }
 
-    /// <summary>
-    /// The stored place of <c>appKey:kind:key</c>, or null. With <paramref name="drafts"/> the archived old row of a member comes first while it has an open
-    /// draft and its container has none (a draft made before the move, or an imported one: its publish goes into the container); without, always the container,
-    /// whose version numbers the history shows.
-    /// </summary>
+    /// <summary>The stored place of <c>appKey:kind:key</c>, or null.</summary>
     public static Task<ServedDefinition?> FindAsync(IDefinitionService definitions, string? reference, bool drafts = true, CancellationToken ct = default)
         => Plain(reference).Split(':', 3) is [var appKey, var kind, { Length: > 0 } key]
             ? IsStored(reference) ? StoredAsync(definitions, appKey, kind, key, ct) : FindAsync(definitions, appKey, kind, key, drafts, ct)
             : Task.FromResult<ServedDefinition?>(null);
 
-    // the row itself, read and changed as it is stored (nothing is held: the document is the row's payload); The row that holds the definition, when it is held
+    // The row itself, read and changed as it is stored (nothing is held: the document is the row's payload); The row that holds the definition, when it is held
     // by another
     private static async Task<ServedDefinition?> StoredAsync(IDefinitionService definitions, string appKey, string kind, string key, CancellationToken ct)
     {
@@ -115,15 +98,11 @@ public static class ServedDefinitions
         return version is null ? null : new(version.Info, version.PayloadJson, served.DocumentIn(version.PayloadJson), draft.Success);
     }
 
-    /// <summary>The published version of a row, or null.</summary>
     public static async Task<DefinitionVersionPayload?> PublishedAsync(IDefinitionService definitions, DefinitionSummary row, CancellationToken ct = default)
         => row.PublishedVersion is { } v && await definitions.GetVersionAsync(row.Id, v, ct) is { Success: true } published ? published.Value : null;
 
-    /// <summary>
-    /// Changes the definition's own document in the open draft of its row (opened from the published version when there is none) and saves it.
-    /// <paramref name="change"/> gets the document and the published one (null when there is none) and answers the first problem or null; every other
-    /// definition of a container stays as it is.
-    /// </summary>
+    /// <summary>Changes the definition's own document in the open draft of its row (opened from the published version when there is none) and saves
+    /// it.</summary>
     public static async Task<(bool Success, string? Error)> EditAsync(IDefinitionService definitions, string reference, string actor, string? summary,
         Func<JsonObject, JsonObject?, string?> change,
         CancellationToken ct = default)
@@ -159,7 +138,6 @@ public static class ServedDefinitions
         return Answer(await definitions.SaveDraftAsync(row.Id, root.ToJsonString(), summary, draft.Value.Info.Revision, actor, ct));
     }
 
-    /// <summary>The refusal of a reference that names nothing.</summary>
     public static string Missing(string? reference)
         => Plain(reference).Split(':', 3) is [_, var kind, var key] ? $"The definition {kind}/{key} does not exist." : BadReference;
 
@@ -175,7 +153,6 @@ public static class ServedDefinitions
     public static string TextOf(DefinitionFieldError error)
         => error.MessageFa is { } persian && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? persian : error.Message;
 
-    /// <summary>The payload as an object; null when it is not one.</summary>
     public static JsonObject? Parse(string? payloadJson)
     {
         if (payloadJson is null) return null;

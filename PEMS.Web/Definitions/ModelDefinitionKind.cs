@@ -3,20 +3,11 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// a model, one of the four definition kinds. Key <c>module.model</c> (slugs); its table is always <c>[module].[model]</c>, made by
-/// <see cref="ModelSchemaApplier"/>. Payload: <c>fields</c> (each with <c>slug</c>, <c>type</c>, <c>title</c> in fa and en, and its size), <c>indexes</c>,
-/// <c>titleField</c>, <c>workflow</c>. The model owns every fact about the data; a screen only arranges it. A field may also carry <c>formula</c> (a computed
-/// field) and <c>read</c> and <c>write</c> (the roles that may read or write it), edited by the model designer. A field's <c>shortTitle</c> (fa and en, the
-/// header of its list column; the title otherwise), <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was
-/// converted from, <see cref="ModelLegacy"/>). a field's <c>unique</c> and <c>numbering</c>, and the model's <c>unique</c> rules over several fields, checked
-/// and read as a record type's. A lookup names the model it points to, <c>"target": "module.model"</c>, and with <c>targetLabel</c> the field or template that
-/// labels it. a lookup's <c>filter</c>, <c>{ "&lt;target-field&gt;": "&lt;own-field&gt;" }</c> (1 to 3): the looked-up row must match the record's own fields
-/// (a cascading lookup).
-/// </summary>
+/// <summary>A model, one of the four definition kinds. A field's <c>shortTitle</c> (fa and en, the header of its list column; the title otherwise),
+/// <c>rowAccess</c> (the rows each role sees, as a record type's) and <c>legacy</c> (the record type it was converted from, <see cref="ModelLegacy"/>). a
+/// field's <c>unique</c> and <c>numbering</c>, and the model's <c>unique</c> rules over several fields, checked and read as a record type's.</summary>
 public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) : IDefinitionKind
 {
-    /// <summary>The catalog an <c>adopt</c> names its entity from (the platform's own when none is given).</summary>
     private static readonly Lazy<EntityCatalog> PlatformCatalog = new(EntityCatalog.Default);
 
     public const string Kind = SlugKinds.Model;
@@ -43,7 +34,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A model is an object.")];
         var errors = new List<DefinitionFieldError>();
-        KindChecks.UnknownProperties(root, "", Properties, errors);
+        errors.ExpectOnly(root, Properties, "");
         if (root["fields"] is not JsonArray fields) { errors.Required("/fields", "fields is the list of the model's fields."); return errors; }
 
         var slugs = new HashSet<string>(StringComparer.Ordinal);
@@ -55,7 +46,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         return errors;
     }
 
-    /// <summary>What names other fields of the model, a later one too: the filter of a lookup, the tokens of a number and a rank.</summary>
     private static void ValidateReferences(JsonArray fields, HashSet<string> slugs, List<DefinitionFieldError> errors)
     {
         for (var i = 0; i < fields.Count; i++)
@@ -68,10 +58,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         }
     }
 
-    /// <summary>
-    /// a numbering token {field:x.y} starts with a lookup x of the model (its target's field y is read at the save).
-    /// a composed pattern reads own fields and, through any lookup, the fields of a model or the properties of a platform entity.
-    /// </summary>
     private static void ValidateNumberTokens(string pattern, JsonArray fields, string at, List<DefinitionFieldError> errors)
     {
         if (RecordNumbers.IsComposed(pattern))
@@ -88,11 +74,10 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         }
     }
 
-    /// <summary>The other sections of the model, each checked by the part of the engine that reads it, against the model's own fields.</summary>
     private void ValidateSections(JsonObject root, JsonArray fields, HashSet<string> slugs, List<DefinitionFieldError> errors)
     {
         var entities = catalog ?? PlatformCatalog.Value;
-        // the save rules, the global search and the daily reminders of the model, checked as a record type's against the model's own slugs
+        // the save rules, the global search and the daily reminders of the model, checked against the model's own slugs
         var parsed = ModelRecords.Parse("model", "draft", root);
         RecordRules.Validate(ParameterSettings.WithChoices(root["rules"], parsed.Fields), parsed, errors);
         RecordSearch.Validate(root["search"], parsed, errors);
@@ -120,7 +105,8 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
             errors.Add(new("/detailPage", "invalid-redirect", "Def_Err_Redirect",
                 "detailPage is a path of this site with {id} where the record id goes, for example /p/x-details?id={id}."));
         ModelRights.Validate(root, errors);
-        RecordTypeKind.ValidateListPage(root, errors);
+        if (root["listPage"] is { } list && !IsLocalPath(list))
+            errors.Add(new("/listPage", "invalid-redirect", "Def_Err_Redirect", EngineBoth("record.listpagePathSite")));
         ModelOpenAccess.Validate(root, errors);
         ModelDerivedOff.Validate(root, errors);
         RecordFieldGrants.Validate(root, errors);
@@ -130,16 +116,14 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         ModelLinks.Validate(root[ModelLinks.Property], "/" + ModelLinks.Property, errors);
         ModelLinks.ValidatePalette(root[ModelLinks.PaletteProperty], "/" + ModelLinks.PaletteProperty, errors);
         ModelSystemTables.Validate(root, errors);
-        RecordTypeKind.ValidateUnique(root["unique"], parsed, errors);   // the unique rules over several fields (system columns included), as a record type's
+        ValidateUnique(root["unique"], parsed, errors);
         ModelLegacy.Validate(root["legacy"], BySlug(fields.OfType<JsonObject>(), f => Str(f["type"])), errors);
     }
 
-    /// <summary>A value of each field by its slug, the first field when two have the same; a field without a slug is left out.</summary>
     private static Dictionary<string, T> BySlug<T>(IEnumerable<JsonObject> fields, Func<JsonObject, T> value)
         => fields.Where(f => Str(f["slug"]) is not null).GroupBy(f => Str(f["slug"])!, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => value(g.First()), StringComparer.Ordinal);
 
-    /// <summary>The title field, the workflow and the indexes.</summary>
     private static void ValidateIndexes(JsonObject root, HashSet<string> slugs, HashSet<string> unindexable, List<DefinitionFieldError> errors)
     {
         var known = slugs.Concat(Slug.SystemColumns).ToHashSet(StringComparer.Ordinal);
@@ -150,7 +134,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         if (node is not JsonArray indexes) { errors.WrongType("/indexes", "indexes is a list."); return; }
         foreach (var (index, at) in errors.EachObject(indexes, "/indexes", "An index is an object."))
         {
-            KindChecks.UnknownProperties(index, at, IndexProperties, errors);
+            errors.ExpectOnly(index, IndexProperties, at);
             var names = (index["fields"] as JsonArray ?? []).Select(Str).ToList();
             if (names.Count == 0) errors.Required(at + "/fields", "An index names one field or more.");
             foreach (var name in names)
@@ -160,13 +144,8 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         }
     }
 
-    /// <summary>The most entries of a lookup's <c>filter</c>.</summary>
     public const int MaxFilters = 3;
 
-    /// <summary>
-    /// a lookup's <c>filter</c> is an object of 1 to <see cref="MaxFilters"/> entries, each a field slug of the target model to a field slug of this model
-    /// other than the lookup itself (the target's fields are read at run time: a slug that is not one matches no row).
-    /// </summary>
     private static void ValidateFilter(JsonObject field, JsonNode node, string at, IReadOnlySet<string> slugs, List<DefinitionFieldError> errors)
     {
         var toModel = Str(field["type"]) == "lookup";
@@ -191,7 +170,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         }
     }
 
-    /// <summary>The models the lookups point to and the value lists of the choice fields .</summary>
+    /// <summary>The models the lookups point to and the value lists of the choice fields.</summary>
     public IReadOnlyList<DefinitionRef> References(string payloadJson)
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [];
@@ -202,7 +181,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         return models.Concat(lists).Concat(taken).Distinct().ToList();
     }
 
-    /// <summary>The target of a lookup or, the targets of a reference.</summary>
     private static IEnumerable<string?> TargetsOf(JsonObject field)
     {
         if (Str(field["type"]) == "lookup") return [Str(field["target"])];
@@ -210,12 +188,7 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
     }
 }
 
-/// <summary>
-/// a screen, one of the four definition kinds, written only where the default from the model is not good enough. Key <c>module.model.screen</c>, or
-/// <c>module.screen</c> for a module screen. It arranges the model's fields and owns nothing about the data. Here: <c>purpose</c> is list, detail, form,
-/// dashboard or custom; Fields are named by slug (lookup paths allowed) and a property that belongs to the model is refused (<see cref="ScreenFields"/>); the
-/// fields against the model are checked with the key by <c>ScreenFieldsCheck</c>.
-/// </summary>
+/// <summary>A screen, one of the four definition kinds, written only where the default from the model is not good enough.</summary>
 public sealed class ScreenDefinitionKind : IDefinitionKind
 {
     public const string Kind = SlugKinds.Screen;

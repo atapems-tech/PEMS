@@ -3,16 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.UI.Abstractions;
 
-/// <summary>
-/// SCRUM-1247 (Robust Flexible DEC, option C of the 2026-12-09 definitions report): the standard texts the engines give a place whose meaning they
-/// know, so a definition
-/// does not repeat them. A text written in the definition always wins; these are used only when it is left out. The validation messages have their own home
-/// (ValidationMessages in PEMS.Web, by constraint code). Every text here is in both languages; changing one changes every screen that relies on it.
-/// SCRUM-1279 (ADR-0008, guideline 10 section 7a): the texts are data, <c>default-texts.json</c> next to this file (an embedded resource), not
-/// literals in code;
-/// the engine messages live there too, by key. An administrator changes one in the settings of a module (<c>settings.texts</c>); the definition store tells the
-/// published ones here (<see cref="Change"/>), and each stands before the text of the resource.
-/// </summary>
+/// <summary>The standard texts the engines give a place whose meaning they know, so a definition does not repeat them.</summary>
 public static class DefaultTexts
 {
     private const string Resource = "PEMS.UI.Abstractions.default-texts.json";
@@ -28,8 +19,7 @@ public static class DefaultTexts
 
     private static volatile IReadOnlyDictionary<string, TranslatableText> _changed = new Dictionary<string, TranslatableText>(StringComparer.Ordinal);
 
-    /// <summary>These engine texts are changed from now on, by key; a language left out keeps its text of the resource, an unknown key says
-    /// nothing.</summary>
+    /// <summary>These engine texts are changed from now on, by key; a language left out keeps its text of the resource, an unknown key says nothing.</summary>
     public static void Change(IReadOnlyDictionary<string, TranslatableText> texts)
     {
         var changed = new Dictionary<string, TranslatableText>(StringComparer.Ordinal);
@@ -45,7 +35,6 @@ public static class DefaultTexts
     /// <summary>The main submit button of a form (<see cref="FormDefinition.SubmitLabel"/>).</summary>
     public static TranslatableText Save => Text("save");
 
-    /// <summary>The header of a grid column of type <c>actions</c>.</summary>
     public static TranslatableText ActionsColumn => Text("actionsColumn");
 
     /// <summary>The header of a grid column left out of its definition: <c>actions</c> columns, then the column key; null when there is no standard
@@ -59,11 +48,10 @@ public static class DefaultTexts
     /// <summary>The icon of a grid row action that names none, by action key; null when there is no standard icon (the action shows its label).</summary>
     public static string? RowActionIcon(string? key) => key is not null && Data.RowActionIcons.TryGetValue(key, out var icon) ? icon : null;
 
-    /// <summary>The last resort when a definition leaves out a text that has no standard: the key itself in both languages (the definition stays
-    /// valid; the editor shows it).</summary>
+    /// <summary>The last resort when a definition leaves out a text that has no standard: the key itself in both languages (the definition stays valid; the
+    /// editor shows it).</summary>
     public static TranslatableText Fallback(string? key) => TranslatableText.Literal(key);
 
-    /// <summary>The keys of the engine texts (<see cref="Text"/>), for the tests.</summary>
     public static IReadOnlyCollection<string> Keys => Data.Texts.Keys;
 
     /// <summary>The engine text of the key, in both languages; an unknown key is a programming error.</summary>
@@ -73,13 +61,9 @@ public static class DefaultTexts
     /// <summary>The engine text of the key, or null when the resource has no such key (a value shown as is).</summary>
     public static TranslatableText? Find(string key) => _changed.GetValueOrDefault(key) ?? Shipped(key);
 
-    /// <summary>
-    /// The engine text of the key with its placeholders {0}, {1}, ... filled, in each language (numbers in the invariant culture). An argument that is a
-    /// <see cref="TranslatableText"/> gives each language its own text.
-    /// </summary>
+    /// <summary>The engine text of the key with its placeholders {0}, {1},... filled, in each language (numbers in the invariant culture).</summary>
     public static TranslatableText Format(string key, params object?[] args) => Format(CultureInfo.InvariantCulture, key, args);
 
-    /// <summary><see cref="Format(string, object?[])"/> with the numbers and dates of <paramref name="culture"/>.</summary>
     public static TranslatableText Format(CultureInfo culture, string key, object?[] args)
     {
         try { return Filled(Text(key), culture, args); }
@@ -95,7 +79,7 @@ public static class DefaultTexts
     public static string In(TranslatableText text, string language)
         => text.Texts.TryGetValue(language, out var hit) ? hit : text.Resolve(CultureInfo.InvariantCulture, language);
 
-    /// <summary>The text as the JSON map a definition writes, <c>{ "en": ..., "fa": ... }</c>.</summary>
+    /// <summary>The text as the JSON map a definition writes, <c>{ "en":..., "fa":... }</c>.</summary>
     public static JsonObject Json(TranslatableText text)
     {
         var json = new JsonObject();

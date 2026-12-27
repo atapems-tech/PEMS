@@ -6,16 +6,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>model-view</c>, the rows of a screen's view (ScreenViews.Source): <c>{ "kind": "grid", "provider": "model-view", "parameters": { "recordType": "m.x",
-/// "view": "board",
-/// "group": "status", "paths": ["assigned-team.name"], "flags": { "overdue": "is-overdue", "conflict": { "overlap": "assigned-employee", "start":
-/// "planned-start", "end": "planned-finish",
-/// "except": { "status": ["cancelled", "rejected"] } } }, "window": { "from": "-90d", "to": "+365d" } } }</c>. The rows are those of the model's grid source
-/// <c>m.x</c> (the same columns, label columns, row access and hidden fields, read by the record grid provider), each with <c>version</c> (its row version),
-/// <c>allowed</c> on a board of the workflow's status (the statuses the card may be dropped on, <see cref="ModelViews.Allowed"/>) and <c>flags</c> when the
-/// view names flags.
-/// </summary>
+/// <summary><c>model-view</c>, the rows of a screen's view (ScreenViews.Source).</summary>
 public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionHandler(ScreenViews.Provider), IGridDataProvider, IAccessGate<GridDataRequest>
 {
     /// <summary>The read of the model, as the record grid it reads through checks it.</summary>
@@ -64,7 +55,7 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
         var (gated, may) = await RecordAccess.ReadGateAsync(services, request.Parameters, request.Roles, ct);   // the gate MayAsync asks
-        var type = gated is { IsModel: true } ? gated : throw new GridQueryException("unknown model");
+        var type = gated is { } ? gated : throw new GridQueryException("unknown model");
         if (!may) throw new UnauthorizedAccessException();
         if (request.Parameters.GetValueOrDefault("view") == "attachments") return await AttachmentsAsync(services, type, request, ct);
         if (request.Parameters.GetValueOrDefault("view") == "preview") return await PreviewAsync(services, type, request, ct);
@@ -94,11 +85,6 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
         return (rows.Cast<object>().ToList(), total);
     }
 
-    /// <summary>
-    /// the files of the record <c>f.id</c> of the screen's model: the record must be one the user sees, the file model is read through its own read gate and
-    /// grid (row access, hidden fields), filtered on its reference <c>owner</c> (<c>m.x/id</c>), newest first with the <c>/a/</c> address of each file
-    /// (<see cref="ScreenViews.Attachments"/>).
-    /// </summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> AttachmentsAsync(IServiceProvider services, RecordType type, GridDataRequest request,
         CancellationToken ct)
     {
@@ -110,11 +96,6 @@ public sealed class ModelViewProvider(IServiceScopeFactory scopes) : DefinitionH
         return (rows.Cast<object>().ToList(), rows.Count);
     }
 
-    /// <summary>
-    /// the preview of the record <c>f.id</c>: <c>f.part=file</c> gives the previewed file as one row <c>{ id, src, title }</c> (its <c>/a/</c> address),
-    /// <c>f.part=pins</c> the pins of the record (or, with <c>pins.file</c>, of the previewed file). The record must be one the user sees; the file and pin
-    /// models are read through their own gates and grids.
-    /// </summary>
     private async Task<(IReadOnlyList<object> Items, int Total)> PreviewAsync(IServiceProvider services, RecordType type, GridDataRequest request,
         CancellationToken ct)
     {

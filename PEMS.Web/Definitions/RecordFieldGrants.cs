@@ -5,12 +5,7 @@ using static PEMS.Web.Definitions.DefinitionChecks;
 
 namespace PEMS.Web.Definitions;
 
-// who may read a few fields of a model without its read right, said once in the model (section access.grants):
-//   "grants": [ { "permission": "Shop.Order", "fields": ["code", "name", "is-active"] }, { "roles": ["Planner"], "fields": ["name"] }, { "permission":
-//   "Shop.View" } ] (no fields: every field)
-// A holder reads those fields of every row through a list, a choice list, a total, a label or a count that a definition declares and that reads nothing else of
-// the model. A part that reads one more field is refused as without the grant, and the pages, views and history of the model stay closed. The fields of all the
-// grants a user holds count together. A field's own read roles still hold.
+// Who may read a few fields of a model without its read right, said once in the model (section access.grants): "grants".
 
 /// <summary>One entry of <c>access.grants</c>: who (a permission or roles) and which fields (none named: every field).</summary>
 public sealed record FieldGrant(string? Permission, IReadOnlyList<string> Roles, IReadOnlyList<string> Fields);
@@ -65,7 +60,6 @@ public static class RecordFieldGrants
             ? (await EveryRowAsync(services, type, roles, ct), true) : gate;
     }
 
-    /// <summary><see cref="GateAsync"/> in its own scope, for <see cref="IAccessGate{TRequest}.MayAsync"/>.</summary>
     public static async Task<bool> MayReadAsync(IServiceScopeFactory scopes, IReadOnlyDictionary<string, string?> parameters, IReadOnlyCollection<string> roles,
         CancellationToken ct)
     {
@@ -147,8 +141,6 @@ public static class RecordFieldGrants
             .Concat((lookup["columns"] as JsonObject ?? []).Select(c => Str(c.Value)).OfType<string>());
     }
 
-    /// <summary>The fields a condition names, also inside its groups and its computed comparison; not those it only compares with the rows of another
-    /// model.</summary>
     private static IEnumerable<string> WhereNames(JsonNode? where) => where switch
     {
         JsonArray list => list.SelectMany(WhereNames),

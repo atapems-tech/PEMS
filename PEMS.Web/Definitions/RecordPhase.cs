@@ -17,6 +17,7 @@ public enum PhaseLevel { Hidden, Read, Edit, Correct }
 public sealed record PhaseText(string En, string Fa)
 {
     internal static PhaseText Parse(JsonNode? node) => new(Str((node as JsonObject)?["en"]) ?? "", Str((node as JsonObject)?["fa"]) ?? "");
+    internal static PhaseText Of((string En, string Fa) text) => new(text.En, text.Fa);
     public string In(bool persian) => persian ? Fa : En;
 }
 
@@ -35,8 +36,7 @@ public sealed record PhaseDenial(string Resource, string Action, string Reason);
 /// <summary>Who asks, from the session of the server (never from a posted value).</summary>
 public sealed record PhaseCaller(int? UserId, string? UserName, int? EmployeeId, IReadOnlyList<string> Roles, string? IpAddress = null);
 
-/// <summary>The answer for one change. <see cref="HttpStatus"/>: 403 a permission, 404 no such record, 400 the phase or a reason. <see cref="Phase"/> is null
-/// when the record has none.</summary>
+/// <summary>The answer for one change.</summary>
 public sealed record PhaseDecision(bool Allowed, string Code, PhaseText Message, string? Phase, int HttpStatus)
 {
     public TranslatableText Text => Msg(Message.En, Message.Fa);

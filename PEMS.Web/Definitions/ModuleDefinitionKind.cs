@@ -5,13 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the switch of a module as a definition: <c>module/core/{module}.json</c>, key = the module key, payload <c>{ "enabled": true | false }</c>.
-/// <see cref="ModuleSwitch"/> reads the published ones; an administrator switches a module by publishing its definition (no setting in env).
-/// a module of the redesign keeps the same kind and key (its slug) and may also carry <c>order</c> (its place in the menu) and <c>license</c> (the licence key
-/// that switches it on); publishing it creates its SQL schema (<see cref="ModelSchemaOnPublish"/>).
-/// <c>settings</c> are the groups the shell reads (<see cref="ModuleSettings"/>): <c>context</c> and <c>topbarLinks</c>.
-/// </summary>
+/// <summary>The switch of a module as a definition: <c>module/core/{module}.json</c>, key = the module key, payload <c>{ "enabled": true | false
+/// }</c>.</summary>
 public sealed class ModuleDefinitionKind : IDefinitionKind
 {
     private static readonly CatalogInputs Properties = CatalogInputs.Of("module");
@@ -22,12 +17,12 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     {
         if (JsonNode.Parse(payloadJson) is not JsonObject root) return [new("", "wrong-type", "Def_Err_Type", "A module definition is an object.")];
         var errors = new List<DefinitionFieldError>();
-        KindChecks.UnknownProperties(root, "", Properties, errors);
-        if (root["enabled"] is not JsonValue v || !v.TryGetValue<bool>(out _))
+        errors.ExpectOnly(root, Properties, "");
+        if (!IsYesNo(root["enabled"]))
             errors.Required("/enabled", "enabled is true (the module is on) or false (its definitions are hidden).");
         if (root["enabledFrom"] is { } from && !ModuleSwitch.IsSettingName(from))
             errors.WrongType("/enabledFrom", $"enabledFrom is the name of a feature switch of the installation ({ModuleSwitch.SettingPrefix}...).");
-        if (root["order"] is { } order && (order is not JsonValue o || !o.TryGetValue<int>(out var n) || n < 0))
+        if (root["order"] is { } order && (WholeNumber(order) is not { } n || n < 0))
             errors.WrongType("/order", "order is a whole number, 0 or more.");
         if (root["license"] is { } license && (Str(license) is not { Length: > 0 and <= 100 }))
             errors.WrongType("/license", "license is the licence key of the module (at most 100 characters).");
@@ -42,15 +37,10 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
 
     private static bool PlainName(string? name) => Plain.IsMatch(name ?? "");
 
-    /// <summary>
-    /// The settings groups the shell reads: <c>context</c> (addresses of the context drawer, its icon and texts), <c>topbarLinks</c> (links of the topbar),
-    /// <c>codeMatchers</c> (a code list a raw text is matched against), <c>documentTargets</c> (the page of each document type), <c>paletteActions</c>
-    /// (actions of the command palette) and the others below.
-    /// </summary>
     private static void CheckSettings(JsonNode settings, List<DefinitionFieldError> errors)
     {
         if (settings is not JsonObject groups) { errors.WrongType("/settings", "settings is an object of groups (context, topbarLinks)."); return; }
-        KindChecks.UnknownProperties(groups, "/settings", CatalogInputs.Of("module.settings"), errors);
+        errors.ExpectOnly(groups, CatalogInputs.Of("module.settings"), "/settings");
         if (groups[ModuleSettings.Context] is { } context) CheckContext(context, "/settings/context", errors);
         if (groups[ModuleSettings.LinkTargets] is { } targets) CheckLinkTargets(targets, "/settings/linkTargets", errors);
         if (groups[ModuleSettings.CodeMatchers] is { } matchers) CheckCodeMatchers(matchers, "/settings/codeMatchers", errors);
@@ -67,8 +57,6 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
 
     private static readonly System.Text.RegularExpressions.Regex Place = new(@"\{[A-Za-z0-9]+(:[^{}]*)?\}");
 
-    /// <summary>The engine texts a module changes: by the key of the text, <c>{ en, fa }</c>; one language alone, or none, keeps the shipped text. A place
-    /// ({0}, {max}) is one the shipped text has. A key the program does not know any more is left: it changes nothing.</summary>
     private static void CheckTexts(JsonNode texts, string at, List<DefinitionFieldError> errors)
     {
         if (texts is not JsonObject map) { errors.WrongType(at, "texts maps the key of an engine text to { en, fa }."); return; }
@@ -92,7 +80,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     private static void CheckContext(JsonNode context, string at, List<DefinitionFieldError> errors)
     {
         if (context is not JsonObject c) { errors.WrongType(at, "context is an object: contextUrl, articleUrl, indexUrl, icon, texts."); return; }
-        KindChecks.UnknownProperties(c, at, ContextProperties, errors);
+        errors.ExpectOnly(c, ContextProperties, at);
         foreach (var name in new[] { "contextUrl", "articleUrl", "indexUrl" })
             if (!IsAddress(c[name])) errors.Required($"{at}/{name}", $"{name} is a local address starting with a slash.");
         if (c["articleUrl"] is { } article && !(Str(article) ?? "").Contains("{code}", StringComparison.Ordinal))
@@ -101,7 +89,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
             if (c[iconName] is { } icon && !IsIcon(icon)) errors.WrongType($"{at}/{iconName}", "icon is a bootstrap icon name, bi-....");
         if (c["texts"] is not { } texts) return;
         if (texts is not JsonObject map) { errors.WrongType($"{at}/texts", "texts maps a text name to { fa, en }."); return; }
-        KindChecks.UnknownProperties(map, $"{at}/texts", ContextTexts, errors);
+        errors.ExpectOnly(map, ContextTexts, $"{at}/texts");
         foreach (var (name, value) in map) if (!IsInBoth(value)) errors.WrongType($"{at}/texts/{name}", "A text is { fa, en }, both filled.");
     }
 
@@ -137,7 +125,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
     private static void CheckCodeMatcher(JsonNode? matcher, string at, List<DefinitionFieldError> errors)
     {
         if (matcher is not JsonObject m) { errors.WrongType(at, "A matcher is { entity, code, name, aliases, active, steps }."); return; }
-        KindChecks.UnknownProperties(m, at, CatalogInputs.Of("module.codeMatcher"), errors);
+        errors.ExpectOnly(m, CatalogInputs.Of("module.codeMatcher"), at);
         foreach (var property in new[] { "entity", "code", "name" })
             if (!PlainName(Str(m[property]))) errors.Required($"{at}/{property}", $"{property} is a plain name.");
         foreach (var property in new[] { "aliases", "active" })
@@ -157,7 +145,7 @@ public sealed class ModuleDefinitionKind : IDefinitionKind
         }
         foreach (var (link, place) in errors.EachObject(list, at, "A link is { url, icon, title }."))
         {
-            KindChecks.UnknownProperties(link, place, CatalogInputs.Of("module.topbarLink"), errors);
+            errors.ExpectOnly(link, CatalogInputs.Of("module.topbarLink"), place);
             errors.ExpectLink(link, place);
         }
     }

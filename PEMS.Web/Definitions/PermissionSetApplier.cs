@@ -6,11 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// Writes the permission sets into the permission and role tables (after the record schema, before reference data; ADR-0017 point 2). Idempotent and additive
-/// only. in one pass over all sets, the default access rows before the roles: a row for a new role asks whether the role was there before, so a run that stops
-/// between them loses nothing, and a grant finds every role whichever set declares it.
-/// </summary>
+/// <summary>Writes the permission sets into the permission and role tables. Idempotent and additive only. in one pass over all sets, the default access rows
+/// before the roles.</summary>
 public static class PermissionSetApplier
 {
     private sealed record PermissionSet(string Key, JsonObject Root)
@@ -34,7 +31,7 @@ public static class PermissionSetApplier
         var matrix = await PermissionDefaults.ApplyAsync(db, sets.Select(s => s.Root).ToList(), ct);
         var roles = await PermissionSetRoles.ApplyAsync(db, sets.SelectMany(s => s.Of("roles")).ToList(), problems, ct);
         var permissions = await AddPermissionsAsync(db, sets, ct);
-        // the grants of the old permissions a converted module replaces go to their replacements first, so the default grants below do not switch on what an
+        // The grants of the old permissions a converted module replaces go to their replacements first, so the default grants below do not switch on what an
         // administrator switched off, and a custom role keeps its access
         var carried = 0;
         foreach (var set in sets) carried += await CarryAsync(db, set.Key, set.Module, set.Declared, set.Root["replaces"] as JsonArray, problems, ct);
@@ -68,8 +65,6 @@ public static class PermissionSetApplier
         return known.Count - before;
     }
 
-    /// <summary>The default grants. Any grant row of the role keeps, active or not: a grant an administrator switched off stays off, unless the set says
-    /// keepActive .</summary>
     private static async Task<(int Added, int Reactivated)> GrantAsync(PEMSDbContext db, IReadOnlyList<PermissionSet> sets,
         IReadOnlyDictionary<string, int> permissions, List<string> problems, CancellationToken ct)
     {
@@ -106,7 +101,6 @@ public static class PermissionSetApplier
         return (added, reactivated);
     }
 
-    /// <summary>Separation of duties: an active policy is added when none is active for the pair in either order; none is changed or switched off.</summary>
     private static async Task<int> SeparateAsync(PEMSDbContext db, IReadOnlyList<PermissionSet> sets, IReadOnlyDictionary<string, int> permissions,
         List<string> problems, CancellationToken ct)
     {
@@ -131,12 +125,9 @@ public static class PermissionSetApplier
         return added;
     }
 
-    /// <summary>
-    /// carries the grants of each replaced permission to the permissions that replace it, for every role that has a grant of it (custom roles and Admin too). A
-    /// role with an active grant of one of the old permissions gets the new one switched on; a role whose grants of them are all switched off gets it switched
-    /// off, so it stays off (the default grants keep any grant row). Only where the role has no grant row of the new permission yet: a grant an administrator
-    /// changed stays as it is. Returns how many grants were added.
-    /// </summary>
+    /// <summary>Carries the grants of each replaced permission to the permissions that replace it, for every role that has a grant of it (custom roles and
+    /// Admin too). A role with an active grant of one of the old permissions gets the new one switched on; a role whose grants of them are all switched off
+    /// gets it switched off, so it stays off (the default grants keep any grant row).</summary>
     public static async Task<int> CarryAsync(PEMSDbContext db, string setKey, string? module, IReadOnlySet<string> declared, JsonArray? replaces,
         List<string> problems, CancellationToken ct)
     {
@@ -173,7 +164,6 @@ public static class PermissionSetApplier
         return added;
     }
 
-    /// <summary>Names to ids, without case, as the database compares them; the first of a name written twice.</summary>
     private static async Task<IReadOnlyDictionary<string, int>> IdsAsync(IQueryable<KeyValuePair<string, int>> rows, CancellationToken ct)
         => (await rows.ToListAsync(ct)).OrderBy(r => r.Value).GroupBy(r => r.Key, StringComparer.OrdinalIgnoreCase)
             .ToDictionary(g => g.Key, g => g.First().Value, StringComparer.OrdinalIgnoreCase);

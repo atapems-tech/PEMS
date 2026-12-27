@@ -21,9 +21,6 @@ public sealed partial class StepsAction
         return id?.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    /// <summary>
-    /// This action is a step of another one: what it kept for its refusal is written after the rollback of that one, in a scope of its own.
-    /// </summary>
     private void KeepForCaller(Func<Task> step)
     {
         if (services.GetService(typeof(IServiceScopeFactory)) is not IServiceScopeFactory scopes) return;
@@ -44,7 +41,7 @@ public sealed partial class StepsAction
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)
     {
         var steps = invocation.Parameters?["steps"] as JsonArray ?? [];
-        var useTransaction = invocation.Parameters?["transaction"] is not JsonValue tv || !tv.TryGetValue<bool>(out var flag) || flag;
+        var useTransaction = !Off(invocation.Parameters?["transaction"]);
         var handlers = Handlers();
         var kept = new List<Func<Task>>();
 
@@ -95,7 +92,6 @@ public sealed partial class StepsAction
         return result;
     }
 
-    /// <summary>The values a step gets: the posted ones, and each of its <c>values</c> from its source (see the head of <see cref="StepsAction"/>).</summary>
     private async Task<Dictionary<string, string?>> ValuesOfAsync(JsonObject node, ActionInvocation invocation,
         Dictionary<string, string?> returned, CancellationToken ct)
     {

@@ -75,23 +75,23 @@ public sealed class StagedImportGroupsTests
     private const string TicketJson = """
         { "titleField": "name",
           "fields": [
-            { "name": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } },
-            { "name": "vendor", "type": "lookup", "target": "desk-vendor", "title": { "fa": "فروشنده", "en": "Vendor" } },
-            { "name": "discipline", "type": "lookup", "target": "desk-discipline", "title": { "fa": "دیسیپلین", "en": "Discipline" } },
-            { "name": "multi", "type": "bool", "title": { "fa": "چند", "en": "Multi" } },
-            { "name": "grade", "type": "number", "title": { "fa": "درجه", "en": "Grade" } },
-            { "name": "lastStatus", "type": "text", "maxLength": 20, "title": { "fa": "آخرین وضعیت", "en": "Last status" } },
-            { "name": "state", "type": "text", "maxLength": 20, "title": { "fa": "حالت", "en": "State" } } ] }
+            { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } },
+            { "slug": "vendor", "type": "lookup", "target": "desk.vendor", "title": { "fa": "فروشنده", "en": "Vendor" } },
+            { "slug": "discipline", "type": "lookup", "target": "desk.discipline", "title": { "fa": "دیسیپلین", "en": "Discipline" } },
+            { "slug": "multi", "type": "bool", "title": { "fa": "چند", "en": "Multi" } },
+            { "slug": "grade", "type": "number", "title": { "fa": "درجه", "en": "Grade" } },
+            { "slug": "last-status", "type": "text", "maxLength": 20, "title": { "fa": "آخرین وضعیت", "en": "Last status" } },
+            { "slug": "state", "type": "text", "maxLength": 20, "title": { "fa": "حالت", "en": "State" } } ] }
         """;
     private const string StepJson = """
         { "titleField": "category",
           "fields": [
-            { "name": "ticket", "type": "text", "maxLength": 10, "title": { "fa": "برگه", "en": "Ticket" } },
-            { "name": "rev", "type": "number", "title": { "fa": "نسخه", "en": "Rev" } },
-            { "name": "category", "type": "text", "maxLength": 10, "title": { "fa": "دسته", "en": "Category" } } ] }
+            { "slug": "ticket", "type": "text", "maxLength": 10, "title": { "fa": "برگه", "en": "Ticket" } },
+            { "slug": "rev", "type": "number", "title": { "fa": "نسخه", "en": "Rev" } },
+            { "slug": "category", "type": "text", "maxLength": 10, "title": { "fa": "دسته", "en": "Category" } } ] }
         """;
-    private static readonly RecordType Ticket = RecordTypeKind.Parse("desk-ticket", TicketJson);
-    private static readonly RecordType Step = RecordTypeKind.Parse("desk-step", StepJson);
+    private static readonly RecordType Ticket = ModelRecords.Parse("desk", "ticket", TicketJson);
+    private static readonly RecordType Step = ModelRecords.Parse("desk", "step", StepJson);
 
     private static JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();
 
@@ -149,10 +149,10 @@ public sealed class StagedImportGroupsTests
     {
         var p = P("""
             { "lenient": ["grade"],
-              "groups": { "steps": { "recordType": "desk-step", "link": "ticket" } },
+              "groups": { "steps": { "recordType": "desk.step", "link": "ticket" } },
               "derive": [
-                { "field": "lastStatus", "group": "steps", "from": "category", "pick": "last-filled", "order": "rev", "ifGroup": "steps" },
-                { "field": "state", "from": "lastStatus", "ifGroup": "steps", "blank": "Submitted", "else": "UnderReview", "cases": { "AP": "Closed", "CO": "Pending" } } ] }
+                { "field": "last-status", "group": "steps", "from": "category", "pick": "last-filled", "order": "rev", "ifGroup": "steps" },
+                { "field": "state", "from": "last-status", "ifGroup": "steps", "blank": "Submitted", "else": "UnderReview", "cases": { "AP": "Closed", "CO": "Pending" } } ] }
             """);
         IReadOnlyDictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> Blocks(params (string Rev, string Cat)[] b)
             => new Dictionary<string, IReadOnlyList<IReadOnlyDictionary<string, string>>> { ["steps"] = b.Select(x => (IReadOnlyDictionary<string, string>)new Dictionary<string, string> { ["rev"] = x.Rev, ["category"] = x.Cat }).ToList() };
@@ -167,7 +167,7 @@ public sealed class StagedImportGroupsTests
         var result = C.Classify(Ticket, p, rows, Data(new Dictionary<string, IReadOnlyList<C.LookupCandidate>>())).Rows;
 
         Assert.Equal(3, result[0].Groups!["steps"].Count);
-        Assert.Equal("CO", result[0].Values["lastStatus"]);        // the last block that has a category
+        Assert.Equal("CO", result[0].Values["last-status"]);        // the last block that has a category
         Assert.Equal("Pending", result[0].Values["state"]);
         Assert.Contains(result[0].Messages, m => m.Field == "grade" && m.Level == C.Levels.Warning);   // lenient: a warning, the row stays
         Assert.True(result[0].Include);

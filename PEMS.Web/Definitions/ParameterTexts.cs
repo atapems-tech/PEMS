@@ -5,13 +5,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the names of the choices or statuses of a field stand once, in its model or flow. Where a source or an action takes <c>texts</c> (a value to its text in fa
-/// and en), it may name the field: <c>"computed": [ { "name": "statusText", "expression": "row.state", "texts": "shop.order.state" } ]</c>. Before the run it
-/// becomes the map: the word a choice is kept as, or the slug and the stored word of a status, to its title, retired ones too, as rows may hold them.
-/// <c>shop.order.state.stored</c> gives the word the table keeps for a status instead of its title. A field without choices or statuses gives no map, so the
-/// value is shown as it is. An expression asks whether a value is one of them with <c>values.kind in choices['shop.order.kind']</c>.
-/// </summary>
+/// <summary>The names of the choices or statuses of a field stand once, in its model or flow. A field without choices or statuses gives no map, so the value is
+/// shown as it is.</summary>
 public sealed partial class ParameterSettings
 {
     [GeneratedRegex(@"""texts"":\s*""(?<field>[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*(?:\.stored)?)""", RegexOptions.CultureInvariant)]
@@ -42,11 +37,8 @@ public sealed partial class ParameterSettings
         return JsonNode.Parse(NamedChoices().Replace(text, m => Listed((texts(m.Groups["field"].Value) ?? []).Select(v => v.Key))))!;
     }
 
-    /// <summary>
-    /// the <paramref name="rules"/> of a model with <c>choices['shop.order.kind']</c> of its own fields replaced by their values, so a rule holds no list of
-    /// its own. A field without choices stays as it is written and fails the check of the expression; <paramref name="model"/> is left out where the model has
-    /// no key yet (the check of a draft). Pure.
-    /// </summary>
+    /// <summary>The <paramref name="rules"/> of a model with <c>choices['shop.order.kind']</c> of its own fields replaced by their values, so a rule holds no
+    /// list of its own. Pure.</summary>
     public static JsonNode? WithChoices(JsonNode? rules, IReadOnlyList<RecordField> fields, string? model = null)
         => rules is null ? null : JsonNode.Parse(NamedChoices().Replace(rules.ToJsonString(PemsJson.Options), m =>
         {
@@ -57,7 +49,6 @@ public sealed partial class ParameterSettings
 
     private static string Listed(IEnumerable<string> values) => $"[{string.Join(", ", values.Select(v => $"'{Word(v)}'"))}]";
 
-    /// <summary>A value inside the quotes of an expression that itself stands in JSON.</summary>
     private static string Word(string value) => JsonValue.Create(value.Replace("\\", "\\\\").Replace("'", "\\'")).ToJsonString(PemsJson.Options)[1..^1];
 
     private async Task<JsonObject?> TextsOfAsync(string[] named, CancellationToken ct)

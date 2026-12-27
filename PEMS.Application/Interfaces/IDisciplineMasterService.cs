@@ -26,11 +26,7 @@ public static class DisciplineErrorKeys
     public const string InUse = "Disc_Err_InUse";
 }
 
-/// <summary>
-/// Master-data مدیریت دیسیپلین روی همان Entity موجود (Discipline). دیسیپلین «زمینه‌ی حرفه‌ای» است، نه واحد سازمانی و نه نقش مجوز.
-/// حذف فیزیکی وجود ندارد (FK از Employee/Document/Team/...)؛ فقط غیرفعال/فعال‌سازی. Code و Name یکتا؛ Aliasها نباید با Code/Name/Alias دیسیپلین دیگر تداخل کنند
-/// (Import بدون ابهام).
-/// </summary>
+/// <summary>Master-data مدیریت دیسیپلین روی همان Entity موجود (Discipline).</summary>
 public interface IDisciplineMasterService
 {
     // REST API (the pages read and write through the generic entity layer): row version and a result that carries the stored record.

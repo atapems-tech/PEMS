@@ -1,4 +1,4 @@
-"""SCRUM-1479: names that only repeat each other are a list (the same cases as PEMS.Tests/Definitions/NameListsTests.cs)."""
+"""Names that only repeat each other are a list (the same cases as PEMS.Tests/Definitions/NameListsTests.cs)."""
 import unittest
 
 import adopted_columns as ac

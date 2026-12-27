@@ -294,20 +294,6 @@ public sealed class RecordRanksTests
         Assert.Contains(Check("[]"), e => e is { Pointer: "/fields/3/rank", Code: "wrong-type" });
     }
 
-    [Fact]
-    public void A_record_type_with_a_decimal_rank_field_is_unchanged()
-    {
-        // the rank property is read by the binding slice (A13); until then a record type's rank column validates and behaves as before
-        const string payload = """
-            { "titleField": "title",
-              "fields": [
-                { "name": "title", "type": "text", "maxLength": 200, "title": { "fa": "عنوان", "en": "Title" } },
-                { "name": "rank", "type": "decimal", "title": { "fa": "رتبه", "en": "Rank" } } ] }
-            """;
-
-        Assert.Empty(new RecordTypeKind().Validate(payload, new DefinitionLimits()));
-    }
-
     // ---- SCRUM-1294 (IB3b): the rank handlers
 
     private const string RankedTask = """

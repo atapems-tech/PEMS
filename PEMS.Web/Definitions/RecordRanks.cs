@@ -7,21 +7,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the rank of a model's rows, the generic form of a backlog's order (a move, a reorder and a regroup; the
-// lead-only gate). A decimal field declares
-//   { "slug": "rank", "type": "decimal",
-//     "rank": { "scope": ["work-space", "sprint"], "active": "is-active",
-//               "gate": { "exists": { "model": "example.space-member", "match": { "work-space": "work-space" }, "user": "employee", "where": { "role": "Lead" }
-//               } },
-//               "scopeTargets": { "sprint": { "where": { "state": { "not": "Closed" } }, "same": "work-space", "message": { "fa": "...", "en": "..." } } } } }
-// - scope: the fields whose values split the rows into separate lists (no scope: the whole model is one list). Only the active rows of a list are ranked
-// against each other.
-// - gate: A10's exists membership (with the optional where of the A10 hook), asked for the row's scope; the edit permission is always checked first, and
-// without a gate it alone decides.
-// - scopeTargets: a scope field whose value may be changed (set-scope) names what the target row must be: match "where" and have the same "same" value as the
-// ranked row. RecordRanks is the pure core (decisions over rows the caller loaded). The handlers rank.up, rank.down, rank.reorder and rank.set-scope below load
-// the rows, ask the gate (A10's exists through RecordRowAccess.ExistsCondition) and write; they are registered in EngineRegistrations.Components.cs. The field
-// property's parse is A13's.
+// The rank of a model's rows, the generic form of a backlog's order (a move, a reorder and a regroup; the lead-only gate).
 
 /// <summary>One row of a ranked list: its id, rank, whether it is active, and its scope key (<see cref="RecordRanks.ScopeOf(object?[])"/>).</summary>
 public sealed record RankedRow(int Id, decimal Rank, bool Active, string Scope);
@@ -57,10 +43,10 @@ public static class RecordRanks
     public const string InvalidScope = "invalid-scope";
     public const string NotAuthorized = "not-authorized";
 
-    /// <summary>The most ids one reorder may carry (ReorderAsync's limit).</summary>
+    /// <summary>The most ids one reorder may carry.</summary>
     public const int MaxReorder = 500;
 
-    /// <summary>The step that pulls equal slots apart in a reorder, so the order is strict (ReorderAsync's 0.001).</summary>
+    /// <summary>The step that pulls equal slots apart in a reorder, so the order is strict.</summary>
     public const decimal Bump = 0.001m;
 
     public const int MaxScopeFields = 4;
@@ -99,10 +85,7 @@ public static class RecordRanks
         return new RankSpec(scope, Str(o["active"]), o["gate"] is JsonObject g ? (JsonObject)g.DeepClone() : null, targets) { GateName = Str(o["gate"]) };
     }
 
-    /// <summary>
-    /// The definition check of a <c>rank</c> property at <paramref name="at"/> against the field names of its model. The gate's <c>exists</c> is checked by the
-    /// row access engine (A10) when it is bound; here it must be an object with <c>exists</c>.
-    /// </summary>
+    /// <summary>The definition check of a <c>rank</c> property at <paramref name="at"/> against the field names of its model.</summary>
     public static void Validate(JsonNode? node, IReadOnlyCollection<string> fields, string at, List<DefinitionFieldError> errors)
     {
         if (node is null) return;
@@ -160,11 +143,8 @@ public static class RecordRanks
 
     // ---------- the gate ----------
 
-    /// <summary>
-    /// Whether the user may rank in a row's scope: the edit permission first, then, when the field has a gate, the membership answer for it (A10's exists,
-    /// asked by the caller for the row's scope). <paramref name="member"/> is not asked without the edit permission or without a gate. The answer is the
-    /// <c>mayRank</c> of the operations below.
-    /// </summary>
+    /// <summary>Whether the user may rank in a row's scope: the edit permission first, then, when the field has a gate, the membership answer for it (A10's
+    /// exists, asked by the caller for the row's scope).</summary>
     public static bool Gate(bool canWrite, RankSpec spec, Func<JsonObject, bool> member)
         => canWrite && (spec.Gate is null || member(spec.Gate));
 
@@ -174,14 +154,12 @@ public static class RecordRanks
     /// key.</summary>
     public static string ScopeOf(params object?[] values) => string.Join('\u001f', values.Select(v => Text(v) ?? "\u0000"));
 
-    /// <summary>The scope key of a row given by field name.</summary>
     public static string ScopeOf(RankSpec spec, IReadOnlyDictionary<string, object?> row)
         => ScopeOf(spec.Scope.Select(f => row.TryGetValue(f, out var v) ? v : null).ToArray());
 
     // ---------- the operations ----------
 
-    /// <summary>Moves a row one place up in the active rows of its scope (ordered by rank, then id) and renumbers them 1..n. At the top, or for a row that is
-    /// inactive or gone, nothing changes.</summary>
+    /// <summary>Moves a row one place up in the active rows of its scope (ordered by rank, then id) and renumbers them 1..n.</summary>
     public static RankOutcome Up(bool mayRank, IReadOnlyList<RankedRow> rows, int id) => Step(mayRank, rows, id, up: true);
 
     /// <summary>Moves a row one place down; see <see cref="Up"/>.</summary>
@@ -200,11 +178,9 @@ public static class RecordRanks
             .Select(x => new RankWrite(x.Row.Id, x.Rank)).ToList());
     }
 
-    /// <summary>
-    /// Puts the given rows in the given order inside their own slots: the rows not given (an inactive one, one the page did not show) keep their place. Equal
-    /// slots are first pulled apart by <see cref="Bump"/>, so the order is strict. 1 to <see cref="MaxReorder"/> distinct ids, all active and of one scope
-    /// (<paramref name="scope"/> when the caller names it), else the list is stale.
-    /// </summary>
+    /// <summary>Puts the given rows in the given order inside their own slots: the rows not given (an inactive one, one the page did not show) keep their
+    /// place. Equal slots are first pulled apart by <see cref="Bump"/>, so the order is strict. 1 to <see cref="MaxReorder"/> distinct ids, all active and of
+    /// one scope (<paramref name="scope"/> when the caller names it), else the list is stale.</summary>
     public static RankOutcome Reorder(bool mayRank, IReadOnlyList<RankedRow> rows, IReadOnlyList<int> orderedIds, string? scope = null)
     {
         if (!mayRank) return Refused(NotAuthorized);
@@ -225,11 +201,9 @@ public static class RecordRanks
     public static decimal Place(IReadOnlyList<RankedRow> rows, string scope)
         => (rows.Where(r => r.Scope == scope).Select(r => (decimal?)r.Rank).Max() ?? 0m) + 1;
 
-    /// <summary>
-    /// Moves a row to another scope (set-scope; the bulk change uses it per row). In SetSprintAsync's order: the gate and an active row (else not authorized),
+    /// <summary>Moves a row to another scope (set-scope; the bulk change uses it per row). In this order: the gate and an active row (else not authorized),
     /// then the target (<paramref name="targetHolds"/>, from <see cref="TargetHolds"/>; else invalid scope, with the target's own message when it has one),
-    /// then the same scope is a no-op; otherwise the row goes last in the new scope (<see cref="Place"/>). The caller writes the new scope value with the rank.
-    /// </summary>
+    /// then the same scope is a no-op.</summary>
     public static RankOutcome MoveScope(bool mayRank, IReadOnlyList<RankedRow> rows, int id, string scope, bool targetHolds, RankTarget? target = null)
     {
         if (!mayRank || rows.FirstOrDefault(r => r.Id == id) is not { Active: true } row) return Refused(NotAuthorized);
@@ -238,10 +212,8 @@ public static class RecordRanks
         return new RankOutcome(null, [new RankWrite(id, Place(rows.Where(r => r.Id != id).ToList(), scope))]);
     }
 
-    /// <summary>
-    /// Whether a scope move may go to a target: true when the new value is empty (no target row, the backlog) or the field has no target rule; otherwise the
-    /// target row must exist, match the rule's where and have the same value of its "same" field as the ranked row.
-    /// </summary>
+    /// <summary>Whether a scope move may go to a target: true when the new value is empty (no target row, the backlog) or the field has no target
+    /// rule.</summary>
     public static bool TargetHolds(RankTarget? target, object? targetValue, IReadOnlyDictionary<string, object?>? targetRow,
         IReadOnlyDictionary<string, object?> rankedRow)
     {

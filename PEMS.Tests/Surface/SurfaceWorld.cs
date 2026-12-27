@@ -72,7 +72,7 @@ internal sealed class SurfaceWorld : IDisposable
         IDefinitionStore source = new PatchedStore(_files, d => (patch is null ? d : patch(d)) is { } p ? SwitchedOn(p) : null);
         Modules = new ModuleSwitch();
         var localizer = new ResourceManagerStringLocalizerFactory(Options.Create(new LocalizationOptions { ResourcesPath = "" }), NullLoggerFactory.Instance).Create(typeof(PEMS.Web.Resources.SharedResource));
-        Store = new DerivedModelStore(new DerivedDataSourceStore(new ModuleSwitchDefinitionStore(new RoutedDefinitionStore(ownership, new Dictionary<DefinitionOwner, IDefinitionStore> { [DefinitionOwner.Files] = source }), Modules)),
+        Store = new DerivedModelStore(new ModuleSwitchDefinitionStore(new RoutedDefinitionStore(ownership, new Dictionary<DefinitionOwner, IDefinitionStore> { [DefinitionOwner.Files] = source }), Modules),
             ModelTexts.FromLocalizer(localizer), new DerivedModelStore.OfferCache());
 
         Db = PemsDbContextFactory.CreateInMemory("surface-" + Guid.NewGuid());

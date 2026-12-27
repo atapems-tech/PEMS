@@ -10,7 +10,6 @@ public sealed partial class RecordSets
     public static bool IsColumn(string? name) => name is { Length: > 0 and <= 64 } && char.IsAsciiLetter(name[0])
         && name.All(c => char.IsAsciiLetterOrDigit(c) || c == '-');
 
-    /// <summary>Checks a <c>sets</c> object; the names of the sets it declares.</summary>
     public static IReadOnlyList<string> Check(JsonNode? node, string at, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject { Count: > 0 and <= MaxSets } sets)
@@ -61,8 +60,6 @@ public sealed partial class RecordSets
             : throw new InvalidOperationException($"These names of a row set read each other in a circle: {string.Join(", ", circle)}.");
     }
 
-    /// <summary>The names the expressions read directly under a root; a text that is no expression reads nothing (the check of the expression says
-    /// so).</summary>
     private static HashSet<string> Named(IEnumerable<string> expressions, string root, out bool whole)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
@@ -76,7 +73,6 @@ public sealed partial class RecordSets
         return names;
     }
 
-    /// <summary>The sets a set reads: from, by, join, and sets.name in its expressions.</summary>
     private static IEnumerable<string> SetsOf(JsonNode? node)
     {
         if (node is not JsonObject set) return [];
@@ -87,7 +83,6 @@ public sealed partial class RecordSets
         return read;
     }
 
-    /// <summary>Every expression of a set.</summary>
     private static IEnumerable<string> Expressions(JsonObject set)
     {
         var nodes = (set["join"] as JsonObject ?? []).SelectMany(j => OnTexts(j.Value))
@@ -98,7 +93,6 @@ public sealed partial class RecordSets
         return nodes.Concat(measures.SelectMany(m => m.Value is JsonObject measure ? TextsOf(measure["expr"]).Concat(TextsOf(measure["when"])) : []));
     }
 
-    /// <summary>The expressions of a where: its values <c>expr:...</c>.</summary>
     private static IEnumerable<string> WorkedTexts(JsonNode? where)
         => Texts(where).Where(t => t.StartsWith(Worked, StringComparison.Ordinal)).Select(t => t[Worked.Length..]);
 
@@ -109,16 +103,13 @@ public sealed partial class RecordSets
     private static IEnumerable<string> CodeTexts(JsonNode? list)
         => (list as JsonArray ?? []).OfType<JsonObject>().SelectMany(e => TextsOf(e["list"]).Concat(TextsOf(e["when"])));
 
-    /// <summary>The joins of a set, each after the aliases its <c>on</c> reads.</summary>
     private static List<string> JoinOrder(JsonObject joins, out IReadOnlyList<string> circle)
         => InOrder(joins.Select(j => j.Key),
             alias => OnTexts(joins[alias]).SelectMany(e => ExpressionCompiler.TryCompile(e, out var compiled, out _) ? compiled!.Roots : []), out circle);
 
-    /// <summary>What the columns of a step read of the row: the texts of their expressions, or the column names themselves (digest).</summary>
     private static IEnumerable<string> ColumnsOf(string step, JsonNode? value)
         => step == "digest" ? EntityJson.Names(value) : Named(step == "codes" ? CodeTexts(value) : TextsOf(value), "row", out _);
 
-    /// <summary>The columns of a step (add, codes, digest), each after the columns of the same step it reads.</summary>
     private static List<string> ColumnOrder(JsonObject set, string step) => set[step] is JsonObject columns
         ? InOrder(columns.Select(c => c.Key), c => ColumnsOf(step, columns[c])) : [];
 
@@ -196,9 +187,6 @@ public sealed partial class RecordSets
             errors.InvalidName(s + "/number", "number is the column that takes the running number of the row.");
     }
 
-    /// <summary>
-    /// Checks the joins of a set. The answer is the roots the expressions of its later steps may read: the base ones and the name of each join.
-    /// </summary>
     private static List<string> CheckJoins(JsonNode? node, string at, IReadOnlyList<string> known, List<DefinitionFieldError> errors)
     {
         var roots = BaseRoots.ToList();
@@ -298,7 +286,6 @@ public sealed partial class RecordSets
     private static bool IsEntityWhere(JsonNode node)
         => node is JsonObject where && where.All(w => RecordSql.IsProperty(w.Key) && WhereSql.IsValue(w.Value));
 
-    /// <summary>The columns a join matches on; an expression alone is the column <c>id</c>.</summary>
     private static JsonObject? OnOf(JsonNode? on) => on is JsonObject columns ? columns : Str(on) is { } id ? new JsonObject { ["id"] = id } : null;
 
     private static bool IsRows(JsonNode node)

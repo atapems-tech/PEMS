@@ -7,11 +7,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// a model whose rows follow the rows of another one: every active row of it that no row of the model points to yet gets one at the start of the application.
-//   "follows": { "field": "supplier", "values": { "name": "{name}", "code": "{supplier-code}", "kind": "Supplier" } }
-// (sectioned: storage.follows). field is the lookup of the model to the followed one; values are the other fields of the new row: a text with {field} parts of
-// the followed row, or a plain value. It only adds: a row of the model that exists is never changed, and one that was switched off is not made again. The write
-// is the model's own create (its rules, numbering and audit).
+// A model whose rows follow the rows of another one: every active row of it that no row of the model points to yet gets one at the start of the application. It
+// only adds: a row of the model that exists is never changed, and one that was switched off is not made again.
 
 /// <summary>The follows input of a model: the lookup field that names the followed row, and the values of a new row.</summary>
 public sealed record RecordFollow(string Field, IReadOnlyDictionary<string, JsonNode?> Values);
@@ -57,7 +54,7 @@ public static class RecordFollows
     /// <summary>The active rows of <paramref name="source"/> that no row of the model follows yet.</summary>
     internal static string MissingSql(RecordType type, RecordFollow follow, RecordType source, IReadOnlyList<string> fields)
     {
-        var id = RecordSql.Sys(source, "id");
+        var id = RecordSql.Column(source, "id");
         var active = RecordFields.Of(source, "is-active") is null ? "1 = 1" : RecordSql.Column(source, "is-active") + " = 1";
         var rows = $"SELECT {id} AS [id]{string.Concat(fields.Select((f, i) => $", {RecordSql.Column(source, f)} AS [v{i}]"))} FROM "
             + $"{RecordSql.Quoted(source.Key)} WHERE {active}";
@@ -65,7 +62,7 @@ public static class RecordFollows
             + $"m.{RecordSql.Column(type, follow.Field)} = s.[id]) ORDER BY s.[id];";
     }
 
-    /// <summary>The start of the application: every model with follows gets its missing rows. Returns the problems, one per model.</summary>
+    /// <summary>The start of the application: every model with follows gets its missing rows.</summary>
     public static async Task<IReadOnlyList<string>> ApplyAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var problems = new List<string>();

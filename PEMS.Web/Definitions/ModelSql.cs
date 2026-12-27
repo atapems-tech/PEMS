@@ -5,7 +5,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The SQL of the model tables (SQL Server). Every name is a valid slug in brackets; anything else is refused.</summary>
+/// <summary>The SQL of the model tables (SQL Server).</summary>
 public static class ModelSql
 {
     /// <summary>The system columns of every model table, by slug, with their declaration (the names a model may not use for a field,
@@ -16,14 +16,12 @@ public static class ModelSql
             ("updated-at", "datetime2"), ("updated-by", "nvarchar(256)"), ("row-version", "timestamp"),
     ];
 
-    /// <summary>A slug as a bracketed SQL name.</summary>
     public static string Name(string slug) => Slug.IsValid(slug) ? "[" + slug + "]" : throw new ArgumentException($"'{slug}' is not a slug.", nameof(slug));
 
     /// <summary>The name of the column a field gets in a table the model adopts: <c>x-</c> and its slug, so it is never one of the old columns (names there
     /// differ by more than case).</summary>
     public static string OwnColumn(string slug) => "x-" + Slugged(slug);
 
-    /// <summary>The table of a model: <c>[module].[model]</c>.</summary>
     public static string Table(string module, string model) => Name(module) + "." + Name(model);
 
     /// <summary>What an administrator does when the login of the application may not create schemas (docs/deployment/CODE_FIRST_DATABASE.md, "Rights of the
@@ -54,7 +52,7 @@ public static class ModelSql
     /// <summary>The system column <c>record-key</c> on a table made before it (a moved record table has it from RecordKey).</summary>
     public static string AddRecordKey(ModelTable t) => $"ALTER TABLE {Table(t.Module, t.Slug)} ADD [record-key] nvarchar(100) NULL;";
 
-    /// <summary>A shipped row is found again by its stable key, unique where it is set (as a record type's <c>UX_..._RecordKey</c>).</summary>
+    /// <summary>A shipped row is found again by its stable key, unique where it is set.</summary>
     public const string RecordKeyIndex = "ux-record-key";
 
     public static string CreateRecordKeyIndex(ModelTable t)
@@ -66,10 +64,7 @@ public static class ModelSql
 
     public static string WidenColumn(ModelTable t, ModelField f) => $"ALTER TABLE {t.Table} ALTER COLUMN [{t.ColumnOf(Slugged(f.Slug))}] {f.SqlType} NULL;";
 
-    /// <summary>
-    /// the extended property that says which field type a column holds, set on the columns of changed fields only. Two types may share one SQL type (a text of
-    /// 100 and a choice), and by it a change that was done is not done again, on any database, whatever the definition of the day says it came from.
-    /// </summary>
+    /// <summary>The extended property that says which field type a column holds, set on the columns of changed fields only.</summary>
     public const string TypeMark = "pems-type";
 
     /// <summary>Writes <see cref="TypeMark"/> on a column that has none; <paramref name="table"/> is <c>[schema].[table]</c>.</summary>
@@ -81,7 +76,6 @@ public static class ModelSql
             + $"{ModelAdoptions.Literal(column)};";
     }
 
-    /// <summary>The marks of the columns of the table @p0.</summary>
     public const string TypeMarks = "SELECT c.name, CONVERT(nvarchar(40), p.value) FROM sys.extended_properties p INNER JOIN sys.columns c ON c.object_id = "
         + "p.major_id AND c.column_id = p.minor_id "
         + "WHERE p.class = 1 AND p.name = N'" + TypeMark + "' AND p.major_id = OBJECT_ID(@p0, N'U');";
@@ -121,7 +115,6 @@ public static class ModelSql
     public static string NoAlterRight(string table)
         => EngineBoth("model.databaseLoginMayNotAlter", table);
 
-    /// <summary>The indexes of the table @p0 and the columns each covers.</summary>
     public const string IndexColumns = "SELECT i.name, c.name FROM sys.indexes i INNER JOIN sys.index_columns k ON k.object_id = i.object_id AND k.index_id = "
         + "i.index_id "
         + "INNER JOIN sys.columns c ON c.object_id = k.object_id AND c.column_id = k.column_id "

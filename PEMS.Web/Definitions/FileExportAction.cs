@@ -12,20 +12,8 @@ using QuestPDF.Infrastructure;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <c>file.export</c>: the rows of a grid data source definition as a CSV, Excel or PDF file. Parameters: <c>dataSource</c> (key of a grid data source),
-/// <c>format</c> (csv, xlsx or pdf), <c>fileName</c> (without extension), <c>title</c> (pdf: the heading, a text in both languages), <c>landscape</c> (pdf,
-/// default true), <c>columns</c> (<c>{ "field": "name", "header": {fa, en} }</c>), <c>maxRows</c> (at most 50000; left out: every row of a csv or xlsx, which
-/// is written page by page, and 5000 of a pdf). The data source is read with the rights of the user (its permission, the provider's roles, row-level rules);
-/// the posted values (search, sort, filters, as in a list) narrow the rows. A cell that would be read as a formula is written as text.
-/// a column may name a date <c>format</c> (for example <c>yyyy-MM-dd HH:mm:ss</c>, always Gregorian with Latin digits, in both languages) for a date value;
-/// <c>get</c> (true or false, default false) lets a link download the file with <c>GET /a/{key}?f.x=...</c> (a read only export; the permission and the gate
-/// are the same as on POST). <c>dateSeparator</c> (<c>-</c> default, or <c>_</c>) is the character between the file name and its date; <c>dateFormat</c> is how
-/// the date is written, with the time when it is wanted (<c>yyyyMMdd_HHmm</c>). <c>fileNameFrom</c> (<c>{ "dataSource": "key", "field": "name", "suffix": "-x"
-/// }</c>) names the file after the record it is about: the first row of that grid source, read with the same posted values and the rights of the user, gives
-/// <c>{field}{suffix}.{format}</c> (no date; a character a file name cannot hold becomes <c>_</c>). When that read returns no row the export is refused (a GET
-/// answers not found), so a record the user may not read gives no file at all.
-/// </summary>
+/// <summary><c>file.export</c>: the rows of a grid data source definition as a CSV, Excel or PDF file. When that read returns no row the export is refused (a
+/// GET answers not found), so a record the user may not read gives no file at all.</summary>
 public sealed partial class FileExportAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IAccessGate<ActionInvocation>
 {
     /// <summary>The run reads its data source through the data source executor, so its gate is the executor's decision on that source (forbidden:
@@ -103,9 +91,6 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?(Z|[+-]\d{2}:\d{2})?)?$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    /// <summary>The text of one exported cell in the language of the request. A date (no time, or midnight) is <c>yyyy-MM-dd</c>, and in Persian the Jalali
-    /// <c>yyyy/MM/dd</c> as the grid shows it; a date with a time is <c>yyyy-MM-dd HH:mm</c> as the grid's date-time column; the clock time is kept as written
-    /// (no time-zone shift). Any other value is its text.</summary>
     public static string CellText(JsonNode? value, CultureInfo culture, string? format = null) => value switch
     {
         null => "",
@@ -115,11 +100,10 @@ public sealed partial class FileExportAction(IServiceScopeFactory scopes) : Defi
     };
 
     /// <summary>An ISO date or date-time in a column's own <paramref name="format"/>, Gregorian with Latin digits in both languages (the request culture of the
-    /// site keeps the Gregorian calendar for Persian too, so this is the text the old exports wrote); null when <paramref name="text"/> is not one.</summary>
+    /// site keeps the Gregorian calendar for Persian too, so this is the text the old exports wrote).</summary>
     public static string? FormattedDate(string text, string format)
         => AsWritten(text)?.ToString(format, CultureInfo.InvariantCulture);
 
-    /// <summary>The date and time an ISO text writes, without its zone; null when it is not one.</summary>
     private static DateTime? AsWritten(string text)
         => IsoDate.IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed)
             ? parsed.DateTime : null;

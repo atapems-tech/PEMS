@@ -11,10 +11,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The checks of a flow against the models it names.</summary>
 public static partial class SlugWorkflowShape
 {
-    /// <summary>
-    /// the start problem of each responsibility owner whose key is not a responsibility (<paramref name="known"/>: the keys of the WorkflowActorResponsibility
-    /// rows).
-    /// </summary>
+    /// <summary>The start problem of each responsibility owner whose key is not a responsibility (<paramref name="known"/>: the keys of the
+    /// WorkflowActorResponsibility rows).</summary>
     public static IReadOnlyList<DefinitionFieldError> UnknownResponsibilities(JsonObject root, IReadOnlySet<string> known)
     {
         var errors = new List<DefinitionFieldError>();
@@ -26,17 +24,15 @@ public static partial class SlugWorkflowShape
         return errors;
     }
 
-    /// <summary>The effects of one kind in the transitions, with their pointers.</summary>
     private static IEnumerable<(JsonObject Effect, string At)> OfKind(JsonObject root, string kind)
         => (root["transitions"] as JsonArray ?? [])
             .SelectMany((t, ti) => ((t as JsonObject)?["effects"] as JsonArray ?? [])
             .Select((e, i) => (Effect: e as JsonObject, At: $"/transitions/{ti}/effects/{i}")))
             .Where(e => Str(e.Effect?["kind"]) == kind).Select(e => (e.Effect!, e.At));
 
-    /// <summary>
-    /// clone-record against the models: <c>link</c> is a lookup of this model to itself, <c>set</c> names its fields (never the status), and each child's
-    /// <c>parent</c> is a lookup of that model to this one (<paramref name="models"/>: the models by key; a child model not in it does not exist).
-    /// </summary>
+    /// <summary>Clone-record against the models: <c>link</c> is a lookup of this model to itself, <c>set</c> names its fields (never the status), and each
+    /// child's <c>parent</c> is a lookup of that model to this one (<paramref name="models"/>: the models by key; a child model not in it does not
+    /// exist).</summary>
     public static IReadOnlyList<DefinitionFieldError> CloneAgainstModels(JsonObject root, RecordType model, IReadOnlyDictionary<string, RecordType> models)
     {
         var errors = new List<DefinitionFieldError>();
@@ -62,10 +58,7 @@ public static partial class SlugWorkflowShape
         return errors;
     }
 
-    /// <summary>
-    /// update-records against the models (<paramref name="models"/>, as they will be published): the model exists, <c>set</c> and <c>match</c> name its fields
-    /// and never its status (a status changes through its own flow's transition), and <c>match</c> names fields of <paramref name="source"/>.
-    /// </summary>
+    /// <summary>Update-records against the models (<paramref name="models"/>, as they will be published).</summary>
     public static IReadOnlyList<DefinitionFieldError> UpdateRecordsAgainstModels(JsonObject root, RecordType source,
         IReadOnlyDictionary<string, RecordType> models)
     {
@@ -89,10 +82,8 @@ public static partial class SlugWorkflowShape
         return errors;
     }
 
-    /// <summary>
-    /// set-field against the model of the flow: <c>field</c> is a field of it that an effect may write (not its status, not a rollup) and a fixed <c>value</c>
-    /// fits it. A step with such an effect is refused when it runs, so it is told before the flow is published.
-    /// </summary>
+    /// <summary>Set-field against the model of the flow: <c>field</c> is a field of it that an effect may write (not its status, not a rollup) and a fixed
+    /// <c>value</c> fits it. A step with such an effect is refused when it runs, so it is told before the flow is published.</summary>
     public static IReadOnlyList<DefinitionFieldError> SetFieldsAgainstModel(JsonObject root, RecordType model)
     {
         var errors = new List<DefinitionFieldError>();
@@ -111,18 +102,12 @@ public static partial class SlugWorkflowShape
         return errors;
     }
 
-    /// <summary>Whether a set-field value can be stored in <paramref name="field"/>; no value (it clears the field), a posted value and the actor's employee
-    /// are known only when the step runs.</summary>
     private static bool Fits(RecordField field, string? value)
         => value is null || value.StartsWith(ModelFlows.PostedPrefix, StringComparison.Ordinal)
             || (value == ModelFlows.ActorEmployee && field.Type is "number" or "lookup")
             || RecordValues.Convert(field, ModelFlows.SetText(field, value), "user") is not EntityJson.NotConvertible;
 
-    /// <summary>
-    /// create-record against the models (<paramref name="models"/>, as they will be published): the model (and the one <c>each</c> reads) exists, and
-    /// <c>field</c> is a lookup of it that does not point to another model than <paramref name="source"/>, because the new record keeps the id of this one
-    /// there.
-    /// </summary>
+    /// <summary>Create-record against the models (<paramref name="models"/>, as they will be published).</summary>
     public static IReadOnlyList<DefinitionFieldError> CreateRecordsAgainstModels(JsonObject root, RecordType source,
         IReadOnlyDictionary<string, RecordType> models)
     {
@@ -146,12 +131,11 @@ public static partial class SlugWorkflowShape
     /// <summary>True when the rows of <paramref name="type"/> are rows of <paramref name="other"/> too: its table stands on the table of the other under the
     /// same id, so a lookup to the other may keep it.</summary>
     private static bool StandsOn(RecordType type, RecordType? other)
-        => type.Adopt?.Store?.Base is { } under && other?.Adopt?.Store is { } table && (under.Schema, under.Name, under.Key) == (table.Schema, table.Name, table.Key);
+        => type.Adopt?.Store?.Base is { } under && other?.Adopt?.Store is { } table
+            && (under.Schema, under.Name, under.Key) == (table.Schema, table.Name, table.Key);
 
-    /// <summary>
-    /// the <c>values</c> of each create-record effect name fields of its target model (<paramref name="targets"/>: the models by key, as they will be
-    /// published; a target not in it is not checked here).
-    /// </summary>
+    /// <summary>The <c>values</c> of each create-record effect name fields of its target model (<paramref name="targets"/>: the models by key, as they will be
+    /// published; a target not in it is not checked here).</summary>
     public static IReadOnlyList<DefinitionFieldError> ValuesAgainstTargets(JsonObject root, IReadOnlyDictionary<string, RecordType> targets)
     {
         var errors = new List<DefinitionFieldError>();
@@ -162,11 +146,8 @@ public static partial class SlugWorkflowShape
         return errors;
     }
 
-    /// <summary>
-    /// the checks of a model flow against its model, which <see cref="Validate"/> cannot make without it (run by <see cref="ModelFlowKeyedCheck"/>): a
-    /// record-field owner names a <c>user</c> field of the model; B5: each transition's <c>guards</c> are record rules of the model
-    /// (<see cref="RecordRules.Validate"/>, its pointers rebased from <c>/rules</c> to <c>/transitions/t/guards</c>, code and message unchanged).
-    /// </summary>
+    /// <summary>The checks of a model flow against its model, which <see cref="Validate"/> cannot make without it (run by <see cref="ModelFlowKeyedCheck"/>): a
+    /// record-field owner names a <c>user</c> field of the model; B5.</summary>
     public static IReadOnlyList<DefinitionFieldError> AgainstModel(JsonObject root, RecordType model)
     {
         var errors = new List<DefinitionFieldError>();
@@ -202,10 +183,8 @@ public static partial class SlugWorkflowShape
     public static string Rebased(string pointer, int t)
         => pointer.StartsWith("/rules", StringComparison.Ordinal) ? $"/transitions/{t}/guards" + pointer["/rules".Length..] : pointer;
 
-    /// <summary>
-    /// the start check of each transition's guards, <see cref="RecordRules.Problems"/> over the model with the guards as its rules (a count, settings or lookup
-    /// naming a model or a field that does not exist), each prefixed with the transition's slug.
-    /// </summary>
+    /// <summary>The start check of each transition's guards, <see cref="RecordRules.Problems"/> over the model with the guards as its rules (a count, settings
+    /// or lookup naming a model or a field that does not exist), each prefixed with the transition's slug.</summary>
     public static IEnumerable<(int Transition, string Problem)> GuardProblems(ModelFlow flow, RecordType model, IReadOnlyDictionary<string, RecordType> types)
     {
         for (var t = 0; t < flow.Transitions.Count; t++)
@@ -224,11 +203,7 @@ public static partial class SlugWorkflowShape
     };
 }
 
-/// <summary>
-/// the keyed check of a model flow (kind workflow, key <c>m.x</c>): <see cref="SlugWorkflowShape.AgainstModel"/> over the model as it will be published (its
-/// open draft, else its published version, as <c>ScreenFieldsCheck</c> reads it). The old workflow document and a flow whose model does not exist yet are left
-/// to the other checks.
-/// </summary>
+/// <summary>The keyed check of a model flow (kind workflow, key <c>m.x</c>).</summary>
 public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider services) : IDefinitionKeyedCheck
 {
     public string Kind => SlugKinds.Workflow;
@@ -239,7 +214,7 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         try { root = JsonNode.Parse(payloadJson) as JsonObject; } catch (JsonException) { return []; }
         if (root is null || !SlugWorkflowShape.IsSlugShape(root) || !RecordSql.IsModelKey(key, out _, out _)) return [];
         var app = string.IsNullOrWhiteSpace(appKey) ? "core" : appKey.Trim();
-        // a flow beside a record is checked against that record's type, and the flow of a record type against the type that names it
+        // a flow beside a record is checked against that record's type, and the flow of a model against the type that names it
         var registry = services.GetRequiredService<RecordTypeRegistry>();
         if ((await ModelAsync(app, Str(root["of"]) ?? key, ct) ?? await FlowPlace.TypeAsync(registry, key, payloadJson, ct)) is not { } model) return [];
         var errors = SlugWorkflowShape.AgainstModel(root, model).ToList();
@@ -247,18 +222,7 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
         if (root["of"] is null && ModelFlow.StatusField(model) is null)
             errors.Add(new("/statuses", "no-status-field", "Def_Err_UnknownField",
                 $"The model {model.Key} has no field of the type status to keep the status in."));
-        // the values of create-record name fields of the target
-        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
-        var effects = SlugWorkflowShape.EffectsOf(root).ToList();
-        foreach (var target in effects.Where(e => Str(e["kind"]) is "create-record" or "update-records")
-                     // the children of a clone
-                     .Concat(effects.SelectMany(e => (e["children"] as JsonArray ?? []).Append(e["each"]).OfType<JsonObject>())).Select(e => Str(e["model"]))
-                     .OfType<string>().Distinct(StringComparer.Ordinal))
-            if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
-        // the models the new records are linked to
-        foreach (var linked in effects.Where(e => Str(e["kind"]) == "create-record")
-                     .Select(e => targets.GetValueOrDefault(Str(e["model"]) ?? "")?.Field(Str(e["field"]) ?? "")?.Target).OfType<string>().Distinct().ToList())
-            if (!targets.ContainsKey(linked) && await ModelAsync(app, linked, ct) is { } type) targets[linked] = type;
+        var targets = await TargetsAsync(app, root, model, ct);
         IEnumerable<DefinitionFieldError> Effects(JsonObject of) =>
         [
             .. SlugWorkflowShape.SetFieldsAgainstModel(of, model), .. SlugWorkflowShape.CreateRecordsAgainstModels(of, model, targets),
@@ -277,21 +241,39 @@ public sealed class ModelFlowKeyedCheck(PEMSDbContext db, IServiceProvider servi
                 .ToListAsync(ct);
             errors.AddRange(SlugWorkflowShape.UnknownResponsibilities(root, known.ToHashSet(StringComparer.Ordinal)));
         }
-        // the guards' start check, over the models and record types they name (a model as it will be published, a record type as published)
         if (ModelFlow.Parse(key, payloadJson) is { } flow && flow.Transitions.Any(t => t.Guards.Count > 0))
-        {
-            var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [model.Key] = model };
-            var named = flow.Transitions.SelectMany(t => t.Guards)
-                .SelectMany(g => g.Counts.Select(c => c.RecordType).Append(g.Settings ?? "")
-                .Concat(g.Lookups.Values.Select(f => model.Field(f)?.Target ?? "")));
-            foreach (var other in named.Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).Where(n => !types.ContainsKey(n)))
-                if (((RecordSql.IsModelKey(other, out _, out _) ? await ModelAsync(app, other, ct) : null)
-                    ?? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(other, ct)) is { } found)
-                    types[other] = found;
-            foreach (var (index, problem) in SlugWorkflowShape.GuardProblems(flow, model, types))
+            foreach (var (index, problem) in SlugWorkflowShape.GuardProblems(flow, model, await GuardTypesAsync(app, flow, model, ct)))
                 errors.Add(new($"/transitions/{index}/guards", "start-problem", "Def_Err_UnknownField", problem));
-        }
         return errors;
+    }
+
+    private async Task<Dictionary<string, RecordType>> TargetsAsync(string app, JsonObject root, RecordType model, CancellationToken ct)
+    {
+        var targets = new Dictionary<string, RecordType>(StringComparer.Ordinal);
+        var effects = SlugWorkflowShape.EffectsOf(root).ToList();
+        foreach (var target in effects.Where(e => Str(e["kind"]) is "create-record" or "update-records")
+                     // the children of a clone
+                     .Concat(effects.SelectMany(e => (e["children"] as JsonArray ?? []).Append(e["each"]).OfType<JsonObject>())).Select(e => Str(e["model"]))
+                     .OfType<string>().Distinct(StringComparer.Ordinal))
+            if ((target == model.Key ? model : await ModelAsync(app, target, ct)) is { } found) targets[target] = found;
+        // the models the new records are linked to
+        foreach (var linked in effects.Where(e => Str(e["kind"]) == "create-record")
+                     .Select(e => targets.GetValueOrDefault(Str(e["model"]) ?? "")?.Field(Str(e["field"]) ?? "")?.Target).OfType<string>().Distinct().ToList())
+            if (!targets.ContainsKey(linked) && await ModelAsync(app, linked, ct) is { } type) targets[linked] = type;
+        return targets;
+    }
+
+    private async Task<Dictionary<string, RecordType>> GuardTypesAsync(string app, ModelFlow flow, RecordType model, CancellationToken ct)
+    {
+        var types = new Dictionary<string, RecordType>(StringComparer.Ordinal) { [model.Key] = model };
+        var named = flow.Transitions.SelectMany(t => t.Guards)
+            .SelectMany(g => g.Counts.Select(c => c.RecordType).Append(g.Settings ?? "")
+            .Concat(g.Lookups.Values.Select(f => model.Field(f)?.Target ?? "")));
+        foreach (var other in named.Where(n => n.Length > 0).Distinct(StringComparer.Ordinal).Where(n => !types.ContainsKey(n)))
+            if (((RecordSql.IsModelKey(other, out _, out _) ? await ModelAsync(app, other, ct) : null)
+                ?? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(other, ct)) is { } found)
+                types[other] = found;
+        return types;
     }
 
     /// <summary>The model <paramref name="key"/> (<c>m.x</c>) as it will be published: its open draft, else its published version; null when there is

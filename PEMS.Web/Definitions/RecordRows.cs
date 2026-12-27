@@ -6,11 +6,8 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// <see cref="IRecordRows"/> over the record engine: the where grammar and the SQL of a record grid, without the access of a user (the caller is trusted, as
-/// the direct table read it replaces was), and the write steps of the model for a change. Works in the scope of the caller (the same database context). Names
-/// no model: the record type comes from the caller.
-/// </summary>
+/// <summary><see cref="IRecordRows"/> over the record engine: the where grammar and the SQL of a record grid, without the access of a user (the caller is
+/// trusted, as the direct table read it replaces was), and the write steps of the model for a change.</summary>
 public sealed class RecordRows(IServiceProvider services) : IRecordRows
 {
     private const int MaxRows = 5000;
@@ -43,7 +40,7 @@ public sealed class RecordRows(IServiceProvider services) : IRecordRows
             throw new InvalidOperationException($"'{unknown}' is not a field of {type.Key}.");
         var (from, parameters) = await FromAsync(type, where, ct, search);
         var order = string.Join(", ", RecordGridProvider.WithId(sort is null ? []
-            : [RecordSql.Column(type, sort.TrimStart('-')) + (sort.StartsWith('-') ? " DESC" : " ASC")], RecordSql.Sys(type, "id")));
+            : [RecordSql.Column(type, sort.TrimStart('-')) + (sort.StartsWith('-') ? " DESC" : " ASC")], RecordSql.Column(type, "id")));
         var sql = $"SELECT TOP ({Math.Clamp(take, 1, MaxRows).ToString(CultureInfo.InvariantCulture)}) "
             + $"{string.Join(", ", names.Select(n => RecordSql.Column(type, n)))}{from} ORDER BY {order};";
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(), sql, parameters, names, ct);

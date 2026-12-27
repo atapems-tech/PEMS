@@ -6,22 +6,6 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a flow whose statuses and transitions are rows (a workflow per scope).
-//   "rows": { "scope": "work-space", the record's field that names the scope; empty = the flow's fixed statuses and transitions
-//             "statuses":    { "model": "m.status", "match": { "work-space": "work-space" }, "title": "name", "active": "is-active", "order": "sort-order",
-//                              "initial": { "category": "ToDo" }, "final": { "category": "Done" } },
-//             "transitions": { "model": "m.transition", "match": { "work-space": "work-space" }, "from": "from-status", "to": "to-status" },
-//             "field": "work-item-status",                            the record's lookup that stores the status row
-//             "mirror": { "field": "status", "by": "category", "values": { "ToDo": "Pending", "Done": "Completed" } }, a text written with the move, from a
-//             field of the status row
-//             "onFinal": [ { "kind": "set-field", "field": "completed-date", "value": "now" } ], "onReopen": [ { "kind": "set-field", "field":
-//             "completed-date", "value": null } ],
-//             "gate": "transition" }                                  the row gate (P19) every step needs
-// A record with a scope gets a flow built from the rows of that scope (status slug s<id>, transition slug s<from>-s<to>, a status row that is not active is
-// retired); everything the caller does with a flow (the allowed steps, the history) reads that flow. The move writes the status row, the mirror and the onFinal
-// / onReopen fields in one UPDATE, only from the status that was read. Such a flow has no vote, responsible status, timer or legacy cut-over, and its records
-// get no task (they are not approvals).
-
 /// <summary>One status row of a scope, as the flow reads it.</summary>
 public sealed record FlowStatusRow(int Id, string? Title, bool Active, IReadOnlyDictionary<string, object?> Values);
 
@@ -108,11 +92,7 @@ public static class ModelFlowRows
         => pick is { Count: > 0 } && pick.All(e => string.Equals(EntityJson.Show(RecordValues.Shown(values.GetValueOrDefault(e.Key))), AsText(e.Value),
             StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>
-    /// The flow of one scope from its rows (given in order): one status per row (<c>s&lt;id&gt;</c>; initial = the first active row that matches
-    /// <c>initial</c>; final = matches <c>final</c>; retired = not active), one transition per pair of known statuses (<c>s&lt;from&gt;-s&lt;to&gt;</c>, titled
-    /// as its target). Pure, so it is tested without a database.
-    /// </summary>
+    /// <summary>The flow of one scope from its rows (given in order). Pure, so it is tested without a database.</summary>
     public static ModelFlow Build(ModelFlow flow, JsonObject rows, IReadOnlyList<FlowStatusRow> statusRows, IEnumerable<(int From, int To)> pairs)
     {
         var spec = rows["statuses"] as JsonObject;
@@ -130,11 +110,8 @@ public static class ModelFlowRows
     public static string? Current(ModelFlow resolved, JsonObject rows, IReadOnlyDictionary<string, object?> row)
         => RecordLookups.Id(row.GetValueOrDefault(Str(rows["field"]) ?? "")) is { } id ? StatusSlug(id) : resolved.Initial?.Slug;
 
-    /// <summary>
-    /// What a move from <paramref name="from"/> to <paramref name="to"/> writes on the record: the status row, the mirror text of its <c>by</c> value (when one
-    /// is mapped), the <c>onFinal</c> fields when it closes the record and the <c>onReopen</c> fields when it opens a closed one. Null when a field or a value
-    /// does not fit (not set up). Pure.
-    /// </summary>
+    /// <summary>What a move from <paramref name="from"/> to <paramref name="to"/> writes on the record. Null when a field or a value does not fit (not set up).
+    /// Pure.</summary>
     public static Dictionary<string, object?>? Changes(RecordType type, JsonObject rows, ModelFlow resolved, FlowStatusRow? from, FlowStatusRow to,
         string? userName)
     {
@@ -176,7 +153,7 @@ public static class ModelFlowRows
                 return null;
             filter.Add($"{RecordSql.Column(model, theirs)} = {filter.Param(value)}");
         }
-        var key = RecordSql.Sys(model, "id");
+        var key = RecordSql.Column(model, "id");
         var columns = string.Join(", ", new[] { key }.Concat(names.Select(n => RecordSql.Column(model, n))));
         return ($"SELECT {columns} FROM {RecordSql.Quoted(model.Key)}{filter.Sql} "
             + $"ORDER BY {(order is null ? "" : RecordSql.Column(model, order) + ", ")}{key};", parameters);
@@ -223,11 +200,8 @@ public static class ModelFlowRows
         return null;
     }
 
-    /// <summary>
-    /// The step of a rows-driven record to the status row <paramref name="target"/> (a status row id, <c>s&lt;id&gt;</c>, or the transition
-    /// <c>s&lt;from&gt;-s&lt;to&gt;</c>): the gate, the target is an active status of the scope, the transition row exists; then the write (only from the
-    /// status read), the computed fields and rollups, and the history row, in one transaction.
-    /// </summary>
+    /// <summary>The step of a rows-driven record to the status row <paramref name="target"/> (a status row id, <c>s&lt;id&gt;</c>, or the transition
+    /// <c>s&lt;from&gt;-s&lt;to&gt;</c>).</summary>
     public static async Task<ActionOutcome> MoveAsync(IServiceProvider services, PEMSDbContext db, ModelFlow flow, JsonObject rows, RecordType type, int id,
         Dictionary<string, object?> row,
         string? target, string? comment, ActionInvocation invocation, CancellationToken ct)
@@ -261,7 +235,7 @@ public static class ModelFlowRows
             var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = {Param(stored)}";
             var moved = await RecordAudit.UpdateAsync(db, type,
                 set + ModelAdoptions.Stamp(type, Param(PEMS.Application.Common.ActorName.Resolve(invocation.UserName))),
-                $"{RecordSql.Sys(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);
+                $"{RecordSql.Column(type, "id")} = {Param(id)} AND {still}", parameters, changes, invocation.UserName, ct);
             if (moved == 0) return ActionOutcome.Refused(RefusalTexts.Stale);
             var before = new Dictionary<string, object?>(row, StringComparer.Ordinal);
             foreach (var (name, value) in changes) row[name] = value;

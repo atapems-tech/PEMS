@@ -9,10 +9,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The rows a committed row brings with it: its groups, its children and its links.</summary>
 internal sealed partial class StagedImportCommitRun
 {
-    /// <summary>
-    /// the rows the lookups of a row create when they find none; the new keys go into the row's values. A lookup whose new row names another new lookup
-    /// ({vendor} of a purchase order) comes after it: the order does not depend on how the definition store keeps the keys.
-    /// </summary>
     private async Task<TranslatableText?> EnsureAsync(RecordType type, JsonObject? specs, IReadOnlyDictionary<string, string>? creates,
         Dictionary<string, object?> values, Func<string, object?>? outer)
     {
@@ -29,8 +25,6 @@ internal sealed partial class StagedImportCommitRun
 
     // ---- the child rows and the links of a row
 
-    /// <summary>The child rows of a staged row, written after it: replaced (an update deletes the old ones first), their own lookups created, their links
-    /// made.</summary>
     private async Task<TranslatableText?> WriteGroupsAsync(JsonObject payload, int parentId, IReadOnlyDictionary<string, object?> parent, bool update)
     {
         foreach (var (name, node) in _groups ?? [])
@@ -86,7 +80,7 @@ internal sealed partial class StagedImportCommitRun
         if (saved.Count > 1 || StagedImportRelations.ChildChanges(existing, saved[0], values) is not { } changes)
             return StagedImportRelations.Refused(new JsonArray(new JsonObject { ["when"] = "true", ["message"] = existing["message"]?.DeepClone() }),
                 ("values", values)) ?? EngineText("stagedImport.recordAlreadyAnotherRow");
-        return changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, type, Number(saved[0][RecordSql.SystemName(type, "id")]), saved[0], changes,
+        return changes.Count > 0 && await RecordWrites.UpdateAsync(services, _db, type, Number(saved[0]["id"]), saved[0], changes,
             _user, ct, rules) is { } refused ? StagedImportRuns.Reason(refused) : null;
     }
 
@@ -97,10 +91,6 @@ internal sealed partial class StagedImportCommitRun
         public static Made Start(Dictionary<int, int>? before = null) => new(new(StringComparer.Ordinal), new(StringComparer.Ordinal), before ?? []);
     }
 
-    /// <summary>
-    /// the link <paramref name="at"/> (<c>{ entity, name, only, ifMade, when, unique, values, chain }</c>) of a row or a block: made only when it applies, its
-    /// key kept under <c>name</c> for the links after it; <c>chain</c> names the property of the row made before it (by the same link) that takes the new key.
-    /// </summary>
     private async Task<TranslatableText?> LinkAsync(JsonObject link, int at, Func<string, object?> token, bool isLast, Made made)
     {
         if (!StagedImportCommitAction.LinkApplies(link, isLast, made.New)) return null;
@@ -118,13 +108,11 @@ internal sealed partial class StagedImportCommitRun
         return null;
     }
 
-    /// <summary>A group without a record type: for each block, its links in order (a revision, the transmittal, the workflow rows), the blocks of one row in
-    /// the order of the file.</summary>
     private async Task<TranslatableText?> WritePlainAsync(JsonObject group, List<JsonObject> blocks, int parentId, IReadOnlyDictionary<string, object?> parent)
     {
         var before = new Dictionary<int, int>();
         var links = Objects(group["links"]).ToList();
-        // a name of the block (a field or a derived value) that the block has no value for is empty: it never falls through to the field of the row of the same
+        // A name of the block (a field or a derived value) that the block has no value for is empty: it never falls through to the field of the row of the same
         // name
         var own = Objects(group["fields"]).Concat(Objects(group["derive"])).Select(x => Str(x["field"])).ToHashSet(StringComparer.Ordinal);
         JsonObject? previous = null;
@@ -145,8 +133,6 @@ internal sealed partial class StagedImportCommitRun
         return null;
     }
 
-    /// <summary>The links of the profile that come before the row: the requisition a document refers to, made when there is none; the key goes into the field
-    /// named by <c>into</c>.</summary>
     private async Task<TranslatableText?> RowLinksAsync(JsonObject payload, IReadOnlyDictionary<string, object?> row, Dictionary<string, object?> into)
     {
         var made = Made.Start();

@@ -9,10 +9,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The bindings that show a flow: its steps, its actions, its history, a matrix and a diagram.</summary>
 internal sealed partial class PageBindings
 {
-    /// <summary>
-    /// the steps of a stepper: <c>{ "source": "/d/key?f.id={{params.id|url}}", "labelField": "stepLabel", "stateField": "step", "detailField": "by" }</c>; the
-    /// state is done, current, upcoming or rejected (any other text is upcoming).
-    /// </summary>
     private async Task<bool> StepsAsync(PageRender part, JsonObject steps, JsonObject options)
     {
         if (!Names(part, steps, "steps binding needs a /d/ source, a labelField and a stateField", "labelField", "stateField")) return false;
@@ -28,11 +24,7 @@ internal sealed partial class PageBindings
         return true;
     }
 
-    /// <summary>
-    /// The cells of a matrix: <c>{ "source": "/d/key", "rowField": "assetId", "columnField": "criterion", "valueField": "score", "rowLabelField": "assetName",
-    /// "columnLabelField": "criterion",
-    /// "idField": "scoreId", "sort": "assetName" }</c>. Rows or columns the definition fixes (a 1 to 5 scale) are kept, so an empty cell still shows.
-    /// </summary>
+    /// <summary>Rows or columns the definition fixes (a 1 to 5 scale) are kept, so an empty cell still shows.</summary>
     private async Task<bool> MatrixAsync(PageRender part, JsonObject matrix, JsonObject options)
     {
         if (!Names(part, matrix, "matrix binding needs a /d/ source, rowField, columnField and valueField", "rowField", "columnField", "valueField"))
@@ -55,12 +47,6 @@ internal sealed partial class PageBindings
         return true;
     }
 
-    /// <summary>
-    /// the boxes and arrows of a layered diagram: <c>{ "nodes": { "source": "/d/objectives", "idField": "id", "layerField": "perspective", "labelField":
-    /// "title", "toneField": "status",
-    /// "tones": { "onTrack": "success", "atRisk": "warning" }, "url": "/p/objective?id={id}" }, "links": { "source": "/d/objective-links", "fromField":
-    /// "causeId", "toField": "effectId", "labelField": "note" } }</c>. The arrows are optional; the layers stay as the definition gives them.
-    /// </summary>
     private async Task<bool> DiagramAsync(PageRender part, JsonObject diagram, JsonObject options)
     {
         if (diagram["nodes"] is not JsonObject nodes || Text(nodes, "layerField") is null || Text(nodes, "labelField") is null)
@@ -90,12 +76,6 @@ internal sealed partial class PageBindings
         return true;
     }
 
-    /// <summary>
-    /// the buttons of a <c>workflow-action-bar</c> from the <c>action</c> rows of a <c>model-workflow</c> data source: <c>{ "source":
-    /// "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=actions" }</c>. The bar posts <c>instanceId</c>, <c>actionType</c> and <c>comment</c> to its
-    /// <c>action</c> (a <c>workflow.transition</c> action definition, <c>/a/{key}</c>) and comes back to this page. Without rows (no workflow, or no action for
-    /// this user) the bar shows its <c>none</c> text.
-    /// </summary>
     private async Task<bool> WorkflowActionsAsync(PageRender part, JsonObject binding, JsonObject options)
     {
         if (await RowsAsync(part, binding, "workflow actions", Top(binding)) is not { } read) return false;
@@ -118,10 +98,6 @@ internal sealed partial class PageBindings
         return true;
     }
 
-    /// <summary>
-    /// the entries of a <c>workflow-history</c> from the <c>history</c> rows of a <c>model-workflow</c> data source (title, detail, actor, comment, when,
-    /// tone): <c>{ "source": "/d/km-article-workflow?f.id={{params.id|url}}&amp;f.part=history" }</c>; newest first as the source gives them.
-    /// </summary>
     private async Task<bool> WorkflowHistoryAsync(PageRender part, JsonObject binding, JsonObject options)
     {
         if (await RowsAsync(part, binding, "workflow history", Top(binding)) is not { } rows) return false;
@@ -146,7 +122,6 @@ internal sealed partial class PageBindings
         return true;
     }
 
-    /// <summary>The tone of a step whose source gives none, by the words of its title and decision.</summary>
     private static string ToneOf(string step)
     {
         bool Says(params string[] words) => words.Any(w => step.Contains(w, StringComparison.OrdinalIgnoreCase));

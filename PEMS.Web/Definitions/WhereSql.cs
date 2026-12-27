@@ -4,23 +4,19 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The SQL of the words that every where shares: the where of a list (<see cref="RecordWhere"/>), of a row access rule or a gate
-/// (<see cref="RecordRowAccess"/>) and of a row set (<see cref="RecordSets"/>). Every value is a parameter. A part that is not set up reads "1 = 0": it never
-/// widens the read.
-/// </summary>
+/// <summary>The SQL of the words that every where shares: the where of a list (<see cref="RecordWhere"/>), of a row access rule or a gate
+/// (<see cref="RecordRowAccess"/>) and of a row set (<see cref="RecordSets"/>). A part that is not set up reads "1 = 0": it never widens the read.</summary>
 public static class WhereSql
 {
     private const string Never = "1 = 0", ByUser = "user", ByUserId = "userId", ByEmployee = "employee";
     private static readonly Dictionary<string, string> Compare = new(StringComparer.Ordinal) { ["gt"] = ">", ["gte"] = ">=", ["lt"] = "<", ["lte"] = "<=" };
 
-    /// <summary>A value of a column: a plain value, or operators.</summary>
     public static bool IsValue(JsonNode? value) => value is null or JsonValue || value is JsonObject { Count: > 0 } operators && operators.All(p => p.Key switch
     {
         "eq" or "ne" => p.Value is null or JsonValue,
         "gt" or "gte" or "lt" or "lte" => p.Value is JsonValue,
         "in" or "notIn" => p.Value is JsonArray { Count: > 0 } list && list.All(v => v is JsonValue),
-        WhereWords.IsNull => p.Value is JsonValue on && on.TryGetValue<bool>(out _),
+        WhereWords.IsNull => IsYesNo(p.Value),
         _ => false,
     });
 
@@ -68,15 +64,7 @@ public static class WhereSql
         };
     }
 
-    /// <summary>
-    /// The membership of an <c>exists</c> on rows of <paramref name="type"/> read from its own table (no alias): a row of the member model or entity matches
-    /// the row, holds the <c>where</c> values and, when a user column is named, names the reader. "1 = 0" when it is not set up or names a user column while
-    /// there is no reader; under <c>notExists</c> it then keeps every row the rest of the where keeps, as "no such member row" says. Without <c>match</c> it
-    /// does not depend on the row and needs a where.
-    /// </summary>
-    /// <param name="entity">The table of a member entity; the mapped one when left out.</param>
-    /// <param name="own">The SQL of a field on the side of this record (a posted value of a create gate), null for a value it does not have; the column of the
-    /// row when left out.</param>
+    /// <summary>The membership of an <c>exists</c> on rows of <paramref name="type"/> read from its own table (no alias).</summary>
     public static string Membership(RecordType type, JsonObject? exists, string? userName, Func<object?, string> param,
         Func<string, AdoptedTable?>? entity = null, Func<string, string?>? own = null)
     {
@@ -105,7 +93,6 @@ public static class WhereSql
 
     private const string Always = "1 = 1";
 
-    /// <summary>The table of the member rows and the column of each of its names; null when the member is no model and no mapped entity.</summary>
     private static (string Table, Func<string?, string?> Column)? MemberTable(JsonObject exists, Func<string, AdoptedTable?> entity)
     {
         if (Str(exists["entity"]) is { } name)
@@ -113,8 +100,6 @@ public static class WhereSql
         return Str(exists["model"]) is { } model && RecordSql.IsModel(model) ? (RecordSql.Quoted(model), RecordRowAccess.ModelColumns(model)) : null;
     }
 
-    /// <summary>The user column of a membership names the reader, or somebody who handed their work to the reader; always true without a user column, null when
-    /// it is not set up.</summary>
     private static string? Reader(JsonObject exists, Func<string?, string?> column, string? userName, Func<object?, string> param)
     {
         if (new[] { ByUser, ByUserId, ByEmployee, RecordWhereGroups.Department }.FirstOrDefault(k => exists[k] is not null) is not { } key) return Always;
@@ -129,7 +114,6 @@ public static class WhereSql
         };
     }
 
-    /// <summary>A condition over the member row in the expression language, such as a due date that has passed; null when it cannot be read in SQL.</summary>
     private static string? Expression(string text, Func<string?, string?> column)
     {
         if (!ExpressionCompiler.TryCompile(text, out var compiled, out _, ["row"])) return null;

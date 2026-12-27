@@ -2,26 +2,17 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// the modules that are switched off in this installation. A module is the set of definitions it holds or lists (<see cref="ModuleContents"/>), and its
-/// switch is data of the module: the definition of kind <c>module</c> with the module key (<c>module/core/{module}.json</c>, payload <c>{ "enabled": false
-/// }</c>), shipped by the system seeder into the definition tables and changed by an administrator like any definition (a customized one is kept on upgrade). A
-/// switched-off module is only
-/// hidden: nothing is deleted, and publishing <c>enabled: true</c> switches it on again. The list is read from the store at start (after the system seeder,
-/// <see cref="Changed"/>) and then again at most every <see cref="Fresh"/>, so a published change shows without a restart. No setting in env.
-/// </summary>
+/// <summary>The modules that are switched off in this installation. The list is read from the store at start (after the system seeder, <see cref="Changed"/>)
+/// and then again at most every <see cref="Fresh"/>, so a published change shows without a restart.</summary>
 public sealed class ModuleSwitch
 {
-    /// <summary>The definition kind that carries the switch of a module.</summary>
     public const string Kind = "module";
 
     /// <summary>How long a read list of switched-off modules is used before it is read again.</summary>
     public static readonly TimeSpan Fresh = TimeSpan.FromSeconds(30);
 
-    /// <summary>The link prefixes of the definition routes and the kind each one opens.</summary>
     private static readonly (string Prefix, string Kind)[] RoutePrefixes = [("/p/", "page"), ("/f/", "form"), ("/a/", "action"), ("/d/", "data-source")];
 
-    /// <summary>The kinds behind a slug address, and behind the pages, forms, sources and actions derived from them.</summary>
     private static readonly string[] SlugKindsOfLinks = [DefinitionSections.Model, DefinitionSections.Screen];
 
     /// <summary>What a setting name of <c>enabledFrom</c> starts with: a definition may ask a feature switch of the installation, never another
@@ -35,10 +26,9 @@ public sealed class ModuleSwitch
     private volatile IReadOnlyDictionary<(string Kind, string Key), bool> _opened = new Dictionary<(string, string), bool>();
     private long _readAtTicks;   // UTC ticks of the last read; 0 = read at the next use
 
-    /// <summary>The switch of the installation: read from the module definitions.</summary>
     public ModuleSwitch() { }
 
-    /// <summary>Reads a setting of the installation by name, for a module that says <c>enabledFrom</c>. Without it only the definition decides.</summary>
+    /// <summary>Reads a setting of the installation by name, for a module that says <c>enabledFrom</c>.</summary>
     public Func<string, string?>? Setting { get; init; }
 
     /// <summary>A fixed list of switched-off module keys (commas, semicolons or spaces between them), never read from the store: for tests and tools.</summary>
@@ -48,8 +38,7 @@ public sealed class ModuleSwitch
         _disabled = Normalize((disabled ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
     }
 
-    /// <summary>The keys in lower case, once each. Never the system module <c>admin</c>, which defines the system itself (and whose sidebar keys are
-    /// <c>admin.*</c>).</summary>
+    /// <summary>Never the system module <c>admin</c>, which defines the system itself (and whose sidebar keys are <c>admin.*</c>).</summary>
     private static string[] Normalize(IEnumerable<string> keys)
         => keys.Where(k => !string.IsNullOrWhiteSpace(k)).Select(m => m.Trim().ToLowerInvariant()).Where(m => m != Slug.AdminModule).Distinct().ToArray();
 
@@ -58,17 +47,14 @@ public sealed class ModuleSwitch
 
     public bool Any => _disabled.Length > 0;
 
-    /// <summary>
-    /// The keys of the module definitions that say <c>"enabled": false</c>; a definition without a readable <c>enabled</c> leaves its module on.
+    /// <summary>The keys of the module definitions that say <c>"enabled": false</c>; a definition without a readable <c>enabled</c> leaves its module on.
     /// <c>enabledFrom</c> names the feature switch the installation used before the module became a definition (<c>"Features:X:Enabled"</c>): while that
-    /// setting is exactly true the module is on, so an upgrade keeps it on.
-    /// </summary>
+    /// setting is exactly true the module is on, so an upgrade keeps it on.</summary>
     public static IReadOnlyList<string> DisabledOf(IEnumerable<PublishedDefinition> modules, Func<string, string?>? setting = null)
-        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && o["enabled"] is JsonValue v && v.TryGetValue<bool>(out var on) && !on
+        => Normalize(modules.Where(d => JsonNode.Parse(d.PayloadJson) is JsonObject o && Off(o["enabled"])
             && !SwitchedOn(o["enabledFrom"], setting)).Select(d => d.Key));
 
-    /// <summary>Whether a value is the name of a feature switch.</summary>
-    public static bool IsSettingName(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var name) && name.Length > SettingPrefix.Length
+    public static bool IsSettingName(JsonNode? node) => Str(node) is { } name && name.Length > SettingPrefix.Length
         && name.StartsWith(SettingPrefix, StringComparison.Ordinal);
 
     private static bool SwitchedOn(JsonNode? name, Func<string, string?>? setting) => setting is not null && IsSettingName(name)
@@ -98,11 +84,7 @@ public sealed class ModuleSwitch
     /// <summary>The module definitions changed (the system seeder shipped them, an administrator published one): the next use reads them again.</summary>
     public void Changed() => Interlocked.Exchange(ref _readAtTicks, 0);
 
-    /// <summary>
-    /// True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx"). Or by a dot, the
-    /// slug address of the redesign (design §3.4d): "survey" hides the model "survey.question", the screens "survey.question.board" and "survey.home", and the
-    /// workflow "survey.question".
-    /// </summary>
+    /// <summary>True when the key is a switched-off module key or starts with one followed by a hyphen ("supply" hides "supply-menu", not "supplyx").</summary>
     public bool IsDisabled(string? key)
     {
         var disabled = _disabled;
@@ -117,10 +99,9 @@ public sealed class ModuleSwitch
     public bool IsDisabled(PublishedDefinition definition) => definition.Module is { } module ? _disabled.Contains(module, StringComparer.OrdinalIgnoreCase)
         : IsDisabled(definition.Key);
 
-    /// <summary>
-    /// the module rule itself: the key belongs to <paramref name="module"/> (lower case) when it is the module key or starts with it and a hyphen or a dot, any
-    /// case. <see cref="IsDisabled"/> asks it for every switched-off module; it holds for the system module <c>admin</c> too, which is never switched off.
-    /// </summary>
+    /// <summary>The module rule itself: the key belongs to <paramref name="module"/> (lower case) when it is the module key or starts with it and a hyphen or a
+    /// dot, any case. <see cref="IsDisabled"/> asks it for every switched-off module; it holds for the system module <c>admin</c> too, which is never switched
+    /// off.</summary>
     public static bool Owns(string module, string? key)
     {
         if (string.IsNullOrWhiteSpace(key)) return false;
@@ -128,10 +109,8 @@ public sealed class ModuleSwitch
         return k == module || k.StartsWith(module + "-", StringComparison.Ordinal) || k.StartsWith(module + ".", StringComparison.Ordinal);
     }
 
-    /// <summary>
-    /// the module rule for a link: the key after <c>/p/ /f/ /a/ /d/</c> (query and fragment ignored), else the module slug of a slug address
-    /// (<see cref="ModuleOfAddress"/>). <see cref="IsDisabledPath"/> asks it; null when the path names no module.
-    /// </summary>
+    /// <summary>The module rule for a link: the key after <c>/p/ /f/ /a/ /d/</c> (query and fragment ignored), else the module slug of a slug address
+    /// (<see cref="ModuleOfAddress"/>).</summary>
     public static string? KeyOfPath(string? path, out bool isSlug)
     {
         isSlug = false;
@@ -154,12 +133,9 @@ public sealed class ModuleSwitch
     public static bool OwnsPath(string module, string? path)
         => KeyOfPath(path, out var isSlug) is { } key && (isSlug ? key == module : Owns(module, key));
 
-    /// <summary>
-    /// True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored). also a slug
-    /// address of a module, <c>/m</c>, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/&lt;screen&gt;</c>, <c>/m/&lt;screen&gt;</c>, and its API
-    /// <c>/api/m/x</c>: the first segment (after <c>/api</c>) is the module slug. Slug addresses are lower case, so an old address such as <c>/Supply/Index</c>
-    /// is not one.
-    /// </summary>
+    /// <summary>True when a link points at a definition of a switched-off module (/p/, /f/, /a/, /d/ followed by its key; query and fragment ignored). also a
+    /// slug address of a module, <c>/m</c>, <c>/m/x</c>, <c>/m/x/new</c>, <c>/m/x/{id}</c>, <c>/m/x/&lt;screen&gt;</c>, <c>/m/&lt;screen&gt;</c>, and its API
+    /// <c>/api/m/x</c>. Slug addresses are lower case, so an old address such as <c>/Supply/Index</c> is not one.</summary>
     public bool IsDisabledPath(string? path)
     {
         if (_disabled.Length == 0 || string.IsNullOrWhiteSpace(path)) return false;
@@ -193,11 +169,8 @@ public sealed class ModuleSwitch
     }
 }
 
-/// <summary>
-/// the runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data
-/// sources answer 404) and is left out of every list, so the menu, reference-data, permission-set, workflow and record-type appliers
-/// do not ship it. The switch is read from the module definitions of <paramref name="inner"/> first; a module definition itself is never hidden.
-/// </summary>
+/// <summary>The runtime read side without the switched-off modules. A definition of such a module is "not found" (pages, forms, actions and data sources answer
+/// 404) and is left out of every list, so the menu, reference-data, permission-set, workflow and record-type appliers do not ship it.</summary>
 public sealed class ModuleSwitchDefinitionStore(IDefinitionStore inner, ModuleSwitch modules) : IDefinitionStore
 {
     public async Task<PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)

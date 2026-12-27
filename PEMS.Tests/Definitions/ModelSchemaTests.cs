@@ -267,7 +267,7 @@ public sealed class ModelSchemaTests
         Assert.Equal("nvarchar(max)", RecordSql.SqlTypeOf("text", null, true, 18, 2));
         Assert.Equal("int", RecordSql.SqlTypeOf("lookup", null, false, 18, 2));
         Assert.Equal("nvarchar(100)", RecordSql.SqlTypeOf("status", null, false, 18, 2));
-        Assert.Equal("[mod].[tool_loans_loan]", RecordSql.Quoted("tool-loans-loan"));
+        Assert.Equal("[mod].[tool_loans_loan]", ModelLegacy.Table("tool-loans-loan"));
     }
 
     [Fact]

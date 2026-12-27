@@ -5,17 +5,14 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// data sources and actions as definitions. A data source says where a list of choices comes from (inline items, or a registered provider by key); an action
-// says what happens when a form is submitted or a button is pressed (a registered handler by key, who may run it, what the user is told, where to go next).
-// JSON names the provider or the handler; the code behind them is registered in the host, so a definition can never run code that is not reviewed, and an
-// unknown name is refused when the definition is loaded.
+// Data sources and actions as definitions. JSON names the provider or the handler; the code behind them is registered in the host, so a definition can never
+// run code that is not reviewed, and an unknown name is refused when the definition is loaded.
 
 /// <summary>What a data source provider is asked: the signed-in user and the language, plus the parameters of the definition.</summary>
 public sealed record DataSourceRequest(string Culture, IReadOnlyCollection<string> Roles, string? UserName, IReadOnlyDictionary<string, string?> Parameters,
     IReadOnlyDictionary<string, string?>? Query = null, OptionSearch? Search = null);
 
-/// <summary>A registered source of choices (departments, equipment statuses ...). Reads through the REST-level services with the same rights as the rest of the
-/// product.</summary>
+/// <summary>A registered source of choices (departments, equipment statuses...).</summary>
 public interface IDataSourceProvider
 {
     string Key { get; }
@@ -24,8 +21,7 @@ public interface IDataSourceProvider
     Task<IReadOnlyList<FieldOption>> LoadAsync(DataSourceRequest request, CancellationToken ct);
     /// <summary>Checks the <c>parameters</c> of a data source definition that names this provider; refused at load.</summary>
     IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
-    /// <summary>Seconds the options may be shared by the users of one permission set (the roles); 0 = never cached. Opt in only when the options do not depend
-    /// on the user beyond the roles (no row-level rule, no "my items").</summary>
+    /// <summary>Seconds the options may be shared by the users of one permission set (the roles); 0 = never cached.</summary>
     int CacheSeconds => 0;
     /// <summary>Whether the provider answers <see cref="DataSourceRequest.Search"/> for a source with these parameters in the database; else the host searches
     /// the list as read.</summary>
@@ -43,7 +39,7 @@ public sealed record SecretItem(TranslatableText Label, string Value);
 /// <summary>The page shown once after an action that produced a secret.</summary>
 public sealed record ActionSecret(TranslatableText Title, TranslatableText? Note, IReadOnlyList<SecretItem> Items, string? BackUrl, TranslatableText BackLabel);
 
-/// <summary>What an action did. A refused action says why per field or for the form as a whole; a text is always in both languages.</summary>
+/// <summary>What an action did.</summary>
 public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IReadOnlyDictionary<string, TranslatableText>? FieldErrors = null,
     TranslatableText? FormError = null, string? Redirect = null,
     IReadOnlyDictionary<string, string?>? Returned = null, FileResult? File = null, ActionSecret? Secret = null)
@@ -61,7 +57,6 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
     /// <summary>The refusal of an action whose definition misses something the run needs.</summary>
     public static readonly ActionOutcome NotSetUp = Refused(RefusalTexts.NotSetUp);
 
-    /// <summary>The refusal of a caller without the right.</summary>
     public static readonly ActionOutcome NotPermitted = Refused(RefusalTexts.NotPermitted);
 
     public static ActionOutcome Refused(TranslatableText formError) => new(false, null, null, formError);
@@ -94,9 +89,8 @@ public sealed record ActionOutcome(bool Ok, TranslatableText? Message = null, IR
     public TranslatableText? Reason => RefusalTexts.Join([FormError, .. FieldErrors?.Values ?? []]);
 }
 
-/// <summary>The rows a grid or a view asks of a data source: the standard grid query (paging, sorting, filters, quick search) already parsed, and who asks.
-/// <paramref name="Query"/> holds the request's own query values, for a provider that reads a value the grid query does not name (the parent of a tree level);
-/// null when none.</summary>
+/// <summary>The rows a grid or a view asks of a data source: the standard grid query (paging, sorting, filters, quick search) already parsed, and who
+/// asks.</summary>
 public sealed record GridDataRequest(GridRequest Grid, string Culture, IReadOnlyCollection<string> Roles, string? UserName,
     IReadOnlyDictionary<string, string?> Parameters,
     IReadOnlyDictionary<string, string?>? Query = null);
@@ -126,13 +120,9 @@ public interface IActionHandler
     IReadOnlyList<DefinitionFieldError> ValidateParameters(JsonObject? parameters) => [];
 }
 
-/// <summary>
-/// the access decision a handler or provider takes in its own body, beyond <c>AllowedRoles</c> and the definition's permission: the rights of the record type,
-/// model, entity or operation its definition names. The handler's run asks this same decision first (one method, called by the run and by
-/// <see cref="MayAsync"/>), so a caller that asks it gets the runtime's own answer. It reads definitions and grants only, never a row.
-/// <typeparamref name="TRequest"/> is what the run gets: <see cref="ActionInvocation"/> (with the definition's parameters), <see cref="GridDataRequest"/> or
-/// <see cref="DataSourceRequest"/>.
-/// </summary>
+/// <summary>The access decision a handler or provider takes in its own body, beyond <c>AllowedRoles</c> and the definition's permission: the rights of the
+/// model, model, entity or operation its definition names. The handler's run asks this same decision first (one method, called by the run and by
+/// <see cref="MayAsync"/>), so a caller that asks it gets the runtime's own answer.</summary>
 public interface IAccessGate<in TRequest>
 {
     /// <summary>False when the run would refuse this caller for their rights; true otherwise (a definition that is not set up is refused for another reason,
@@ -163,11 +153,7 @@ public sealed record ActionResult(ActionStatus Status, ActionOutcome? Outcome, T
 
 public enum DataStatus { Ok, NotFound, Forbidden, Invalid }
 
-/// <summary>
-/// what <see cref="FormOptionsHydrator.AccessAsync"/> decided about a data source of options: <see cref="Forbidden"/> by its permission,
-/// <see cref="ProviderForbidden"/> by the provider's roles, <see cref="Denied"/> by the provider's gate; <see cref="Missing"/>, <see cref="NotOptions"/> and
-/// <see cref="NoProvider"/> are a definition that is not set up.
-/// </summary>
+/// <summary>What <see cref="FormOptionsHydrator.AccessAsync"/> decided about a data source of options.</summary>
 public enum OptionsAccess { Allowed, Missing, Forbidden, NotOptions, NoProvider, ProviderForbidden, Denied }
 
 /// <summary><paramref name="HasMore"/> is true when rows follow the page (a tree picker asks the next page then).</summary>

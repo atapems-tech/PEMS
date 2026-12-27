@@ -7,8 +7,6 @@ namespace PEMS.Web.Definitions;
 /// <summary>The sheets of a workbook and the lines of a text file as one grid of cells.</summary>
 public static partial class StagedImportReader
 {
-    /// <summary>A date field: a typed date cell as a date; a text date parsed invariant first, then in the current culture; other text as written (history
-    /// import).</summary>
     private static string DateText(IGrid grid, int r, int c)
     {
         if (grid.Date(r, c) is { } typed) return typed.ToString("s", CultureInfo.InvariantCulture);
@@ -49,7 +47,7 @@ public static partial class StagedImportReader
         public int RowNumber(int row) => row;
     }
 
-    /// <summary>A CSV file as one sheet; blank lines are dropped by the parser, so a row number counts the non-blank lines (as the old reader did).</summary>
+    /// <summary>A CSV file as one sheet; blank lines are dropped by the parser, so a row number counts the non-blank lines.</summary>
     private sealed class CsvGrid(List<List<string>> lines) : IGrid
     {
         public string Name => "csv";

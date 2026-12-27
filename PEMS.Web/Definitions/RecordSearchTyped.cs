@@ -5,25 +5,7 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// a search of a type of its own. <c>"search": { "type": "Vendor", ... }</c> gives the rows a group of their own in the command palette and answers a form's
-/// picker of that type (<c>/SearchApi?type=Vendor</c>). It takes these inputs besides those of <see cref="RecordSearch"/>, all optional:
-/// <list type="bullet">
-/// <item><c>pick</c>: true = a picker finds the rows for every signed-in user, as a form that asks for one needs it; the model's read right and row access are
-/// then not asked, the <c>where</c> stays.</item>
-/// <item><c>palette</c>: false = the rows are found by pickers only (a type without a page).</item>
-/// <item><c>near</c>: true = when fewer than five rows hold the text, rows that nearly match are found too.</item>
-/// <item><c>codes</c>: searched fields whose separators do not count, so PI1001 finds PI-1001.</item>
-/// <item><c>meaning</c>: the source type of the knowledge base whose entries stand for these rows: rows near in meaning are found too.</item>
-/// <item><c>order</c>: the fields that order rows of the same score (a leading - is descending); the label without it.</item>
-/// <item><c>texts</c>: by sub-label field, the shown text of its stored values.</item>
-/// <item><c>mark</c>: <c>{ "when": "row.stock &lt;= row.least", "text": { fa, en } }</c>: a word after the sub-label of the rows the condition holds for; not
-/// shown to who may not read a field it names.</item>
-/// <item><c>url</c> may be a list: the first address whose fields all have a value; and one address may be a field that holds the whole address
-/// (<c>"{link}"</c>).</item>
-/// </list>
-/// A <c>where</c> of a typed search is the where of a record source (<see cref="RecordWhere"/>), without request parameters.
-/// </summary>
+/// <summary>A search of a type of its own. It takes these inputs besides those of <see cref="RecordSearch"/>, all optional.</summary>
 public sealed record RecordSearchTyped(string Type)
 {
     public const int MaxUrls = 5, MaxOrder = 3;
@@ -39,7 +21,6 @@ public sealed record RecordSearchTyped(string Type)
     public IReadOnlyList<string> Codes { get; init; } = [];
     public IReadOnlyList<string> Order { get; init; } = [];
 
-    /// <summary>The addresses of the list form of <c>url</c>, or the one address.</summary>
     public IReadOnlyList<string> Urls { get; init; } = [];
     public JsonObject? Texts { get; init; }
     public (string When, JsonNode Text)? Mark { get; init; }

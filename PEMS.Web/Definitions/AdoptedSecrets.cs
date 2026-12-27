@@ -6,20 +6,16 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// no model adopts a secret column (<see cref="SecretColumns"/>), whatever its definition says: not as a field, a system column, the key, a value map, a
-/// reference, nor in a side row or a link list. Asked twice: when a definition is checked, so it is not published, and when the table of a model is registered
-/// at start, so a stored one is not read.
-/// </summary>
+/// <summary>No model adopts a secret column (<see cref="SecretColumns"/>), whatever its definition says: not as a field, a system column, the key, a value map,
+/// a reference, nor in a side row or a link list. Asked twice: when a definition is checked, so it is not published, and when the table of a model is
+/// registered at start, so a stored one is not read.</summary>
 public static class AdoptedSecrets
 {
     /// <summary>The definition check; nothing without the database <paramref name="model"/> (a check outside the application).</summary>
     public static void Check(JsonNode? adopt, EntityCatalog catalog, IModel? model, List<DefinitionFieldError> errors)
     {
         if (model is null || ModelAdoption.Parse(adopt) is not { } parsed || Of(parsed, catalog, model) is not { Count: > 0 } found) return;
-        var names = string.Join(", ", found);
-        errors.Add(new("/adopt", "secret-column", "Def_Err_Type",
-            $"A model cannot adopt a secret column: {names}.", $"مدل نمی‌تواند ستونِ محرمانه را بپذیرد: {names}."));
+        errors.Add(DefinitionFieldError.Told("/adopt", "secret-column", "Def_Err_Type", InBoth("model.secretColumnNotAdopted", string.Join(", ", found))));
     }
 
     /// <summary>The secret columns an adoption names, as <c>table.column</c>.</summary>
@@ -44,8 +40,7 @@ public static class AdoptedSecrets
             ? Plain(model, store.Schema, store.Name, [name]).Concat(store.Base is { } b ? Plain(model, b.Schema, b.Name, [name]) : [])
             : Mapped(model.GetEntityTypes().FirstOrDefault(t => t.ClrType.Name == adopt.Entity), [name])).Any();
 
-    /// <summary>Every table an adoption reads or writes: its own, its base, its side rows and its link lists. An entity is resolved by
-    /// <paramref name="model"/>; without it only named tables are told.</summary>
+    /// <summary>Every table an adoption reads or writes: its own, its base, its side rows and its link lists.</summary>
     public static IEnumerable<(string? Schema, string Table)> Tables(ModelAdoption adopt, EntityCatalog catalog, IModel? model)
     {
         var found = adopt.Store is { } store ? new List<(string?, string)> { (store.Schema, store.Name) }

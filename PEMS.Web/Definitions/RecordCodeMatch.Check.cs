@@ -39,7 +39,7 @@ public sealed partial class RecordCodeMatchProvider
             if (!IsType(s["recordType"])) errors.Required(at + "/recordType", "recordType names the model of the source.");
             errors.ExpectWhere(s["where"], at + "/where");
             foreach (var flag in new[] { "allRows", "except", "descending" })
-                if (s[flag] is { } node && !IsYesNo(node)) errors.WrongType($"{at}/{flag}", flag + " is true or false.");
+                errors.Expect(s[flag], IsYesNo, $"{at}/{flag}", flag + " is true or false.");
             if (s["except"] is not null && parameters["except"] is null)
                 errors.WrongType(at + "/except", "A source leaves a row out only when the parameters name except.");
             if (!RecordSql.IsName(Str(s["code"]))) errors.Required(at + "/code", "code names the field that holds the row's own code.");
@@ -67,7 +67,6 @@ public sealed partial class RecordCodeMatchProvider
         }
     }
 
-    /// <summary>Who holds the codes: a typed name, or the row a request parameter names.</summary>
     private static void CheckHolder(JsonNode? holderNode, List<DefinitionFieldError> errors)
     {
         if (holderNode is not null

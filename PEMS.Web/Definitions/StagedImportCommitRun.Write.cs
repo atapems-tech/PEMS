@@ -44,7 +44,7 @@ internal sealed partial class StagedImportCommitRun
             await ParentAsync(row, parentRowId, values);
             await StagedImportUse.TakenAsync(_db, target, _taken, values, n => n == StagedImportUse.StagedId ? row.Id : Filled(values, payload, n), ct);
             if (_fill is not null && await _fill.ApplyAsync(target, values, _user, ct) is { } notFilled) return notFilled;
-            // the record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups
+            // The record write pipeline of a form (defaults, compute, required, rules, unique, numbering, history), in this commit's transaction; the rollups
             // once at the end
             if (await RecordWrites.CreateRowAsync(services, _db, target, values, _user, invocation.Roles, null, _flow, StagedImportRuns.RuleSet(p),
                 rollups: false, ct) is { } refused) return StagedImportRuns.Reason(refused);
@@ -126,7 +126,6 @@ internal sealed partial class StagedImportCommitRun
         _unit.Keys.Add(key);
     }
 
-    /// <summary>Runs the action of the profile for one row or one group; a refusal leaves the undo to the caller.</summary>
     private async Task<TranslatableText?> ActAsync(IReadOnlyList<StagedImportRuns.Waiting> rows)
     {
         var (id, done, refused) = await StagedImportRuns.RunAsync(services, _action!, _options.Mode == StagedImportCommit.Group ? _options.GroupBy
@@ -149,12 +148,10 @@ internal sealed partial class StagedImportCommitRun
             || StagedImportCommit.StagedRow.FromStaged(row.Stored).ParentKey is not { } code) return;
         if (parentRowId is { } parent && (_unit.Ids.TryGetValue(parent, out var id) || _total.Ids.TryGetValue(parent, out id))) values[link] = id;
         else values[link] = _splitField is null ? null : await RecordDb.ScalarAsync(_db,
-            $"SELECT TOP 1 {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, _splitField)} = @p0 ORDER BY "
-                + $"{RecordSql.Sys(target, "id")};", [code], ct);
+            $"SELECT TOP 1 {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {RecordSql.Column(target, _splitField)} = @p0 ORDER BY "
+                + $"{RecordSql.Column(target, "id")};", [code], ct);
     }
 
-    /// <summary>The posting of a committed line (profile post): record = the written or used record, posted = the staged values, the batch and the staged
-    /// line.</summary>
     private async Task<TranslatableText?> PostAsync(Row row, JsonObject payload, int recordId, IReadOnlyDictionary<string, object?> record)
         => _post is not null && await RecordPosting.RunAsync(services, _db, _post, target, recordId, record,
             invocation with { Values = StagedImportUse.Posted(payload, batchId, row.Id) }, ct) is { } refused

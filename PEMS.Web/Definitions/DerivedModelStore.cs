@@ -5,23 +5,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the runtime read side with the definitions derived from the models (<see cref="ModelDefaults"/>); a stored definition of the same kind and key always wins,
-/// and everything else is
-/// <paramref name="stored"/> as it is, a model with the parts it takes from another (<see cref="BorrowedModelParts"/>). The keys, all built from slugs:
-/// <list type="bullet">
-/// <item>Page <c>m.x</c>: the list (a module screen <c>m.s</c> when <c>m.s</c> is no model); page <c>m.x._detail</c>: the detail; page <c>m.x.s</c>: the screen
-/// <c>s</c> of the model;</item>
-/// <item>Form <c>m.x</c>: create and edit; form <c>m.x.s</c> or <c>m.s</c>: a screen with purpose form;</item>
-/// <item>Data-source <c>m.x</c>: the grid; data-source <c>m.x.options</c>: the options for lookups; data-source <c>m.x.f.options</c>: the choices of the field
-/// <c>f</c>;</item>
-/// <item>Action <c>m.x.save</c>, <c>m.x.delete</c>, <c>m.x.export</c>; As the old engine's rule (<see cref="ActionConventions"/>: a key no screen uses is not
-/// derived), delete and export only while a screen offers them (see <c>OfferedAsync</c>), save only for what the forms offer;</item>
-/// <item>For a model with a workflow: data-source <c>m.x.workflow</c> and action <c>m.x.transition</c>, and the detail screen shows the workflow.</item>
-/// </list>
-/// Lists hold the stored definitions only. <paramref name="lookup"/> gives the text resources of the text keys <c>m.x.f</c>. <paramref name="offers"/> holds
-/// the index that <c>OfferedAsync</c> reads (<see cref="OfferCache"/>); null for the one the process shares.
-/// </summary>
+/// <summary>The runtime read side with the definitions derived from the models (<see cref="ModelDefaults"/>).</summary>
 public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<string, string, string?>? lookup = null,
     DerivedModelStore.OfferCache? offers = null, EntityCatalog? catalog = null) : IDefinitionStore
 {
@@ -51,11 +35,8 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     public Task<IReadOnlyList<PublishedDefinition>> ListPublishedAsync(string kind, string appKey = "core", CancellationToken ct = default)
         => inner.ListPublishedAsync(kind, appKey, ct);
 
-    /// <summary>
-    /// the definitions this store derives for the model <c>m.x</c> besides its screens (a screen <c>m.x.s</c> gives the page or form of the same key): the list
-    /// the derivation itself is held to (<c>DeriveAsync</c> derives no other fixed key), so whoever lists a model's addresses reads them here. Whether each one
-    /// exists depends on the model (a workflow) and its screens.
-    /// </summary>
+    /// <summary>The definitions this store derives for the model <c>m.x</c> besides its screens (a screen <c>m.x.s</c> gives the page or form of the same
+    /// key).</summary>
     public static IReadOnlyList<(string Kind, string Key)> DerivedKeys(string modelKey)
         =>
         [
@@ -120,22 +101,16 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
     private Task<PublishedDefinition?> ScreenAsync(string key, string appKey, CancellationToken ct)
         => inner.GetPublishedAsync(SlugKinds.Screen, key, appKey, ct);
 
-    /// <summary>
-    /// a derived list or detail page with the view of its screen <paramref name="screenKey"/> (<see cref="ScreenViews.Expand"/>: a list's view replaces the
-    /// grid, a detail's is added after its parts); the page as it is when the screen has no view.
-    /// </summary>
     private async Task<JsonObject> WithViewAsync(ModelInfo model, string? screenKey, ScreenArrangement arrangement, JsonObject page, string appKey,
         CancellationToken ct)
         => arrangement.View is { } view && screenKey is not null
             ? ScreenViews.Expand(model, screenKey, view, page, await FlowAsync(model, appKey, ct), await TitlesAsync(model, appKey, ct))
             : page;
 
-    /// <summary>The published workflow <c>m.x</c> that drives a status field of the model (<see cref="ModelFlow"/>); null when it has none.</summary>
     private async Task<ModelFlow?> FlowAsync(ModelInfo model, string appKey, CancellationToken ct)
         => model.Fields.Any(f => f.Type == "status")
             ? ModelFlow.Parse(model.Key, (await inner.GetPublishedAsync(SlugKinds.Workflow, model.Key, appKey, ct))?.PayloadJson) : null;
 
-    /// <summary>The title field of each lookup's target model (null when it has none), the labels of the grid's lookups.</summary>
     private async Task<Dictionary<string, string?>> TitlesAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var titles = new Dictionary<string, string?>(StringComparer.Ordinal);
@@ -146,10 +121,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return titles;
     }
 
-    /// <summary>
-    /// the modes the form <c>m.x</c> really offers at <c>/m/x/new</c> and <c>/m/x/{id}/edit</c>: the form as this store serves it (a stored form, a screen's
-    /// whole form or the derived one; none when the model has no form), and its hash, which versions the pages whose buttons follow it.
-    /// </summary>
     private async Task<(FormOffer Offer, string? Hash)> FormOfferAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         PublishedDefinition? form;
@@ -158,8 +129,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return form is null ? (FormOffer.None, "no-form") : (ModelDerivedOff.Apply(model, FormOffer.Of(form.PayloadJson)), form.ContentHash);
     }
 
-    /// <summary>Whether a screen offers the active switch: a list screen whose <c>buttons</c> name <c>toggle</c>, or a screen, page or form that calls
-    /// <c>/a/m.x.toggle</c>.</summary>
     private async Task<bool> ToggleOfferedAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(model, appKey, ct);
@@ -168,10 +137,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
                 && lists.Any(l => l.Arrangement.Page is null && l.Arrangement.Offers(ModelDefaults.ToggleSuffix));
     }
 
-    /// <summary>
-    /// a new exception for each lookup of a model whose screen could not be read, with the stored fault inside (rethrowing the one stored exception would write
-    /// each request's stack into it). It is of the fault's base kind, so whoever catches a bad definition by kind catches it as before.
-    /// </summary>
     private static Exception Unreadable(string modelKey, Exception fault)
     {
         var message = $"A screen of the model {modelKey} could not be read: {fault.Message}";
@@ -184,18 +149,8 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         };
     }
 
-    /// <summary>
-    /// whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>), the rule the old engine kept
-    /// (<see cref="ActionConventions"/>: a key no screen uses is not derived, so a record type never gains an action it did not offer). A model with no screen
-    /// of its own offers both, as its derived list does (every button). Otherwise one of:
-    /// <list type="bullet">
-    /// <item>A derived list of the model that offers the button: <c>/m/x</c> while no list screen arranges it (every button), or a list screen of the model
-    /// without its own page whose <c>buttons</c> name it (at <c>/m/x</c> and at its own address), unless a stored page of that key replaces it;</item>
-    /// <item>Any written screen, stored page or stored form that names the action: <c>/a/m.x.{verb}</c> or <c>"actionKey": "m.x.{verb}"</c>; for the export
-    /// also its API address <c>/api/m/x/export</c>.</item>
-    /// </list>
-    /// The API routes (<c>DELETE /api/m/x/{id}</c>, <c>GET /api/m/x/export</c>) run these actions, so they follow.
-    /// </summary>
+    /// <summary>Whether a screen offers the derived action <c>m.x.{verb}</c> (<c>delete</c> or <c>export</c>), the rule the old engine kept
+    /// (<see cref="ActionConventions"/>: a key no screen uses is not derived, so a record type never gains an action it did not offer).</summary>
     private async Task<bool> OfferedAsync(ModelInfo model, string verb, string appKey, CancellationToken ct)
     {
         var index = await OfferIndexAsync(model, appKey, ct);
@@ -218,7 +173,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return index.Named.Contains(model.Key + "." + verb) || verb == "export" && index.Exports.Contains(model.Address);
     }
 
-    /// <summary>The index; a screen of <paramref name="model"/> that could not be read fails the lookup.</summary>
     private async Task<OfferIndex> OfferIndexAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var screens = await inner.ListPublishedAsync(SlugKinds.Screen, appKey, ct);
@@ -229,14 +183,12 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return index.Faults.TryGetValue(model.Key, out var fault) ? throw Unreadable(model.Key, fault) : index;
     }
 
-    /// <summary>The payload of a definition; null for text that is not a JSON object.</summary>
     private static JsonObject? PayloadOf(PublishedDefinition definition)
     {
         try { return JsonNode.Parse(definition.PayloadJson) as JsonObject; }
         catch (JsonException) { return null; }
     }
 
-    /// <summary>The written screens <c>m.x.s</c> of the model, with their purpose.</summary>
     private async Task<List<(PublishedDefinition Screen, JsonObject Payload, string? Purpose)>> ScreensAsync(ModelInfo model, string appKey,
         CancellationToken ct)
     {
@@ -258,13 +210,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return chosen.Screen is null ? (null, ScreenArrangement.None) : (chosen.Screen, ScreenArrangement.From(chosen.Payload));
     }
 
-    /// <summary>
-    /// what the forms of the model offer its derived save <c>m.x.save</c>, mode by mode (<see cref="SaveExposure"/>): each written screen of the model that
-    /// holds a form (a whole <c>form</c> offers a mode when that mode's <c>actionKey</c> is <c>m.x.save</c>; a screen of purpose form arranges the derived
-    /// form, which offers both) and each stored form whose <c>actionKey</c> is <c>m.x.save</c> add the fields they show; while no screen has purpose form the
-    /// derived form <c>m.x</c> shows every field in both modes. <c>afterSave</c> is the model's form screen's. Null (every field, both modes, to the record)
-    /// for a model with no written form; the hash versions the save with the forms it was read from.
-    /// </summary>
     private async Task<(SaveExposure? Exposure, string? Hash)> ExposureAsync(ModelInfo model, string appKey, CancellationToken ct)
     {
         var saveKey = model.Key + ".save";
@@ -309,8 +254,6 @@ public sealed partial class DerivedModelStore(IDefinitionStore stored, Func<stri
         return (new SaveExposure(create, edit, afterSave), hash.Append("after:").Append(afterSave).ToString());
     }
 
-    /// <summary>A screen that holds its own page or form: that payload as it is (a model screen reads with <c>m.x.read</c> unless it names its own
-    /// permission).</summary>
     private static PublishedDefinition? Whole(string kind, string key, PublishedDefinition screen, ModelInfo? model)
     {
         if (JsonNode.Parse(screen.PayloadJson) is not JsonObject root || root[kind == "page" ? "page" : "form"] is not JsonObject whole) return null;

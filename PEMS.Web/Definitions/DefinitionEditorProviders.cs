@@ -8,8 +8,7 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.Web.Definitions;
 
-// the generic definition editor. One stored page (definition-editor) shows any definition of any kind at a JSON Pointer; these providers only shape rows,
-// the kinds' schemas and validators decide what is expected and what is wrong. No kind, module or screen is named here.
+// The generic definition editor.
 
 /// <summary>The addresses of the editor: open a part, the form that edits a value of a given type (a fa/en text side by side, a single value, or the inputs of
 /// a part), and its JSON.</summary>
@@ -44,11 +43,9 @@ public static class DefinitionEditorLinks
 /// <summary>Reads the payload the editor works on: the open draft of <c>appKey:kind:key</c>, otherwise its published version.</summary>
 public static class DefinitionEditorPayload
 {
-    /// <summary>
-    /// the definition as the engines get it, also one a stored container holds: its old document in the container's open draft, otherwise in its published
-    /// version. Found by <see cref="ServedDefinitions"/>, the lookup the designers and the workbench change it by, so a row of the editor shows the value its
-    /// form opens and replaces.
-    /// </summary>
+    /// <summary>The definition as the engines get it, also one a stored container holds: its old document in the container's open draft, otherwise in its
+    /// published version. Found by <see cref="ServedDefinitions"/>, the lookup the designers and the workbench change it by, so a row of the editor shows the
+    /// value its form opens and replaces.</summary>
     public static async Task<(ServedDefinition? Served, ServedPayload? Payload)> LoadAsync(IDefinitionService definitions, string reference,
         CancellationToken ct)
         => await ServedDefinitions.FindAsync(definitions, reference, ct: ct) is { } served
@@ -61,12 +58,7 @@ public static class DefinitionEditorPayload
     }
 }
 
-/// <summary>
-/// The properties a kind expects at a pointer of one definition, filters <c>ref</c> (appKey:kind:key) and <c>pointer</c> (default the root). The schema is the
-/// kind's declared one (<see cref="IDefinitionKindSchema"/>) merged with one inferred from the kind's published definitions; under the <c>options</c> of a
-/// component instance (an object with <c>component</c>) it is the manifest of that component. Rows: name, type, required, present (in this definition), seen
-/// (present / parents), examples, description, source, pointer, editUrl, openUrl (a part with parts of its own).
-/// </summary>
+/// <summary>The properties a kind expects at a pointer of one definition, filters <c>ref</c> (appKey:kind:key) and <c>pointer</c> (default the root).</summary>
 // The kinds are read from the request scope, never taken in the constructor: DataSourceDefinitionKind takes every IGridDataProvider, so a provider that took
 // the kinds would make a cycle.
 public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
@@ -86,7 +78,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
     }
 
     /// <summary>The rows of the schema at a node: for an object one row per expected property with its pointer and edit link; for a list the properties of its
-    /// items, without links. A read-only part (<paramref name="places"/>) is only opened, and says why it is not edited.</summary>
+    /// items, without links.</summary>
     public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<SchemaProperty> properties, ReadOnlyPlaces? places = null)
     {
         var target = node as JsonObject;
@@ -109,11 +101,7 @@ public sealed class DefinitionSchemaGridProvider(IServiceScopeFactory scopes,
     }
 }
 
-/// <summary>
-/// Every finding of the kind's validator for a payload, with its JSON Pointer; a kind that is not registered or a validator that fails answers one finding at
-/// the root. a stored container (model, flow, screen, module) is checked as the store checks it on publish (<see cref="DefinitionMembers.ContainerErrors"/>),
-/// not by its kind's flat shape.
-/// </summary>
+/// <summary>Every finding of the kind's validator for a payload, with its JSON Pointer.</summary>
 public static class DefinitionEditorProblems
 {
     public static IReadOnlyList<DefinitionFieldError> Of(IServiceProvider services, string kind, string payload)
@@ -132,10 +120,8 @@ public static class DefinitionEditorProblems
         }
     }
 
-    /// <summary>
-    /// the findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen against
-    /// its model); of every definition a container gives, as the store asks them (<see cref="DefinitionMembers.KeyedErrorsAsync"/>).
-    /// </summary>
+    /// <summary>The findings of the kind's validator, then those of the keyed checks of the kind (<see cref="IDefinitionKeyedCheck"/>: the fields of a screen
+    /// against its model).</summary>
     public static async Task<IReadOnlyList<DefinitionFieldError>> OfAsync(IServiceProvider services, DefinitionSummary definition, string payload,
         CancellationToken ct)
     {
@@ -167,12 +153,8 @@ public static class DefinitionEditorProblems
     public static string Normalize(string pointer) => string.IsNullOrEmpty(pointer) ? "/" : pointer;
 }
 
-/// <summary>
-/// Every problem of one definition by pointer, filter <c>ref</c> (appKey:kind:key): the findings of the kind's validator for the open draft (otherwise the
-/// published version). Rows: rowId, pointer, code, message, openUrl (the editor at the part that holds the problem) and editUrl (the form for the value at the
-/// pointer). A container shows the problems of everything it holds (its publish is refused for any of them); one inside another definition is opened under that
-/// definition's own reference.
-/// </summary>
+/// <summary>Every problem of one definition by pointer, filter <c>ref</c> (appKey:kind:key): the findings of the kind's validator for the open draft (otherwise
+/// the published version).</summary>
 public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-problems"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -203,11 +185,7 @@ public sealed class DefinitionProblemsGridProvider(IServiceScopeFactory scopes) 
         }).ToList();
 }
 
-/// <summary>
-/// from a pointer into a container's payload to the reference and pointer under which the editor shows that part: a definition the container holds is opened by
-/// its own reference, and the head's sections are the old document of the container's own reference (<see cref="DefinitionSections.Heads"/>). A payload that is
-/// not a sectioned container has no places: its pointers are its own.
-/// </summary>
+/// <summary>From a pointer into a container's payload to the reference and pointer under which the editor shows that part.</summary>
 public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
 {
     private readonly IReadOnlyList<SectionedDefinition> _held = ServedDefinitions.Parse(payloadJson) is { } root
@@ -243,15 +221,8 @@ public sealed class DefinitionPlaces(DefinitionSummary row, string? payloadJson)
     private string Reference(SectionedDefinition held) => $"{held.AppKey ?? row.AppKey}:{held.Kind}:{held.Key}";
 }
 
-/// <summary>
-/// The difference between the published version of a shipped definition and the payload the product ships (over
-/// <see cref="IDefinitionService.GetUpstreamAsync"/>), filter <c>ref</c>.
-/// Rows: rowId, pointer, change, published, shipped, and for the definition customized, upstreamChanged, shippedVersion, basedOnShippedVersion,
-/// publishedVersion, truncated, openUrl. A definition the product does not ship, or one with nothing different, has no rows. An old definition a stored
-/// container holds shows the difference of that member between the container's published and shipped versions
-/// (<see cref="IDefinitionService.GetHeldUpstreamAsync"/>; its own row is archived), with pointers into the old document, which the editor opens by the same
-/// reference.
-/// </summary>
+/// <summary>The difference between the published version of a shipped definition and the payload the product ships (over
+/// <see cref="IDefinitionService.GetUpstreamAsync"/>), filter <c>ref</c>.</summary>
 public sealed class DefinitionUpstreamGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-upstream"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)

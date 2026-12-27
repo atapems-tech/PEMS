@@ -9,18 +9,11 @@ namespace PEMS.Web.Definitions;
 /// the record and that <see cref="Where"/> keeps.</summary>
 public sealed record EntityAssigned(string Model, string Match, string Employee, JsonObject? Where);
 
-/// <summary>
-/// <c>"unstarted": { "initiator": "requester", "otherwise": "blocked", "set": { "reason": "LegacyRoute" } }</c>: a row that stands on a status with a
-/// responsible but has no running instance to take a task from enters that status as a move does (its responsible is resolved, a status that is not needed is
-/// skipped), with the employee in <c>initiator</c> as the one who started it. When nobody can take the step the row gets the status <c>otherwise</c> and the
-/// texts (or null) of <c>set</c>.
-/// <c>"assigned": { "model": "shop.order-step", "match": "order", "employee": "assigned-to", "where": { "status": "Active" } }</c>: who the open step was
-/// assigned to may take it too, beside the people the rule finds, and alone when it finds nobody.
-/// </summary>
+/// <summary><c>"unstarted": { "initiator": "requester", "otherwise": "blocked", "set": { "reason": "LegacyRoute" } }</c>. When nobody can take the step the row
+/// gets the status <c>otherwise</c> and the texts (or null) of <c>set</c>.</summary>
 public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadOnlyDictionary<string, string?> Set, EntityAssigned? Assigned = null)
 {
     private const string Root = "/legacy/unstarted";
-    private static readonly string[] Inputs = ["initiator", "otherwise", "set", "assigned"], AssignedInputs = ["model", "match", "employee", "where"];
 
     public static EntityUnstarted? Parse(JsonNode? node)
         => node is JsonObject o && Str(o["otherwise"]) is { } otherwise
@@ -39,8 +32,7 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         if (node is null) return;
         void Wrong(string at, string code, string key, string text) => errors.Add(new(Root + at, code, key, text));
         if (node is not JsonObject o) { Wrong("", "wrong-type", "Def_Err_Type", "legacy.unstarted is { initiator, otherwise, set, assigned }."); return; }
-        foreach (var name in o.Select(p => p.Key).Except(Inputs))
-            errors.Unknown(Root + "/" + JsonPointer.Escape(name), $"'{name}' is not a property of legacy.unstarted.");
+        errors.ExpectOnly(o, CatalogInputs.Of("flow.legacy.unstarted"), Root, "a property of legacy.unstarted");
         if (Str(o["otherwise"]) is not { } otherwise || !flow.Contains(otherwise))
             Wrong("/otherwise", "unknown-status", "Def_Err_UnknownStatus", "otherwise is the flow status of a row whose step nobody can take.");
         if (o["initiator"] is { } initiator && !RecordSql.IsName(Str(initiator)))
@@ -54,7 +46,7 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
     }
 
     private static bool IsAssigned(JsonNode node)
-        => node is JsonObject a && a.All(p => AssignedInputs.Contains(p.Key)) && RecordSql.IsModelKey(Str(a["model"]), out _, out _)
+        => CatalogInputs.Of("flow.legacy.unstarted.assigned").Fit(node) is { } a && RecordSql.IsModelKey(Str(a["model"]), out _, out _)
             && RecordSql.IsName(Str(a["match"]))
            && RecordSql.IsName(Str(a["employee"])) && (a["where"] is null || RecordWhere.IsWhere(a["where"], requireEntry: true));
 
@@ -70,12 +62,11 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         {
             if (RecordFields.Of(type, name) is null) continue;
             var (column, stored) = ModelAdoptions.WriteColumn(type, name, value);
-            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Sys(type, "id")} = @p1;", [stored, id],
+            await RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Column(type, "id")} = @p1;", [stored, id],
                 ct);
         }
     }
 
-    /// <summary>The active employee the open step of the record was assigned to; null when it was assigned to nobody.</summary>
     private static async Task<int?> AssignedAsync(IServiceProvider services, PEMSDbContext db, EntityAssigned step, int id, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(step.Model, ct) is not { } type) return null;
@@ -84,7 +75,8 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         filter.Add($"{RecordSql.Column(type, step.Match)} = {filter.Param(id)}");
         filter.Fixed(step.Where, null);
         var found = await RecordDb.ScalarAsync(db,
-            $"SELECT TOP (1) {RecordSql.Column(type, step.Employee)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Sys(type, "id")} DESC;",
+            $"SELECT TOP (1) {RecordSql.Column(type, step.Employee)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} "
+            + $"ORDER BY {RecordSql.Column(type, "id")} DESC;",
             parameters, ct);
         return ModelFlowActors.Employee(found) is { } employee && await db.Employees.AnyAsync(e => e.EmployeeId == employee && e.IsActive, ct) ? employee
             : null;

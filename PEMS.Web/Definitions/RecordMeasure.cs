@@ -6,15 +6,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// record.measure (a step): counts rows of record types and returns each count under its name, so a later step reads step:{as}.{name} (a value for a compute
-// expression, a text of a redirect). It reads nothing else and writes nothing.
-//   { "handler": "record.measure", "as": "m", "values": { "ownerId": "field:id" },
-//     "parameters": { "measures": [
-//       { "name": "items", "recordType": "shop.order", "where": { "owner": "param:ownerId", "is-active": true } },
-//       { "name": "closed", "recordType": "shop.order", "where": { "owner": "param:ownerId", "is-active": true, "status": "closed" } } ] } }
-// The where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post. A
-// required parameter that is missing counts no row (0), never every row. The count is of the rows the where keeps, whoever the reader is: the rights are those
-// of the write step the action also runs (an action with a measure and no write step of its own is the definition's decision).
+// record.measure (a step): counts rows of models and returns each count under its name, so a later step reads step:{as}.{name} (a value for a compute
+// expression, a text of a redirect). A required parameter that is missing counts no row (0), never every row.
 
 public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {

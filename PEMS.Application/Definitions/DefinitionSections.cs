@@ -2,16 +2,9 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// every definition file is one of four containers, <c>model</c>,
-/// <c>flow</c>, <c>screen</c> or <c>module</c>, whose <c>payload</c> is a set of named sections. This is the one place that reads them, pure (no I/O), by the
-/// converter's own rule (its <c>unpack</c>): a container gives (a) the old definitions its member sections hold, each keyed by its old key with its document
-/// unchanged (<see cref="Contained"/>), and (b) its head: the old document it was made from, given back from the sections by <c>origin</c> (<c>kind</c>,
-/// <c>key</c>, <c>props</c>) and the mapping table <see cref="Heads"/> (a model, a record type under its old key, a workflow, a screen, a module), which the
-/// engines already read, and (c) for a module its <c>menu</c> section as the menu definition <c>{module}-menu</c> (<see cref="MenuSection"/>). Every section is
-/// optional: a missing one is the default. Nothing is
-/// improved here: the move is mechanical, so every old address (/p, /f, /d, /a, menus, grants, history by kind and key) keeps working.
-/// </summary>
+/// <summary>Every definition file is one of four containers, <c>model</c>, <c>flow</c>, <c>screen</c> or <c>module</c>, whose <c>payload</c> is a set of named
+/// sections. Nothing is improved here: the move is mechanical, so every old address (/p, /f, /d, /a, menus, grants, history by kind and key) keeps
+/// working.</summary>
 public static partial class DefinitionSections
 {
     public const string Model = "model", Flow = "flow", Screen = "screen", Module = "module";
@@ -28,15 +21,10 @@ public static partial class DefinitionSections
 
     /// <summary>The sections of each container kind (SECTION_ORDER of the converter); the ones no row of <see cref="Heads"/> reads are reserved, accepted and
     /// not read yet.</summary>
-    /// <remarks>the names and their order are the catalog's (<see cref="DefinitionCatalog.Sections"/>, the document <c>definition-catalog.json</c>), the one
-    /// place the definition editor also reads: a new section is written there, with its description, and nowhere else.</remarks>
     public static readonly IReadOnlyDictionary<string, IReadOnlyList<string>> Sections = DefinitionCatalog.Sections;
 
-    /// <summary>
-    /// The mapping table (HEAD_MAP of the converter): old kind, then old payload property to (section, property in the section; null = the whole section). A
-    /// screen has no rows: every property of its <c>screen</c> section is the old screen's. A new row goes here, into HEAD_MAP and into chapter 14 in the same
-    /// commit.
-    /// </summary>
+    /// <summary>The mapping table (HEAD_MAP of the converter): old kind, then old payload property to (section, property in the section; null = the whole
+    /// section).</summary>
     public static readonly IReadOnlyDictionary<string, IReadOnlyDictionary<string, (string Section, string? Property)>?> Heads =
         new Dictionary<string, IReadOnlyDictionary<string, (string Section, string? Property)>?>(StringComparer.Ordinal)
         {
@@ -68,20 +56,18 @@ public static partial class DefinitionSections
                 ("model", "flow", "model"), ("of", "flow", "of"), ("start", "flow", "start"), ("stages", "statuses", null), ("statuses", "statuses", null),
                     ("transitions", "transitions", null), ("legacy", "legacy", null), ("timers", "timers", null), ("rows", "rows", null),
                 ("facts", "facts", null),   // the values the flow reads besides the record's own fields
-                ("contract", "flow", "contract")),   // what the module's definitions rely on in the workflow (PemsWorkflowContracts)
+                ("contract", "flow", "contract")),   // what the module's definitions rely on in the workflow
             ["screen"] = null,
             // the shell reads the settings groups (ModuleSettings)
             ["module"] = Rows(("enabled", "module", "enabled"), ("enabledFrom", "module", "enabledFrom"), ("order", "module", "order"),
                 ("license", "module", "license"), ("settings", "settings", null)),
         };
 
-    /// <summary>The member section that holds the definitions of an old kind.</summary>
     public static string MemberSection(string oldKind) => Contained.First(c => c.Value == oldKind).Key;
 
     /// <summary>The place of an entry of a section (a JSON Pointer), and back: the names of a pointer.</summary>
     public static string PlaceOf(string section, string key) => "/" + section + "/" + Escape(key);
 
-    /// <summary>The names a pointer goes through, unescaped.</summary>
     public static IReadOnlyList<string> Parts(string pointer) => pointer.Length == 0 ? [] : pointer.Split('/').Skip(1).Select(Unescape).ToList();
 
     // the head's old kind when it has no origin (a container written after the conversion): the container kind's own
@@ -104,13 +90,10 @@ public static partial class DefinitionSections
     private static IReadOnlyDictionary<string, (string, string?)> Rows(params (string Old, string Section, string? Property)[] rows)
         => rows.ToDictionary(r => r.Old, r => (r.Section, r.Property), StringComparer.Ordinal);
 
-    /// <summary>True for the four container kinds.</summary>
     public static bool IsContainerKind(string? kind) => kind is Model or Flow or Screen or Module;
 
-    /// <summary>
-    /// True when <paramref name="payload"/> of a container kind is sectioned. A <c>flow</c> always is; a model, screen or module of today's flat shape is not
-    /// (old kind folders stay accepted while the files move), so it is read as it is.
-    /// </summary>
+    /// <summary>True when <paramref name="payload"/> of a container kind is sectioned. A <c>flow</c> always is; a model, screen or module of today's flat shape
+    /// is not (old kind folders stay accepted while the files move), so it is read as it is.</summary>
     public static bool IsSectioned(string kind, JsonObject payload) => kind switch
     {
         Flow => true,
@@ -120,16 +103,11 @@ public static partial class DefinitionSections
         _ => false,
     };
 
-    /// <summary>The sections with the shared pieces filled in and the parts, the steps and the grants that are written short in full.</summary>
     private static JsonObject WrittenOut(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
-        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)))))));
+        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(
+            OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)))))));
 
-    /// <summary>
-    /// Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order. The payloads are not
-    /// checked here; the loader runs the old kind's check on each (<see cref="SectionedDefinition.Pointer"/> says where).
-    /// <see cref="SectionedContainer.Problems"/> lists what is wrong with the sections. <paramref name="modules"/>: the pieces of the modules at hand,
-    /// when they are not the published ones.
-    /// </summary>
+    /// <summary>Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order.</summary>
     public static SectionedContainer Expand(string kind, string key, JsonObject payload, ModulePieces? modules = null)
     {
         var problems = new List<DefinitionFieldError>();
@@ -167,7 +145,7 @@ public static partial class DefinitionSections
                         + "of its container.")); continue; }
                 foreach (var extra in entry.Select(p => p.Key).Where(p => !MemberProperties.Contains(p)))
                     problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of a held definition."));
-                int? version = entry["version"] is null ? null : entry["version"] is JsonValue vv && vv.TryGetValue<int>(out var n) && n > 0 ? n : -1;
+                int? version = entry["version"] is null ? null : WholeNumber(entry["version"]) is { } n and > 0 ? n : -1;
                 if (version == -1) { problems.Add(new(at + "/version", "wrong-type", "Def_Err_Type", "version is a whole number above 0.")); continue; }
                 var appKey = entry["appKey"] is null ? null : Word(entry["appKey"]);
                 if (entry["appKey"] is not null && appKey is null)
@@ -182,13 +160,8 @@ public static partial class DefinitionSections
         return new(kind, key, found, problems);
     }
 
-    /// <summary>
-    /// The container's head: the old document it was made from (<c>origin.kind</c> under <c>origin.key</c>), its payload given back from the sections: each
-    /// name of <c>origin.props</c> in its order, then any other row of <see cref="Heads"/> a later step filled. What the converter added (<c>module</c>,
-    /// <c>slug</c>, <c>origin</c>, a record type's <c>model.legacy</c>, a record workflow's <c>legacy</c>) is not part of it. Null when the container has none:
-    /// a screen headed by a page (the page is in <c>pages</c>), the module <c>core</c>, a container without its head section. A container without <c>origin</c>
-    /// (written after the conversion) is its own kind's document under its key, when its sections give any property.
-    /// </summary>
+    /// <summary>The container's head: the old document it was made from (<c>origin.kind</c> under <c>origin.key</c>), its payload given back from the
+    /// sections.</summary>
     public static SectionedDefinition? Head(string kind, string key, JsonObject payload, ICollection<DefinitionFieldError>? problems = null)
     {
         problems ??= new List<DefinitionFieldError>();
@@ -240,7 +213,7 @@ public static partial class DefinitionSections
             foreach (var (prop, _) in head) Take(prop);
         else
             foreach (var (prop, row) in rows)
-                // a flow of a model written without an origin names its statuses "statuses"; "stages" is the word of the old record workflow for the same
+                // A flow of a model written without an origin names its statuses "statuses"; "stages" is the word of the old record workflow for the same
                 // section a record workflow's legacy is the converter's stage map
                 if (!(prop == "stages" && props is null && head["model"] is not null)
                     && !(row.Section == "legacy" && oldKind == "workflow" && props is not null && !props.Contains("legacy")))
@@ -257,13 +230,8 @@ public static partial class DefinitionSections
         return true;
     }
 
-    /// <summary>
-    /// a screen container may say in its head that it replaces old screens, <c>"screen": { "slug": "staged-import-review", "replaces": ["mdr-import-review",
-    /// "other.old-slug"] }</c>. An entry is the slug of a screen of the same module or <c>module.slug</c>; the result is the (kind, key) rows the old screens
-    /// were stored under: the screen container <c>module.slug</c> and the page of the slug. The seeder archives them
-    /// (<c>IDefinitionShipper.ArchiveReplacedAsync</c>); the old address is then answered by the route table. Nothing for a container that is not a screen or
-    /// has no list.
-    /// </summary>
+    /// <summary>A screen container may say in its head that it replaces old screens, <c>"screen": { "slug": "staged-import-review", "replaces":
+    /// ["mdr-import-review", "other.old-slug"] }</c>.</summary>
     public static IReadOnlyList<(string Kind, string Key)> Replaced(string kind, string key, JsonObject payload)
     {
         var found = new List<(string, string)>();

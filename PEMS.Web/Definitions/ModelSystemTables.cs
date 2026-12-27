@@ -4,9 +4,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// a model the engine keeps ("system": true), such as the flow runtime's history, tasks, candidates and votes. Users only read it: it derives no save or delete
-// action and no create or edit form, its list and detail are read-only, and a record action that names it is refused. The engine itself (RecordWrites, the flow
-// runtime) still writes it.
+// A model the engine keeps ("system": true), such as the flow runtime's history, tasks, candidates and votes.
 public static class ModelSystemTables
 {
     public const string Property = "system";

@@ -125,10 +125,10 @@ The lock (section 4a) checks points 2 to 4 for `main`.
 | A form, list, detail page, print layout or report of one model | data | a section of that **model** definition (chapter 14 section 2), over existing components |
 | A dashboard or a page that joins several models, a menu entry | data | a **screen** definition; the menu is a section of the **module** definition |
 | A new read or write | data | `data-source` (`record`, `record-options`, `record-aggregate`, `entity`, ...) and `action` (`record.*`, `action.steps`, `workflow.*`, `file.*`) definitions |
-| A table of records, a value list, demo rows | data | `record-type`, `reference-data` (section 2) |
+| A table of records, a value list, demo rows | data | `model`, its `seed` (section 2) |
 | A process, an approval, a state | data | the **flow** (workflow) definition of the model |
-| Who sees or does what | data | `permission-set`, `DefinitionGrants`, record-type `rowAccess`, menu `rule` |
-| A rule over values, thresholds, counts | data | record-type `rules`; thresholds in a settings record type the customer edits |
+| Who sees or does what | data | `permission-set`, `DefinitionGrants`, `rowAccess` of the model, menu `rule` |
+| A rule over values, thresholds, counts | data | `rules` of the model; thresholds in a settings model the customer edits |
 | A screen that must look different | component, Extend | `variant` / `size` on the instance (Typed Baseline); a new general-named variant if none fits |
 | A component lacks a layout or behaviour | component, Extend or Create | a named input with a baseline default; a new registered component last |
 | An engine cannot express the need | engine, Extend or Create | a generic input, kind, provider or handler, asked as a generic Jira issue (section 4) |
@@ -184,8 +184,8 @@ A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/De
 
 | You need | Write this definition | Notes |
 |---|---|---|
-| A table of records | `record-type` | real table `mod.{Module}_{Key}`, additive schema, field types in ADR-0017 point 4 |
-| A value list (status, category, type) | `reference-data` with `recordType` (a record type, or a model `m.x` keyed by its unique field, `keyField` or `record-key`; rule in [chapter 15](15-engine-inputs-wave2.md), SCRUM-1267) or a platform list | rows with stable `key`; customer rows are never touched |
+| A table of records | `model` ([chapter 14](14-four-kinds-structure.md)) | table `[module].[slug]`, additive schema |
+| A value list (status, category, type) | `reference-data` with `recordType` (a model `m.x` keyed by its unique field, `keyField` or `record-key`; rule in [chapter 15](15-engine-inputs-wave2.md), SCRUM-1267) or a platform list | rows with stable `key`; customer rows are never touched |
 | Demo rows | `reference-data` with `sample: true` | synthetic only, applied when `Definitions:Samples:Apply` is on |
 | A list, detail, dashboard or text page | `page` (+ `layout`) | page templates are components (ListPage, DetailPage, DashboardPage, content blocks) |
 | A form | `form` | fields, validation, messages, conditions, steps |
@@ -195,9 +195,9 @@ A new PEMS module is **only definitions**: JSON files under `PEMS.Persistence/De
 | A menu entry | `menu` | visibility by the permission rule language |
 | A process (states, approvals) | a `flow` of the model, or beside it (`flow.of`) + steps `workflow.start` / `workflow.transition` / `workflow.cancel` | statuses and transitions with roles, votes, hours and effects |
 | Permissions and roles | `permission-set` | `Module.Action` permissions, roles, default grants; `DefinitionGrants` for per-definition access |
-| Save rules over thresholds the customer keeps and counts of other records | record-type `rules` (`when`, `message`, `field`, `settings`, `counts`) | checked by the engine on every create and update after the computed fields; thresholds live in a settings record type the customer edits |
-| Which rows a role may see (confidentiality level, own rows, own unit) | record-type `rowAccess`: `[ { "roles": [...], "where": { field: value, "$user", "$userDepartment" or { "in": [...] } } } ]`, or `{ "default": "none" \| "all", "rules": [ ... ] }` | the engine applies it to every read and every write by id, so no data source or action can bypass it; a role with no rule sees nothing; a row the user may not see is "not found" |
-| Rows found by the global search | record-type `search` (`fields`, `label`, `subLabel`, `where`, `url`, `title`) | read live with the read permission, `rowAccess`, active rows and `where`; no index to keep in step |
+| Save rules over thresholds the customer keeps and counts of other records | `rules` of the model (`when`, `message`, `field`, `settings`, `counts`) | checked by the engine on every create and update after the computed fields; thresholds live in a settings model the customer edits |
+| Which rows a role may see (confidentiality level, own rows, own unit) | `rowAccess` of the model: `[ { "roles": [...], "where": { field: value, "$user", "$userDepartment" or { "in": [...] } } } ]`, or `{ "default": "none" \| "all", "rules": [ ... ] }` | the engine applies it to every read and every write by id, so no data source or action can bypass it; a role with no rule sees nothing; a row the user may not see is "not found" |
+| Rows found by the global search | `search` of the model (`fields`, `label`, `subLabel`, `where`, `url`, `title`) | read live with the read permission, `rowAccess`, active rows and `where`; no index to keep in step |
 | Help and reference procedures | `help-article` | neutral text in fa and en, category, related articles, standard reference |
 | Reports and KPIs | `data-source` `record-aggregate` + dashboard `page`, `file.export`, `pdf` | no report code |
 | Attachments | `file.upload` step writing a `file` field | upload guard and storage provider are the engine's |
@@ -268,7 +268,7 @@ A controller, a Razor view or page, a static script or style, a domain entity cl
 - A text kept in a **record** (a value list's name, a record's title) is a **Persian twin**: an English text field `x` and a Persian text field `xFa` (as the platform lists already use `name`/`nameFa`). A `xFa` without `x` is refused; a shipped row (value list or sample) that fills one fills both. The record engines (`record`, `record-options`, grid lookups) show `xFa` to a Persian reader when it is not empty, so a list or a select shows `x` only and each reader sees their language.
 - A workflow stage has `name` and `nameFa`; a transition `label` comes with `labelFa`.
 - A permission set's permission and role titles, and a help article's title, summary and body, are fa/en texts.
-- **Engine messages** (refusals, errors, the words of a view) stand in `PEMS.UI.Abstractions/default-texts.json` under `texts`, by key, in fa and en with the same places; the code names the key: `EngineText("record.tooLong", max)`, `EngineJson(...)` for a definition, `EngineBoth(...)` for the message of a check. Never a pair of texts in the code, and never `static readonly`: a changed text is read when it is shown. Reuse a key whose words fit. An administrator changes a text on the page `definition-texts` (the settings `texts` of the module `core`), and it counts when that definition is published; a language left out, an emptied text and an unknown key keep the shipped words. `PEMS.Application` cannot read the list yet, so its few messages still carry both languages.
+- **Engine messages** (refusals, errors, the words of a view) stand in `PEMS.UI.Abstractions/default-texts.json` under `texts`, by key, in fa and en with the same places; the code names the key (below the web layer `InBoth`, `Say` and `Shipped` of `EngineWords`): `EngineText("record.tooLong", max)`, `EngineJson(...)` for a definition, `EngineBoth(...)` for the message of a check. Never a pair of texts in the code, and never `static readonly`: a changed text is read when it is shown. Reuse a key whose words fit. An administrator changes a text on the page `definition-texts` (the settings `texts` of the module `core`), and it counts when that definition is published; a language left out, an emptied text and an unknown key keep the shipped words. `PEMS.Application` cannot read the list yet, so its few messages still carry both languages.
 - A text is an object whose keys are language codes and whose values are strings, and it must hold both fa and en. Name maps are never texts even when a key looks like a language code (`"map": { "id": "itemId" }`): the objects under `args`, `optionsArgs`, `options`, `map`, `match`, `values`, `defaults`, `where` and `tones` are skipped by the start check and by `tools/module-guard/guard.py` (SCRUM-1026). Any other name map with two-letter keys needs its property added to both lists.
 
 ## 8. Roles

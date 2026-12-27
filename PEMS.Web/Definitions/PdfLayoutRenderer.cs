@@ -12,19 +12,7 @@ using QuestPDF.Infrastructure;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the PDF engine. A PDF layout is a definition (the parameters of a data source of the provider <c>pdf</c>): the page (size, orientation, margin, font,
-/// direction), named datasets (read operations, read with the rights of the user), and the blocks of the header, the body and the footer. One renderer draws
-/// every PDF of the product from such a layout; a form or page gets its PDF by naming the layout's key, and the layout is a stored definition that the form
-/// editor can edit later.
-///
-/// Blocks (field <c>type</c>): <c>text</c>, <c>heading</c> (text, size, bold, align, color), <c>keyValue</c> (rows of label and value), <c>table</c> (dataset,
-/// columns with header, field, width, align), <c>html</c> (rich text drawn as plain text), <c>row</c> (items with a width and blocks), <c>line</c>,
-/// <c>spacer</c> (height), <c>pageNumber</c>, <c>image</c> (a base64 value), <c>svg</c> (a picture as SVG text), <c>code</c> (field: the text drawn as a
-/// barcode or QR code; symbology: one of <see cref="CodeSymbols.Names"/>, or <c>{{field}}</c>). A text may hold <c>{{dataset.field}}</c> (the first row of the
-/// dataset), inside a table cell <c>{{field}}</c> is the row; a block with <c>showWhen</c> ("dataset.field") is drawn only when that value is not empty or
-/// false. A text is a translatable text (<c>{"en", "fa"}</c>) or a plain string.
-/// </summary>
+/// <summary>The PDF engine.</summary>
 public static class PdfLayoutRenderer
 {
     private static readonly string[] Types = ["text", "heading", "keyValue", "table", "html", "row", "line", "spacer", "pageNumber", "image", "svg", "code"];
@@ -150,7 +138,7 @@ public static class PdfLayoutRenderer
         if (Str(page["fontFamily"]) is { } named) fonts = [named, .. fonts];
         var context = new Context(data, culture);
 
-        // a layout with pagePerRecord (a dataset name) draws the header, body and footer once for every row of that dataset, each row on its own page (labels,
+        // A layout with pagePerRecord (a dataset name) draws the header, body and footer once for every row of that dataset, each row on its own page (labels,
         // certificates)
         var perRecord = Str(layout["pagePerRecord"]) is { } set && data.TryGetValue(set, out var records) ? records.OfType<JsonObject>().ToList() : null;
         List<Context> contexts = perRecord is null ? new List<Context> { context } : perRecord.Select(r => new Context(data, culture) { Row = r }).ToList();
@@ -319,8 +307,7 @@ public static class PdfLayoutRenderer
 }
 
 /// <summary>The data source provider <c>pdf</c>: parameters <c>layout</c> (see <see cref="PdfLayoutRenderer"/>), <c>datasets</c> (name to a read operation:
-/// model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>; served by <c>GET
-/// /x/{key}</c>.</summary>
+/// model, action, args with param:x from the query), <c>fileName</c> (a text with {{dataset.field}}) and <c>disposition</c>.</summary>
 public sealed class PdfLayoutProvider(OperationReader reader) : DefinitionHandler("pdf"), IDataSourceProvider
 {
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)

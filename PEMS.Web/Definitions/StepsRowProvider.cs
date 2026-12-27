@@ -4,18 +4,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps:
-//   { "kind": "grid", "provider": "steps-row", "permission": "Module.Action",
-//     "parameters": {
-//       "steps": [ { "as": "a", "handler": "record.read", "parameters": { "recordType": "module.example" } },
-//                  { "as": "p", "handler": "record.read", "parameters": { "recordType": "module.parent" }, "values": { "id": "step:a.parent" } },
-//                  { "as": "v", "handler": "values.compute", "parameters": { "values": { "title": "values.code + ' - ' + values.parent" } }, "values": {
-//                  "code": "step:a.code", "parent": "step:p.name" } } ],
-//       "row": { "id": "field:id", "code": "step:a.code", "title": "step:v.title", "mode": "literal:Fixed" } } }
-// The values of the request (the grid filters: /d/key?f.id=5, or the args of a form's load) are what the steps see as posted values. Only steps that read are
-// allowed (ReadHandlers): the source never writes, so it runs without a transaction. Each step keeps its own gate (the model's read right, or the permission
-// the step names), asked before the run; a step that refuses (no such row, a refuse rule of values.compute) gives no row, so a form answers "not found". The
-// row has the named columns: a value of the request (field:), of a step (step:as.key) or a fixed text (literal:).
+// Steps-row, a data source of ONE row that read steps work out (the values a form starts with, the head of a page), in the words of action.steps. Only steps
+// that read are allowed (ReadHandlers): the source never writes, so it runs without a transaction.
 
 public sealed class StepsRowProvider(IServiceProvider services) : DefinitionHandler(ProviderKey, CatalogInputs.Of("source:steps-row")), IGridDataProvider,
     IAccessGate<GridDataRequest>

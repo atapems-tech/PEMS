@@ -9,27 +9,7 @@ using PEMS.Persistence.Identity;
 
 namespace PEMS.Web.Definitions;
 
-// who a notify effect tells. The old effect { "kind": "notify", "roles": [...], "text": {...} } is unchanged; with "to" it reads
-//   { "kind": "notify",
-//     "to": [ { "employee": "assigned-to" }, the user of the employee a field of the record holds
-//             { "candidates": true }, the users of the selected candidates of the record's open task
-//             { "members": { "model": "example.watcher", "match": { "task": "id" }, "employee": "employee" } }, the users of the employees the rows of a list
-//             model hold for this record
-//             { "members": { "model": "example.step", "match": { "task": "id" }, "user": "approver", "where": { "status": "Pending" }, "first": { "order":
-//             "step-order" } } }, user: the member's
-//                                                                                                           field holds a user id; first: only the first member
-//                                                                                                           row in that order
-//             { "permission": "Example.Approve" }, every active user whose role holds the permission
-//             { "firstOf": [ target, target ] }, the first of the targets that names anybody
-//             { "roles": ["X"] },                                                                             every user of the roles
-//             { "department": "HSE" }, { "discipline": "HSE" } ], every active user whose employee is in the department of that name / has the discipline of
-//             that code
-//     "about": "letter", a lookup of the record: title, text and link are filled from the record it points to, and the notification is linked to that one
-//     "exceptActor": true,                              the user who did the action is left out
-//     "when": "values['assigned-to'] != row['assigned-to']",   over row (the record before the write; empty on create) and values (the record after it)
-//     "title": { "fa": "...", "en": "..." }, "text": { ... }, "link": "/m/example.item/{id}" }
-// The targets are united, only active users are told, all of them. title, text and link take {id} and {field} of the record.
-// The same effect runs in a flow transition's effects and in the "after" list of record.create, record.update and record.save (inside the write's transaction).
+// Who a notify effect tells.
 
 public static class RecordNotify
 {
@@ -40,7 +20,6 @@ public static class RecordNotify
     /// <summary>Whether the effect uses the inputs of this part (else it is the old roles effect).</summary>
     public static bool IsExtended(JsonObject? effect) => effect is not null && Properties.Any(p => effect[p] is not null);
 
-    /// <summary>The definition check of the inputs of a notify effect at <paramref name="at"/>.</summary>
     public static void Check(JsonObject effect, string at, List<DefinitionFieldError> errors)
     {
         if (effect["to"] is { } to)
@@ -72,7 +51,7 @@ public static class RecordNotify
         { Key: "permission", Value: var right } => Str(right)?.Split('.') is [{ Length: > 0 }, { Length: > 0 }],
         { Key: "employee" or "user", Value: var field } => RecordSql.IsName(Str(field)),   // user, a field that holds a user id
         { Key: "roles", Value: JsonArray { Count: > 0 } roles } => roles.All(r => Str(r) is { Length: > 0 }),
-        { Key: "candidates", Value: JsonValue on } => on.TryGetValue<bool>(out var yes) && yes,
+        { Key: "candidates", Value: JsonValue on } => On(on),
         { Key: "department" or "discipline", Value: var named } => Str(named) is { Length: > 0 and <= 100 },
         { Key: "members", Value: JsonObject m } => RecordSql.IsTypeKey(Str(m["model"])) && (m["employee"] is null) != (m["user"] is null)
             && RecordSql.IsName(Str(m["employee"] ?? m["user"]))
@@ -109,7 +88,6 @@ public static class RecordNotify
         => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["employee"])).OfType<string>()
             .Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
 
-    /// <summary>The user ids the record's own fields name (the <c>user</c> targets).</summary>
     public static IReadOnlyList<int> UserIds(JsonObject effect, IReadOnlyDictionary<string, object?> record)
         => (effect["to"] as JsonArray ?? []).OfType<JsonObject>().Select(t => Str(t["user"])).OfType<string>()
             .Select(f => RecordLookups.Id(record.GetValueOrDefault(f))).OfType<int>().Distinct().ToList();
@@ -134,12 +112,11 @@ public static class RecordNotify
             if (member.Field(Str(first["order"])) is not { } by) return null;
             var down = On(first["desc"]);
             return ($"SELECT TOP (1) {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql} ORDER BY "
-                + $"{RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Sys(member, "id")};", parameters);
+                + $"{RecordSql.Column(member, by.Name)}{(down ? " DESC" : "")}, {RecordSql.Column(member, "id")};", parameters);
         }
         return ($"SELECT DISTINCT {RecordSql.Column(member, employee.Name)} FROM {RecordSql.Quoted(member.Key)}{filter.Sql};", parameters);
     }
 
-    /// <summary>A list of 1 to 5 related types of notifications.</summary>
     public static bool CheckTypes(JsonNode? types) => types is JsonArray { Count: > 0 and <= 5 } list && list.All(t => Str(t) is { Length: > 0 and <= 60 });
 
     /// <summary>Marks the notifications of every user that are linked to the record (each related type, its id) as resolved.</summary>
@@ -212,8 +189,8 @@ public static class RecordNotify
         return found;
     }
 
-    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. <paramref name="defaultTitle"/> is the title when the
-    /// effect names none. A refusal when its condition cannot be worked out, else null.</summary>
+    /// <summary>Tells the targets of <paramref name="effect"/> about the record <paramref name="id"/>. A refusal when its condition cannot be worked out, else
+    /// null.</summary>
     public static async Task<ActionOutcome?> SendAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id,
         IReadOnlyDictionary<string, object?>? before, IReadOnlyDictionary<string, object?> after,
         JsonObject effect, string defaultTitle, ActionInvocation invocation, CancellationToken ct)
@@ -246,7 +223,7 @@ public static class RecordNotify
                 : actor };
         }
         var title = Text(effect["title"]) is { } t ? Fill(t, id, after) : defaultTitle;
-        var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}";
+        var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : Say(fa, "notification.record", type.Key, id, title);
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var link = Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id)
             ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";
@@ -256,10 +233,7 @@ public static class RecordNotify
     }
 }
 
-/// <summary>
-/// the <c>"after"</c> list of record.create, record.update and record.save: effects that run after the write, in its transaction. The one kind is
-/// <c>notify</c> (<see cref="RecordNotify"/>), with a <c>title</c> of its own (an action has no transition title).
-/// </summary>
+/// <summary>The <c>"after"</c> list of record.create, record.update and record.save: effects that run after the write, in its transaction.</summary>
 public static class RecordEffects
 {
     public const int MaxAfter = 5;

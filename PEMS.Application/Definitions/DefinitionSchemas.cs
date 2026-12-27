@@ -3,21 +3,19 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-// the generic definition editor needs, at any JSON Pointer of any kind's payload, the properties the kind expects there. A kind may declare a JSON Schema
-// (IDefinitionKindSchema); otherwise the schema is inferred from the kind's published definitions (the database is the example). Nothing here knows a kind, a
-// module or a screen.
+// The generic definition editor needs, at any JSON Pointer of any kind's payload, the properties the kind expects there. A kind may declare a JSON Schema
+// (IDefinitionKindSchema); otherwise the schema is inferred from the kind's published definitions (the database is the example).
 
-/// <summary>A kind that declares the JSON Schema of its payload. Optional: a kind without it gets a schema inferred from its published definitions.</summary>
+/// <summary>A kind that declares the JSON Schema of its payload.</summary>
 public interface IDefinitionKindSchema
 {
     string Key { get; }
     JsonNode Schema { get; }
 }
 
-/// <summary>
-/// One property expected at a pointer: name, value type (<see cref="DefinitionValueTypes"/>), required, in how many of the <paramref name="Seen"/> parents it
-/// is present, a few values seen, a description, and where it comes from (<c>schema</c>: declared, <c>inferred</c>: from the published definitions).
-/// </summary>
+/// <summary>One property expected at a pointer: name, value type (<see cref="DefinitionValueTypes"/>), required, in how many of the <paramref name="Seen"/>
+/// parents it is present, a few values seen, a description, and where it comes from (<c>schema</c>: declared, <c>inferred</c>: from the published
+/// definitions).</summary>
 public sealed record SchemaProperty(string Name, string Type, bool Required, int Present, int Seen, IReadOnlyList<string> Examples, string? Description,
     string Source)
 {
@@ -34,12 +32,7 @@ public sealed record SchemaProperty(string Name, string Type, bool Required, int
     public string? Short { get; init; }
 }
 
-/// <summary>
-/// what the catalog adds to the inference of a part. <paramref name="Schema"/>: the declared schema of the document (its keyed places match every entry),
-/// resolved in
-/// <paramref name="Root"/>; <paramref name="Like"/>: the edited document, and <paramref name="Discriminators"/>: the property names by which an example must
-/// agree with it along the pointer.
-/// </summary>
+/// <summary>What the catalog adds to the inference of a part.</summary>
 public sealed record InferOptions(JsonNode? Schema = null, JsonNode? Root = null, JsonNode? Like = null, IReadOnlyList<string>? Discriminators = null);
 
 /// <summary>The value types the editor shows and edits: one word per JSON shape, with a fa/en language map (<c>texts</c>) told apart from an ordinary
@@ -66,7 +59,7 @@ public static class DefinitionValueTypes
 
     /// <summary>A language map: at least one of <c>fa</c>, <c>en</c>, and every value a text (the rule of the translation report).</summary>
     public static bool IsTexts(JsonObject o)
-        => o.Count > 0 && o.Any(p => p.Key is "fa" or "en") && o.All(p => p.Value is JsonValue v && v.GetValueKind() == JsonValueKind.String);
+        => o.Count > 0 && o.Any(p => p.Key is "fa" or "en") && o.All(p => Str(p.Value) is not null);
 
     /// <summary>The editor type of a JSON Schema node (a type word or a list of them, a oneOf/anyOf of a text and a language map is <c>texts</c>).</summary>
     public static string OfSchema(JsonNode? schema)
@@ -104,7 +97,6 @@ public static class JsonPointer
     public static string Escape(string segment) => segment.Replace("~", "~0").Replace("/", "~1");
     public static string Unescape(string segment) => segment.Replace("~1", "/").Replace("~0", "~");
 
-    /// <summary>The unescaped segments; "", "/" and null are the root (no segment).</summary>
     public static IReadOnlyList<string> Segments(string? pointer)
         => string.IsNullOrEmpty(pointer) || pointer == "/" ? Array.Empty<string>() : pointer.TrimStart('/').Split('/').Select(Unescape).ToList();
 
@@ -138,28 +130,17 @@ public static class JsonPointer
     }
 }
 
-/// <summary>
-/// The properties a kind expects at a pointer: from a declared JSON Schema (<see cref="FromSchema"/>), inferred from example payloads (<see cref="Infer"/>), or
-/// both merged (<see cref="Merge"/>, declared first). A numeric segment of the pointer stands for any item of a list, so <c>/fields/3</c> is read as "an item
-/// of fields" across every example.
-/// </summary>
+/// <summary>The properties a kind expects at a pointer: from a declared JSON Schema (<see cref="FromSchema"/>), inferred from example payloads
+/// (<see cref="Infer"/>), or both merged (<see cref="Merge"/>, declared first). A numeric segment of the pointer stands for any item of a list, so
+/// <c>/fields/3</c> is read as "an item of fields" across every example.</summary>
 public static class DefinitionSchemas
 {
     private const int MaxExamples = 3;
 
-    /// <summary>
-    /// Infers the properties at <paramref name="pointer"/> from <paramref name="payloads"/>: every node of every payload that matches the pointer (a numeric
-    /// segment matches every item of a list) is a parent; a list parent stands for its items. Required = present in every parent (and at least two parents
-    /// seen); the type is the most frequent one.
-    /// </summary>
+    /// <summary>Infers the properties at <paramref name="pointer"/> from <paramref name="payloads"/>: every node of every payload that matches the pointer (a
+    /// numeric segment matches every item of a list) is a parent.</summary>
     public static IReadOnlyList<SchemaProperty> Infer(IEnumerable<JsonNode?> payloads, string? pointer) => Infer(payloads, pointer, null);
 
-    /// <summary>
-    /// <see cref="Infer(IEnumerable{JsonNode?}, string?)"/> with what the catalog knows (<see cref="InferOptions"/>): a segment under a keyed place of the
-    /// declared schema (an object with <c>additionalProperties</c>: the imports of a model by key, the members of a section) matches every entry of that place,
-    /// and the examples are narrowed to the parts that agree with the edited one on its discriminators (the parameters of an action are learned from the
-    /// actions of the same handler). When the narrowing leaves the edited part alone, every example counts.
-    /// </summary>
     public static IReadOnlyList<SchemaProperty> Infer(IEnumerable<JsonNode?> payloads, string? pointer, InferOptions? options)
     {
         var segments = JsonPointer.Segments(pointer);
@@ -188,7 +169,7 @@ public static class DefinitionSchemas
                         : DefinitionValueTypes.Object;
                 if (value is JsonValue && s.Examples.Count < MaxExamples)
                 {
-                    var text = value.GetValueKind() == JsonValueKind.String ? value.GetValue<string>() : value.ToJsonString();
+                    var text = AsText(value);
                     if (text.Length <= 80 && !s.Examples.Contains(text)) s.Examples.Add(text);
                 }
                 stats[name] = (s.Present + 1, s.Types, s.Examples, s.Order);
@@ -219,8 +200,7 @@ public static class DefinitionSchemas
     {
         if (like is not JsonObject mine || discriminators is null) return true;
         foreach (var name in discriminators)
-            if (mine[name] is JsonValue m && m.GetValueKind() == JsonValueKind.String
-                && !(example[name] is JsonValue e && e.GetValueKind() == JsonValueKind.String && e.GetValue<string>() == m.GetValue<string>())) return false;
+            if (Str(mine[name]) is { } m && Str(example[name]) != m) return false;
         return true;
     }
 
@@ -251,18 +231,12 @@ public static class DefinitionSchemas
         }
     }
 
-    /// <summary>
-    /// The properties a JSON Schema declares at <paramref name="pointer"/>: follows <c>properties</c> by name and <c>items</c> for a numeric segment, resolves
-    /// local <c>$ref</c>s (<c>#/...</c>) and the first object branch of a <c>oneOf</c>/<c>anyOf</c>. A list at the pointer answers the properties of its items.
-    /// Empty when the schema does not reach the pointer.
-    /// </summary>
+    /// <summary>The properties a JSON Schema declares at <paramref name="pointer"/>. Empty when the schema does not reach the pointer.</summary>
     public static IReadOnlyList<SchemaProperty> FromSchema(JsonNode? schema, string? pointer) => FromSchema(schema, schema, pointer, null);
 
-    /// <summary>
-    /// <see cref="FromSchema(JsonNode?, string?)"/> for a schema inside a larger document (<paramref name="root"/>: where a <c>$ref</c> is resolved, the
-    /// catalog), with the description in the language asked (a description is a text or a <c>{ fa, en }</c> map; one written beside a <c>$ref</c> wins over the
-    /// referred one).
-    /// </summary>
+    /// <summary><see cref="FromSchema(JsonNode?, string?)"/> for a schema inside a larger document (<paramref name="root"/>: where a <c>$ref</c> is resolved,
+    /// the catalog), with the description in the language asked (a description is a text or a <c>{ fa, en }</c> map; one written beside a <c>$ref</c> wins over
+    /// the referred one).</summary>
     public static IReadOnlyList<SchemaProperty> FromSchema(JsonNode? root, JsonNode? schema, string? pointer, string? culture)
     {
         var node = SchemaAt(root, schema, JsonPointer.Segments(pointer));
@@ -274,7 +248,7 @@ public static class DefinitionSchemas
         {
             var ps = Deref(root, p.Value) as JsonObject;
             var examples = (ps?["enum"] as JsonArray)?.Where(e => e is not null).Take(MaxExamples)
-                .Select(e => e!.GetValueKind() == JsonValueKind.String ? e.GetValue<string>() : e.ToJsonString()).ToList() ?? new List<string>();
+                .Select(e => AsText(e)!).ToList() ?? new List<string>();
             var description = DefinitionCatalog.Text((p.Value as JsonObject)?["description"], culture) ?? DefinitionCatalog.Text(ps?["description"], culture);
             string? Hint(string name) => ((p.Value as JsonObject)?[name] ?? ps?[name])?.ToString();
             return new SchemaProperty(p.Key, DefinitionValueTypes.OfSchema(ps), required.Contains(p.Key), 0, 0, examples, description, "schema")
@@ -311,12 +285,10 @@ public static class DefinitionSchemas
         return s;
     }
 
-    /// <summary>Follows a local <c>$ref</c> (<c>#</c> or <c>#/a/b</c>) within the root schema, at most eight times.</summary>
     private static JsonNode? Deref(JsonNode? root, JsonNode? node)
     {
-        for (var hop = 0; hop < 8 && node is JsonObject o && o["$ref"] is JsonValue r && r.GetValueKind() == JsonValueKind.String; hop++)
+        for (var hop = 0; hop < 8 && node is JsonObject o && Str(o["$ref"]) is { } reference; hop++)
         {
-            var reference = r.GetValue<string>();
             if (!reference.StartsWith('#')) return node;
             node = JsonPointer.Resolve(root, reference[1..]);
         }

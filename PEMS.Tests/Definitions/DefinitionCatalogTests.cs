@@ -100,7 +100,6 @@ public sealed class DefinitionCatalogTests
         Assert.Contains("numberingScope", Names(At("model", "/fields/2")));
         Assert.Contains("address", Names(At("model", "/link/SomeDocument")));
         Assert.False(string.IsNullOrWhiteSpace(At("model", "/").Single(p => p.Name == "gates").Description));
-        Assert.Contains("numberingScope", Names(At("record-type", "/fields/0")));
         Assert.Contains("effects", Names(At("workflow", "/transitions/0")));
         Assert.Contains("vote", Names(At("workflow", "/stages/0")));
         Assert.Contains("numberingTypes", Names(At("module", "/settings")));

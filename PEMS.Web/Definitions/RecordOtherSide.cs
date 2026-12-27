@@ -3,11 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// a row that links two records of one model (source, target) shown from either side. A record grid takes
-//   "other": { "name": "other", "of": ["source", "target"], "self": "param:id" }
-// and gives each row the id of the side that is not self in the column "other" and "direction": "out" (self is the first field) or "in" (self is the second).
-// The column reads as a lookup of the first field's target, so one entry of "lookups" ({ "name": "otherTitle", "field": "other", "label": "title", "visibleAs":
-// "otherVisible" }) labels the other record. A row neither side of which is self reads other and direction empty. Without the input the grid is unchanged.
+// A row that links two records of one model (source, target) shown from either side. The column reads as a lookup of the first field's target, so one entry of
+// "lookups" ({ "name": "otherTitle", "field": "other", "label": "title", "visibleAs": "otherVisible" }) labels the other record.
 
 public static class RecordOtherSide
 {
@@ -35,10 +32,8 @@ public static class RecordOtherSide
     public static (int? Other, string? Direction) Of(int? first, int? second, int? self)
         => self is null ? (null, null) : first == self ? (second, "out") : second == self ? (first, "in") : (null, null);
 
-    /// <summary>
-    /// Fills the two columns of <paramref name="rows"/> and returns the type the lookups read with: <paramref name="type"/> with the other column as a lookup
-    /// of the first field's target. Without the input, or when the two fields are not lookups to one target, the type comes back as it is.
-    /// </summary>
+    /// <summary>Fills the two columns of <paramref name="rows"/> and returns the type the lookups read with: <paramref name="type"/> with the other column as a
+    /// lookup of the first field's target.</summary>
     public static RecordType Apply(RecordType type, IReadOnlyList<Dictionary<string, object?>> rows, string? otherJson, Func<string, string?> parameter)
     {
         if (otherJson is null || JsonNode.Parse(otherJson) is not JsonObject other || Str(other["name"]) is not { } name) return type;

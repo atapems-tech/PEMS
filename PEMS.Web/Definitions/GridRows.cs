@@ -3,11 +3,9 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// The standard grid query over rows that are already in memory (the answer of an operation, the rows of a pipeline): the quick search over the text columns,
-/// equality or contained-text filters, one sort and the page. Taken out of <see cref="OperationGridProvider"/>, unchanged, so every provider with finished rows
-/// answers the grid the same way.
-/// </summary>
+/// <summary>The standard grid query over rows that are already in memory (the answer of an operation, the rows of a pipeline): the quick search over the text
+/// columns, equality or contained-text filters, one sort and the page. Taken out of <see cref="OperationGridProvider"/>, unchanged, so every provider with
+/// finished rows answers the grid the same way.</summary>
 public static class GridRows
 {
     /// <summary>A row a grid provider answered, as columns by name (an object that is not a dictionary: its properties, first letter lower-case).</summary>
@@ -19,10 +17,7 @@ public static class GridRows
             .ToDictionary(p => char.ToLowerInvariant(p.Name[0]) + p.Name[1..], p => p.GetValue(row), StringComparer.Ordinal),
     };
 
-    /// <summary>
-    /// every row of a grid data source, a page at a time and with the rights of the user. When the source refuses, or holds more than <paramref name="most"/>
-    /// rows (<see cref="DataStatus.Invalid"/>), the status says it and there are no rows: a list is whole or it is not given.
-    /// </summary>
+    /// <summary>Every row of a grid data source, a page at a time and with the rights of the user.</summary>
     public static async Task<(DataStatus Status, List<object> Rows)> EveryAsync(DataSourceExecutor data, string key, string culture,
         IReadOnlyCollection<string> roles, string? userName, string appKey, CancellationToken ct,
         int most = int.MaxValue)
@@ -40,8 +35,6 @@ public static class GridRows
         }
     }
 
-    /// <summary>The page of <paramref name="rows"/> the request asks. A filter named in <paramref name="taken"/> was already used by the source of the rows;
-    /// <paramref name="search"/> false: so was the search text.</summary>
     public static (IReadOnlyList<object> Items, int Total) Page(IEnumerable<IDictionary<string, object?>> rows, GridRequest grid, IReadOnlySet<string> taken,
         bool search = true, IEnumerable<KeyValuePair<string, string?>>? where = null)
     {

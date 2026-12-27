@@ -3,11 +3,9 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// What a container shows and the program loses: a form field the user fills in and no step of its action reads (the form says "saved"), and a part of a page
-/// in a region its layout does not have (the page stays empty there). Said at validate and publish; what is lost today too is not named, so a
-/// stored definition is never refused for it. tools/unify/lost_parts.py holds the same rules.
-/// </summary>
+/// <summary>What a container shows and the program loses: a form field the user fills in and no step of its action reads (the form says "saved"), and a part of
+/// a page in a region its layout does not have (the page stays empty there). Said at validate and publish; what is lost today too is not named, so a stored
+/// definition is never refused for it. tools/unify/lost_parts.py holds the same rules.</summary>
 public static partial class LostParts
 {
     private const string Name = "name", Handler = "handler", Run = "action.run";
@@ -66,11 +64,7 @@ public static partial class LostParts
     }
 
     private static DefinitionFieldError Unread(SectionedDefinition form, string field, int at)
-    {
-        var message = $"No step of the action of the form '{form.Key}' reads the field '{field}', so what is typed there is lost. Add it to a saving step.";
-        var messageFa = $"هیچ گامی از کنشِ فرم «{form.Key}» فیلد «{field}» را نمی‌خواند؛ آنچه در آن نوشته شود از دست می‌رود. آن را به گام ذخیره بیفزایید.";
-        return new(form.At($"/fields/{at}"), "unread-field", "Def_Err_UnknownField", message, messageFa);
-    }
+        => DefinitionFieldError.Told(form.At($"/fields/{at}"), "unread-field", "Def_Err_UnknownField", InBoth("form.unreadField", form.Key, field));
 
     // a field the user fills in; a required box is a confirmation, and the form itself reads it
     private static bool IsFilled(JsonObject field)
@@ -137,10 +131,8 @@ public static partial class LostParts
         var regions = RegionsOf(JsonNode.Parse(layout)).ToHashSet(StringComparer.Ordinal);
         foreach (var name in filled.Where(r => !regions.Contains(r.Key) && r.Value is JsonArray { Count: > 0 }).Select(r => r.Key))
         {
-            var message = $"The layout '{Str(root["layout"])}' has no region '{name}', so its parts are not shown. It has: {string.Join(", ", regions)}.";
-            var messageFa = $"چیدمان «{Str(root["layout"])}» ناحیه‌ی «{name}» ندارد و بخش‌های آن دیده نمی‌شود. ناحیه‌های آن: {string.Join("، ", regions)}.";
-            yield return new(page.Kind, page.Key, name,
-                new(page.At("/regions/" + DefinitionSections.Escape(name)), "unknown-region", "Def_Err_UnknownField", message, messageFa));
+            yield return new(page.Kind, page.Key, name, DefinitionFieldError.Told(page.At("/regions/" + DefinitionSections.Escape(name)), "unknown-region",
+                "Def_Err_UnknownField", InBoth("page.unknownRegion", Str(root["layout"]), name, Joined(regions))));
         }
     }
 

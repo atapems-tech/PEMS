@@ -2,19 +2,11 @@
 
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// the rows of a model read and changed by server code that still runs a step of its own (an old service), by the model's field names. The caller is trusted,
-/// as the direct read or write of the table it replaces was: no permission and no row access of the model are asked (the code decided that the rows are read),
-/// the model's own write rules are (<c>IRecordCreator</c> makes new rows). The caller names no table: the record type is the address of a model
-/// (<c>module.model</c>), its fields are the model's field names (slugs), <c>id</c> is always there.
-/// <paramref name="where"/> is the where grammar of a definition (a field to a value, or to <c>in</c>, <c>ne</c>, <c>gt</c>, <c>null</c> ...). Needs SQL
-/// Server, as every record read does.
-/// </summary>
+/// <summary>The rows of a model read and changed by server code that still runs a step of its own (an old service), by the model's field names.</summary>
 public interface IRecordRows
 {
     /// <summary>The rows (at most <paramref name="take"/>) of <paramref name="recordType"/> that <paramref name="where"/> keeps, with <paramref name="fields"/>
-    /// (and <c>id</c>), ordered by <paramref name="sort"/> (a field, <c>-field</c> for descending; else by id); <paramref name="search"/>: only the rows where
-    /// any of its text fields contains its text.</summary>
+    /// (and <c>id</c>), ordered by <paramref name="sort"/> (a field, <c>-field</c> for descending; else by id).</summary>
     Task<List<Dictionary<string, object?>>> RowsAsync(string recordType, IReadOnlyCollection<string> fields, JsonObject? where = null, string? sort = null,
         int take = 1000, (string Text, IReadOnlyCollection<string> Fields)? search = null, CancellationToken ct = default);
 

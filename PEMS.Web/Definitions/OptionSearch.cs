@@ -5,10 +5,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// "searched": true on a select or multiSelect field with optionsFrom (or optionsSource): the page holds no list. The choices come from the same source, under
-// the same rights, a page at a time and by the words the user types (GET /f/{form}/options/{field}?q=&page=); the form itself reads the options of the chosen
-// values only, which label them and check the post. So a list has no number where it stops:
-//   { "name": "vendorId", "kind": "select", "optionsFrom": "vendor-options", "searched": true }
+// "searched": true on a select or multiSelect field with optionsFrom (or optionsSource): the page holds no list.
 /// <summary>One page of the options whose label holds every word of <paramref name="Text"/>, or the options of <paramref name="Values"/>.</summary>
 public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollection<string>? Values = null)
 {
@@ -34,8 +31,8 @@ public sealed record OptionSearch(string? Text, int Page = 1, IReadOnlyCollectio
             ?? Words.All(w => o.Label.Resolve(CultureInfo.CurrentUICulture).Contains(w, StringComparison.CurrentCultureIgnoreCase))).Skip(Skip)
             .Take(Rows - Skip).ToList();
 
-    /// <summary>The search as conditions on the rows of a model: every word in one of the <paramref name="label"/> columns, or the value one of the asked.
-    /// Returns the rows to read.</summary>
+    /// <summary>The search as conditions on the rows of a model: every word in one of the <paramref name="label"/> columns, or the value one of the
+    /// asked.</summary>
     public int Narrow(RecordFilter filter, RecordType type, string value, IReadOnlyList<string> label)
     {
         if (Values is not null)

@@ -3,15 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// the second shape of record.bulk: "for each row of this source run this action", every row in a transaction of its own.
-//   { "handler": "record.bulk", "values": { "before": "literal:today" }, "parameters": {
-//       "source": "late-orders", "args": { "before": "param:before" }, "maxRows": 5000, the rows: a grid data source, with the args of rows-pipeline over the
-//       values of the step
-//       "action": "order-remind", the action that runs for each row; the column id of the row is its posted id
-//       "pass": { "note": "note" }, "label": { "column": "title" }, values handed on as in the first shape; what a failed row is called: a column of the source
-//       "result": { fa, en }, "partial": { fa, en } } } the answer; partial takes its place when a row failed ({done}, {failed}, {failedLabels})
-// The source is read once, as the signed-in user with the source's own permission, before the first row runs ("all": true in place of maxRows: every row, in
-// batches, RowsInBatches.cs). No row is a success (0 done). Without partial the answer is result as in the first shape. Each row's action opens its own
+// The second shape of record.bulk: "for each row of this source run this action", every row in a transaction of its own. Each row's action opens its own
 // transaction, so an action.steps that holds this step says "transaction": false: a row that fails is rolled back alone and the rows before it stay.
 
 /// <summary>The source shape of <c>record.bulk</c>: its check, and the ids and names of the rows.</summary>
@@ -21,7 +13,6 @@ public static class RecordBulkSource
     private static readonly string[] Selection = ["ids", "max", "choose", "actions", "unknown"],
         Own = ["source", "args", "maxRows", RowsInBatches.Parameter, "action", "partial"];
 
-    /// <summary>Whether the parameters are of the source shape.</summary>
     public static bool Is(JsonObject? parameters) => parameters?["source"] is not null;
 
     /// <summary>The check of what only one of the two shapes has; for the source shape also of its own inputs.</summary>

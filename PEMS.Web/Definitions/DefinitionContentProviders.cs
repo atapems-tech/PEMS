@@ -10,10 +10,8 @@ namespace PEMS.Web.Definitions;
 
 // What the definitions hold: their texts, their payload, the operations they call, the menu and the duties kept apart.
 
-/// <summary>
-/// The texts the engines write themselves (<see cref="DefaultTexts"/>), one row each: <c>key</c>, <c>en</c> and <c>fa</c> as they are shown now, and
-/// <c>changed</c>. They are changed in the settings of a module (<c>settings.texts</c>). The search looks at all three.
-/// </summary>
+/// <summary>The texts the engines write themselves (<see cref="DefaultTexts"/>), one row each: <c>key</c>, <c>en</c> and <c>fa</c> as they are shown now, and
+/// <c>changed</c>.</summary>
 public sealed class DefinitionTextsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-texts"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -33,11 +31,8 @@ public sealed class DefinitionTextsGridProvider(IServiceScopeFactory scopes) : D
     }
 }
 
-/// <summary>
-/// Missing translations of published definitions: every language map (an object with <c>en</c> or <c>fa</c>) of a published form, page or menu whose other
-/// language is empty or absent is one row: <c>ref</c>, <c>kind</c>, <c>key</c>, <c>path</c> in the payload, <c>missing</c> (the language), <c>shown</c> (the
-/// text a user sees through the fallback). Filter <c>kind</c> narrows to one kind.
-/// </summary>
+/// <summary>Missing translations of published definitions: every language map (an object with <c>en</c> or <c>fa</c>) of a published form, page or menu whose
+/// other language is empty or absent is one row.</summary>
 public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-translations"), IGridDataProvider
 {
     private static readonly string[] Languages = ["en", "fa"];
@@ -94,14 +89,8 @@ public sealed class DefinitionTranslationsGridProvider(IServiceScopeFactory scop
     }
 }
 
-/// <summary>
-/// The parts of one definition as rows for the designers and the generic editor: filter <c>ref</c> (appKey:kind:key) and <c>pointer</c> (a JSON Pointer to a
-/// list or an object, default /fields). The open draft is read when there is one, otherwise the published version. A list gives one row per item, an object one
-/// row per property (<c>index</c> is the property name).
-/// Columns: <c>rowId</c>, <c>index</c>, <c>summary</c>, <c>json</c>, and for the editor <c>path</c> (the pointer of the row), <c>type</c>
-/// (<see cref="DefinitionValueTypes"/>), <c>en</c> and <c>fa</c> (the two languages of a text, side by side), <c>problem</c> (the first finding of the kind's
-/// validator at or under the row), <c>openUrl</c> (an object or a list) and <c>editUrl</c> (the form for its type).
-/// </summary>
+/// <summary>The parts of one definition as rows for the designers and the generic editor: filter <c>ref</c> (appKey:kind:key) and <c>pointer</c> (a JSON
+/// Pointer to a list or an object, default /fields). The open draft is read when there is one, otherwise the published version.</summary>
 public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-payload"), IGridDataProvider
 {
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
@@ -127,11 +116,8 @@ public sealed class DefinitionPayloadGridProvider(IServiceScopeFactory scopes) :
         return (rows.Skip((page - 1) * request.Grid.PageSize).Take(request.Grid.PageSize).ToList(), rows.Count);
     }
 
-    /// <summary>
-    /// The rows of the node at <paramref name="pointer"/>: one per item of a list or property of an object; nothing for a single value. In a list
-    /// <paramref name="shortens"/> tells, a plain text is a part written short (a column by its field alone), so it is edited as one. A read-only part
-    /// (<paramref name="places"/>) has the reason in <c>readOnly</c> and is only opened.
-    /// </summary>
+    /// <summary>The rows of the node at <paramref name="pointer"/>: one per item of a list or property of an object; nothing for a single value. In a list
+    /// <paramref name="shortens"/> tells, a plain text is a part written short (a column by its field alone), so it is edited as one.</summary>
     public static List<object> Rows(string reference, string pointer, JsonNode? node, IReadOnlyList<DefinitionFieldError> problems,
         Func<string, bool>? shortens = null, ReadOnlyPlaces? places = null)
     {
@@ -188,14 +174,9 @@ public sealed class OperationCatalogGridProvider(OperationCatalog catalog) : Def
     }
 }
 
-/// <summary>
-/// The arguments of one operation as rows for the action designer: filter <c>ref</c> = <c>Model.Action</c>; one row per argument with <c>argument</c>,
-/// <c>source</c> (the source the designer suggests: <c>context:userName</c> for <c>actor</c> and <c>userName</c>, <c>context:roles</c> for <c>roles</c>, else
-/// <c>field:name</c> of the same name) and the <c>json</c> of the whole arguments object, so an action is written without guessing a name.
-/// </summary>
+/// <summary>The arguments of one operation as rows for the action designer: filter <c>ref</c> = <c>Model.Action</c>.</summary>
 public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : DefinitionHandler("operation-arguments"), IGridDataProvider
 {
-    /// <summary>The source a designer suggests for an argument by its name.</summary>
     public static string Suggest(string argument) => argument switch
     {
         "actor" or "userName" or "performedBy" => "context:userName",
@@ -218,11 +199,8 @@ public sealed class OperationArgumentsGridProvider(OperationCatalog catalog) : D
     }
 }
 
-/// <summary>
-/// The items of a menu definition as an indented tree: filter <c>ref</c> = <c>appKey:menu:key</c> (the published version, or the draft with <c>draft</c> =
-/// <c>1</c>); rows <c>id</c> (<c>ref|/items|index</c>, the row id of the designer move buttons), <c>key</c>, <c>title</c> (indented by depth), <c>parent</c>,
-/// <c>order</c>, <c>target</c>.
-/// </summary>
+/// <summary>The items of a menu definition as an indented tree: filter <c>ref</c> = <c>appKey:menu:key</c> (the published version, or the draft with
+/// <c>draft</c> = <c>1</c>).</summary>
 public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("menu-tree"), IGridDataProvider
 {
     /// <summary>The items in tree order (children after their parent, siblings by order then key) with their depth; an item whose parent does not exist is
@@ -287,11 +265,8 @@ public sealed class MenuTreeGridProvider(IServiceScopeFactory scopes) : Definiti
     }
 }
 
-/// <summary>
-/// Who may design and who may publish: one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the
-/// permission matrix through the same access check the pages use) and <c>separation</c>: <c>one person can design and publish</c> when the role holds both Edit
-/// and Approve (the two-person rule, is what stops the author publishing a protected definition), <c>designs only</c>, <c>publishes only</c> or empty.
-/// </summary>
+/// <summary>Who may design and who may publish: one row per role with <c>role</c>, <c>view</c>, <c>create</c>, <c>edit</c>, <c>approve</c> (yes or no, from the
+/// permission matrix through the same access check the pages use) and <c>separation</c>.</summary>
 public sealed class DefinitionSodGridProvider(IServiceScopeFactory scopes) : DefinitionHandler("definition-sod"), IGridDataProvider
 {
     /// <summary>The separation note of a role from what it may do. Pure.</summary>

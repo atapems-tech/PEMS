@@ -7,11 +7,7 @@ using PEMS.Application.AI.Parser;
 
 namespace PEMS.Web.Definitions;
 
-// the AI reads the text of a file, by the words of the definition:
-//   "ask": { "prompt": "Read this order.\n{shape}\nIt is about: {hint}\n{text}", "chars": 12000, "pieces": true }
-// {shape} is the JSON the answer has (made from the input answer), {text} the text of the file, {hint} what the user typed; a line of the prompt with {hint} is
-// left out when nothing was typed. A text longer than chars is cut at the end of a line: with pieces every piece is asked and the lists are joined, without it
-// only the first piece is read. The AI may add warnings of its own.
+// The AI reads the text of a file, by the words of the definition: "ask".
 public static class FileAsk
 {
     public static async Task<FileReading> ReadAsync(IServiceProvider services, string path, string ending, JsonObject ask, FileAnswer answer, string? hint,
@@ -111,7 +107,6 @@ public static class FileAsk
         return row;
     }
 
-    /// <summary>A member of an object by its name, in any case; an undefined element when it has none.</summary>
     private static JsonElement Part(JsonElement item, string? name)
         => item.ValueKind == JsonValueKind.Object
             ? item.EnumerateObject().LastOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase)).Value : default;

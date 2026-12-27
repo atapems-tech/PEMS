@@ -9,28 +9,8 @@ namespace PEMS.Web.Definitions;
 
 // Who takes part in a step of a model flow: the parties, the candidates, the open task and the votes.
 
-// who acts in a model's flow, as the old engine decides it.
-// - The actor is the employee of the signed-in user (Users.EmployeeId by user name, the query of RecordWorkflow's workflow.start), never the user name.
-// - The initiator is the employee of the newest start row of the record's history: the row with no transition (the start, written by ModelFlows.StartedAsync),
-// or a row of a transition marked
-//   "start": true (a resubmit after a return that ended the old instance). A row carried over from the old engine (legacy: true) is never a start row (ruling 2
-//   of the second review).
-// - Separation of duties, both rules of the old engine, comparing employee ids: the explicit one, a transition's forbidInitiator
-// (WorkflowRuntimeService.cs:383), and the implicit one, every step
-//   that leaves a responsible status (:364). An actor without an employee or a record without an initiator employee is not checked by either (B2 adds the
-//   candidates and the no-employee rule).
-
-// responsible statuses, ported from the old engine (WorkflowRuntimeService.cs:359-366, 505-551; PartCatalogueWorkflow.cs:91-120):
-// - on every entry into a status (create, create-record, a move, a skip) a task row is written to [admin].[workflow-task] (role statuses too, as the old engine
-// wrote a WorkflowInstanceStage for
-//   every stage); leaving a status closes its open task, in the same transaction;
-// - a responsible status resolves its actors once, on entry (<see cref="From"/>), and stores them as a snapshot in [admin].[workflow-candidate]; it is never
-//   resolved again while the status is open. Resolved: the task and its candidates. Skipped (NOT_APPLICABLE): the skip transition is taken, with a history row
-//   "auto-skip: <reason>", its effects run, and skips chain (at most 100). Failed (any other unusable result, or no resolver): the move that entered the status
-//   is refused and nothing is written;
-// - only a selected candidate of the open task may act (no role and no admin bypass); an actor with no employee is refused, and so is the initiator (the
-// implicit separation of duties);
-// - a selected candidate passes row access for that record (ruling 3: the old workflow.execute applied none to the stage's candidates).
+// The actor is the employee of the signed-in user, never the user name; the initiator is the employee of the newest start row of the record's history. A row
+// carried over from the older engine (legacy: true) is never a start row. Separation of duties compares employee ids.
 
 /// <summary>The employees on both sides of a step: the actor's and the flow initiator's (null when the user or the start has none).</summary>
 public sealed record FlowParties(int? Actor, int? Initiator)
@@ -64,7 +44,6 @@ public sealed record FlowResolution(FlowResolutionKind Kind, string State, IRead
 }
 
 /// <summary>What an entry into a status does to the database, so that <see cref="ModelFlowActors.EnterAsync"/> is tested over a fake.</summary>
-/// <summary>One participant's vote on a vote status's open task.</summary>
 public sealed record VoteSlot(int Id, string Participant, string Decision, string? Who, DateTime? When);
 
 public interface IFlowEntry
@@ -72,7 +51,6 @@ public interface IFlowEntry
     /// <summary>Resolves the actors of a responsible status (called once per entry).</summary>
     Task<FlowResolution> ResolveAsync(FlowStatus status, CancellationToken ct);
 
-    /// <summary>Closes the open task of the status being left.</summary>
     Task CloseAsync(string left, CancellationToken ct);
 
     /// <summary>Writes the task of the status entered, with the candidates of a resolved responsible status (none for a role status).</summary>
@@ -89,10 +67,8 @@ public interface IFlowEntry
     Task<ActionOutcome?> SkipAsync(FlowStatus status, FlowTransition skip, string reason, CancellationToken ct);
 }
 
-/// <summary>
-/// publishing a model flow creates the platform responsibility rows of the owners its statuses declare
-/// (<see cref="PEMS.Persistence.Workflow.ResponsibilityRows"/>); an existing row is the customer's and is kept.
-/// </summary>
+/// <summary>Publishing a model flow creates the platform responsibility rows of the owners its statuses declare
+/// (<see cref="PEMS.Persistence.Workflow.ResponsibilityRows"/>); an existing row is the customer's and is kept.</summary>
 public sealed class ModelFlowResponsiblesOnPublish(IServiceProvider services) : PEMS.Application.Definitions.IDefinitionPublished
 {
     public async Task<IReadOnlyList<string>> PublishedAsync(string kind, string key, string appKey, string actor, CancellationToken ct = default)

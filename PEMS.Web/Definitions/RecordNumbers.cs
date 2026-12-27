@@ -9,13 +9,10 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the composed numbers of a record (<see cref="NumberTokens"/>). The engine reads the paths of a pattern from the record (an own field, or a field of the row
-/// a lookup points to: a model's field, or a readable property of a platform entity), asks the platform counter
+/// <summary>The composed numbers of a record (<see cref="NumberTokens"/>). The engine reads the paths of a pattern from the record (an own field, or a field of
+/// the row a lookup points to: a model's field, or a readable property of a platform entity), asks the platform counter
 /// (<see cref="INumberingService.GetNextValueAsync"/>, the counters the product already keeps, so a number never repeats after a cut-over) and the code-list
-/// matchers of the module settings (<see cref="ICodeListMatcher"/>), and composes the text. Used for a model's numbered field whose pattern has no
-/// <c>{seq:N}</c> (worked out before the insert) and by the handler <c>record.number</c>.
-/// </summary>
+/// matchers of the module settings (<see cref="ICodeListMatcher"/>), and composes the text.</summary>
 public static class RecordNumbers
 {
     /// <summary>True for a pattern the composer works out whole: a token pattern without a closing <c>{seq:N}</c> (that one keeps the insert's own counter by
@@ -41,7 +38,7 @@ public static class RecordNumbers
         return null;
     }
 
-    /// <summary>The text of each path of <paramref name="parts"/> for <paramref name="row"/> (empty when there is none). A lookup's row is read once.</summary>
+    /// <summary>The text of each path of <paramref name="parts"/> for <paramref name="row"/> (empty when there is none).</summary>
     internal static async Task<Dictionary<string, string>> ValuesAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
         IReadOnlyDictionary<string, object?> row, IReadOnlyList<NumberPart> parts, CancellationToken ct)
     {
@@ -68,11 +65,8 @@ public static class RecordNumbers
         return values;
     }
 
-    /// <summary>
-    /// The number of <paramref name="row"/> by <paramref name="pattern"/>, or the refusal: a path of <paramref name="require"/> (path to its text) that is
-    /// empty answers its text, in the order the definition lists them; a code no matcher finds and a counter that cannot be read refuse too. Counters are asked
-    /// last, so a refused number uses none.
-    /// </summary>
+    /// <summary>The number of <paramref name="row"/> by <paramref name="pattern"/>, or the refusal: a path of <paramref name="require"/> (path to its text)
+    /// that is empty answers its text, in the order the definition lists them. Counters are asked last, so a refused number uses none.</summary>
     internal static async Task<(string? Number, TranslatableText? Refusal)> ComposeAsync(IServiceProvider services, PEMSDbContext db, RecordType type,
         IReadOnlyDictionary<string, object?> row, string pattern,
         JsonObject? require, CancellationToken ct, string? userName = null, string? field = null, int? self = null)
@@ -81,11 +75,8 @@ public static class RecordNumbers
         catch (PEMS.Application.Grids.GridQueryException) { return (null, NotSetUp); }   // a property the catalog does not let a lookup read
     }
 
-    /// <summary>
-    /// the text of a <c>{user:department.code}</c> part: the field of the department of the employee of <paramref name="userName"/>, made a code
-    /// (<see cref="NumberTokens.UserCode"/>); the part's fallback when the user has no employee, no department or no text; null (the number is refused) when
-    /// there is no fallback either.
-    /// </summary>
+    /// <summary>The text of a <c>{user:department.code}</c> part: the field of the department of the employee of <paramref name="userName"/>, made a code
+    /// (<see cref="NumberTokens.UserCode"/>).</summary>
     internal static async Task<string?> UserCodeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, NumberPart part, string? userName,
         CancellationToken ct, IReadOnlyDictionary<string, object?>? row = null)
     {
@@ -99,7 +90,6 @@ public static class RecordNumbers
         return NumberTokens.UserCode(raw, part.Mode);
     }
 
-    /// <summary>The text of a field, or of <c>lookup.field</c>, of the row of a model; null when there is none.</summary>
     private static async Task<string?> OfRowAsync(IServiceProvider services, PEMSDbContext db, string model, int id, string path, CancellationToken ct)
     {
         if (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(model, ct) is not { } type
@@ -155,7 +145,7 @@ public static class RecordNumbers
                     NotSetUp); }
             }
             var number = NumberTokens.Compose(parts, Clock.Now, id, p => values.GetValueOrDefault(p), p => resolved.GetValueOrDefault(p));
-            // a number typed by hand or made outside the counter may be taken in the numbered field (its unique scope): the counters are lifted once to the
+            // A number typed by hand or made outside the counter may be taken in the numbered field (its unique scope): the counters are lifted once to the
             // highest number there is, then the next one is taken
             if (field is null || counterParts.Count == 0 || !await TakenAsync(db, type, field, number, self, userName, ct)) return (number, null);
             if (raised) continue;
@@ -168,9 +158,6 @@ public static class RecordNumbers
         return (null, NotSetUp);
     }
 
-    /// <summary>
-    /// The code of each <c>code</c> part, from its code list, into <paramref name="resolved"/>; the refusal when a list is not set up or no code fits.
-    /// </summary>
     private static async Task<TranslatableText?> FindCodesAsync(IServiceProvider services, IReadOnlyList<NumberPart> parts, Dictionary<string, string> values,
         Dictionary<NumberPart, string> resolved, CancellationToken ct)
     {
@@ -193,10 +180,8 @@ public static class RecordNumbers
 
     private const int MaxSchemeSkips = 500;
 
-    /// <summary>
-    /// the next number of the administrator's active scheme of the document type <paramref name="scheme"/> that no other row has in <paramref name="field"/>;
-    /// null when there is no active scheme (<see cref="INumberingService.ResolveNumberAsync"/> then answers the typed number, here none).
-    /// </summary>
+    /// <summary>The next number of the administrator's active scheme of the document type <paramref name="scheme"/> that no other row has in
+    /// <paramref name="field"/>.</summary>
     internal static async Task<string?> OfSchemeAsync(IServiceProvider services, PEMSDbContext db, RecordType type, string scheme, string field, int self,
         string? userName, CancellationToken ct)
     {
@@ -232,8 +217,6 @@ public static class RecordNumbers
         return false;
     }
 
-    /// <summary>The highest counter value inside the numbers the numbered field already holds: the pattern's text around <paramref name="counter"/> is fixed,
-    /// the counter's place is read as digits.</summary>
     private static async Task<int> ExistingMaxAsync(PEMSDbContext db, RecordType type, string field, IReadOnlyList<NumberPart> parts, NumberPart counter,
         DateTime now, string? id,
         IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<NumberPart, string> resolved, CancellationToken ct)
@@ -251,15 +234,8 @@ public static class RecordNumbers
         => EngineText("record.numberNeedsValueWhichEmpty", path);
 }
 
-/// <summary>
-/// works out a number for one existing record and writes it:
-/// <c>{ "kind": "handler", "handler": "record.number", "parameters": { "recordType": "shop.order", "into": ["document-number"], "pattern":
-/// "{field:project.PlantCode}-{code:discipline}-{tail:mr.MRNumber:4:digits}-{counter:OrderDoc:Order:{id}:3}-{field:revision-no:int}",
-/// "require": { "mr": { "fa": "...", "en": "..." } } } }</c>. The number goes into every field of <c>into</c> (one audit row) and is answered as <c>number</c>
-/// for the success text. <c>require</c> maps a path to the refusal shown when it is empty, asked in its order before any counter is used. <c>"scheme":
-/// "Order"</c>: while the administrator has an active numbering scheme of that document type the number is the next one of the scheme (one already taken in the
-/// field is passed over), otherwise the pattern makes it. Gate: the model's edit right and row access, as an edit.
-/// </summary>
+/// <summary>Works out a number for one existing record and writes it. <c>"scheme": "Order"</c>: while the administrator has an active numbering scheme of that
+/// document type the number is the next one of the scheme (one already taken in the field is passed over), otherwise the pattern makes it.</summary>
 public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWriteAction(scopes, "record.number")
 {
     public const int MaxInto = 5, MaxRequire = 20;
@@ -282,7 +258,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
         if (parameters["scheme"] is { } scheme && !IsScheme(Str(scheme)))
             errors.WrongType("/scheme", "scheme is the document type of the administrator's numbering scheme (letters, digits, '.', '-' and '_').");
         if (parameters["require"] is { } require
-            && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !KindChecks.IsText(r.Value))))
+            && (require is not JsonObject map || map.Count is 0 or > MaxRequire || map.Any(r => !NumberTokens.IsPath(r.Key) || !IsInBoth(r.Value))))
             errors.WrongType("/require", $"require maps 1 to {MaxRequire} paths (a field, or lookup.field) to the text shown when it is empty (fa and en).");
         return errors;
     }
@@ -319,7 +295,7 @@ public sealed class RecordNumberAction(IServiceScopeFactory scopes) : RecordWrit
             var parameters = new List<object?> { PEMS.Application.Common.ActorName.Resolve(invocation.UserName), id, number };
             await RecordAudit.UpdateAsync(db, type,
                 string.Join(", ", into.Select(n => RecordSql.Column(type, n) + " = @p2")) + ModelAdoptions.Stamp(type, "@p0"),
-                $"{RecordSql.Sys(type, "id")} = @p1", parameters, changes, invocation.UserName, ct);
+                $"{RecordSql.Column(type, "id")} = @p1", parameters, changes, invocation.UserName, ct);
             return ActionOutcome.Done(returned: new Dictionary<string, string?> { ["number"] = number });
         }, ct);
     }

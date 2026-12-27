@@ -3,12 +3,9 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// what a published field was before its type changed and what becomes of its values, one entry of <c>storage.changed</c>:
-/// <c>{ "due": { "from": "text", "values": "convert" } }</c>. <c>from</c> is the old field type (<see cref="Type"/>), or, for a field that was a column of an
-/// adopted table, its old entry of <c>adopt.columns</c> (<see cref="Column"/>), so a value map or a reference is read as it always was, and <c>type</c> names
-/// its old type. Without an entry a column is never made anew; the schema only tells the difference.
-/// </summary>
+/// <summary>What a published field was before its type changed and what becomes of its values, one entry of <c>storage.changed</c>: <c>{ "due": { "from":
+/// "text", "values": "convert" } }</c>. <c>from</c> is the old field type (<see cref="Type"/>), or, for a field that was a column of an adopted table, its old
+/// entry of <c>adopt.columns</c> (<see cref="Column"/>), so a value map or a reference is read as it always was, and <c>type</c> names its old type.</summary>
 public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
 {
     public const string Property = "changed", ConvertValues = "convert", EmptyValues = "empty";
@@ -45,49 +42,39 @@ public sealed record FieldChange(string? Type, JsonNode? Column, bool Convert)
         return now is null || ReferenceEquals(before, root["adopt"]) ? now : now with { Earlier = ModelAdoption.Parse(before) };
     }
 
-    /// <summary>The definition check of <c>changed</c>.</summary>
     public static void Validate(JsonObject root, IReadOnlyCollection<string> fields, List<DefinitionFieldError> errors)
     {
         if (root[Property] is not { } node) return;
         const string at = "/" + Property;
         if (node is not JsonObject entries)
-            { errors.Add(new(at, "wrong-type", "Def_Err_Type", 
-                "changed maps a field to { from, values }.", "changed هر فیلد را به ‎{ from, values }‎ نگاشت می‌کند.")); return; }
+            { errors.Add(DefinitionFieldError.Told(at, "wrong-type", "Def_Err_Type", InBoth("changed.shape"))); return; }
         var columns = (root["adopt"] as JsonObject)?["columns"] as JsonObject;
         foreach (var (field, value) in entries)
         {
             var here = $"{at}/{field}";
             if (!fields.Contains(field))
-                { errors.Add(new(here, "unknown-field", "Def_Err_UnknownField", $"'{field}' is not a field of the model.", $"«{field}» فیلدِ مدل نیست."));
+                { errors.Add(DefinitionFieldError.Told(here, "unknown-field", "Def_Err_UnknownField", InBoth("changed.unknownField", field)));
                     continue; }
             if (value is not JsonObject entry)
-                { errors.Add(new(here, "wrong-type", "Def_Err_Type", "A changed field is { from, values }.", "فیلدِ تغییرکرده به شکل ‎{ from, values }‎ است."));
+                { errors.Add(DefinitionFieldError.Told(here, "wrong-type", "Def_Err_Type", InBoth("changed.entryShape")));
                     continue; }
-            KindChecks.UnknownProperties(entry, here, Allowed, errors);
+            errors.ExpectOnly(entry, Allowed, here);
             if (Str(entry["values"]) is not (ConvertValues or EmptyValues))
-                errors.Add(new(here + "/values", "required", "Def_Err_Required",
-                    "values is convert (what fits the new type is taken over) or "
-                    + "empty (the field starts empty).", "values یا convert است (آنچه در نوع تازه جا می‌شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)."));
+                errors.Add(DefinitionFieldError.Told(here + "/values", "required", "Def_Err_Required", InBoth("changed.values")));
             var change = Parse(entry);
             if (entry["type"] is { } type && !(Str(type) is { } named && ModelDefinitionKind.Types.Contains(named)))
-                errors.Add(new(here + "/type", "wrong-type", "Def_Err_Type",
-                    "type is the old type of the field, one of the field types.", "type نوعِ پیشینِ فیلد است، یکی از نوع‌های فیلد."));
+                errors.Add(DefinitionFieldError.Told(here + "/type", "wrong-type", "Def_Err_Type", InBoth("changed.type")));
             if ((entry["from"] is null || change.Column is not null) && !(root["adopt"] is JsonObject && IsColumn(change.Column)))
-                errors.Add(new(here + "/from", "wrong-type", "Def_Err_Type",
-                    "from is the old type of the field, or its old entry of adopt.columns "
-                    + "when the model adopts a table.", "from نوعِ پیشینِ فیلد است، یا نگاشتِ پیشینِ آن در adopt.columns اگر مدل جدولی را می‌پذیرد."));
+                errors.Add(DefinitionFieldError.Told(here + "/from", "wrong-type", "Def_Err_Type",
+                    InBoth("changed.from")));
             if (columns?.ContainsKey(field) == true)
-                errors.Add(new(here, "overlap", "Def_Err_Type",
-                    $"'{field}' still names its old column in adopt.columns; take that entry away, so the field gets a column "
-                    + "of its new type.", $"«{field}» هنوز ستونِ پیشینش را در adopt.columns نام می‌برد؛ آن را بردارید تا فیلد ستونی از نوعِ تازه بگیرد."));
+                errors.Add(DefinitionFieldError.Told(here, "overlap", "Def_Err_Type",
+                    InBoth("changed.stillAdopted", field)));
         }
     }
 
-    /// <summary>
-    /// What the undo of a change set adds to the model <paramref name="before"/> the set, given the model <paramref name="mine"/> it published: a field whose
-    /// type the set changed changes back as a change of its own, so what was entered since is taken over and what did not fit comes back from the archive
-    /// (<see cref="FieldRetype"/>); a field that left its old column stays out of it. True when something was added. Pure.
-    /// </summary>
+    /// <summary>What the undo of a change set adds to the model <paramref name="before"/> the set, given the model <paramref name="mine"/> it published. True
+    /// when something was added. Pure.</summary>
     public static bool Undo(JsonObject before, JsonObject mine)
     {
         static JsonObject Storage(JsonObject model)

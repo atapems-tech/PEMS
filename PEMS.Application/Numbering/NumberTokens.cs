@@ -4,32 +4,19 @@ using System.Text;
 namespace PEMS.Application.Numbering;
 
 /// <summary>One part of a composed number pattern (<see cref="NumberTokens"/>).</summary>
-/// <param name="Kind">text, date, id, field, tail, counter, code, user, random or seq.</param>
-/// <param name="Text">The fixed text, the date part (yyyy, mm, jyyyy, jmm), the path of a field or tail, the counter type, or the matcher key.</param>
-/// <param name="Width">The digits of a tail, the padding of a counter (0: none) or of the sequence, the characters of a random part.</param>
-/// <param name="Mode">int for a field read as a whole number; digits or upper for a tail; the path a code reads (alternatives joined by |); the fallback text
-/// of a user part.</param>
-/// <param name="Scope">The parts of a counter's scope.</param>
-/// <param name="Else">What a field part shows when it is empty, or a code part when no code fits and its text has no letter.</param>
 public sealed record NumberPart(string Kind, string Text, int Width = 0, string? Mode = null, IReadOnlyList<NumberPart>? Scope = null, string? Else = null);
 
-/// <summary>
-/// the composed number patterns of the record engine. Fixed text (letters, digits, <c>- /. _: |</c>) with the date parts <c>{yyyy} {mm} {jyyyy} {jmm}</c> and
-/// <c>{id}</c> (the id of the record), <c>{field:path}</c> (an own field, or <c>lookup.field</c> of the row a lookup points to; <c>{field:path:int}</c> reads a
-/// text as a whole number when it is one, an empty one as 0), <c>{tail:path:N:digits|upper}</c> (the last N characters of the digits, or of the upper-cased
-/// text, left-padded with 0; empty gives N zeros), <c>{counter:Type:scope}</c> (the next value of the platform counter <c>Type</c> for the scope, itself fixed
-/// text with <c>{id}</c> and <c>{field:..}</c>; <c>:N</c> at its end pads it to N digits), <c>{code:matcher}</c> (the code a named matcher finds for the own
-/// field of the same name, or <c>{code:matcher:path}</c> for another path; <c>path|path</c>: the first that has a value, up to four) and, only at the end,
-/// <c>{seq:N}</c> (the next number among the rows of the same prefix) and, <c>{user:department.Code}</c> or <c>{user:department.Code:GEN}</c> (a code of the
-/// department of the signed-in user's employee: the readable property of the department, made a code of upper-case letters and digits, at most
-/// <see cref="UserCodeLength"/> long; none gives the fallback, else the number is refused; the counter's scope may hold it, with the date parts;
-/// <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that field, when it names one).
-/// <c>{field:project.ProjectCode:code:GEN}</c> makes any path such a code, and <c>{jyyyy:received-date}</c> (each date part) reads a date field of the record
-/// instead of today. <c>{random:16}</c> is that many characters nobody can guess (4 to 32, of <see cref="RandomAlphabet"/>), for a code that is printed or
-/// handed out. <c>{field:path:else:GEN}</c> shows the text of the path as it is, and <c>GEN</c> when it is empty (also in a counter's scope);
-/// <c>{code:matcher:path:letters:3:DOC}</c> takes the first 3 letters of the text, upper-cased, when no code of the list fits, and <c>DOC</c> when it has no
-/// letter. Pure: it parses and composes; the engine gives the values.
-/// </summary>
+/// <summary>The composed number patterns of the record engine. Fixed text (letters, digits, <c>- /. _: |</c>) with the date parts <c>{yyyy} {mm} {jyyyy}
+/// {jmm}</c> and <c>{id}</c> (the id of the record), <c>{field:path}</c> (an own field, or <c>lookup.field</c> of the row a lookup points to;
+/// <c>{field:path:int}</c> reads a text as a whole number when it is one, an empty one as 0), <c>{tail:path:N:digits|upper}</c> (the last N characters of the
+/// digits, or of the upper-cased text, left-padded with 0; empty gives N zeros), <c>{counter:Type:scope}</c> (the next value of the platform counter
+/// <c>Type</c> for the scope, itself fixed text with <c>{id}</c> and <c>{field:..}</c>; <c>:N</c> at its end pads it to N digits), <c>{code:matcher}</c> (the
+/// code a named matcher finds for the own field of the same name, or <c>{code:matcher:path}</c> for another path; <c>path|path</c>: the first that has a value,
+/// up to four) and, only at the end, <c>{seq:N}</c> (the next number among the rows of the same prefix) and, <c>{user:department.Code}</c> or
+/// <c>{user:department.Code:GEN}</c> (a code of the department of the signed-in user's employee: the readable property of the department, made a code of
+/// upper-case letters and digits, at most <see cref="UserCodeLength"/> long; none gives the fallback, else the number is refused; the counter's scope may hold
+/// it, with the date parts; <c>{user:department.Code@sender-department:GEN}</c> takes the department the record names in that field, when it names
+/// one).</summary>
 public static class NumberTokens
 {
     public const int MaxLength = 400, MaxParts = 30, UserCodeLength = 10, MinRandom = 4, MaxRandom = 32;
@@ -43,7 +30,6 @@ public static class NumberTokens
     /// <summary>A path is one name or two joined by a dot (a lookup, then a field or property of its row).</summary>
     public static bool IsPath(string? path) => path is not null && path.Split('.') is { Length: 1 or 2 } parts && parts.All(IsSegment);
 
-    /// <summary>The parts of <paramref name="pattern"/>; null with <paramref name="error"/> for one that is not a pattern.</summary>
     public static IReadOnlyList<NumberPart>? Parse(string? pattern, out string? error)
     {
         error = null;
@@ -58,7 +44,6 @@ public static class NumberTokens
         return parts;
     }
 
-    /// <summary>Why <paramref name="pattern"/> is not a pattern, or null.</summary>
     public static string? Check(string? pattern) => Parse(pattern, out var error) is null ? error : null;
 
     private static List<NumberPart>? Read(string text, bool inScope, out string? error)
@@ -182,7 +167,6 @@ public static class NumberTokens
 
     private static readonly PersianCalendar Jalali = new();
 
-    /// <summary>The value of a date part on <paramref name="now"/>.</summary>
     public static string Date(string part, DateTime now) => part switch
     {
         "yyyy" => now.Year.ToString("0000", CultureInfo.InvariantCulture),
@@ -191,11 +175,8 @@ public static class NumberTokens
         _ => Jalali.GetMonth(now).ToString("00", CultureInfo.InvariantCulture),
     };
 
-    /// <summary>
-    /// The text of <paramref name="parts"/>: <paramref name="value"/> gives the text of a path (null or empty: none), <paramref name="id"/> the record's id,
-    /// <paramref name="resolved"/> the value of a counter, a code or a random part (the engine asks them once, in order). A <c>seq</c> part is left to the
-    /// caller (it ends the prefix).
-    /// </summary>
+    /// <summary>The text of <paramref name="parts"/>: <paramref name="value"/> gives the text of a path (null or empty: none), <paramref name="id"/> the
+    /// record's id, <paramref name="resolved"/> the value of a counter, a code or a random part (the engine asks them once, in order).</summary>
     public static string Compose(IEnumerable<NumberPart> parts, DateTime now, string? id, Func<string, string?> value, Func<NumberPart, string?> resolved)
     {
         var text = new StringBuilder();

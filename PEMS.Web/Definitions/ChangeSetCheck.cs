@@ -13,7 +13,6 @@ public sealed record ChangeSetText(string En, string Fa)
 
     public string In(string? culture) => culture is not null && culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? Fa : En;
 
-    /// <summary>A text in both languages as a change-set text.</summary>
     public static ChangeSetText From(TranslatableText text) => new(DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa"));
 
     /// <summary>An engine text of default-texts.json by key, its placeholders filled (<see cref="DefaultTexts.Format"/>).</summary>
@@ -58,12 +57,10 @@ public sealed record DraftsCheck(IReadOnlyList<ChangeSetFinding> Findings, IRead
 /// <summary>What an action on a set did, in both languages.</summary>
 public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
 {
-    /// <summary>Done, with an engine text of default-texts.json.</summary>
     public static ChangeSetOutcome Done(ChangeSetText message) => new(true, message);
 
     public static ChangeSetOutcome Done(TranslatableText message) => new(true, ChangeSetText.From(message));
 
-    /// <summary>Refused, with an engine text of default-texts.json.</summary>
     public static ChangeSetOutcome Refused(ChangeSetText message) => new(false, message);
 
     public static ChangeSetOutcome Refused(TranslatableText message) => new(false, ChangeSetText.From(message));
@@ -72,7 +69,6 @@ public sealed record ChangeSetOutcome(bool Ok, ChangeSetText Message)
 /// <summary>The check of a change set (see the note at the top of ChangeSets.cs): validation, impact, preview and the planned SQL.</summary>
 public sealed partial class ChangeSetService
 {
-    /// <summary>How many users and addresses of one draft the check page lists.</summary>
     private const int Listed = 20;
 
     public async Task<ChangeSetCheck?> CheckAsync(int id, CancellationToken ct = default)
@@ -96,17 +92,15 @@ public sealed partial class ChangeSetService
                     : new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Info, SqlNote(change.Change), Sql: change.Sql));
             foreach (var problem in plan.Problems.Select(Told))
                 findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Warning,
-                    new($"Not done live: {problem.En}", $"به‌صورت زنده انجام نمی‌شود: {problem.Fa}")));
-            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, new("No schema change.", "تغییری در شِما نیست.")));
+                    ChangeSetText.Of("changeSet.notDoneLive", problem.Text)));
+            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, ChangeSetText.Of("changeSet.noSchemaChange")));
         }
         return new ChangeSetCheck(set, items, findings) { Modules = found.Modules };
     }
 
-    /// <summary>
-    /// the check of some drafts as one set, without the tables of the change sets and without the schema plan: validation, impact and preview. It asks the
-    /// definition service what a publish of each draft would say (<see cref="IDefinitionService.CheckDraftAsync"/>), so a container is checked member by member
-    /// and the check and the publish never disagree.
-    /// </summary>
+    /// <summary>The check of some drafts as one set, without the tables of the change sets and without the schema plan: validation, impact and preview. It asks
+    /// the definition service what a publish of each draft would say (<see cref="IDefinitionService.CheckDraftAsync"/>), so a container is checked member by
+    /// member and the check and the publish never disagree.</summary>
     public async Task<DraftsCheck> CheckDraftsAsync(IReadOnlyList<ChangeSetItem> drafts, CancellationToken ct = default, int? set = null)
     {
         var findings = new List<ChangeSetFinding>();
@@ -130,13 +124,13 @@ public sealed partial class ChangeSetService
 
             // 3. preview: the draft rendered with every draft of the set, and its address once published
             draft.Tell(ChangeSetSections.Preview, ChangeSetSeverities.Info,
-                new("See the draft as it will look, with sample rows.", "پیش‌نویس را همان‌گونه که خواهد شد، با ردیف‌های نمونه ببینید."),
+                ChangeSetText.Of("changeSet.seeDraft"),
                 DefinitionEditorLinks.Preview(d.Reference, set));
             foreach (var address in Addresses(d, flat is not null, changed).Take(Listed))
                 draft.Tell(ChangeSetSections.Preview, ChangeSetSeverities.Info,
-                    new($"Its address once published: {address}", $"نشانی آن پس از انتشار: {address}"), address);
+                    ChangeSetText.Of("changeSet.addressOncePublished", address), address);
 
-            // the schema reads a module or a model as its own old document: a container that has none (headed by a record type or a page, or a module without
+            // The schema reads a module or a model as its own old document: a container that has none (headed by a record type or a page, or a module without
             // settings) plans nothing, as its rows did
             if (flat is null) continue;
             if (d.Kind is SlugKinds.Module or SlugKinds.Model) modules.Add(d.Module);
@@ -154,16 +148,12 @@ public sealed partial class ChangeSetService
 
     private static string NameOf(ChangeSetItem item) => $"{item.Kind} {item.Key}";
 
-    /// <summary>The definition of <paramref name="item"/> and its open draft; null when either is gone.</summary>
     private async Task<(int Id, DefinitionVersionPayload Version)?> DraftOfAsync(Dictionary<(string Kind, string Key), int> ids, ChangeSetItem item,
         CancellationToken ct)
         => ids.TryGetValue((item.Kind, item.Key), out var id) && await definitions.GetDraftAsync(id, ct) is { Success: true } draft ? (id, draft.Value!) : null;
 
-    /// <summary>
-    /// 1. validation: what the publish itself would refuse (the kind's rules, a container's member by member, the platform fields and the keyed checks, for
-    /// which a model's open draft counts), and a parent that is neither published nor in the set; a stored container is never served as itself, so it is looked
-    /// up as a container too.
-    /// </summary>
+    /// <summary>1. validation: what the publish itself would refuse (the kind's rules, a container's member by member, the platform fields and the keyed
+    /// checks, for which a model's open draft counts), and a parent that is neither published nor in the set.</summary>
     private async Task ValidateAsync(CheckedDraft draft, IReadOnlyCollection<int> together, HashSet<(string Kind, string Key)> members, CancellationToken ct)
     {
         var answer = await definitions.CheckDraftAsync(draft.Id, together, ct);
@@ -180,10 +170,9 @@ public sealed partial class ChangeSetService
             if (!(await cache.SectionsAsync(ct)).IsContainer(kind, key))
                 draft.Tell(ChangeSetSections.Validation, ChangeSetSeverities.Blocked, ChangeSetText.Of("changeSet.parentMissing", kind, key));
         }
-        if (errors.Count == 0) draft.Tell(ChangeSetSections.Validation, ChangeSetSeverities.Ok, new("The draft is valid.", "پیش‌نویس معتبر است."));
+        if (errors.Count == 0) draft.Tell(ChangeSetSections.Validation, ChangeSetSeverities.Ok, ChangeSetText.Of("changeSet.draftValid"));
     }
 
-    /// <summary>An error of a draft as a finding: with its place, in Persian too when the error has a Persian message.</summary>
     private static ChangeSetText Invalid(DefinitionFieldError error)
     {
         var text = ChangeSetText.Of("changeSet.invalid", error.Pointer, error.Message);
@@ -192,10 +181,6 @@ public sealed partial class ChangeSetService
         return new(text.En.Trim(), fa);
     }
 
-    /// <summary>
-    /// 2. impact: the publish precheck (what another draft of the set gives counts as there), a field taken out of a model, and who uses the definition and the
-    /// members the draft changes.
-    /// </summary>
     private async Task ImpactAsync(CheckedDraft draft, string? flat, IReadOnlyList<ChangedDefinition> changed, DraftedDefinitions together,
         HashSet<(string Kind, string Key)> members, CancellationToken ct)
     {
@@ -216,17 +201,15 @@ public sealed partial class ChangeSetService
         users = users.Distinct().ToList();
         foreach (var user in users.Take(Listed))
             draft.Tell(ChangeSetSections.Impact, ChangeSetSeverities.Info,
-                new($"Used by {user.Kind} {user.Key} ({user.Role}).", $"به کار رفته در {user.Kind} {user.Key} ({user.Role})."));
+                ChangeSetText.Of("changeSet.usedBy", user.Kind, user.Key, user.Role));
         if (users.Count > Listed)
             draft.Tell(ChangeSetSections.Impact, ChangeSetSeverities.Info,
-                new($"And {users.Count - Listed} more users.", $"و {users.Count - Listed} مورد دیگر."));
+                ChangeSetText.Of("changeSet.moreUsers", users.Count - Listed));
     }
 
-    /// <summary>The definitions the draft changes, adds or removes, by old kind and key, against the published version of its row.</summary>
     private async Task<IReadOnlyList<ChangedDefinition>> ChangedAsync(ChangeSetItem d, int defId, string payload, CancellationToken ct)
         => DefinitionMembers.Changed(d.Kind, d.Key, await PublishedAsync(defId, ct), payload);
 
-    /// <summary>The payload of the published version of a row, or null.</summary>
     private async Task<string?> PublishedAsync(int defId, CancellationToken ct)
     {
         var detail = await definitions.GetAsync(defId, ct);
@@ -259,8 +242,7 @@ public sealed partial class ChangeSetService
         return slash > 0 && members.Contains((rest[..slash], rest[(slash + 1)..]));
     }
 
-    /// <summary>The address of a definition once published (design §3.4d): <c>/m</c>, <c>/m/x</c>, <c>/m/x/s</c> or <c>/m/s</c>; a workflow at its
-    /// model.</summary>
+    /// <summary>The address of a definition once published: <c>/m</c>, <c>/m/x</c>, <c>/m/x/s</c> or <c>/m/s</c>; a workflow at its model.</summary>
     public static string? Address(ChangeSetItem d) => d.Kind switch
     {
         SlugKinds.Module => "/" + d.Module,
@@ -270,10 +252,8 @@ public sealed partial class ChangeSetService
         _ => null,
     };
 
-    /// <summary>A message of the schema (<c>en | fa</c>, or one text for both) in both languages.</summary>
     private static ChangeSetText Told(string message) => message.Split(" | ", 2) is [var en, var fa] ? new(en, fa) : new(message, message);
 
-    /// <summary>The fields of the published model that its draft no longer has (a removal waits for a release; the design retires a field instead).</summary>
     private async Task<IReadOnlyList<string>> RemovedFieldsAsync(ChangeSetItem d, string payload, CancellationToken ct)
     {
         if (d.Kind != SlugKinds.Model || await cache.GetPublishedAsync(SlugKinds.Model, d.Key, "core", ct) is not { } published) return [];

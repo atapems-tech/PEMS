@@ -5,14 +5,7 @@ namespace PEMS.Web.Definitions;
 /// <summary>The <c>derive</c> rules of an import profile: fields of a row, or of a child, worked out from other texts.</summary>
 public static partial class StagedImportClassifier
 {
-    /// <summary>
-    /// one <c>derive</c> rule: a field of the row worked out from its child rows or from another field of the row. <c>{ field, group, from, pick: latest |
-    /// last-filled, order, keep }</c> takes the field <c>from</c> of the last child by <c>order</c> (latest) or of the last child that has a value
-    /// (last-filled); <c>keep</c> leaves the field as it is when there is none. <c>ifGroup</c> (any rule) applies the rule only to a row that has child rows in
-    /// that group.
-    /// <c>{ field, from, cases: { text: result }, blank, else }</c> maps another field's text; <c>{ field, copy }</c> copies another field. The result is
-    /// converted as the field's text would be.
-    /// </summary>
+    /// <summary><c>{ field, from, cases: { text: result }, blank, else }</c> maps another field's text; <c>{ field, copy }</c> copies another field.</summary>
     private static void Derive(RecordType target, JsonObject rule, Dictionary<string, object?> mapped,
         IReadOnlyDictionary<string, IReadOnlyList<ChildRow>> groups, List<string> written,
         List<Message> messages, string? userName, string sheet)
@@ -55,11 +48,6 @@ public static partial class StagedImportClassifier
         }
     }
 
-    /// <summary>
-    /// one rule of a group without a record type, over the texts of its block: <c>{ field, from, cases, else, blank }</c> maps a text, <c>{ field, join:
-    /// [templates], separator }</c> joins the parts that have something to say, <c>{ field, copy }</c> copies, <c>{ field, set }</c> sets a template
-    /// (<c>{now}</c>); <c>whenBlank</c> applies the rule only to a field with no value, <c>keep</c> leaves it when the rule gives nothing.
-    /// </summary>
     private static void ChildDerive(JsonObject rule, Dictionary<string, object?> bag)
     {
         if (Str(rule["field"]) is not { } field) return;
@@ -74,8 +62,6 @@ public static partial class StagedImportClassifier
         else if (!On(rule["keep"])) bag.Remove(field);
     }
 
-    /// <summary>The value of a rule of the three kinds that a row and a child share (<c>cases</c>, <c>copy</c>, <c>set</c>) over the texts
-    /// <paramref name="of"/>; false for another kind.</summary>
     private static bool Worked(JsonObject rule, Func<string, object?> of, out object? value)
     {
         value = null;

@@ -9,11 +9,7 @@ using static PEMS.Web.Definitions.EntityExpressions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the rows of a table that can have no model (a view whose key is a text), under the rights of its registration:
-/// <c>{ "kind": "grid", "provider": "entity", "parameters": { "entity": "DefinitionGrantSummary", "fields": ["Kind", "RoleCount"], "search": ["Kind"], "sort":
-/// ["Kind", "-RoleCount"] } }</c>. Every other table is read by the record sources.
-/// </summary>
+/// <summary>The rows of a table that can have no model (a view whose key is a text), under the rights of its registration.</summary>
 public sealed class EntityGridProvider(IServiceScopeFactory scopes, EntityCatalog catalog) : DefinitionHandler("entity"), IGridDataProvider,
     IAccessGate<GridDataRequest>
 {

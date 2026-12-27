@@ -7,16 +7,9 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the change set, checked as a whole, published in one transaction, undone as a whole. Check: the validation of every draft together (a reference or a
-// parent that is in the same set counts), the impact report, preview links and the planned SQL (the applier's dry run). Publish: every draft published, the
-// schema of every module the set touches applied, the ledger written with the set and the set marked published, in one database transaction; when any part
-// fails nothing is published and the caches drop what they read inside it.
-// Undo: the version each definition had before the set is published again; a definition the set published first is published no more; a field the set added to
-// a model stays as a retired (hidden) field, so its column and data are kept. Who may do what is the permission of each action definition (Definitions.Edit to
-// check and send, Definitions.Approve to publish, undo, export).
+// The change set, checked as a whole, published in one transaction, undone as a whole.
 
-/// <summary>Check, send, publish and undo of one change set; see the note at the top of the file. Scoped: it shares the request's database context (and so its
-/// transaction).</summary>
+/// <summary>Check, send, publish and undo of one change set; see the note at the top of the file.</summary>
 public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbContext db, IDefinitionService definitions, IDefinitionImpact impact,
     PEMS.Persistence.Services.DefinitionStore cache,
     ILogger<ChangeSetService> log, IConfiguration? configuration = null) : IDefinitionSetPublisher
@@ -52,10 +45,8 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
 
     // ------------------------------------------------------------------ publish
 
-    /// <summary>
-    /// Publishes every draft of an open or ready set that passes the check, applies the schema of the modules it touches, writes the ledger with the set and
-    /// marks it published, in one transaction; when any part fails nothing is published. An administrator may publish a set they edited themselves.
-    /// </summary>
+    /// <summary>Publishes every draft of an open or ready set that passes the check, applies the schema of the modules it touches, writes the ledger with the
+    /// set and marks it published, in one transaction.</summary>
     public async Task<ChangeSetOutcome> PublishAsync(int id, string actor, CancellationToken ct = default)
     {
         var check = await CheckAsync(id, ct);
@@ -78,8 +69,6 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         return failure ?? ChangeSetOutcome.Done(ChangeSetText.Of("changeSet.published", drafts.Count, modules.Count));
     }
 
-    /// <summary>The schema of the modules a set touches, in its transaction; a change that failed refuses the set (<paramref name="rolledBack"/> then notes
-    /// what the ledger tells).</summary>
     private async Task<ChangeSetOutcome?> ApplySchemaAsync(int id, IReadOnlyCollection<string> modules, string actor, List<SchemaResult> rolledBack,
         string done, CancellationToken ct)
     {
@@ -112,11 +101,7 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
         return null;
     }
 
-    /// <summary>
-    /// the two-person rule of the definitions a container holds: a protected form, page, action, permission set and so on that a draft of the set changes is
-    /// published by another person than the one who made the draft, as before it moved into its container. The module, model, screen or workflow itself has no
-    /// such rule in a change set.
-    /// </summary>
+    /// <summary>The two-person rule of the definitions a container holds.</summary>
     public async Task<ChangeSetOutcome?> SecondPersonAsync(IReadOnlyList<ChangeSetItem> drafts, string actor, CancellationToken ct = default)
     {
         var setting = configuration?["Definitions:ProtectedDefinitions"];
@@ -131,12 +116,8 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
 
     // ------------------------------------------------------------------ one definition
 
-    /// <summary>
-    /// a module, model, screen or workflow published on its own (the workbench, the REST API) goes through the change set that holds its draft (a draft no set
-    /// holds yet joins the publisher's open set first): a set with no other draft is checked and published as a whole; out of an open set with other drafts
-    /// this one is taken and published alone, the others stay drafts. When it cannot go alone it goes back to its set, and the answer says why. Null when the
-    /// definition is not published through a change set (another kind or app, no draft, or no change set tables yet).
-    /// </summary>
+    /// <summary>A module, model, screen or workflow published on its own (the workbench, the REST API) goes through the change set that holds its draft (a
+    /// draft no set holds yet joins the publisher's open set first).</summary>
     public async Task<ChangeSetOutcome?> PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct = default)
     {
         var detail = await definitions.GetAsync(definitionId, ct);
@@ -191,12 +172,8 @@ public sealed partial class ChangeSetService(IServiceProvider services, PEMSDbCo
 
     // ------------------------------------------------------------------ helpers
 
-    /// <summary>
-    /// Runs <paramref name="body"/> in one database transaction (inside the execution strategy) with the publish scope of the set: a refusal or an exception
-    /// rolls everything back. Afterwards the definition caches drop what they read inside it; a schema change that was rolled back is written to the ledger as
-    /// failed. What the body says it changed is told once to what follows a publish (<see cref="IDefinitionsChanged"/>), after the commit and outside the
-    /// scope; not when the set failed.
-    /// </summary>
+    /// <summary>Runs <paramref name="body"/> in one database transaction (inside the execution strategy) with the publish scope of the set: a refusal or an
+    /// exception rolls everything back.</summary>
     public async Task<ChangeSetOutcome?> InTransactionAsync(int id, string actor,
         Func<DefinitionPublishScope, List<SchemaResult>, List<ChangedDefinition>, Task<ChangeSetOutcome?>> body,
         CancellationToken ct)

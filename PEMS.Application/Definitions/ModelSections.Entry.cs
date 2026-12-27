@@ -36,13 +36,13 @@ public static partial class ModelSections
             return _given;
         }
 
-        // a definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it
+        // A definition the entry gives, with the title of the entry unless it has its own; without a description it is described by its title, null leaves it
         // out
         private void Add(string kind, string name, JsonObject written, JsonObject document, JsonNode? fallback)
         {
             var title = (kind is "page" or "form" or TableKind ? null : written["title"]) ?? fallback;
             var description = written.ContainsKey("description") ? written["description"] : title;
-            var version = written["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 1;
+            var version = WholeNumber(written["version"]) ?? 1;
             _given.Add(new(kind, name, document.ToJsonString(), title?.ToJsonString(), description?.ToJsonString(), version, at));
         }
 
@@ -184,8 +184,8 @@ public static partial class ModelSections
                 {
                     ["id"] = "actions", ["component"] = "content-blocks",
                     ["inputs"] = new JsonObject { ["id"] = "actions",
-                        ["blocks"] = new JsonArray(Link($"/f/{_own}/{{{{params.id}}}}", Lines.Text("ویرایش", "Edit")),
-                        Link("/p/" + _own, Lines.BackToList())) },
+                        ["blocks"] = new JsonArray(Link($"/f/{_own}/{{{{params.id}}}}", Shipped("page.edit")),
+                        Link("/p/" + _own, Shipped("page.backToList"))) },
                 }),
         };
 
@@ -261,7 +261,7 @@ public static partial class ModelSections
             return action;
         }
 
-        // a step on the rows of the model names no model; the fields in "writes" take the values of the form fields that fill them, and "map" and "values" say
+        // A step on the rows of the model names no model; the fields in "writes" take the values of the form fields that fill them, and "map" and "values" say
         // what differs
         private JsonNode? Step(JsonNode? written, IReadOnlyDictionary<string, string>? filled)
         {

@@ -14,6 +14,13 @@ public static class JsonText
     /// <summary>True only for the value true; a missing value or another one is off.</summary>
     public static bool On(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var on) && on;
 
+    public static bool Off(JsonNode? node) => IsYesNo(node) && !On(node);
+
+    public static bool IsYesNo(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out _);
+
+    /// <summary>The whole number a node holds; null for a missing node or another kind of value.</summary>
+    public static int? WholeNumber(JsonNode? node) => node is JsonValue v && v.TryGetValue<int>(out var number) ? number : null;
+
     /// <summary>The value as it is written: the text itself, a number or another kind as JSON; null for a missing node.</summary>
     [return: NotNullIfNotNull(nameof(node))]
     public static string? AsText(JsonNode? node) => Str(node) ?? node?.ToJsonString();

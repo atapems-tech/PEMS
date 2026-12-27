@@ -13,7 +13,6 @@ public static partial class ModelFlows
     /// <summary>The value of a set-field effect on a number or lookup field that stores the actor's employee id.</summary>
     public const string ActorEmployee = "employee";
 
-    /// <summary>The user the expressions of an effect (values, set) read: with the employee and discipline when one of them names them.</summary>
     private static Task<FlowUser> EffectUserAsync(PEMSDbContext db, FlowEffect effect, ActionInvocation invocation, CancellationToken ct)
         => FlowUser.ForAsync(db, invocation.UserName, invocation.Roles,
             new[] { effect.Values, effect.Set }.OfType<JsonObject>().SelectMany(o => o.Select(p => Str(p.Value))), ct);
@@ -84,7 +83,6 @@ public static partial class ModelFlows
         return null;
     }
 
-    /// <summary>Set-field: a value of the record itself.</summary>
     private static async Task<ActionOutcome?> SetFieldAsync(FlowRecord on, FlowEffect effect, CancellationToken ct)
     {
         var (db, invocation) = (on.Db, on.Invocation);
@@ -98,7 +96,7 @@ public static partial class ModelFlows
             if (string.IsNullOrWhiteSpace(text)) return null;
             text = text.Trim();
         }
-        // "employee" for a number or lookup field is the actor's employee id (none clears it, as the old services stored a missing actor)
+        // "employee" for a number or lookup field is the actor's employee id (none clears it)
         if (text == ActorEmployee && field.Type is "number" or "lookup")
             text = (await ModelFlowActors.EmployeeOfAsync(db, invocation.UserName, ct))?.ToString(CultureInfo.InvariantCulture);
         var value = RecordValues.Convert(field, SetText(field, text), invocation.UserName);
@@ -115,8 +113,6 @@ public static partial class ModelFlows
         _ => text,
     };
 
-    /// <summary>Whether the condition of an effect holds over the record, the user, the posted values and the step. One that cannot be worked out
-    /// throws.</summary>
     private static async Task<bool> EffectHoldsAsync(PEMSDbContext db, string when, IReadOnlyDictionary<string, object?> row,
         IReadOnlyDictionary<string, object?> step, ActionInvocation invocation, CancellationToken ct)
         => EffectHolds(when, row, step, await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, [when], ct), invocation.Values, Clock.Now);
@@ -131,11 +127,9 @@ public static partial class ModelFlows
                 ["step"] = step.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal),
         }, now));
 
-    /// <summary>
-    /// the <c>step</c> root of an effect's values: the step (<c>slug</c>), where the record was (<c>from</c>) and where it is now (<c>to</c>: the step's
-    /// target, or the status a settle effect before this one landed it in), both also as the status column stores them (<c>fromValue</c>, <c>toValue</c>), and
-    /// the posted <c>comment</c>.
-    /// </summary>
+    /// <summary>The <c>step</c> root of an effect's values: the step (<c>slug</c>), where the record was (<c>from</c>) and where it is now (<c>to</c>: the
+    /// step's target, or the status a settle effect before this one landed it in), both also as the status column stores them (<c>fromValue</c>,
+    /// <c>toValue</c>), and the posted <c>comment</c>.</summary>
     public static Dictionary<string, object?> StepRoot(RecordType type, RecordField statusField, FlowTransition transition, string? from,
         IReadOnlyDictionary<string, object?> row, ActionInvocation invocation)
     {
@@ -149,10 +143,8 @@ public static partial class ModelFlows
         };
     }
 
-    /// <summary>
-    /// works out <paramref name="values"/> (a field of <paramref name="target"/> to an expression over <paramref name="record"/> and the user) into
-    /// <paramref name="into"/>; the reason when one cannot be worked out or does not fit its field, null when all fit.
-    /// </summary>
+    /// <summary>Works out <paramref name="values"/> (a field of <paramref name="target"/> to an expression over <paramref name="record"/> and the user) into
+    /// <paramref name="into"/>.</summary>
     public static TranslatableText? Worked(JsonObject? values, IReadOnlyDictionary<string, object?> record, RecordType target, Dictionary<string, object?> into,
         string? userName,
         IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null,
@@ -192,7 +184,6 @@ public static partial class ModelFlows
         return null;
     }
 
-    /// <summary>The result of an expression as the text a field's value is read from.</summary>
     private static string? Written(object? result) => result switch
     {
         null => null,
@@ -201,11 +192,9 @@ public static partial class ModelFlows
         _ => result.ToString(),
     };
 
-    /// <summary>
-    /// the new row of a create-record effect: the target's defaults, its lookup back to this record (the effect's <c>field</c>, else its first lookup to this
-    /// model) with this record's id, then the effect's <c>values</c> worked out over <paramref name="record"/> and the user. Null with the reason when the back
-    /// link is no lookup (not set up) or a value cannot be worked out or does not fit its field. Pure, so it is tested without a database.
-    /// </summary>
+    /// <summary>The new row of a create-record effect: the target's defaults, its lookup back to this record (the effect's <c>field</c>, else its first lookup
+    /// to this model) with this record's id, then the effect's <c>values</c> worked out over <paramref name="record"/> and the user. Pure, so it is tested
+    /// without a database.</summary>
     public static (Dictionary<string, object?>? Row, TranslatableText? Problem) NewRow(RecordType type, int id, IReadOnlyDictionary<string, object?> record,
         RecordType target, FlowEffect effect,
         string? userName, IReadOnlyCollection<string> roles, FlowUser? user = null, IReadOnlyDictionary<string, string?>? posted = null,
@@ -224,8 +213,6 @@ public static partial class ModelFlows
         return Worked(effect.Values, record, target, row, userName, roles, user, posted, step, matched) is { } problem ? (null, problem) : (row, null);
     }
 
-    /// <summary>Notify: an in-app notification to every active user in one of the effect's roles, with a link to the record, in the language of the
-    /// request.</summary>
     private static async Task<ActionOutcome?> NotifyAsync(FlowRecord on, FlowTransition transition, FlowEffect effect, CancellationToken ct)
     {
         var (services, db, type, id, _, _, invocation) = on;
@@ -241,7 +228,7 @@ public static partial class ModelFlows
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var title = transition.Title(invocation.Culture);
         var message = (effect.Text is { } text ? Str(text[fa ? "fa" : "en"]) ?? Str(text[fa ? "en" : "fa"]) : null)
-            ?? (fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}");
+            ?? Say(fa, "notification.record", type.Key, id, title);
         var notifications = services.GetRequiredService<INotificationService>();
         await notifications.CreateManyAsync(users.Select(u => u.Id).ToList(), title, message, $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}",
             "model:" + type.Key, id);

@@ -3,11 +3,7 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// The entity layer of the definitions. A list, an option list, a create, an edit, a delete and an activate/deactivate toggle of a master-data entity are JSON
-// only: the entity is registered once with the permissions and roles that guard it and the properties a definition may read and write, and the generic provider
-// and handlers below do the rest. There are no per-entity handlers: what differs between entities is data (the catalog entry and the definition files), not
-// code. A definition can only reach what the catalog registers, and the catalog's permissions and roles are checked by the code on every read and write (a
-// definition cannot widen access).
+// The entity layer of the definitions.
 
 /// <summary>A registered entity: its CLR type, who may read and write it, and the properties a definition may use.</summary>
 public sealed record EntityRegistration(string Name, Type ClrType, string KeyProperty, string? ReadPermission, string? CreatePermission, string? EditPermission,
@@ -16,11 +12,8 @@ public sealed record EntityRegistration(string Name, Type ClrType, string KeyPro
         Action<object>? BeforeCreate,
     IReadOnlyList<EntityReadGrant>? ReadGrants = null);
 
-/// <summary>
-/// a narrow read grant: a user who holds <paramref name="Permission"/> (and not the entity's own read) may read only <paramref name="Fields"/> (the key
-/// included), on every read path (grid, counts, lookups, options, record loader). Read only: it never opens a write.
-/// </summary>
-/// <remarks>a grant held through a role names <paramref name="Roles"/> (matched like <see cref="EntityBuilder{T}.Roles"/>) instead of a permission.</remarks>
+/// <summary>A narrow read grant: a user who holds <paramref name="Permission"/> (and not the entity's own read) may read only <paramref name="Fields"/> (the
+/// key included), on every read path (grid, counts, lookups, options, record loader). Read only: it never opens a write.</summary>
 public sealed record EntityReadGrant(string? Permission, IReadOnlySet<string> Fields, IReadOnlyCollection<string>? Roles = null);
 
 /// <summary>Fluent registration of one entity: <c>.Add&lt;Department&gt;("DepartmentId", e =>
@@ -42,11 +35,8 @@ public sealed class EntityBuilder<T> where T : class
     public EntityBuilder<T> Roles(string[]? read, string[]? write) { ReadRoles = read; WriteRoles = write; return this; }
     public EntityBuilder<T> Readable(params string[] names) { ReadableNames.AddRange(names); return this; }
     public EntityBuilder<T> Writable(params string[] names) { WritableNames.AddRange(names); return this; }
-    /// <summary>
-    /// a user with <paramref name="permission"/> reads only <paramref name="fields"/> (each one of <see cref="Readable"/>; the key is always added), for the
-    /// option lists and labels another module shows today under its own permission. Additive: several grants per entity; the readers of the full permission are
-    /// unchanged; no write is opened.
-    /// </summary>
+    /// <summary>A user with <paramref name="permission"/> reads only <paramref name="fields"/> (each one of <see cref="Readable"/>; the key is always added),
+    /// for the option lists and labels another module shows today under its own permission.</summary>
     public EntityBuilder<T> ReadFields(string permission, params string[] fields) { Grants.Add((permission, null, fields)); return this; }
     /// <summary>The same narrow read for a user in one of <paramref name="roles"/> (for the lists that today check a role, not a permission).</summary>
     public EntityBuilder<T> ReadFieldsForRoles(string[] roles, params string[] fields) { Grants.Add((null, roles, fields)); return this; }

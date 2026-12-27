@@ -58,8 +58,6 @@ public sealed class ModelNumberingTokenTests
     {
         var onText = TaskModel.Replace("{field:space.key}", "{field:code.key}", StringComparison.Ordinal);
         Assert.Contains(new ModelDefinitionKind().Validate(onText, new DefinitionLimits()), e => e.Pointer == "/fields/1/numbering" && e.Code == "unknown-field");
-        // a record type keeps its own pattern: no tokens
-        Assert.DoesNotMatch(RecordNumbering.Pattern, "{field:space.key}-{seq:1}");
     }
 
     [Fact]

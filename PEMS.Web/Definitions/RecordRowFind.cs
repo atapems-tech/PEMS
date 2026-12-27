@@ -5,18 +5,6 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// two optional inputs of record.update-where, for a change that needs a row of another list for each matched row (link each line to the registered item its
-// code names) and may refuse by what it found.
-//   "find":   { "source": "items-by-code", "params": { "code": "row['part-number']", "request": "row['catalogue-request']" } }
-//   "refuse": [ { "when": "isEmpty(found.id)", "message": { "fa": "...", "en": "Line {= row['line-no']}: {= coalesce(row['part-number'], row.description)} ..."
-//   } } ],
-//   "set":    { "item": "found.id" }
-// find: for each matched row, the first row of the grid data source asked with the named request parameters (each an expression over values and row; an empty
-// one is not sent), read as the signed-in user (the source's own permission and row access hold); it is the root "found" (empty when nothing is found or the
-// source may not be read). refuse: asked for each matched row before its change, over values, row and found; the first rule that holds refuses the whole step
-// (the action's transaction undoes the rows changed before it). The message takes
-// {= expression} over the same roots. set may read found too. Without the two inputs the step works as before.
-
 public static class RecordRowFind
 {
     public const string Find = "find", Refuse = "refuse", Found = "found";
@@ -24,7 +12,6 @@ public static class RecordRowFind
     public static readonly IReadOnlyCollection<string> Roots = ["values", "row", Found];
     private static readonly IReadOnlyCollection<string> ParamRoots = ["values", "row"];
 
-    /// <summary>The definition check of <c>find</c> and <c>refuse</c>.</summary>
     public static void Check(JsonObject parameters, List<DefinitionFieldError> errors)
     {
         if (parameters[Find] is { } findNode)

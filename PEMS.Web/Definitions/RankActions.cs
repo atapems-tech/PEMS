@@ -6,11 +6,6 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the base of the rank handlers (<c>{ "recordType": "m.x", "field": "rank" }</c>, the edit permission of the model as a record write): the row (gone or not
-/// visible: "no longer exists"), then the gate in the row's scope (<see cref="RecordRanks.Gate"/>: the edit permission, checked before the run, and the field's
-/// <c>exists</c> membership asked for that row), then the pure step, then the writes of the ranks in one transaction.
-/// </summary>
 public abstract class RankAction(IServiceScopeFactory scopes, string key) : RecordWriteAction(scopes, key)
 {
     protected override string? PermissionOf(RecordType t) => t.EditPermission;
@@ -31,10 +26,8 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
 
     private static string Column(RecordType type, string name) => RecordSql.Column(type, name);
 
-    /// <summary>
-    /// The rows of one or more scopes as ranked rows: those whose scope fields hold <paramref name="scopes"/>' values (each a row's scope values), plus the
-    /// rows of <paramref name="ids"/>.
-    /// </summary>
+    /// <summary>The rows of one or more scopes as ranked rows: those whose scope fields hold <paramref name="scopes"/>' values (each a row's scope values),
+    /// plus the rows of <paramref name="ids"/>.</summary>
     protected static async Task<List<RankedRow>> RowsAsync(PEMSDbContext db, RecordType type, RecordField field, RankSpec spec,
         IEnumerable<IReadOnlyDictionary<string, object?>> scopeRows,
         IReadOnlyCollection<int> ids, CancellationToken ct)
@@ -46,22 +39,19 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
             var held = spec.Scope.Select(s => RecordDb.Holds(Column(type, s), scope.GetValueOrDefault(s), parameters)).ToList();
             any.Add(held.Count == 0 ? "1 = 1" : "(" + string.Join(" AND ", held) + ")");
         }
-        foreach (var id in ids) any.Add($"{RecordSql.Sys(type, "id")} = {RecordDb.Param(parameters, id)}");
+        foreach (var id in ids) any.Add($"{RecordSql.Column(type, "id")} = {RecordDb.Param(parameters, id)}");
         if (any.Count == 0) return [];
         var names = new List<string> { "id", "rank", "active" };
         names.AddRange(spec.Scope);
         var active = spec.Active is { } a ? Column(type, a) : "1";
-        var sql = $"SELECT {RecordSql.Sys(type, "id")}, {Column(type, field.Name)}, {active}{string.Concat(spec.Scope.Select(s => ", " + Column(type, s)))} "
+        var sql = $"SELECT {RecordSql.Column(type, "id")}, {Column(type, field.Name)}, {active}{string.Concat(spec.Scope.Select(s => ", " + Column(type, s)))} "
             + $"FROM {RecordSql.Quoted(type.Key)} WHERE {string.Join(" OR ", any)};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, names, ct);
         return rows.Select(r => new RankedRow(RecordDb.IdOf(r), r["rank"] is null ? 0m : Convert.ToDecimal(r["rank"], CultureInfo.InvariantCulture),
             r["active"] is null || Convert.ToBoolean(r["active"], CultureInfo.InvariantCulture), RecordRanks.ScopeOf(spec, r))).ToList();
     }
 
-    /// <summary>
-    /// The gate of the row <paramref name="id"/>'s scope: the edit permission was checked before the run; the field's <c>exists</c> membership is the A10
-    /// condition on that row (a member row that matches the row's scope, names the user and holds the where). Without a gate the edit permission alone decides.
-    /// </summary>
+    /// <summary>The gate of the row <paramref name="id"/>'s scope: the edit permission was checked before the run.</summary>
     protected static async Task<bool> MayRankAsync(PEMSDbContext db, RecordType type, RankSpec spec, int id, string? userName, CancellationToken ct)
     {
         if (spec.Gate is null && spec.GateName is null) return true;
@@ -70,7 +60,8 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         // a named gate is the model's own gate SQL (the type is bound to the user by the action's gate), the same the actions and the grid columns ask
         var condition = spec.GateName is { } named ? RecordGates.Sql(type, named, userName, Param)
             : RecordRowAccess.ExistsCondition(type, spec.Gate!["exists"] as JsonObject, userName, Param);
-        var found = await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Sys(type, "id")} = @p0 AND {condition};",
+        var found = await RecordDb.CountAsync(db,
+            $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0 AND {condition};",
             parameters, ct) > 0;
         return spec.GateName is not null ? found : RecordRanks.Gate(true, spec, _ => found);
     }
@@ -84,7 +75,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
         {
             foreach (var write in writes)
                 await RecordAudit.UpdateAsync(db, type, $"{Column(type, field.Name)} = @p0{ModelAdoptions.Stamp(type, "@p1")}",
-                    $"{RecordSql.Sys(type, "id")} = @p2",
+                    $"{RecordSql.Column(type, "id")} = @p2",
                     [write.Rank, PEMS.Application.Common.ActorName.Resolve(userName), write.Id],
                         new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = write.Rank }, userName, ct);
             return true;
@@ -99,7 +90,7 @@ public abstract class RankAction(IServiceScopeFactory scopes, string key) : Reco
             ? (id, row) : null;
 }
 
-/// <summary><c>rank.up</c>, one place up in the active rows of the row's scope (posts <c>{ id }</c>; MoveRankAsync).</summary>
+/// <summary><c>rank.up</c>, one place up in the active rows of the row's scope (posts <c>{ id }</c>).</summary>
 public sealed class RankUpAction(IServiceScopeFactory scopes) : RankStepAction(scopes, HandlerKey, up: true)
 {
     public const string HandlerKey = "rank.up";
@@ -130,8 +121,7 @@ public abstract class RankStepAction(IServiceScopeFactory scopes, string key, bo
     }
 }
 
-/// <summary><c>rank.reorder</c>, the given rows in the given order inside their own slots (posts <c>{ ids: [..] }</c>, a JSON list or a comma list;
-/// ReorderAsync).</summary>
+/// <summary><c>rank.reorder</c>, the given rows in the given order inside their own slots (posts <c>{ ids: [..] }</c>, a JSON list or a comma list).</summary>
 public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(scopes, HandlerKey)
 {
     public const string HandlerKey = "rank.reorder";
@@ -167,11 +157,7 @@ public sealed class RankReorderAction(IServiceScopeFactory scopes) : RankAction(
     }
 }
 
-/// <summary>
-/// <c>rank.set-scope</c>, a row moved to another value of a scope field (<c>{ "scope": "sprint" }</c>; posts <c>{ id, sprint }</c>; SetSprintAsync): the gate
-/// and an active row, then the field's <c>scopeTargets</c> rule over the target row, then the same value is a no-op; otherwise the row goes last in the new
-/// scope, written through the record write (<see cref="RecordWrites.UpdateAsync"/>: rules, rollups).
-/// </summary>
+/// <summary><c>rank.set-scope</c>, a row moved to another value of a scope field (<c>{ "scope": "sprint" }</c>; posts <c>{ id, sprint }</c>).</summary>
 public sealed class RankSetScopeAction(IServiceScopeFactory scopes) : RankAction(scopes, HandlerKey)
 {
     public const string HandlerKey = "rank.set-scope";

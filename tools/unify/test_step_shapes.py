@@ -1,4 +1,4 @@
-"""SCRUM-1444: the short steps (the same cases as PEMS.Tests/Definitions/StepShapesTests.cs)."""
+"""The short steps (the same cases as PEMS.Tests/Definitions/StepShapesTests.cs)."""
 import unittest
 
 import step_shapes as ss

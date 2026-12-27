@@ -3,12 +3,8 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// a model may split its write right. "rights": ["create", "edit"] gives the listed verbs their own permissions m.x.create and m.x.edit; a verb not listed stays
-// with m.x.write, so a model that declares nothing keeps one write right. The engine checks the verb's permission on each save (RecordCreateAction /
-// RecordUpdateAction); a role that held write gets the grants of a new create or edit permission once (ModelPermissions), so no role loses access. Field write
-// roles are not touched. or the model names its permissions itself (section access.permissions), "permissions": { "read": "Shop.View", "create": "Shop.Sell",
-// "edit": "Shop.Sell", "delete": "Shop.Admin" }: permissions a set of its module declares, which models may share. Then it has none of its own, and the roles
-// of a step alone say who takes it (RecordType.StepsByRole).
+// A model may split its write right. "rights": ["create", "edit"] gives the listed verbs their own permissions m.x.create and m.x.edit; a verb not listed stays
+// with m.x.write, so a model that declares nothing keeps one write right.
 public static class ModelRights
 {
     public const string Property = "rights";
@@ -19,7 +15,7 @@ public static class ModelRights
     public const string Named = "permissions";
     private static readonly IReadOnlyList<string> NamedVerbs = ["read", Create, Edit, "delete"];
 
-    /// <summary>The permission the model names for each verb; empty = it has its own (<c>m.x.read</c>, ...).</summary>
+    /// <summary>The permission the model names for each verb; empty = it has its own (<c>m.x.read</c>,...).</summary>
     public static IReadOnlyDictionary<string, string> NamedOf(JsonObject? root)
         => NamedVerbs.Select(v => (Verb: v, Name: Str((root?[Named] as JsonObject)?[v]))).Where(p => p.Name is not null)
             .ToDictionary(p => p.Verb, p => p.Name!, StringComparer.Ordinal);
@@ -37,11 +33,7 @@ public static class ModelRights
     public static string Permission(string module, string model, string verb, IReadOnlyList<string> rights)
         => ModelRecords.Permission(module, model, rights.Contains(verb) ? verb : "write");
 
-    /// <summary>
-    /// The permission of a part that serves both verbs (the model's form and its save action): <c>m.x.write</c> while the verbs share it; with split rights the
-    /// read permission, as the save checks the verb's own permission per row and the screens show new and edit only to who holds it. The same for the
-    /// permissions a model names.
-    /// </summary>
+    /// <summary>The permission of a part that serves both verbs (the model's form and its save action): <c>m.x.write</c> while the verbs share it.</summary>
     public static string Shared(string module, string model, IReadOnlyList<string> rights, IReadOnlyDictionary<string, string>? named = null)
         => named is { Count: > 0 } ? named[Create] == named[Edit] ? named[Edit] : named["read"]
             : ModelRecords.Permission(module, model, rights.Count == 0 ? "write" : "read");

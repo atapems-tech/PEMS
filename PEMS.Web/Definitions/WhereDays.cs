@@ -3,14 +3,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the two day operators of a fixed <c>where</c> (<see cref="WhereWords"/>), for the rows of one day:
-/// <c>"where": { "PlannedStart": { "beforeDayEnd": "param:date?" }, "PlannedFinish": { "afterDayStart": "param:date?" } }</c> keeps the rows whose start is
-/// before the end of the day and whose end is after its start (a span that touches the day). The value is <c>"$today"</c>, today moved by whole days
-/// (<c>"$today-90d"</c>, <c>"$today+364d"</c>, at most 36500), a date (<c>2026-12-23</c>; a time part is dropped) or a parameter; a missing or blank OPTIONAL
-/// parameter is today (it does not drop the condition, as it does for the other operators), so a day list shows today until the user picks a day. A parameter
-/// that does not read as a date keeps no row. Both go with a date property only.
-/// </summary>
+/// <summary>The two day operators of a fixed <c>where</c> (<see cref="WhereWords"/>), for the rows of one day. The value is <c>"$today"</c>, today moved by
+/// whole days (<c>"$today-90d"</c>, <c>"$today+364d"</c>, at most 36500), a date or a parameter.</summary>
 public static class WhereDays
 {
     public const string BeforeDayEnd = "beforeDayEnd";

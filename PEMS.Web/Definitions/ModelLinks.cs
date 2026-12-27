@@ -3,12 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// where the page of a record of a document type is, is a part of the model that holds the record. The model's section link
-//   "link": { "EngineeringDocument": { "address": "/EngineeringDocuments/Details/{id}" }, "kind:Vendor": [ { "model": "vdr.item", "id": "DocumentId", "when":
-//   "VendorId" } ] }
-// maps the name of a document type (an entity name, or kind:<DocumentKind> for a document no entity of the product stands for) to one entry or a list of
-// entries { address | model, id, when }, tried in order (DocumentLinks.Target reads them). The types no model holds yet stay in the documentTargets of the
-// module settings; both are merged, a model's entry first.
+// Where the page of a record of a document type is, is a part of the model that holds the record.
 
 /// <summary>The <c>link</c> section of a model and the merge with the module settings' <c>documentTargets</c>.</summary>
 public static class ModelLinks
@@ -41,7 +36,7 @@ public static class ModelLinks
             { errors.WrongType(at, "A palette is a list of at most 20 actions: { url, icon, title, permission }."); return; }
         foreach (var (action, here) in errors.EachObject(list, at, "An action is { url, icon, title, permission }."))
         {
-            KindChecks.UnknownProperties(action, here, CatalogInputs.Of("model.palette.action"), errors);
+            errors.ExpectOnly(action, CatalogInputs.Of("model.palette.action"), here);
             errors.ExpectLink(action, here);
             if (action["permission"] is { } permission
                 && !System.Text.RegularExpressions.Regex.IsMatch(Str(permission)
@@ -86,7 +81,7 @@ public static class ModelLinks
             foreach (var entry in entries)
             {
                 if (entry is not JsonObject e) { errors.WrongType(here, "An entry is { address | model, id, when }."); continue; }
-                KindChecks.UnknownProperties(e, here, CatalogInputs.Of("module.documentTarget"), errors);
+                errors.ExpectOnly(e, CatalogInputs.Of("module.documentTarget"), here);
                 var hasAddress = e["address"] is not null;
                 if (hasAddress == (e["model"] is not null)) errors.Required(here, "An entry names an address or a model, not both.");
                 else if (hasAddress && (!IsAddress(e["address"]) || (Str(e["address"]) ?? "").Split("{id}").Length != 2))

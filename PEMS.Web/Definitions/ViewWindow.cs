@@ -10,17 +10,8 @@ namespace PEMS.Web.Definitions;
 
 // What a view asks: the move of a card, the days it shows, the rule of two rows that may not overlap.
 
-// the board and the calendar on models, the pure parts. The existing data-view component (kanban,
-// calendar, timeline) shows them unchanged; what a model needs is a server-side source and two movers:
-// - the model-view provider (IB1b) adds to each row of the model's grid source the statuses the card may be dropped on (allowed), its flags (conflict) and its
-// row version;
-// - workflow.move (IB1b) takes the single transition from the row's status to the column it was dropped on, through ModelFlows.MoveAsync;
-// - view.move (IB1c) moves fields: a calendar day (the time of day and the duration kept), a timeline span, a lane; its checks run in the order of the
-// maintenance scheduler (MoveSteps). Everything here is pure, or (GateAsync) asks only the definition access, so it is tested without a database. Nothing is
-// registered here.
-// Reused: ModelFlow (Current, Leaving, Status titles), RecordAccess.CanWriteAsync and ModelRecords.Permission (the gate of ModelFlows.CheckAsync, split as the
-// inbox of E1 C3 splits it), the expression engine with SlugWorkflowShape.ConditionRoots (the condition of a transition), and the conflict rule of the old
-// maintenance calendar.
+// The board and the calendar on models, the pure parts. Everything here is pure, or (GateAsync) asks only the definition access, so it is tested without a
+// database.
 
 /// <summary>The outcome of a day or span move: the new start and end, or the refusal.</summary>
 public sealed record ViewMove(DateTime? Start, DateTime? End, TranslatableText? Refusal)
@@ -32,14 +23,12 @@ public sealed record ViewMove(DateTime? Start, DateTime? End, TranslatableText? 
 /// calendar).</summary>
 public sealed record ViewWindow(DateTime From, DateTime To)
 {
-    /// <summary>The window of the maintenance calendar when a view names none: today − 90 days to today + 365 days (WorkOrderPagesOperations).</summary>
+    /// <summary>The window of the maintenance calendar when a view names none: today − 90 days to today + 365 days.</summary>
     public const string DefaultFrom = "-90d";
     public const string DefaultTo = "+365d";
 
-    /// <summary>
-    /// The window from its two ends, each a day offset from today (<c>-90d</c>, <c>0d</c>, <c>+365d</c>) or a date (<c>2026-01-01</c>); a missing end takes the
-    /// default. Null when an end does not read or the window ends before it starts.
-    /// </summary>
+    /// <summary>The window from its two ends, each a day offset from today (<c>-90d</c>, <c>0d</c>, <c>+365d</c>) or a date; a missing end takes the default.
+    /// Null when an end does not read or the window ends before it starts.</summary>
     public static ViewWindow? Parse(string? from, string? to, DateTime today)
     {
         if (End(from ?? DefaultFrom, today) is not { } start || End(to ?? DefaultTo, today) is not { } end || end < start) return null;
@@ -59,11 +48,8 @@ public sealed record ViewWindow(DateTime From, DateTime To)
     public bool Holds(DateTime? start, DateTime? end) => start is { } s && end is { } e && s < To && e > From;
 }
 
-/// <summary>
-/// The conflict flag of a view: <c>{ "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish", "except": { "status": ["cancelled",
-/// "rejected"] } }</c>. Two rows with the same <see cref="Overlap"/> value whose start–end windows overlap are both in conflict; an <see cref="Except"/> row
-/// neither gets nor causes a conflict.
-/// </summary>
+/// <summary>The conflict flag of a view: <c>{ "overlap": "assigned-employee", "start": "planned-start", "end": "planned-finish", "except": { "status":
+/// ["cancelled", "rejected"] } }</c>.</summary>
 public sealed record ConflictRule(string Overlap, string Start, string End, IReadOnlyDictionary<string, IReadOnlySet<string>> Except)
 {
     /// <summary>The rule from its JSON; null when <c>overlap</c>, <c>start</c> or <c>end</c> is missing, or <c>except</c> is not an object of value

@@ -27,7 +27,7 @@ DEFS = "PEMS.Persistence/Definitions/System"
 HERE = Path(__file__).resolve().parent
 CATALOG = "PEMS.Application/Definitions"
 MAX_BYTES = 1_048_576   # the store refuses a larger file (DefinitionLimits.MaxPayloadBytes, FileDefinitionStore; tools/module-guard)
-MAX_SHARE = 0.70        # SCRUM-1316: a container over 70% of the limit is a problem (room for later members; the light test ContainerSizeTests says the same)
+MAX_SHARE = 0.70        # a container over 70% of the limit is a problem (room for later members; the light test ContainerSizeTests says the same)
 
 NEW_KINDS = ["module", "model", "flow", "screen"]
 
@@ -41,7 +41,8 @@ SECTION_ORDER = {
               "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
-    "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings", "routes", "seed", "pages", "forms", "sources", "actions", "components"],
+    "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings", "routes",
+               "seed", "pages", "forms", "sources", "actions", "components"],
 }
 
 # Old payload property -> (section, property in the section; None = the whole section). Extensible: an unknown property stops the run, so a
@@ -54,26 +55,25 @@ HEAD_MAP = {
     "model": {"titleField": ("model", "titleField"), "legacy": ("model", "legacy"), "workflow": ("model", "workflow"),
               "system": ("model", "system"), "fields": ("fields", None), "indexes": ("storage", "indexes"), "unique": ("rules", "unique"),
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
-              "adopt": ("storage", "adopt"),   # SCRUM-1323: an adopted EF table (F1 of the fast waves)
-              "changed": ("storage", "changed"),   # SCRUM-1418: the fields whose type changed after they were published
-              "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),   # SCRUM-1250 (N4)
-              "index": ("index", None),   # SCRUM-1250 (wave 2f): the knowledge-base entry of a record
+              "adopt": ("storage", "adopt"),   # an adopted EF table (F1 of the fast waves)
+              "changed": ("storage", "changed"),   # the fields whose type changed after they were published
+              "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),
+              "index": ("index", None),   # the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "accessOf": ("access", "of"), "derivedOff": ("access", "derivedOff"), "derived": ("access", "derived"),
-              "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # SCRUM-1398: who reads a few fields, and the roles that come with the product
-              # SCRUM-1250 (wave 2, P19)   # SCRUM-1250 (E11, E6, E6c)
+              "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # who reads a few fields, and the roles that come with the product
               "gates": ("access", "gates"), "conditions": ("access", "conditions"), "phaseAccess": ("access", "phaseAccess"),
-              "permissions": ("access", "permissions"), "listPage": ("list", "page"),   # SCRUM-1420: the permissions the model names itself, and its list
-              "detailPage": ("detail", "page"),   # SCRUM-1250 (T3): the page the model names as its detail page
-              # SCRUM-1250 (E7): the files of a record (ModelAttachments)
+              "permissions": ("access", "permissions"), "listPage": ("list", "page"),   # the permissions the model names itself, and its list
+              "detailPage": ("detail", "page"),   # the page the model names as its detail page
+              # the files of a record (ModelAttachments)
               "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"), "link": ("link", None),
               "palette": ("palette", None)},
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"), "stages": ("statuses", None),
                  "statuses": ("statuses", None),
                  "transitions": ("transitions", None), "legacy": ("legacy", None), "timers": ("timers", None),
-                 "facts": ("facts", None), "rows": ("rows", None), "contract": ("flow", "contract")},   # SCRUM-1250 (N4): flow timers
+                 "facts": ("facts", None), "rows": ("rows", None), "contract": ("flow", "contract")},   # flow timers
     "screen": None,   # every property of an old screen goes to the screen section unchanged
-    # SCRUM-1250 (wave 2f): the shell reads the settings groups
+    # the shell reads the settings groups
     "module": {"enabled": ("module", "enabled"), "enabledFrom": ("module", "enabledFrom"), "order": ("module", "order"), "license": ("module", "license"),
     "settings": ("settings", None)},
 }
@@ -161,37 +161,37 @@ def unpack(container: dict) -> list[dict]:
     for section, old_kind in MEMBER_KIND.items():
         for old_key, member in (payload.get(section) or {}).items():
             if section in model_sections.HELD and "payload" not in member:
-                continue   # a short entry (SCRUM-1429): below, with what it gives
+                continue   # a short entry: below, with what it gives
             doc = {"kind": old_kind, "key": old_key}
             if "appKey" not in member:
                 doc["appKey"] = app
             doc.update(member)
             out.append(doc)
-    # SCRUM-1328: what the entries of list, detail, views and form give, and the short entries of the member sections
+    # what the entries of list, detail, views and form give, and the short entries of the member sections
     out += [{"kind": MEMBER_KIND[section], "key": key, "appKey": app, **member}
         for section, key, member, _ in model_sections.expand(container["key"], container)]
     return out
 
 
 def oversize(files: dict[str, bytes]) -> list[str]:
-    """SCRUM-1316: the containers over MAX_SHARE of the store limit (the size guard)."""
+    """The containers over MAX_SHARE of the store limit (the size guard)."""
     limit = int(MAX_BYTES * MAX_SHARE)
     return [f"{path}: {len(data)} bytes, over {int(MAX_SHARE * 100)}% of the store limit ({limit} of {MAX_BYTES}); move members to another container"
             for path, data in files.items() if len(data) > limit]
 
 
-# SCRUM-1250 (N1): a module's menu section is the source of its sidebar section (MenuSection.cs reads it); these are the properties it reads
+# a module's menu section is the source of its sidebar section (MenuSection.cs reads it); these are the properties it reads
 MENU_SECTION_PROPS = {"order", "titleKey", "title", "icon", "rule", "badge", "activeControllers", "activeArea", "hidden", "menuTitle", "servedAs", "linkSuffix",
     "items"}
 MENU_ITEM_PROPS = {"key", "parent", "kind", "order", "titleKey", "title", "icon", "rule", "page", "form", "url", "newTab", "badge", "activeControllers",
                    "activeArea", "hidden", "permission", "roles"}
-# SCRUM-1387: a model or a screen writes its place: { in, order }, or links with several places (MenuSection.PlaceProperties)
+# a model or a screen writes its place: { in, order }, or links with several places (MenuSection.PlaceProperties)
 MENU_TARGETS = ("page", "form", "model", "screen", "url")
 MENU_PLACE_PROPS = {"in", "key", "order", "title", "icon", "hidden", "badge", "newTab", "permission", "roles", *MENU_TARGETS}
 
 
 def menu_problems(path: str, menu, pages: set[str]) -> list[str]:
-    """SCRUM-1250 (N1): what is wrong with the menu section of a module container: a property nothing reads, an item that is not an object, a link
+    """What is wrong with the menu section of a module container: a property nothing reads, an item that is not an object, a link
     without a title whose page no container holds (the sidebar would lose it), a key used twice. An item without a title that names no page is left
     out of the sidebar, as the menus written in code did."""
     if not isinstance(menu, dict):
@@ -214,7 +214,7 @@ def menu_problems(path: str, menu, pages: set[str]) -> list[str]:
 
 
 def place_problems(path: str, doc: dict, pages: set[str], submenus: set[str], used: dict[str, str]) -> list[str]:
-    """SCRUM-1387: what is wrong with the place of a model or a screen in the side menu: a property nothing reads, a submenu no module has, a page
+    """What is wrong with the place of a model or a screen in the side menu: a property nothing reads, a submenu no module has, a page
     no container holds, a key another entry has (`used`: key -> where)."""
     menu = doc["payload"]["menu"]
     links = menu.get("links", [menu]) if isinstance(menu, dict) else None
@@ -254,7 +254,7 @@ def menus_of(files: dict[str, str]) -> dict[str, dict]:
 
 
 def contents_problems(files: dict[str, str]) -> list[str]:
-    """SCRUM-1417: the module of a container is the module that lists it in `contents` (the module switch goes by it), so every model, flow and
+    """The module of a container is the module that lists it in `contents` (the module switch goes by it), so every model, flow and
     screen is listed by exactly one module, and a module lists only what there is."""
     listed, there = defaultdict(list), set()
     for path, text in sorted(files.items()):

@@ -6,11 +6,7 @@ using PEMS.Persistence.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the fixed access of a model (<see cref="FixedModels"/>). Its read roles decide every read and its write roles every write: a permission, all rows or open
-/// counts that another definition names lift nothing (<see cref="RecordAccess.RowsForAsync"/>), and only a record action that passed the write roles writes it
-/// (<see cref="RecordWrites.ReadOnly"/>).
-/// </summary>
+/// <summary>The fixed access of a model (<see cref="FixedModels"/>).</summary>
 public static class FixedAccess
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("model.fixed");
@@ -59,14 +55,11 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
         if (package.PlatformOf(key) is { } shipped) return ReadOnlyParts.Changed(Kind, shipped, root, platform: true);
         if (root[FixedModels.Property] is not null)
         {
-            var refusalFa = "فقط مدلی که همراه محصول می‌آید دسترسیِ ثابت دارد.";
-            return [new("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", "Only a model that comes with the product has a fixed access.", refusalFa)];
+            return [DefinitionFieldError.Told("/" + FixedModels.Property, "not-allowed", "Def_Err_Type", InBoth("access.onlyShippedIsFixed"))];
         }
         if (ModelAdoption.Parse(FieldChange.EarlierAdopt(root)) is not { } adopt
             || FixedAccess.Foreign(key, adopt, catalog, RecordWhere.Model, package) is not { Count: > 0 } foreign) return [];
-        var names = string.Join(", ", foreign);
-        var messageFa = $"این جدول‌ها از آنِ مدلی با دسترسیِ ثابت‌اند: {names}.";
-        return [new("/adopt", "owned-table", "Def_Err_Type", $"These tables belong to a model with fixed access: {names}.", messageFa)];
+        return [DefinitionFieldError.Told("/adopt", "owned-table", "Def_Err_Type", InBoth("access.tablesOfFixedModel", string.Join(", ", foreign)))];
     }
 }
 
@@ -74,7 +67,6 @@ public sealed class FixedModelCheck(EntityCatalog catalog, FixedModels package) 
 /// <see cref="RecordAccess.RowsForAsync"/>).</summary>
 public sealed class FixedPartCheck(string kind, FixedModels package) : IDefinitionKeyedCheck
 {
-    /// <summary>The kinds whose parts read or write a model.</summary>
     public static readonly IReadOnlyList<string> Kinds = ["model", "workflow", "screen", "page", "form", "data-source", "action"];
 
     private static readonly string[] Lifts = [RecordAccess.Permission, "allRows", "everyRow", OpenCounts.Key];
@@ -95,8 +87,7 @@ public sealed class FixedPartCheck(string kind, FixedModels package) : IDefiniti
         if (node is not JsonObject part) return;
         if (part.Select(p => Str(p.Value)).OfType<string>().FirstOrDefault(v => package.Of(v) is not null) is { } model)
             foreach (var name in Lifts.Where(part.ContainsKey))
-                errors.Add(new($"{at}/{name}", "fixed-access", "Def_Err_Type",
-                    $"The access of {model} is fixed: '{name}' cannot be given here.", $"دسترسیِ {model} ثابت است: «{name}» را نمی‌توان اینجا داد."));
+                errors.Add(DefinitionFieldError.Told($"{at}/{name}", "fixed-access", "Def_Err_Type", InBoth("access.fixedForModel", model, name)));
         foreach (var (name, child) in part) Walk(child, $"{at}/{DefinitionSections.Escape(name)}", errors);
     }
 }

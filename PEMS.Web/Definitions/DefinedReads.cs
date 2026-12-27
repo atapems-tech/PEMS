@@ -3,10 +3,7 @@ using PEMS.Web.Security;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the way the shell reads a count a data source definition already gives (a badge of the side menu), as the signed-in user. The rights and the row access are
-/// those of the definition (<see cref="DataSourceExecutor"/>); a source the user may not read counts nothing.
-/// </summary>
+/// <summary>The way the shell reads a count a data source definition already gives (a badge of the side menu), as the signed-in user.</summary>
 public interface IDefinedReads
 {
     /// <summary>The first row's <c>count</c> column of the data source <paramref name="key"/> (an aggregate source); 0 when there is no row.</summary>

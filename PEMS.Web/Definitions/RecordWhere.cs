@@ -9,41 +9,12 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// what a record where says beyond "field: value" and the operator form (RecordFilter.Fixed, RecordFilter.Operators), in the words the entity grid and the row
-// access already use. Every part is optional: a where without them reads exactly as before.
-//   "work-space": "param:id" the request's parameter, bound on the server as the entity grid binds it (WhereWords.BindParams): a missing required one reads no
-//   row,
-//   "sprint": "param:sprintId?"         a missing optional one drops only its condition
-//   "id": { "in": "param:ids" }         a list the request gives as one text (RecordWhereLists.cs)
-//   "due-date": { "lt": "$today" }      the day of the read, also moved by days: "$today-90d" ("$now": its time, as before)
-//   "assigned-to": "$userEmployee" the user's employee; "$userId" the user's id; "$userDepartment" the department and "$userDisciplines" the discipline of the
-//   user's employee (the row-access words)
-//   "$or": [ { ... }, { ... } ]         2 to 10 groups, each a where of this grammar without "$or"
-//   "exists" / "notExists": { "model": "m.x" | "entity": "Name", "match": { memberField: ownField }, "user" | "userId" | "employee": memberField, "where": {
-//   memberField: value }, "activeEmployee": true }
-//                                       a membership sub-select; without a user column a plain existence
-//                                       a value of its "where" may be one of the user words above ("$userDisciplines": the member row is of the reader's
-//                                       discipline) without "match" (then "where" is required) the existence does not depend on the row: any member row with
-//                                       those values
-//   "candidate": true the user is a selected candidate of the open flow task of the row, "waiting for me"
-//   "work-space.owner-department": 5 one level through a lookup to a model: the rows whose lookup points to a row of the target with that value (it filters, it
-//   shows nothing)
-//                                       "order.exists": { ... } asks an existence of that row (match names the fields of the lookup's target), e.g. the lines
-//                                       of every order that shares the group of one order: { "model": "shop.order", "match": { "group": "group" }, "where": {
-//                                       "id": "param:id" } }
-// on the linked ids of a link-list field (ModelAdoption.Links):
-//   "id": { "linkedFrom": { "model": "m.x", "field": "related", "id": "param:id" } } the rows the record m.x/id links to; "linkedTo": the rows that link to it;
-//   "id" may be { "match": { "code": "param:code" } }: the source row found by its fields
-// "owner": { "tree": { of, side, ... } }: a node of a tree with its ancestors or descendants (RecordTreeWhere)
-
-// "order": { "inRows": { model, take, where } }: the rows whose field holds a value of the other model's rows that where keeps (RecordRowsIn)
-//             "date": { "period": { type, from, to } }: the day, month or range of a report (RecordPeriodWhere)
+// "order": { "inRows": { model, take, where } }: the rows whose field holds a value of the other model's rows that where keeps (RecordRowsIn) "date": {
+// "period": { type, from, to } }.
 public static class RecordWhere
 {
     public const string Exists = "exists", NotExists = "notExists", LinkedFrom = "linkedFrom", LinkedTo = "linkedTo";
-    /// <summary><c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today &amp;&amp; row['is-active']"</c>: a condition over the row's own
-    /// columns in the expression language, run in the database (the same text a computed column of a grid has), so an aggregate, an option list or a measure
-    /// may count or list the rows a computed column marks. Only the subset <see cref="CompiledExpression.ToSql"/> names.</summary>
+    /// <summary><c>"$expr": "row['due-date'] != null &amp;&amp; row['due-date'] &lt; today &amp;&amp; row['is-active']"</c>.</summary>
     public const string ExprKey = "$expr";
     private const int MaxExpr = 600;
 
@@ -64,16 +35,10 @@ public static class RecordWhere
     }
     public const int MaxOr = 10;
 
-    /// <summary><c>"candidate": true</c>: the rows whose open flow task the user is a selected candidate of ("waiting for me"), as the row access says it
-    /// (<see cref="RecordRowAccess.CandidateCondition"/>).</summary>
     private static bool IsCandidate(string name, JsonNode? value) => name == RecordRowAccess.Candidate && On(value);
 
-    /// <summary>
-    /// <c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other": ..., "missing": ... }</c>:
-    /// the condition on the field is chosen by the request's parameter (read as <c>param:</c> is): a value of <c>map</c> gives the condition it names (a plain
-    /// value, an operator form, a user word such as <c>$userEmployee</c>); another value gives <c>other</c> (default: equals that value); no value gives
-    /// <c>missing</c> (default: no condition). Only at the top level of a where.
-    /// </summary>
+    /// <summary><c>"status": { "byParam": "statusCategory", "map": { "ToDo": "open", "Done": { "in": ["completed", "cancelled"] } }, "other":..., "missing":...
+    /// }</c>.</summary>
     public const string ByParam = "byParam";
 
     private static readonly CatalogInputs ByParamKeys = CatalogInputs.Of("where.byParam");
@@ -129,7 +94,7 @@ public static class RecordWhere
     }
 
     /// <summary>The own fields a where reads (the keys, the first part of a path, the own side of an exists match, the entries of the groups of <c>$or</c>):
-    /// the names a start-up check holds against the record type.</summary>
+    /// the names a start-up check holds against the model.</summary>
     public static IEnumerable<string> FieldNames(JsonObject? where)
     {
         foreach (var (name, value) in where ?? [])
@@ -178,7 +143,6 @@ public static class RecordWhere
         return true;
     }
 
-    /// <summary>Whether the value of <c>exists</c> or <c>notExists</c> has the shape of a membership sub-select. Pure.</summary>
     private static bool IsExists(JsonObject e)
     {
         // without "match" the member rows are not tied to the row: "a member row with these where values exists at all"
@@ -202,14 +166,13 @@ public static class RecordWhere
         return true;
     }
 
-    /// <summary>Whether an operator of a field takes this operand. <paramref name="only"/>: it is the only one of its field. Pure.</summary>
     private static bool IsOperator(string op, JsonNode? operand, bool only, bool inOr)
     {
         static bool Plain(JsonNode? v) => v is JsonValue;
         return op switch
         {
             "in" or "notIn" => operand is JsonArray list && list.Count is >= 1 and <= 50 && list.All(Plain) || RecordWhereLists.IsShape(operand),
-            WhereWords.IsNull => operand is JsonValue b && b.TryGetValue<bool>(out _),
+            WhereWords.IsNull => IsYesNo(operand),
             RecordThreads.Key => !inOr && only && RecordThreads.IsShape(operand),
             RecordDateRange.Key => !inOr && only && RecordDateRange.IsShape(operand),
             LinkedFrom or LinkedTo => only && operand is JsonObject link && IsModelName(link["model"]) && Slug.IsValid(Str(link["field"]))
@@ -222,11 +185,8 @@ public static class RecordWhere
         };
     }
 
-    /// <summary>
-    /// The where a read applies: its parameters bound from the request (<paramref name="parameter"/> gives a value by name; null: the read has no request) and
-    /// the target models of its paths given to <paramref name="filter"/>. A missing required parameter makes the filter keep no row and answers null. A where
-    /// without these parts is answered as it is.
-    /// </summary>
+    /// <summary>The where a read applies: its parameters bound from the request (<paramref name="parameter"/> gives a value by name; null: the read has no
+    /// request) and the target models of its paths given to <paramref name="filter"/>.</summary>
     public static async Task<JsonObject?> PrepareAsync(IServiceProvider services, RecordFilter filter, RecordType type, JsonObject? where,
         Func<string, string?>? parameter, CancellationToken ct)
     {
@@ -274,11 +234,9 @@ public static class RecordWhere
     internal static DateTime? DayOf(string? text) => text?.StartsWith(WhereDays.Today, StringComparison.Ordinal) == true ? WhereDays.Day(text, Clock.Today)
         : null;
 
-    /// <summary>
-    /// Adds the condition of one where entry when it is one of this file's parts; false when it is a plain or operator entry, which
+    /// <summary>Adds the condition of one where entry when it is one of this file's parts; false when it is a plain or operator entry, which
     /// <see cref="RecordFilter.Fixed"/> then reads as before. A part that is not set up (an unknown member, a path that is not a lookup to a model) keeps no
-    /// row or is refused: it never widens the read.
-    /// </summary>
+    /// row or is refused: it never widens the read.</summary>
     internal static bool Special(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
     {
         if (name == ExprKey) { filter.Add(ExprSql(type, value)); return true; }
@@ -306,7 +264,7 @@ public static class RecordWhere
             if (parts.Length != 2 || type.Field(parts[0]) is not { Type: "lookup" } || filter.Targets?.GetValueOrDefault(parts[0]) is not { } target)
                 throw new GridQueryException($"'{name}' is not a field of a model the lookup '{parts[0]}' of {type.Key} points to.");
             var rows = Inner(filter.Branch(target), new JsonObject { [parts[1]] = value?.DeepClone() }, userName);
-            filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Sys(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {rows})");
+            filter.Add($"{RecordSql.Column(type, parts[0])} IN (SELECT {RecordSql.Column(target, "id")} FROM {RecordSql.Quoted(target.Key)} WHERE {rows})");
             return true;
         }
         return SpecialValue(filter, type, name, value, userName);
@@ -320,14 +278,12 @@ public static class RecordWhere
         return "(" + sql + ")";
     }
 
-    /// <summary>The conditions of one inner where.</summary>
     private static string Inner(RecordFilter inner, JsonObject where, string? userName)
     {
         inner.Fixed(where, userName);
         return inner.Condition;
     }
 
-    /// <summary>A field whose value is a word about the reader, a tree, a list of rows or a link.</summary>
     private static bool SpecialValue(RecordFilter filter, RecordType type, string name, JsonNode? value, string? userName)
     {
         if (value is JsonValue && Str(value) is { } userWord && WhereSql.IsUserWord(userWord))
@@ -339,7 +295,7 @@ public static class RecordWhere
         if (value is JsonObject { Count: 1 } standing && standing[RecordTreeWhere.Key] is JsonObject tree)
         {
             if (RecordFields.Of(type, name) is null) throw new GridQueryException($"'{name}' is not a field of {type.Key}.");
-            filter.Add(RecordTreeWhere.Sql(name == "id" ? RecordSql.Sys(type, name) : RecordSql.Column(type, name), tree));
+            filter.Add(RecordTreeWhere.Sql(RecordSql.Column(type, name), tree));
             return true;
         }
         if (RecordRowsIn.Add(filter, type, name, value, userName)) return true;
@@ -352,10 +308,8 @@ public static class RecordWhere
         return false;
     }
 
-    /// <summary>
-    /// the rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c> (<paramref name="from"/>), or the reverse (the rows that
-    /// link to the record). "1 = 0" when the model has no such link list or the id is not a whole number.
-    /// </summary>
+    /// <summary>The rows a link-list field links: <c>column IN (SELECT value FROM links WHERE key = id)</c> (<paramref name="from"/>), or the reverse (the rows
+    /// that link to the record).</summary>
     public static string LinkedSql(string column, JsonObject link, bool from, Func<object?, string> param)
     {
         if (Str(link["model"]) is not { } modelKey || ModelAdoptions.TableOf(modelKey) is not { } source

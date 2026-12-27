@@ -8,21 +8,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// file-analysis, a data source whose rows are what was read in one stored file:
-//   { "kind": "grid", "provider": "file-analysis", "parameters": {
-//       "source": "scan-file", "args": { "id": "param:id" }, "file": "path", "name": "file-name", the row that names the file: its storage key and its name
-//       (the ending says how it is read)
-//       "read": "ask", "readWhen": { "table": "param.mode == 'plain'" }, "hint": "hint", how it is read; the first condition over param that holds wins
-//       "ask": { ... }, "table": { ... }, "answer": { ... }, "head": { "title": "row.number" }, the words of the reading: FileAsk, FileTable, FileReading
-//       "part": "items" } }
-// read: ask (the AI reads the text by the input ask) or table (a table of a PDF without AI, by the input table). hint names the request parameter whose text
-// helps the AI.
-// part: head (the one row of FileReading.Head), warnings, or the name of a list of answer. Every row has an id from 1 and every column of its part, empty when
-// nothing was read.
-// "setup": "scan-head" takes every parameter this source does not give itself from that other source, except permission: the parts of one file are written
-// once. The file is read through the row its source gives, with the rights and the row access of that source; permission is the right a base source of it is
-// read under. No row: no rows. A file that cannot be read is a head with success false and the reason. One reading serves every part: it is kept for ten
-// minutes for its reader (a failure for one), and inside an action for that action only, so an action that runs again reads the file again.
+// File-analysis, a data source whose rows are what was read in one stored file. One reading serves every part: it is kept for ten minutes for its reader (a
+// failure for one), and inside an action for that action only, so an action that runs again reads the file again.
 public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCache? cache = null) : DefinitionHandler(ProviderKey), IGridDataProvider,
     IAccessGate<GridDataRequest>, IReadsUnderPermission
 {
@@ -103,8 +90,6 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         return GridRows.Page(Part(Str(p["part"]), found, answer, p["head"] as JsonObject, way), request.Grid, taken);
     }
 
-    /// <summary>The parameters with those of the source <c>setup</c> names below them, but not its permission; null when that source is not one of this
-    /// kind.</summary>
     private static async Task<JsonObject?> ShapeAsync(IServiceProvider services, IReadOnlyDictionary<string, string?> parameters, CancellationToken ct)
     {
         var own = new JsonObject();
@@ -158,7 +143,6 @@ public sealed class FileAnalysisProvider(IServiceScopeFactory scopes, IMemoryCac
         return result;
     }
 
-    /// <summary>Gives the reader the stored file as a file of its own, which is gone afterwards.</summary>
     private static async Task<FileReading> OpenAsync(IServiceProvider services, string file, string name, Func<string, string, Task<FileReading>> read)
     {
         var storage = services.GetRequiredService<IFileStorageService>();

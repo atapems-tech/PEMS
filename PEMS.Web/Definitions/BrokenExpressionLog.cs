@@ -3,10 +3,8 @@ using PEMS.Application.Expressions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// Writes to the log each expression of a definition that broke while it ran, also where the engine goes on without its result (a condition that does not hold,
-/// a value that stays empty). One line for an expression and a kind of fault, until the program starts again.
-/// </summary>
+/// <summary>Writes to the log each expression of a definition that broke while it ran, also where the engine goes on without its result (a condition that does
+/// not hold, a value that stays empty).</summary>
 public sealed class BrokenExpressionLog(ILogger<BrokenExpressionLog> log) : IHostedService
 {
     private readonly ConcurrentDictionary<(string? Expression, string Code), bool> _told = new();

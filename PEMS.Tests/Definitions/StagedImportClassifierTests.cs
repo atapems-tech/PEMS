@@ -16,21 +16,21 @@ public sealed class StagedImportClassifierTests
     private const string TicketJson = """
         { "titleField": "name",
           "fields": [
-            { "name": "tag", "type": "text", "maxLength": 80, "title": { "fa": "برچسب", "en": "Tag" } },
-            { "name": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } },
-            { "name": "area", "type": "text", "maxLength": 100, "title": { "fa": "ناحیه", "en": "Area" } },
-            { "name": "description", "type": "text", "maxLength": 200, "title": { "fa": "شرح", "en": "Description" } },
-            { "name": "discipline", "type": "lookup", "target": "desk-discipline", "title": { "fa": "دیسیپلین", "en": "Discipline" } },
-            { "name": "equipment", "type": "lookup", "target": "desk-equipment", "title": { "fa": "تجهیز", "en": "Equipment" } },
-            { "name": "functionalLocation", "type": "lookup", "target": "desk-location", "title": { "fa": "مکان", "en": "Location" } },
-            { "name": "point", "type": "lookup", "target": "desk-point", "title": { "fa": "نقطه", "en": "Point" } },
-            { "name": "performedAt", "type": "date", "title": { "fa": "تاریخ انجام", "en": "Performed at" } },
-            { "name": "interval", "type": "number", "title": { "fa": "فاصله", "en": "Interval" } },
-            { "name": "parentCode", "type": "text", "maxLength": 100, "title": { "fa": "کد والد", "en": "Parent code" } },
-            { "name": "identityKey", "type": "text", "maxLength": 400, "title": { "fa": "کلید یکتایی", "en": "Identity key" } } ] }
+            { "slug": "tag", "type": "text", "maxLength": 80, "title": { "fa": "برچسب", "en": "Tag" } },
+            { "slug": "name", "type": "text", "maxLength": 200, "title": { "fa": "نام", "en": "Name" } },
+            { "slug": "area", "type": "text", "maxLength": 100, "title": { "fa": "ناحیه", "en": "Area" } },
+            { "slug": "description", "type": "text", "maxLength": 200, "title": { "fa": "شرح", "en": "Description" } },
+            { "slug": "discipline", "type": "lookup", "target": "desk.discipline", "title": { "fa": "دیسیپلین", "en": "Discipline" } },
+            { "slug": "equipment", "type": "lookup", "target": "desk.equipment", "title": { "fa": "تجهیز", "en": "Equipment" } },
+            { "slug": "functional-location", "type": "lookup", "target": "desk.location", "title": { "fa": "مکان", "en": "Location" } },
+            { "slug": "point", "type": "lookup", "target": "desk.point", "title": { "fa": "نقطه", "en": "Point" } },
+            { "slug": "performed-at", "type": "date", "title": { "fa": "تاریخ انجام", "en": "Performed at" } },
+            { "slug": "interval", "type": "number", "title": { "fa": "فاصله", "en": "Interval" } },
+            { "slug": "parent-code", "type": "text", "maxLength": 100, "title": { "fa": "کد والد", "en": "Parent code" } },
+            { "slug": "identity-key", "type": "text", "maxLength": 400, "title": { "fa": "کلید یکتایی", "en": "Identity key" } } ] }
         """;
 
-    private static readonly RecordType Ticket = RecordTypeKind.Parse("desk-ticket", TicketJson);
+    private static readonly RecordType Ticket = ModelRecords.Parse("desk", "ticket", TicketJson);
     private static readonly CultureInfo En = CultureInfo.GetCultureInfo("en");
 
     private static JsonObject P(string json) => JsonNode.Parse(json)!.AsObject();
@@ -138,7 +138,7 @@ public sealed class StagedImportClassifierTests
     public void A_cell_with_several_codes_splits_into_rows_and_a_parent_row()
     {
         var p = P("""
-            { "split": { "field": "tag", "separators": [",", ";"], "parent": { "tag": "{area}", "name": "{area}" }, "link": "parentCode" },
+            { "split": { "field": "tag", "separators": [",", ";"], "parent": { "tag": "{area}", "name": "{area}" }, "link": "parent-code" },
               "identityKey": ["tag"] }
             """);
 
@@ -151,7 +151,7 @@ public sealed class StagedImportClassifierTests
         Assert.Equal("Unit 85", parent.Values["name"]);
         Assert.Null(parent.ParentKey);
         Assert.Equal(new[] { "A1", "A2" }, result.Rows.Skip(1).Take(2).Select(r => (string)r.Values["tag"]!));
-        Assert.All(result.Rows.Skip(1).Take(2), r => { Assert.Equal("Unit 85", r.ParentKey); Assert.Equal("Unit 85", r.Values["parentCode"]); Assert.False(r.IsSplitParent); });
+        Assert.All(result.Rows.Skip(1).Take(2), r => { Assert.Equal("Unit 85", r.ParentKey); Assert.Equal("Unit 85", r.Values["parent-code"]); Assert.False(r.IsSplitParent); });
         Assert.All(result.Rows.Take(3), r => Assert.Equal(5, r.SourceRowNumber));
         var single = result.Rows[3];
         Assert.Equal("B1", single.Values["tag"]);
@@ -166,18 +166,18 @@ public sealed class StagedImportClassifierTests
     {
         var p = P("""
             { "lookups": { "equipment": { "match": ["code"] } },
-              "identityKey": ["equipment", { "date": "performedAt" }, { "coalesce": ["description", "name"] }] }
+              "identityKey": ["equipment", { "date": "performed-at" }, { "coalesce": ["description", "name"] }] }
             """);
         var data = new C.Data(Lookups: Lookups(("equipment", [new(10, "P-101", "Pump")])));
 
         var result = C.Classify(Ticket, p,
         [
-            Row(2, ("equipment", "P-101"), ("performedAt", "2026-03-04T10:30:00"), ("description", ""), ("name", " Pump   Seal ")),
-            Row(3, ("equipment", "p-101"), ("performedAt", "2026-03-04T16:00:00"), ("description", "PUMP SEAL"), ("name", "Other")),
+            Row(2, ("equipment", "P-101"), ("performed-at", "2026-03-04T10:30:00"), ("description", ""), ("name", " Pump   Seal ")),
+            Row(3, ("equipment", "p-101"), ("performed-at", "2026-03-04T16:00:00"), ("description", "PUMP SEAL"), ("name", "Other")),
         ], data);
 
         Assert.Equal("10|2026-03-04|pump seal", result.Rows[0].IdentityKey);
-        Assert.Equal("10|2026-03-04|pump seal", result.Rows[0].Values["identityKey"]);
+        Assert.Equal("10|2026-03-04|pump seal", result.Rows[0].Values["identity-key"]);
         Assert.Equal(C.Outcomes.New, result.Rows[0].Outcome);
         Assert.Equal(result.Rows[0].IdentityKey, result.Rows[1].IdentityKey);
         Assert.Equal(C.Outcomes.DuplicateInFile, result.Rows[1].Outcome);
@@ -271,26 +271,26 @@ public sealed class StagedImportClassifierTests
         var locations = new C.LookupCandidate[] { new(20, "FL-1", "Loc 1"), new(21, "FL-2", "Loc 2"), new(22, "FL-X", "Twin 1"), new(23, "FL-X", "Twin 2") };
         var byId = new Dictionary<string, C.ExistingTarget>
         {
-            ["11"] = new(1, new Dictionary<string, object?> { ["equipment"] = 11, ["functionalLocation"] = 20 }),
+            ["11"] = new(1, new Dictionary<string, object?> { ["equipment"] = 11, ["functional-location"] = 20 }),
             ["t1"] = new(2, new Dictionary<string, object?> { ["tag"] = "T1", ["name"] = "Old" }),
         };
-        var data = new C.Data(Lookups: Lookups(("equipment", equipment), ("functionalLocation", locations)), Existing: byId);
+        var data = new C.Data(Lookups: Lookups(("equipment", equipment), ("functional-location", locations)), Existing: byId);
         (string Json, C.SourceRow[] Rows) setup = pipeline switch
         {
             "efla" => ("""
-                { "statuses": { "new": "Exact", "invalid": "ValidationError" }, "identityKey": ["equipment"], "conflictOn": ["functionalLocation"], "existing": "confirm", "existingFirst": true,
-                  "lookups": { "equipment": { "match": ["code"] }, "functionalLocation": { "match": ["code"] } } }
+                { "statuses": { "new": "Exact", "invalid": "ValidationError" }, "identityKey": ["equipment"], "conflictOn": ["functional-location"], "existing": "confirm", "existingFirst": true,
+                  "lookups": { "equipment": { "match": ["code"] }, "functional-location": { "match": ["code"] } } }
                 """,
                 new[]
                 {
-                    Row(2, ("equipment", "P-101"), ("functionalLocation", "FL-1")),
-                    Row(3, ("equipment", "P-102"), ("functionalLocation", "FL-2")),
-                    Row(4, ("equipment", "P-102"), ("functionalLocation", "FL-1")),
-                    Row(5, ("equipment", "P-404"), ("functionalLocation", "FL-1")),
-                    Row(6, ("equipment", "P-101"), ("functionalLocation", "FL-404")),
-                    Row(7, ("equipment", "P-X"), ("functionalLocation", "FL-1")),
-                    Row(8, ("equipment", "P-101"), ("functionalLocation", "FL-X")),
-                    Row(9, ("equipment", "P-101"), ("functionalLocation", "FL-1"), ("interval", "abc")),
+                    Row(2, ("equipment", "P-101"), ("functional-location", "FL-1")),
+                    Row(3, ("equipment", "P-102"), ("functional-location", "FL-2")),
+                    Row(4, ("equipment", "P-102"), ("functional-location", "FL-1")),
+                    Row(5, ("equipment", "P-404"), ("functional-location", "FL-1")),
+                    Row(6, ("equipment", "P-101"), ("functional-location", "FL-404")),
+                    Row(7, ("equipment", "P-X"), ("functional-location", "FL-1")),
+                    Row(8, ("equipment", "P-101"), ("functional-location", "FL-X")),
+                    Row(9, ("equipment", "P-101"), ("functional-location", "FL-1"), ("interval", "abc")),
                 }),
             "fl" => ("""{ "statuses": { "new": "New", "duplicateInFile": "Conflict", "contradiction": "Conflict" }, "identityKey": ["tag"], "conflictOn": ["name"], "existing": "skip", "existingFirst": true }""",
                 new[] { Row(2, ("tag", "T2"), ("name", "A")), Row(3, ("tag", "T1"), ("name", "Old")), Row(4, ("tag", "T1"), ("name", "New")), Row(5, ("tag", "T3"), ("interval", "x")) }),

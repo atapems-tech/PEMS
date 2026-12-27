@@ -6,14 +6,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the path of a row of a tree model (a model with a tree lookup to itself, <see cref="RecordTrees"/>): the label of the row and of its ancestors, root first.
-/// A lookup of a record grid: <c>{ "name": "locationPath", "field": "location", "label": "code", "path": true }</c> (or <c>"path": { "separator": " > " }</c>);
-/// <c>field</c> is a lookup to the tree model, or <c>id</c> in a grid of the tree model itself. One read per level of the tree for the page's rows, under the
-/// target's read right and row access (a row the reader may not see ends the path). <c>"own": true</c> in the object form puts the label of the row itself
-/// before the path ("A3 A1 / A2 / A3"). The options of a tree model: <c>"path": true</c> on a <c>record-options</c> source labels each option with its path
-/// among the options read and orders them by it.
-/// </summary>
+/// <summary>The path of a row of a tree model (a model with a tree lookup to itself, <see cref="RecordTrees"/>): the label of the row and of its ancestors,
+/// root first.</summary>
 public static class RecordLookupPaths
 {
     public const string Property = "path";
@@ -28,7 +22,6 @@ public static class RecordLookupPaths
     /// <summary>Whether the lookup (or the options source) asks for a path.</summary>
     public static bool IsPath(JsonNode? node) => node is JsonObject || (On(node));
 
-    /// <summary>The separator the path is joined with.</summary>
     public static string Separator(JsonNode? node) => node is JsonObject o && Str(o["separator"]) is { Length: > 0 } s ? s : DefaultSeparator;
 
     /// <summary>The shown path of a row: with <c>own</c> its own label stands first.</summary>
@@ -37,10 +30,9 @@ public static class RecordLookupPaths
 
     private static bool IsShape(JsonNode node)
         => node is JsonValue v ? v.TryGetValue<bool>(out _) : node is JsonObject o && o.All(p => p.Key is "separator" or Own)
-            && (o[Own] is null || o[Own] is JsonValue own && own.TryGetValue<bool>(out _))
+            && (o[Own] is null || IsYesNo(o[Own]))
             && (o["separator"] is null || Str(o["separator"]) is { Length: > 0 and <= MaxSeparator });
 
-    /// <summary>The check of <c>path</c> on one lookup of a record grid.</summary>
     public static void Check(JsonObject lookup, int index, List<DefinitionFieldError> errors)
     {
         if (lookup[Property] is not { } node) return;
@@ -49,7 +41,6 @@ public static class RecordLookupPaths
             errors.Add(new($"/lookups/{index}/path", "wrong-lookup", "Def_Err_Type", Shape));
     }
 
-    /// <summary>The check of <c>path</c> on an options source.</summary>
     public static void CheckOptions(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         if (parameters?[Property] is not { } node) return;
@@ -83,7 +74,6 @@ public static class RecordLookupPaths
         => field == "id" ? type
             : type.Field(field) is { Type: "lookup" } source ? await services.GetRequiredService<RecordTypeRegistry>().GetAsync(source.Target, ct) : null;
 
-    /// <summary>Fills the column of one path lookup on <paramref name="rows"/>.</summary>
     internal static async Task ApplyAsync(IServiceProvider services, PEMSDbContext db, RecordType type, JsonObject lookup, string column, string label,
         IReadOnlyList<Dictionary<string, object?>> rows, IReadOnlyCollection<string> roles, string? userName, string culture, CancellationToken ct)
     {
@@ -109,7 +99,7 @@ public static class RecordLookupPaths
                     var p = chunk.Cast<object?>().ToList();
                     var inList = RecordDb.Marks(chunk);
                     var visible = RecordRowAccess.AndCondition(target, roles, userName, p);
-                    var id = RecordSql.Sys(target, "id");
+                    var id = RecordSql.Column(target, "id");
                     var sql = $"SELECT {id}, {RecordFields.Shown(target, label, culture)}, {RecordSql.Column(target, parent.Name)} FROM "
                         + $"{RecordSql.Quoted(target.Key)} WHERE {id} IN ({inList}){visible};";
                     foreach (var found in await RecordDb.RowsAsync(db, sql, p, ["id", "label", "parent"], ct))
@@ -126,15 +116,13 @@ public static class RecordLookupPaths
         foreach (var row in rows) row[column] = RecordLookups.Id(row.GetValueOrDefault(key)) is int rowId ? Shown(lookup[Property], nodes, rowId, depth) : null;
     }
 
-    /// <summary>
-    /// The options of a tree model labelled by their path: the rows of <paramref name="filterSql"/> (at most <paramref name="max"/>), each with the path of its
-    /// label among the rows read, in the order of the path.
-    /// </summary>
+    /// <summary>The options of a tree model labelled by their path: the rows of <paramref name="filterSql"/> (at most <paramref name="max"/>), each with the
+    /// path of its label among the rows read, in the order of the path.</summary>
     internal static async Task<List<FieldOption>> OptionsAsync(PEMSDbContext db, RecordType type, RecordField parent, string value, string label,
         string filterSql, List<object?> parameters,
         JsonNode path, string culture, int max, CancellationToken ct)
     {
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)}, {RecordFields.Shown(type, label, culture)}, "
             + $"{RecordSql.Column(type, parent.Name)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY {id};";
         var read = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value", "label", "parent"], ct);
@@ -155,7 +143,7 @@ public static class RecordLookupPaths
         string label, string filterSql,
         List<object?> parameters, DataSourceRequest request, int max, CancellationToken ct)
     {
-        var id = RecordSql.Sys(type, "id");
+        var id = RecordSql.Column(type, "id");
         var sql = $"SELECT TOP ({max}) {id}, {RecordSql.Column(type, value)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
             + $"{RecordFields.Shown(type, label, request.Culture)}, {id};";
         var rows = await RecordDb.RowsAsync(db, sql, parameters, ["id", "value"], ct);

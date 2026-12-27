@@ -5,13 +5,8 @@ using PEMS.UI.Abstractions;
 namespace PEMS.Web.Definitions;
 
 // action.run (a step): runs another action of the store with the values of the step, so the steps two buttons share are written once (save the letter; save it
-// and send it).
-//   { "as": "saved", "handler": "action.run", "parameters": { "action": "letter-compose-store" }, "values": { "reason": "literal:Draft" } }
-// The other action is asked for its own right (its permission and the gates of its steps), runs in the transaction of the calling action, and its refusal is
-// the refusal of the whole. The step returns what the other action returned (step:saved.done.id). Its success text, redirect and confirmation by a security key
-// are not used; an action that asks for such a confirmation is refused. An action that is run this way runs no third one.
-// "askWhenRun": true is for a step with a when, one of several ways an action can go: the right to the other action is asked when the step runs, not before, so
-// a user without it can still go the other ways.
+// and send it). "askWhenRun": true is for a step with a when, one of several ways an action can go: the right to the other action is asked when the step runs,
+// not before, so a user without it can still go the other ways.
 
 public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:action.run")), IActionHandler,
     IAccessGate<ActionInvocation>
@@ -27,13 +22,12 @@ public sealed class ActionRunStep(IServiceScopeFactory scopes) : DefinitionHandl
     {
         if (Str(parameters?["action"]) is not { } key || !System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z0-9][a-z0-9._-]{0,80}$"))
             errors.Required("/action", "action is the key of the action to run.");
-        if (parameters?[AskWhenRun] is { } late && !(late is JsonValue value && value.TryGetValue<bool>(out _)))
-            errors.WrongType("/" + AskWhenRun, "askWhenRun is true or false.");
+        errors.Expect(parameters?[AskWhenRun], IsYesNo, "/" + AskWhenRun, "askWhenRun is true or false.");
     }
 
     public async Task<bool> MayAsync(ActionInvocation invocation, CancellationToken ct)
     {
-        if (invocation.Parameters?[AskWhenRun] is JsonValue late && late.TryGetValue<bool>(out var asksLater) && asksLater) return true;
+        if (On(invocation.Parameters?[AskWhenRun])) return true;
         if (Inside.Value || Str(invocation.Parameters?["action"]) is not { } key) return false;
         using var scope = ActionScope.Open(scopes);
         Inside.Value = true;

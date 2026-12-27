@@ -10,16 +10,6 @@ namespace PEMS.Web.Definitions;
 
 // values.ids (a step): one list of the ids of a model out of several posted ones and a typed or imported list of names, for the write steps after it (a link
 // list of a model).
-//   { "as": "to", "handler": "values.ids", "values": { "group": "step:group.employees" },
-//     "parameters": { "target": "plant.person", "targetLabel": "{first-name} {last-name}", "from": [ "toEmployeeIds", "group" ],
-//       "typed": { "file": "recipientList", "by": [ "personnel-code", "email", "{first-name} {last-name}" ], "unmatched": { "fa": "...{count}...{names}", "en":
-//       "..." } },
-//       "except": [ "ownerId" ], "notIn": [ "ccEmployeeIds" ], "repeated": { "fa": "...{names}", "en": "..." }, "max": 500 } }
-// from: the values that hold ids ("3,7"), each id once, in that order. typed: a posted text file with one name a line (also ; , and tab part them); a name is a
-// row when exactly one active row has it in one of the forms of by (any case); a name of none or of more refuses the action with unmatched ({count}, {names}:
-// the first twenty). except: other posted lists whose ids are left out. notIn: other posted lists that may not hold one of the ids (repeated, {names}). Every
-// id is an active row of the target. The step returns ids, count, first (the first id) and names (the labels, in order). It writes nothing and has no right of
-// its own.
 
 public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey, CatalogInputs.Of("action:values.ids")), IActionHandler,
     IStepResultKeys
@@ -57,8 +47,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
             && EntityJson.Names(other).Count is 0 or > MaxFrom)
             errors.WrongType("/notIn", "notIn names posted lists and comes with repeated, the text of the refusal.");
         if (parameters?["repeated"] is { } repeated) DataSourceDefinitionKind.CheckLabel(repeated, "/repeated", errors);
-        if (parameters?["max"] is { } max && !(max is JsonValue v && v.TryGetValue<int>(out var most) && most is >= 1 and <= MaxIds))
-            errors.OutOfRange("/max", $"max is a whole number from 1 to {MaxIds}.");
+        errors.ExpectRange(parameters?["max"], 1, MaxIds, "/max", $"max is a whole number from 1 to {MaxIds}.");
     }
 
     /// <summary>The ids of a posted text: whole numbers above zero, each once, in their order. Pure.</summary>
@@ -100,7 +89,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         var label = Str(p!["targetLabel"])!;
         if (await scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>().GetAsync(Str(p["target"]), ct) is not { } target)
             return ActionOutcome.Refused(Unknown);
-        var key = RecordSql.Sys(target, "id");
+        var key = RecordSql.Column(target, "id");
         var active = RecordFields.Of(target, "is-active") is null ? "1 = 1" : $"{RecordSql.Column(target, "is-active")} = 1";
 
         async Task<List<Dictionary<string, object?>>> RowsAsync(IReadOnlyList<string> fields, string where, IReadOnlyList<object?> values)
@@ -132,7 +121,7 @@ public sealed class ValuesIdsStep(IServiceScopeFactory scopes) : DefinitionHandl
         }
         var leftOut = EntityJson.Names(p["except"]).SelectMany(f => Ids(invocation.Values.GetValueOrDefault(f))).ToHashSet();
         ids.RemoveAll(leftOut.Contains);
-        var most = p["max"] is JsonValue mv && mv.TryGetValue<int>(out var max) ? max : MaxIds;
+        var most = WholeNumber(p["max"]) ?? MaxIds;
         if (ids.Count > most)
             return ActionOutcome.Refused(EngineText("engine.atMostItemsCanChosen", most));
 

@@ -1,12 +1,8 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>
-/// طبق سند PEMS-SEC-PERMIT-AUTH-001: احراز هویت WebAuthn/Passkey. PEMS هرگز داده‌ی بیومتریک خام
-/// را نمی‌بیند - فقط Assertion رمزنگاری‌شده که توسط Authenticator دستگاه کاربر امضا شده است.
-/// options به‌صورت JSON از طریق فرم/درخواست به کلاینت و برگشت داده می‌شود (بدون نیاز به
-/// Session سمت سرور) - خود options حاوی Challenge یک‌بارمصرف است که کتابخانه‌ی Fido2 در لحظه‌ی
-/// اعتبارسنجی بررسی می‌کند (محافظت داخلی در برابر Replay).
-/// </summary>
+/// <summary>PEMS هرگز داده‌ی بیومتریک خام را نمی‌بیند - فقط Assertion رمزنگاری‌شده که توسط Authenticator دستگاه کاربر امضا شده است. options به‌صورت JSON از
+/// طریق فرم/درخواست به کلاینت و برگشت داده می‌شود (بدون نیاز به Session سمت سرور) - خود options حاوی Challenge یک‌بارمصرف است که کتابخانه‌ی Fido2 در لحظه‌ی
+/// اعتبارسنجی بررسی می‌کند (محافظت داخلی در برابر Replay).</summary>
 public interface IWebAuthnService
 {
     Task<string> GetRegistrationOptionsJsonAsync(int userId, string username, string displayName);

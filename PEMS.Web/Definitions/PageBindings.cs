@@ -19,12 +19,8 @@ internal sealed record PageRender(PipelineRequest Request, string AppKey, Cultur
     public void Problem(string text) => Problems.Add($"Instance \"{Id}\": {text}");
 }
 
-/// <summary>
-/// The <c>bindings</c> of a page part: options that come from the rows of a grid data source, read through the same resolve and authorize steps as the grid
-/// (the user's permission and the row rules apply). Every binding has a <c>source</c> (<c>/d/key</c>, with the filters of the page:
-/// <c>/d/key?f.id={{params.id|url}}</c>) and shows all its rows, or the first ones when it names <c>top</c>. An answer of false or null means not allowed or
-/// invalid: the part is hidden.
-/// </summary>
+/// <summary>The <c>bindings</c> of a page part: options that come from the rows of a grid data source, read through the same resolve and authorize steps as the
+/// grid (the user's permission and the row rules apply).</summary>
 internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptionsHydrator? lists)
 {
     [GeneratedRegex(@"\{([A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.CultureInvariant)]
@@ -50,10 +46,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         return true;
     }
 
-    /// <summary>
-    /// options a source works out in the words of the component: <c>{ "source": "/d/key", "into": "items" }</c> puts every row into that list option, without
-    /// <c>into</c> the properties of the first row are the options (of a state bar: its marks and its notice). What the page writes itself stays.
-    /// </summary>
     private async Task<bool> FillAsync(PageRender part, JsonObject fill, JsonObject options)
     {
         var into = Text(fill, "into");
@@ -70,10 +62,8 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         return true;
     }
 
-    /// <summary>
-    /// The record a details part shows: <c>{ "source": "/d/key", "idField": "workOrderId", "id": "{{params.id}}" }</c> reads one row, <c>"first": true</c> the
-    /// first row of the source (a one-object read operation has no id). Every value is text. No row means the record was not found or the request names none.
-    /// </summary>
+    /// <summary>The record a details part shows: <c>{ "source": "/d/key", "idField": "workOrderId", "id": "{{params.id}}" }</c> reads one row, <c>"first":
+    /// true</c> the first row of the source (a one-object read operation has no id).</summary>
     public async Task<(bool Allowed, JsonObject? Row)> RecordAsync(PageRender part, JsonObject record)
     {
         if (data is null) { part.Problem("the record cannot be read here."); return (false, null); }
@@ -93,10 +83,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     /// <summary>The rows of an <c>each</c> binding, which writes the part once per row (a KPI tile per discipline).</summary>
     public Task<List<JsonObject>?> EachAsync(PageRender part, JsonObject each) => RowsAsync(part, each, "rows", Top(each));
 
-    /// <summary>
-    /// The first <paramref name="top"/> rows of a binding (its <c>source</c> and <c>sort</c>), or every row, a page of the source at a time.
-    /// <paramref name="denied"/> is the subject of the refusal, "<paramref name="what"/> data is" when not given.
-    /// </summary>
     private async Task<List<JsonObject>?> RowsAsync(PageRender part, JsonObject binding, string what, int? top, string? denied = null)
     {
         if (data is null) { part.Problem($"the {what} cannot be read here."); return null; }
@@ -112,7 +98,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         }
     }
 
-    /// <summary>The first rows a binding asks for (<c>top</c>, 1 to 200); null: every row.</summary>
     private static int? Top(JsonObject binding) => WholeNumber(binding["top"]) is { } asked ? Math.Clamp(asked, 1, 200) : null;
 
     private async Task<DataResult?> PageAsync(PageRender part, string key, IEnumerable<KeyValuePair<string, string?>> query, int page, int size, string what,
@@ -134,8 +119,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         return null;
     }
 
-    /// <summary>The key of the grid data source a binding reads and the page's filters its address carries
-    /// (<c>/d/key?f.fromDate={{params.fromDate|url}}</c>).</summary>
     private static (string? Key, List<KeyValuePair<string, string?>> Query) SourceOf(PageRender part, JsonObject binding)
     {
         var address = (Str(RuntimeValues.Substitute(binding["source"]?.DeepClone(), part.Request)) ?? "").Split('?', 2);
@@ -156,21 +139,17 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     private static IEnumerable<JsonObject> Objects(IReadOnlyList<object>? items)
         => (items ?? []).Select(i => JsonSerializer.SerializeToNode(i)).OfType<JsonObject>();
 
-    /// <summary>A text of the binding; null when it is missing, blank or no text.</summary>
     private static string? Text(JsonObject binding, string name) => Str(binding[name]) is { } text && !string.IsNullOrWhiteSpace(text) ? text : null;
 
     private static string Shown(JsonNode? node) => node is null ? "" : Str(node) ?? node.ToJsonString().Trim('"');
 
-    /// <summary>The value of a row as text; "" for no field and for an object or a list.</summary>
     private static string Cell(JsonObject row, string? field) => field is not null && row[field] is JsonValue v ? Shown(v) : "";
 
     private static double Number(JsonObject row, string field)
         => double.TryParse(Cell(row, field), NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ? number : 0d;
 
-    /// <summary>The same text in both languages: the source already answers in the language of the request.</summary>
     private static JsonObject Both(string text) => new() { ["en"] = text, ["fa"] = text };
 
-    /// <summary>A template with each <c>{field}</c> replaced by the value of the row, url-encoded in an address.</summary>
     private static string Filled(string template, JsonObject row, bool address = true)
         => Field().Replace(template, m => address ? Uri.EscapeDataString(Cell(row, m.Groups[1].Value)) : Cell(row, m.Groups[1].Value));
 
@@ -179,10 +158,8 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
     /// <summary>A row with every value as text (null is empty), as the record of a details part sees it.</summary>
     public static JsonObject AsText(JsonObject row) => new(row.Select(p => new KeyValuePair<string, JsonNode?>(p.Key, Shown(p.Value))));
 
-    /// <summary>
-    /// Options from a row: <c>"option": "field"</c> takes the field's value; a value with <c>{field}</c> in it is a template, its fields replaced
-    /// (URL-encoded when the template is a path, <c>/p/x?id={id}</c>); the option may be a path into the options (<see cref="PageRenderer.SetOption"/>).
-    /// </summary>
+    /// <summary>Options from a row: <c>"option": "field"</c> takes the field's value; a value with <c>{field}</c> in it is a template, its fields replaced
+    /// (URL-encoded when the template is a path, <c>/p/x?id={id}</c>).</summary>
     public static void ApplyMap(JsonObject options, JsonObject map, JsonObject row)
     {
         foreach (var (option, property) in map)
@@ -193,12 +170,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         }
     }
 
-    /// <summary>
-    /// A chart from the rows of a grid data source: <c>{ "source": "/d/key", "labelField": "month", "series": [{ "field": "count", "name": {en,fa}, "color":
-    /// "..." }], "kind": "bar", "stacked": false,
-    /// "top": 10, "othersLabel": {en,fa}, "sort": "-count", "ariaLabel": {en,fa}, "emptyText": {en,fa} }</c>. A <c>gauge</c> shows one number of the first row
-    /// (<c>valueField</c>), with its unit, decimals and caption (<c>centerLabel</c>).
-    /// </summary>
     private async Task<bool> ChartAsync(PageRender part, JsonObject chart, JsonObject options)
     {
         var kind = Str(chart["kind"]) ?? "bar";
@@ -253,11 +224,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         return entry;
     }
 
-    /// <summary>
-    /// the items of a nav rail: <c>{ "source": "/d/key", "labelField": "name", "href": "/p/letters?tagId={tagId}", "countField": "letterCount", "keyField":
-    /// "tagId", "dotField": "color",
-    /// "depthField": "level", "flagField": "isLocked", "flagIcon": "lock" }</c>.
-    /// </summary>
     private async Task<bool> NavItemsAsync(PageRender part, JsonObject nav, JsonObject options)
     {
         if (!Names(part, nav, "navItems binding needs a /d/ source, a labelField and an href", "labelField", "href")) return false;
@@ -277,11 +243,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         return true;
     }
 
-    /// <summary>
-    /// the comments of a thread (comments-thread): <c>{ "source": "/d/key?f.id={{params.id|url}}", "authorField": "sender", "textField": "text", "whenField":
-    /// "date", "statusField": "kind",
-    /// "toneField": "tone", "href": "/p/x?id={id}", "actionLabel": { "en": "Open", "fa": "باز کردن" } }</c>; the text is shown as plain text.
-    /// </summary>
     private async Task<bool> ThreadItemsAsync(PageRender part, JsonObject thread, JsonObject options)
     {
         if (!Names(part, thread, "threadItems binding needs a /d/ source, an authorField, a textField and a whenField", "authorField", "textField",
@@ -307,7 +268,6 @@ internal sealed partial class PageBindings(DataSourceExecutor? data, FormOptions
         return true;
     }
 
-    /// <summary>The local address of the page being rendered, with its parameters (where a posted form comes back to).</summary>
     private static string PagePath(PipelineRequest request)
         => "/p/" + Uri.EscapeDataString(request.Key)
             + QueryString.Create((request.Parameters ?? new Dictionary<string, string>()).Where(p => !string.IsNullOrEmpty(p.Value))

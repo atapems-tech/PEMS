@@ -14,6 +14,5 @@ public sealed record KnowledgeBaseQuestion(string Text, int Top, IReadOnlyCollec
     /// <summary>The entry types asked for; empty = all.</summary>
     public IReadOnlyCollection<string> Types { get; init; } = [];
 
-    /// <summary>The least similarity, from -1 to 1.</summary>
     public double Least { get; init; } = -1;
 }

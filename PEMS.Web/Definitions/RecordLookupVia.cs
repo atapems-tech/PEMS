@@ -4,9 +4,6 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 // "via" on a lookup of a record source: the label of a row two steps away.
-//   "fields": ["name", "unit"], "lookups": [ { "name": "branchName", "via": "unit", "field": "branch", "label": "Name" } ]
-// via is a lookup field of the row to a model; field is the lookup (or choice) field of that model's row, labelled as a lookup of the row itself would be. The
-// model of via is read with its own read right, row access and field rights; the row two steps away with its own. What the reader may not see gives no label.
 public static class RecordLookupVia
 {
     public const string Property = "via";

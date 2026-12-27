@@ -3,16 +3,8 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// the parts of the staged import for a file that only sets fields of records that already exist (existing mode "confirm": an assignment sheet). All of it is
-// data of the import profile (the parameters of record.import.stage); no module, model, table or field name is known here.
-//   existing: "confirm" a compared field (conflictOn, else the written ones) that is EMPTY on the record is filled like an update; one that holds another value
-//   needs the
-//                                                reviewer's replace. A required field of the target that the file does not write is not asked for: the record
-//                                                has it. The commit looks at the live record again, so a value set since the stage is not overwritten without
-//                                                the replace either.
-//   lookups.<field>.agree: { rowField: other } a cell of the row that must say the same as a field (model) or property (entity) of the row the lookup found; an
-//   empty cell or an empty value of
-//                                                the found row is not compared. A difference makes the row invalid.
+// The parts of the staged import for a file that only sets fields of records that already exist (existing mode "confirm": an assignment sheet). All of it is
+// data of the import profile (the parameters of record.import.stage); no module, model, table or field name is known here. existing.
 public static class StagedImportConfirm
 {
     /// <summary>Whether the compared values of the record are all empty, so the changes fill it and need no confirmation.</summary>
@@ -50,7 +42,6 @@ public static class StagedImportConfirm
         }
     }
 
-    /// <summary>The problem of a lookup's <c>agree</c>, or null.</summary>
     public static string? Problem(JsonNode? agree)
         => agree is null || agree is JsonObject { Count: > 0 } o && o.All(x => Str(x.Value) is { Length: > 0 })
             ? null : "agree maps a cell of the row to the field of the looked-up row it must equal.";

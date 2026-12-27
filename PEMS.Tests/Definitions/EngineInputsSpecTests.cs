@@ -51,10 +51,10 @@ public sealed class EngineInputsSpecTests
         Assert.False(StagedImportCommitAction.LinkApplies(Link("""{ "entity": "X", "only": "last", "ifMade": "transmittal" }"""), true, made));   // both must hold
     }
 
-    private static readonly RecordType Target = RecordTypeKind.Parse("desk-doc", """
+    private static readonly RecordType Target = ModelRecords.Parse("desk", "doc", """
         { "titleField": "name",
           "fields": [
-            { "name": "name", "type": "text", "maxLength": 100, "title": { "fa": "نام", "en": "Name" } } ] }
+            { "slug": "name", "type": "text", "maxLength": 100, "title": { "fa": "نام", "en": "Name" } } ] }
         """);
 
     [Fact]

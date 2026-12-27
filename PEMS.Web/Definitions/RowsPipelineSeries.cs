@@ -4,15 +4,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// two stages of the data source rows-pipeline (RowsPipelineStages.cs) that make a series of values from a row, as pure functions:
-//   ancestors { id, parent, as, level? } one row per row and each row above it in its tree, itself first: as is the id of that row, level how far above it is
-//   (0 is the row itself). A row whose
-//                                           parent is not among the rows, or that comes back to itself, ends there; at most ten levels
-//   simulate { shape, scale, repairMean, horizon, runs, seed?, columns } per row, runs of a unit that works for a Weibull time (columns shape and scale) and is
-//   then repaired for an exponential time
-//                                           (column repairMean) until the time horizon; columns names what is added: mean, p10 or p90 of availability
-//                                           (percent), or mean of downtime or stops. The same seed gives the same numbers; a row without a positive shape,
-//                                           scale, repairMean, horizon or runs gets empty columns
+// Two stages of the data source rows-pipeline that make a series of values from a row, as pure functions: ancestors { id, parent, as, level? } one row per row
+// and each row above it in its tree, itself first.
 public static class RowsPipelineSeries
 {
     public const int MaxLevels = 10, MaxRuns = 100000, MaxSteps = 5_000_000;
@@ -61,7 +54,7 @@ public static class RowsPipelineSeries
         => new($"The simulation takes at most {MaxRuns} runs and {MaxSteps} stops in all; use fewer runs or a shorter time.");
 
     /// <summary>The means over the runs, and the tenth and ninetieth percentile of the availability; null when an input is not positive. More work than one
-    /// request may take is refused, never cut .</summary>
+    /// request may take is refused, never cut.</summary>
     public static IReadOnlyDictionary<string, double>? Runs(double shape, double scale, double repairMean, double horizon, int runs, int seed)
     {
         if (!(shape > 0 && scale > 0 && repairMean > 0 && horizon > 0 && runs > 0)) return null;

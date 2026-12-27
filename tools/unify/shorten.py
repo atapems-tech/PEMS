@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCRUM-1429: writes the containers short, and proves that nothing changed (readable.py --compare).
+"""Writes the containers short, and proves that nothing changed (readable.py --compare).
 
     python tools/unify/shorten.py assets production core     # the containers of these modules: `contents` of the module, or the first part of the key
     python tools/unify/shorten.py --check                    # answers 1 when a container of a module that was shortened could be shorter or stands in another
@@ -7,7 +7,7 @@
 
 A page, form, source or action of a member section is written as an entry of `list`, `form`, `reads` and `actions` is; a form line names the field of the
 model it fills, a step the fields it
-writes. SCRUM-1443: a label is written only where it differs from the one the model or the standard texts give. Each is kept only when it gives back the same
+writes. a label is written only where it differs from the one the model or the standard texts give. Each is kept only when it gives back the same
 document. Standard library only.
 """
 from __future__ import annotations

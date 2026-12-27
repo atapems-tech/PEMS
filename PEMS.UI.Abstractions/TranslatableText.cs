@@ -4,15 +4,9 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.UI.Abstractions;
 
-/// <summary>
-/// A user-visible text in several languages: a map from a language slug ("fa", "en", "fa-ir") to the text in that language.
-/// It is the only way a PEMS.UI component receives text (ADR-0008): components hold no literal text, so the same value can come from code,
-/// from JSON, or from a form row of the database. It serialises as <c>{"fa":"ذخیره","en":"Save"}</c>.
-/// </summary>
-/// <remarks>
-/// Immutable. Slugs are BCP 47 style, compared case-insensitively (stored lower case). The slug <see cref="NeutralKey"/> ("*") holds a
-/// language-neutral text such as a code or a symbol; a plain string converts to it. A blank text counts as absent, so "missing" has one meaning.
-/// </remarks>
+/// <summary>A user-visible text in several languages: a map from a language slug ("fa", "en", "fa-ir") to the text in that language. It is the only way a
+/// PEMS.UI component receives text: components hold no literal text, so the same value can come from code, from JSON, or from a form row of the
+/// database.</summary>
 [JsonConverter(typeof(TranslatableTextJsonConverter))]
 public sealed class TranslatableText : IEquatable<TranslatableText>
 {
@@ -63,11 +57,8 @@ public sealed class TranslatableText : IEquatable<TranslatableText>
         return map.Count == 0 ? Empty : new(map);
     }
 
-    /// <summary>
-    /// Picks the text to show. Order: the culture and its parents ("fa-IR", then "fa"), then <paramref name="defaultLanguage"/> and its
-    /// parents, then the language-neutral text, then the first text by slug (so a page never shows nothing while any text exists).
-    /// Returns an empty string for <see cref="Empty"/>.
-    /// </summary>
+    /// <summary>Picks the text to show. Order: the culture and its parents ("fa-IR", then "fa"), then <paramref name="defaultLanguage"/> and its parents, then
+    /// the language-neutral text, then the first text by slug (so a page never shows nothing while any text exists).</summary>
     public string Resolve(CultureInfo culture, string? defaultLanguage = null)
     {
         if (_texts.Count == 0) return "";
@@ -112,6 +103,6 @@ public sealed class TranslatableText : IEquatable<TranslatableText>
         return h.ToHashCode();
     }
 
-    /// <summary>The text for the invariant culture (neutral text, or the first). For logs and tests; pages use <see cref="Resolve"/>.</summary>
+    /// <summary>The text for the invariant culture (neutral text, or the first).</summary>
     public override string ToString() => Resolve(CultureInfo.InvariantCulture);
 }

@@ -11,11 +11,7 @@ public sealed record NumberingContext(string? ProjectCode = null, string? Discip
     public static readonly NumberingContext Empty = new();
 }
 
-/// <summary>
-/// the pattern language of <see cref="NumberingScheme"/>. Pure functions (no database) so they can be unit tested:
-/// validation, the counter scope (which numbers share one counter) and formatting.
-/// Tokens: {YYYY} {YY} (year in the scheme's calendar), {PROJECT}, {DISC}, {SEQ} (the counter, padded).
-/// </summary>
+/// <summary>The pattern language of <see cref="NumberingScheme"/>.</summary>
 public static partial class NumberingPattern
 {
     public const string Year4 = "{YYYY}", Year2 = "{YY}", Project = "{PROJECT}", Discipline = "{DISC}", Seq = "{SEQ}";
@@ -51,10 +47,8 @@ public static partial class NumberingPattern
     public static int Year(DateTime when, string calendar) =>
         calendar == NumberingCalendars.Jalali ? new PersianCalendar().GetYear(when) : when.Year;
 
-    /// <summary>
-    /// The counter scope: numbers that differ only in {SEQ} share one counter. A yearly reset adds the year; {PROJECT}/{DISC}
-    /// add their codes. Prefixed with "S|" so it never meets the scopes of the built-in formats in NumberingSequences.
-    /// </summary>
+    /// <summary>The counter scope: numbers that differ only in {SEQ} share one counter. Prefixed with "S|" so it never meets the scopes of the built-in formats
+    /// in NumberingSequences.</summary>
     public static string ScopeKey(NumberingScheme scheme, DateTime when, NumberingContext ctx)
     {
         var sb = new StringBuilder("S|");

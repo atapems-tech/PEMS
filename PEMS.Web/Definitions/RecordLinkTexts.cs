@@ -3,12 +3,7 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// a read-time column of a record grid that shows the rows a link-list field (ModelAdoption.Links, P4) links, as one text:
-//   "linkTexts": [ { "name": "causes", "field": "causes", "model": "plant.cause", "label": "name", "second": "name-fa", "active": "is-active", "separator": ",
-//   " } ]
-// "field" is one of the grid's fields (the comma list of linked ids), "model" the model of the linked rows, "label" its field shown, "second" a field added
-// after " / " when it is not empty, "active" a yes or no field: only the rows where it is true are shown. The texts are in the order of the label. The linked
-// rows are read with the model's own read right or a grant of it: a reader without them sees an empty column.
+// A read-time column of a record grid that shows the rows a link-list field (ModelAdoption.Links, P4) links, as one text: "linkTexts".
 public static class RecordLinkTexts
 {
     public const string Key = "linkTexts";

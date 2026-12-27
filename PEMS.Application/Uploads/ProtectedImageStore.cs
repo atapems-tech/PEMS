@@ -3,12 +3,9 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Application.Uploads;
 
-/// <summary>
-/// Images shown inside pages (profile photo, drawn signature, letter editor image) are stored in the file store
-/// outside wwwroot like every other upload and served only by the authenticated <c>Files/Image</c> action.
-/// Older files still sit in <c>wwwroot/uploads/...</c>; they are read from there through the same
-/// action, never by the static-file middleware.
-/// </summary>
+/// <summary>Images shown inside pages (profile photo, drawn signature, letter editor image) are stored in the file store outside wwwroot like every other
+/// upload and served only by the authenticated <c>Files/Image</c> action. Older files still sit in <c>wwwroot/uploads/...</c>; they are read from there through
+/// the same action, never by the static-file middleware.</summary>
 public interface IProtectedImageStore
 {
     /// <summary>Stores an image and returns the URL pages use for it (<c>/Files/Image/{folder}/{name}</c>).</summary>
@@ -24,7 +21,6 @@ public sealed partial class ProtectedImageStore : IProtectedImageStore
     public const string Signatures = "signatures";
     public const string LetterImages = "letter-images";
 
-    /// <summary>Folder in the file store -> folder of the files written under wwwroot by older versions.</summary>
     private static readonly IReadOnlyDictionary<string, string> LegacyFolders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         [ProfilePhotos] = Path.Combine("uploads", "profile-photos"),

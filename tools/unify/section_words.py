@@ -21,7 +21,8 @@ LOOK = {"data-grid": {"variant": "embedded", "density": "compact"}}   # the sett
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = json.loads((ROOT / "PEMS.Application/Definitions/definition-catalog.json").read_text(encoding="utf-8-sig"))["inputs"]
 # the texts a grid heads a known column with
-STANDARD = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["columns"]
+DEFAULT_TEXTS = json.loads((ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))
+STANDARD, WORDS = DEFAULT_TEXTS["columns"], DEFAULT_TEXTS["texts"]
 ENDINGS = re.compile("(?<=.)(Text|Name|Id|Label)$")   # what a name says beside the field it shows: statusText, projectId
 
 

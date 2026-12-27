@@ -3,17 +3,8 @@ using PEMS.Application.Grids;
 
 namespace PEMS.Web.Definitions;
 
-// arguments of a join or union stage of rows-pipeline taken from the rows themselves:
-//   { "join":  { "source": "order-rows", "args": { "id": "row:orderId" }, "columns": { "orderNumber": "number", "contractId": "contract" } } }
-//   { "union": { "source": "contract-orders", "args": { "contract": "row:contractId", "state": "param:state?" }, "columns": { "nodeId": "id", "label": "number"
-//   } } }
-// The source is read once for each different value (or combination of values) the rows hold at that stage, with the filter the value gives, so a source with
-// millions of rows is read by its own keys and not as a whole. A row whose value is empty asks nothing. Rows:column of a join asks once for the values of many
-// rows (a filter "one of"), for a source as large as the rows themselves:
-//   { "join":  { "source": "item-ratings", "args": { "itemId": "rows:id" }, "match": { "id": "itemId" }, "columns": { "rating": "rating" } } }
-// join: a row takes the columns of the answer to its own values (match may narrow it further; many: one row per answer row). union: the answers
-// are added below, in the order of the rows that asked. At most MaxAsked different values are asked in one stage; more is refused, never cut: a list that long
-// is read by a source with its own condition.
+// Arguments of a join or union stage of rows-pipeline taken from the rows themselves. At most MaxAsked different values are asked in one stage; more is
+// refused, never cut: a list that long is read by a source with its own condition.
 public static class RowsPipelineEach
 {
     public const string Prefix = "row:";
@@ -28,17 +19,12 @@ public static class RowsPipelineEach
 
     public static bool IsRow(string? text) => text is not null && text.StartsWith(Prefix, StringComparison.Ordinal);
 
-    /// <summary>The column of <c>rows:column</c>, or null.</summary>
     public static string? AllOf(string? text) => text is not null && text.StartsWith(All, StringComparison.Ordinal) ? text[All.Length..] : null;
 
     /// <summary>Whether the filters ask for the values of many rows at once: such an answer belongs to one page of rows, so only the latest is kept.</summary>
     public static bool AsksMany(IEnumerable<KeyValuePair<string, string?>> filters)
         => filters.Any(f => f.Value?.StartsWith("in:", StringComparison.Ordinal) == true);
 
-    /// <summary>
-    /// The rows after the stages, run in order. <paramref name="read"/> gives the rows of a source under the filters handed to it; it is asked for a stage
-    /// without row values once, and for a stage with them once for each different combination.
-    /// </summary>
     public static async Task<List<Dictionary<string, object?>>> RunAsync(JsonArray stages, List<Dictionary<string, object?>> rows,
         IReadOnlyDictionary<string, string?> given, DateTime now, int maxRows,
         Func<string, List<KeyValuePair<string, string?>>, Task<List<Dictionary<string, object?>>>> read, string? culture = null)
@@ -102,7 +88,6 @@ public static class RowsPipelineEach
         return found;
     }
 
-    /// <summary>The filters one row hands to the source; null when a value of the row, or a required parameter of the request, is empty.</summary>
     private static List<KeyValuePair<string, string?>>? Filters(JsonObject args, IReadOnlyDictionary<string, string?> given, Dictionary<string, object?> row)
     {
         var filters = new List<KeyValuePair<string, string?>>();

@@ -8,7 +8,7 @@ using PEMS.UI.Rendering;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>The kinds that can be stored today (ADR-0011). More kinds are added by registering another <see cref="IDefinitionKind"/>.</summary>
+/// <summary>The kinds that can be stored today.</summary>
 public static class DefinitionKindExtensions
 {
     public static IServiceCollection AddPemsDefinitionKinds(this IServiceCollection services)
@@ -16,8 +16,8 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, FormDefinitionKind>();
         services.AddSingleton<IDefinitionKind, PageDefinitionKind>();
         services.AddSingleton<IDefinitionKind, LayoutDefinitionKind>();
-        // the list view and the theme kinds are no longer offered: nothing read them; a stored row of them stays, is not served and is named at start
-        // data sources and actions as definitions; the providers and handlers are registered code, named by the definitions
+        // The list view and the theme kinds are no longer offered: nothing read them; a stored row of them stays, is not served and is named at start data
+        // sources and actions as definitions.
         services.AddSingleton<IDefinitionKind, DataSourceDefinitionKind>();
         services.AddSingleton<IDefinitionKind, ActionDefinitionKind>();
         // the route table (a URL pattern to a generic host), asked only when no controller answered
@@ -28,8 +28,6 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, PEMS.Web.Navigation.MenuDefinitionKind>();
         // shipped reference data (lookups, templates, numbering) with an owner per list and per row
         services.AddSingleton<IDefinitionKind, PEMS.Application.Definitions.ReferenceDataKind>();
-        // the records of a module as a definition (a real table in schema mod, created and extended at start)
-        services.AddSingleton<IDefinitionKind, RecordTypeKind>();
         // the permissions, roles and default grants of a module as a definition
         services.AddSingleton<IDefinitionKind, PermissionSetKind>();
         // the process of a module (the shipped workflow document as a definition)
@@ -40,7 +38,7 @@ public static class DefinitionKindExtensions
         services.AddSingleton<IDefinitionKind, ModelDefinitionKind>();
         services.AddSingleton<IDefinitionKind, ScreenDefinitionKind>();
         services.AddScoped<RouteTable>();
-        // the standard actions of a record type come from the record type and its form
+        // the standard actions of a model come from the model and its form
         services.AddScoped<ActionConventions>();
         // posted values of a stored form are cleaned before use: rich-text HTML sanitized, undeclared names dropped
         services.AddScoped<FormValueSanitizer>();
@@ -75,7 +73,6 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         return errors;
     }
 
-    /// <summary>The parsed payload when it has modes; null for a plain form (or one that is not JSON, which the plain check reports).</summary>
     private static System.Text.Json.Nodes.JsonNode? ModesOf(string payloadJson)
     {
         try { var node = System.Text.Json.Nodes.JsonNode.Parse(payloadJson);
@@ -100,7 +97,6 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
         for (var i = 0; i < form.Fields.Count; i++)
             if (!seen.Add(form.Fields[i].Name))
                 errors.Duplicate($"/fields/{i}/name", $"The field name '{form.Fields[i].Name}' is used twice.", "Def_Err_FormFieldDuplicate");
-        // Typed Baseline: the same name check as a component's variant
         if (form.Variant is not null && !ComponentLook.IsValid(form.Variant)) errors.WrongPattern("/variant", ComponentLook.NameRule);
         if (form.Size is not null && !ComponentLook.IsValid(form.Size)) errors.WrongPattern("/size", ComponentLook.NameRule);
         errors.AddRange(FormEngine.CheckDefinition(form));   // conditions, rules, messages and options are checked when the definition is loaded
@@ -152,10 +148,8 @@ public sealed class FormDefinitionKind(OperationReader? reader = null) : IDefini
     }
 }
 
-/// <summary>
-/// A page is a layout of regions holding component instances (ADR-0011 point 1 and 2): every instance names a registered component and its options
-/// are checked against that component's manifest (#433).
-/// </summary>
+/// <summary>A page is a layout of regions holding component instances: every instance names a registered component and its options are checked against that
+/// component's manifest (#433).</summary>
 public sealed partial class PageDefinitionKind : IDefinitionKind
 {
     private static readonly CatalogInputs Allowed = CatalogInputs.Of("page");
@@ -163,10 +157,8 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
     /// the current item.</summary>
     internal static readonly string[] PageExpressionRoots = ["user", "request", "values", "item", "params"];
 
-    /// <summary><c>permission</c> shows the instance only to a user who has that permission (as a page's own <c>permission</c>).</summary>
     private static readonly CatalogInputs AllowedInstance = CatalogInputs.Of("page.instance");
 
-    /// <summary>The group (settings or inputs) an error pointer into the merged options of a component belongs to, by its first segment.</summary>
     private static string GroupOf(string component, string pointer)
     {
         var first = pointer.TrimStart('/').Split('/')[0];
@@ -184,13 +176,12 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
 
     public string Key => "page";
 
-    /// <summary>What a page says about itself besides its parts: address, access and frame.</summary>
     private static void ValidateHead(JsonObject root, List<DefinitionFieldError> errors)
     {
         errors.Expect(root["route"], IsWord, "/route", "The route must be text.");
         errors.Expect(root["permission"], IsWord, "/permission", "The permission must be text.");
         errors.Expect(root[RowGrantOpenGate.Property], grant => !string.IsNullOrWhiteSpace(Str(grant)), "/" + RowGrantOpenGate.Property,
-            "grant is the name of a row grant source: the page opens only for a user it grants a value (SCRUM-1312).");
+            "grant is the name of a row grant source: the page opens only for a user it grants a value.");
         errors.Expect(root["context"], context => Str(context) is { Length: <= 100 } key && !string.IsNullOrWhiteSpace(key), "/context",
             "context is a key of up to 100 characters: the topbar context button of the page asks the context drawer for it.");
         errors.Expect(root["public"], IsYesNo, "/public", "public is true or false: a public page opens without signing in (the status page).");
@@ -202,7 +193,6 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
 
     private static bool IsWord(JsonNode node) => Str(node) is not null;
 
-    /// <summary>A text in one language or more: <c>{ "en": ..., "fa": ... }</c>.</summary>
     private static bool IsTexts(JsonNode node) => node is JsonObject { Count: > 0 } && IsTextMap(node);
 
     public IReadOnlyList<DefinitionFieldError> Validate(string payloadJson, DefinitionLimits limits)
@@ -243,7 +233,6 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         return errors;
     }
 
-    /// <summary>A part of a page: its id, component, place, bindings and options.</summary>
     private void ValidatePart(JsonNode? node, string at, HashSet<string> ids, List<DefinitionFieldError> errors)
     {
         if (node is not JsonObject inst) { errors.WrongType(at, "A component instance is an object."); return; }
@@ -276,7 +265,6 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
             errors.Add(new(at + "/" + GroupOf(component, e.Pointer) + e.Pointer, e.Code, e.MessageKey, e.Message));
     }
 
-    /// <summary>A rendered component is name + settings + inputs; each option sits in its own group. False when a group is no object.</summary>
     private static bool GroupsFit(JsonObject inst, string component, string at, List<DefinitionFieldError> errors)
     {
         const string settings = ComponentSettings.SettingsKey, inputs = ComponentSettings.InputsKey;
@@ -306,7 +294,6 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         return bound;
     }
 
-    /// <summary>The layout grid (col, row) and the card frame of a part.</summary>
     private static void ValidatePlace(JsonObject inst, string at, List<DefinitionFieldError> errors)
     {
         if (inst["col"] is { } col)
@@ -322,13 +309,10 @@ public sealed partial class PageDefinitionKind : IDefinitionKind
         if (inst["row"] is not null && inst["col"] is null) errors.Overlap(at + "/row", "row needs col.");
         if (inst["card"] is not { } node) return;
         if (node is not JsonObject card) { errors.WrongType(at + "/card", "card is an object: { title }."); return; }
-        foreach (var extra in card.Select(x => x.Key).Where(k => k != "title"))
-            errors.Unknown(at + "/card/" + extra, $"'{extra}' is not a property of a card.");
+        errors.ExpectOnly(card, CatalogInputs.Of("page.instance.card"), at + "/card", "a property of a card");
         errors.Expect(card["title"], title => IsWord(title) || IsTextMap(title), at + "/card/title", "title is a text: { \"en\": ..., \"fa\": ... }.");
     }
 
-    /// <summary><c>details</c> is <c>{ title, description, payload }</c>; the payload is checked as a page of its own (it may not hold details
-    /// again).</summary>
     private void ValidateDetails(JsonNode node, DefinitionLimits limits, List<DefinitionFieldError> errors)
     {
         const string at = "/details";

@@ -1,8 +1,6 @@
 namespace PEMS.Application.Definitions;
 
-// the change set is the one unit of publishing. Every draft of a module, model, screen or workflow belongs to an open change set of
-// [admin].[change-set], linked through its row in [admin].[definition-version]; a set is checked as a whole, published in one transaction (versions, schema,
-// ledger, caches), undone as a whole and exported as one package.
+// The change set is the one unit of publishing.
 
 /// <summary>The statuses of a change set (the choices of the model <c>admin.change-set</c>).</summary>
 public static class ChangeSetStatus
@@ -25,10 +23,8 @@ public static class ChangeSetItemStatus
 public sealed record DefinitionDraft(string Kind, string Key, string AppKey, int Version, string PayloadJson, string ContentHash, string? Summary, string Actor,
     bool Discarded = false);
 
-/// <summary>
-/// what follows a draft of one definition, after it is saved: the change set tracker puts a draft of the four kinds into the open change set of its author (a
-/// new one when the author has none). A hook logs its own problems; the draft stands whatever a hook does.
-/// </summary>
+/// <summary>What follows a draft of one definition, after it is saved: the change set tracker puts a draft of the four kinds into the open change set of its
+/// author (a new one when the author has none).</summary>
 public interface IDefinitionDrafted
 {
     Task DraftedAsync(DefinitionDraft draft, CancellationToken ct = default);
@@ -37,11 +33,8 @@ public interface IDefinitionDrafted
 /// <summary>What publishing one definition through its change set did: <see cref="Ok"/>, the message in English and Persian, and the change set.</summary>
 public sealed record DefinitionSetPublish(bool Ok, string En, string Fa, int? ChangeSet = null);
 
-/// <summary>
-/// the change set is the one unit of publishing, so a module, model, screen or workflow published on its own (the definition workbench, the REST API)
-/// goes through the change set that holds its draft: when the set holds no other draft it is published as a whole (one transaction with the schema and the
-/// ledger, undone as a set); when it holds other drafts the publish is refused with the address of the set.
-/// </summary>
+/// <summary>The change set is the one unit of publishing, so a module, model, screen or workflow published on its own (the definition workbench, the REST API)
+/// goes through the change set that holds its draft.</summary>
 public interface IDefinitionSetPublisher
 {
     /// <summary>The outcome, or null when the definition is not published through a change set (not one of the four kinds, another app, no draft, or no change
@@ -49,11 +42,8 @@ public interface IDefinitionSetPublisher
     Task<DefinitionSetPublish?> PublishDefinitionAsync(int definitionId, string actor, CancellationToken ct = default);
 }
 
-/// <summary>
-/// the ambient publish of a change set (or its undo). While one runs, the publish hooks report their problems here instead of only logging them, so the whole
-/// set fails and its one transaction is rolled back; the schema hook leaves the schema to the set (applied once for every module the set touches); the drafts
-/// the undo makes are not put into a change set.
-/// </summary>
+/// <summary>The ambient publish of a change set (or its undo). While one runs, the publish hooks report their problems here instead of only logging them, so
+/// the whole set fails and its one transaction is rolled back.</summary>
 public sealed class DefinitionPublishScope : IDisposable
 {
     private static readonly AsyncLocal<DefinitionPublishScope?> Ambient = new();
@@ -69,7 +59,6 @@ public sealed class DefinitionPublishScope : IDisposable
     /// <summary>The publish of a change set running on this flow, or null.</summary>
     public static DefinitionPublishScope? Current => Ambient.Value;
 
-    /// <summary>The id of the change set in <c>[admin].[change-set]</c>.</summary>
     public int ChangeSet { get; }
 
     /// <summary>The rows whose drafts the set publishes: a definition one of them takes out of its container may come into another one (the order of the

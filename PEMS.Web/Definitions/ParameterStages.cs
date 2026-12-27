@@ -4,15 +4,12 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// stages that several rows-pipelines run alike stand once, in one of them or in a source of their own: <c>"stages": [ { "union": { ... } }, { "stages":
-/// "order-lines-shown" } ]</c> runs the stages of the source <c>order-lines-shown</c> in that place, never its rows. They are put in before the settings and
-/// texts, so a shared stage may name those too. A shared list holds no shared list itself.
-/// </summary>
+/// <summary>Stages that several rows-pipelines run alike stand once, in one of them or in a source of their own. They are put in before the settings and texts,
+/// so a shared stage may name those too.</summary>
 public sealed partial class ParameterSettings
 {
     /// <summary>The <paramref name="parameters"/> with their shared stages put in: what a run reads, and what the access check must see, as a shared stage may
-    /// read a source of its own. A list that is not there stays named; the pipeline then refuses to run and its access check says no.</summary>
+    /// read a source of its own.</summary>
     public async Task<JsonNode?> WithStagesAsync(JsonNode? parameters, CancellationToken ct)
     {
         var shared = new Dictionary<string, JsonArray>(StringComparer.Ordinal);

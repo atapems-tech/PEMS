@@ -2,14 +2,10 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>
-/// an old key keeps answering after its definition was converted: a record type converted to a model is the published model whose <c>legacy.recordType</c> is
-/// the old key . Read through the store (its cached list of the kind), so a publish is seen as soon as the store sees it. The old key itself always wins: this
-/// is asked only when the old kind has no published definition of that key.
-/// </summary>
+/// <summary>An old key keeps answering after its definition was converted: a record type converted to a model is the published model whose
+/// <c>legacy.recordType</c> is the old key. Read through the store (its cached list of the kind), so a publish is seen as soon as the store sees it.</summary>
 public static class ConvertedKeys
 {
-    /// <summary>The published model converted from the record type <paramref name="oldKey"/>, or null.</summary>
     public static async Task<PublishedDefinition?> ModelOfRecordTypeAsync(IDefinitionStore store, string? oldKey, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(oldKey)) return null;
@@ -23,11 +19,8 @@ public static class ConvertedKeys
         return null;
     }
 
-    /// <summary>
-    /// the option source that took the place of the choice list <paramref name="oldKey"/>, so a customised form or page that still names it finds the same
-    /// choices: <c>m.x.options</c> for the list <c>{recordType}-options</c> of a converted record type, <c>m.x.f.options</c> for the list a field with choices
-    /// names as its <c>formerOptions</c>; null when no model took it over.
-    /// </summary>
+    /// <summary>The option source that took the place of the choice list <paramref name="oldKey"/>, so a customised form or page that still names it finds the
+    /// same choices.</summary>
     public static async Task<string?> OptionsNowAsync(IDefinitionStore store, string oldKey, CancellationToken ct = default)
     {
         if (await ModelOfRecordTypeAsync(store, DerivedDataSources.RecordTypeOf(DerivedDataSources.Kind, oldKey), ct) is { } model)
@@ -43,7 +36,7 @@ public static class ConvertedKeys
     }
 
     /// <summary>The old key of the options <paramref name="key"/> of a model or of one of its fields, the reverse of <see cref="OptionsNowAsync"/>; null when
-    /// they had none. A deny stored for it still counts.</summary>
+    /// they had none.</summary>
     public static async Task<string?> OptionsBeforeAsync(IDefinitionStore store, string key, CancellationToken ct = default)
     {
         const string suffix = ".options";
@@ -62,8 +55,7 @@ public static class ConvertedKeys
     public static string? RecordTypeOf(string payloadJson)
     {
         if (!payloadJson.Contains("\"legacy\"", StringComparison.Ordinal)) return null;
-        try { return JsonNode.Parse(payloadJson) is JsonObject o && o["legacy"] is JsonObject legacy && legacy["recordType"] is JsonValue v
-            && v.TryGetValue<string>(out var named) ? named : null; }
+        try { return JsonNode.Parse(payloadJson) is JsonObject o && o["legacy"] is JsonObject legacy && Str(legacy["recordType"]); }
         catch (System.Text.Json.JsonException) { return null; }
     }
 }

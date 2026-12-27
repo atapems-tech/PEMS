@@ -1,4 +1,4 @@
-"""SCRUM-1446: the short grants (the same cases as PEMS.Tests/Definitions/GrantShapesTests.cs)."""
+"""The short grants (the same cases as PEMS.Tests/Definitions/GrantShapesTests.cs)."""
 import unittest
 
 import grant_shapes as gs

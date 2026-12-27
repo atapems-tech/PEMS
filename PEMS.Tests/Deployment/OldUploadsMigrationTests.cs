@@ -14,15 +14,16 @@ public sealed class OldUploadsMigrationTests
     private const string Before = "20261220084532_Scrum1250VdrReviewStep", LastDrop = "20261223180000_Scrum1350ConditionReadingStagedImport";
 
     [Fact]
-    public void The_batch_table_of_the_migration_is_the_one_the_record_engine_makes()
+    public void The_batch_table_of_the_migration_has_the_columns_the_start_moves_into_the_model()
     {
-        // the update makes the table under the old names, and the start after it moves it into the model: so the fields of the model, each under its old name
+        // the update makes the table under the old names, and the start after it moves it into the model
         var payload = ShippedDefinitions.Payload("model", "core.staged-import-batch");
         var legacy = ModelLegacy.Parse(payload["legacy"])!;
         var old = legacy.Columns.ToDictionary(c => c.Value, c => c.Key, StringComparer.Ordinal);
         var model = ModelRecords.Parse("core", "staged-import-batch", payload);
-        var made = RecordSql.CreateTable(model with { Key = legacy.RecordType, Fields = [.. model.Fields.Select(f => f with { Name = old.GetValueOrDefault(f.Name, f.Name) })] });
-        foreach (Match column in Regex.Matches(Scrum1386OldUploads.BatchTable, @"\[(\w+)\] (int|bit|datetime2|rowversion|nvarchar\(\w+\))")) Assert.Contains(column.Value, made);
+        string[] moved = ["[Id] int", "[RecordKey] nvarchar(100)", "[IsActive] bit", "[CreatedAtUtc] datetime2", "[CreatedBy] nvarchar(256)", "[UpdatedAtUtc] datetime2",
+            "[UpdatedBy] nvarchar(256)", "[RowVersion] rowversion", .. model.Fields.Select(f => $"[{old.GetValueOrDefault(f.Name, f.Name)}] {RecordSql.SqlTypeOf(f.Type, f.MaxLength, f.Multiline, f.Precision, f.Scale)}")];
+        foreach (Match column in Regex.Matches(Scrum1386OldUploads.BatchTable, @"\[(\w+)\] (int|bit|datetime2|rowversion|nvarchar\(\w+\))")) Assert.Contains(column.Value, moved);
     }
 
     /// <summary>Heavy: the old state, the update, and a second run.</summary>

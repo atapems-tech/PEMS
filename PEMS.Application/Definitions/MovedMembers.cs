@@ -10,11 +10,9 @@ public sealed record MovedMember(string Kind, string Key, SectionedDefinition? M
 /// the ones that could not be, with the reason.</summary>
 public sealed record MovedMembersResult(IReadOnlyList<string> Carried, IReadOnlyList<string> Left);
 
-/// <summary>
-/// a new version of the product may hold a definition in another container than before (a page of a screen moves into its model). What a customer changed in it
-/// moves along: it is put into the new container as if they had changed it there, so <see cref="DefinitionMembers.Upgrade"/> keeps it from then on. Pure: the
-/// definition store calls it after it shipped the package.
-/// </summary>
+/// <summary>A new version of the product may hold a definition in another container than before (a page of a screen moves into its model). What a customer
+/// changed in it moves along: it is put into the new container as if they had changed it there, so <see cref="DefinitionMembers.Upgrade"/> keeps it from then
+/// on.</summary>
 public static class MovedMembers
 {
     /// <summary>The definitions of a row that <paramref name="product"/>, the containers of the package, holds elsewhere and that the customer changed since
@@ -37,10 +35,7 @@ public static class MovedMembers
         => product.Find(definition.Kind, definition.Key, definition.AppKey ?? row.AppKey) is { } now
             && (now.ContainerKind, now.ContainerKey, now.ContainerAppKey) != (row.Kind, row.Key, row.AppKey) ? now : null;
 
-    /// <summary>
-    /// Puts the customer's <paramref name="mine"/> in place of the product's in <paramref name="container"/>, with its title. Answers why it cannot be, or
-    /// null: a change made in the new container itself stays.
-    /// </summary>
+    /// <summary>Puts the customer's <paramref name="mine"/> in place of the product's in <paramref name="container"/>, with its title.</summary>
     public static string? Put(string kind, string key, JsonObject container, JsonObject shipped, SectionedDefinition mine)
     {
         if (DefinitionSections.Locate(kind, key, container, mine.Kind, mine.Key) is not { } there

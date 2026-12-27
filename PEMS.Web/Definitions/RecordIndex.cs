@@ -6,16 +6,8 @@ using PEMS.Application.Interfaces;
 
 namespace PEMS.Web.Definitions;
 
-// the model section "index": a record is kept in the knowledge base (the semantic search) when it is written.
-//   "index": { "target": "knowledge-base", "type": "Letter", "text": ["letter-number", "subject", "body"], "plain": ["body"] }
-// "when": "not isEmpty(row['received-at'])" keeps an entry only for a record it holds for (an expression over row): a table that holds more than one kind of
-// rows, some of them confidential.
-// "parents" names the records the row belongs to; the entry is found when they are (RecordFindable).
-// After the record is written (a create, an update, in any pipeline: a form action, a flow effect, an import) the texts of the listed fields, in that order and
-// joined by one space, are given to the knowledge base as the entry (type, id) of the record; a text that is empty or only white space is left out and a record
-// with no text keeps its old entry. "plain" names the fields whose HTML is reduced to its text first (a rich-text body): every tag becomes one space. Best
-// effort, as the search is not the record: a knowledge base that is not set up, an embedding service that is down or any failure of the entry never refuses or
-// undoes the write of the record. The write only queues the entry (RecordIndexQueue): a background service makes it in its own scope, after the commit.
+// The model section "index": a record is kept in the knowledge base (the semantic search) when it is written. Best effort, as the search is not the record: a
+// knowledge base that is not set up, an embedding service that is down or any failure of the entry never refuses or undoes the write of the record.
 
 /// <summary>The index input of a model: the entry type, the fields whose texts make the entry and which of them hold HTML.</summary>
 public sealed record RecordIndexSpec(string Type, IReadOnlyList<string> Text, IReadOnlySet<string> Plain, string? When = null)
@@ -40,7 +32,6 @@ public static class RecordIndex
             Str(o["when"])) { Parents = ParentsOf(o["parents"], fields) };
     }
 
-    /// <summary>The parents of the input; one that names no model hides its rows.</summary>
     private static List<RecordIndexParent> ParentsOf(JsonNode? node, IReadOnlyList<RecordField> fields)
         => (node as JsonArray ?? []).OfType<JsonObject>().Select(p => (Entry: p, Field: Str(p["field"]) ?? ""))
             .Select(p => new RecordIndexParent(p.Field, Str(p.Entry["model"]) ?? fields.FirstOrDefault(f => f.Name == p.Field)?.Target
@@ -96,7 +87,6 @@ public static class RecordIndex
             return spec.Plain.Contains(n) && !string.IsNullOrWhiteSpace(value) ? Tag.Replace(value, " ") : value;
         }).Where(s => !string.IsNullOrWhiteSpace(s)));
 
-    /// <summary>Whether the record has an entry; a condition that cannot be worked out keeps it out.</summary>
     private static bool Kept(RecordIndexSpec spec, IReadOnlyDictionary<string, object?> row)
     {
         if (spec.When is not { } when) return true;
@@ -106,10 +96,8 @@ public static class RecordIndex
         catch (ExpressionException) { return false; }
     }
 
-    /// <summary>
-    /// The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is written, so
-    /// the write pipeline never waits on the embedding service.
-    /// </summary>
+    /// <summary>The entry of the written row, null for a type without the input, a record without an id or a text. Pure: nothing is awaited and nothing is
+    /// written, so the write pipeline never waits on the embedding service.</summary>
     public static RecordIndexEntry? Plan(RecordType type, IReadOnlyDictionary<string, object?> row)
     {
         if (type.Index is not { } spec || RecordLookups.Id(row.GetValueOrDefault("id")) is not { } id || !Kept(spec, row)) return null;
@@ -117,11 +105,9 @@ public static class RecordIndex
         return content.Length > 0 ? new RecordIndexEntry(spec.Type, id, content) : null;
     }
 
-    /// <summary>
-    /// The <c>index</c> step: hands the entry of the written row to the <see cref="RecordIndexQueue"/>, which a background service drains in its own scope and
-    /// context. In an open transaction the entry is held (<see cref="RecordIndexPending"/>) and goes to the queue only when <see cref="RecordTransaction"/>
-    /// commits it, so a rolled-back write leaves no entry. Never waits, never refuses.
-    /// </summary>
+    /// <summary>The <c>index</c> step: hands the entry of the written row to the <see cref="RecordIndexQueue"/>, which a background service drains in its own
+    /// scope and context. In an open transaction the entry is held (<see cref="RecordIndexPending"/>) and goes to the queue only when
+    /// <see cref="RecordTransaction"/> commits it, so a rolled-back write leaves no entry.</summary>
     public static void Apply(IServiceProvider services, PEMS.Persistence.Context.PEMSDbContext db, RecordType type, IReadOnlyDictionary<string, object?> row)
     {
         if (Plan(type, row) is not { } entry || services.GetService<RecordIndexQueue>() is not { } queue) return;
@@ -133,10 +119,8 @@ public static class RecordIndex
 /// <summary>One knowledge-base entry to make: the type and id of the record and the text of its entry.</summary>
 public sealed record RecordIndexEntry(string Type, int Id, string Content);
 
-/// <summary>
-/// The hand-over from the write pipeline to the background indexer: a bounded queue shared by the whole host. When it is full the oldest waiting entry is
-/// dropped (a bulk import never slows or blocks the write; the entry of a record is made again by its next write).
-/// </summary>
+/// <summary>The hand-over from the write pipeline to the background indexer: a bounded queue shared by the whole host. When it is full the oldest waiting entry
+/// is dropped (a bulk import never slows or blocks the write; the entry of a record is made again by its next write).</summary>
 public sealed class RecordIndexQueue
 {
     private readonly System.Threading.Channels.Channel<RecordIndexEntry> _channel =

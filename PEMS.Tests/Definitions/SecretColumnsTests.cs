@@ -268,12 +268,4 @@ public sealed class SecretColumnsTests
         Assert.True(AdoptedSecrets.Has(byEntity, Database, "EncryptedPassword"));
         Assert.False(AdoptedSecrets.Has(null, Database, "PasswordHash"));
     }
-
-    [Fact]
-    public void The_history_a_flow_takes_over_has_no_secret_column()
-    {
-        var (sql, problem) = EntityFlowCutover.HistorySelect(Database, new EntityHistoryMap("PasswordHistory", "UserId", null, "PasswordHash", null, "ReplacedAtUtc", null));
-        Assert.Null(sql);
-        Assert.Contains("PasswordHash", problem, StringComparison.Ordinal);
-    }
 }

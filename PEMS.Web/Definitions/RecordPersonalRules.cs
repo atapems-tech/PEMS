@@ -6,19 +6,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// rules that people keep for themselves, applied to a record that reaches them (a flow effect; it names no module or model):
-//   { "kind": "personal-rules", "model": "example.rule", "where": { "active": true },
-//     "rules": { "owner": "owner",                                  the rule's field that holds the user id of its owner
-//                "to": [ { "members": { ... } } ],                  whose rules run: the targets of a notify effect (RecordNotify)
-//                "order": "sort-order",                             the order of one owner's rules (default: the id)
-//                "when": "row.project == null or row.project == record.project",      over row (the rule), record, user and lookups; none = every rule
-//                "lookups": { "tag": "apply-tag" },                 rows the rule's lookups point to: lookups.tag.*
-//                "set": { "match-count": "row['match-count'] + 1" },                  written on the rule that matched
-//                "then": [ effects ] } } create-record, update-records and notify, run as the owner; their "when" and values read row = the rule;
-//                                                                   "subordinate": "refer-to" keeps an effect to an employee below the owner in the
-//                                                                   organization chart
-// An owner's rules run only on a record the owner may read, with no more than what every user may see. The rules are a help, never a gate: a failure is logged,
-// what they wrote is undone (a savepoint), and the step goes on.
+// Rules that people keep for themselves, applied to a record that reaches them (a flow effect; it names no module or model). The rules are a help, never a
+// gate: a failure is logged, what they wrote is undone (a savepoint), and the step goes on.
 
 public static class RecordPersonalRules
 {
@@ -34,7 +23,7 @@ public static class RecordPersonalRules
             errors.Required(at + "/model", "A personal-rules effect names the model of the rules as module.model (slugs).");
         if (effect["where"] is { } where && where is not JsonObject) errors.WrongType(at + "/where", "where is an object: a field of the rules to a value.");
         if (effect["rules"] is not JsonObject rules) { errors.Required(at + "/rules", "rules is { owner, to, order, when, lookups, set, then }."); return; }
-        KindChecks.UnknownProperties(rules, at + "/rules", Properties, errors);
+        errors.ExpectOnly(rules, Properties, at + "/rules");
         if (!Slug.IsValid(Str(rules["owner"]))) errors.Required(at + "/rules/owner", "owner is the field of a rule that holds the user id of its owner.");
         if (rules["order"] is { } order && !Slug.IsValid(Str(order))) errors.InvalidName(at + "/rules/order", "order is a field of a rule.");
         if (rules["to"] is null) errors.Required(at + "/rules/to", "to names whose rules run (the targets of a notify effect).");
@@ -76,7 +65,6 @@ public static class RecordPersonalRules
         { ["row"] = RecordPosting.Shown(rule), ["record"] = RecordPosting.Shown(record), ["user"] = owner.Root(), ["lookups"] = lookups }, now));
     }
 
-    /// <summary>Runs the rules of everybody the record reaches. <paramref name="effect"/> runs one flow effect for a rule, as its owner.</summary>
     internal static Task RunAsync(IServiceProvider services, PEMSDbContext db, RecordType type, int id, IReadOnlyDictionary<string, object?> record,
         JsonObject spec, ActionInvocation invocation,
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
@@ -107,7 +95,7 @@ public static class RecordPersonalRules
         Func<JsonObject, IReadOnlyDictionary<string, object?>, ActionInvocation, Task<ActionOutcome?>> effect, CancellationToken ct)
     {
         var registry = services.GetRequiredService<RecordTypeRegistry>();
-        if (spec["rules"] is not JsonObject rules || await registry.GetAsync(Str(spec["model"]), ct) is not { IsModel: true } ruleType
+        if (spec["rules"] is not JsonObject rules || await registry.GetAsync(Str(spec["model"]), ct) is not { } ruleType
             || ruleType.Field(Str(rules["owner"])) is not { } owner) return;
         var people = await RecordNotify.FindAsync(services, db, type, id, record, (rules["to"] as JsonArray ?? []).OfType<JsonObject>(), ct);
         var bound = await RecordRowAccess.BindAsync(services, type, [], ct);
@@ -118,7 +106,7 @@ public static class RecordPersonalRules
             var mine = new RecordFilter(ruleType, parameters);
             mine.Fixed(spec["where"] as JsonObject, name);
             mine.Add($"{RecordSql.Column(ruleType, owner.Name)} = {mine.Param(personId)}");
-            var ruleId = RecordSql.Sys(ruleType, "id");
+            var ruleId = RecordSql.Column(ruleType, "id");
             var order = Str(rules["order"]) is { } by && ruleType.Field(by) is not null ? RecordSql.Column(ruleType, by) + ", " + ruleId : ruleId;
             var ids = (await RecordDb.RowsAsync(db, $"SELECT TOP ({MaxRules}) {ruleId} FROM {RecordSql.Quoted(ruleType.Key)}{mine.Sql} ORDER BY {order};",
                 parameters, ["id"], ct)).Select(r => RecordLookups.Id(r["id"])).OfType<int>().ToList();
@@ -128,7 +116,7 @@ public static class RecordPersonalRules
             var seenBy = new List<object?>();
             var seen = new RecordFilter(bound, seenBy);
             RecordRowAccess.Apply(seen, bound, [], name);
-            seen.Add($"{RecordSql.Sys(type, "id")} = {seen.Param(id)}");
+            seen.Add($"{RecordSql.Column(type, "id")} = {seen.Param(id)}");
             if (await RecordDb.CountAsync(db, $"SELECT COUNT(*) FROM {RecordSql.Quoted(type.Key)}{seen.Sql};", seenBy, ct) == 0) continue;
 
             var person = await FlowUser.WithNameAsync(db, await FlowUser.OfAsync(db, name, [], ct), ct);
@@ -143,7 +131,6 @@ public static class RecordPersonalRules
         }
     }
 
-    /// <summary>One rule of one person: when it holds, its effects run as its owner and its own values are written.</summary>
     private static async Task OneAsync(IServiceProvider services, PEMSDbContext db, RecordTypeRegistry registry, RecordType type, RecordType ruleType, int one,
         IReadOnlyDictionary<string, object?> record, JsonObject rules,
         FlowUser person, string name, Func<Task<IReadOnlySet<int>>> below,

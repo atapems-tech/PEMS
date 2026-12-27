@@ -5,15 +5,8 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-/// <summary>
-/// the <c>user</c> root every flow expression reads, built in one place: <c>user.name</c>, <c>user.roles</c>, and <c>user.employee</c> (the user's employee id,
-/// null for none) and <c>user.discipline</c> (that employee's discipline id, null for none), read as the operation context reads them (Users.EmployeeId, then
-/// Employees.DisciplineId). The two ids are read only when an expression names them (<see cref="Needs(string)"/>), so a flow that does not use them reads
-/// nothing more. Conditions, the inbox, the owner list of a responsible status, the values of an effect and the deny rules of the record and workflow handlers
-/// take their user from here.
-/// also <c>user.domain</c> (the organization domain of that employee: of the own department or the nearest parent that has one, null for none) and, in the
-/// rules of a flow step, <c>user.steps</c> (the steps of this record's flow the employee has taken), each read only when an expression names it.
-/// </summary>
+/// <summary>The <c>user</c> root every flow expression reads, built in one place. The two ids are read only when an expression names them
+/// (<see cref="Needs(string)"/>), so a flow that does not use them reads nothing more.</summary>
 public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
 {
     /// <summary>The user's employee id; null when the user has none or it was not read (no expression names it).</summary>
@@ -36,7 +29,6 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
     public int? Id { get; init; }
     public string? FullName { get; init; }
 
-    /// <summary>The <c>user</c> root of an expression context.</summary>
     public Dictionary<string, object?> Root() => new(StringComparer.Ordinal)
     {
         ["name"] = Name, ["roles"] = Roles.ToList(), ["employee"] = Employee, ["discipline"] = Discipline, ["domain"] = Domain, ["id"] = Id,
@@ -49,7 +41,6 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         => expression is not null && (expression.Contains("user.id", StringComparison.Ordinal)
             || expression.Contains("user.fullName", StringComparison.Ordinal));
 
-    /// <summary>The user with the id and the full name read.</summary>
     public static async Task<FlowUser> WithNameAsync(PEMSDbContext db, FlowUser user, CancellationToken ct)
     {
         var found = string.IsNullOrEmpty(user.Name) ? null
@@ -66,13 +57,10 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         => expression is not null && (expression.Contains("employee", StringComparison.Ordinal) || expression.Contains("discipline", StringComparison.Ordinal)
             || NeedsDomain(expression) || NeedsSteps(expression));
 
-    /// <summary>Whether an expression reads <c>user.domain</c>.</summary>
     public static bool NeedsDomain(string? expression) => expression?.Contains("user.domain", StringComparison.Ordinal) == true;
 
-    /// <summary>Whether an expression reads <c>user.steps</c>.</summary>
     public static bool NeedsSteps(string? expression) => expression?.Contains("user.steps", StringComparison.Ordinal) == true;
 
-    /// <summary>The expressions of a list of rules (<c>[{ when, message }]</c>).</summary>
     public static IEnumerable<string?> Whens(JsonNode? rules) => Objects(rules).Select(r => Str(r["when"]));
 
     /// <summary>Whether a list of rules (<c>[{ when, message }]</c>, the deny shape) reads them.</summary>
@@ -119,7 +107,6 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
         WHERE [module] = @p0 AND [model] = @p1 AND [employee] = @p2 AND (@p3 IS NULL OR [record] = @p3) AND [transition] IS NOT NULL;
         """;
 
-    /// <summary>Reads <see cref="StepsSelect"/>: record to the slugs of the steps.</summary>
     public static async Task<IReadOnlyDictionary<int, IReadOnlyCollection<string>>> StepsAsync(PEMSDbContext db, RecordType type, int employee, int? id,
         CancellationToken ct)
     {
@@ -129,11 +116,7 @@ public sealed record FlowUser(string? Name, IReadOnlyCollection<string> Roles)
             .ToDictionary(g => g.Key, g => (IReadOnlyCollection<string>)g.Select(r => r["transition"]).OfType<string>().ToList());
     }
 
-    /// <summary>
-    /// the user the <paramref name="deny"/> rules of a record action read: with the employee and discipline when a rule names them, and with the answer of
-    /// every permission a rule asks by <c>hasPermission('X.Y')</c> (through <see cref="IDefinitionAccess"/>, as a gate asks it). A list without rules reads
-    /// nothing.
-    /// </summary>
+    /// <summary>The user the <paramref name="deny"/> rules of a record action read.</summary>
     public static async Task<FlowUser> ForDenyAsync(IServiceProvider services, PEMSDbContext db, JsonNode? deny, string? name,
         IReadOnlyCollection<string> roles, CancellationToken ct)
     {

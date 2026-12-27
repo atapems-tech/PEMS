@@ -153,6 +153,32 @@ public sealed class RouteTableTests
         Assert.Null(await table.MatchAsync("/Nothing", null));
     }
 
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("", true)]
+    [InlineData("2027-03-01", true)]    // the last day still answers
+    [InlineData("2027-02-28", false)]
+    public async Task Old_addresses_answer_to_the_last_day_of_the_setting(string? until, bool answers)
+    {
+        var store = new Store(("page", "work-orders", "{}"), ("page", "maps", """{ "route": "Old" }"""), ("route", "legacy-redirects", """{ "routes": [ { "pattern": "Old", "target": "/p/new" } ] }"""),
+            ("route", "short", """{ "pattern": "w/{id}", "target": "/p/work-orders?id={id}" }"""));
+        var settings = new Microsoft.Extensions.Configuration.ConfigurationManager { [RouteTable.OldAddressesUntil] = until };
+        var table = new RouteTable(store, settings, new Clock(new DateTimeOffset(2027, 3, 1, 12, 0, 0, TimeSpan.Zero)));
+        Assert.Equal(answers ? "/p/new" : "/p/maps", (await table.MatchAsync("/Old", null))!.Location);   // the public address of a page goes on
+        Assert.Equal(answers ? "/p/work-orders" : null, (await table.MatchAsync("/WorkOrder", null))?.Location);
+        Assert.Equal("/p/work-orders?id=7", (await table.MatchAsync("/w/7", null))!.Location);
+    }
+
+    private sealed class Clock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+    }
+
+    [Fact]
+    public void A_last_day_that_is_no_date_is_refused()
+        => Assert.Throws<InvalidOperationException>(() => RouteTable.LastDay(new Microsoft.Extensions.Configuration.ConfigurationManager { [RouteTable.OldAddressesUntil] = "soon" }));
+
     [Fact]
     public async Task Values_are_escaped_so_a_crafted_segment_cannot_change_the_target()
     {
