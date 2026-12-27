@@ -11,6 +11,7 @@ public static partial class EngineRegistrations
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, FixedModelCheck>();
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, OwnColumnCheck>();
         services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, BorrowedPartsCheck>();
+        services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck, ModulePieceCheck>();
         services.AddScoped<PEMS.Application.Interfaces.IFieldTypeChanges, FieldTypeChanges>();
         foreach (var kind in FixedPartCheck.Kinds)
             services.AddScoped<PEMS.Application.Definitions.IDefinitionKeyedCheck>(sp => new FixedPartCheck(kind,

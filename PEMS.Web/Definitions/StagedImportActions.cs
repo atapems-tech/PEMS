@@ -95,32 +95,34 @@ public abstract class StagedImportAction(IServiceScopeFactory scopes, string key
     protected static async Task<(Batch? Batch, TranslatableText? Refusal)> BatchAsync(IServiceProvider services, JsonObject own, RecordType target,
         JsonObject? profile, int batchId, CancellationToken ct)
     {
+        var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.BatchRecordType, ct);
+        string[] read = ["target-record-type", "status", "committed-rows", "profile-key"];
         var rows = await RecordDb.RowsAsync(services.GetRequiredService<PEMSDbContext>(),
-            $"SELECT [TargetRecordType], [Status], [CommittedRows], [ProfileKey] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WHERE [Id] = "
-                + "@p0;",
-            [batchId], ["targetRecordType", "status", "committedRows", "profileKey"], ct);
+            $"SELECT {batches.Columns(read)} FROM {batches.Name} WHERE {batches["id"]} = @p0;", [batchId], read, ct);
         if (rows.FirstOrDefault() is not { } row) return (null, Msg("Import batch was not found.", "دسته‌ی ایمپورت یافت نشد."));
-        if (row["targetRecordType"] as string != target.KeptKey)
+        if (row["target-record-type"] as string != target.KeptKey)
             return (null, Msg("This batch belongs to a different register.", "این دسته متعلق به فهرست دیگری است."));
-        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, row["profileKey"] as string, target.KeptKey);
+        var (parameters, different) = StagedImportProfile.ForBatch(own, profile, row["profile-key"] as string, target.KeptKey);
         return different is not null ? (null, different)
-            : (new Batch(batchId, target, parameters!, row["status"] as string, Convert.ToInt32(row["committedRows"] ?? 0, CultureInfo.InvariantCulture)),
+            : (new Batch(batchId, target, parameters!, row["status"] as string, Convert.ToInt32(row["committed-rows"] ?? 0, CultureInfo.InvariantCulture)),
             null);
     }
 
     /// <summary>Whether the batch has rows that are neither committed nor rejected.</summary>
-    internal static async Task<bool> PendingAsync(PEMSDbContext db, int batchId, CancellationToken ct)
+    internal static async Task<bool> PendingAsync(PEMSDbContext db, StagedImportTable staged, int batchId, CancellationToken ct)
         => Convert.ToInt32(await RecordDb.ScalarAsync(db,
-            $"SELECT COUNT(*) FROM {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} WHERE [BatchId] = @p0 AND [CommittedRecordId] IS NULL AND "
-                + "([Decision] IS NULL OR [Decision] <> 'Rejected');",
+            $"SELECT COUNT(*) FROM {staged.Name} WHERE {staged["batch"]} = @p0 AND {staged["committed-record-id"]} IS NULL AND "
+                + $"({staged["decision"]} IS NULL OR {staged["decision"]} <> 'Rejected');",
             [batchId], ct) ?? 0, CultureInfo.InvariantCulture) > 0;
 
     /// <summary>Closes a batch with its audit row.</summary>
     protected static async Task CloseAsync(IServiceProvider services, int batchId, string status, string? userName, CancellationToken ct)
-        => await RecordAudit.UpdateAsync(services.GetRequiredService<PEMSDbContext>(),
-            (await services.GetRequiredService<RecordTypeRegistry>().GetAsync(StagedImportStageAction.BatchRecordType, ct))!,
-            "[Status] = @p2, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0", "[Id] = @p1", [userName, batchId, status],
-                new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status }, userName, ct);
+    {
+        var batches = await StagedImportTable.OfAsync(services.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.BatchRecordType, ct);
+        await RecordAudit.UpdateAsync(services.GetRequiredService<PEMSDbContext>(), batches.Type,
+            $"{batches["status"]} = @p2, {batches.Stamp("@p0")}", $"{batches["id"]} = @p1", [userName, batchId, status],
+            new Dictionary<string, object?>(StringComparer.Ordinal) { ["status"] = status }, userName, ct);
+    }
 
     protected static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
 
@@ -246,15 +248,16 @@ public sealed class StagedImportRejectAction(IServiceScopeFactory scopes) : Stag
                 "Rows of a committed or discarded batch cannot be rejected.", "ردیف‌های دسته‌ی ثبت‌نهایی‌شده یا لغوشده قابل رد نیستند."));
 
         var db = scope.ServiceProvider.GetRequiredService<PEMSDbContext>();
+        var staged = await StagedImportTable.OfAsync(scope.ServiceProvider.GetRequiredService<RecordTypeRegistry>(), StagedImportStageAction.RowRecordType, ct);
         var byId = selection.Ids.Count > 0;
         var parameters = new List<object?> { invocation.UserName, batchId };
         parameters.AddRange(byId ? selection.Ids.Cast<object?>() : [selection.Status]);
-        var which = byId ? $"[Id] IN ({string.Join(", ", Enumerable.Range(2, selection.Ids.Count).Select(i => "@p" + Text(i)))})" : "[RowStatus] = @p2";
+        var which = byId ? $"{staged["id"]} IN ({string.Join(", ", Enumerable.Range(2, selection.Ids.Count).Select(i => "@p" + Text(i)))})" : $"{staged["row-status"]} = @p2";
         var count = await RecordDb.ExecuteAsync(db,
-            $"UPDATE {RecordSql.Quoted(StagedImportStageAction.RowRecordType)} SET [Decision] = 'Rejected', [RowAction] = 'Reject', [ReviewedBy] = @p0, "
-                + "[ReviewedAt] = SYSUTCDATETIME(), [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0 "
-            + $"WHERE [BatchId] = @p1 AND [CommittedRecordId] IS NULL AND {which};", parameters, ct);
-        if (batch.Is(StagedImportCommit.InReview) && !await PendingAsync(db, batchId, ct))
+            $"UPDATE {staged.Name} SET {staged["decision"]} = 'Rejected', {staged["row-action"]} = 'Reject', {staged["reviewed-by"]} = @p0, "
+                + $"{staged["reviewed-at"]} = SYSUTCDATETIME(), {staged.Stamp("@p0")} "
+                + $"WHERE {staged["batch"]} = @p1 AND {staged["committed-record-id"]} IS NULL AND {which};", parameters, ct);
+        if (batch.Is(StagedImportCommit.InReview) && !await PendingAsync(db, staged, batchId, ct))
             await CloseAsync(scope.ServiceProvider, batchId, "Committed", invocation.UserName, ct);
         return Done(Msg($"{count} rows rejected.", $"{count} ردیف رد شد."), p, new() { ["id"] = Text(batchId), ["rejected"] = Text(count) });
     }

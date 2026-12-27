@@ -42,18 +42,18 @@ public static class StagedImportCommit
         public static StagedRow FromStaged(IReadOnlyDictionary<string, object?> r)
         {
             static int? Int(object? v) => v is null ? null : Convert.ToInt32(v, CultureInfo.InvariantCulture);
-            var resolved = r.GetValueOrDefault("resolvedJson") is string json && JsonNode.Parse(json) is JsonObject o ? o : null;
+            var resolved = r.GetValueOrDefault("resolved-json") is string json && JsonNode.Parse(json) is JsonObject o ? o : null;
             var classification = r.GetValueOrDefault("classification") as string;
             // planned as a new row; the commit uses the record of its key when there is one
             var outcome = On(resolved?[StagedImportUse.Mode]) ? StagedImportClassifier.Outcomes.New
                 : Str(resolved?["outcome"])
                 ?? (string.Equals(classification, "Valid", StringComparison.Ordinal) ? StagedImportClassifier.Outcomes.New : classification
                     ?? StagedImportClassifier.Outcomes.Invalid);
-            return new StagedRow(Int(r.GetValueOrDefault("id")) ?? 0, Int(r.GetValueOrDefault("rowNumber"))
+            return new StagedRow(Int(r.GetValueOrDefault("id")) ?? 0, Int(r.GetValueOrDefault("row-number"))
                 ?? 0, r.GetValueOrDefault("decision") as string, r.GetValueOrDefault("level") as string, outcome,
-                r.GetValueOrDefault("replaceExisting") is true, Int(r.GetValueOrDefault("targetRecordId")), r.GetValueOrDefault("groupKey") as string,
+                r.GetValueOrDefault("replace-existing") is true, Int(r.GetValueOrDefault("target-record-id")), r.GetValueOrDefault("group-key") as string,
                     Str(resolved?["parentKey"]),
-                On(resolved?["splitParent"]), Str(resolved?["splitKey"]), r.GetValueOrDefault("rowStatus") as string ?? classification);
+                On(resolved?["splitParent"]), Str(resolved?["splitKey"]), r.GetValueOrDefault("row-status") as string ?? classification);
         }
 
         /// <summary>The lookup texts the commit creates a row for (<c>creates</c> of the staged row's <c>resolvedJson</c>, field to text), or null when there
@@ -225,7 +225,7 @@ public static class StagedImportCommit
     /// <summary>A refusal of one staged row, with its row number.</summary>
     public static TranslatableText RowReason(IReadOnlyDictionary<string, object?> stagedRow, TranslatableText reason)
     {
-        var n = Convert.ToString(stagedRow.GetValueOrDefault("sourceRowNumber") ?? stagedRow.GetValueOrDefault("rowNumber"), CultureInfo.InvariantCulture);
+        var n = Convert.ToString(stagedRow.GetValueOrDefault("source-row-number") ?? stagedRow.GetValueOrDefault("row-number"), CultureInfo.InvariantCulture);
         return Msg($"Row {n}: " + reason.Resolve(CultureInfo.GetCultureInfo("en")), $"ردیف {n}: " + reason.Resolve(CultureInfo.GetCultureInfo("fa")));
     }
 

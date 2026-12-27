@@ -22,6 +22,7 @@ import convert as cv
 import model_sections as ms
 import readable as rd
 import shorten
+import part_shapes
 import shared_pieces
 import step_shapes
 
@@ -156,7 +157,7 @@ def lean(served: dict) -> dict:
 
 def meaning(doc: dict) -> str:
     """What a container gives, read lean."""
-    whole = rd.lengthened(step_shapes.whole(shared_pieces.whole(doc)))
+    whole = rd.lengthened(step_shapes.whole(part_shapes.whole(shared_pieces.whole(doc))))
     tables = {("component", d["key"]): d for d in cv.unpack(whole) if d["kind"] == "component"}   # the lists other containers show
     return ms.norm([sorted((list(at), d) for at, d in lean(served).items()) for served in (rd.given({"x": whole}), ar.served({"x": whole}), tables)])
 

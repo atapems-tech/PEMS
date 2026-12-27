@@ -182,10 +182,10 @@ public static class DefinitionMembers
     /// publish, ship) and the definition editor ask it.
     /// </summary>
     public static IReadOnlyList<DefinitionFieldError>? ContainerErrors(string kind, string payloadJson, IReadOnlyDictionary<string, IDefinitionKind> kinds,
-        DefinitionLimits limits)
+        DefinitionLimits limits, ModulePieces? modules = null)
     {
         if (Sectioned(kind, payloadJson) is not { } payload) return null;
-        var container = DefinitionSections.Expand(kind, "", payload);
+        var container = DefinitionSections.Expand(kind, "", payload, modules);
         var errors = container.Problems.ToList();
         foreach (var held in container.Definitions)
         {
@@ -212,6 +212,8 @@ public static class DefinitionMembers
                 foreach (var check in checks.Where(c => c.Kind == held.Kind))
                     found.AddRange((await check.CheckAsync(held.AppKey ?? appKey, held.Key, held.PayloadJson, ct))
                         .Select(e => e with { Pointer = held.At(e.Pointer) }));
+            if (kind == DefinitionSections.Module)   // the pieces it shares with other containers
+                foreach (var check in checks.Where(c => c.Kind == SharedPieces.Section)) found.AddRange(await check.CheckAsync(appKey, key, payloadJson, ct));
             return found;
         }
         foreach (var check in checks.Where(c => c.Kind == kind))

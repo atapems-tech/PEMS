@@ -17,9 +17,8 @@ namespace PEMS.Web.Definitions;
 internal sealed partial class StagedImportCommitRun(IServiceProvider services, RecordType target, int batchId, JsonObject p, ActionInvocation invocation,
     CancellationToken ct)
 {
-    private static readonly string[] StagedNames = ["id", "rowNumber", "identityKey", "payloadJson", "decision", "classification", "level", "rowStatus",
-        "resolvedJson", "replaceExisting", "targetRecordId", "groupKey", "sourceRowNumber"];
-    private static string Rows => RecordSql.Quoted(StagedImportStageAction.RowRecordType);
+    private static readonly string[] StagedNames = ["id", "row-number", "identity-key", "payload-json", "decision", "classification", "level",
+        "row-status", "resolved-json", "replace-existing", "target-record-id", "group-key", "source-row-number"];
 
     private readonly PEMSDbContext _db = services.GetRequiredService<PEMSDbContext>();
     private readonly RecordTypeRegistry _registry = services.GetRequiredService<RecordTypeRegistry>();
@@ -36,6 +35,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     private readonly StagedImportCommit.Unit _total = new(null);
     private readonly Dictionary<string, int> _usedIds = new(StringComparer.Ordinal);   // the record of each key, the ones this commit makes too
 
+    private StagedImportTable _staged = null!, _batches = null!;   // read before anything else
     private Dictionary<int, Row> _rows = [];
     private HashSet<string> _keys = [];   // the identity keys the target holds now
     private IReadOnlyDictionary<string, RecordType> _groupTypes = new Dictionary<string, RecordType>();
@@ -49,8 +49,8 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     private sealed record Row(int Id, string Key, int Line, JsonObject? Payload, string? Resolved, IReadOnlyDictionary<string, object?> Stored)
     {
         public static Row Of(IReadOnlyDictionary<string, object?> r, RecordType target)
-            => new(Number(r["id"]), r["identityKey"] as string ?? "", Number(r["sourceRowNumber"] ?? r["rowNumber"]),
-            r["payloadJson"] is string json && JsonNode.Parse(json) is JsonObject kept ? target.Renamed(kept) : null, r["resolvedJson"] as string, r);
+            => new(Number(r["id"]), r["identity-key"] as string ?? "", Number(r["source-row-number"] ?? r["row-number"]),
+            r["payload-json"] is string json && JsonNode.Parse(json) is JsonObject kept ? target.Renamed(kept) : null, r["resolved-json"] as string, r);
     }
 
     private static int Number(object? value) => Convert.ToInt32(value, CultureInfo.InvariantCulture);
@@ -63,46 +63,45 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     /// </summary>
     public async Task<StagedImportCommit.Result> RunAsync(StagedImportCommit.Selection? selection)
     {
+        _staged = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.RowRecordType, ct);
+        _batches = await StagedImportTable.OfAsync(_registry, StagedImportStageAction.BatchRecordType, ct);
         var owned = _db.Database.CurrentTransaction is null;
         var result = await RecordTransaction.RunAsync(_db, () => FollowAsync(selection), _ => _done, ct);
         if (owned && result.StepErrors.Count > 0)
         {
-            await StampErrorsAsync("ValidationErrors", "en", result.StepErrors);
-            if (await PersianErrorsAsync()) await StampErrorsAsync("ValidationErrorsFa", "fa", result.StepErrors);
+            await StampErrorsAsync("validation-errors", "en", result.StepErrors);
+            // a customer's own definition may not have the field yet
+            if (_staged.Has("validation-errors-fa")) await StampErrorsAsync("validation-errors-fa", "fa", result.StepErrors);
         }
         return result;
     }
 
-    /// <summary>Whether the staged rows keep the errors in Persian too (a customer's own definition may not have the field yet).</summary>
-    private async Task<bool> PersianErrorsAsync()
-        => (await _registry.GetAsync(StagedImportStageAction.RowRecordType, ct))?.Field("validationErrorsFa") is not null;
-
     /// <summary>Writes the last error of each row in one language on the row.</summary>
-    private Task StampErrorsAsync(string column, string language, IReadOnlyList<ImportStepError> errors)
+    private Task StampErrorsAsync(string field, string language, IReadOnlyList<ImportStepError> errors)
     {
         string Text(ImportStepError e)
             => (e.Field is null ? "" : (RecordFields.Of(target, e.Field)?.Named(language) ?? e.Field) + ": ") + (language == "fa" ? e.Fa : e.En);
-        return StampAsync($"[Level] = 'Error', [{column}] = w.[value]", errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
+        return StampAsync($"{_staged["level"]} = 'Error', {_staged[field]} = w.[value]", errors.GroupBy(e => e.StagedRowId, Text).ToDictionary(g => g.Key, g => g.Last()));
     }
 
     /// <summary>One statement for many staged rows of the batch: <c>w.[value]</c> is the value of each, by its id.</summary>
     private Task StampAsync<T>(string set, IReadOnlyDictionary<int, T> values)
         => RecordDb.ExecuteAsync(_db,
-            $"UPDATE r SET {set}, [UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p1 FROM {Rows} r JOIN OPENJSON(@p0) w ON r.[Id] = CAST(w.[key] AS int) "
-                + "WHERE r.[BatchId] = @p2;",
+            $"UPDATE r SET {set}, {_staged.Stamp("@p1")} FROM {_staged.Name} r JOIN OPENJSON(@p0) w ON r.{_staged["id"]} = CAST(w.[key] AS int) "
+                + $"WHERE r.{_staged["batch"]} = @p2;",
             [JsonSerializer.Serialize(values), _user, batchId], ct);
 
     private async Task<StagedImportCommit.Result> FollowAsync(StagedImportCommit.Selection? selection)
     {
         // the batch is held first: a second commit of it waits here and then reads that it is done
         if (await RecordDb.ScalarAsync(_db,
-            $"SELECT [Status] FROM {RecordSql.Quoted(StagedImportStageAction.BatchRecordType)} WITH (UPDLOCK) WHERE [Id] = @p0;", [batchId],
+            $"SELECT {_batches["status"]} FROM {_batches.Name} WITH (UPDLOCK) WHERE {_batches["id"]} = @p0;", [batchId],
             ct) is "Committed" or "Discarded")
             return StagedImportCommit.Result.Refused(Msg("This batch was closed by another request in the meantime; "
                 + "nothing was written.", "این دسته در همین فاصله با درخواست دیگری بسته شد؛ چیزی ثبت نشد."));
         var staged = await RecordDb.RowsAsync(_db,
-            $"SELECT {string.Join(", ", StagedNames.Select(n => "[" + n + "]"))} FROM {Rows} WHERE [BatchId] = @p0 AND [CommittedRecordId] IS NULL ORDER BY "
-                + "[RowNumber], [Id];",
+            $"SELECT {_staged.Columns(StagedNames)} FROM {_staged.Name} WHERE {_staged["batch"]} = @p0 AND {_staged["committed-record-id"]} IS NULL ORDER BY "
+                + $"{_staged["row-number"]}, {_staged["id"]};",
             [batchId], StagedNames, ct);
         var plan = StagedImportCommit.Plan(staged.Select(StagedImportCommit.StagedRow.FromStaged).ToList(), _options, selection);
         if (plan.Refusal is { } planRefusal) return StagedImportCommit.Result.Refused(planRefusal);
@@ -178,7 +177,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
         if (_unit.Failed) return null;
         var row = _rows[step.RowId!.Value];
         if ((step.Kind == StagedImportCommit.Steps.Create ? await CreateAsync(row, step.ParentRowId)
-            : await UpdateAsync(row, RecordLookups.Id(row.Stored["targetRecordId"]))) is not { } reason) return null;
+            : await UpdateAsync(row, RecordLookups.Id(row.Stored["target-record-id"]))) is not { } reason) return null;
         reason = StagedImportCommit.RowReason(row.Stored, reason);
         if (undoAll) return reason;
         if (_unit.Savepoint is not null) await UndoUnitAsync(reason);
@@ -229,7 +228,7 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     {
         if (_finished) return;
         _finished = true;
-        if (_total.Ids.Count > 0) await StampAsync("[CommittedRecordId] = CAST(w.[value] AS int)", _total.Ids);
+        if (_total.Ids.Count > 0) await StampAsync(_staged["committed-record-id"] + " = CAST(w.[value] AS int)", _total.Ids);
         if (_total.Written.Count > 0) await RecordRollups.RefreshAsync(services, _db, target, _total.Written, _user, ct);
     }
 
@@ -237,17 +236,16 @@ internal sealed partial class StagedImportCommitRun(IServiceProvider services, R
     /// (MRS).</summary>
     private async Task BatchAsync()
     {
-        var pending = _options.Partial && await StagedImportAction.PendingAsync(_db, batchId, ct);
-        var batchType = (await _registry.GetAsync(StagedImportStageAction.BatchRecordType, ct))!;   // the actions refuse without it
-        await RecordAudit.UpdateAsync(_db, batchType,
-            "[Status] = @p0, [CommittedRows] = ISNULL([CommittedRows], 0) + @p1, [CreatedRows] = ISNULL([CreatedRows], 0) + @p2, [UpdatedRows] = "
-                + "ISNULL([UpdatedRows], 0) + @p3, "
-            + "[SkippedRows] = ISNULL([SkippedRows], 0) + @p4, [CommittedBy] = @p5, [CommittedAt] = SYSUTCDATETIME(), [UpdatedAtUtc] = SYSUTCDATETIME(), "
-                + "[UpdatedBy] = @p5", "[Id] = @p6",
+        var pending = _options.Partial && await StagedImportAction.PendingAsync(_db, _staged, batchId, ct);
+        string Added(string count, string by) => $"{_batches[count]} = ISNULL({_batches[count]}, 0) + {by}";
+        string[] written = ["status", "committed-rows", "created-rows", "updated-rows", "skipped-rows", "committed-by", "committed-at"];
+        await RecordAudit.UpdateAsync(_db, _batches.Type,
+            $"{_batches["status"]} = @p0, {Added("committed-rows", "@p1")}, {Added("created-rows", "@p2")}, {Added("updated-rows", "@p3")}, "
+                + $"{Added("skipped-rows", "@p4")}, {_batches["committed-by"]} = @p5, {_batches["committed-at"]} = SYSUTCDATETIME(), {_batches.Stamp("@p5")}",
+            $"{_batches["id"]} = @p6",
             [pending ? StagedImportCommit.InReview
                 : "Committed", _total.Created + _total.Updated, _total.Created, _total.Updated, _total.Skipped + _total.Refused, _user, batchId],
-            new[] { "status", "committedRows", "createdRows", "updatedRows", "skippedRows", "committedBy", "committedAt" }.ToDictionary(n => n,
-                _ => (object?)RecordAudit.AsStored, StringComparer.Ordinal),
+            _batches.Named(written.Select(n => KeyValuePair.Create(n, (object?)RecordAudit.AsStored))),
             _user, ct);
     }
 

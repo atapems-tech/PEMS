@@ -63,6 +63,16 @@ public class PartShapesTests
     [InlineData("""{ "id": "a", "table": "/d/a", "inputs": "x" }""")]
     public void Any_other_part_stays_as_it_is(string written) => Same(written, PartShapes.Whole(O(written)));
 
+    [Theory]
+    [InlineData("""{ "screen": { "page": { "regions": { "main": [ PART ] } } } }""")]
+    [InlineData("""{ "components": { "c": { "payload": { "instances": [ PART ] } } } }""")]
+    public void The_parts_of_a_component_and_of_the_page_of_a_screen_are_written_the_same_way(string place)
+    {
+        var written = O(place.Replace("PART", """{ "id": "a", "table": "/d/a" }""", StringComparison.Ordinal));
+        var whole = """{ "id": "a", "component": "def:related-table", "inputs": { "id": "a", "url": "/d/a", "idField": "id", "density": "compact" } }""";
+        Same(place.Replace("PART", whole, StringComparison.Ordinal), PartShapes.WholeSections(written));
+    }
+
     [Fact]
     public void A_page_gives_the_whole_part_with_the_columns_of_the_model()
     {

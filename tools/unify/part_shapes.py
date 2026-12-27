@@ -86,6 +86,25 @@ def whole_regions(regions):
     return change_parts(filtered_parts.whole_regions(regions), whole_part)
 
 
+def whole(doc: dict) -> dict:
+    """The container with the parts of its components and of the page of its screen written out."""
+    return in_sections(doc, whole_part, whole_regions)
+
+
+def in_sections(doc: dict, part, regions) -> dict:
+    def made(holder):
+        if not isinstance(holder, dict):
+            return holder
+        change = {"regions": regions, "instances": lambda parts: [part(p) for p in parts] if isinstance(parts, list) else parts}
+        return {k: change[k](v) if k in change else v for k, v in holder.items()}
+    payload = dict(doc["payload"])
+    if isinstance(screen := payload.get("screen"), dict) and "page" in screen:
+        payload["screen"] = {**screen, "page": made(screen["page"])}
+    if isinstance(components := payload.get("components"), dict):
+        payload["components"] = {k: {**c, "payload": made(c["payload"])} if isinstance(c, dict) and "payload" in c else c for k, c in components.items()}
+    return {**doc, "payload": payload}
+
+
 def change_parts(regions, change):
     return {name: [change(p) for p in parts] if isinstance(parts, list) else parts for name, parts in regions.items()} if isinstance(regions, dict) else regions
 
@@ -93,6 +112,8 @@ def change_parts(regions, change):
 # ------------------------------------------------------------------------------------------------------------------------------ writing short
 def short_part(part):
     """The shortest way to write a part."""
+    if isinstance(part, dict) and ms.FILTERED in part:   # the filters it follows are read before the part is written out
+        return short_part({k: v for k, v in part.items() if k != ms.FILTERED}) | {ms.FILTERED: part[ms.FILTERED]}
     full = whole_part(part)
     kind = next((k for k in (*KINDS, FILTERS) if isinstance(full, dict) and component(k) == full.get("component")), None)
     new = short_as(full, kind) if kind and all(isinstance(full.get(h) or {}, dict) for h in HELD) else None
@@ -144,7 +165,7 @@ def short(doc: dict) -> dict:
         if isinstance(node, list):
             return [go(x) for x in node]
         return {k: change_parts(v, short_part) if k == "parts" else go(v) for k, v in node.items()} if isinstance(node, dict) else node
-    return {**doc, "payload": go(doc["payload"])}
+    return in_sections({**doc, "payload": go(doc["payload"])}, short_part, lambda regions: change_parts(regions, short_part))
 
 
 if __name__ == "__main__":

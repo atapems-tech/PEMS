@@ -23,6 +23,7 @@ import derived_words
 import grant_shapes
 import model_sections as ms
 import model_targets
+import part_shapes
 import shared_pieces
 import step_shapes
 # noqa: F401
@@ -247,9 +248,11 @@ def lengthened(doc: dict) -> dict:
 
 def load(ref: str | None = None) -> dict[str, dict]:
     """The containers on disk, or at a git revision, each member written out."""
-    docs = borrowed_parts.whole({path: shared_pieces.whole(doc) for path, doc in files(ref).items()})
+    found = files(ref)
+    modules = shared_pieces.of_modules(found.values())
+    docs = borrowed_parts.whole({path: shared_pieces.whole(doc, modules) for path, doc in found.items()})
     targets = model_targets.Targets(docs)
-    return {path: lengthened(model_targets.whole(derived_words.whole(grant_shapes.whole(step_shapes.whole(doc))), targets)) for path, doc in docs.items()}
+    return {path: lengthened(model_targets.whole(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(doc)))), targets)) for path, doc in docs.items()}
 
 
 def files(ref: str | None = None) -> dict[str, dict]:
@@ -365,8 +368,8 @@ def stays() -> None:
         for (section, key), reason in convert_model(doc, used)[1].items():
             by = sorted({u if isinstance(u, str) else f"{u[0][:-1]} {u[1]}" for u in used.get((section, key), set())})
             more = f" and {len(by) - 3} more" if len(by) > 3 else ""
-            users = ": " + ", ".join(by[:3]) + more if by else ""
-            rows.append(f"| {doc['key']} | {section} | `{key}` | {reason}{users} |")
+            named = ": " + ", ".join(by[:3]) + more if by else ""
+            rows.append(f"| {doc['key']} | {section} | `{key}` | {reason}{named} |")
             count[(section, reason)] += 1
     lines = ["# Old members the models still have (SCRUM-1328)", "",
         "Written by `python tools/unify/readable.py --stays`; do not edit. A source or action stays a member of its model when more than the pages "

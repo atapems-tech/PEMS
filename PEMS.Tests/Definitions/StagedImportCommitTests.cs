@@ -148,8 +148,8 @@ public sealed class StagedImportCommitTests
     [Fact]
     public void A_row_staged_before_v2_reads_as_today()
     {
-        var valid = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 7, ["rowNumber"] = 3, ["decision"] = "Include", ["classification"] = "Valid" });
-        var duplicate = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 8, ["rowNumber"] = 4, ["decision"] = "Include", ["classification"] = "DuplicateExisting" });
+        var valid = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 7, ["row-number"] = 3, ["decision"] = "Include", ["classification"] = "Valid" });
+        var duplicate = C.StagedRow.FromStaged(new Dictionary<string, object?> { ["id"] = 8, ["row-number"] = 4, ["decision"] = "Include", ["classification"] = "DuplicateExisting" });
 
         Assert.Equal(O.New, valid.Outcome);
         Assert.True(C.Committable(valid));
@@ -342,8 +342,8 @@ public sealed class StagedImportCommitTests
 
         var row = C.StagedRow.FromStaged(new Dictionary<string, object?>
         {
-            ["id"] = 9, ["rowNumber"] = 4, ["decision"] = "Include", ["level"] = "Valid", ["classification"] = "Update", ["rowStatus"] = "Update", ["targetRecordId"] = 40,
-            ["resolvedJson"] = C.ResolvedJson(classified, "tag"),
+            ["id"] = 9, ["row-number"] = 4, ["decision"] = "Include", ["level"] = "Valid", ["classification"] = "Update", ["row-status"] = "Update", ["target-record-id"] = 40,
+            ["resolved-json"] = C.ResolvedJson(classified, "tag"),
         });
 
         Assert.Equal(O.Update, row.Outcome);

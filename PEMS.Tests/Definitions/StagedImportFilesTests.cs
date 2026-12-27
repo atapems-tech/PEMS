@@ -141,15 +141,29 @@ public sealed partial class StagedImportFilesTests
     [Fact]
     public void The_error_report_reads_only_fields_the_staged_import_row_has_today()
     {
-        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!;
-        var names = json.AsObject().DescendantsNamed("name").ToHashSet(StringComparer.Ordinal);
-        Assert.All(StagedImportFiles.ReportRow.StagedFields, f => Assert.Contains(f, names));
+        var json = PEMS.Tests.TestSupport.ShippedDefinitions.Load("record-type", "staged-import-row")!["payload"]!.ToJsonString();
+        var staged = new StagedImportTable(RecordTypeKind.Parse("staged-import-row", json));
+        Assert.All(StagedImportFiles.ReportRow.StagedFields, f => Assert.True(staged.Has(f), f));
+    }
+
+    /// <summary>A definition with the old names is read under them; a model under its slugs.</summary>
+    [Fact]
+    public void The_import_names_its_fields_by_slug_and_finds_the_old_names()
+    {
+        var old = new StagedImportTable(RecordTypeKind.Parse("staged-import-row", """
+            { "titleField": "previewTitle", "fields": [ { "name": "previewTitle", "type": "text", "title": { "en": "Title", "fa": "عنوان" } },
+              { "name": "batchId", "type": "lookup", "target": "staged-import-batch", "title": { "en": "Batch", "fa": "دسته" } } ] }
+            """));
+        Assert.Equal("[previewTitle], [batchId], [Id]", old.Columns(["preview-title", "batch", "id"]));
+        Assert.False(old.Has("sheet-name"));
+        Assert.Equal(["batchId"], old.Named([KeyValuePair.Create("batch", (object?)7)]).Keys);
+        Assert.Equal("[UpdatedAtUtc] = SYSUTCDATETIME(), [UpdatedBy] = @p0", old.Stamp("@p0"));
     }
 
     private static Dictionary<string, object?> Staged(int rowNumber, string title, string classification, string decision, string? errors, string? persian = null) => new(StringComparer.Ordinal)
     {
-        ["rowNumber"] = rowNumber, ["previewTitle"] = title, ["identityKey"] = title.ToLowerInvariant(),
-        ["classification"] = classification, ["decision"] = decision, ["validationErrors"] = errors, ["validationErrorsFa"] = persian,
+        ["row-number"] = rowNumber, ["preview-title"] = title, ["identity-key"] = title.ToLowerInvariant(),
+        ["classification"] = classification, ["decision"] = decision, ["validation-errors"] = errors, ["validation-errors-fa"] = persian,
     };
 }
 
