@@ -303,6 +303,10 @@
     "basics.persons": { "en": "Responsible persons", "fa": "اشخاص مسئول" },
     "basics.index": { "en": "Knowledge index", "fa": "نمایه دانش" },
     "basics.reminders": { "en": "Reminders", "fa": "یادآوری‌ها" },
+    "designer.confirmType": {
+      "en": "The field '{0}' is published as {1} and may have values. Confirm what becomes of them: convert (what fits the new type is taken over) or empty (the field starts empty); the old values are kept.",
+      "fa": "فیلد «{0}» با نوع {1} منتشر شده و شاید مقدار دارد. تأیید کنید با آن‌ها چه شود: convert (آنچه در نوع تازه جا شود منتقل می‌شود) یا empty (فیلد خالی شروع می‌کند)؛ مقدارهای پیشین نگه داشته می‌شوند."
+    },
     "workbench.valid": {
       "en": "The draft of the {0} {1} is valid. It changes: {2}.",
       "fa": "پیش‌نویس {0} {1} معتبر است. این‌ها را تغییر می‌دهد: {2}."

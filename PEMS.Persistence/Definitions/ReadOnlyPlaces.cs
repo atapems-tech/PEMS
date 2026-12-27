@@ -5,8 +5,9 @@ using PEMS.Domain.Entities.Definitions;
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>
-/// SCRUM-1456: where the read-only parts (<see cref="ReadOnlyParts"/>) stand in one definition as the editor shows it: in the sections of a container, in the old
-/// document of its head, or in a definition the container holds. The basics of every definition are fixed once it is published; those of a platform model
+/// SCRUM-1456: where the read-only parts (<see cref="ReadOnlyParts"/>) stand in one definition as the editor shows it: in the sections of a container, in
+/// the old document of its head, or in a definition the container holds. The basics of every definition are fixed once it is published; those of a platform
+/// model
 /// (<see cref="FixedModels.PlatformOf"/>) always.
 /// </summary>
 public sealed class ReadOnlyPlaces
@@ -22,7 +23,8 @@ public sealed class ReadOnlyPlaces
     {
         var (row, held) = (served.Row, served.Held?.Definition);
         var member = held is { Own: false } ? held : null;
-        if (!DefinitionSections.IsContainerKind(row.Kind) || (member is null ? shown?.Root : ServedDefinitions.Parse(shown?.RowPayload)) is not { } document) return None;
+        if (!DefinitionSections.IsContainerKind(row.Kind) || (member is null ? shown?.Root : ServedDefinitions.Parse(shown?.RowPayload)) is not { } document)
+            return None;
         var sectioned = held is not { Own: true } && DefinitionSections.IsSectioned(row.Kind, document);
         var places = ReadOnlyParts.In(row.Kind, document, sectioned, PlatformOf(row.AppKey, row.Kind, held is { Own: true } ? held.Key : row.Key))
             .Where(p => p.Part.Platform || row.PublishedVersion is not null);
@@ -33,8 +35,8 @@ public sealed class ReadOnlyPlaces
     public ReadOnlyPart? At(string pointer) => _places.FirstOrDefault(p => p.Pointer == pointer || Under(pointer, p.Pointer)).Part;
 
     /// <summary>
-    /// The parts to show at <paramref name="at"/> of <paramref name="document"/>: that place itself when it is fixed, otherwise each fixed part under it once, without those left out and those of an item
-    /// of a list (they are shown where the item is opened).
+    /// The parts to show at <paramref name="at"/> of <paramref name="document"/>: that place itself when it is fixed, otherwise each fixed part under it
+    /// once, without those left out and those of an item of a list (they are shown where the item is opened).
     /// </summary>
     public IEnumerable<(string Pointer, ReadOnlyPart Part)> Under(JsonObject document, string at)
     {
@@ -48,7 +50,8 @@ public sealed class ReadOnlyPlaces
     public string Told(JsonObject document, string at) => string.Join("\n", Under(document, at)
         .GroupBy(p => p.Part.Reason(), p => p.Pointer).Select(g => $"{string.Join(", ", g)}: {g.Key}"));
 
-    /// <summary>What a draft changes in a read-only part and the draft before it did not yet: an old fault does not stop another change, the publish still tells it.</summary>
+    /// <summary>What a draft changes in a read-only part and the draft before it did not yet: an old fault does not stop another change, the publish still
+    /// tells it.</summary>
     public static IReadOnlyList<DefinitionFieldError> Refused(Definition definition, string before, string draft)
     {
         var known = Changed(definition, before).Select(e => e.Pointer).ToHashSet(StringComparer.Ordinal);
@@ -59,7 +62,8 @@ public sealed class ReadOnlyPlaces
     {
         var (kind, key) = (definition.Kind, definition.Key);
         var errors = definition.PublishedVersion is { } published ? ReadOnlyParts.Changed(kind, key, published.PayloadJson, payloadJson) : [];
-        return PlatformOf(definition.AppKey, kind, key) is { } product && ServedDefinitions.Parse(DefinitionSections.FlatOf(kind, key, payloadJson)) is { } document
+        return PlatformOf(definition.AppKey, kind, key) is { } product
+            && ServedDefinitions.Parse(DefinitionSections.FlatOf(kind, key, payloadJson)) is { } document
             ? errors.Concat(ReadOnlyParts.Changed(kind, product, document, platform: true)) : errors;
     }
 

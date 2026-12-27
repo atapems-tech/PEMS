@@ -10,7 +10,8 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1456: the basics of a shipped definition stand in the editor with the reason and without a way to change them; everything else keeps its own.</summary>
+/// <summary>SCRUM-1456: the basics of a shipped definition stand in the editor with the reason and without a way to change them; everything else keeps its
+/// own.</summary>
 public sealed class ReadOnlyBasicsTests
 {
     private const string User = "tester", Platform = "core.role", Erp = "core.purchase-order", Other = "correspondence.letter";
@@ -52,7 +53,8 @@ public sealed class ReadOnlyBasicsTests
         var studio = new DefinitionStudio(service, new FieldTypeChangesOfNone());
         var (en, fa) = (await studio.ReadOnlyPartsAsync(Stored(kind, key), null, "en"), await studio.ReadOnlyPartsAsync(Stored(kind, key), null, "fa"));
         foreach (var basic in basics) Assert.Contains(en, c => c.Key == basic);
-        Assert.All(en, c => Assert.True(c is { Icon: "bi-lock", Muted: true } && c.Subtitle.StartsWith("This part cannot be changed: ", StringComparison.Ordinal), c.ToString()));
+        Assert.All(en, c => Assert.True(c is { Icon: "bi-lock", Muted: true }
+            && c.Subtitle.StartsWith("This part cannot be changed: ", StringComparison.Ordinal), c.ToString()));
         Assert.All(fa, c => Assert.StartsWith("این بخش تغییر نمی‌کند: ", c.Subtitle));
         Assert.Equal(key == Platform, en.Any(c => c.Key == "/access"));   // who sees a business record is the administrator's choice
         Assert.Equal(key == Platform ? 1 : 0, (await studio.ReadOnlyPartsAsync(Stored(kind, key), "/access", "en")).Count);
@@ -66,7 +68,8 @@ public sealed class ReadOnlyBasicsTests
     {
         var service = await PublishedAsync("model", key);
         var (root, places) = await ShownAsync(service, Stored("model", key));
-        Dictionary<string, Dictionary<string, object?>> Rows(string at) => DefinitionPayloadGridProvider.Rows(Stored("model", key), at, JsonPointer.Resolve(root, at), [], null, places)
+        Dictionary<string, Dictionary<string, object?>> Rows(string at)
+            => DefinitionPayloadGridProvider.Rows(Stored("model", key), at, JsonPointer.Resolve(root, at), [], null, places)
             .Cast<Dictionary<string, object?>>().ToDictionary(r => (string)r["index"]!);
         void Locked(Dictionary<string, object?> row, bool locked)
         {
@@ -109,13 +112,15 @@ public sealed class ReadOnlyBasicsTests
 
         // the form of a field of the product sends no type: the texts are saved, the type stays
         var slug = (string)root["fields"]![0]!["slug"]!;
-        var (saved, error) = await designer.SaveModelFieldAsync("core:model:" + Platform, slug, slug, "Label", "برچسب", null, "256", null, null, null, null, null, null, null, null, null, null, User);
+        var (saved, error) = await designer.SaveModelFieldAsync("core:model:" + Platform, slug, slug, "Label", "برچسب", null, "256", null, null, null, null,
+            null, null, null, null, null, null, User);
         Assert.True(saved, error);
     }
 
     private sealed class FieldTypeChangesOfNone : PEMS.Application.Interfaces.IFieldTypeChanges
     {
-        public Task<List<PEMS.Application.Interfaces.FieldTypeChange>> TypeChangeAsync(string reference, string field, string type, string? maxLength, string? precision,
+        public Task<List<PEMS.Application.Interfaces.FieldTypeChange>> TypeChangeAsync(string reference, string field, string type,
+            string? maxLength, string? precision,
             string? scale, string? target) => Task.FromResult<List<PEMS.Application.Interfaces.FieldTypeChange>>([]);
     }
 
@@ -135,7 +140,8 @@ public sealed class ReadOnlyBasicsTests
         Assert.Equal(("shop.item.size", "shop", "item", "size", ""), (form.ChoicesOf, form.ChoicesModule, form.ChoicesModel, form.ChoicesField, form.Choices));
 
         Task<(bool Success, string? Error)> SaveAsync(string? choices)
-            => world.Designer.SaveModelFieldAsync(model, "size", "size", "Format", "قالب", "choice", null, null, null, null, null, null, null, null, null, null, null, User, choices);
+            => world.Designer.SaveModelFieldAsync(model, "size", "size", "Format", "قالب", "choice", null, null, null, null, null, null, null, null, null,
+                null, null, User, choices);
         Assert.True((await SaveAsync(null)).Success);
         Assert.True((await SaveAsync("")).Success);
         Assert.False((await SaveAsync("Small | کوچک | small")).Success);

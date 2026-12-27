@@ -3,8 +3,10 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>A place of a definition that is read-only: a pointer into the container, where <c>*</c> is every entry of a list (by its slug) or of an object (by its name).</summary>
-/// <param name="Platform">True: only in a model of the platform (<c>access.fixed</c>, or the admin module), false: in every definition once it is published.</param>
+/// <summary>A place of a definition that is read-only: a pointer into the container, where <c>*</c> is every entry of a list (by its slug) or of an object
+/// (by its name).</summary>
+/// <param name="Platform">True: only in a model of the platform (<c>access.fixed</c>, or the admin module), false: in every definition once it is
+/// published.</param>
 public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string En, string Fa)
 {
     /// <summary>What a change of the part is refused with, and what the editor shows beside it.</summary>
@@ -13,8 +15,9 @@ public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string 
 }
 
 /// <summary>
-/// SCRUM-1455: the basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages. They are the same in every version of a definition: a draft that
-/// changes one is refused with the reason (<see cref="Changed"/>), and a platform model is served with them as the product gives them (<see cref="Over"/>). Everything else is edited and served as stored.
+/// SCRUM-1455: the basics the engines rely on, declared once in <c>readOnly</c> of the definition catalog with the reason in both languages. They are the
+/// same in every version of a definition: a draft that changes one is refused with the reason (<see cref="Changed"/>), and a platform model is served with
+/// them as the product gives them (<see cref="Over"/>). Everything else is edited and served as stored.
 /// </summary>
 public static class ReadOnlyParts
 {
@@ -34,7 +37,8 @@ public static class ReadOnlyParts
         return given is null || draft is null ? [] : Changed(kind, given, draft, platform: false);
     }
 
-    /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every definition, the product's for one of a platform model.</summary>
+    /// <summary>What <paramref name="draft"/> says otherwise than <paramref name="given"/> in a read-only place: the published version for a part of every
+    /// definition, the product's for one of a platform model.</summary>
     public static IEnumerable<DefinitionFieldError> Changed(string kind, JsonObject given, JsonObject draft, bool platform)
         => from part in All
            where part.Kind == kind && part.Platform == platform
@@ -60,11 +64,13 @@ public static class ReadOnlyParts
     public static JsonObject Over(string kind, JsonObject stored, JsonObject given)
     {
         var served = (JsonObject)stored.DeepClone();
-        foreach (var place in All.Where(p => p.Kind == kind && p.Platform).SelectMany(p => Places(p, given)).SelectMany(at => Entries(given, at))) Put(served, given, place);
+        foreach (var place in All.Where(p => p.Kind == kind && p.Platform).SelectMany(p => Places(p, given)).SelectMany(at => Entries(given, at)))
+            Put(served, given, place);
         return served;
     }
 
-    /// <summary>The place in the shape the document has: the container's own, or for the old flat document of its head the properties the mapping table keeps there.</summary>
+    /// <summary>The place in the shape the document has: the container's own, or for the old flat document of its head the properties the mapping table
+    /// keeps there.</summary>
     private static IEnumerable<string[]> Places(ReadOnlyPart part, JsonObject document) => Places(part, DefinitionSections.IsSectioned(part.Kind, document));
 
     private static IEnumerable<string[]> Places(ReadOnlyPart part, bool sectioned)
@@ -100,7 +106,8 @@ public static class ReadOnlyParts
         _ => null,
     };
 
-    /// <summary>Writes the given value of a place into <paramref name="served"/>; what is not there on the way is taken whole from <paramref name="given"/>, and what it does not have is removed.</summary>
+    /// <summary>Writes the given value of a place into <paramref name="served"/>; what is not there on the way is taken whole from
+    /// <paramref name="given"/>, and what it does not have is removed.</summary>
     private static void Put(JsonObject served, JsonObject given, string[] place)
     {
         JsonNode node = served;
