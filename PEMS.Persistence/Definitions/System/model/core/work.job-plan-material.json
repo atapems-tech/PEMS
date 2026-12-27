@@ -63,9 +63,9 @@
             "en": "The materials a job plan requires, with the material code, description and required quantity",
             "fa": "مواد لازم یک طرح کار، با کد کالا، شرح و مقدار لازم"
           },
-          "fields": ["job-plan", "material-item", "required-quantity"],
-          "as": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity", "jobPlanRequiredMaterialId": "id" },
-          "lookups": { "materialCode": "material-item.material-code", "description": "material-item.description" }
+          "fields": ["jobPlanId", "materialItemId", "requiredQuantity"],
+          "lookups": { "materialCode": "material-item.material-code", "description": "material-item.description" },
+          "as": { "jobPlanRequiredMaterialId": "id" }
         },
         "actions": {
           "job-plan-remove-material": {
@@ -86,7 +86,7 @@
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
-          "map": { "jobPlanId": "job-plan", "materialItemId": "material-item", "requiredQuantity": "required-quantity" },
+          "map": ["jobPlanId", "materialItemId", "requiredQuantity"],
           "required": ["job-plan", "material-item", "required-quantity"],
           "deny": [
             {

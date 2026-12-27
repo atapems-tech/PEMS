@@ -77,9 +77,9 @@
           "title": { "en": "Contract: NTPs", "fa": "قرارداد: NTPها" },
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["contract", "ntp-number", "issued-date", "effective-start-date", "status"],
-          "as": { "contractId": "contract", "nTPNumber": "ntp-number", "issuedDate": "issued-date", "effectiveStartDate": "effective-start-date", "contractNTPId": "id" },
-          "sort": ["-issued-date"]
+          "fields": ["contractId", "ntp-number", "issuedDate", "effectiveStartDate", "status"],
+          "sort": ["-issued-date"],
+          "as": { "nTPNumber": "ntp-number", "contractNTPId": "id" }
         }
       }
     },
@@ -115,7 +115,7 @@
               "as": "ntp",
               "handler": "record.create",
               "writes": ["reference", "effective-start-date", "contract"],
-              "parameters": { "gate": "issue", "defaults": { "issued-date": "$now", "status": "Issued" }, "map": { "issuedById": "issued-by" } },
+              "parameters": { "gate": "issue", "defaults": { "issued-date": "$now", "status": "Issued" }, "map": ["issuedById"] },
               "values": { "issuedById": "context:employeeId" }
             }
           ]

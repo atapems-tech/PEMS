@@ -70,17 +70,9 @@
         "args": { "id": "rotating" },
         "rows": {
           "title": { "en": "Mechanical equipment rotating", "fa": "تجهیز مکانیکی Rotating" },
-          "fields": ["id", "equipment-type", "flow-rate", "head", "speed-rpm", "power-kw", "driver-type", "bearing-type", "lubrication-type", "description"],
+          "fields": ["id", "equipmentType", "flowRate", "head", "speed-rpm", "power-kw", "driverType", "bearingType", "lubricationType", "description"],
           "where": { "mechanical-equipment": "param:id", "is-active": true },
-          "as": {
-            "equipmentType": "equipment-type",
-            "flowRate": "flow-rate",
-            "speedRPM": "speed-rpm",
-            "powerKW": "power-kw",
-            "driverType": "driver-type",
-            "bearingType": "bearing-type",
-            "lubricationType": "lubrication-type"
-          }
+          "as": { "speedRPM": "speed-rpm", "powerKW": "power-kw" }
         }
       }
     },
@@ -96,18 +88,17 @@
           "handler": "record.save",
           "key": ["mechanical-equipment"],
           "onExisting": "update",
-          "map": {
-            "mechanicalEquipmentId": "mechanical-equipment",
-            "equipmentType": "equipment-type",
-            "flowRate": "flow-rate",
-            "head": "head",
-            "speedRPM": "speed-rpm",
-            "powerKW": "power-kw",
-            "driverType": "driver-type",
-            "bearingType": "bearing-type",
-            "lubricationType": "lubrication-type",
-            "description": "description"
-          }
+          "map": [
+            "mechanicalEquipmentId",
+            "equipmentType",
+            "flowRate",
+            "head",
+            "driverType",
+            "bearingType",
+            "lubricationType",
+            "description",
+            { "speedRPM": "speed-rpm", "powerKW": "power-kw" }
+          ]
         },
         "fields": [
           { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },

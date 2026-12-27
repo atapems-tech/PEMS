@@ -54,13 +54,13 @@
         "args": { "id": "g-strategy-types", "idField": "maintenanceStrategyTypeId" },
         "rows": {
           "parameters": {
-            "fields": ["code", "name", "name-fa", "is-active", "display-order"],
-            "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceStrategyTypeId": "id" },
+            "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
             "search": ["code", "name", "name-fa"],
             "sort": ["display-order", "name"],
             "where": { "is-active": true },
             "asStored": true,
-            "permission": "MaintenanceMasterData.View"
+            "permission": "MaintenanceMasterData.View",
+            "as": { "maintenanceStrategyTypeId": "id" }
           }
         }
       }
@@ -75,7 +75,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+          "map": ["code", "name", "nameFa", "description"],
           "required": ["code", "name"]
         },
         "columns": 1,

@@ -73,22 +73,11 @@
         "width": 100,
         "args": { "id": "labor", "idField": "workOrderLaborId", "title": null },
         "rows": {
-          "fields": ["work-order", "employee", "team", "work-date", "regular-hours", "overtime-hours", "labor-cost", "notes"],
-          "as": {
-            "employee": "employeeText",
-            "team": "teamText",
-            "workOrderId": "work-order",
-            "employeeId": "employee",
-            "teamId": "team",
-            "workDate": "work-date",
-            "regularHours": "regular-hours",
-            "overtimeHours": "overtime-hours",
-            "laborCost": "labor-cost",
-            "workOrderLaborId": "id"
-          },
+          "fields": ["workOrderId", "employeeId", "teamId", "workDate", "regularHours", "overtimeHours", "laborCost", "notes"],
           "sort": ["-work-date"],
           "where": { "is-active": true },
-          "lookups": { "employeeText": "employee.{first-name} {last-name}", "teamText": "team.name" }
+          "lookups": { "employeeText": "employee.{first-name} {last-name}", "teamText": "team.name" },
+          "as": { "employee": "employeeText", "team": "teamText", "workOrderLaborId": "id" }
         }
       }
     },
@@ -265,10 +254,7 @@
               "as": "entry",
               "handler": "record.create",
               "writes": ["work-order", "employee", "team", "work-date", "notes"],
-              "parameters": {
-                "gate": "create",
-                "map": { "regular": "regular-hours", "overtime": "overtime-hours", "rate": "rate", "overtimeRate": "overtime-rate", "total": "labor-cost" }
-              },
+              "parameters": { "gate": "create", "map": ["rate", "overtimeRate", { "regular": "regular-hours", "overtime": "overtime-hours", "total": "labor-cost" }] },
               "values": {
                 "regular": "step:hours.regular",
                 "overtime": "step:hours.overtime",

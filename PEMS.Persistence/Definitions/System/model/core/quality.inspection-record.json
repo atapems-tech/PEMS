@@ -77,15 +77,7 @@
                     }
                   }
                 ],
-                "map": {
-                  "equipmentId": "equipment",
-                  "lineId": "itp-line",
-                  "disciplineId": "discipline",
-                  "inspectionType": "inspection-type",
-                  "inspector": "inspector",
-                  "result": "result",
-                  "description": "description"
-                }
+                "map": ["equipmentId", "disciplineId", "inspectionType", "inspector", "result", "description", { "lineId": "itp-line" }]
               },
               "values": {
                 "id": "literal:",

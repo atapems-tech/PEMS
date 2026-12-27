@@ -66,19 +66,13 @@
         "buttonsWidth": 160,
         "args": { "id": "g-evaluation-profiles", "idField": "evaluationProfileId" },
         "rows": {
-          "fields": ["code", "name", "variable-type", "standard-reference", "equipment-class", "is-active"],
-          "as": {
-            "variableType": "variable-type",
-            "standardReferenceId": "standard-reference",
-            "equipmentClassId": "equipment-class",
-            "isActive": "is-active",
-            "evaluationProfileId": "id"
-          },
+          "fields": ["code", "name", "variableType", "standardReferenceId", "equipmentClassId", "isActive"],
           "search": ["code", "name", "variable-type"],
           "sort": ["variable-type", "code"],
           "lookups": { "standardReference": "standard-reference.code", "equipmentClass": "equipment-class.name" },
           "counts": [{ "name": "limitCount", "recordType": "maintenance.evaluation-limit", "parent": "evaluation-profile" }],
-          "asStored": true
+          "asStored": true,
+          "as": { "evaluationProfileId": "id" }
         }
       }
     },
@@ -95,16 +89,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": {
-            "code": "code",
-            "name": "name",
-            "nameFa": "name-fa",
-            "variableType": "variable-type",
-            "standardReferenceId": "standard-reference",
-            "equipmentClassId": "equipment-class",
-            "operatingCondition": "operating-condition",
-            "effectiveFrom": "effective-from"
-          },
+          "map": ["code", "name", "nameFa", "variableType", "standardReferenceId", "equipmentClassId", "operatingCondition", "effectiveFrom"],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name)) or isEmpty(trim(values.variableType))",

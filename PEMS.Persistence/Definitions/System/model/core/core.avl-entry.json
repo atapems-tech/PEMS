@@ -178,38 +178,24 @@
             "en": "Oil & Gas approved manufacturers and suppliers by AVL version, discipline and equipment group."
           },
           "fields": [
-            "list-version",
+            "listVersionId",
             "discipline",
-            "equipment-group-code",
-            "equipment-group-name",
-            "company-name",
+            "equipmentGroupCode",
+            "equipmentGroupName",
+            "companyName",
             "origin",
-            "brand-model",
-            "approval-status",
-            "expiry-date",
-            "source-page",
-            "source-row",
-            "vendor-id",
-            "match-status",
-            "is-active"
+            "brandModel",
+            "approvalStatus",
+            "expiryDate",
+            "sourcePage",
+            "sourceRow",
+            "vendorId",
+            "matchStatus",
+            "isActive"
           ],
           "search": ["company-name", "equipment-group-name", "equipment-group-code", "discipline", "origin", "brand-model"],
           "sort": ["discipline", "equipment-group-code", "company-name"],
-          "lookups": { "listVersionIdName": "list-version.edition" },
-          "as": {
-            "listVersionId": "list-version",
-            "equipmentGroupCode": "equipment-group-code",
-            "equipmentGroupName": "equipment-group-name",
-            "companyName": "company-name",
-            "brandModel": "brand-model",
-            "approvalStatus": "approval-status",
-            "expiryDate": "expiry-date",
-            "sourcePage": "source-page",
-            "sourceRow": "source-row",
-            "vendorId": "vendor-id",
-            "matchStatus": "match-status",
-            "isActive": "is-active"
-          }
+          "lookups": { "listVersionIdName": "list-version.edition" }
         }
       }
     },

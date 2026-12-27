@@ -205,10 +205,9 @@
           "organization-legacy-positions-base": {
             "title": { "en": "Legacy positions, all", "fa": "سمت‌های قدیمی، پایه" },
             "roles": ["SystemAdmin"],
-            "fields": ["id", "first-name", "last-name", "legacy-position"],
+            "fields": ["id", "first-name", "last-name", "legacyPositionId"],
             "where": { "legacy-position": { "null": false } },
             "sort": ["id"],
-            "as": { "employeeId": "id", "legacyPositionId": "legacy-position" },
             "lookups": [{ "name": "legacyTitle", "field": "legacy-position", "label": "title", "columns": { "legacyActive": "is-active" } }],
             "counts": [
               {
@@ -228,7 +227,8 @@
                 "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
               },
               { "name": "settled", "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0" }
-            ]
+            ],
+            "as": { "employeeId": "id" }
           }
         }
       },
@@ -293,9 +293,9 @@
             "title": { "en": "Departments", "fa": "دپارتمان‌ها" },
             "recordType": "organization.department",
             "fields": ["name"],
-            "as": { "departmentId": "id" },
             "sort": ["name"],
-            "where": { "is-active": true }
+            "where": { "is-active": true },
+            "as": { "departmentId": "id" }
           }
         },
         "actions": {
@@ -311,7 +311,7 @@
                 "compute": { "isActive": "values.wasActive == 'true' ? 'false' : 'true'" },
                 "values": { "wasActive": "step:person.is-active" }
               },
-              { "as": "changed", "handler": "record.update", "map": { "isActive": "is-active" }, "values": { "isActive": "step:v.isActive" } }
+              { "as": "changed", "handler": "record.update", "map": ["isActive"], "values": { "isActive": "step:v.isActive" } }
             ]
           },
           "employee-export": {
@@ -402,22 +402,22 @@
                       "message": { "en": "First and last name are required.", "fa": "نام و نام خانوادگی الزامی است." }
                     }
                   ],
-                  "map": {
-                    "personnelCode": "personnel-code",
-                    "firstName": "first-name",
-                    "lastName": "last-name",
-                    "email": "email",
-                    "phone": "phone",
-                    "departmentId": "department",
-                    "disciplineId": "discipline",
-                    "vendorId": "vendor",
-                    "hireDate": "hire-date",
-                    "location": "location",
-                    "shift": "shift",
-                    "homeAddress": "home-address",
-                    "kind": "personnel-type",
-                    "jobTitle": "job-title"
-                  }
+                  "map": [
+                    "personnelCode",
+                    "firstName",
+                    "lastName",
+                    "email",
+                    "phone",
+                    "departmentId",
+                    "disciplineId",
+                    "vendorId",
+                    "hireDate",
+                    "location",
+                    "shift",
+                    "homeAddress",
+                    "jobTitle",
+                    { "kind": "personnel-type" }
+                  ]
                 },
                 "values": { "id": "literal:", "kind": "step:v.personnelType", "jobTitle": "step:post.title" }
               },
@@ -467,21 +467,21 @@
             "success": { "en": "Employee updated.", "fa": "کارمند به‌روز شد." },
             "redirect": "/p/employees",
             "handler": "record.update",
-            "map": {
-              "personnelCode": "personnel-code",
-              "firstName": "first-name",
-              "lastName": "last-name",
-              "email": "email",
-              "phone": "phone",
-              "departmentId": "department",
-              "disciplineId": "discipline",
-              "personnelType": "personnel-type",
-              "vendorId": "vendor",
-              "hireDate": "hire-date",
-              "location": "location",
-              "shift": "shift",
-              "homeAddress": "home-address"
-            },
+            "map": [
+              "personnelCode",
+              "firstName",
+              "lastName",
+              "email",
+              "phone",
+              "departmentId",
+              "disciplineId",
+              "personnelType",
+              "vendorId",
+              "hireDate",
+              "location",
+              "shift",
+              "homeAddress"
+            ],
             "unique": { "use": "unique" },
             "deny": [
               {
@@ -593,7 +593,7 @@
               "as": "title",
               "handler": "record.update",
               "when": "!isEmpty(values.positionId)",
-              "parameters": { "map": { "jobTitle": "job-title" } },
+              "parameters": { "map": ["jobTitle"] },
               "values": { "id": "field:employeeId", "jobTitle": "step:post.title" }
             }
           ]
@@ -724,9 +724,7 @@
                   "columns": { "ownPosition": "position", "ownTitle": "positionTitle", "ownActive": "positionActive", "parentPosition": "parentPosition" }
                 }
               },
-              {
-                "join": { "source": "employee-manager-positions", "match": { "parentPosition": "id" }, "columns": { "managerName": "managerName", "managerIds": "managerIds" } }
-              },
+              { "join": { "source": "employee-manager-positions", "match": { "parentPosition": "id" }, "columns": ["managerName", "managerIds"] } },
               {
                 "join": {
                   "source": "employee-team-history-base",
@@ -787,7 +785,7 @@
             "title": { "en": "Employee profile, own fields", "fa": "پروفایل کارمند، فیلدهای خودش" },
             "roles": ["SystemAdmin", "EngineeringManager"],
             "fields": [
-              "personnel-code",
+              "personnelCode",
               "first-name",
               "last-name",
               "job-title",
@@ -800,12 +798,11 @@
               "shift",
               "email",
               "phone",
-              "home-address",
+              "homeAddress",
               "is-active"
             ],
             "where": { "id": "param:id" },
             "limit": 1,
-            "as": { "personnelCode": "personnel-code", "position": "job-title", "homeAddress": "home-address" },
             "lookups": { "departmentName": "department.name", "disciplineName": "discipline.name", "vendorName": "vendor.name" },
             "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }],
             "counts": [
@@ -824,7 +821,8 @@
                 "name": "personnelType",
                 "expression": "row['personnel-type'] + (row['personnel-type'] != 'Internal' and !isEmpty(row.vendorName) ? ' (' + row.vendorName + ')' : '')"
               }
-            ]
+            ],
+            "as": { "position": "job-title" }
           }
         }
       }
@@ -882,26 +880,15 @@
       "employees-grid-base": {
         "title": { "en": "Employees, all rows", "fa": "کارکنان، همه‌ی ردیف‌ها" },
         "roles": ["SystemAdmin", "EngineeringManager"],
-        "fields": ["personnel-code", "first-name", "last-name", "job-title", "department", "discipline", "personnel-type", "vendor", "email", "phone", "is-active"],
+        "fields": ["personnelCode", "firstName", "lastName", "job-title", "department", "discipline", "personnelType", "vendor", "email", "phone", "isActive"],
         "where": { "department": "param:departmentId?", "discipline": "param:disciplineId?" },
         "sort": ["first-name", "last-name"],
         "search": ["first-name", "last-name", "personnel-code", "email"],
         "searchParam": "search",
-        "as": {
-          "employeeId": "id",
-          "personnelCode": "personnel-code",
-          "firstName": "first-name",
-          "lastName": "last-name",
-          "position": "job-title",
-          "personnelType": "personnel-type",
-          "department": "departmentName",
-          "discipline": "disciplineName",
-          "vendor": "vendorName",
-          "isActive": "is-active"
-        },
         "lookups": { "departmentName": "department.name", "disciplineName": "discipline.name", "vendorName": "vendor.name" },
         "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }],
-        "computed": [{ "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" }]
+        "computed": [{ "name": "status", "expression": "row['is-active'] ? 'Active' : 'Inactive'" }],
+        "as": { "employeeId": "id", "position": "job-title", "department": "departmentName", "discipline": "disciplineName", "vendor": "vendorName" }
       }
     }
   }

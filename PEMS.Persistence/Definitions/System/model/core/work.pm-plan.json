@@ -197,19 +197,19 @@
           "title": { "fa": "فهرست برنامه‌های نگهداری", "en": "Maintenance plans" },
           "permission": "MaintenancePlan.View",
           "fields": [
-            "plan-number",
+            "planNumber",
             "title",
-            "equipment",
-            "strategy",
-            "trigger-type",
-            "interval-days",
-            "meter-type",
-            "meter-interval",
-            "last-execution-meter-reading",
-            "next-due-meter-reading",
-            "schedule-mode",
-            "last-execution-date",
-            "next-due-date",
+            "equipmentId",
+            "strategyId",
+            "triggerType",
+            "intervalDays",
+            "meterType",
+            "meterInterval",
+            "lastExecutionMeterReading",
+            "nextDueMeterReading",
+            "scheduleMode",
+            "lastExecutionDate",
+            "nextDueDate",
             { "name": "strategy-assignment", "hidden": true }
           ],
           "where": { "is-active": true },
@@ -229,21 +229,7 @@
             },
             { "name": "hasAssignment", "expression": "row['strategy-assignment'] != null" }
           ],
-          "as": {
-            "maintenancePlanId": "id",
-            "planNumber": "plan-number",
-            "equipmentId": "equipment",
-            "strategyId": "strategy",
-            "triggerType": "trigger-type",
-            "intervalDays": "interval-days",
-            "meterType": "meter-type",
-            "meterInterval": "meter-interval",
-            "lastExecutionMeterReading": "last-execution-meter-reading",
-            "nextDueMeterReading": "next-due-meter-reading",
-            "scheduleMode": "schedule-mode",
-            "lastExecutionDate": "last-execution-date",
-            "nextDueDate": "next-due-date"
-          }
+          "as": { "maintenancePlanId": "id" }
         },
         "actions": {
           "maintenance-plan-deactivate": {
@@ -270,7 +256,7 @@
         "args": { "id": "strategy-plans", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
-          "fields": ["plan-number", "title", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }, { "name": "strategy-assignment", "hidden": true }],
+          "fields": ["planNumber", "title", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }, { "name": "strategy-assignment", "hidden": true }],
           "where": { "is-active": true, "strategy.exists": { "model": "maintenance.strategy", "match": { "family-id": "family-id" }, "where": { "id": "param:id" } } },
           "allRows": true,
           "sort": ["plan-number"],
@@ -282,8 +268,7 @@
           "computed": [
             { "name": "version", "expression": "'v' + text(row.planVersion)" },
             { "name": "outOfSync", "expression": "row.currentStrategy != null and text(row.currentStrategy) != text(row.strategy)" }
-          ],
-          "as": { "planNumber": "plan-number" }
+          ]
         }
       },
       "strategy-tag-plans": {
@@ -305,12 +290,11 @@
         "args": { "id": "strategy-tag-plans", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
-          "fields": ["plan-number", "title", "next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
+          "fields": ["planNumber", "title", "nextDueDate", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
           "where": { "equipment": "param:equipmentId", "is-active": true },
           "allRows": true,
           "sort": ["next-due-date"],
-          "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }],
-          "as": { "planNumber": "plan-number", "nextDueDate": "next-due-date" }
+          "lookups": [{ "name": "strategyVersion", "field": "strategy", "label": "version-number", "labelAccess": "grid" }]
         }
       }
     },
@@ -492,19 +476,15 @@
                     "message": { "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد.", "en": "A plan with this title already exists for this equipment." }
                   }
                 ],
-                "map": {
-                  "title": "title",
-                  "equipment": "equipment",
-                  "strategy": "strategy",
-                  "assignment": "strategy-assignment",
-                  "jobPlan": "job-plan",
-                  "trigger": "trigger-type",
-                  "interval": "interval-days",
-                  "due": "next-due-date",
-                  "meterType": "meter-type",
-                  "meterInterval": "meter-interval",
-                  "mode": "schedule-mode"
-                }
+                "map": [
+                  "title",
+                  "equipment",
+                  "strategy",
+                  "jobPlan",
+                  "meterType",
+                  "meterInterval",
+                  { "assignment": "strategy-assignment", "trigger": "trigger-type", "interval": "interval-days", "due": "next-due-date", "mode": "schedule-mode" }
+                ]
               },
               "values": {
                 "title": "step:r.title",
@@ -956,19 +936,21 @@
               "parameters": {
                 "recordType": "work.work-order",
                 "gate": "fromPlan",
-                "map": {
-                  "equipment": "equipment",
-                  "plan": "maintenance-plan",
-                  "type": "work-order-type",
-                  "priority": "priority",
-                  "due": "due-date",
-                  "text": "description",
-                  "forDiscipline": "responsible-discipline",
-                  "forOrganization": "responsible-organization",
-                  "organization": "originating-organization",
-                  "ownDiscipline": "originating-discipline",
-                  "requestedBy": "originating-requested-by"
-                }
+                "map": [
+                  "equipment",
+                  "priority",
+                  {
+                    "plan": "maintenance-plan",
+                    "type": "work-order-type",
+                    "due": "due-date",
+                    "text": "description",
+                    "forDiscipline": "responsible-discipline",
+                    "forOrganization": "responsible-organization",
+                    "organization": "originating-organization",
+                    "ownDiscipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  }
+                ]
               },
               "values": {
                 "equipment": "step:plan.equipment",
@@ -991,7 +973,7 @@
               "parameters": {
                 "recordType": "work.order-task",
                 "source": { "recordType": "work.job-plan-task", "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" }, "order": "task-number" },
-                "map": { "task-number": "task-number", "title": "title", "description": "description" },
+                "map": ["task-number", "title", "description"],
                 "parent": "work-order",
                 "limit": 5000
               },
@@ -1004,7 +986,7 @@
               "parameters": {
                 "recordType": "work.order-skill",
                 "source": { "recordType": "work.job-plan-skill", "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } },
-                "map": { "skill": "skill", "minimum-level": "minimum-level", "planned-hours": "planned-hours" },
+                "map": ["skill", "minimum-level", "planned-hours"],
                 "parent": "work-order",
                 "limit": 5000
               },
@@ -1017,7 +999,7 @@
               "parameters": {
                 "recordType": "work.work-order-material",
                 "source": { "recordType": "work.job-plan-material", "permission": "MaintenancePlan.Edit", "match": { "job-plan": "jobPlan" } },
-                "map": { "material-item": "material-item", "required-quantity": "required-quantity", "uom": "uom" },
+                "map": ["material-item", "required-quantity", "uom"],
                 "parent": "work-order",
                 "limit": 5000
               },

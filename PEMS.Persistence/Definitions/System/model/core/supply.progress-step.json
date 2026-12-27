@@ -61,7 +61,7 @@
           "description": null,
           "search": ["code", "title", "title-fa"],
           "sort": ["-code"],
-          "as": { "titleFa": "title-fa", "phaseFa": "phase-fa", "phaseWeight": "phase-weight", "stepWeight": "step-weight", "sortOrder": "sort-order", "isActive": "is-active" }
+          "as": ["titleFa", "phaseFa", "phaseWeight", "stepWeight", "sortOrder", "isActive"]
         }
       }
     },

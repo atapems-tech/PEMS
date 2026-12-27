@@ -92,19 +92,13 @@
         "buttonsWidth": 160,
         "args": { "id": "g-activities", "idField": "maintenanceActivityId" },
         "rows": {
-          "fields": ["code", "name", "group", "maintenance-type", "is-active", "display-order"],
-          "as": {
-            "maintenanceGroupId": "group",
-            "maintenanceTypeId": "maintenance-type",
-            "isActive": "is-active",
-            "displayOrder": "display-order",
-            "maintenanceActivityId": "id"
-          },
+          "fields": ["code", "name", "group", "maintenanceTypeId", "isActive", "displayOrder"],
           "search": ["code", "name"],
           "sort": ["group", "display-order", "name"],
           "where": { "is-active": true },
           "lookups": { "maintenanceGroup": "group.name", "maintenanceType": "maintenance-type.name" },
-          "asStored": true
+          "asStored": true,
+          "as": { "maintenanceGroupId": "group", "maintenanceActivityId": "id" }
         }
       }
     },
@@ -118,7 +112,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "maintenanceGroupId": "group", "maintenanceTypeId": "maintenance-type", "description": "description" },
+          "map": ["code", "name", "nameFa", "maintenanceTypeId", "description", { "maintenanceGroupId": "group" }],
           "required": ["group"],
           "deny": [
             {

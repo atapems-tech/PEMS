@@ -86,18 +86,7 @@
         "args": { "id": "batches", "idField": "productionBatchId" },
         "rows": {
           "parameters": {
-            "fields": ["batch-number", "order", "run", "material", "quantity", "uom", "produced-date", "quality-status"],
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "batchNumber": "batch-number",
-              "productionOrderId": "order",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "uomId": "uom",
-              "producedDate": "produced-date",
-              "productionBatchId": "id"
-            },
+            "fields": ["batchNumber", "order", "run", "material", "quantity", "uomId", "producedDate", "quality-status"],
             "sort": ["-id"],
             "lookups": [
               { "name": "orderNumber", "field": "order", "label": "order-number", "permission": "Production.View" },
@@ -107,7 +96,15 @@
             ],
             "computed": [{ "name": "qualityStatus", "expression": "row['quality-status']", "texts": "production.batch.quality-status" }],
             "limit": 10,
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "productionOrderId": "order",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "productionBatchId": "id"
+            }
           }
         }
       }
@@ -245,16 +242,16 @@
             "description": { "fa": "یک بچ با سفارش، اجرا، متریال و وضعیت کیفیت آن.", "en": "One batch with its order, run, material and quality status." },
             "permission": "Production.View",
             "fields": [
-              "batch-number",
+              "batchNumber",
               "order",
               "run",
               "material",
               "quantity",
               "uom",
-              "produced-date",
+              "producedDate",
               "quality-status",
-              "quality-status-reason",
-              "quality-status-changed-date",
+              "qualityStatusReason",
+              "qualityStatusChangedDate",
               "quality-status-changed-by",
               "notes"
             ],
@@ -268,15 +265,11 @@
             ],
             "as": {
               "productionBatchId": "id",
-              "batchNumber": "batch-number",
               "productionOrderId": "order",
               "productionRunId": "run",
               "material": "materialName",
               "uom": "uomCode",
-              "producedDate": "produced-date",
               "qualityStatus": "statusName",
-              "qualityStatusReason": "quality-status-reason",
-              "qualityStatusChangedDate": "quality-status-changed-date",
               "qualityStatusChangedBy": "changedByName"
             }
           }

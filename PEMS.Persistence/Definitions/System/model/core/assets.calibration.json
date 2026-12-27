@@ -90,31 +90,10 @@
         "args": { "id": "calibrations" },
         "rows": {
           "title": { "en": "Instrument calibrations", "fa": "ابزار Calibrations" },
-          "fields": [
-            "id",
-            "calibration-date",
-            "calibration-type",
-            "standard-reference",
-            "as-found",
-            "as-left",
-            "result",
-            "technician-employee",
-            "certificate-no",
-            "next-due",
-            "remarks"
-          ],
+          "fields": ["id", "calibrationDate", "calibrationType", "standardReference", "asFound", "asLeft", "result", "technician-employee", "certificateNo", "nextDue", "remarks"],
           "where": { "instrument": "param:id" },
           "sort": ["-calibration-date"],
-          "lookups": { "technician": "technician-employee.{first-name} {last-name}" },
-          "as": {
-            "calibrationDate": "calibration-date",
-            "calibrationType": "calibration-type",
-            "standardReference": "standard-reference",
-            "asFound": "as-found",
-            "asLeft": "as-left",
-            "certificateNo": "certificate-no",
-            "nextDue": "next-due"
-          }
+          "lookups": { "technician": "technician-employee.{first-name} {last-name}" }
         }
       }
     }

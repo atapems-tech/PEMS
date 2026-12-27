@@ -348,8 +348,8 @@
           "permission": "StoreRequisition.View",
           "fields": [
             "id",
-            "requisition-number",
-            "requested-date",
+            "requisitionNumber",
+            "requestedDate",
             "purpose",
             { "name": "state", "hidden": true },
             { "name": "warehouse", "hidden": true },
@@ -358,8 +358,7 @@
           "where": { "is-active": true, "state": "param:status?" },
           "sort": ["-requested-date", "-id"],
           "lookups": { "warehouseCode": "warehouse.code", "requestedBy": "requested-by.{first-name} {last-name}" },
-          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }],
-          "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.store-requisition.state" }]
         }
       },
       "warehouse-intake-lines": {
@@ -481,7 +480,7 @@
           "success": { "fa": "درخواست کالا ایجاد شد.", "en": "The store requisition was created." },
           "redirect": "/p/store-requisitions",
           "handler": "record.create",
-          "map": { "warehouseId": "warehouse", "workOrderId": "work-order", "purpose": "purpose" }
+          "map": ["warehouseId", "workOrderId", "purpose"]
         },
         "reads": {
           "store-requisition-warehouses": {
@@ -642,8 +641,8 @@
             "permission": "StoreRequisition.View",
             "fields": [
               "id",
-              "requisition-number",
-              "requested-date",
+              "requisitionNumber",
+              "requestedDate",
               "purpose",
               { "name": "state", "hidden": true },
               { "name": "warehouse", "hidden": true },
@@ -664,8 +663,7 @@
                 "name": "nextStatus",
                 "expression": "pick(row.state, 'draft', 'Submitted', 'submitted', 'Approved', 'approved', 'Reserved', 'reserved', 'Issued', 'partially-issued', 'Issued', 'issued', 'Closed', '')"
               }
-            ],
-            "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
+            ]
           }
         }
       }

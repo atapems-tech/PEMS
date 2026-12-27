@@ -80,18 +80,11 @@
         "rows": {
           "title": { "en": "Production: Run events", "fa": "تولید: Run events" },
           "parameters": {
-            "fields": ["run", "event-type", "event-date", "employee", "details"],
-            "as": {
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "eventType": "event-type",
-              "eventDate": "event-date",
-              "employeeId": "employee",
-              "productionEventId": "id"
-            },
+            "fields": ["run", "eventType", "eventDate", "employeeId", "details"],
             "sort": ["-id"],
             "lookups": { "employeeText": "employee.{first-name} {last-name}" },
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": { "employee": "employeeText", "productionRunId": "run", "productionEventId": "id" }
           }
         }
       }

@@ -78,31 +78,10 @@
           "key": "supply-purchase-route-grid",
           "title": { "fa": "فهرست مسیر خرید", "en": "Purchase route list" },
           "description": null,
-          "fields": [
-            "code",
-            "request-reference",
-            "subject",
-            "purchase-model",
-            "estimated-value",
-            "deal-level",
-            "sealed-opening",
-            "split-suspected",
-            "buyer",
-            "status",
-            "is-active"
-          ],
+          "fields": ["code", "requestReference", "subject", "purchaseModelId", "estimatedValue", "dealLevel", "sealedOpening", "splitSuspected", "buyer", "status", "isActive"],
           "search": ["code", "request-reference", "subject"],
           "sort": ["-code"],
-          "lookups": { "purchaseModelIdName": "purchase-model.title" },
-          "as": {
-            "requestReference": "request-reference",
-            "purchaseModelId": "purchase-model",
-            "estimatedValue": "estimated-value",
-            "dealLevel": "deal-level",
-            "sealedOpening": "sealed-opening",
-            "splitSuspected": "split-suspected",
-            "isActive": "is-active"
-          }
+          "lookups": { "purchaseModelIdName": "purchase-model.title" }
         }
       },
       "supply-stats-routes-by-level": {
@@ -116,7 +95,7 @@
         ],
         "width": 160,
         "args": { "id": "supply-by-level", "idField": "dealLevel" },
-        "rows": { "description": null, "measures": { "use": "count-and-value" }, "groupBy": "deal-level", "as": { "dealLevel": "deal-level" } }
+        "rows": { "description": null, "measures": { "use": "count-and-value" }, "groupBy": "deal-level", "as": ["dealLevel"] }
       }
     },
     "form": {

@@ -308,7 +308,7 @@
           "key": "work-request-list",
           "title": { "en": "Work requests", "fa": "درخواست‌های کار" },
           "permission": "WorkRequest.View",
-          "fields": ["request-number", "title", "status", "priority", "requested-date", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
+          "fields": ["requestNumber", "title", "status", "priority", "requestedDate", { "name": "requested-by", "hidden": true }, { "name": "equipment", "hidden": true }],
           "where": { "is-active": true, "status": "param:status?" },
           "sort": ["-requested-date"],
           "search": ["request-number", "title", "equipment.tag-number"],
@@ -317,7 +317,7 @@
             { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "statusName", "field": "status" }
           ],
-          "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date", "status": "statusName" }
+          "as": { "workRequestId": "id", "status": "statusName" }
         }
       },
       "cmms-ops-wr-status": {
@@ -359,7 +359,7 @@
         "args": { "id": "work-requests", "idField": "workRequestId" },
         "rows": {
           "title": { "en": "equipment work requests", "fa": "درخواست‌های کار تجهیز" },
-          "fields": ["id", "request-number", "title", "status", "priority", "requested-date"],
+          "fields": ["id", "requestNumber", "title", "status", "priority", "requestedDate"],
           "where": {
             "is-active": true,
             "$or": [{ "equipment": "param:id" }, { "exists": { "model": "assets.asset", "match": { "id": "asset" }, "where": { "equipment": "param:id" } } }]
@@ -375,7 +375,7 @@
               "everyRow": true
             }
           ],
-          "as": { "workRequestId": "id", "requestNumber": "request-number", "requestedDate": "requested-date" }
+          "as": { "workRequestId": "id" }
         }
       }
     },
@@ -388,23 +388,23 @@
           "success": { "en": "The work request was created.", "fa": "Work Request ساخته شد." },
           "redirect": "/p/work-requests",
           "handler": "record.create",
-          "map": {
-            "title": "title",
-            "priority": "requested-priority",
-            "description": "description",
-            "equipmentId": "equipment",
-            "assetId": "asset",
-            "functionalLocationId": "functional-location",
-            "reportedCondition": "reported-condition",
-            "suggestedDisciplineId": "suggested-discipline",
-            "isHseRelated": "is-hse-related",
-            "isEmergency": "is-emergency",
-            "riskLikelihood": "risk-likelihood",
-            "riskSeverity": "risk-severity",
-            "failureModeId": "failure-mode",
-            "failureEffect": "failure-effect",
-            "reportedDowntimeHours": "reported-downtime-hours"
-          },
+          "map": [
+            "title",
+            "description",
+            "equipmentId",
+            "assetId",
+            "functionalLocationId",
+            "reportedCondition",
+            "suggestedDisciplineId",
+            "isHseRelated",
+            "isEmergency",
+            "riskLikelihood",
+            "riskSeverity",
+            "failureModeId",
+            "failureEffect",
+            "reportedDowntimeHours",
+            { "priority": "requested-priority" }
+          ],
           "required": ["title"],
           "defaults": {},
           "after": [
@@ -585,23 +585,25 @@
               "handler": "record.create",
               "parameters": {
                 "recordType": "work.work-order",
-                "map": {
-                  "equipment": "equipment",
-                  "request": "source-work-request",
-                  "type": "work-order-type",
-                  "priority": "priority",
-                  "description": "description",
-                  "hse": "is-hse-related",
-                  "effect": "failure-effect",
-                  "downtime": "downtime-hours",
-                  "mode": "failure-mode",
-                  "modeCode": "failure-mode-code",
-                  "responsibleDiscipline": "responsible-discipline",
-                  "responsibleOrganization": "responsible-organization",
-                  "organization": "originating-organization",
-                  "discipline": "originating-discipline",
-                  "requestedBy": "originating-requested-by"
-                },
+                "map": [
+                  "equipment",
+                  "priority",
+                  "description",
+                  "responsibleDiscipline",
+                  "responsibleOrganization",
+                  {
+                    "request": "source-work-request",
+                    "type": "work-order-type",
+                    "hse": "is-hse-related",
+                    "effect": "failure-effect",
+                    "downtime": "downtime-hours",
+                    "mode": "failure-mode",
+                    "modeCode": "failure-mode-code",
+                    "organization": "originating-organization",
+                    "discipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  }
+                ],
                 "deny": [
                   {
                     "when": "values.type != 'Preventive' and values.type != 'Corrective' and values.type != 'Emergency' and values.type != 'Predictive'",
@@ -812,21 +814,21 @@
             "title": { "en": "The work request", "fa": "درخواست کار" },
             "permission": "WorkRequest.View",
             "fields": [
-              "request-number",
+              "requestNumber",
               "title",
               "status",
               "priority",
-              "requested-date",
-              "response-due-date",
-              "resolution-due-date",
-              "failure-effect",
+              "requestedDate",
+              "responseDueDate",
+              "resolutionDueDate",
+              "failureEffect",
               "reported-downtime-hours",
-              "reported-condition",
+              "reportedCondition",
               "description",
-              "is-emergency",
-              "is-hse-related",
-              "priority-rationale",
-              "rejection-reason",
+              "isEmergency",
+              "isHseRelated",
+              "priorityRationale",
+              "rejectionReason",
               { "name": "requested-by", "hidden": true },
               { "name": "equipment", "hidden": true },
               { "name": "asset", "hidden": true },
@@ -863,23 +865,7 @@
                 "expression": "isEmpty(row['risk-score']) ? '' : text(row['risk-likelihood']) + '×' + text(row['risk-severity']) + ' = ' + text(row['risk-score']) + ' (' + coalesce(row['risk-level'], '') + ')'"
               }
             ],
-            "as": {
-              "requestNumber": "request-number",
-              "status": "statusName",
-              "requestedDate": "requested-date",
-              "responseDueDate": "response-due-date",
-              "resolutionDueDate": "resolution-due-date",
-              "failureEffect": "failure-effect",
-              "downtimeHours": "reported-downtime-hours",
-              "reportedCondition": "reported-condition",
-              "isEmergency": "is-emergency",
-              "isHseRelated": "is-hse-related",
-              "priorityRationale": "priority-rationale",
-              "rejectionReason": "rejection-reason",
-              "equipment": "equipmentTag",
-              "asset": "assetNumber",
-              "failureMode": "failureModeName"
-            }
+            "as": { "status": "statusName", "downtimeHours": "reported-downtime-hours", "equipment": "equipmentTag", "asset": "assetNumber", "failureMode": "failureModeName" }
           }
         }
       }

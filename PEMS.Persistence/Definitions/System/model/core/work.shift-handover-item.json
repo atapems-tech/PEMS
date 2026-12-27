@@ -69,8 +69,8 @@
         "width": 120,
         "args": { "id": "items", "idField": "shiftHandoverItemId" },
         "rows": {
-          "fields": ["handover", "item-type", "reference-type", "reference", "description"],
-          "as": { "shiftHandoverId": "handover", "itemType": "item-type", "referenceType": "reference-type", "referenceId": "reference", "shiftHandoverItemId": "id" }
+          "fields": ["handover", "itemType", "referenceType", "reference", "description"],
+          "as": { "shiftHandoverId": "handover", "referenceId": "reference", "shiftHandoverItemId": "id" }
         }
       }
     }

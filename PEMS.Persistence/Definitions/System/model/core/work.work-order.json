@@ -521,18 +521,7 @@
         "rows": {
           "key": "calendar-my-work",
           "title": { "en": "My work of a day", "fa": "کار من در یک روز" },
-          "fields": ["work-order-number", "equipment", "work-order-type", "status", "planned-start", "planned-finish", "assigned-team", "assigned-employee"],
-          "as": {
-            "equipment": "equipmentText",
-            "workOrderNumber": "work-order-number",
-            "equipmentId": "equipment",
-            "workOrderType": "work-order-type",
-            "plannedStart": "planned-start",
-            "plannedFinish": "planned-finish",
-            "assignedTeamId": "assigned-team",
-            "assignedEmployeeId": "assigned-employee",
-            "workOrderId": "id"
-          },
+          "fields": ["workOrderNumber", "equipmentId", "workOrderType", "status", "plannedStart", "plannedFinish", "assignedTeamId", "assignedEmployeeId"],
           "sort": ["planned-start"],
           "where": {
             "is-active": true,
@@ -546,7 +535,8 @@
             { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
           "overlaps": { "use": "conflicts" },
-          "computed": [{ "name": "conflict", "expression": "row.inConflict ? '!' : ''" }]
+          "computed": [{ "name": "conflict", "expression": "row.inConflict ? '!' : ''" }],
+          "as": { "equipment": "equipmentText", "workOrderId": "id" }
         }
       },
       "maintenance-backlog": {
@@ -572,17 +562,7 @@
         "args": { "idField": "workOrderId", "viewsKey": null },
         "rows": {
           "title": { "en": "Maintenance backlog rows", "fa": "ردیف‌های بک‌لاگ تعمیرات" },
-          "fields": ["work-order-number", "equipment", "work-order-type", "priority", "status", "due-date", "created-at", "assigned-employee", "assigned-team"],
-          "as": {
-            "workOrderNumber": "work-order-number",
-            "equipmentId": "equipment",
-            "workOrderType": "work-order-type",
-            "dueDate": "due-date",
-            "createdDate": "created-at",
-            "assignedEmployeeId": "assigned-employee",
-            "assignedTeamId": "assigned-team",
-            "workOrderId": "id"
-          },
+          "fields": ["workOrderNumber", "equipmentId", "workOrderType", "priority", "status", "dueDate", "created-at", "assignedEmployeeId", "assignedTeamId"],
           "search": ["work-order-number", "work-order-type", "priority", "status"],
           "orderBy": [{ "expression": "row['due-date'] == null" }, { "expression": "row['due-date']" }, { "expression": "row.priority == 'Critical'", "desc": true }],
           "sort": ["created-at"],
@@ -604,7 +584,8 @@
             { "name": "criticalFirst", "expression": "row.priority == 'Critical'" },
             { "name": "isOverdue", "expression": "row.overdueCount > 0" },
             { "name": "ageDays", "expression": "diffDays(today(), row['created-at'])" }
-          ]
+          ],
+          "as": { "createdDate": "created-at", "workOrderId": "id" }
         }
       },
       "maintenance-calendar": {
@@ -720,16 +701,7 @@
         "rows": {
           "key": "maintenance-calendar-unscheduled",
           "title": { "en": "Unscheduled work", "fa": "کارهای زمان‌بندی‌نشده" },
-          "fields": ["work-order-number", "equipment", "priority", "work-order-type", "assigned-team", "created-at"],
-          "as": {
-            "equipment": "equipmentText",
-            "workOrderNumber": "work-order-number",
-            "equipmentId": "equipment",
-            "workOrderType": "work-order-type",
-            "assignedTeamId": "assigned-team",
-            "createdDate": "created-at",
-            "workOrderId": "id"
-          },
+          "fields": ["workOrderNumber", "equipmentId", "priority", "workOrderType", "assignedTeamId", "created-at"],
           "orderBy": [{ "expression": "row.priority == 'Critical'", "desc": true }],
           "sort": ["created-at"],
           "where": {
@@ -746,40 +718,31 @@
             { "name": "equipmentText", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
             { "name": "team", "field": "assigned-team", "label": "name", "labelAccess": "grid" }
           ],
-          "computed": [{ "name": "criticalFirst", "expression": "row.priority == 'Critical'" }]
+          "computed": [{ "name": "criticalFirst", "expression": "row.priority == 'Critical'" }],
+          "as": { "equipment": "equipmentText", "createdDate": "created-at", "workOrderId": "id" }
         },
         "reads": {
           "cal-employee-options": {
             "title": { "en": "Executors", "fa": "مجریان" },
             "recordType": "organization.employee",
-            "fields": ["first-name", "last-name"],
-            "as": { "firstName": "first-name", "lastName": "last-name", "employeeId": "id" },
+            "fields": ["firstName", "lastName"],
             "sort": ["first-name", "last-name"],
             "where": { "is-active": true },
-            "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }]
+            "labels": [{ "name": "fullName", "template": "{first-name} {last-name}" }],
+            "as": { "employeeId": "id" }
           },
           "cal-team-options": {
             "title": { "en": "Teams", "fa": "تیم‌ها" },
             "recordType": "organization.team",
             "fields": ["name"],
-            "as": { "teamId": "id" },
             "sort": ["name"],
-            "where": { "is-active": true }
+            "where": { "is-active": true },
+            "as": { "teamId": "id" }
           },
           "maintenance-calendar-items": {
             "sort": ["planned-start"],
             "overlaps": { "use": "conflicts" },
-            "fields": ["work-order-number", "equipment", "work-order-type", "priority", "status", "planned-start", "planned-finish", "assigned-team", "assigned-employee"],
-            "as": {
-              "workOrderNumber": "work-order-number",
-              "equipmentId": "equipment",
-              "workOrderType": "work-order-type",
-              "plannedStart": "planned-start",
-              "plannedFinish": "planned-finish",
-              "assignedTeamId": "assigned-team",
-              "assignedEmployeeId": "assigned-employee",
-              "workOrderId": "id"
-            },
+            "fields": ["workOrderNumber", "equipmentId", "workOrderType", "priority", "status", "plannedStart", "plannedFinish", "assignedTeamId", "assignedEmployeeId"],
             "where": {
               "is-active": true,
               "planned-start": { "beforeDayEnd": "$today+364d" },
@@ -811,7 +774,8 @@
                 "expression": "isEmpty(row.team) ? coalesce(row.employee, '') : (isEmpty(row.employee) ? row.team : row.team + ' - ' + row.employee)"
               },
               { "name": "flags", "expression": "row.overdueCount > 0 ? (row.inConflict ? 'overdue,conflict' : 'overdue') : (row.inConflict ? 'conflict' : '')" }
-            ]
+            ],
+            "as": { "workOrderId": "id" }
           }
         },
         "actions": {
@@ -877,7 +841,7 @@
           "sort": ["-created-at"],
           "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
           "lookups": { "use": "lookups" },
-          "as": { "workOrderNumber": "work-order-number", "workOrderType": "work-order-type", "assignedTo": "assigned-to", "createdDate": "created-at" }
+          "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }]
         }
       },
       "work-order-counts": {
@@ -1031,11 +995,10 @@
         "args": { "id": "strategy-tag-work-orders", "title": null },
         "rows": {
           "permission": "MaintenanceStrategy.View",
-          "fields": ["work-order-number", "status", "priority", { "name": "equipment", "hidden": true }, { "name": "created-at", "hidden": true }],
+          "fields": ["workOrderNumber", "status", "priority", { "name": "equipment", "hidden": true }, { "name": "created-at", "hidden": true }],
           "where": { "equipment": "param:equipmentId", "is-active": true, "status": { "in": ["Open", "Assigned", "InProgress", "OnHold", "Completed"] } },
           "allRows": true,
-          "sort": ["-created-at"],
-          "as": { "workOrderNumber": "work-order-number" }
+          "sort": ["-created-at"]
         }
       },
       "work-order-head": {
@@ -1111,17 +1074,17 @@
         "rows": {
           "permission": "WorkOrder.View",
           "fields": [
-            "work-order-number",
+            "workOrderNumber",
             "description",
-            "start-date",
-            "completion-date",
-            "planned-start",
-            "planned-finish",
+            "startDate",
+            "completionDate",
+            "plannedStart",
+            "plannedFinish",
             "due-date",
             { "name": "status", "hidden": true },
             { "name": "priority", "hidden": true },
             { "name": "work-order-type", "hidden": true },
-            { "name": "equipment", "hidden": true },
+            { "name": "equipmentId", "hidden": true },
             { "name": "assigned-to", "hidden": true },
             { "name": "assigned-team", "hidden": true },
             { "name": "assigned-employee", "hidden": true },
@@ -1129,8 +1092,8 @@
             { "name": "originating-organization", "hidden": true },
             { "name": "originating-discipline", "hidden": true },
             { "name": "responsible-organization", "hidden": true },
-            { "name": "responsible-discipline", "hidden": true },
-            { "name": "source-work-request", "hidden": true },
+            { "name": "responsibleDisciplineId", "hidden": true },
+            { "name": "sourceWorkRequestId", "hidden": true },
             { "name": "failure-mode-code", "hidden": true },
             { "name": "failure-cause-code", "hidden": true },
             { "name": "root-cause", "hidden": true },
@@ -1237,19 +1200,11 @@
             }
           ],
           "as": {
-            "workOrderNumber": "work-order-number",
             "status": "statusText",
             "priority": "priorityText",
             "workOrderType": "typeText",
             "criticality": "criticalityText",
-            "equipmentId": "equipment",
-            "startDate": "start-date",
-            "completionDate": "completion-date",
-            "plannedStart": "planned-start",
-            "plannedFinish": "planned-finish",
             "fromPlan": "planNumber",
-            "responsibleDisciplineId": "responsible-discipline",
-            "sourceWorkRequestId": "source-work-request",
             "typeCode": "work-order-type"
           }
         }
@@ -1281,7 +1236,7 @@
           "sort": ["-created-at"],
           "search": ["work-order-number", "assigned-to", "equipment.tag-number"],
           "lookups": { "use": "lookups" },
-          "as": { "workOrderNumber": "work-order-number", "workOrderType": "work-order-type", "assignedTo": "assigned-to", "createdDate": "created-at" },
+          "as": ["workOrderNumber", "workOrderType", "assignedTo", { "createdDate": "created-at" }],
           "where": { "is-active": true, "status": "param:status?", "equipment": "param:equipmentId?", "assigned-employee": "$userEmployee" }
         }
       },
@@ -1590,15 +1545,17 @@
                     }
                   }
                 ],
-                "map": {
-                  "equipment": "equipment",
-                  "type": "work-order-type",
-                  "priority": "priority",
-                  "description": "description",
-                  "organization": "originating-organization",
-                  "discipline": "originating-discipline",
-                  "requestedBy": "originating-requested-by"
-                }
+                "map": [
+                  "equipment",
+                  "priority",
+                  "description",
+                  {
+                    "type": "work-order-type",
+                    "organization": "originating-organization",
+                    "discipline": "originating-discipline",
+                    "requestedBy": "originating-requested-by"
+                  }
+                ]
               },
               "values": {
                 "equipment": "step:instrument.equipment",
@@ -2238,15 +2195,7 @@
               "handler": "record.create",
               "parameters": {
                 "recordType": "work.maintenance-history",
-                "map": {
-                  "order": "work-order",
-                  "equipment": "equipment",
-                  "date": "execution-date",
-                  "text": "action-taken",
-                  "person": "technician",
-                  "hours": "duration-hours",
-                  "cost": "cost"
-                }
+                "map": ["equipment", "cost", { "order": "work-order", "date": "execution-date", "text": "action-taken", "person": "technician", "hours": "duration-hours" }]
               },
               "values": {
                 "order": "field:id",

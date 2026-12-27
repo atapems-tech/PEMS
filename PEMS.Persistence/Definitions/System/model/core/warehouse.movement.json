@@ -148,24 +148,14 @@
         "rows": {
           "key": "inventory-ledger",
           "title": { "en": "Inventory transaction ledger", "fa": "دفتر کل تراکنش‌های موجودی" },
-          "fields": ["transaction-date", "material-item", "transaction-type", "warehouse", "quantity", "reference-type", "reference-id", "employee", "reason"],
-          "as": {
-            "warehouse": "warehouseText",
-            "transactionDate": "transaction-date",
-            "materialItemId": "material-item",
-            "transactionType": "transaction-type",
-            "warehouseId": "warehouse",
-            "referenceType": "reference-type",
-            "referenceId": "reference-id",
-            "employeeId": "employee",
-            "inventoryTransactionId": "id"
-          },
+          "fields": ["transactionDate", "materialItemId", "transactionType", "warehouseId", "quantity", "referenceType", "referenceId", "employeeId", "reason"],
           "sort": ["-transaction-date", "-id"],
           "lookups": { "material": "material-item.{material-code} - {description}", "warehouseText": "warehouse.code", "by": "employee.{first-name} {last-name}" },
           "computed": [
             { "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" },
             { "name": "reasonShown", "expression": "coalesce(row.reason, '-')" }
-          ]
+          ],
+          "as": { "warehouse": "warehouseText", "inventoryTransactionId": "id" }
         },
         "reads": {
           "inventory-warehouses-filter": {
@@ -176,9 +166,9 @@
             },
             "recordType": "warehouse.warehouse",
             "fields": ["code"],
-            "as": { "warehouseId": "id" },
             "sort": ["code"],
-            "where": { "is-active": true }
+            "where": { "is-active": true },
+            "as": { "warehouseId": "id" }
           }
         }
       },
@@ -197,21 +187,12 @@
         "width": 160,
         "args": { "id": "recent", "idField": "inventoryTransactionId" },
         "rows": {
-          "fields": ["transaction-date", "material-item", "transaction-type", "warehouse", "quantity", "reference-type", "reference-id"],
-          "as": {
-            "warehouse": "warehouseText",
-            "transactionDate": "transaction-date",
-            "materialItemId": "material-item",
-            "transactionType": "transaction-type",
-            "warehouseId": "warehouse",
-            "referenceType": "reference-type",
-            "referenceId": "reference-id",
-            "inventoryTransactionId": "id"
-          },
+          "fields": ["transactionDate", "materialItemId", "transactionType", "warehouseId", "quantity", "referenceType", "referenceId"],
           "sort": ["-transaction-date"],
           "lookups": { "material": "material-item.{material-code} - {description}", "warehouseText": "warehouse.code" },
           "computed": [{ "name": "reference", "expression": "coalesce(row['reference-type'], '-') + if(row['reference-id'] == null, '', ' ' + text(row['reference-id']))" }],
-          "limit": 50
+          "limit": 50,
+          "as": { "warehouse": "warehouseText", "inventoryTransactionId": "id" }
         }
       },
       "material-item-transactions": {

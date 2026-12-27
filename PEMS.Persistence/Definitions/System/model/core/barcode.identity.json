@@ -182,7 +182,7 @@
           "fields": { "use": "fields" },
           "sort": ["-created-at"],
           "limit": 50,
-          "as": { "barcodeIdentityId": "id", "targetType": "target-type", "targetId": "target-id", "createdDate": "created-at", "printCount": "print-count" }
+          "as": ["targetType", "targetId", "printCount", { "barcodeIdentityId": "id", "createdDate": "created-at" }]
         }
       },
       "barcode-bulk": {
@@ -253,11 +253,10 @@
             "parameters": {
               "recordType": "assets.equipment",
               "permission": "Barcode.Approve",
-              "fields": ["id", "tag-number", "name", "equipment-type"],
+              "fields": ["id", "tagNumber", "name", "equipmentType"],
               "where": { "is-active": true, "discipline": "param:disciplineId?", "equipment-type": "param:equipmentType?", "tag-number": { "contains": "param:tagSearch?" } },
               "sort": ["tag-number"],
               "counts": { "use": "marked" },
-              "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type" },
               "limit": 200
             }
           },
@@ -360,12 +359,7 @@
             },
             {
               "handler": "record.save",
-              "parameters": {
-                "key": ["target-type", "target-id"],
-                "keyWhere": { "status": "Active" },
-                "onExisting": "keep",
-                "map": { "targetType": "target-type", "targetId": "target-id", "symbology": "symbology" }
-              },
+              "parameters": { "key": ["target-type", "target-id"], "keyWhere": { "status": "Active" }, "onExisting": "keep", "map": ["targetType", "targetId", "symbology"] },
               "values": { "symbology": "step:v.symbology" }
             }
           ]
@@ -452,7 +446,7 @@
             {
               "as": "new",
               "handler": "record.create",
-              "parameters": { "map": { "targetType": "target-type", "targetId": "target-id", "symbology": "symbology", "replaces": "replaces" } },
+              "parameters": { "map": ["targetType", "targetId", "symbology", "replaces"] },
               "values": { "targetType": "step:b.target-type", "targetId": "step:b.target-id", "symbology": "step:v.symbology", "replaces": "field:id" }
             },
             {
@@ -648,7 +642,7 @@
           { "name": "storageLocationName", "from": "target-id", "target": "warehouse.storage-location", "label": "{code} - {name}", "labelAccess": "grid" },
           { "name": "productionBatchName", "from": "target-id", "target": "production.batch", "label": "{batch-number} - {quality-status}", "labelAccess": "grid" }
         ],
-        "as": { "targetType": "target-type", "targetId": "target-id", "createdDate": "created-at", "printCount": "print-count" }
+        "as": ["targetType", "targetId", "printCount", { "createdDate": "created-at" }]
       },
       "barcode-labelled": {
         "title": { "en": "Barcodes with a label", "fa": "بارکدها با برچسب" },
@@ -721,16 +715,16 @@
         "permission": "Barcode.Create",
         "recordType": "warehouse.warehouse",
         "fields": ["code"],
-        "as": { "warehouseId": "id" },
-        "where": { "id": "param:id" }
+        "where": { "id": "param:id" },
+        "as": { "warehouseId": "id" }
       },
       "barcode-target-location": {
         "title": { "en": "Whether the target exists: StorageLocation", "fa": "وجود رکورد هدف: StorageLocation" },
         "permission": "Barcode.Create",
         "recordType": "warehouse.storage-location",
         "fields": ["code"],
-        "as": { "storageLocationId": "id" },
-        "where": { "id": "param:id" }
+        "where": { "id": "param:id" },
+        "as": { "storageLocationId": "id" }
       },
       "barcode-target": {
         "title": { "en": "The record a barcode is asked for", "fa": "رکوردی که برایش بارکد خواسته شده" },
@@ -764,13 +758,7 @@
         "source": "barcode-asked",
         "args": { "code": "param:code?" },
         "stages": [
-          {
-            "join": {
-              "source": "barcode-labelled",
-              "args": { "code": "row:asked" },
-              "columns": { "targetType": "targetType", "targetId": "targetId", "label": "label", "status": "status" }
-            }
-          },
+          { "join": { "source": "barcode-labelled", "args": { "code": "row:asked" }, "columns": ["targetType", "targetId", "label", "status"] } },
           {
             "compute": {
               "let": {
@@ -867,12 +855,11 @@
         "permission": "Barcode.Approve",
         "parameters": {
           "recordType": "assets.equipment",
-          "fields": ["id", "tag-number", "name", "equipment-type"],
+          "fields": ["id", "tagNumber", "name", "equipmentType"],
           "permission": "Barcode.Approve",
           "where": { "id": { "in": "param:ids" } },
           "sort": ["tag-number"],
-          "counts": { "use": "marked" },
-          "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type" }
+          "counts": { "use": "marked" }
         }
       },
       "barcode-made": {

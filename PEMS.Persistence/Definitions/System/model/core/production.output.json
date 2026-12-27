@@ -145,21 +145,7 @@
         "rows": {
           "title": { "en": "Production: Run outputs", "fa": "تولید: Run outputs" },
           "parameters": {
-            "fields": ["run", "material", "batch", "quantity", "uom", "classification", "inventory-transaction", "employee", "transaction-date", "notes"],
-            "as": {
-              "material": "materialText",
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "materialItemId": "material",
-              "productionBatchId": "batch",
-              "uomId": "uom",
-              "outputClassification": "classification",
-              "inventoryTransactionId": "inventory-transaction",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionOutputId": "id"
-            },
+            "fields": ["run", "material", "batch", "quantity", "uomId", "classification", "inventory-transaction", "employeeId", "transactionDate", "notes"],
             "sort": ["-id"],
             "lookups": [
               { "name": "materialText", "field": "material", "label": "material-code" },
@@ -168,7 +154,18 @@
               { "name": "employeeText", "field": "employee", "label": "{first-name} {last-name}" }
             ],
             "computed": [{ "name": "postedToInventory", "expression": "row['inventory-transaction'] != null" }],
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": {
+              "material": "materialText",
+              "uom": "uomText",
+              "employee": "employeeText",
+              "productionRunId": "run",
+              "materialItemId": "material",
+              "productionBatchId": "batch",
+              "outputClassification": "classification",
+              "inventoryTransactionId": "inventory-transaction",
+              "productionOutputId": "id"
+            }
           }
         }
       }
@@ -218,10 +215,7 @@
             {
               "as": "log",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "production.event",
-                "map": { "employeeId": "employee", "eventType": "event-type", "orderId": "order", "runId": "run", "details": "details" }
-              },
+              "parameters": { "recordType": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order", "runId": "run" }] },
               "values": {
                 "id": "literal:",
                 "employeeId": "context:employeeId",

@@ -101,12 +101,12 @@
         "rows": {
           "permission": "PartCatalogue.Admin",
           "fields": [
-            "responsibility-key",
+            "responsibilityKey",
             { "name": "commodity-group", "hidden": true },
             { "name": "position", "hidden": true },
             { "name": "employee", "hidden": true },
             "priority",
-            "is-active",
+            "isActive",
             "id"
           ],
           "sort": ["responsibility-key", "commodity-group"],
@@ -121,7 +121,7 @@
               "text": "{title}[ ({team.name})]"
             }
           ],
-          "as": { "responsibilityKey": "responsibility-key", "position": "positionText", "employee": "employeeName", "isActive": "is-active" }
+          "as": { "position": "positionText", "employee": "employeeName" }
         }
       }
     },
@@ -139,11 +139,7 @@
               "handler": "record.save",
               "id": "literal:",
               "writes": ["responsibility-key", "commodity-group", "position", "priority"],
-              "parameters": {
-                "key": ["responsibility-key", "commodity-group", "position", "employee"],
-                "onExisting": "update",
-                "map": { "employeeId": "employee", "isActive": "is-active" }
-              },
+              "parameters": { "key": ["responsibility-key", "commodity-group", "position", "employee"], "onExisting": "update", "map": ["employeeId", "isActive"] },
               "values": { "employeeId": "field:responsibleEmployeeId", "isActive": "literal:true" }
             }
           ]

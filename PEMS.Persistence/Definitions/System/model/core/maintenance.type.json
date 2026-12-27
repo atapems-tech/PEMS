@@ -51,12 +51,12 @@
         "buttonsWidth": 160,
         "args": { "id": "g-maintenance-types", "idField": "maintenanceTypeId" },
         "rows": {
-          "fields": ["code", "name", "name-fa", "is-active", "display-order"],
-          "as": { "nameFa": "name-fa", "isActive": "is-active", "displayOrder": "display-order", "maintenanceTypeId": "id" },
+          "fields": ["code", "name", "nameFa", "isActive", "displayOrder"],
           "search": ["code", "name", "name-fa"],
           "sort": ["display-order", "name"],
           "where": { "is-active": true },
-          "asStored": true
+          "asStored": true,
+          "as": { "maintenanceTypeId": "id" }
         }
       }
     },
@@ -70,7 +70,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "nameFa": "name-fa", "description": "description" },
+          "map": ["code", "name", "nameFa", "description"],
           "required": ["code", "name"]
         },
         "columns": 1,

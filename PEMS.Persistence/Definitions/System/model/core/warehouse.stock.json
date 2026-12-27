@@ -80,20 +80,13 @@
         "width": 120,
         "args": { "id": "low-stock", "idField": "materialStockId" },
         "rows": {
-          "fields": ["warehouse", "on-hand-quantity", "reserved-quantity", "reorder-point"],
-          "as": {
-            "warehouse": "warehouseText",
-            "warehouseId": "warehouse",
-            "onHandQuantity": "on-hand-quantity",
-            "reservedQuantity": "reserved-quantity",
-            "reorderPoint": "reorder-point",
-            "materialStockId": "id"
-          },
+          "fields": ["warehouseId", "onHandQuantity", "reservedQuantity", "reorderPoint"],
           "orderBy": [{ "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
           "where": { "is-active": true, "$expr": "row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point']" },
           "lookups": { "warehouseText": "warehouse.code" },
           "computed": [{ "name": "available", "expression": "row['on-hand-quantity'] - row['reserved-quantity']" }],
-          "limit": 10
+          "limit": 10,
+          "as": { "warehouse": "warehouseText", "materialStockId": "id" }
         }
       },
       "material-item-stocks": {
@@ -121,7 +114,7 @@
             "reserved-quantity",
             "minimum-quantity",
             "maximum-quantity",
-            "reorder-point",
+            "reorderPoint",
             { "name": "warehouse", "hidden": true },
             { "name": "storage-location", "hidden": true }
           ],
@@ -136,14 +129,7 @@
               "texts": { "out": { "fa": "تمام‌شده", "en": "Out of stock" }, "low": { "fa": "کم", "en": "Low" }, "ok": { "fa": "OK", "en": "OK" } }
             }
           ],
-          "as": {
-            "materialStockId": "id",
-            "onHand": "on-hand-quantity",
-            "reserved": "reserved-quantity",
-            "minimum": "minimum-quantity",
-            "maximum": "maximum-quantity",
-            "reorderPoint": "reorder-point"
-          }
+          "as": { "materialStockId": "id", "onHand": "on-hand-quantity", "reserved": "reserved-quantity", "minimum": "minimum-quantity", "maximum": "maximum-quantity" }
         }
       }
     },

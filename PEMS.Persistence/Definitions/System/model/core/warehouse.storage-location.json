@@ -47,10 +47,10 @@
         "rows": {
           "title": { "en": "Storage locations rows", "fa": "ردیف‌های محل‌های نگهداری" },
           "description": { "en": "The rows of the storage locations grid", "fa": "ردیف‌های جدول محل‌های نگهداری" },
-          "fields": ["code", "name", "is-active", "warehouse", "parent-location"],
-          "as": { "warehouse": "warehouseText", "isActive": "is-active", "warehouseId": "warehouse", "parentLocationId": "parent-location", "storageLocationId": "id" },
+          "fields": ["code", "name", "isActive", "warehouseId", "parentLocationId"],
           "search": ["code", "name"],
-          "lookups": { "warehouseText": "warehouse.name", "parent": "parent-location.name" }
+          "lookups": { "warehouseText": "warehouse.name", "parent": "parent-location.name" },
+          "as": { "warehouse": "warehouseText", "storageLocationId": "id" }
         },
         "actions": {
           "storage-locations-toggle": {
@@ -81,7 +81,7 @@
             "redirect": "/p/storage-locations",
             "handler": "record.create",
             "gate": "create",
-            "map": { "code": "code", "name": "name", "warehouseId": "warehouse", "parentLocationId": "parent-location" },
+            "map": ["code", "name", "warehouseId", "parentLocationId"],
             "required": ["code", "name", "warehouse"],
             "unique": { "use": "unique-code" }
           }
@@ -94,12 +94,7 @@
             "success": { "en": "Storage location saved.", "fa": "محل نگهداری ذخیره شد." },
             "redirect": "/p/storage-locations",
             "handler": "record.update",
-            "parameters": {
-              "permission": "InventoryMasterData.Edit",
-              "map": { "name": "name", "parentLocationId": "parent-location" },
-              "required": ["name"],
-              "unique": { "use": "unique-code" }
-            }
+            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentLocationId"], "required": ["name"], "unique": { "use": "unique-code" } }
           }
         },
         "reads": {

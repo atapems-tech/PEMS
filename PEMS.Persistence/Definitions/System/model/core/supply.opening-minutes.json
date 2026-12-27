@@ -43,11 +43,10 @@
           "key": "supply-opening-minutes-grid",
           "title": { "fa": "فهرست صورتجلسه‌ی بازگشایی", "en": "Opening minutes list" },
           "description": null,
-          "fields": ["code", "tender-reference", "route", "opening-date", "secretary", "status", "is-active"],
+          "fields": ["code", "tenderReference", "routeId", "openingDate", "secretary", "status", "isActive"],
           "search": ["code", "tender-reference"],
           "sort": ["-code"],
-          "lookups": { "routeIdName": "route.code" },
-          "as": { "tenderReference": "tender-reference", "routeId": "route", "openingDate": "opening-date", "isActive": "is-active" }
+          "lookups": { "routeIdName": "route.code" }
         }
       }
     },

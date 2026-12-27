@@ -38,10 +38,9 @@
           "key": "supply-blocked-supplier-grid",
           "title": { "fa": "فهرست تأمین‌کننده‌ی مسدود", "en": "Blocked supplier list" },
           "description": null,
-          "fields": ["code", "vendor-id", "from-date", "until-date", "status", "is-active"],
+          "fields": ["code", "vendorId", "fromDate", "untilDate", "status", "isActive"],
           "search": ["code"],
-          "sort": ["-code"],
-          "as": { "vendorId": "vendor-id", "fromDate": "from-date", "untilDate": "until-date", "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },

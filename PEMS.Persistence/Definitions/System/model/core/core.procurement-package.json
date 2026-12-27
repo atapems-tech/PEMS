@@ -229,10 +229,7 @@
             {
               "as": "package",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": { "packageNumber": "package-number", "projectId": "project", "disciplineId": "discipline", "title": "title", "description": "description" }
-              }
+              "parameters": { "gate": "create", "map": ["packageNumber", "projectId", "disciplineId", "title", "description"] }
             },
             {
               "handler": "access.record",
@@ -281,11 +278,7 @@
             {
               "as": "communication",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "core.procurement-communication",
-                "gate": "edit",
-                "map": { "packageId": "package", "type": "type", "subject": "subject", "body": "body", "vendorId": "vendor" }
-              },
+              "parameters": { "recordType": "core.procurement-communication", "gate": "edit", "map": ["type", "subject", "body", { "packageId": "package", "vendorId": "vendor" }] },
               "values": { "packageId": "field:packageId" }
             },
             {
@@ -373,7 +366,7 @@
             {
               "as": "approval",
               "handler": "record.create",
-              "parameters": { "recordType": "core.procurement-approval", "gate": "approve", "map": { "packageId": "package", "decision": "decision", "comment": "comment" } }
+              "parameters": { "recordType": "core.procurement-approval", "gate": "approve", "map": ["decision", "comment", { "packageId": "package" }] }
             },
             {
               "when": "values.decision == 'Approved' and steps.package.stage in ['MR', 'VendorInquiry', 'TechnicalClarification', 'MRQ', 'Response']",
@@ -414,7 +407,7 @@
                     "message": { "fa": "Package در وضعیت Cancelled است و مرحله‌ی آن دیگر قابل‌تغییر نیست.", "en": "The package is Cancelled and its stage can no longer change." }
                   }
                 ],
-                "map": { "stage": "stage", "status": "package-status", "closedDate": "closed-date" }
+                "map": ["stage", "closedDate", { "status": "package-status" }]
               },
               "values": { "id": "field:packageId", "stage": "literal:Closeout", "status": "literal:Closed", "closedDate": "literal:$now" }
             }
@@ -569,45 +562,28 @@
         "title": { "fa": "MRهای بسته", "en": "Package MRs" },
         "permission": "ProcurementPackage.View",
         "recordType": "supply.material-requisition",
-        "fields": ["mr-number", "description", "state", "required-date", "package"],
-        "as": { "mRNumber": "mr-number", "requiredDate": "required-date", "procurementPackageId": "package", "mRId": "id" },
+        "fields": ["mr-number", "description", "state", "requiredDate", "package"],
         "where": { "package": "param:id" },
-        "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }]
+        "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.material-requisition.state" }],
+        "as": { "mRNumber": "mr-number", "procurementPackageId": "package", "mRId": "id" }
       },
       "procurement-package-quotations": {
         "title": { "fa": "استعلام‌های بسته", "en": "Package quotations" },
         "permission": "ProcurementPackage.View",
         "recordType": "supply.mr-quotation",
-        "fields": ["mrq-number", "requisition", "vendor-name", "quoted-amount", "quotation-status", "approval", "package"],
-        "as": {
-          "mRQNumber": "mrq-number",
-          "mRId": "requisition",
-          "vendorName": "vendor-name",
-          "quotedAmount": "quoted-amount",
-          "quotationStatus": "quotation-status",
-          "approvalStatus": "approval",
-          "procurementPackageId": "package",
-          "mRQId": "id"
-        },
+        "fields": ["mrq-number", "requisition", "vendorName", "quotedAmount", "quotationStatus", "approval", "package"],
         "where": { "package": "param:id" },
-        "lookups": { "mrNumber": "requisition.mr-number" }
+        "lookups": { "mrNumber": "requisition.mr-number" },
+        "as": { "mRQNumber": "mrq-number", "mRId": "requisition", "approvalStatus": "approval", "procurementPackageId": "package", "mRQId": "id" }
       },
       "procurement-package-tenders": {
         "title": { "fa": "مناقصه‌های بسته", "en": "Package tenders" },
         "permission": "ProcurementPackage.View",
         "recordType": "core.tender",
-        "fields": ["tender-number", "title", "tender-status", "awarded-bid", "awarded-date", "contract", "package"],
-        "as": {
-          "tenderNumber": "tender-number",
-          "status": "tender-status",
-          "awardedBidId": "awarded-bid",
-          "awardedDate": "awarded-date",
-          "contractId": "contract",
-          "procurementPackageId": "package",
-          "tenderId": "id"
-        },
+        "fields": ["tenderNumber", "title", "tender-status", "awarded-bid", "awardedDate", "contract", "package"],
         "where": { "package": "param:id" },
-        "lookups": { "awardedBid": "awarded-bid.bid-number" }
+        "lookups": { "awardedBid": "awarded-bid.bid-number" },
+        "as": { "status": "tender-status", "awardedBidId": "awarded-bid", "contractId": "contract", "procurementPackageId": "package", "tenderId": "id" }
       },
       "procurement-package-unlinked-mrs": {
         "title": { "fa": "MRهای بدون بسته", "en": "MRs without a package" },
@@ -650,7 +626,7 @@
             "recordType": "core.procurement-communication",
             "id": "field:communicationId",
             "gate": "edit",
-            "map": { "responseText": "response-text", "respondedBy": "responded-by-name", "responseDate": "response-date", "actionStatus": "action-status" },
+            "map": ["responseText", "responseDate", "actionStatus", { "respondedBy": "responded-by-name" }],
             "values": { "respondedBy": "step:response.responded-by-name", "responseDate": "literal:$now", "actionStatus": "literal:Answered" }
           }
         ]
@@ -662,13 +638,7 @@
         "redirect": "/p/procurement-package-details?id={packageId}",
         "steps": [
           { "use": "read-communication" },
-          {
-            "handler": "record.update",
-            "recordType": "core.procurement-communication",
-            "id": "field:communicationId",
-            "gate": "edit",
-            "map": { "actionStatus": "action-status" }
-          }
+          { "handler": "record.update", "recordType": "core.procurement-communication", "id": "field:communicationId", "gate": "edit", "map": ["actionStatus"] }
         ]
       }
     }

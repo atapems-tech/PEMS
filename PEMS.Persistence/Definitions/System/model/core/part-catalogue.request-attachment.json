@@ -73,20 +73,19 @@
         "args": { "id": "attachments", "texts": { "empty": { "en": "No attachments.", "fa": "پیوستی وجود ندارد." } } },
         "rows": {
           "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-          "fields": ["file-name", "kind", "file-size", "created-at", "storage-key", { "name": "uploaded-by", "hidden": true }],
+          "fields": ["fileName", "kind", "fileSize", "created-at", "storageKey", { "name": "uploaded-by", "hidden": true }],
           "where": { "request": "param:id", "is-active": true },
           "sort": ["id"],
           "lookups": { "uploader": "uploaded-by.{first-name} {last-name}" },
           "computed": [{ "name": "canRemove", "gate": "edit" }],
-          "as": { "fileName": "file-name", "fileSize": "file-size", "uploadedDate": "created-at", "storageKey": "storage-key", "uploadedBy": "uploader" }
+          "as": { "uploadedDate": "created-at", "uploadedBy": "uploader" }
         },
         "reads": {
           "pc-request-files": {
             "title": { "en": "Files of the requests the user sees", "fa": "فایل‌های درخواست‌هایی که کاربر می‌بیند" },
             "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
-            "fields": ["file-name", "storage-key"],
-            "where": { "is-active": true },
-            "as": { "fileName": "file-name", "storageKey": "storage-key" }
+            "fields": ["fileName", "storageKey"],
+            "where": { "is-active": true }
           }
         },
         "actions": {
@@ -144,16 +143,11 @@
               "handler": "record.create",
               "parameters": {
                 "gate": "create",
-                "map": {
-                  "request": "request",
-                  "name": "file-name",
-                  "key": "storage-key",
-                  "type": "content-type",
-                  "size": "file-size",
-                  "hash": "file-hash",
-                  "kind": "kind",
-                  "by": "uploaded-by"
-                }
+                "map": [
+                  "request",
+                  "kind",
+                  { "name": "file-name", "key": "storage-key", "type": "content-type", "size": "file-size", "hash": "file-hash", "by": "uploaded-by" }
+                ]
               },
               "values": {
                 "id": "literal:",

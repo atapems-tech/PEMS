@@ -53,11 +53,10 @@
         "args": { "id": "status-history" },
         "rows": {
           "permission": "WorkRequest.View",
-          "fields": ["from-status", "to-status", "reason", "changed-date", { "name": "changed-by", "hidden": true }],
+          "fields": ["fromStatus", "toStatus", "reason", "changedDate", { "name": "changed-by", "hidden": true }],
           "where": { "work-request": "param:id" },
           "sort": ["-changed-date"],
-          "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
-          "as": { "fromStatus": "from-status", "toStatus": "to-status", "changedDate": "changed-date" }
+          "lookups": [{ "name": "changedBy", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }]
         }
       }
     }

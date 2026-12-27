@@ -167,14 +167,13 @@
         "rows": {
           "permission": "IRN.View",
           "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
-          "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" },
           "key": "irn-grid",
           "title": { "fa": "رسیدهای ورودی", "en": "Incoming receipts" },
           "fields": [
             "id",
-            "irn-number",
+            "irnNumber",
             { "name": "state", "hidden": true },
-            "receiving-date",
+            "receivingDate",
             { "name": "vendor", "hidden": true },
             { "name": "warehouse", "hidden": true },
             { "name": "received-by", "hidden": true }
@@ -182,7 +181,8 @@
           "where": { "is-active": true, "state": "param:status?" },
           "sort": ["-receiving-date", "-id"],
           "lookups": { "vendorName": "vendor.name", "warehouseCode": "warehouse.code", "receivedBy": "received-by.{first-name} {last-name}" },
-          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }]
+          "counts": [{ "name": "lineCount", "recordType": "warehouse.irn-line", "parent": "irn" }],
+          "as": { "irnReceiptId": "id" }
         }
       }
     },
@@ -196,7 +196,7 @@
           "success": { "fa": "رسید به‌صورت پیش‌نویس ساخته شد.", "en": "The receipt was created as a Draft." },
           "redirect": "/p/irn-receipts",
           "handler": "record.create",
-          "map": { "vendorId": "vendor", "warehouseId": "warehouse", "receivingDate": "receiving-date", "purchaseOrderId": "purchase-order", "notes": "notes" }
+          "map": ["vendorId", "warehouseId", "receivingDate", "purchaseOrderId", "notes"]
         },
         "reads": {
           "irn-warehouses": {
@@ -383,9 +383,9 @@
             "permission": "IRN.View",
             "fields": [
               "id",
-              "irn-number",
+              "irnNumber",
               { "name": "state", "hidden": true },
-              "receiving-date",
+              "receivingDate",
               "notes",
               { "name": "vendor", "hidden": true },
               { "name": "warehouse", "hidden": true },
@@ -400,7 +400,7 @@
               "receivedBy": "received-by.{first-name} {last-name}"
             },
             "computed": [{ "name": "status", "expression": "row.state", "texts": "warehouse.irn.state" }],
-            "as": { "irnReceiptId": "id", "irnNumber": "irn-number", "receivingDate": "receiving-date" }
+            "as": { "irnReceiptId": "id" }
           }
         }
       },

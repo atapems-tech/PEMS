@@ -52,12 +52,12 @@
         "buttonsWidth": 110,
         "args": { "id": "certifications" },
         "rows": {
-          "fields": ["certification", "certificate-number", "issuer", "issue-date", "expiry-date"],
+          "fields": ["certification", "certificateNumber", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },
           "sort": ["-issue-date"],
           "lookups": { "certificationName": "certification.name" },
           "computed": { "use": "organization.expiry-values" },
-          "as": { "certification": "certificationName", "certificateNumber": "certificate-number" }
+          "as": { "certification": "certificationName" }
         },
         "actions": {
           "employee-certification-remove": {

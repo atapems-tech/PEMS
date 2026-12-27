@@ -53,17 +53,10 @@
         "args": { "id": "history", "idField": "shiftHandoverStatusHistoryId" },
         "rows": {
           "title": { "en": "Status history", "fa": "تاریخچه وضعیت" },
-          "fields": ["shift-handover", "from-status", "to-status", "changed-by", "changed-date", "reason"],
-          "as": {
-            "shiftHandoverId": "shift-handover",
-            "fromStatus": "from-status",
-            "toStatus": "to-status",
-            "changedById": "changed-by",
-            "changedDate": "changed-date",
-            "shiftHandoverStatusHistoryId": "id"
-          },
+          "fields": ["shiftHandoverId", "fromStatus", "toStatus", "changedById", "changedDate", "reason"],
           "sort": ["-changed-date"],
-          "lookups": { "changedBy": "changed-by.{first-name} {last-name}" }
+          "lookups": { "changedBy": "changed-by.{first-name} {last-name}" },
+          "as": { "shiftHandoverStatusHistoryId": "id" }
         }
       }
     }

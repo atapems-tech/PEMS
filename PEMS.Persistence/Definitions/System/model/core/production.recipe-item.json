@@ -82,30 +82,20 @@
         "rows": {
           "description": { "en": "BOM components of one production recipe", "fa": "اقلام و اجزای BOM یک فرمول تولید" },
           "fields": [
-            "production-recipe",
-            "sequence-no",
-            "material-code",
-            "material-name",
-            "item-type",
-            "standard-quantity-per-base",
+            "productionRecipeId",
+            "sequenceNo",
+            "materialCode",
+            "materialName",
+            "itemType",
+            "standardQuantityPerBase",
             "unit",
-            "scrap-allowance-percent",
-            "is-critical",
+            "scrapAllowancePercent",
+            "isCritical",
             "notes"
           ],
-          "as": {
-            "productionRecipeId": "production-recipe",
-            "sequenceNo": "sequence-no",
-            "materialCode": "material-code",
-            "materialName": "material-name",
-            "itemType": "item-type",
-            "standardQuantityPerBase": "standard-quantity-per-base",
-            "scrapAllowancePercent": "scrap-allowance-percent",
-            "isCritical": "is-critical",
-            "productionRecipeItemId": "id"
-          },
           "search": ["material-code", "material-name"],
-          "sort": ["sequence-no"]
+          "sort": ["sequence-no"],
+          "as": { "productionRecipeItemId": "id" }
         }
       }
     },
@@ -120,18 +110,15 @@
           "redirect": "/p/production-recipes",
           "handler": "record.create",
           "gate": "create",
-          "map": {
-            "productionRecipeId": "production-recipe",
-            "sequence": "sequence-no",
-            "componentCode": "material-code",
-            "componentName": "material-name",
-            "itemType": "item-type",
-            "quantityPerBaseOutput": "standard-quantity-per-base",
-            "unit": "unit",
-            "scrapAllowancePercent": "scrap-allowance-percent",
-            "isCritical": "is-critical",
-            "notes": "notes"
-          },
+          "map": [
+            "productionRecipeId",
+            "itemType",
+            "unit",
+            "scrapAllowancePercent",
+            "isCritical",
+            "notes",
+            { "sequence": "sequence-no", "componentCode": "material-code", "componentName": "material-name", "quantityPerBaseOutput": "standard-quantity-per-base" }
+          ],
           "required": ["production-recipe", "material-code", "material-name", "standard-quantity-per-base"],
           "defaults": { "item-type": "RawMaterial" },
           "deny": [

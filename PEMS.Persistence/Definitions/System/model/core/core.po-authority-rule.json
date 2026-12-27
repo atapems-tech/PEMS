@@ -109,7 +109,7 @@
           "description": { "en": "The rows of the po authority levels grid", "fa": "ردیف‌های جدول سطوح اختیار سفارش خرید" },
           "search": ["approver-role", "description"],
           "sort": ["level", "currency"],
-          "as": { "purchaseOrderAuthorityRuleId": "id", "minAmount": "min-amount", "maxAmount": "max-amount", "approverRole": "approver-role", "isActive": "is-active" }
+          "as": ["minAmount", "maxAmount", "approverRole", "isActive", { "purchaseOrderAuthorityRuleId": "id" }]
         },
         "actions": {
           "po-authority-toggle": {

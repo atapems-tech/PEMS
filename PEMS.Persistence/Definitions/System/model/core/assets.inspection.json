@@ -163,7 +163,6 @@
             "recommendation",
             "description"
           ],
-          "as": { "use": "names" },
           "orderBy": [
             { "expression": "row['measurement-value'] < row['lower-limit'] or row['measurement-value'] > row['upper-limit']", "desc": true },
             { "expression": "row['next-inspection-date'] < today()", "desc": true },
@@ -185,7 +184,8 @@
               "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
             },
             { "use": "due-status" }
-          ]
+          ],
+          "as": { "use": "names" }
         }
       },
       "asset-inspections": {
@@ -232,7 +232,6 @@
         "buttonsWidth": 170,
         "args": { "id": "inspections", "idField": "inspectionRecordId" },
         "rows": {
-          "as": { "use": "names" },
           "sort": ["-inspection-date"],
           "lookups": { "tagNumber": "equipment.tag-number" },
           "title": { "en": "equipment inspections", "fa": "بازرسی‌های تجهیز" },
@@ -262,7 +261,8 @@
               "expression": "(isEmpty(row['measurement-value']) or let.no-limits) ? 'Unknown' : (let.below or let.above ? 'Alert' : 'Normal')"
             },
             { "use": "due-status", "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK'))" }
-          ]
+          ],
+          "as": { "use": "names" }
         }
       }
     },
@@ -278,19 +278,19 @@
           "success": { "en": "The inspection was recorded.", "fa": "بازرسی ثبت شد." },
           "redirect": "/p/equipment-passport?id={equipmentId}",
           "handler": "record.create",
-          "map": {
-            "equipmentId": "equipment",
-            "inspectionType": "inspection-type",
-            "inspectionDate": "inspection-date",
-            "inspector": "inspector",
-            "measurementValue": "measurement-value",
-            "measurementUnit": "measurement-unit",
-            "lowerLimit": "lower-limit",
-            "upperLimit": "upper-limit",
-            "recommendation": "recommendation",
-            "nextInspectionDate": "next-inspection-date",
-            "description": "description"
-          }
+          "map": [
+            "equipmentId",
+            "inspectionType",
+            "inspectionDate",
+            "inspector",
+            "measurementValue",
+            "measurementUnit",
+            "lowerLimit",
+            "upperLimit",
+            "recommendation",
+            "nextInspectionDate",
+            "description"
+          ]
         },
         "fields": [
           { "field": "equipment", "kind": "number", "hidden": true },
@@ -315,7 +315,7 @@
         "redirect": "/p/equipments",
         "handler": "record.create",
         "recordType": "work.work-request",
-        "map": { "title": "title", "description": "description", "equipmentId": "equipment", "reportedCondition": "reported-condition" },
+        "map": ["title", "description", "reportedCondition", { "equipmentId": "equipment" }],
         "required": ["title"],
         "defaults": { "requested-priority": "High" }
       }

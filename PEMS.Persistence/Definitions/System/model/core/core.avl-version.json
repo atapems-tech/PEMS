@@ -107,17 +107,9 @@
             "fa": "فهرست نسخه‌ها و ویرایش‌های ثبت‌شده‌ی AVL همراه با فایل PDF مرجع و تعداد ردیف‌ها.",
             "en": "List of registered AVL versions with source PDF evidence and approved entry counts."
           },
-          "fields": ["code", "authority", "list-type", "edition", "effective-date", "status", "source-pdf", "source-sha256", "entry-count", "is-active"],
+          "fields": ["code", "authority", "listType", "edition", "effectiveDate", "status", "sourcePdf", "sourceSha256", "entryCount", "isActive"],
           "search": ["code", "authority", "list-type", "edition"],
-          "sort": ["-effective-date"],
-          "as": {
-            "listType": "list-type",
-            "effectiveDate": "effective-date",
-            "sourcePdf": "source-pdf",
-            "sourceSha256": "source-sha256",
-            "entryCount": "entry-count",
-            "isActive": "is-active"
-          }
+          "sort": ["-effective-date"]
         }
       }
     },

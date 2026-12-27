@@ -63,16 +63,9 @@
             "en": "The skills a job plan requires, with the minimum proficiency and the planned hours",
             "fa": "مهارت‌های لازم یک طرح کار، با حداقل تسلط و ساعت برنامه‌ریزی‌شده"
           },
-          "fields": ["job-plan", "skill", "minimum-level", "planned-hours"],
-          "as": {
-            "skill": "skillText",
-            "jobPlanId": "job-plan",
-            "skillId": "skill",
-            "minimumProficiencyLevel": "minimum-level",
-            "plannedHours": "planned-hours",
-            "jobPlanRequiredSkillId": "id"
-          },
-          "lookups": { "skillText": "skill.name" }
+          "fields": ["jobPlanId", "skillId", "minimum-level", "plannedHours"],
+          "lookups": { "skillText": "skill.name" },
+          "as": { "skill": "skillText", "minimumProficiencyLevel": "minimum-level", "jobPlanRequiredSkillId": "id" }
         },
         "actions": {
           "job-plan-remove-skill": {
@@ -93,7 +86,7 @@
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
-          "map": { "jobPlanId": "job-plan", "skillId": "skill", "minimumProficiencyLevel": "minimum-level", "plannedHours": "planned-hours" },
+          "map": ["jobPlanId", "skillId", "plannedHours", { "minimumProficiencyLevel": "minimum-level" }],
           "required": ["job-plan", "skill"]
         },
         "columns": 1,

@@ -415,7 +415,7 @@
         "source": "pc-report-actor-names",
         "maxRows": 50000,
         "stages": [
-          { "join": { "source": "pc-report-reader", "columns": { "may": "may" } } },
+          { "join": { "source": "pc-report-reader", "columns": ["may"] } },
           { "where": "row.may == true" },
           { "compute": { "label": "if(isEmpty(row.label), '#' + text(row.employeeId), row.label)", "value": "text(row.employeeId)" } },
           { "sort": ["label"] },
@@ -583,7 +583,7 @@
             }
           },
           { "use": "join-period" },
-          { "join": { "source": "pc-report-reader", "columns": { "seesAll": "seesAll" } } },
+          { "join": { "source": "pc-report-reader", "columns": ["seesAll"] } },
           {
             "compute": {
               "averageDaysToComplete": "if(row.averageDaysToComplete == null, null, round(row.averageDaysToComplete, 1))",
@@ -626,20 +626,20 @@
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "recordType": "part-catalogue.request",
         "fields": [
-          "request-number",
-          "request-type",
+          "requestNumber",
+          "requestType",
           "status",
           "current-step-key",
           "requester",
-          "manufacturer-part-number",
-          "assigned-part-number",
+          "manufacturerPartNumber",
+          "assignedPartNumber",
           "created-at",
           "submitted-date",
           "completed-date",
           "new-manufacturer-name",
-          "supplier-part-number",
-          "is-critical",
-          "is-capital",
+          "supplierPartNumber",
+          "isCritical",
+          "isCapital",
           { "name": "section", "hidden": true },
           { "name": "technical-class", "hidden": true },
           { "name": "manufacturer", "hidden": true },
@@ -678,39 +678,32 @@
           }
         ],
         "as": {
-          "requestNumber": "request-number",
-          "requestType": "request-type",
           "stepKey": "current-step-key",
           "requesterId": "requester",
-          "manufacturerPartNumber": "manufacturer-part-number",
-          "assignedPartNumber": "assigned-part-number",
           "created": "created-at",
           "submitted": "submitted-date",
           "completed": "completed-date",
-          "newMaker": "new-manufacturer-name",
-          "supplierPartNumber": "supplier-part-number",
-          "isCritical": "is-critical",
-          "isCapital": "is-capital"
+          "newMaker": "new-manufacturer-name"
         }
       },
       "pc-report-approvals": {
         "title": { "en": "Actions on the requests of the report", "fa": "اقدام‌های درخواست‌های گزارش" },
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "recordType": "part-catalogue.request-approval",
-        "fields": ["request", "actor", "action", "action-date", "step-key"],
+        "fields": ["request", "actor", "action", "action-date", "stepKey"],
         "sort": ["id"],
         "lookups": { "employeeName": "actor.{first-name} {last-name}" },
-        "as": { "employeeId": "actor", "date": "action-date", "stepKey": "step-key" }
+        "as": { "employeeId": "actor", "date": "action-date" }
       },
       "pc-report-lines": {
         "title": { "en": "Equipment of the requests of the report", "fa": "تجهیزات درخواست‌های گزارش" },
         "permission": "PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "recordType": "part-catalogue.request-equipment",
-        "fields": ["request", "equipment", "equipment-text", "installed-quantity"],
+        "fields": ["request", "equipment", "equipmentText", "installedQuantity"],
         "where": { "equipment": "param:equipmentId?" },
         "sort": ["id"],
         "lookups": { "tagNumber": "equipment.tag-number", "equipmentName": "equipment.name" },
-        "as": { "equipmentId": "equipment", "equipmentText": "equipment-text", "installedQuantity": "installed-quantity" }
+        "as": { "equipmentId": "equipment" }
       },
       "pc-report-scope": {
         "title": { "en": "Requests of the report within its filters", "fa": "درخواست‌های گزارش در محدوده‌ی فیلترها" },
@@ -719,7 +712,7 @@
         "args": { "sectionId": "param:sectionId?", "requestType": "param:requestType?", "status": "param:status?" },
         "maxRows": 50000,
         "stages": [
-          { "join": { "source": "pc-report-reader", "columns": { "may": "may" } } },
+          { "join": { "source": "pc-report-reader", "columns": ["may"] } },
           { "where": "row.may == true" },
           { "use": "join-period" },
           {
@@ -764,15 +757,7 @@
               "source": "pc-report-scope",
               "args": { "use": "part-catalogue.period" },
               "match": { "requestId": "id" },
-              "columns": {
-                "requestNumber": "requestNumber",
-                "requestType": "requestType",
-                "status": "status",
-                "manufacturerPartNumber": "manufacturerPartNumber",
-                "assignedPartNumber": "assignedPartNumber",
-                "technicalClass": "technicalClass",
-                "found": "id"
-              }
+              "columns": ["requestNumber", "requestType", "status", "manufacturerPartNumber", "assignedPartNumber", "technicalClass", { "found": "id" }]
             }
           },
           { "where": "not isEmpty(row.found)" },
@@ -780,20 +765,17 @@
             "union": {
               "source": "pc-report-scope",
               "args": { "use": "part-catalogue.period" },
-              "columns": {
-                "requestNumber": "requestNumber",
-                "requestType": "requestType",
-                "status": "status",
-                "manufacturerPartNumber": "manufacturerPartNumber",
-                "assignedPartNumber": "assignedPartNumber",
-                "technicalClass": "technicalClass",
-                "requestId": "id",
-                "date": "created",
-                "employeeId": "requesterId",
-                "employeeName": "employeeName",
-                "action": "action",
-                "inPeriod": "createdIn"
-              }
+              "columns": [
+                "requestNumber",
+                "requestType",
+                "status",
+                "manufacturerPartNumber",
+                "assignedPartNumber",
+                "technicalClass",
+                "employeeName",
+                "action",
+                { "requestId": "id", "date": "created", "employeeId": "requesterId", "inPeriod": "createdIn" }
+              ]
             }
           },
           { "where": "row.inPeriod == true and (isEmpty(param.employeeId) or text(row.employeeId) == param.employeeId)" },
@@ -867,31 +849,29 @@
               "source": "pc-report-scope",
               "args": { "use": "part-catalogue.period" },
               "match": { "requestId": "id" },
-              "columns": {
-                "requestNumber": "requestNumber",
-                "requestType": "requestType",
-                "status": "status",
-                "assignedPartNumber": "assignedPartNumber",
-                "newMaker": "newMaker",
-                "makerName": "makerName",
-                "manufacturerPartNumber": "manufacturerPartNumber",
-                "supplierName": "supplierName",
-                "supplierPartNumber": "supplierPartNumber",
-                "technicalClass": "technicalClass",
-                "commodityGroup": "commodityGroup",
-                "unitOfMeasure": "unitOfMeasure",
-                "isCritical": "isCritical",
-                "isCapital": "isCapital",
-                "freeText": "freeText",
-                "otherText": "otherText",
-                "requesterName": "employeeName",
-                "createdDate": "created",
-                "completedDate": "completed",
-                "isRegistered": "isRegistered",
-                "isOpen": "isOpen",
-                "createdIn": "createdIn",
-                "own": "own"
-              }
+              "columns": [
+                "requestNumber",
+                "requestType",
+                "status",
+                "assignedPartNumber",
+                "newMaker",
+                "makerName",
+                "manufacturerPartNumber",
+                "supplierName",
+                "supplierPartNumber",
+                "technicalClass",
+                "commodityGroup",
+                "unitOfMeasure",
+                "isCritical",
+                "isCapital",
+                "freeText",
+                "otherText",
+                "isRegistered",
+                "isOpen",
+                "createdIn",
+                "own",
+                { "requesterName": "employeeName", "createdDate": "created", "completedDate": "completed" }
+              ]
             }
           },
           { "where": "row.createdIn == true and row.own == true" },
@@ -959,7 +939,7 @@
         "title": { "en": "The summary of the report as a list", "fa": "خلاصه‌ی گزارش به‌صورت فهرست" },
         "source": "pc-report-summary",
         "stages": [
-          { "join": { "source": "pc-report-equipment-totals", "args": { "use": "part-catalogue.period" }, "columns": { "equipment": "equipment" }, "default": 0 } },
+          { "join": { "source": "pc-report-equipment-totals", "args": { "use": "part-catalogue.period" }, "columns": ["equipment"], "default": 0 } },
           {
             "join": {
               "source": "pc-report-period",
@@ -1058,13 +1038,11 @@
         "stages": [
           { "select": { "text": "text", "count": "count" } },
           { "compute": { "which": "coalesce(row.which, 'status')" } },
-          { "union": { "source": "pc-report-by-step", "args": { "use": "part-catalogue.period" }, "columns": { "text": "text", "count": "count" } } },
+          { "union": { "source": "pc-report-by-step", "args": { "use": "part-catalogue.period" }, "columns": ["text", "count"] } },
           { "compute": { "which": "coalesce(row.which, 'step')" } },
-          { "union": { "source": "pc-report-open-age", "args": { "use": "part-catalogue.period" }, "columns": { "text": "text", "count": "count" } } },
+          { "union": { "source": "pc-report-open-age", "args": { "use": "part-catalogue.period" }, "columns": ["text", "count"] } },
           { "compute": { "which": "coalesce(row.which, 'age')" } },
-          {
-            "union": { "source": "pc-report-month-rows", "args": { "use": "part-catalogue.period" }, "columns": { "which": "which", "text": "month", "count": "count" } }
-          },
+          { "union": { "source": "pc-report-month-rows", "args": { "use": "part-catalogue.period" }, "columns": ["which", "count", { "text": "month" }] } },
           {
             "texts": {
               "group": {

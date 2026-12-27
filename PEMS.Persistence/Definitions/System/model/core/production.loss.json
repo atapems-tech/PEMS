@@ -82,20 +82,12 @@
         "args": { "id": "losses", "idField": "productionLossId" },
         "rows": {
           "parameters": {
-            "fields": ["quantity", "uom", "category", "employee", "transaction-date", "notes"],
-            "as": {
-              "uom": "uomText",
-              "employee": "employeeText",
-              "uomId": "uom",
-              "lossCategory": "category",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionLossId": "id"
-            },
+            "fields": ["quantity", "uomId", "category", "employeeId", "transactionDate", "notes"],
             "sort": ["-id"],
             "lookups": { "uomText": "uom.code", "employeeText": "employee.{first-name} {last-name}" },
             "limit": 10,
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": { "uom": "uomText", "employee": "employeeText", "lossCategory": "category", "productionLossId": "id" }
           }
         }
       },
@@ -114,20 +106,11 @@
         "rows": {
           "title": { "en": "Production: Run losses", "fa": "تولید: Run losses" },
           "parameters": {
-            "fields": ["run", "quantity", "uom", "category", "employee", "transaction-date", "notes"],
-            "as": {
-              "uom": "uomText",
-              "employee": "employeeText",
-              "productionRunId": "run",
-              "uomId": "uom",
-              "lossCategory": "category",
-              "employeeId": "employee",
-              "transactionDate": "transaction-date",
-              "productionLossId": "id"
-            },
+            "fields": ["run", "quantity", "uomId", "category", "employeeId", "transactionDate", "notes"],
             "sort": ["-id"],
             "lookups": { "uomText": "uom.code", "employeeText": "employee.{first-name} {last-name}" },
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": { "uom": "uomText", "employee": "employeeText", "productionRunId": "run", "lossCategory": "category", "productionLossId": "id" }
           }
         }
       }
@@ -145,19 +128,13 @@
             {
               "as": "new",
               "handler": "record.create",
-              "parameters": {
-                "gate": "create",
-                "map": { "productionRunId": "run", "quantity": "quantity", "uomId": "uom", "lossCategory": "category", "notes": "notes", "employeeId": "employee" }
-              },
+              "parameters": { "gate": "create", "map": ["quantity", "uomId", "notes", "employeeId", { "productionRunId": "run", "lossCategory": "category" }] },
               "values": { "id": "literal:", "employeeId": "context:employeeId" }
             },
             {
               "as": "log",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "production.event",
-                "map": { "employeeId": "employee", "eventType": "event-type", "orderId": "order", "runId": "run", "details": "details" }
-              },
+              "parameters": { "recordType": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order", "runId": "run" }] },
               "values": {
                 "id": "literal:",
                 "employeeId": "context:employeeId",

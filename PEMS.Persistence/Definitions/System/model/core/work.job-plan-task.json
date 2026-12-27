@@ -54,10 +54,10 @@
         "args": { "id": "tasks", "idField": "maintenanceTaskId" },
         "rows": {
           "title": { "en": "Job plan: Tasks", "fa": "طرح کار: Tasks" },
-          "fields": ["job-plan", "task-number", "title", "description", "estimated-duration-minutes"],
-          "as": { "jobPlanId": "job-plan", "taskNumber": "task-number", "estimatedDurationMinutes": "estimated-duration-minutes", "maintenanceTaskId": "id" },
+          "fields": ["jobPlanId", "taskNumber", "title", "description", "estimatedDurationMinutes"],
           "sort": ["task-number"],
-          "where": { "is-active": true }
+          "where": { "is-active": true },
+          "as": { "maintenanceTaskId": "id" }
         },
         "actions": {
           "job-plan-remove-task": {
@@ -78,13 +78,7 @@
           "redirect": "/p/job-plan-details?id={jobPlanId}",
           "handler": "record.create",
           "gate": "create",
-          "map": {
-            "jobPlanId": "job-plan",
-            "taskNumber": "task-number",
-            "title": "title",
-            "description": "description",
-            "estimatedDurationMinutes": "estimated-duration-minutes"
-          },
+          "map": ["jobPlanId", "taskNumber", "title", "description", "estimatedDurationMinutes"],
           "required": ["job-plan", "task-number", "title"]
         },
         "columns": 1,

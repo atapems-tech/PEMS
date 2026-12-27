@@ -38,7 +38,7 @@
           "description": null,
           "search": ["code", "title", "title-fa"],
           "sort": ["-code"],
-          "as": { "titleFa": "title-fa", "documentsFa": "documents-fa", "sortOrder": "sort-order", "isActive": "is-active" }
+          "as": ["titleFa", "documentsFa", "sortOrder", "isActive"]
         }
       }
     },

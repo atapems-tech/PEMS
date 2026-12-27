@@ -62,15 +62,7 @@
           "description": null,
           "search": ["unit-name", "item", "unit-of-measure"],
           "lookups": { "planIdName": "plan.title", "packageIdName": "package.title" },
-          "as": {
-            "planId": "plan",
-            "unitName": "unit-name",
-            "unitOfMeasure": "unit-of-measure",
-            "needDate": "need-date",
-            "estimatedValue": "estimated-value",
-            "packageId": "package",
-            "isActive": "is-active"
-          }
+          "as": ["planId", "unitName", "unitOfMeasure", "needDate", "estimatedValue", "packageId", "isActive"]
         }
       },
       "supply-demand-line-grid": {

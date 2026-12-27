@@ -47,12 +47,7 @@
         ],
         "buttonsWidth": 160,
         "args": { "id": "g-condition-priorities", "idField": "conditionPriorityMappingId" },
-        "rows": {
-          "fields": ["condition", "priority", "is-active"],
-          "as": { "isActive": "is-active", "conditionPriorityMappingId": "id" },
-          "search": ["condition", "priority"],
-          "sort": ["condition"]
-        }
+        "rows": { "fields": ["condition", "priority", "isActive"], "search": ["condition", "priority"], "sort": ["condition"], "as": { "conditionPriorityMappingId": "id" } }
       }
     },
     "form": {

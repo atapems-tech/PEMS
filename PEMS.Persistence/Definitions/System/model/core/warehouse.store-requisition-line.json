@@ -139,7 +139,7 @@
           "success": { "fa": "ردیف افزوده شد.", "en": "The line was added." },
           "redirect": "/p/store-requisition-details?id={storeRequisitionId}",
           "handler": "record.create",
-          "map": { "storeRequisitionId": "store-requisition", "materialItemId": "material-item", "requestedQuantity": "requested-quantity" }
+          "map": ["storeRequisitionId", "materialItemId", "requestedQuantity"]
         },
         "fields": [
           { "field": "store-requisition", "kind": "number", "label": { "en": "Requisition id", "fa": "شناسه‌ی درخواست" }, "optionsFrom": null },

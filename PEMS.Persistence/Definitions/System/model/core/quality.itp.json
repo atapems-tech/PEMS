@@ -109,9 +109,8 @@
           "title": { "en": "Contract: Linked ITPs", "fa": "قرارداد: Linked ITPs" },
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["itp-number", "status"],
-          "where": { "contract": "param:id" },
-          "as": { "itpNumber": "itp-number" }
+          "fields": ["itpNumber", "status"],
+          "where": { "contract": "param:id" }
         }
       },
       "qc-active-itp-count": {
@@ -165,17 +164,15 @@
               "handler": "record.create",
               "id": "literal:",
               "parameters": {
-                "map": {
-                  "itpNumber": "itp-number",
-                  "projectId": "project",
-                  "qcDisciplineId": "discipline",
-                  "title": "title",
-                  "equipmentId": "equipment",
-                  "referenceCodeStandard": "reference-standard",
-                  "description": "description",
-                  "procurementPackageId": "package",
-                  "contractId": "contract"
-                }
+                "map": [
+                  "itpNumber",
+                  "projectId",
+                  "title",
+                  "equipmentId",
+                  "description",
+                  "contractId",
+                  { "qcDisciplineId": "discipline", "referenceCodeStandard": "reference-standard", "procurementPackageId": "package" }
+                ]
               }
             }
           ]
@@ -291,7 +288,7 @@
               "en": "One plan with the names of its discipline, equipment, procurement package and contract."
             },
             "permission": "Inspection.View",
-            "fields": ["itp-number", "title", "status", "revision", "discipline", "equipment", "package", "contract", "reference-standard", "description", "approved-date"],
+            "fields": ["itpNumber", "title", "status", "revision", "discipline", "equipment", "packageId", "contractId", "reference-standard", "description", "approvedDate"],
             "lookups": [
               { "name": "disciplineName", "field": "discipline", "label": "name" },
               { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
@@ -299,19 +296,15 @@
               { "name": "packageName", "field": "package", "label": "package-number" },
               { "name": "contractName", "field": "contract", "label": "contract-no" }
             ],
+            "computed": [{ "name": "canApprove", "gate": "approve" }],
             "as": {
-              "itpNumber": "itp-number",
               "status": "statusName",
               "discipline": "disciplineName",
               "equipment": "equipmentName",
-              "packageId": "package",
-              "contractId": "contract",
               "package": "packageName",
               "contract": "contractName",
-              "referenceCodeStandard": "reference-standard",
-              "approvedDate": "approved-date"
-            },
-            "computed": [{ "name": "canApprove", "gate": "approve" }]
+              "referenceCodeStandard": "reference-standard"
+            }
           }
         }
       }

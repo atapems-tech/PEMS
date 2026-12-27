@@ -58,15 +58,7 @@
           "description": null,
           "search": ["note"],
           "lookups": { "minutesIdName": "minutes.code", "guaranteeIdName": "guarantee.code" },
-          "as": {
-            "minutesId": "minutes",
-            "vendorId": "vendor-id",
-            "receivedDate": "received-date",
-            "sealIntact": "seal-intact",
-            "offerAmount": "offer-amount",
-            "guaranteeId": "guarantee",
-            "isActive": "is-active"
-          }
+          "as": ["minutesId", "vendorId", "receivedDate", "sealIntact", "offerAmount", "guaranteeId", "isActive"]
         }
       },
       "supply-opening-envelope-grid": {

@@ -45,10 +45,10 @@
         "rows": {
           "title": { "en": "Qualifications rows", "fa": "ردیف‌های صلاحیت‌ها" },
           "description": { "en": "The rows of the qualifications grid", "fa": "ردیف‌های جدول صلاحیت‌ها" },
-          "fields": ["name", "description", "is-active", "discipline"],
-          "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "qualificationId": "id" },
+          "fields": ["name", "description", "isActive", "disciplineId"],
           "search": ["name", "description"],
-          "lookups": { "disciplineText": "discipline.name" }
+          "lookups": { "disciplineText": "discipline.name" },
+          "as": { "discipline": "disciplineText", "qualificationId": "id" }
         },
         "actions": {
           "qualifications-toggle": {
@@ -77,12 +77,12 @@
         "buttonsWidth": 160,
         "args": { "id": "g-qualifications", "idField": "qualificationId" },
         "rows": {
-          "fields": ["name", "discipline", "is-active"],
-          "as": { "disciplineId": "discipline", "isActive": "is-active", "qualificationId": "id" },
+          "fields": ["name", "disciplineId", "isActive"],
           "search": ["name"],
           "sort": ["name"],
           "where": { "is-active": true },
-          "lookups": { "detail": "discipline.name" }
+          "lookups": { "detail": "discipline.name" },
+          "as": { "qualificationId": "id" }
         }
       }
     },
@@ -100,7 +100,7 @@
             "redirect": "/p/qualifications",
             "handler": "record.create",
             "gate": "create",
-            "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+            "map": ["name", "disciplineId", "description"],
             "required": ["name"]
           }
         },
@@ -111,7 +111,7 @@
             "success": { "en": "Qualification saved.", "fa": "صلاحیت ذخیره شد." },
             "redirect": "/p/qualifications",
             "handler": "record.update",
-            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": { "name": "name", "disciplineId": "discipline", "description": "description" }, "required": ["name"] }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": ["name", "disciplineId", "description"], "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -130,7 +130,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+          "map": ["name", "disciplineId", "description"],
           "required": ["name"]
         },
         "columns": 1,

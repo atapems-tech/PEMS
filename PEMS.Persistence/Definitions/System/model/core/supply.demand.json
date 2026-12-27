@@ -180,7 +180,7 @@
             "description",
             "quantity",
             "status",
-            "raised-at",
+            "raisedAt",
             "raised-by-user",
             { "name": "source-requisition", "hidden": true },
             "requisition",
@@ -199,7 +199,7 @@
               "expression": "if(row['source-type'] == 'WorkOrderDirectPurchase', row.workOrderNumber, if(row['source-type'] == 'MaterialRequisition', row.requisitionNumber, '#' + text(row['source-requisition'])))"
             }
           ],
-          "as": { "procurementDemandId": "id", "source": "source-type", "raisedAt": "raised-at", "raisedBy": "raised-by-user", "requisition": "requisitionNumber" }
+          "as": { "procurementDemandId": "id", "source": "source-type", "raisedBy": "raised-by-user", "requisition": "requisitionNumber" }
         }
       }
     },
@@ -229,10 +229,7 @@
             {
               "as": "decision",
               "handler": "record.update",
-              "parameters": {
-                "gate": "decide",
-                "map": { "status": "status", "decidedAt": "decided-at", "decidedByEmployee": "decided-by-employee", "decidedByUser": "decided-by-user" }
-              },
+              "parameters": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser"] },
               "values": { "status": "literal:Accepted", "decidedAt": "step:c.now", "decidedByEmployee": "context:employeeId", "decidedByUser": "step:c.user" }
             },
             {
@@ -386,7 +383,7 @@
               "parameters": {
                 "recordType": "supply.material-requisition",
                 "gate": "create",
-                "map": { "mrNumber": "mr-number", "projectId": "project-id", "disciplineId": "discipline-id", "requiredDate": "required-date", "mrDescription": "description" }
+                "map": ["mrNumber", "projectId", "disciplineId", "requiredDate", { "mrDescription": "description" }]
               },
               "values": { "mrDescription": "step:c.description" }
             },
@@ -482,16 +479,7 @@
             {
               "as": "decision",
               "handler": "record.update",
-              "parameters": {
-                "gate": "decide",
-                "map": {
-                  "status": "status",
-                  "decidedAt": "decided-at",
-                  "decidedByEmployee": "decided-by-employee",
-                  "decidedByUser": "decided-by-user",
-                  "decisionReason": "decision-reason"
-                }
-              },
+              "parameters": { "gate": "decide", "map": ["status", "decidedAt", "decidedByEmployee", "decidedByUser", "decisionReason"] },
               "values": {
                 "status": "literal:Dismissed",
                 "decidedAt": "step:c.now",
@@ -615,11 +603,11 @@
               "description",
               "quantity",
               "status",
-              "raised-at",
+              "raisedAt",
               "raised-by-user",
               "requisition",
-              "decision-reason",
-              "decided-at",
+              "decisionReason",
+              "decidedAt",
               "decided-by-user",
               { "name": "source-requisition", "hidden": true },
               { "name": "material-item", "hidden": true },
@@ -653,11 +641,8 @@
             "as": {
               "procurementDemandId": "id",
               "source": "source-type",
-              "raisedAt": "raised-at",
               "raisedBy": "raised-by-user",
               "materialRequisitionId": "requisition",
-              "decisionReason": "decision-reason",
-              "decidedAt": "decided-at",
               "decidedBy": "decided-by-user",
               "requisition": "requisitionNumber"
             }

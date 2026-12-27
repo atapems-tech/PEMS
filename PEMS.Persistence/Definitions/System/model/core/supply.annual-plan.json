@@ -41,10 +41,9 @@
           "key": "supply-annual-plan-grid",
           "title": { "fa": "فهرست برنامه‌ی سالانه‌ی تأمین", "en": "Annual procurement plan list" },
           "description": null,
-          "fields": ["code", "plan-year", "title", "title-fa", "status", "is-active"],
+          "fields": ["code", "planYear", "title", "titleFa", "status", "isActive"],
           "search": ["code", "title", "title-fa"],
-          "sort": ["-code"],
-          "as": { "planYear": "plan-year", "titleFa": "title-fa", "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },

@@ -68,21 +68,10 @@
           "key": "supply-guarantee-grid",
           "title": { "fa": "فهرست ضمانت‌نامه", "en": "Guarantee list" },
           "description": null,
-          "fields": ["code", "type", "vendor-id", "purchase-order-id", "route", "issuer", "guarantee-number", "amount", "issue-date", "expiry-date", "state", "is-active"],
+          "fields": ["code", "typeId", "vendorId", "purchaseOrderId", "routeId", "issuer", "guaranteeNumber", "amount", "issueDate", "expiryDate", "stateId", "isActive"],
           "search": ["code", "issuer", "guarantee-number"],
           "sort": ["-code"],
-          "lookups": { "typeIdName": "type.title", "routeIdName": "route.code", "stateIdName": "state.title" },
-          "as": {
-            "typeId": "type",
-            "vendorId": "vendor-id",
-            "purchaseOrderId": "purchase-order-id",
-            "routeId": "route",
-            "guaranteeNumber": "guarantee-number",
-            "issueDate": "issue-date",
-            "expiryDate": "expiry-date",
-            "stateId": "state",
-            "isActive": "is-active"
-          }
+          "lookups": { "typeIdName": "type.title", "routeIdName": "route.code", "stateIdName": "state.title" }
         }
       }
     },

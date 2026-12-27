@@ -99,24 +99,17 @@
             "subject",
             "body",
             "raised-by-name",
-            "raised-date",
-            "action-status",
+            "raisedDate",
+            "actionStatus",
             "response-text",
             "responded-by-name",
-            "response-date",
+            "responseDate",
             { "name": "vendor", "hidden": true }
           ],
           "where": { "package": "param:id" },
           "sort": ["-raised-date", "-id"],
           "lookups": { "vendorName": "vendor.name" },
-          "as": {
-            "raisedBy": "raised-by-name",
-            "raisedDate": "raised-date",
-            "actionStatus": "action-status",
-            "response": "response-text",
-            "respondedBy": "responded-by-name",
-            "responseDate": "response-date"
-          }
+          "as": { "raisedBy": "raised-by-name", "response": "response-text", "respondedBy": "responded-by-name" }
         }
       },
       "tender-clarifications": {
@@ -161,8 +154,8 @@
               }
             ],
             "computed": [{ "name": "canRespond", "expression": "row['action-status'] != 'Closed'" }],
-            "as": { "status": "action-status" },
-            "permission": "Tender.View"
+            "permission": "Tender.View",
+            "as": { "status": "action-status" }
           }
         }
       }

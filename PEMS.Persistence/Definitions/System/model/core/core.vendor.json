@@ -174,11 +174,11 @@
         "rows": {
           "version": 2,
           "permission": "Vendors.View",
-          "fields": ["name", "vendor-code", "country", "contact-name", "risk-level", "risk-score", "is-active"],
-          "as": { "vendorCode": "vendor-code", "contactName": "contact-name", "riskLevel": "risk-level", "riskScore": "risk-score", "isActive": "is-active", "vendorId": "id" },
+          "fields": ["name", "vendorCode", "country", "contactName", "riskLevel", "riskScore", "isActive"],
           "search": ["name", "vendor-code", "country", "contact-name", "risk-level"],
           "sort": ["name"],
-          "counts": { "use": "counts" }
+          "counts": { "use": "counts" },
+          "as": { "vendorId": "id" }
         },
         "actions": {
           "vendor-toggle": {
@@ -282,7 +282,7 @@
             {
               "as": "risk",
               "handler": "record.update",
-              "parameters": { "permission": "Vendors.Edit", "map": { "riskScore": "risk-score", "riskLevel": "risk-level", "riskAssessedDate": "risk-assessed-date" } },
+              "parameters": { "permission": "Vendors.Edit", "map": ["riskScore", "riskLevel", "riskAssessedDate"] },
               "values": { "riskScore": "step:score.value", "riskLevel": "step:level.value", "riskAssessedDate": "literal:$now" }
             }
           ]
@@ -315,7 +315,7 @@
                     "message": { "fa": "تاریخ انقضا پیش از تاریخ اعتبار است.", "en": "The expiry date is before the effective date." }
                   }
                 ],
-                "map": { "vendorId": "vendor", "previousStatus": "previous-status", "changedBy": "changed-by", "changeDate": "change-date" }
+                "map": ["previousStatus", "changedBy", "changeDate", { "vendorId": "vendor" }]
               },
               "values": { "vendorId": "field:id", "previousStatus": "step:vendor.qualification-status", "changedBy": "context:employeeId", "changeDate": "literal:$now" }
             },
@@ -435,40 +435,24 @@
             "permission": "Vendors.View",
             "fields": [
               "name",
-              "vendor-code",
+              "vendorCode",
               "country",
-              "contact-name",
-              "contact-email",
-              "contact-phone",
-              "risk-level",
-              "risk-score",
-              "risk-assessed-date",
-              "is-active",
-              "qualification-status",
-              "qualification-category",
-              "qualification-effective-date",
-              "qualification-expiry-date",
-              "qualification-evidence-reference",
-              "qualification-notes"
+              "contactName",
+              "contactEmail",
+              "contactPhone",
+              "riskLevel",
+              "riskScore",
+              "riskAssessedDate",
+              "isActive",
+              "qualificationStatus",
+              "qualificationCategory",
+              "qualificationEffectiveDate",
+              "qualificationExpiryDate",
+              "qualificationEvidenceReference",
+              "qualificationNotes"
             ],
-            "as": {
-              "vendorCode": "vendor-code",
-              "contactName": "contact-name",
-              "contactEmail": "contact-email",
-              "contactPhone": "contact-phone",
-              "riskLevel": "risk-level",
-              "riskScore": "risk-score",
-              "riskAssessedDate": "risk-assessed-date",
-              "isActive": "is-active",
-              "qualificationStatus": "qualification-status",
-              "qualificationCategory": "qualification-category",
-              "qualificationEffectiveDate": "qualification-effective-date",
-              "qualificationExpiryDate": "qualification-expiry-date",
-              "qualificationEvidenceReference": "qualification-evidence-reference",
-              "qualificationNotes": "qualification-notes",
-              "vendorId": "id"
-            },
-            "counts": { "use": "counts" }
+            "counts": { "use": "counts" },
+            "as": { "vendorId": "id" }
           }
         }
       }

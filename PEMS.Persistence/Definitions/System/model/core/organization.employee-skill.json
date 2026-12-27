@@ -113,7 +113,7 @@
                     "message": { "fa": "این مهارت از قبل به این کارمند تخصیص داده شده.", "en": "This skill is already assigned to this employee." }
                   }
                 ],
-                "map": { "isActive": "is-active" }
+                "map": ["isActive"]
               },
               "values": { "isActive": "literal:true", "active": "step:m.active" }
             }

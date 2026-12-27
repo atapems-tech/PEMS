@@ -99,12 +99,12 @@
         "buttonsWidth": 160,
         "args": { "id": "g-standards", "idField": "standardReferenceId" },
         "rows": {
-          "fields": ["code", "title", "organization", "standard-number", "is-active"],
-          "as": { "standardNumber": "standard-number", "isActive": "is-active", "standardReferenceId": "id" },
+          "fields": ["code", "title", "organization", "standardNumber", "isActive"],
           "search": ["code", "title", "organization", "standard-number"],
           "sort": ["organization", "standard-number"],
           "where": { "is-active": true },
-          "asStored": true
+          "asStored": true,
+          "as": { "standardReferenceId": "id" }
         }
       }
     },
@@ -118,7 +118,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "organization": "organization", "standardNumber": "standard-number", "title": "title", "category": "category", "description": "description" },
+          "map": ["code", "organization", "standardNumber", "title", "category", "description"],
           "required": ["code", "organization", "standard-number", "title"]
         },
         "columns": 1,

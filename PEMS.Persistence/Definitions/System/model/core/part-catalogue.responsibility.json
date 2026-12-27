@@ -165,13 +165,13 @@
             "responsibility-key",
             "display-name",
             "kind",
-            "required-action",
+            "requiredAction",
             "role-name",
-            "scope-type",
-            "scope-value",
-            "manager-level",
+            "scopeType",
+            "scopeValue",
+            "managerLevel",
             "selection-strategy",
-            "is-active"
+            "isActive"
           ],
           "sort": ["responsibility-key"],
           "counts": [
@@ -185,17 +185,7 @@
               "separator": ", "
             }
           ],
-          "as": {
-            "key": "responsibility-key",
-            "name": "display-name",
-            "requiredAction": "required-action",
-            "role": "role-name",
-            "scopeType": "scope-type",
-            "scopeValue": "scope-value",
-            "managerLevel": "manager-level",
-            "strategy": "selection-strategy",
-            "isActive": "is-active"
-          }
+          "as": { "key": "responsibility-key", "name": "display-name", "role": "role-name", "strategy": "selection-strategy" }
         }
       }
     },

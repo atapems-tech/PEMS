@@ -66,15 +66,7 @@
         "buttonsWidth": 160,
         "args": { "id": "g-evaluation-limits", "idField": "evaluationLimitId" },
         "rows": {
-          "as": {
-            "evaluationProfileId": "evaluation-profile",
-            "lowValue": "low-value",
-            "highValue": "high-value",
-            "lowInclusive": "low-inclusive",
-            "highInclusive": "high-inclusive",
-            "isActive": "is-active",
-            "evaluationLimitId": "id"
-          },
+          "as": ["evaluationProfileId", "lowValue", "highValue", "lowInclusive", "highInclusive", "isActive", { "evaluationLimitId": "id" }],
           "search": ["status"],
           "sort": ["evaluation-profile", "id"],
           "lookups": { "evaluationProfile": "evaluation-profile.code" }
@@ -91,14 +83,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": {
-            "evaluationProfileId": "evaluation-profile",
-            "status": "status",
-            "lowValue": "low-value",
-            "highValue": "high-value",
-            "lowInclusive": "low-inclusive",
-            "highInclusive": "high-inclusive"
-          },
+          "map": ["evaluationProfileId", "status", "lowValue", "highValue", "lowInclusive", "highInclusive"],
           "required": ["evaluation-profile"],
           "deny": [
             { "when": "isEmpty(trim(values.status))", "message": { "en": "The status is required.", "fa": "وضعیت الزامی است." } },

@@ -175,7 +175,7 @@
           "title": { "fa": "سفارش‌های تولید", "en": "Production orders" },
           "description": { "fa": "سفارش‌های فعال، تازه‌ترین اول، با صافی وضعیت و جست‌وجوی شماره.", "en": "The active orders, newest first, filtered by status and searched by number." },
           "permission": "Production.View",
-          "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "created-at"],
+          "fields": ["orderNumber", "material", "plannedQuantity", "uom", "status", "work-center", "planned-start", "planned-finish", "created-at"],
           "where": { "is-active": true, "status": "param:status?" },
           "search": ["order-number"],
           "searchParam": "search",
@@ -190,8 +190,6 @@
           "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order" }],
           "as": {
             "productionOrderId": "id",
-            "orderNumber": "order-number",
-            "plannedQuantity": "planned-quantity",
             "uom": "uomCode",
             "status": "statusName",
             "workCenter": "workCenterCode",
@@ -257,27 +255,23 @@
         "args": { "id": "orders", "idField": "productionOrderId" },
         "rows": {
           "parameters": {
-            "fields": ["order-number", "material", "planned-quantity", "uom", "status", "work-center", "planned-start", "planned-finish", "is-active"],
-            "as": {
-              "uom": "uomText",
-              "orderNumber": "order-number",
-              "materialItemId": "material",
-              "plannedQuantity": "planned-quantity",
-              "uomId": "uom",
-              "productionWorkCenterId": "work-center",
-              "plannedStartDate": "planned-start",
-              "plannedFinishDate": "planned-finish",
-              "isActive": "is-active",
-              "productionOrderId": "id",
-              "status": "statusText"
-            },
+            "fields": ["orderNumber", "material", "plannedQuantity", "uomId", "status", "work-center", "planned-start", "planned-finish", "isActive"],
             "sort": ["-id"],
             "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
             "lookups": { "materialCode": "material.material-code", "materialDescription": "material.description", "uomText": "uom.code", "workCenter": "work-center.code" },
             "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order", "permission": "Production.View" }],
             "computed": [{ "name": "statusText", "expression": "row.status", "texts": "production.order.status" }],
             "limit": 20,
-            "permission": "Production.View"
+            "permission": "Production.View",
+            "as": {
+              "uom": "uomText",
+              "materialItemId": "material",
+              "productionWorkCenterId": "work-center",
+              "plannedStartDate": "planned-start",
+              "plannedFinishDate": "planned-finish",
+              "productionOrderId": "id",
+              "status": "statusText"
+            }
           }
         }
       },
@@ -365,24 +359,26 @@
               "id": "literal:",
               "parameters": {
                 "gate": "create",
-                "map": {
-                  "productionProductId": "product",
-                  "materialItemId": "material",
-                  "plannedQuantity": "planned-quantity",
-                  "uomId": "uom",
-                  "productionWorkCenterId": "work-center",
-                  "plannedStartDate": "planned-start",
-                  "plannedFinishDate": "planned-finish",
-                  "equipmentId": "equipment",
-                  "responsibleEmployeeId": "responsible",
-                  "notes": "notes"
-                }
+                "map": [
+                  "plannedQuantity",
+                  "uomId",
+                  "equipmentId",
+                  "notes",
+                  {
+                    "productionProductId": "product",
+                    "materialItemId": "material",
+                    "productionWorkCenterId": "work-center",
+                    "plannedStartDate": "planned-start",
+                    "plannedFinishDate": "planned-finish",
+                    "responsibleEmployeeId": "responsible"
+                  }
+                ]
               }
             },
             {
               "as": "log",
               "handler": "record.create",
-              "parameters": { "recordType": "production.event", "map": { "employeeId": "employee", "eventType": "event-type", "orderId": "order", "details": "details" } },
+              "parameters": { "recordType": "production.event", "map": ["eventType", "details", { "employeeId": "employee", "orderId": "order" }] },
               "values": {
                 "id": "literal:",
                 "employeeId": "context:employeeId",
@@ -576,10 +572,10 @@
             },
             "permission": "Production.View",
             "fields": [
-              "order-number",
+              "orderNumber",
               "material",
               "product",
-              "planned-quantity",
+              "plannedQuantity",
               "uom",
               "status",
               "work-center",
@@ -590,9 +586,9 @@
               "actual-start",
               "actual-finish",
               "notes",
-              "hold-reason",
-              "cancellation-reason",
-              "created-by",
+              "holdReason",
+              "cancellationReason",
+              "createdBy",
               "created-at"
             ],
             "lookups": [
@@ -606,9 +602,7 @@
             ],
             "as": {
               "productionOrderId": "id",
-              "orderNumber": "order-number",
               "material": "materialName",
-              "plannedQuantity": "planned-quantity",
               "uom": "uomCode",
               "status": "statusName",
               "workCenter": "workCenterName",
@@ -618,9 +612,6 @@
               "plannedFinishDate": "planned-finish",
               "actualStartDate": "actual-start",
               "actualFinishDate": "actual-finish",
-              "holdReason": "hold-reason",
-              "cancellationReason": "cancellation-reason",
-              "createdBy": "created-by",
               "createdDate": "created-at"
             }
           }

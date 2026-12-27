@@ -62,7 +62,7 @@
                 "key": ["tag-number"],
                 "keyWhere": { "is-active": true },
                 "onExisting": "keep",
-                "map": { "tagNumber": "tag-number", "equipment": "equipment", "tagType": "tag-type", "area": "area", "service": "service", "description": "description" }
+                "map": ["tagNumber", "equipment", "tagType", "area", "service", "description"]
               },
               "values": {
                 "tagNumber": "step:t.tag-number",

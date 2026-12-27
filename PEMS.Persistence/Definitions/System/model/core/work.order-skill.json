@@ -63,18 +63,11 @@
           "permission": "WorkOrder.View",
           "parameters": {
             "permission": "WorkOrder.View",
-            "fields": ["work-order", "skill", "minimum-level", "planned-hours"],
+            "fields": ["workOrderId", "skillId", "minimum-level", "plannedHours"],
             "where": { "work-order": "param:workOrderId" },
             "lookups": [{ "name": "skillName", "field": "skill", "label": "name", "labelAccess": "grid" }],
             "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canRemove": "controls:RequiredSkills" } },
-            "as": {
-              "requiredSkillId": "id",
-              "workOrderId": "work-order",
-              "skillId": "skill",
-              "skill": "skillName",
-              "minimumProficiencyLevel": "minimum-level",
-              "plannedHours": "planned-hours"
-            }
+            "as": { "requiredSkillId": "id", "skill": "skillName", "minimumProficiencyLevel": "minimum-level" }
           }
         }
       }

@@ -166,7 +166,7 @@
               "equipmentType": "equipment.equipment-type",
               "suggestedClass": "suggested-class.name"
             },
-            "as": { "reviewedBy": "reviewed-by", "reviewedAt": "reviewed-at", "createdDate": "created-at" }
+            "as": ["reviewedBy", "reviewedAt", { "createdDate": "created-at" }]
           }
         },
         "actions": {

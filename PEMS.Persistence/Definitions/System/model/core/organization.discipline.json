@@ -111,15 +111,15 @@
           "title": { "en": "Disciplines rows", "fa": "ردیف‌های دیسیپلین‌ها" },
           "description": { "en": "The disciplines with their employee and document counts", "fa": "دیسیپلین‌ها با تعداد کارکنان و اسناد" },
           "parameters": {
-            "fields": ["code", "name", "description", "import-aliases", "transmittal-code", "is-active"],
-            "as": { "importAliases": "import-aliases", "transmittalCode": "transmittal-code", "isActive": "is-active", "disciplineId": "id" },
+            "fields": ["code", "name", "description", "importAliases", "transmittalCode", "isActive"],
             "search": ["code", "name", "description", "import-aliases"],
             "sort": ["-is-active", "name", "code"],
             "counts": [
               { "name": "employeeCount", "recordType": "organization.employee", "parent": "discipline", "on": "id" },
               { "name": "documentCount", "recordType": "documents.item", "parent": "discipline", "on": "id" }
             ],
-            "permission": "DisciplineMaster.View"
+            "permission": "DisciplineMaster.View",
+            "as": { "disciplineId": "id" }
           }
         },
         "actions": {
@@ -168,7 +168,7 @@
             "redirect": "/p/disciplines",
             "handler": "record.create",
             "gate": "create",
-            "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
+            "map": ["code", "name", "description", "importAliases", "transmittalCode"],
             "required": ["code", "name"],
             "unique": { "use": "unique" },
             "deny": { "use": "limits" }
@@ -183,7 +183,7 @@
             "handler": "record.update",
             "parameters": {
               "permission": "DisciplineMaster.Edit",
-              "map": { "code": "code", "name": "name", "description": "description", "importAliases": "import-aliases", "transmittalCode": "transmittal-code" },
+              "map": ["code", "name", "description", "importAliases", "transmittalCode"],
               "required": ["code", "name"],
               "unique": { "use": "unique" },
               "deny": { "use": "limits" }

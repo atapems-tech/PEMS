@@ -145,7 +145,7 @@
             "accepted-quantity",
             "rejected-quantity",
             "hold-quantity",
-            "rejection-action",
+            "rejectionAction",
             "notes",
             { "name": "material-item", "hidden": true },
             { "name": "uom", "hidden": true },
@@ -162,14 +162,7 @@
               "expression": "row['hold-resolved-at'] == null ? '' : text(round(coalesce(row['hold-accepted-quantity'], 0), 3)) + ' / ' + text(round(coalesce(row['hold-rejected-quantity'], 0), 3))"
             }
           ],
-          "as": {
-            "irnReceiptLineId": "id",
-            "received": "received-quantity",
-            "accepted": "accepted-quantity",
-            "rejected": "rejected-quantity",
-            "hold": "hold-quantity",
-            "rejectionAction": "rejection-action"
-          }
+          "as": { "irnReceiptLineId": "id", "received": "received-quantity", "accepted": "accepted-quantity", "rejected": "rejected-quantity", "hold": "hold-quantity" }
         }
       },
       "irn-osd-osd": {
@@ -378,7 +371,7 @@
           "success": { "fa": "قلم افزوده شد.", "en": "The line was added." },
           "redirect": "/p/irn-details?id={irnReceiptId}",
           "handler": "record.create",
-          "map": { "irnReceiptId": "irn", "materialItemId": "material-item", "receivedQuantity": "received-quantity" }
+          "map": ["materialItemId", "receivedQuantity", { "irnReceiptId": "irn" }]
         },
         "fields": [
           { "name": "irnReceiptId", "kind": "number", "label": { "en": "IRN id", "fa": "شناسه‌ی IRN" }, "required": true },

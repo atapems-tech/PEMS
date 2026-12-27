@@ -67,11 +67,11 @@
           "title": { "en": "Maintenance groups rows", "fa": "ردیف‌های گروه‌های تعمیراتی" },
           "description": { "en": "The rows of the maintenance groups grid", "fa": "ردیف‌های جدول گروه‌های تعمیراتی" },
           "parameters": {
-            "fields": ["code", "name", "description", "is-active", "discipline"],
-            "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "maintenanceGroupId": "id" },
+            "fields": ["code", "name", "description", "isActive", "disciplineId"],
             "search": ["code", "name", "description"],
             "lookups": { "disciplineText": "discipline.name" },
-            "permission": "MaintenanceMasterData.View"
+            "permission": "MaintenanceMasterData.View",
+            "as": { "discipline": "disciplineText", "maintenanceGroupId": "id" }
           }
         },
         "actions": {
@@ -107,13 +107,13 @@
         "args": { "id": "g-groups", "idField": "maintenanceGroupId" },
         "rows": {
           "parameters": {
-            "fields": ["code", "name", "discipline", "is-active"],
-            "as": { "disciplineId": "discipline", "isActive": "is-active", "maintenanceGroupId": "id" },
+            "fields": ["code", "name", "disciplineId", "isActive"],
             "search": ["code", "name"],
             "sort": ["name"],
             "where": { "is-active": true },
             "lookups": { "detail": "discipline.name" },
-            "permission": "MaintenanceMasterData.View"
+            "permission": "MaintenanceMasterData.View",
+            "as": { "maintenanceGroupId": "id" }
           }
         }
       }
@@ -135,7 +135,7 @@
             "redirect": "/p/maintenance-groups",
             "handler": "record.create",
             "gate": "create",
-            "map": { "code": "code", "name": "name", "disciplineId": "discipline", "description": "description" },
+            "map": ["code", "name", "disciplineId", "description"],
             "required": ["code", "name", "discipline"],
             "unique": { "use": "unique" }
           }
@@ -150,7 +150,7 @@
             "handler": "record.update",
             "parameters": {
               "permission": "MaintenanceMasterData.Edit",
-              "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
+              "map": ["name", "disciplineId", "description"],
               "required": ["name", "discipline"],
               "unique": { "use": "unique" }
             }
@@ -173,7 +173,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "disciplineId": "discipline", "description": "description" },
+          "map": ["code", "name", "disciplineId", "description"],
           "required": ["code", "name", "discipline"],
           "unique": [
             {
@@ -202,7 +202,7 @@
           "redirect": "/p/maintenance-master-data",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "name": "name", "disciplineId": "discipline", "parentMaintenanceGroupId": "parent-group", "description": "description" },
+          "map": ["code", "name", "disciplineId", "description", { "parentMaintenanceGroupId": "parent-group" }],
           "required": ["discipline", "parent-group"],
           "unique": [
             {
@@ -268,11 +268,11 @@
       "team-chart-groups": {
         "title": { "en": "Chart: maintenance groups", "fa": "نمودار: گروه‌های نگهداری" },
         "permission": "Team.View",
-        "fields": ["code", "name", "discipline", "parent-group", "is-active"],
+        "fields": ["code", "name", "disciplineId", "parentGroupId", "isActive"],
         "where": { "discipline": "param:disciplineId?" },
         "sort": ["name"],
-        "as": { "maintenanceGroupId": "id", "parentGroupId": "parent-group", "disciplineId": "discipline", "isActive": "is-active" },
-        "lookups": { "disciplineName": "discipline.name" }
+        "lookups": { "disciplineName": "discipline.name" },
+        "as": { "maintenanceGroupId": "id" }
       },
       "team-chart-discipline-rows": {
         "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
@@ -280,8 +280,8 @@
         "fields": ["discipline"],
         "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
         "sort": ["id"],
-        "as": { "value": "discipline" },
-        "lookups": { "label": "discipline.name" }
+        "lookups": { "label": "discipline.name" },
+        "as": { "value": "discipline" }
       },
       "team-chart-discipline-list": {
         "title": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },

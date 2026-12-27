@@ -49,7 +49,7 @@
         "rows": {
           "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
           "description": { "en": "The rows of the material categories grid", "fa": "ردیف‌های جدول دسته‌بندی‌های مواد" },
-          "as": { "parentCategoryId": "parent-category", "isActive": "is-active", "materialCategoryId": "id" },
+          "as": ["parentCategoryId", "isActive", { "materialCategoryId": "id" }],
           "search": ["code", "name", "description"]
         }
       },
@@ -82,7 +82,7 @@
             "redirect": "/p/material-categories",
             "handler": "record.create",
             "gate": "create",
-            "map": { "code": "code", "name": "name", "parentCategoryId": "parent-category", "description": "description" },
+            "map": ["code", "name", "parentCategoryId", "description"],
             "required": ["code", "name"]
           }
         },
@@ -94,11 +94,7 @@
             "success": { "en": "Material category saved.", "fa": "دسته‌بندی مواد ذخیره شد." },
             "redirect": "/p/material-categories",
             "handler": "record.update",
-            "parameters": {
-              "permission": "InventoryMasterData.Edit",
-              "map": { "name": "name", "parentCategoryId": "parent-category", "description": "description" },
-              "required": ["name"]
-            }
+            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentCategoryId", "description"], "required": ["name"] }
           }
         },
         "reads": {

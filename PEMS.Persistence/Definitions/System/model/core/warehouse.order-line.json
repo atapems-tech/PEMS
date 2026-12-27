@@ -163,7 +163,7 @@
           "lookups": { "material": "material-item.material-code", "warehouse": "warehouse-id.code", "inspectionPlan": "inspection-plan.itp-number" },
           "counts": { "use": "received" },
           "computed": { "use": "outstanding" },
-          "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" }
+          "as": ["lineNo", "inspectionReleasedAt", { "purchaseOrderLineId": "id", "ordered": "quantity" }]
         }
       },
       "purchase-order-receiving": {
@@ -195,7 +195,7 @@
           "lookups": { "material": "material-item.material-code", "warehouse": "warehouse-id.code", "inspectionPlan": "inspection-plan.itp-number" },
           "counts": { "use": "received" },
           "computed": { "use": "outstanding" },
-          "as": { "purchaseOrderLineId": "id", "lineNo": "line-no", "ordered": "quantity", "inspectionReleasedAt": "inspection-released-at" },
+          "as": ["lineNo", "inspectionReleasedAt", { "purchaseOrderLineId": "id", "ordered": "quantity" }],
           "title": { "en": "Purchase order receiving", "fa": "دریافت سفارش خرید" },
           "permission": "PurchaseOrder.View",
           "where": { "order": "param:id" }

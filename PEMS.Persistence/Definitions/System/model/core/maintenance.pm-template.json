@@ -94,14 +94,7 @@
         "buttonsWidth": 160,
         "args": { "id": "g-pm-templates", "idField": "pMTemplateId" },
         "rows": {
-          "fields": ["code", "name", "equipment-class", "maintenance-strategy-type", "is-active", "display-order"],
-          "as": {
-            "equipmentClassId": "equipment-class",
-            "maintenanceStrategyTypeId": "maintenance-strategy-type",
-            "isActive": "is-active",
-            "displayOrder": "display-order",
-            "pMTemplateId": "id"
-          },
+          "fields": ["code", "name", "equipmentClassId", "maintenanceStrategyTypeId", "isActive", "displayOrder"],
           "search": ["code", "name"],
           "sort": ["equipment-class", "display-order", "name"],
           "where": { "is-active": true },
@@ -109,7 +102,8 @@
             { "name": "equipmentClass", "field": "equipment-class", "label": "name" },
             { "name": "maintenanceStrategyType", "field": "maintenance-strategy-type", "label": "name", "byGrant": true }
           ],
-          "asStored": true
+          "asStored": true,
+          "as": { "pMTemplateId": "id" }
         }
       }
     },

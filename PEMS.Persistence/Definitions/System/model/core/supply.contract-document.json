@@ -88,16 +88,9 @@
           "title": { "en": "Contract: Documents", "fa": "قرارداد: اسناد" },
           "version": 2,
           "permission": "Contracts.View",
-          "fields": ["contract", "document-no", "title", "document-type", "clause-reference", "status", "created-at"],
-          "as": {
-            "contractId": "contract",
-            "documentNo": "document-no",
-            "documentType": "document-type",
-            "clauseReference": "clause-reference",
-            "createdDate": "created-at",
-            "documentId": "id"
-          },
-          "sort": ["-created-at"]
+          "fields": ["contractId", "documentNo", "title", "documentType", "clauseReference", "status", "created-at"],
+          "sort": ["-created-at"],
+          "as": { "createdDate": "created-at", "documentId": "id" }
         }
       }
     },
@@ -126,7 +119,7 @@
                 "gate": "create",
                 "required": ["contract", "project", "document-no", "title", "document-type"],
                 "defaults": { "document-kind": "Contract" },
-                "map": { "projectId": "project" }
+                "map": ["projectId"]
               },
               "values": { "projectId": "step:c.project" }
             },

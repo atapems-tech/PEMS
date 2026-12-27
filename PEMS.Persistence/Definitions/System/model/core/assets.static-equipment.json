@@ -67,9 +67,8 @@
         "args": { "id": "static" },
         "rows": {
           "title": { "en": "Mechanical equipment static", "fa": "تجهیز مکانیکی Static" },
-          "fields": ["id", "equipment-type", "volume", "design-pressure", "design-temperature", "material", "orientation", "code-standard", "description"],
-          "where": { "mechanical-equipment": "param:id", "is-active": true },
-          "as": { "equipmentType": "equipment-type", "designPressure": "design-pressure", "designTemperature": "design-temperature", "codeStandard": "code-standard" }
+          "fields": ["id", "equipmentType", "volume", "designPressure", "designTemperature", "material", "orientation", "codeStandard", "description"],
+          "where": { "mechanical-equipment": "param:id", "is-active": true }
         }
       }
     },
@@ -85,17 +84,7 @@
           "handler": "record.save",
           "key": ["mechanical-equipment"],
           "onExisting": "update",
-          "map": {
-            "mechanicalEquipmentId": "mechanical-equipment",
-            "equipmentType": "equipment-type",
-            "volume": "volume",
-            "designPressure": "design-pressure",
-            "designTemperature": "design-temperature",
-            "material": "material",
-            "orientation": "orientation",
-            "codeStandard": "code-standard",
-            "description": "description"
-          }
+          "map": ["mechanicalEquipmentId", "equipmentType", "volume", "designPressure", "designTemperature", "material", "orientation", "codeStandard", "description"]
         },
         "fields": [
           { "name": "mechanicalEquipmentId", "kind": "number", "label": { "en": "Mechanical equipment id", "fa": "شناسه تجهیز مکانیکی" } },

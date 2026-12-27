@@ -37,7 +37,7 @@
           "description": null,
           "search": ["list-key", "code", "title"],
           "sort": ["-code"],
-          "as": { "listKey": "list-key", "titleFa": "title-fa", "sortOrder": "sort-order", "isActive": "is-active" }
+          "as": ["listKey", "titleFa", "sortOrder", "isActive"]
         }
       }
     },

@@ -79,7 +79,7 @@
         "args": { "id": "invitation-log" },
         "rows": {
           "permission": "Tender.View",
-          "fields": ["id", "to-address", "dispatch-status", "attempts", "queued-by", "queued-at", "sent-at", "last-error", "vendor", { "name": "tender", "hidden": true }],
+          "fields": ["id", "toAddress", "dispatch-status", "attempts", "queuedBy", "queuedAt", "sentAt", "lastError", "vendorId", { "name": "tender", "hidden": true }],
           "where": { "tender": "param:id" },
           "sort": ["-queued-at", "-id"],
           "lookups": { "vendorName": "vendor.name", "tenderStatus": "tender.tender-status" },
@@ -89,15 +89,7 @@
               "expression": "hasPermission('Tender.Edit') and site.mail and (row.tenderStatus == 'Draft' or row.tenderStatus == 'Open') and (row['dispatch-status'] == 'Failed' or row['dispatch-status'] == 'Skipped')"
             }
           ],
-          "as": {
-            "toAddress": "to-address",
-            "status": "dispatch-status",
-            "queuedBy": "queued-by",
-            "queuedAt": "queued-at",
-            "sentAt": "sent-at",
-            "lastError": "last-error",
-            "vendorId": "vendor"
-          }
+          "as": { "status": "dispatch-status" }
         }
       }
     },

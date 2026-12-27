@@ -39,7 +39,7 @@
         "rows": {
           "title": { "en": "Units of measure rows", "fa": "ردیف‌های واحدهای اندازه‌گیری" },
           "description": { "en": "The rows of the units of measure grid", "fa": "ردیف‌های جدول واحدهای اندازه‌گیری" },
-          "as": { "conversionFactor": "conversion-factor", "isActive": "is-active", "materialUOMId": "id" },
+          "as": ["conversionFactor", "isActive", { "materialUOMId": "id" }],
           "search": ["code", "name", "description"]
         }
       },
@@ -95,7 +95,7 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [{ "field": "code", "maxLength": 30 }, "name", { "field": "description", "kind": "textArea", "maxLength": 500 }]
       }
-    },
+    },
     "actions": {
       "uoms-toggle": {
         "title": { "en": "Activate or deactivate", "fa": "فعال یا غیرفعال کردن" },

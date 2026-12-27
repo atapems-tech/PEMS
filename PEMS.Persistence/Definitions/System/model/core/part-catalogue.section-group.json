@@ -43,10 +43,10 @@
         "args": { "id": "section-groups", "idField": "mapId" },
         "rows": {
           "permission": "PartCatalogue.Admin",
-          "fields": [{ "name": "section", "hidden": true }, { "name": "commodity-group", "hidden": true }, "needs-confirmation", "id"],
+          "fields": [{ "name": "section", "hidden": true }, { "name": "commodity-group", "hidden": true }, "needsConfirmation", "id"],
           "sort": ["section", "id"],
           "lookups": { "sectionCode": "section.code", "group": "commodity-group.{description}-{code}" },
-          "as": { "mapId": "id", "section": "sectionCode", "needsConfirmation": "needs-confirmation" }
+          "as": { "mapId": "id", "section": "sectionCode" }
         }
       }
     },
@@ -59,7 +59,7 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/pc-admin",
           "handler": "record.create",
-          "map": { "sectionId": "section", "commodityGroupId": "commodity-group" }
+          "map": ["sectionId", "commodityGroupId"]
         },
         "columns": 1,
         "fields": [

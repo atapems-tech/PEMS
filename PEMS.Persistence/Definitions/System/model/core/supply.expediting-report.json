@@ -115,39 +115,24 @@
           "description": null,
           "fields": [
             "code",
-            "purchase-order-id",
-            "report-date",
-            "overall-status",
-            "before-order-pct",
-            "after-order-pct",
-            "completion-pct",
-            "weighted-progress",
-            "bottleneck",
-            "contractual-delivery",
-            "forecast-delivery",
-            "delay-days",
-            "inspection-notice-date",
+            "purchaseOrderId",
+            "reportDate",
+            "overallStatusId",
+            "beforeOrderPct",
+            "afterOrderPct",
+            "completionPct",
+            "weightedProgress",
+            "bottleneckId",
+            "contractualDelivery",
+            "forecastDelivery",
+            "delayDays",
+            "inspectionNoticeDate",
             "expeditor",
-            "is-active"
+            "isActive"
           ],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "overallStatusIdName": "overall-status.title", "bottleneckIdName": "bottleneck.title" },
-          "as": {
-            "purchaseOrderId": "purchase-order-id",
-            "reportDate": "report-date",
-            "overallStatusId": "overall-status",
-            "beforeOrderPct": "before-order-pct",
-            "afterOrderPct": "after-order-pct",
-            "completionPct": "completion-pct",
-            "weightedProgress": "weighted-progress",
-            "bottleneckId": "bottleneck",
-            "contractualDelivery": "contractual-delivery",
-            "forecastDelivery": "forecast-delivery",
-            "delayDays": "delay-days",
-            "inspectionNoticeDate": "inspection-notice-date",
-            "isActive": "is-active"
-          }
+          "lookups": { "overallStatusIdName": "overall-status.title", "bottleneckIdName": "bottleneck.title" }
         }
       }
     },

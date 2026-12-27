@@ -65,20 +65,10 @@
           "key": "supply-award-grid",
           "title": { "fa": "فهرست تصمیم انتخاب برنده", "en": "Award decision list" },
           "description": null,
-          "fields": ["code", "route", "minutes", "committee-date", "decision", "winner-vendor-id", "award-amount", "letter-date", "status", "is-active"],
+          "fields": ["code", "routeId", "minutesId", "committeeDate", "decisionId", "winnerVendorId", "awardAmount", "letterDate", "status", "isActive"],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "routeIdName": "route.code", "minutesIdName": "minutes.code", "decisionIdName": "decision.title" },
-          "as": {
-            "routeId": "route",
-            "minutesId": "minutes",
-            "committeeDate": "committee-date",
-            "decisionId": "decision",
-            "winnerVendorId": "winner-vendor-id",
-            "awardAmount": "award-amount",
-            "letterDate": "letter-date",
-            "isActive": "is-active"
-          }
+          "lookups": { "routeIdName": "route.code", "minutesIdName": "minutes.code", "decisionIdName": "decision.title" }
         }
       }
     },

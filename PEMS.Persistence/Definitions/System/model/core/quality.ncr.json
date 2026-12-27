@@ -297,17 +297,7 @@
               "as": "new",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": {
-                "map": {
-                  "ncrNumber": "ncr-number",
-                  "projectId": "project",
-                  "qcDisciplineId": "discipline",
-                  "description": "description",
-                  "severity": "severity",
-                  "equipmentId": "equipment",
-                  "itpLineItemId": "itp-line"
-                }
-              }
+              "parameters": { "map": ["ncrNumber", "projectId", "description", "severity", "equipmentId", { "qcDisciplineId": "discipline", "itpLineItemId": "itp-line" }] }
             }
           ]
         },
@@ -382,10 +372,7 @@
             {
               "as": "texts",
               "handler": "record.update",
-              "parameters": {
-                "required": ["disposition"],
-                "map": { "disposition": "disposition", "rootCause": "root-cause", "correctiveAction": "corrective-action", "preventiveAction": "preventive-action" }
-              }
+              "parameters": { "required": ["disposition"], "map": ["disposition", "rootCause", "correctiveAction", "preventiveAction"] }
             }
           ]
         },
@@ -452,19 +439,19 @@
             "description": { "fa": "یک گزارش با متن‌ها، تاریخ‌ها و فعالیت ردیف ITP آن.", "en": "One report with its texts, dates and the activity of its ITP line item." },
             "permission": "Inspection.View",
             "fields": [
-              "ncr-number",
+              "ncrNumber",
               "discipline",
               "equipment",
               "severity",
               "status",
               "description",
               "disposition",
-              "root-cause",
-              "corrective-action",
-              "preventive-action",
-              "raised-date",
-              "dispositioned-date",
-              "closed-date",
+              "rootCause",
+              "correctiveAction",
+              "preventiveAction",
+              "raisedDate",
+              "dispositionedDate",
+              "closedDate",
               "itp-line"
             ],
             "lookups": [
@@ -475,21 +462,8 @@
               { "name": "dispositionName", "field": "disposition" },
               { "name": "lineItem", "field": "itp-line", "label": "activity" }
             ],
-            "as": {
-              "ncrNumber": "ncr-number",
-              "discipline": "disciplineName",
-              "equipment": "equipmentName",
-              "severity": "severityName",
-              "status": "statusName",
-              "disposition": "dispositionName",
-              "raisedDate": "raised-date",
-              "closedDate": "closed-date",
-              "rootCause": "root-cause",
-              "correctiveAction": "corrective-action",
-              "preventiveAction": "preventive-action",
-              "dispositionedDate": "dispositioned-date"
-            },
-            "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canClose", "gate": "approve" }]
+            "computed": [{ "name": "canDisposition", "gate": "disposition" }, { "name": "canClose", "gate": "approve" }],
+            "as": { "discipline": "disciplineName", "equipment": "equipmentName", "severity": "severityName", "status": "statusName", "disposition": "dispositionName" }
           }
         }
       }

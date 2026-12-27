@@ -80,20 +80,20 @@
           "description": null,
           "search": ["title", "title-fa", "unit-name"],
           "lookups": { "planIdName": "plan.title", "purchaseModelIdName": "purchase-model.title", "dealLevelIdName": "deal-level.title", "stateIdName": "state.title" },
-          "as": {
-            "planId": "plan",
-            "titleFa": "title-fa",
-            "purchaseModelId": "purchase-model",
-            "dealLevelId": "deal-level",
-            "estimatedValue": "estimated-value",
-            "needDate": "need-date",
-            "leadTimeDays": "lead-time-days",
-            "safetyMarginDays": "safety-margin-days",
-            "plannedStart": "planned-start",
-            "unitName": "unit-name",
-            "stateId": "state",
-            "isActive": "is-active"
-          }
+          "as": [
+            "planId",
+            "titleFa",
+            "purchaseModelId",
+            "dealLevelId",
+            "estimatedValue",
+            "needDate",
+            "leadTimeDays",
+            "safetyMarginDays",
+            "plannedStart",
+            "unitName",
+            "stateId",
+            "isActive"
+          ]
         }
       },
       "supply-plan-package-grid": {

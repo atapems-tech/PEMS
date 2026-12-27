@@ -65,16 +65,7 @@
           "description": null,
           "search": ["code", "title", "title-fa"],
           "sort": ["-code"],
-          "as": {
-            "titleFa": "title-fa",
-            "upperLimit": "upper-limit",
-            "minQuotations": "min-quotations",
-            "sealedOpening": "sealed-opening",
-            "routeFa": "route-fa",
-            "leadTimeDays": "lead-time-days",
-            "sortOrder": "sort-order",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "upperLimit", "minQuotations", "sealedOpening", "routeFa", "leadTimeDays", "sortOrder", "isActive"]
         }
       }
     },

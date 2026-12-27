@@ -115,22 +115,13 @@
           "key": "production-recipes",
           "title": { "en": "Production recipes", "fa": "فرمول‌ها و BOM تولید" },
           "description": { "en": "Production recipes and BOMs", "fa": "فرمول‌ها و لیست مواد تولید" },
-          "fields": ["code", "name", "product-code", "product-name", "version-number", "manufacturing-mode", "base-output-quantity", "base-output-unit", "is-active"],
-          "as": {
-            "productCode": "product-code",
-            "productName": "product-name",
-            "versionNumber": "version-number",
-            "manufacturingMode": "manufacturing-mode",
-            "baseOutputQuantity": "base-output-quantity",
-            "baseOutputUnit": "base-output-unit",
-            "isActive": "is-active",
-            "productionRecipeId": "id"
-          },
+          "fields": ["code", "name", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "isActive"],
           "search": ["code", "name", "product-code", "product-name"],
           "sort": ["code", "-version-number"],
           "where": { "manufacturing-mode": "param:mode?" },
           "counts": [{ "name": "itemCount", "recordType": "production.recipe-item", "parent": "production-recipe" }],
-          "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }]
+          "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }],
+          "as": { "productionRecipeId": "id" }
         }
       }
     },
@@ -145,18 +136,7 @@
           "redirect": "/p/production-recipes",
           "handler": "record.create",
           "gate": "create",
-          "map": {
-            "code": "code",
-            "name": "name",
-            "productionProductId": "production-product",
-            "productCode": "product-code",
-            "productName": "product-name",
-            "versionNumber": "version-number",
-            "manufacturingMode": "manufacturing-mode",
-            "baseOutputQuantity": "base-output-quantity",
-            "baseOutputUnit": "base-output-unit",
-            "notes": "notes"
-          },
+          "map": ["code", "name", "productionProductId", "productCode", "productName", "versionNumber", "manufacturingMode", "baseOutputQuantity", "baseOutputUnit", "notes"],
           "required": ["code", "name", "base-output-quantity"],
           "deny": [
             {
@@ -223,29 +203,19 @@
             "fields": [
               "code",
               "name",
-              "production-product",
-              "product-code",
-              "product-name",
-              "version-number",
-              "manufacturing-mode",
-              "base-output-quantity",
-              "base-output-unit",
-              "is-active",
+              "productionProductId",
+              "productCode",
+              "productName",
+              "versionNumber",
+              "manufacturingMode",
+              "baseOutputQuantity",
+              "baseOutputUnit",
+              "isActive",
               "notes"
             ],
-            "as": {
-              "productionProductId": "production-product",
-              "productCode": "product-code",
-              "productName": "product-name",
-              "versionNumber": "version-number",
-              "manufacturingMode": "manufacturing-mode",
-              "baseOutputQuantity": "base-output-quantity",
-              "baseOutputUnit": "base-output-unit",
-              "isActive": "is-active",
-              "productionRecipeId": "id"
-            },
             "lookups": { "catalogProduct": "production-product.{code} - {name}" },
-            "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }, { "name": "createdDate", "expression": "today()" }]
+            "computed": [{ "name": "status", "expression": "if(row['is-active'] == true, \"Active\", \"Inactive\")" }, { "name": "createdDate", "expression": "today()" }],
+            "as": { "productionRecipeId": "id" }
           }
         }
       }

@@ -463,14 +463,14 @@
         "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "recordType": "part-catalogue.request",
         "fields": [
-          "request-number",
-          "request-type",
+          "requestNumber",
+          "requestType",
           "assigned-part-number",
           "existing-part-number",
           "submitted-date",
-          "equipment-serial-no",
+          "equipmentSerialNo",
           "spare-part-serial-no",
-          "document-no",
+          "documentNo",
           "new-manufacturer-name",
           "is-new-manufacturer",
           "manufacturer-part-number",
@@ -480,7 +480,7 @@
           "max-consumption-rate",
           "wanted-receipt-date",
           "storage-volume",
-          "is-critical",
+          "isCritical",
           "free-format-text",
           { "name": "requester", "hidden": true },
           { "name": "technical-class", "hidden": true },
@@ -541,14 +541,10 @@
           }
         ],
         "as": {
-          "requestNumber": "request-number",
-          "requestType": "request-type",
           "assigned": "assigned-part-number",
           "existing": "existing-part-number",
           "submitted": "submitted-date",
-          "equipmentSerialNo": "equipment-serial-no",
           "spareSerialNo": "spare-part-serial-no",
-          "documentNo": "document-no",
           "newMaker": "new-manufacturer-name",
           "isNewMaker": "is-new-manufacturer",
           "makerNumber": "manufacturer-part-number",
@@ -558,7 +554,6 @@
           "maximum": "max-consumption-rate",
           "wanted": "wanted-receipt-date",
           "volume": "storage-volume",
-          "isCritical": "is-critical",
           "fft": "free-format-text"
         }
       },
@@ -566,11 +561,11 @@
         "title": { "en": "The printed form: the signatures", "fa": "فرم چاپی: امضاها" },
         "permission": "PartCatalogue.Create|PartCatalogue.View|PartCatalogue.Review|PartCatalogue.Approve|PartCatalogue.Admin",
         "recordType": "part-catalogue.request-approval",
-        "fields": ["step-key", "action-date", { "name": "actor", "hidden": true }, { "name": "action", "hidden": true }],
+        "fields": ["stepKey", "action-date", { "name": "actor", "hidden": true }, { "name": "action", "hidden": true }],
         "where": { "request": "param:id", "action": { "in": ["Approve", "RegisterPartNumber", "AdminOverride"] } },
         "sort": ["-action-date", "-id"],
         "lookups": { "name": "actor.{first-name} {last-name}" },
-        "as": { "stepKey": "step-key", "date": "action-date" }
+        "as": { "date": "action-date" }
       },
       "pc-request-print": {
         "title": { "en": "The printed form of a request", "fa": "فرم چاپی یک درخواست" },

@@ -132,7 +132,7 @@
         "rows": {
           "key": "failure-mode-grid",
           "permission": "MaintenanceMasterData.View",
-          "fields": ["code", "name", "name-fa", "equipment-class", { "name": "causes", "hidden": true }],
+          "fields": ["code", "name", "nameFa", "equipment-class", { "name": "causes", "hidden": true }],
           "asStored": true,
           "search": ["code", "name", "name-fa", "equipment-class.name"],
           "searchParam": "q",
@@ -141,18 +141,18 @@
           "sort": ["name"],
           "lookups": { "equipmentClassName": "equipment-class.name" },
           "linkTexts": [{ "name": "causeNames", "field": "causes", "model": "maintenance.failure-cause", "label": "name", "second": "name-fa", "active": "is-active" }],
-          "as": { "failureModeId": "id", "nameFa": "name-fa" }
+          "as": { "failureModeId": "id" }
         },
         "reads": {
           "failure-mode-class-filter": {
             "title": { "en": "failure-mode-class-filter", "fa": "فیلتر کلاس حالت خرابی" },
             "recordType": "assets.equipment-class",
             "fields": ["name", "code"],
-            "as": { "equipmentClassId": "id" },
             "sort": ["name"],
             "where": { "is-active": true },
             "labels": [{ "name": "label", "template": "{name} ({code})" }],
-            "asStored": true
+            "asStored": true,
+            "as": { "equipmentClassId": "id" }
           }
         },
         "actions": {
@@ -200,7 +200,7 @@
           "fields": [
             "code",
             "name",
-            "is-active",
+            "isActive",
             { "name": "equipment-class", "hidden": true },
             { "name": "effect", "hidden": true },
             { "name": "consequence", "hidden": true },
@@ -211,7 +211,7 @@
           "sort": ["equipment-class", "display-order", "name"],
           "where": { "is-active": true },
           "lookups": { "equipmentClass": "equipment-class.name", "failureEffect": "effect.name", "failureConsequence": "consequence.name" },
-          "as": { "failureModeId": "id", "isActive": "is-active" }
+          "as": { "failureModeId": "id" }
         }
       }
     },

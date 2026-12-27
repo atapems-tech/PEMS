@@ -44,10 +44,9 @@
           "key": "supply-supplier-audit-grid",
           "title": { "fa": "فهرست ممیزی تأمین‌کننده", "en": "Supplier audit list" },
           "description": null,
-          "fields": ["code", "vendor-id", "audit-date", "lead-auditor", "result-score", "is-active"],
+          "fields": ["code", "vendorId", "auditDate", "leadAuditor", "resultScore", "isActive"],
           "search": ["code"],
-          "sort": ["-code"],
-          "as": { "vendorId": "vendor-id", "auditDate": "audit-date", "leadAuditor": "lead-auditor", "resultScore": "result-score", "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },
