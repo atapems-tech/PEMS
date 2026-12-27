@@ -136,7 +136,18 @@
         "labelWith": "model"
       },
       { "slug": "status", "type": "status" },
-      { "slug": "source-type", "title": { "fa": "منبع", "en": "Source" }, "maxLength": 30, "default": "Manual" },
+      {
+        "slug": "source-type",
+        "title": { "fa": "منبع", "en": "Source" },
+        "choices": [
+          { "slug": "manual", "value": "Manual", "title": { "en": "Manual", "fa": "دستی" } },
+          { "slug": "finding", "value": "Finding", "title": { "en": "Finding", "fa": "یافته" } },
+          { "slug": "maintenance-plan", "value": "MaintenancePlan", "title": { "en": "Maintenance plan", "fa": "برنامه‌ی نگهداری" } },
+          { "slug": "inspection", "value": "Inspection", "title": { "en": "Inspection", "fa": "بازرسی" } }
+        ],
+        "maxLength": 30,
+        "default": "Manual"
+      },
       { "slug": "source-identifier", "title": { "fa": "شناسه‌ی منبع", "en": "Source identifier" }, "maxLength": 100 },
       { "slug": "is-hse-related", "type": "bool", "title": { "fa": "مرتبط با HSE", "en": "HSE related" }, "default": false },
       { "slug": "is-emergency", "type": "bool", "title": { "fa": "اضطراری", "en": "Emergency" }, "default": false },
@@ -153,6 +164,12 @@
           "level": "values['risk-score'] >= settings['risk-critical-from'] ? 'Critical' : (values['risk-score'] >= settings['risk-high-from'] ? 'High' : (values['risk-score'] >= settings['risk-medium-from'] ? 'Medium' : 'Low'))"
         },
         "slug": "risk-level",
+        "choices": [
+          { "slug": "low", "value": "Low", "title": { "en": "Low", "fa": "کم" } },
+          { "slug": "medium", "value": "Medium", "title": { "en": "Medium", "fa": "متوسط" } },
+          { "slug": "high", "value": "High", "title": { "en": "High", "fa": "زیاد" } },
+          { "slug": "critical", "value": "Critical", "title": { "en": "Critical", "fa": "بحرانی" } }
+        ],
         "maxLength": 20,
         "formula": "isEmpty(values.id) ? (isEmpty(values['risk-score']) ? null : let.level) : values['risk-level']",
         "settings": "work.settings"
@@ -166,6 +183,7 @@
           "rank": "max(let.by-request, let.by-risk, let.by-hse)"
         },
         "slug": "priority",
+        "choices": "work.work-order.priority",
         "maxLength": 20,
         "formula": "isEmpty(values.id) ? (values['is-emergency'] == true ? 'Critical' : (let.rank >= 3 ? 'Critical' : (let.rank >= 2 ? 'High' : (let.rank >= 1 ? 'Medium' : 'Low')))) : values.priority"
       },

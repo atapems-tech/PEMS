@@ -18,7 +18,16 @@
     "fields": [
       { "slug": "name", "maxLength": 150, "required": true },
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "required": true },
-      { "slug": "level", "maxLength": 20, "required": true },
+      {
+        "slug": "level",
+        "choices": [
+          { "slug": "junior", "value": "Junior", "title": { "en": "Junior", "fa": "کارشناس" } },
+          { "slug": "senior", "value": "Senior", "title": { "en": "Senior", "fa": "کارشناس ارشد" } },
+          { "slug": "lead", "value": "Lead", "title": { "en": "Lead", "fa": "سرپرست" } }
+        ],
+        "maxLength": 20,
+        "required": true
+      },
       { "slug": "is-crew-lead-role", "type": "bool", "title": { "en": "Leads a crew", "fa": "سرپرست گروه کاری" } }
     ],
     "access": {

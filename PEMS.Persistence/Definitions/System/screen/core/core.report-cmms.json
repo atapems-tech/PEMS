@@ -28,21 +28,8 @@
             {
               "id": "filters",
               "filters": [
-                {
-                  "name": "status",
-                  "kind": "select",
-                  "options": [
-                    { "value": "Open" },
-                    { "value": "Assigned" },
-                    { "value": "InProgress" },
-                    { "value": "OnHold" },
-                    { "value": "Completed" },
-                    { "value": "Closed" },
-                    { "value": "Cancelled" },
-                    { "value": "Rejected" }
-                  ]
-                },
-                { "name": "priority", "kind": "select", "options": [{ "value": "Low" }, { "value": "Normal" }, { "value": "High" }, { "value": "Critical" }] },
+                { "name": "status", "kind": "select", "source": "/d/work.work-order.status.options" },
+                { "name": "priority", "kind": "select", "source": "/d/work.work-order.priority.options" },
                 { "name": "fromDate", "label": { "en": "From", "fa": "از تاریخ" }, "kind": "date" },
                 { "name": "toDate", "label": { "en": "To", "fa": "تا تاریخ" }, "kind": "date" }
               ],

@@ -18,6 +18,17 @@
         "acknowledgedDate": "acknowledged-date",
         "completedDate": "completed-date",
         "shiftHandoverId": "id"
+      },
+      "item": { "handover": { "input": "id" }, "item-type": { "value": "{type}" }, "reference-type": { "value": "{of}" }, "reference": { "from": "id" } },
+      "log": {
+        "as": "history",
+        "handler": "record.create",
+        "parameters": {
+          "recordType": "work.shift-handover-history",
+          "gate": "{gate}",
+          "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
+        },
+        "values": { "handoverId": "field:id", "to": "step:upd.status", "by": "context:employeeId", "from": "step:before.status" }
       }
     },
     "menu": { "in": "sec.cmms", "order": 110, "key": "cmms.shifthandover", "icon": "bi-arrow-left-right", "page": "shift-handovers" },
@@ -229,22 +240,7 @@
               },
               "values": { "status": "literal:Acknowledged", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
-            {
-              "as": "history",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "work.shift-handover-history",
-                "gate": "acknowledge",
-                "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-              },
-              "values": {
-                "handoverId": "field:id",
-                "to": "step:upd.status",
-                "by": "context:employeeId",
-                "reason": "literal:تایید دریافت توسط کارمند ورودی",
-                "from": "step:before.status"
-              }
-            }
+            { "use": "log", "with": { "gate": "acknowledge" }, "values": { "reason": "literal:تایید دریافت توسط کارمند ورودی" } }
           ]
         },
         "fields": { "use": "id" }
@@ -296,22 +292,7 @@
               },
               "values": { "status": "literal:Completed", "employeeId": "context:employeeId", "at": "step:at.time" }
             },
-            {
-              "as": "history",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "work.shift-handover-history",
-                "gate": "complete",
-                "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-              },
-              "values": {
-                "handoverId": "field:id",
-                "to": "step:upd.status",
-                "by": "context:employeeId",
-                "reason": "literal:بستن نهایی توسط کارمند خروجی",
-                "from": "step:before.status"
-              }
-            }
+            { "use": "log", "with": { "gate": "complete" }, "values": { "reason": "literal:بستن نهایی توسط کارمند خروجی" } }
           ]
         },
         "fields": { "use": "id" }
@@ -374,10 +355,8 @@
                   "recordType": "permits.permit",
                   "where": { "is-active": true, "state": { "in": ["issued", "active"] } },
                   "map": {
-                    "handover": { "input": "id" },
-                    "item-type": { "value": "ActivePermit" },
-                    "reference-type": { "value": "Permit" },
-                    "reference": { "from": "id" },
+                    "use": "item",
+                    "with": { "type": "ActivePermit", "of": "Permit" },
                     "description": { "text": "{permit-number} — {permit-type} — {title} — Status: {state.stored}" }
                   }
                 },
@@ -385,10 +364,8 @@
                   "recordType": "permits.permit",
                   "where": { "is-active": true, "state": "suspended" },
                   "map": {
-                    "handover": { "input": "id" },
-                    "item-type": { "value": "SuspendedPermit" },
-                    "reference-type": { "value": "Permit" },
-                    "reference": { "from": "id" },
+                    "use": "item",
+                    "with": { "type": "SuspendedPermit", "of": "Permit" },
                     "description": { "text": "{permit-number} — {permit-type} — {title} — Suspended" }
                   }
                 },
@@ -396,10 +373,8 @@
                   "recordType": "work.work-order",
                   "where": { "is-active": true, "status": { "notIn": ["Completed", "Closed"] } },
                   "map": {
-                    "handover": { "input": "id" },
-                    "item-type": { "value": "OpenWorkOrder" },
-                    "reference-type": { "value": "WorkOrder" },
-                    "reference": { "from": "id" },
+                    "use": "item",
+                    "with": { "type": "OpenWorkOrder", "of": "WorkOrder" },
                     "description": { "text": "{work-order-number} — {work-order-type} — Status: {status}" }
                   }
                 },
@@ -407,10 +382,8 @@
                   "recordType": "permits.isolation-point",
                   "where": { "is-active": true, "state": { "in": ["isolated", "verified"] } },
                   "map": {
-                    "handover": { "input": "id" },
-                    "item-type": { "value": "ActiveIsolation" },
-                    "reference-type": { "value": "IsolationPoint" },
-                    "reference": { "from": "id" },
+                    "use": "item",
+                    "with": { "type": "ActiveIsolation", "of": "IsolationPoint" },
                     "description": { "text": "{permit.permit-number} / {energy-type} — {location} — Status: {state.stored}" }
                   }
                 },
@@ -418,32 +391,22 @@
                   "recordType": "permits.gas-test",
                   "where": { "is-active": true, "state": "passed", "valid-until": { "gte": "$now" } },
                   "map": {
-                    "handover": { "input": "id" },
-                    "item-type": { "value": "ValidGasTest" },
-                    "reference-type": { "value": "GasTest" },
-                    "reference": { "from": "id" },
+                    "use": "item",
+                    "with": { "type": "ValidGasTest", "of": "GasTest" },
                     "description": { "text": "{permit.permit-number} — {location} — Valid Until {valid-until:yyyy-MM-dd HH:mm}" }
                   }
                 },
                 {
                   "recordType": "permits.permit",
                   "where": { "is-active": true, "state": "under-review" },
-                  "map": {
-                    "handover": { "input": "id" },
-                    "item-type": { "value": "OpenApproval" },
-                    "reference-type": { "value": "Permit" },
-                    "reference": { "from": "id" },
-                    "description": { "text": "{permit-number} — در انتظار تایید" }
-                  }
+                  "map": { "use": "item", "with": { "type": "OpenApproval", "of": "Permit" }, "description": { "text": "{permit-number} — در انتظار تایید" } }
                 },
                 {
                   "recordType": "permits.simops-conflict",
                   "where": { "is-active": true, "state": { "in": ["potential", "confirmed"] } },
                   "map": {
-                    "handover": { "input": "id" },
-                    "item-type": { "value": "OutstandingHazard" },
-                    "reference-type": { "value": "SimopsConflict" },
-                    "reference": { "from": "id" },
+                    "use": "item",
+                    "with": { "type": "OutstandingHazard", "of": "SimopsConflict" },
                     "description": { "text": "{permit-a.permit-number} vs {permit-b.permit-number} — Severity {severity} — {state.stored}" }
                   }
                 },
@@ -451,22 +414,7 @@
               ],
               "values": { "notes": "step:before.notes" }
             },
-            {
-              "as": "history",
-              "handler": "record.create",
-              "parameters": {
-                "recordType": "work.shift-handover-history",
-                "gate": "prepare",
-                "map": { "handoverId": "shift-handover", "to": "to-status", "by": "changed-by", "reason": "reason", "from": "from-status" }
-              },
-              "values": {
-                "handoverId": "field:id",
-                "to": "step:upd.status",
-                "by": "context:employeeId",
-                "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات",
-                "from": "step:before.status"
-              }
-            }
+            { "use": "log", "with": { "gate": "prepare" }, "values": { "reason": "literal:آماده‌سازی و ثبت وضعیت لحظه‌ای عملیات" } }
           ]
         },
         "fields": { "use": "id" }

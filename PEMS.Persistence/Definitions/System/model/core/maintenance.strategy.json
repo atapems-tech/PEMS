@@ -42,14 +42,6 @@
           "typeCode": "pick(trim(coalesce(values.strategyType, '')), 'Preventive', 'PM', 'Predictive', 'PDM', 'CBM', 'CBM', 'Corrective', 'CM', 'RunToFailure', 'RTF', '')"
         }
       },
-      "status-names": {
-        "Draft": { "fa": "پیش‌نویس", "en": "Draft" },
-        "InReview": { "fa": "در حال بازبینی", "en": "In review" },
-        "Approved": { "fa": "تاییدشده", "en": "Approved" },
-        "Active": { "fa": "فعال", "en": "Active" },
-        "Superseded": { "fa": "جایگزین‌شده", "en": "Superseded" },
-        "Retired": { "fa": "بایگانی‌شده", "en": "Retired" }
-      },
       "headers": [
         "equipment-class",
         "strategy-type",
@@ -157,7 +149,20 @@
       "id-and-comment": [
         { "name": "id", "kind": "number", "label": { "en": "Strategy id", "fa": "شناسه استراتژی" }, "required": true },
         { "name": "comment", "label": { "en": "Comment", "fa": "توضیح" } }
-      ]
+      ],
+      "saved": {
+        "strategyType": "step:c.strategyType",
+        "consequenceCategory": "step:c.consequenceCategory",
+        "isHiddenFailure": "step:c.isHiddenFailure",
+        "justification": "step:c.justification",
+        "title": "step:c.title",
+        "description": "step:c.description",
+        "recommendedTriggerType": "step:c.recommendedTriggerType",
+        "defaultIntervalDays": "step:c.defaultIntervalDays",
+        "modeCode": "step:m.code",
+        "typeRef": "step:t.id",
+        "equipmentClassId": "step:c.equipmentClassId"
+      }
     },
     "menu": {
       "in": "cmms.sub.planning",
@@ -238,7 +243,20 @@
         "maxLength": 50
       },
       { "slug": "version-number", "type": "number", "title": { "fa": "شماره‌ی نسخه", "en": "Version number" }, "default": 1 },
-      { "slug": "status", "required": true, "maxLength": 20, "default": "Draft" },
+      {
+        "slug": "status",
+        "choices": [
+          { "slug": "draft", "value": "Draft", "title": { "en": "Draft", "fa": "پیش‌نویس" } },
+          { "slug": "in-review", "value": "InReview", "title": { "en": "In review", "fa": "در حال بازبینی" } },
+          { "slug": "approved", "value": "Approved", "title": { "en": "Approved", "fa": "تاییدشده" } },
+          { "slug": "active", "value": "Active", "title": { "en": "Active", "fa": "فعال" } },
+          { "slug": "superseded", "value": "Superseded", "title": { "en": "Superseded", "fa": "جایگزین‌شده" } },
+          { "slug": "retired", "value": "Retired", "title": { "en": "Retired", "fa": "بایگانی‌شده" } }
+        ],
+        "required": true,
+        "maxLength": 20,
+        "default": "Draft"
+      },
       { "slug": "failure-mode", "type": "lookup", "target": "maintenance.failure-mode", "targetLabel": "name" },
       {
         "slug": "recommended-trigger-type",
@@ -627,7 +645,14 @@
             "key": "status",
             "width": 120,
             "type": "badge",
-            "labels": { "use": "status-names" },
+            "labels": {
+              "Draft": { "fa": "پیش‌نویس", "en": "Draft" },
+              "InReview": { "fa": "در حال بازبینی", "en": "In review" },
+              "Approved": { "fa": "تاییدشده", "en": "Approved" },
+              "Active": { "fa": "فعال", "en": "Active" },
+              "Superseded": { "fa": "جایگزین‌شده", "en": "Superseded" },
+              "Retired": { "fa": "بایگانی‌شده", "en": "Retired" }
+            },
             "tones": { "Active": "success", "Approved": "info", "InReview": "warning", "Draft": "info" }
           },
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" } },
@@ -837,7 +862,7 @@
           ],
           "computed": [
             { "name": "titleText", "expression": "isEmpty(row.title) ? '?' : row.title", "texts": { "?": { "fa": "استراتژی", "en": "Strategy" } } },
-            { "name": "statusText", "expression": "row.status", "texts": { "use": "status-names" } },
+            { "name": "statusText", "expression": "row.status", "texts": "maintenance.strategy.status" },
             { "name": "strategyType", "expression": "row['strategy-type']", "texts": "maintenance.strategy.strategy-type" },
             { "name": "failureMode", "expression": "isEmpty(row.modeShown) ? row.modeName : row.modeShown" },
             { "name": "hiddenText", "expression": "row['is-hidden-failure'] ? 'hidden' : ''", "texts": { "hidden": { "fa": "خرابی پنهان", "en": "Hidden failure" } } },
@@ -947,7 +972,7 @@
           "fields": ["status", "version-number", "approved-at", { "name": "family-id", "hidden": true }],
           "where": { "exists": { "model": "maintenance.strategy", "match": { "family-id": "family-id" }, "where": { "id": "param:id" } } },
           "sort": ["version-number"],
-          "computed": [{ "name": "statusText", "expression": "row.status", "texts": { "use": "status-names" } }],
+          "computed": [{ "name": "statusText", "expression": "row.status", "texts": "maintenance.strategy.status" }],
           "as": { "status": "statusText", "version": "version-number", "approvedAt": "approved-at" }
         }
       }
@@ -1784,19 +1809,7 @@
             },
             "changes": { "fields": { "use": "logged-fields" }, "empty": "null" },
             "map": { "use": "columns" },
-            "values": {
-              "strategyType": "step:c.strategyType",
-              "consequenceCategory": "step:c.consequenceCategory",
-              "isHiddenFailure": "step:c.isHiddenFailure",
-              "justification": "step:c.justification",
-              "title": "step:c.title",
-              "description": "step:c.description",
-              "recommendedTriggerType": "step:c.recommendedTriggerType",
-              "defaultIntervalDays": "step:c.defaultIntervalDays",
-              "modeCode": "step:m.code",
-              "typeRef": "step:t.id",
-              "equipmentClassId": "step:c.equipmentClassId"
-            }
+            "values": { "use": "saved" }
           },
           {
             "handler": "record.create",
@@ -1888,17 +1901,7 @@
               "point": "condition-point"
             },
             "values": {
-              "strategyType": "step:c.strategyType",
-              "consequenceCategory": "step:c.consequenceCategory",
-              "isHiddenFailure": "step:c.isHiddenFailure",
-              "justification": "step:c.justification",
-              "title": "step:c.title",
-              "description": "step:c.description",
-              "recommendedTriggerType": "step:c.recommendedTriggerType",
-              "defaultIntervalDays": "step:c.defaultIntervalDays",
-              "modeCode": "step:m.code",
-              "typeRef": "step:t.id",
-              "equipmentClassId": "step:c.equipmentClassId",
+              "use": "saved",
               "family": "step:s.family-id",
               "previous": "step:s.id",
               "versionNumber": "step:x.next",

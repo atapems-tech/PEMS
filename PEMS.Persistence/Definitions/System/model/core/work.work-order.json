@@ -133,18 +133,20 @@
       ],
       "filters": [
         { "name": "equipmentId", "kind": "select", "source": "/d/equipment-options", "labelField": "label", "searched": true },
-        {
-          "name": "status",
-          "kind": "select",
-          "options": [
-            { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
-            { "value": "Assigned", "label": { "en": "Assigned", "fa": "تخصیص‌یافته" } },
-            { "value": "InProgress", "label": { "en": "In progress", "fa": "در حال انجام" } },
-            { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
-            { "value": "Closed", "label": { "en": "Closed", "fa": "بسته‌شده" } }
-          ]
-        }
-      ]
+        { "name": "status", "kind": "select", "source": "/d/work.work-order.status.options" }
+      ],
+      "known-failure": {
+        "as": "{what}",
+        "handler": "record.read",
+        "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency') and values.actionType == 'record-completion' and not isEmpty(values.{field})",
+        "recordType": "maintenance.failure-{what}",
+        "permission": "WorkOrder.View",
+        "match": { "is-active": "on" },
+        "where": { "$or": [{ "code": "param:text" }, { "name": "param:text" }] },
+        "order": "id",
+        "optional": true,
+        "values": { "on": "literal:true", "text": "field:{field}" }
+      }
     },
     "menu": {
       "links": [
@@ -661,19 +663,7 @@
                   "source": "/d/cal-employee-options",
                   "labelField": "fullName"
                 },
-                {
-                  "name": "status",
-                  "kind": "select",
-                  "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" },
-                  "options": [
-                    { "value": "Open", "label": { "en": "Open", "fa": "باز" } },
-                    { "value": "Assigned", "label": { "en": "Assigned", "fa": "تخصیص‌یافته" } },
-                    { "value": "InProgress", "label": { "en": "InProgress", "fa": "در حال انجام" } },
-                    { "value": "OnHold", "label": { "en": "OnHold", "fa": "معلق" } },
-                    { "value": "Completed", "label": { "en": "Completed", "fa": "تکمیل‌شده" } },
-                    { "value": "Closed", "label": { "en": "Closed", "fa": "بسته‌شده" } }
-                  ]
-                },
+                { "name": "status", "kind": "select", "allText": { "en": "All statuses", "fa": "همه‌ی وضعیت‌ها" }, "source": "/d/work.work-order.status.options" },
                 { "name": "workOrderType", "label": { "en": "Work type", "fa": "نوع کار" }, "kind": "select", "source": "/d/work.work-order.work-order-type.options" },
                 { "name": "priority", "kind": "select", "source": "/d/work.work-order.priority.options" }
               ],
@@ -1239,10 +1229,12 @@
               "name": "responsibleDiscipline",
               "expression": "isEmpty(row.responsibleName) ? '-' : coalesce(row['responsible-organization'], '') + ' / ' + row.responsibleName"
             },
+            { "name": "downtimeWord", "expression": "'word'", "texts": { "word": { "en": "Downtime", "fa": "ساعت توقف" } } },
+            { "name": "rootCauseWord", "expression": "'word'", "texts": { "word": { "en": "Root Cause", "fa": "ریشه‌ی مشکل" } } },
             {
               "let": {
-                "downtime": "row['downtime-hours'] == null ? '' : ' - Downtime: ' + text(row['downtime-hours'])",
-                "root-cause": "isEmpty(row['root-cause']) ? '' : ' - Root Cause: ' + row['root-cause']"
+                "downtime": "row['downtime-hours'] == null ? '' : ' - ' + row.downtimeWord + ': ' + text(row['downtime-hours'])",
+                "root-cause": "isEmpty(row['root-cause']) ? '' : ' - ' + row.rootCauseWord + ': ' + row['root-cause']"
               },
               "name": "failureAnalysis",
               "expression": "isEmpty(row['failure-mode-code']) and isEmpty(row['root-cause']) ? '' : coalesce(row['failure-mode-code'], '') + ' / ' + coalesce(row['failure-cause-code'], '') + let.downtime + let.root-cause"
@@ -2099,30 +2091,8 @@
                 { "name": "causes", "recordType": "maintenance.failure-cause", "where": { "is-active": true } }
               ]
             },
-            {
-              "as": "mode",
-              "handler": "record.read",
-              "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency') and values.actionType == 'record-completion' and not isEmpty(values.failureModeCode)",
-              "recordType": "maintenance.failure-mode",
-              "permission": "WorkOrder.View",
-              "match": { "is-active": "on" },
-              "where": { "$or": [{ "code": "param:text" }, { "name": "param:text" }] },
-              "order": "id",
-              "optional": true,
-              "values": { "on": "literal:true", "text": "field:failureModeCode" }
-            },
-            {
-              "as": "cause",
-              "handler": "record.read",
-              "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency') and values.actionType == 'record-completion' and not isEmpty(values.failureCauseCode)",
-              "recordType": "maintenance.failure-cause",
-              "permission": "WorkOrder.View",
-              "match": { "is-active": "on" },
-              "where": { "$or": [{ "code": "param:text" }, { "name": "param:text" }] },
-              "order": "id",
-              "optional": true,
-              "values": { "on": "literal:true", "text": "field:failureCauseCode" }
-            },
+            { "use": "known-failure", "with": { "what": "mode", "field": "failureModeCode" } },
+            { "use": "known-failure", "with": { "what": "cause", "field": "failureCauseCode" } },
             {
               "as": "match",
               "when": "(steps.order['work-order-type'] == 'Corrective' or steps.order['work-order-type'] == 'Emergency') and values.actionType == 'record-completion'",
