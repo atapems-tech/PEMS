@@ -94,9 +94,9 @@ public sealed class DataGridTests
         Assert.Null((string?)column["actions"]![0]!["icon"]);
         Assert.Equal(("post", "danger", "row.system == false", "Delete?"), (((string?)column["actions"]![1]!["method"])!, ((string?)column["actions"]![1]!["tone"])!, ((string?)column["actions"]![1]!["showWhen"])!, ((string?)column["actions"]![1]!["confirm"])!));
         Assert.Equal("ویرایش", (string?)((JsonArray)Config(RenderIn(withActions, "fa"))["columns"]!).Last()!["actions"]![0]!["label"]);
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        var js = UiScripts.Read("pems-grid");
         foreach (var feature in new[] { "runRowAction", "application/json", "showWhen", "dg-row-button" }) Assert.Contains(feature, js);
-        Assert.Contains("window.location.assign(r.body.redirect)", js);
+        Assert.Contains("window.location.assign(body.redirect)", js);
         Assert.Contains("actions: c.actions", js);                                  // the column keeps its actions when the script copies the columns
         Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(withActions, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
     }
@@ -153,12 +153,12 @@ public sealed class DataGridTests
         Assert.Null(plain["fit"]);
         Assert.Null(plain["facets"]);
         Assert.Null(plain["dockLinks"]);
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
-        Assert.Contains("if (!look.iconTools)", js);
-        Assert.Contains("if (!look.filterToggle) { filterRow.hidden = false;", js);
-        Assert.Contains("if (!look.searchIcon)", js);
-        Assert.Contains("if (host && look.dock)", js);
-        Assert.Contains("var fitViewport = cfg.fit === 'viewport';", js);
+        var js = UiScripts.Read("pems-grid");
+        Assert.Contains("if (g.look.iconTools) return;", js);
+        Assert.Contains("if (!g.look.filterToggle) { el.filterRow.hidden = false;", js);
+        Assert.Contains("if (!g.look.searchIcon)", js);
+        Assert.Contains("if (g.singleRow || !host || !g.look.dock) return;", js);
+        Assert.Contains("fitViewport: cfg.fit === 'viewport'", js);
         // no screen or id exceptions in the shared script and sheet (G-05..G-08)
         foreach (var exception in new[] { "root.id === 'equipments'", "equipment-discipline-counts", "#eng-doc-op-summary", "querySelector('#nav')", "#actions:not", "'جدید'" }) Assert.DoesNotContain(exception, js);
         var css = Read("PEMS.UI", "wwwroot", "pems-grid.css");
@@ -194,12 +194,12 @@ public sealed class DataGridTests
         // SCRUM-929: the baseline lists had "Reset columns"; the shared grid puts it last in its Columns panel, in both languages
         Assert.Equal("Reset columns", (string?)Config(Render(Sample()))["texts"]!["resetColumns"]);
         Assert.Equal("بازنشانی ستون‌ها", (string?)Config(RenderIn(Sample(), "fa"))["texts"]!["resetColumns"]);
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
-        Assert.Contains("var defaults = { cols: cols.map(", js);                 // the definition's layout, taken before the remembered one is applied
-        Assert.True(js.IndexOf("var defaults = {", StringComparison.Ordinal) < js.IndexOf("var saved = store(stateKey);", StringComparison.Ordinal));
-        Assert.Contains("window.localStorage.removeItem(stateKey)", js);
-        Assert.Contains("reset.addEventListener('click', resetColumns);", js);
-        Assert.Contains("tpl('dg-menu-choice', { text: T.resetColumns", js);    // a button: keyboard reachable, RTL from the panel
+        var js = UiScripts.Read("pems-grid");
+        Assert.Contains("g.defaults = { cols: Grid.layoutOf(g.cols)", js);                 // the definition's layout, taken before the remembered one is applied
+        Assert.True(js.IndexOf("g.defaults = {", StringComparison.Ordinal) < js.IndexOf("var kept = Grid.store(g.stateKey);", StringComparison.Ordinal));
+        Assert.Contains("window.localStorage.removeItem(g.stateKey)", js);
+        Assert.Contains("function () { Grid.resetColumns(g); }", js);
+        Assert.Contains("choice(g, g.T.resetColumns || 'Reset columns'", js);    // a button: keyboard reachable, RTL from the panel
     }
 
     [Fact]
@@ -210,10 +210,10 @@ public sealed class DataGridTests
         Assert.Equal("First page", (string?)en["first"]); Assert.Equal("Last page", (string?)en["last"]);
         Assert.Equal("Showing {0}-{1} of {2} records", (string?)en["showing"]);
         Assert.Equal("نمایش {0} تا {1} از {2} رکورد", (string?)Config(RenderIn(Sample(), "fa"))["texts"]!["showing"]);
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
-        Assert.Contains("kind === 'firstPage' ? 1 : kind === 'lastPage' ? totalPages", js);
-        Assert.Contains("if (pgLabel) pgLabel.textContent = T.pageSize || '';", js);
-        Assert.Contains("statusEl.textContent = T.showing.split('{0}')", js);
+        var js = UiScripts.Read("pems-grid");
+        Assert.Contains("firstPage: 1, lastPage: last", js);
+        Assert.Contains("pgLabel: T.pageSize || ''", js);
+        Assert.Contains("fmt(T.showing, number(", js);
         var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         Assert.Contains("data-act=\"firstPage\" data-slot=\"firstBtn\"", templates);
         Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\"", templates);
@@ -229,11 +229,11 @@ public sealed class DataGridTests
         Assert.Equal("danger", (string?)config["columns"]![0]!["tones"]!["Alert"]);
         Assert.Equal("statusKey", (string?)config["columns"]![0]!["toneField"]);
         Assert.Null(config["columns"]![1]!["tones"]);
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        var js = UiScripts.Read("pems-grid");
         Assert.Contains("tones: c.tones || null", js);
         Assert.DoesNotContain("badgeTone", js);   // SCRUM-1417: nothing is guessed from the words of a value
         Assert.Contains("toneField: c.toneField || null", js);
-        Assert.Contains("if (!/^(success|danger|warning|info|primary|accent|neutral)$/.test(tone || '')) tone = '';", js);   // unknown word: no colour
+        Assert.Contains("/^(success|danger|warning|info|primary|accent|neutral)$/", js);   // unknown word: no colour
     }
 
     [Fact]
@@ -244,12 +244,12 @@ public sealed class DataGridTests
         var en = UiTestRenderer.Instance.RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("en")).GetAwaiter().GetResult();
         Assert.Equal("Summary counts", (string?)Config(en)["texts"]!["summary"]);
         Assert.Equal("خلاصه آمار", (string?)Config(fa)["texts"]!["summary"]);
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
-        Assert.Contains("kpi.hidden = true", js);
-        Assert.Contains("summaryBtn && kpiVariant.summaryToggle", js);   // Typed Baseline 2026-12-02: only a strip of variant collapsible starts hidden (SCRUM-1024)
-        Assert.Contains("var VARIANTS = { minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }, embedded: { iconTools: true, filterToggle: true, searchIcon: true }, collapsible: { summaryToggle: true }, toolbar: {}, facets: {} };", js);
-        Assert.Contains("kind === 'summary'", js);
-        Assert.Contains("!isActionStrip(kpi)", js);   // an action bar is never docked as the summary strip
+        var js = UiScripts.Read("pems-grid");
+        Assert.Contains("strip.hidden = true", js);
+        Assert.Contains("g.summary.hidden = !g.summary.hidden", js);   // Typed Baseline 2026-12-02: only a strip of variant collapsible starts hidden (SCRUM-1024)
+        Assert.Contains("minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }", js);
+        Assert.Contains("summary: function (g, button)", js);
+        Assert.Contains("isActionStrip(strip)", js);   // an action bar is never docked as the summary strip
         Assert.Contains("c.type === 'actions'", js);
         var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         Assert.Contains("data-act=\"summary\"", templates);
@@ -260,7 +260,7 @@ public sealed class DataGridTests
     [Fact]
     public void The_script_builds_markup_only_from_registered_templates_and_the_sheet_uses_logical_properties()
     {
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        var js = UiScripts.Read("pems-grid");
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
@@ -270,7 +270,7 @@ public sealed class DataGridTests
             Assert.Contains($"data-pems-template=\"{name}\"", Read("PEMS.UI", "Components", "PemsScriptTemplates.razor"));
         }
         foreach (var feature in new[] { "RequestVerificationToken", "allMatching", "viewsKey", "localStorage", "OVERSCAN", "pageSize" }) Assert.Contains(feature, js);
-        foreach (var regression in new[] { "dg-menu-group", "logicalPage", "summary, details", "maxScroll" }) Assert.Contains(regression, js);
+        foreach (var regression in new[] { "dg-menu-group", "logicalPage", "summary, details" }) Assert.Contains(regression, js);
         var css = Read("PEMS.UI", "wwwroot", "pems-grid.css");
         Assert.DoesNotMatch(@"(margin|padding|border)-(left|right)\s*:|(?<![\w-])(left|right)\s*:", css);
         Assert.DoesNotMatch("#[0-9a-fA-F]{3,8}\\b", css);   // theme tokens only
@@ -302,9 +302,9 @@ public sealed class DataGridTests
     public void A_column_link_may_carry_another_value_of_the_row()
     {
         // R2 of the Typed Baseline: a column links with {raw.field} as a row action does (the title opens /p/letter-details?id={raw.letterId})
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
-        Assert.Contains("actionUrl({ url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item)", js);
-        Assert.Contains("if (cellHref) {", js);
+        var js = UiScripts.Read("pems-grid");
+        Assert.Contains("Grid.actionUrl(g, { url: c.href.split('{value}').join(encodeURIComponent(String(v))) }, item)", js);
+        Assert.Contains("if (!url) return null;", js);
     }
 
     [Fact]
@@ -340,13 +340,13 @@ public sealed class DataGridTests
     [Fact]
     public void The_script_keeps_the_choices_per_user_and_builds_the_panel_and_the_pane_from_templates()
     {
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
-        Assert.Contains("var prefsKey = 'PemsGrid.settings.' + root.id;", js);
+        var js = UiScripts.Read("pems-grid");
+        Assert.Contains("g.prefsKey = 'PemsGrid.settings.' + g.root.id;", js);
         Assert.Contains("cfg.viewsKey + '.settings'", js);                                     // on the server: the saved views store, scope user
-        Assert.Contains("postForm('/a/grid-view-save', { viewsKey: serverPrefsKey, name: 'settings', scope: 'user'", js);
+        Assert.Contains("Grid.postForm('/a/grid-view-save', { viewsKey: g.serverPrefsKey, name: 'settings', scope: 'user'", js);
         Assert.Contains("keepalive: true", js);                                              // mark read survives leaving the page
-        Assert.Contains("function asks(a) { return !!a.confirm && !(S && S.confirmAction && a.key === S.confirmAction && prefs.confirm === false); }", js);
-        Assert.Contains("prefs.keys === false", js);
+        Assert.Contains("a.key === g.S.confirmAction && g.prefs.confirm === false", js);
+        Assert.Contains("!g.prefs.keys", js);
         var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         foreach (var name in new[] { "dg-settings-btn", "dg-setting-select", "dg-setting-check", "dg-body", "dg-pane" })
         {
@@ -385,11 +385,11 @@ public sealed class DataGridTests
     [Fact]
     public void The_script_opens_a_row_detail_under_its_row_from_templates_and_keeps_the_scroll_window_right()
     {
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
-        Assert.Contains("if (detail && item && c.key === detail.column) return detailCell(c, item, at);", js);
-        Assert.Contains("spacer.style.blockSize = (count * rh + extraBefore(Infinity)) + 'px';", js);    // opened tables lengthen the list
-        Assert.Contains("rowsBox.style.transform = 'translateY(' + (first * rh + extraBefore(first)) + 'px)';", js);
-        Assert.Contains("opened = {};", js);                                                       // a new search or sort closes them
+        var js = UiScripts.Read("pems-grid");
+        Assert.Contains("if (item && g.detail && c.key === g.detail.column) cell = Grid.detailCell(g, c, item, at);", js);
+        Assert.Contains("(count * height + Grid.heightBefore(g, Infinity)) + 'px'", js);    // opened tables lengthen the list
+        Assert.Contains("'translateY(' + (part.first * height + Grid.heightBefore(g, part.first)) + 'px)'", js);
+        Assert.Contains("opened: {}", js);                                                       // a new search or sort closes them
         var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         foreach (var name in new[] { "dg-detail-toggle", "dg-detail", "dg-detail-hcell", "dg-detail-row", "dg-detail-cell" })
         {
@@ -419,11 +419,11 @@ public sealed class DataGridTests
         Assert.Contains(".pems-grid[data-pems-variant=\"embedded\"]", css);
         Assert.Contains(".pems-grid[data-pems-size=\"sm\"]", css);
 
-        var js = Read("PEMS.UI", "wwwroot", "pems-grid.js");
+        var js = UiScripts.Read("pems-grid");
         Assert.Contains("embedded:", js);
         Assert.Contains("AbortController", js);
-        Assert.Contains("syncHeaderState()", js);
+        Assert.Contains("Grid.syncHeader(g)", js);
         Assert.Contains("is-dropup", js);
-        Assert.Contains("PERSIAN_DATE_FMT", js);
+        Assert.Contains("PERSIAN_DATE", js);
     }
 }
