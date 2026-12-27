@@ -270,7 +270,7 @@
               "id": "field:commentId",
               "replyAttachment": "step:ratt.id"
             },
-            "when": "!isEmpty(steps.ratt.id)"
+            "when": "not isEmpty(steps.ratt.id)"
           },
           {
             "handler": "record.update",
@@ -284,7 +284,7 @@
               "actionStatus": "literal:Verified",
               "id": "field:commentId"
             },
-            "when": "steps.c['action-status'] == 'OpenComment' || steps.c['action-status'] == 'VendorResponsePending'"
+            "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'"
           }
         ]
       },
@@ -336,7 +336,7 @@
               "id": "literal:",
               "mimeType": "step:csup.contentType"
             },
-            "when": "!isEmpty(steps.csup.key)"
+            "when": "not isEmpty(steps.csup.key)"
           },
           {
             "handler": "record.update",
@@ -350,7 +350,7 @@
               "file": "step:csatt.id",
               "id": "field:submissionId"
             },
-            "when": "!isEmpty(steps.csatt.id)"
+            "when": "not isEmpty(steps.csatt.id)"
           }
         ]
       },
@@ -461,7 +461,7 @@
             "values": {
               "id": "field:vdrItemId"
             },
-            "when": "!isEmpty(values.reason)"
+            "when": "not isEmpty(values.reason)"
           },
           {
             "as": "item",
@@ -1652,7 +1652,7 @@
               "id": "literal:",
               "mimeType": "step:rsup.contentType"
             },
-            "when": "!isEmpty(steps.rsup.key)"
+            "when": "not isEmpty(steps.rsup.key)"
           },
           {
             "handler": "record.update",
@@ -1666,7 +1666,7 @@
               "file": "step:rsatt.id",
               "id": "field:submissionId"
             },
-            "when": "!isEmpty(steps.rsatt.id)"
+            "when": "not isEmpty(steps.rsatt.id)"
           }
         ]
       },
@@ -1788,7 +1788,7 @@
               "id": "literal:",
               "mimeType": "step:Mainup.contentType"
             },
-            "when": "(values.kind == 'Main') && (!isEmpty(steps.Mainup.key))"
+            "when": "(values.kind == 'Main') and (not isEmpty(steps.Mainup.key))"
           },
           {
             "handler": "record.update",
@@ -1813,7 +1813,7 @@
               "id": "field:submissionId",
               "vdrItemId": "field:vdrItemId"
             },
-            "when": "values.kind == 'Main' && !isEmpty(steps.Mainatt.id)"
+            "when": "values.kind == 'Main' and not isEmpty(steps.Mainatt.id)"
           },
           {
             "as": "CommentSheetup",
@@ -1851,7 +1851,7 @@
               "id": "literal:",
               "mimeType": "step:CommentSheetup.contentType"
             },
-            "when": "(values.kind == 'CommentSheet') && (!isEmpty(steps.CommentSheetup.key))"
+            "when": "(values.kind == 'CommentSheet') and (not isEmpty(steps.CommentSheetup.key))"
           },
           {
             "handler": "record.update",
@@ -1876,7 +1876,7 @@
               "id": "field:submissionId",
               "vdrItemId": "field:vdrItemId"
             },
-            "when": "values.kind == 'CommentSheet' && !isEmpty(steps.CommentSheetatt.id)"
+            "when": "values.kind == 'CommentSheet' and not isEmpty(steps.CommentSheetatt.id)"
           },
           {
             "as": "ReplySheetup",
@@ -1914,7 +1914,7 @@
               "id": "literal:",
               "mimeType": "step:ReplySheetup.contentType"
             },
-            "when": "(values.kind == 'ReplySheet') && (!isEmpty(steps.ReplySheetup.key))"
+            "when": "(values.kind == 'ReplySheet') and (not isEmpty(steps.ReplySheetup.key))"
           },
           {
             "handler": "record.update",
@@ -1939,7 +1939,7 @@
               "id": "field:submissionId",
               "vdrItemId": "field:vdrItemId"
             },
-            "when": "values.kind == 'ReplySheet' && !isEmpty(steps.ReplySheetatt.id)"
+            "when": "values.kind == 'ReplySheet' and not isEmpty(steps.ReplySheetatt.id)"
           }
         ]
       },
@@ -2018,7 +2018,7 @@
                     "en": "The document class must be a positive number.",
                     "fa": "کلاس مدرک باید عدد مثبت باشد."
                   },
-                  "when": "!isEmpty(values.documentClass) and number(values.documentClass) <= 0"
+                  "when": "not isEmpty(values.documentClass) and number(values.documentClass) <= 0"
                 }
               ],
               "gate": "edit",
@@ -2271,11 +2271,11 @@
             "name": "canReply"
           },
           {
-            "expression": "row.attachment == null ? null : '/Files/Download/' + row.attachment",
+            "expression": "if(row.attachment == null, null, '/Files/Download/' + row.attachment)",
             "name": "attachmentUrl"
           },
           {
-            "expression": "row['reply-attachment'] == null ? null : '/Files/Download/' + row['reply-attachment']",
+            "expression": "if(row['reply-attachment'] == null, null, '/Files/Download/' + row['reply-attachment'])",
             "name": "replyAttachmentUrl"
           }
         ],
@@ -2328,7 +2328,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"
@@ -2342,7 +2342,7 @@
             "name": "slaOverdue",
             "where": {
               "exists": {
-                "expr": "(row['vendor-issued-date'] != null && row['comment-date'] == null && now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) || (row['comment-date'] != null && row['reply-sheet-date'] == null && now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))",
+                "expr": "(row['vendor-issued-date'] != null and row['comment-date'] == null and now() > addWorkingDays(row['vendor-issued-date'], settings['vdr.settings']['comment-working-days'])) or (row['comment-date'] != null and row['reply-sheet-date'] == null and now() > addWorkingDays(row['comment-date'], settings['vdr.settings']['return-working-days']))",
                 "match": {
                   "vdr-item": "id"
                 },
@@ -2433,15 +2433,15 @@
             }
           },
           {
-            "expression": "row.mainName != null && matches(lower(row.mainName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')",
+            "expression": "row.mainName != null and matches(lower(row.mainName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')",
             "name": "previewMain"
           },
           {
-            "expression": "row.commentName != null && matches(lower(row.commentName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')",
+            "expression": "row.commentName != null and matches(lower(row.commentName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')",
             "name": "previewComment"
           },
           {
-            "expression": "row.replyName != null && matches(lower(row.replyName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')",
+            "expression": "row.replyName != null and matches(lower(row.replyName), '.*[.](pdf|png|jpe?g|gif|webp|txt)')",
             "name": "previewReply"
           }
         ],
@@ -2543,7 +2543,7 @@
             "texts": "vdr.item.workflow-status"
           },
           {
-            "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
             "name": "overdue"
           },
           {
@@ -2571,11 +2571,11 @@
             "name": "canDeactivate"
           },
           {
-            "expression": "row['review-step'] == 'discipline-review' && hasPermission('VDR.Edit') && contains(',' + coalesce(row['review-disciplines'], '') + ',', ',' + text(user.discipline) + ',')",
+            "expression": "row['review-step'] == 'discipline-review' and hasPermission('VDR.Edit') and contains(',' + coalesce(row['review-disciplines'], '') + ',', ',' + text(user.discipline) + ',')",
             "name": "canRespond"
           },
           {
-            "expression": "!(row['review-step'] == 'discipline-review' || row['review-step'] == 'lead-review' || row['review-step'] == 'return-to-vendor')",
+            "expression": "not (row['review-step'] == 'discipline-review' or row['review-step'] == 'lead-review' or row['review-step'] == 'return-to-vendor')",
             "name": "canStart"
           },
           {
@@ -2807,11 +2807,11 @@
             "texts": "vdr.item.workflow-status"
           },
           {
-            "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
             "name": "overdue"
           },
           {
-            "expression": "row.overdue ? 'x' : null",
+            "expression": "if(row.overdue, 'x', null)",
             "name": "overdueText",
             "texts": {
               "x": {
@@ -3057,7 +3057,7 @@
             "name": "returnDue"
           },
           {
-            "expression": "(row['comment-date'] == null and row.contractorDue != null) ? (now() > row.contractorDue ? 'contractorLate' : 'contractor') : (row['reply-sheet-date'] == null and row.returnDue != null) ? (now() > row.returnDue ? 'returnLate' : 'return') : null",
+            "expression": "if((row['comment-date'] == null and row.contractorDue != null), if(now() > row.contractorDue, 'contractorLate', 'contractor'), if((row['reply-sheet-date'] == null and row.returnDue != null), if(now() > row.returnDue, 'returnLate', 'return'), null))",
             "name": "dueKind"
           },
           {
@@ -3093,11 +3093,11 @@
             }
           },
           {
-            "expression": "row.dueKind == null ? null : row.dueLabel + ' ' + left((row.dueKind == 'contractor' or row.dueKind == 'contractorLate') ? row.contractorDue : row.returnDue, 10) + ((row.dueKind == 'contractorLate' or row.dueKind == 'returnLate') ? ' ' + row.overdueWord : '')",
+            "expression": "if(row.dueKind == null, null, row.dueLabel + ' ' + left(if((row.dueKind == 'contractor' or row.dueKind == 'contractorLate'), row.contractorDue, row.returnDue), 10) + if((row.dueKind == 'contractorLate' or row.dueKind == 'returnLate'), ' ' + row.overdueWord, ''))",
             "name": "due"
           },
           {
-            "expression": "row['ftp-uploaded-date'] == null ? null : left(row['ftp-uploaded-date'], 10)",
+            "expression": "if(row['ftp-uploaded-date'] == null, null, left(row['ftp-uploaded-date'], 10))",
             "name": "ftp"
           },
           {
@@ -3186,7 +3186,7 @@
             "fn": "count",
             "name": "overdue",
             "where": {
-              "$expr": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row['planned-first-issue-date'] < now()",
+              "$expr": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row['planned-first-issue-date'] < now()",
               "notExists": {
                 "match": {
                   "vdr-item": "id"
@@ -6312,8 +6312,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6376,8 +6376,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6440,8 +6440,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -6504,8 +6504,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8287,8 +8287,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -8454,8 +8454,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Item",
-            "fa": "مدرک"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -16367,7 +16367,7 @@
           "attachment": {},
           "closed-by": {},
           "closed-date": {
-            "formula": "values['action-status'] == 'Closed' ? coalesce(values['closed-date'], now()) : values['closed-date']"
+            "formula": "if(values['action-status'] == 'Closed', coalesce(values['closed-date'], now()), values['closed-date'])"
           },
           "comment-category": {
             "choices": [
@@ -16403,7 +16403,7 @@
           "reply-attachment": {},
           "required-action": {},
           "response-date": {
-            "formula": "isEmpty(values['response-text']) and values['reply-attachment'] == null ? values['response-date'] : coalesce(values['response-date'], now())"
+            "formula": "if(isEmpty(values['response-text']) and values['reply-attachment'] == null, values['response-date'], coalesce(values['response-date'], now()))"
           },
           "response-text": {},
           "sheet": {},
@@ -16464,7 +16464,7 @@
           "reason": {},
           "release-by": {},
           "release-date": {
-            "formula": "isEmpty(values['release-reason']) ? values['release-date'] : coalesce(values['release-date'], now())"
+            "formula": "if(isEmpty(values['release-reason']), values['release-date'], coalesce(values['release-date'], now()))"
           },
           "release-reason": {},
           "responsible-discipline": {}
@@ -16641,7 +16641,7 @@
           "comment-sheet-no": {},
           "ftp-remote-path": {},
           "ftp-uploaded-date": {
-            "formula": "isEmpty(values['ftp-remote-path']) ? values['ftp-uploaded-date'] : coalesce(values['ftp-uploaded-date'], now())"
+            "formula": "if(isEmpty(values['ftp-remote-path']), values['ftp-uploaded-date'], coalesce(values['ftp-uploaded-date'], now()))"
           },
           "main-file": {},
           "purpose-code": {
@@ -26662,7 +26662,7 @@
           "to": "lead-review"
         },
         "issue-closed": {
-          "condition": "record['comment-status'] != 'CO' && record['comment-status'] != 'RE'",
+          "condition": "record['comment-status'] != 'CO' and record['comment-status'] != 'RE'",
           "effects": [
             "set-field:workflow-status",
             "set-field:status",
@@ -26685,7 +26685,7 @@
           "to": "closed"
         },
         "issue-resubmit": {
-          "condition": "record['comment-status'] == 'CO' || record['comment-status'] == 'RE'",
+          "condition": "record['comment-status'] == 'CO' or record['comment-status'] == 'RE'",
           "effects": [
             "set-field:workflow-status",
             "set-field:status",

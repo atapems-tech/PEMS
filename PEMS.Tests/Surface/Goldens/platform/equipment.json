@@ -3840,7 +3840,7 @@
             "name": "subLabel"
           },
           {
-            "expression": "row['risk-level'] == 'high' ? 'Urgent' : null",
+            "expression": "if(row['risk-level'] == 'high', 'Urgent', null)",
             "name": "priority"
           },
           {
@@ -4943,7 +4943,7 @@
             "name": "subLabel"
           },
           {
-            "expression": "(row.status == 'Open' or row.status == 'Reopened') and !isEmpty(row['required-response-date']) and row['required-response-date'] < now() ? 'Urgent' : null",
+            "expression": "if((row.status == 'Open' or row.status == 'Reopened') and not isEmpty(row['required-response-date']) and row['required-response-date'] < now(), 'Urgent', null)",
             "name": "priority"
           },
           {
@@ -4990,7 +4990,7 @@
         },
         "computed": [
           {
-            "expression": "row['workflow-status'] != 'Closed' && row['planned-first-issue-date'] != null && row.submissionCount == 0 && row['planned-first-issue-date'] < now()",
+            "expression": "row['workflow-status'] != 'Closed' and row['planned-first-issue-date'] != null and row.submissionCount == 0 and row['planned-first-issue-date'] < now()",
             "name": "isOverdue"
           }
         ],

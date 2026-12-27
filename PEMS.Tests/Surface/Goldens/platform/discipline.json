@@ -1447,7 +1447,7 @@
               "actions": [],
               "filterable": true,
               "header": {
-                "en": "Vendor Document Register (VDR)",
+                "en": "VDR",
                 "fa": "رجیستر مدارک فروشنده (VDR)"
               },
               "hidden": false,

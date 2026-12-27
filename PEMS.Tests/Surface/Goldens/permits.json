@@ -6100,6 +6100,9 @@
       "permits.simops-history",
       "permits.simops-rule"
     ],
+    "module": [
+      "permits"
+    ],
     "page": [
       "permits"
     ],
@@ -7007,7 +7010,7 @@
       }
     }
   },
-  "group": "platform/permits",
+  "group": "permits",
   "menus": {
     "cmms.permit": {
       "kind": "Link",

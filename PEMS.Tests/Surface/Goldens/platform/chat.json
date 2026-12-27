@@ -255,16 +255,16 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "contractsTitle": "'\nContracts: ' + (isEmpty(values.contracts) ? 'none' : '')",
+                "contractsTitle": "'\nContracts: ' + if(isEmpty(values.contracts), 'none', '')",
                 "data": "'Focused on: ' + values.rootType + ' \"' + values.root + '\" (id ' + values.rootId + ')'",
-                "documentsTitle": "'\nEngineering Documents: ' + (isEmpty(values.documents) ? 'none' : '')",
-                "equipmentTitle": "'\nRelated Equipment: ' + (isEmpty(values.equipment) ? 'none' : '')",
-                "ordersTitle": "'\nPurchase Orders: ' + (isEmpty(values.orders) ? 'none' : '')",
-                "quotationsTitle": "'\nQuotations (MRQ): ' + (isEmpty(values.quotations) ? 'none' : '')",
-                "requisitionsTitle": "'\nMaterial Requisitions: ' + (isEmpty(values.requisitions) ? 'none' : '')",
-                "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + (isEmpty(values.vendorDocuments) ? 'none' : '')",
-                "vendorsTitle": "'\nVendors: ' + (isEmpty(values.vendors) ? 'none' : '')",
-                "workOrdersTitle": "'\nMaintenance / Work Orders: ' + (isEmpty(values.workOrders) ? 'none' : '')"
+                "documentsTitle": "'\nEngineering Documents: ' + if(isEmpty(values.documents), 'none', '')",
+                "equipmentTitle": "'\nRelated Equipment: ' + if(isEmpty(values.equipment), 'none', '')",
+                "ordersTitle": "'\nPurchase Orders: ' + if(isEmpty(values.orders), 'none', '')",
+                "quotationsTitle": "'\nQuotations (MRQ): ' + if(isEmpty(values.quotations), 'none', '')",
+                "requisitionsTitle": "'\nMaterial Requisitions: ' + if(isEmpty(values.requisitions), 'none', '')",
+                "vendorDocumentsTitle": "'\nVendor Documents (VDR): ' + if(isEmpty(values.vendorDocuments), 'none', '')",
+                "vendorsTitle": "'\nVendors: ' + if(isEmpty(values.vendors), 'none', '')",
+                "workOrdersTitle": "'\nMaintenance / Work Orders: ' + if(isEmpty(values.workOrders), 'none', '')"
               }
             },
             "values": {
@@ -288,7 +288,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "data": "('Documents by status: ' + coalesce(values.states, '')) + ('\nActive projects: ' + (isEmpty(values.projects) ? 'none' : values.projects)) + ('\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files) + ('\nMost recent documents: ' + (isEmpty(values.newest) ? 'none' : values.newest))"
+                "data": "('Documents by status: ' + coalesce(values.states, '')) + ('\nActive projects: ' + if(isEmpty(values.projects), 'none', values.projects)) + ('\nOpen Material Requisitions (MR): ' + values.mrs + '\nOpen Work Orders (CMMS): ' + values.orders + '\nFiles pending in AI Intake Queue: ' + values.files) + ('\nMost recent documents: ' + if(isEmpty(values.newest), 'none', values.newest))"
               }
             },
             "values": {
@@ -306,7 +306,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "data": "isEmpty(values.focused) ? (isEmpty(values.general) ? 'Semantically relevant records:\n' : values.general) : values.focused"
+                "data": "if(isEmpty(values.focused), if(isEmpty(values.general), 'Semantically relevant records:\n', values.general), values.focused)"
               }
             },
             "values": {

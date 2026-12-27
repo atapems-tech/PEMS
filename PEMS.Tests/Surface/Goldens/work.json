@@ -29843,6 +29843,19 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "work-order",
+              "skill"
+            ],
+            "message": {
+              "en": "This skill is already a required skill of this work order.",
+              "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده."
+            },
+            "set": "form"
+          }
+        ],
         "write": {
           "edit": "work.order-skill.write"
         }
@@ -29972,6 +29985,23 @@
           {
             "permission": "MaintenancePlan.View",
             "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "equipment",
+              "title"
+            ],
+            "message": {
+              "en": "A plan with this title already exists for this equipment.",
+              "fa": "برنامه‌ای با این عنوان برای این تجهیز از قبل وجود دارد."
+            },
+            "set": "form",
+            "whenChanged": true,
+            "where": {
+              "is-active": true
+            }
           }
         ],
         "write": {}
@@ -30392,6 +30422,19 @@
             "on": "update",
             "show": {},
             "when": "values['supply-code'] != row['supply-code'] and counts.linked > 0"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "work-order",
+              "material-item"
+            ],
+            "message": {
+              "en": "This material is already a required material of this work order.",
+              "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده."
+            },
+            "set": "form"
           }
         ],
         "write": {}

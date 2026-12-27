@@ -62,7 +62,7 @@
             "parameters": {
               "values": {
                 "document": "matches(text(values.id), '[13579]$')",
-                "unit": "matches(text(values.id), '[13579]$') ? (number(values.id) - 1) / 2 : number(values.id) / 2"
+                "unit": "if(matches(text(values.id), '[13579]$'), (number(values.id) - 1) / 2, number(values.id) / 2)"
               }
             },
             "values": {

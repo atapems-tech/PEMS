@@ -1071,7 +1071,7 @@
         },
         "computed": [
           {
-            "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'",
+            "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')",
             "name": "confidence"
           }
         ],
@@ -1136,7 +1136,7 @@
         },
         "computed": [
           {
-            "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'",
+            "expression": "if(isEmpty(row['ai-confidence']), '-', text(round(row['ai-confidence'] * 100, 0)) + ' %')",
             "name": "confidence"
           }
         ],
@@ -1354,13 +1354,13 @@
         },
         "file": "file-path",
         "head": {
-          "confidence": "round((settings['ai.settings']['confidence-base']) + (row.equipmentTagsCount > 0 ? settings['ai.settings']['confidence-tags'] : 0) + (row.specificationsCount > 0 ? settings['ai.settings']['confidence-specifications'] : 0) + (row.usedOcr ? 0 : settings['ai.settings']['confidence-text']), 1)",
-          "keywords": "isEmpty(row.words) ? null : left(row.words, len(row.words) - 2)",
+          "confidence": "round((settings['ai.settings']['confidence-base']) + (if(row.equipmentTagsCount > 0, settings['ai.settings']['confidence-tags'], 0)) + (if(row.specificationsCount > 0, settings['ai.settings']['confidence-specifications'], 0)) + (if(row.usedOcr, 0, settings['ai.settings']['confidence-text'])), 1)",
+          "keywords": "if(isEmpty(row.words), null, left(row.words, len(row.words) - 2))",
           "summary": {
             "en": "isEmpty(row.title) ? 'The document holds ' + text(row.equipmentTagsCount) + ' equipment tags and ' + text(row.specificationsCount) + ' specifications' : row.title",
             "fa": "isEmpty(row.title) ? 'مدرک شامل ' + text(row.equipmentTagsCount) + ' تگ تجهیز و ' + text(row.specificationsCount) + ' مشخصه فنی استخراج‌شده' : row.title"
           },
-          "words": "(isEmpty(row.discipline) ? '' : row.discipline + ', ') + (isEmpty(row.documentType) ? '' : row.documentType + ', ') + (isEmpty(row.equipmentTagsKeys) ? '' : row.equipmentTagsKeys + ', ')"
+          "words": "if(isEmpty(row.discipline), '', row.discipline + ', ') + if(isEmpty(row.documentType), '', row.documentType + ', ') + if(isEmpty(row.equipmentTagsKeys), '', row.equipmentTagsKeys + ', ')"
         },
         "name": "file-name",
         "part": "head",
@@ -1476,7 +1476,7 @@
             "handler": "values.compute",
             "parameters": {
               "values": {
-                "told": "values.answered == 'true' ? values.text : ''"
+                "told": "if(values.answered == 'true', values.text, '')"
               }
             },
             "values": {
@@ -1642,7 +1642,7 @@
           },
           {
             "compute": {
-              "vendorName": "isEmpty(row.vendorName) ? 'none' : row.vendorName"
+              "vendorName": "if(isEmpty(row.vendorName), 'none', row.vendorName)"
             }
           },
           {
@@ -1728,8 +1728,8 @@
           },
           {
             "compute": {
-              "days": "diffDays(isEmpty(row['actual-date']) ? now() : row['actual-date'], row['planned-date'])",
-              "disciplineName": "isEmpty(row.disciplineName) ? 'none' : row.disciplineName",
+              "days": "diffDays(if(isEmpty(row['actual-date']), now(), row['actual-date']), row['planned-date'])",
+              "disciplineName": "if(isEmpty(row.disciplineName), 'none', row.disciplineName)",
               "kind": "coalesce(row.kind, 'vendor')"
             }
           },
@@ -1813,7 +1813,7 @@
           },
           {
             "compute": {
-              "advice": "isEmpty(row.moc) ? 'propose' : 'open'",
+              "advice": "if(isEmpty(row.moc), 'propose', 'open')",
               "hasOpenMoc": "not isEmpty(row.moc)"
             }
           },
@@ -2215,9 +2215,9 @@
         "stages": [
           {
             "compute": {
-              "keywords": "contains(lower(coalesce(row['ai-keywords'], '')), lower(trim(param.q))) ? settings['ai.settings']['search-keywords'] : 0",
-              "summary": "contains(lower(coalesce(row['ai-summary'], '')), lower(trim(param.q))) ? settings['ai.settings']['search-summary'] : 0",
-              "tags": "contains(lower(coalesce(row['ai-tags'], '')), lower(trim(param.q))) ? settings['ai.settings']['search-tags'] : 0"
+              "keywords": "if(contains(lower(coalesce(row['ai-keywords'], '')), lower(trim(param.q))), settings['ai.settings']['search-keywords'], 0)",
+              "summary": "if(contains(lower(coalesce(row['ai-summary'], '')), lower(trim(param.q))), settings['ai.settings']['search-summary'], 0)",
+              "tags": "if(contains(lower(coalesce(row['ai-tags'], '')), lower(trim(param.q))), settings['ai.settings']['search-tags'], 0)"
             }
           },
           {
@@ -2332,15 +2332,15 @@
           },
           {
             "compute": {
-              "byNumber": "row.term == '' ? '' : (lower(coalesce(row['document-no'], '')) == row.term ? 'number' : (contains(lower(coalesce(row['document-no'], '')), row.term) ? 'numberPart' : ''))",
-              "inDescription": "row.term != '' and contains(lower(coalesce(row['description'], '')), row.term) ? settings['ai.settings']['search-description'] : 0",
-              "inTitle": "row.term != '' and contains(lower(coalesce(row['title'], '')), row.term) ? settings['ai.settings']['search-title'] : 0",
-              "number": "row.byNumber == 'number' ? settings['ai.settings']['search-number'] : (row.byNumber == 'numberPart' ? settings['ai.settings']['search-number-part'] : 0)"
+              "byNumber": "if(row.term == '', '', if(lower(coalesce(row['document-no'], '')) == row.term, 'number', if(contains(lower(coalesce(row['document-no'], '')), row.term), 'numberPart', '')))",
+              "inDescription": "if(row.term != '' and contains(lower(coalesce(row['description'], '')), row.term), settings['ai.settings']['search-description'], 0)",
+              "inTitle": "if(row.term != '' and contains(lower(coalesce(row['title'], '')), row.term), settings['ai.settings']['search-title'], 0)",
+              "number": "if(row.byNumber == 'number', settings['ai.settings']['search-number'], if(row.byNumber == 'numberPart', settings['ai.settings']['search-number-part'], 0))"
             }
           },
           {
             "compute": {
-              "score": "row.term == '' ? settings['ai.settings']['search-filters'] : row.number + row.inTitle + row.inDescription + coalesce(row.summary, 0) + coalesce(row.keywords, 0) + coalesce(row.tags, 0)"
+              "score": "if(row.term == '', settings['ai.settings']['search-filters'], row.number + row.inTitle + row.inDescription + coalesce(row.summary, 0) + coalesce(row.keywords, 0) + coalesce(row.tags, 0))"
             }
           },
           {
@@ -2348,12 +2348,12 @@
           },
           {
             "compute": {
-              "byDescription": "row.inDescription > 0 ? 'description' : ''",
-              "byFilters": "row.term == '' ? 'filters' : ''",
-              "byKeywords": "coalesce(row.keywords, 0) > 0 ? 'keywords' : ''",
-              "bySummary": "coalesce(row.summary, 0) > 0 ? 'summary' : ''",
-              "byTags": "coalesce(row.tags, 0) > 0 ? 'tags' : ''",
-              "byTitle": "row.inTitle > 0 ? 'title' : ''",
+              "byDescription": "if(row.inDescription > 0, 'description', '')",
+              "byFilters": "if(row.term == '', 'filters', '')",
+              "byKeywords": "if(coalesce(row.keywords, 0) > 0, 'keywords', '')",
+              "bySummary": "if(coalesce(row.summary, 0) > 0, 'summary', '')",
+              "byTags": "if(coalesce(row.tags, 0) > 0, 'tags', '')",
+              "byTitle": "if(row.inTitle > 0, 'title', '')",
               "relevance": "round(min(row.score, 1) * 100, 0)"
             }
           },

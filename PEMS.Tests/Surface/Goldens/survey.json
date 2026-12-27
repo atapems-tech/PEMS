@@ -1993,15 +1993,31 @@
           "slugFrozen": false
         },
         "scale-max": {
-          "default": 5,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Scale (highest score, 2 to 10)",
             "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)"
           },
+          "labelHidden": false,
           "max": 10,
           "min": 2,
-          "name": "scale-max"
+          "multiple": false,
+          "name": "scale-max",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         },
         "text": {
           "autoFocus": false,
@@ -2056,14 +2072,30 @@
           "span": 2
         },
         "weight": {
-          "default": 1,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Weight",
             "fa": "وزن"
           },
+          "labelHidden": false,
           "min": 0,
-          "name": "weight"
+          "multiple": false,
+          "name": "weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         }
       },
       "key": "survey.question",
@@ -2228,15 +2260,31 @@
           "slugFrozen": false
         },
         "scale-max": {
-          "default": 5,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Scale (highest score, 2 to 10)",
             "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)"
           },
+          "labelHidden": false,
           "max": 10,
           "min": 2,
-          "name": "scale-max"
+          "multiple": false,
+          "name": "scale-max",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         },
         "text": {
           "autoFocus": false,
@@ -2291,14 +2339,30 @@
           "span": 2
         },
         "weight": {
-          "default": 1,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Weight",
             "fa": "وزن"
           },
+          "labelHidden": false,
           "min": 0,
-          "name": "weight"
+          "multiple": false,
+          "name": "weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         }
       },
       "key": "survey.question.form",
@@ -2438,15 +2502,31 @@
           "slugFrozen": false
         },
         "scale-max": {
-          "default": 5,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Scale (highest score, 2 to 10)",
             "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)"
           },
+          "labelHidden": false,
           "max": 10,
           "min": 2,
-          "name": "scale-max"
+          "multiple": false,
+          "name": "scale-max",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         },
         "text": {
           "autoFocus": false,
@@ -2501,14 +2581,30 @@
           "span": 2
         },
         "weight": {
-          "default": 1,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Weight",
             "fa": "وزن"
           },
+          "labelHidden": false,
           "min": 0,
-          "name": "weight"
+          "multiple": false,
+          "name": "weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         }
       },
       "key": "survey.question.form",
@@ -2648,15 +2744,31 @@
           "slugFrozen": false
         },
         "scale-max": {
-          "default": 5,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "5",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Scale (highest score, 2 to 10)",
             "fa": "مقیاس (بیشترین امتیاز، ۲ تا ۱۰)"
           },
+          "labelHidden": false,
           "max": 10,
           "min": 2,
-          "name": "scale-max"
+          "multiple": false,
+          "name": "scale-max",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         },
         "text": {
           "autoFocus": false,
@@ -2711,14 +2823,30 @@
           "span": 2
         },
         "weight": {
-          "default": 1,
+          "autoFocus": false,
+          "columnToggles": false,
+          "default": "1",
+          "hidden": false,
           "kind": "number",
           "label": {
             "en": "Weight",
             "fa": "وزن"
           },
+          "labelHidden": false,
           "min": 0,
-          "name": "weight"
+          "multiple": false,
+          "name": "weight",
+          "ordered": false,
+          "readOnly": false,
+          "reload": false,
+          "required": false,
+          "reveal": false,
+          "rowFilter": false,
+          "rowToggles": false,
+          "searchable": false,
+          "searched": false,
+          "secret": false,
+          "slugFrozen": false
         }
       },
       "key": "survey.question",
@@ -10602,7 +10730,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.rating != null && values.rating > coalesce(values['scale-max'], 5)"
+            "when": "values.rating != null and values.rating > coalesce(values['scale-max'], 5)"
           },
           {
             "counts": [],
@@ -10615,7 +10743,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "values.rating != null && values.kind == 'text'"
+            "when": "values.rating != null and values.kind == 'text'"
           },
           {
             "counts": [],
@@ -10630,7 +10758,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
+            "when": "diffDays(today(), lookups.campaign['open-date']) < 0 or diffDays(lookups.campaign['close-date'], today()) < 0"
           }
         ],
         "write": {
@@ -10799,7 +10927,7 @@
             },
             "missing": false,
             "show": {},
-            "when": "diffDays(today(), lookups.campaign['open-date']) < 0 || diffDays(lookups.campaign['close-date'], today()) < 0"
+            "when": "diffDays(today(), lookups.campaign['open-date']) < 0 or diffDays(lookups.campaign['close-date'], today()) < 0"
           },
           {
             "counts": [

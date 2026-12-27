@@ -174,7 +174,7 @@
                 "names": {
                   "row": "{name}",
                   "separator": "; ",
-                  "where": "!isEmpty(row.name)"
+                  "where": "not isEmpty(row.name)"
                 }
               }
             },
@@ -242,7 +242,7 @@
               ],
               "values": {
                 "date": "now()",
-                "to": "isEmpty(values.names) ? values.to : len(values.names) > 1000 ? left(values.names, 999) + '…' : values.names"
+                "to": "if(isEmpty(values.names), values.to, if(len(values.names) > 1000, left(values.names, 999) + '…', values.names))"
               }
             },
             "values": {
@@ -320,12 +320,12 @@
               "recordType": "documents.transmittal-recipient",
               "values": {
                 "name": "row.name",
-                "organization": "isEmpty(row.organization) ? null : row.organization",
-                "recipient-type": "row.type in choices['documents.transmittal-recipient.recipient-type'] ? row.type : 'External'",
+                "organization": "if(isEmpty(row.organization), null, row.organization)",
+                "recipient-type": "if(row.type in choices['documents.transmittal-recipient.recipient-type'], row.type, 'External')",
                 "response-required": "row.answer in ['yes', 'Yes', 'true', '1']",
                 "transmittal": "number(values.transmittal)"
               },
-              "where": "!isEmpty(row.name)"
+              "where": "not isEmpty(row.name)"
             },
             "values": {
               "recipients": "field:recipients",
@@ -627,11 +627,11 @@
             "texts": "documents.item.issue-purpose"
           },
           {
-            "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()",
+            "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()",
             "name": "responseOverdue"
           },
           {
-            "expression": "row.state == 'cancelled' ? left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], '') : null",
+            "expression": "if(row.state == 'cancelled', left(text(row['cancelled-date']), 10) + ' - ' + coalesce(row['cancelled-reason'], ''), null)",
             "name": "cancelled"
           },
           {
@@ -721,7 +721,7 @@
         },
         "computed": [
           {
-            "expression": "isEmpty(row['snapshot-file-name']) ? 'none' : row['snapshot-file-name'] + (isEmpty(row['snapshot-file-hash']) ? '' : ' (' + left(row['snapshot-file-hash'], 8) + '...)')",
+            "expression": "if(isEmpty(row['snapshot-file-name']), 'none', row['snapshot-file-name'] + if(isEmpty(row['snapshot-file-hash']), '', ' (' + left(row['snapshot-file-hash'], 8) + '...)'))",
             "name": "file",
             "texts": {
               "none": {
@@ -789,7 +789,7 @@
             "texts": "documents.item.issue-purpose"
           },
           {
-            "expression": "row['response-required'] == true && row['response-due-date'] != null && row['response-received-date'] == null && row['response-due-date'] < now()",
+            "expression": "row['response-required'] == true and row['response-due-date'] != null and row['response-received-date'] == null and row['response-due-date'] < now()",
             "name": "responseOverdue"
           }
         ],
@@ -864,7 +864,7 @@
         },
         "computed": [
           {
-            "expression": "row['response-required'] == true ? 'x' : null",
+            "expression": "if(row['response-required'] == true, 'x', null)",
             "name": "responseRequiredText",
             "texts": {
               "x": {
@@ -874,7 +874,7 @@
             }
           },
           {
-            "expression": "row['acknowledged-at'] != null ? 'done' : 'pending'",
+            "expression": "if(row['acknowledged-at'] != null, 'done', 'pending')",
             "name": "acknowledgement",
             "texts": {
               "done": {
@@ -1116,8 +1116,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Transmittal",
-            "fa": "ترنسمیتال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1180,8 +1180,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Transmittal",
-            "fa": "ترنسمیتال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1744,8 +1744,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Transmittal",
-            "fa": "ترنسمیتال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1810,8 +1810,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Transmittal",
-            "fa": "ترنسمیتال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1876,8 +1876,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Transmittal",
-            "fa": "ترنسمیتال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,
@@ -1940,8 +1940,8 @@
           "hidden": true,
           "kind": "number",
           "label": {
-            "en": "Transmittal",
-            "fa": "ترنسمیتال"
+            "en": "Record",
+            "fa": "رکورد"
           },
           "labelHidden": false,
           "multiple": false,

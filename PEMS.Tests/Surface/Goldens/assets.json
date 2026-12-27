@@ -2000,6 +2000,19 @@
             "where": {
               "is-active": true
             }
+          },
+          {
+            "fields": [
+              "equipment"
+            ],
+            "message": {
+              "en": "This equipment already has an asset.",
+              "fa": "این تجهیز از قبل یک Asset دارد."
+            },
+            "whenChanged": true,
+            "where": {
+              "is-active": true
+            }
           }
         ],
         "write": {
@@ -2479,6 +2492,18 @@
           "zone": {}
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "equipment"
+            ],
+            "message": {
+              "en": "This equipment already has an instrument profile.",
+              "fa": "این تجهیز از قبل پروفایل ابزار دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "assets.instrument.delete"
         }
@@ -2517,6 +2542,19 @@
           "tag-number": {}
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "equipment"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This equipment already has a mechanical equipment profile.",
+              "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "assets.mechanical-equipment.delete"
         }

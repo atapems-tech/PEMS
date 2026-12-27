@@ -7329,6 +7329,9 @@
       "organization.team",
       "organization.team-member"
     ],
+    "module": [
+      "organization"
+    ],
     "page": [
       "organization-blocked",
       "organization-chart",
@@ -7594,6 +7597,31 @@
             ]
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A department with this name already exists.",
+              "fa": "دپارتمانی با همین نام از قبل وجود دارد."
+            },
+            "set": "form",
+            "whenChanged": true
+          },
+          {
+            "fields": [
+              "code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "A department with this code already exists.",
+              "fa": "دپارتمانی با همین کد از قبل وجود دارد."
+            },
+            "set": "form",
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "organization.department.delete"
         }
@@ -7645,6 +7673,45 @@
             0.9
           ]
         },
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "Another discipline already uses this code.",
+              "fa": "دیسیپلین دیگری از این کد استفاده می‌کند."
+            },
+            "whenChanged": true
+          },
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "Another discipline already uses this name.",
+              "fa": "دیسیپلین دیگری با این نام وجود دارد."
+            },
+            "whenChanged": true
+          },
+          {
+            "against": [
+              "code",
+              "name",
+              "import-aliases"
+            ],
+            "fields": [
+              "import-aliases"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "An import alias clashes with another discipline code, name or alias.",
+              "fa": "یک Alias با کد، نام یا Alias دیسیپلین دیگری تداخل دارد."
+            },
+            "separator": ",",
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "organization.discipline.delete"
         }
@@ -7813,6 +7880,19 @@
             0.5
           ]
         },
+        "unique": [
+          {
+            "fields": [
+              "personnel-code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "This personnel code is already used by another employee.",
+              "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "organization.employee.delete"
         }
@@ -7946,6 +8026,52 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A maintenance group with this name already exists.",
+              "fa": "گروه تعمیراتی با همین نام از قبل وجود دارد."
+            },
+            "set": "form",
+            "whenChanged": true
+          },
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "A maintenance group with this code already exists.",
+              "fa": "گروه تعمیراتی با همین کد از قبل وجود دارد."
+            },
+            "set": "form",
+            "whenChanged": true
+          },
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "A maintenance group with the same code or name already exists.",
+              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
+            },
+            "set": "mmd",
+            "whenChanged": true
+          },
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A maintenance group with the same code or name already exists.",
+              "fa": "گروه تعمیراتی با همین کد یا نام از قبل وجود دارد."
+            },
+            "set": "mmd",
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "organization.maintenance-group.delete"
         }
@@ -7981,6 +8107,19 @@
           {
             "permission": "Team.Create",
             "roles": []
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "position-code"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "Another position already uses this code.",
+              "fa": "سمت دیگری از این کد استفاده می‌کند."
+            },
+            "whenChanged": true
           }
         ],
         "write": {
@@ -8057,6 +8196,28 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "code"
+            ],
+            "message": {
+              "en": "A team with the same code or name already exists.",
+              "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
+            },
+            "whenChanged": true
+          },
+          {
+            "fields": [
+              "name"
+            ],
+            "message": {
+              "en": "A team with the same code or name already exists.",
+              "fa": "تیمی با همین کد یا نام از قبل وجود دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "organization.team.delete"
         }
@@ -8100,7 +8261,7 @@
       }
     }
   },
-  "group": "platform/organization",
+  "group": "organization",
   "menus": {
     "admin.org": {
       "kind": "Link",

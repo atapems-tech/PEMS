@@ -225,7 +225,7 @@
             "texts": "tasks.item.priority"
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -234,7 +234,7 @@
             "texts": "tasks.item.related-type"
           },
           {
-            "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])",
+            "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))",
             "name": "relatedText"
           },
           {
@@ -242,7 +242,7 @@
             "name": "canTransition"
           },
           {
-            "expression": "row.canTransition == true && row['work-space'] == null",
+            "expression": "row.canTransition == true and row['work-space'] == null",
             "name": "canMove"
           }
         ],
@@ -584,7 +584,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -807,7 +807,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -935,7 +935,7 @@
             "texts": "tasks.sprint.status"
           },
           {
-            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + (row['start-date'] != null or row['end-date'] != null ? ' - ' : '') + coalesce(left(text(row['end-date']), 10), ''))",
+            "expression": "trim(coalesce(left(text(row['start-date']), 10), '') + if(row['start-date'] != null or row['end-date'] != null, ' - ', '') + coalesce(left(text(row['end-date']), 10), ''))",
             "name": "period"
           },
           {
@@ -1040,11 +1040,11 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.statusCategory != 'Done'",
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.statusCategory != 'Done'",
             "name": "late"
           },
           {
-            "expression": "row.late == true ? '@overdue' : ''",
+            "expression": "if(row.late == true, '@overdue', '')",
             "name": "lateWord",
             "texts": {
               "@overdue": {
@@ -1054,11 +1054,11 @@
             }
           },
           {
-            "expression": "row['due-date'] == null ? '' : ' - ' + left(text(row['due-date']), 10) + (row.late == true ? ' (' + row.lateWord + ')' : '')",
+            "expression": "if(row['due-date'] == null, '', ' - ' + left(text(row['due-date']), 10) + if(row.late == true, ' (' + row.lateWord + ')', ''))",
             "name": "cardDue"
           },
           {
-            "expression": "row.who + (row['story-points'] != null ? ' - ' + text(row['story-points']) : '') + row.cardDue",
+            "expression": "row.who + if(row['story-points'] != null, ' - ' + text(row['story-points']), '') + row.cardDue",
             "name": "cardSubtitle"
           },
           {
@@ -1071,7 +1071,7 @@
             "name": "canTransition"
           },
           {
-            "expression": "row.canTransition == true ? coalesce(row.targets, '') : ''",
+            "expression": "if(row.canTransition == true, coalesce(row.targets, ''), '')",
             "name": "allowedTargets"
           }
         ],
@@ -1163,7 +1163,7 @@
         },
         "computed": [
           {
-            "expression": "row.category == 'Done' ? 'success' : row.category == 'InProgress' ? 'info' : 'neutral'",
+            "expression": "if(row.category == 'Done', 'success', if(row.category == 'InProgress', 'info', 'neutral'))",
             "name": "toneText"
           }
         ],
@@ -1213,7 +1213,7 @@
             "name": "sprintDates"
           },
           {
-            "expression": "row.sprintName == null ? '@none' : row.sprintName + row.sprintDates + (isEmpty(row.sprintGoal) ? '' : ' - ' + row.sprintGoal)",
+            "expression": "if(row.sprintName == null, '@none', row.sprintName + row.sprintDates + if(isEmpty(row.sprintGoal), '', ' - ' + row.sprintGoal))",
             "name": "sprintLine",
             "texts": {
               "@none": {
@@ -1302,7 +1302,7 @@
         },
         "computed": [
           {
-            "expression": "row['is-deleted'] == true ? '@deleted' : row.body",
+            "expression": "if(row['is-deleted'] == true, '@deleted', row.body)",
             "name": "bodyShown",
             "texts": {
               "@deleted": {
@@ -1369,7 +1369,7 @@
             "texts": "tasks.item.priority"
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -1378,7 +1378,7 @@
             "texts": "tasks.item.related-type"
           },
           {
-            "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])",
+            "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))",
             "name": "relatedText"
           },
           {
@@ -1386,7 +1386,7 @@
             "name": "canTransition"
           },
           {
-            "expression": "row.canTransition == true && row['work-space'] == null",
+            "expression": "row.canTransition == true and row['work-space'] == null",
             "name": "canMove"
           }
         ],
@@ -1487,11 +1487,11 @@
             "name": "statusText"
           },
           {
-            "expression": "coalesce(row.statusCat, row.status == 'in-progress' ? 'InProgress' : row.status == 'completed' || row.status == 'cancelled' ? 'Done' : 'ToDo')",
+            "expression": "coalesce(row.statusCat, if(row.status == 'in-progress', 'InProgress', if(row.status == 'completed' or row.status == 'cancelled', 'Done', 'ToDo')))",
             "name": "statusCategory"
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -1529,11 +1529,11 @@
             "texts": "tasks.item.related-type"
           },
           {
-            "expression": "isEmpty(row['related-type']) ? null : row.relatedName + ' #' + text(row['related-id'])",
+            "expression": "if(isEmpty(row['related-type']), null, row.relatedName + ' #' + text(row['related-id']))",
             "name": "relatedText"
           },
           {
-            "expression": "row['related-type'] == 'Letter' ? '/p/letter-details?id=' + text(row['related-id']) : row['related-type'] == 'Meeting' ? '/p/meeting-details?id=' + text(row['related-id']) : null",
+            "expression": "if(row['related-type'] == 'Letter', '/p/letter-details?id=' + text(row['related-id']), if(row['related-type'] == 'Meeting', '/p/meeting-details?id=' + text(row['related-id']), null))",
             "name": "relatedLink"
           },
           {
@@ -1541,11 +1541,11 @@
             "name": "isLegacy"
           },
           {
-            "expression": "row.watching > 0 ? 'false' : 'true'",
+            "expression": "if(row.watching > 0, 'false', 'true')",
             "name": "watchNext"
           },
           {
-            "expression": "row['is-active'] == true ? 'true' : 'false'",
+            "expression": "if(row['is-active'] == true, 'true', 'false')",
             "name": "archiveNext"
           },
           {
@@ -1565,11 +1565,11 @@
             "name": "canArchive"
           },
           {
-            "expression": "row.canEdit == true && row.subtaskIds != null && row.parent == null && row['work-space'] != null",
+            "expression": "row.canEdit == true and row.subtaskIds != null and row.parent == null and row['work-space'] != null",
             "name": "canCreateSubtask"
           },
           {
-            "expression": "row['work-space'] == null ? 'tm-transition-legacy' : 'tm-transition-item'",
+            "expression": "if(row['work-space'] == null, 'tm-transition-legacy', 'tm-transition-item')",
             "name": "transitionForm"
           },
           {
@@ -1736,11 +1736,11 @@
             }
           },
           {
-            "expression": "row.visible ? coalesce(row.otherKey, '#' + text(row.other)) : null",
+            "expression": "if(row.visible, coalesce(row.otherKey, '#' + text(row.other)), null)",
             "name": "keyShown"
           },
           {
-            "expression": "row.visible ? row.otherTitle0 : '@restricted'",
+            "expression": "if(row.visible, row.otherTitle0, '@restricted')",
             "name": "titleShown",
             "texts": {
               "@restricted": {
@@ -1750,12 +1750,12 @@
             }
           },
           {
-            "expression": "row.visible ? (row.otherStatus0 == 'in-progress' ? 'InProgress' : row.otherStatus0 == 'completed' || row.otherStatus0 == 'cancelled' ? 'Done' : 'ToDo') : null",
+            "expression": "if(row.visible, if(row.otherStatus0 == 'in-progress', 'InProgress', if(row.otherStatus0 == 'completed' or row.otherStatus0 == 'cancelled', 'Done', 'ToDo')), null)",
             "name": "statusShown",
             "texts": "tasks.status.category"
           },
           {
-            "expression": "row.visible ? row.other : 0",
+            "expression": "if(row.visible, row.other, 0)",
             "name": "otherIdShown"
           },
           {
@@ -2038,7 +2038,7 @@
             }
           },
           {
-            "expression": "row['due-date'] != null && row['due-date'] < today() && row['is-active'] == true && row.status != 'completed' && row.status != 'cancelled'",
+            "expression": "row['due-date'] != null and row['due-date'] < today() and row['is-active'] == true and row.status != 'completed' and row.status != 'cancelled'",
             "name": "overdue"
           },
           {
@@ -4343,7 +4343,7 @@
             "bulkActions[assign].formUrl": "/f/tm-all-bulk-assign?spaceKey={{params.spaceKey|url}}",
             "bulkActions[sprint].formUrl": "/f/tm-all-bulk-sprint?spaceKey={{params.spaceKey|url}}",
             "bulkActions[status].formUrl": "/f/tm-all-bulk-status?spaceKey={{params.spaceKey|url}}",
-            "url": "/d/task-all-work?f.spaceKey={{params.spaceKey|url}}&f.text={{params.text|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.includeArchived={{params.includeArchived|url}}&f.typeId={{params.typeId|url}}"
+            "url": "/d/task-all-work?f.text={{params.text|url}}&f.spaceKey={{params.spaceKey|url}}&f.assignee={{params.assignee|url}}&f.statusCategory={{params.statusCategory|url}}&f.priority={{params.priority|url}}&f.typeId={{params.typeId|url}}&f.includeArchived={{params.includeArchived|url}}"
           }
         },
         "links": {

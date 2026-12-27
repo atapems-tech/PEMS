@@ -10448,6 +10448,9 @@
       "warehouse.unit",
       "warehouse.warehouse"
     ],
+    "module": [
+      "warehouse"
+    ],
     "page": [
       "warehouse-intake"
     ],
@@ -11545,6 +11548,19 @@
           "warehouse": {}
         },
         "read": {},
+        "unique": [
+          {
+            "fields": [
+              "warehouse",
+              "code"
+            ],
+            "message": {
+              "en": "A location with this code already exists in this warehouse.",
+              "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "warehouse.storage-location.delete"
         }
@@ -11726,7 +11742,7 @@
       }
     }
   },
-  "group": "platform/warehouse",
+  "group": "warehouse",
   "menus": {},
   "roles": {
     "(nothing)": {

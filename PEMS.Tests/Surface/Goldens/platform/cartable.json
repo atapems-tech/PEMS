@@ -132,7 +132,7 @@
                     "en": "You are not allowed to change this group.",
                     "fa": "اجازه‌ی تغییر این گروه را ندارید."
                   },
-                  "when": "!hasPermission('Correspondence.Approve')"
+                  "when": "not hasPermission('Correspondence.Approve')"
                 }
               ],
               "map": {
@@ -159,7 +159,7 @@
             "values": {
               "id": "field:id"
             },
-            "when": "!isEmpty(values.id)"
+            "when": "not isEmpty(values.id)"
           }
         ]
       },
@@ -402,7 +402,7 @@
             "values": {
               "id": "field:id"
             },
-            "when": "!isEmpty(values.id)"
+            "when": "not isEmpty(values.id)"
           }
         ]
       },
@@ -511,7 +511,7 @@
                     "en": "You are not allowed to change this tag.",
                     "fa": "اجازه‌ی تغییر این برچسب را ندارید."
                   },
-                  "when": "!hasPermission('Correspondence.Approve')"
+                  "when": "not hasPermission('Correspondence.Approve')"
                 }
               ],
               "map": {
@@ -539,7 +539,7 @@
             "values": {
               "id": "field:id"
             },
-            "when": "!isEmpty(values.id)"
+            "when": "not isEmpty(values.id)"
           }
         ]
       },
@@ -573,7 +573,7 @@
         },
         "computed": [
           {
-            "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0",
+            "expression": "row.active == true and diffDays(row['from-date'], today()) <= 0 and diffDays(row['to-date'], today()) >= 0",
             "name": "isEffectiveNow"
           }
         ],
@@ -622,7 +622,7 @@
         },
         "computed": [
           {
-            "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0",
+            "expression": "row.active == true and diffDays(row['from-date'], today()) <= 0 and diffDays(row['to-date'], today()) >= 0",
             "name": "isEffectiveNow"
           }
         ],

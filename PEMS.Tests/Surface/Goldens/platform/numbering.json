@@ -61,7 +61,7 @@
               "id": "step:item.vendor",
               "vendorCode": "field:vendorCode"
             },
-            "when": "!isEmpty(values.vendorCode) && !isEmpty(steps.item.vendor)"
+            "when": "not isEmpty(values.vendorCode) and not isEmpty(steps.item.vendor)"
           },
           {
             "handler": "record.update",
@@ -76,7 +76,7 @@
               "id": "step:item.project",
               "plantCode": "field:plantCode"
             },
-            "when": "!isEmpty(values.plantCode) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.plantCode) and not isEmpty(steps.item.project)"
           },
           {
             "handler": "record.update",
@@ -91,7 +91,7 @@
               "id": "step:item.project",
               "unitCode": "field:unitCode"
             },
-            "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)"
           },
           {
             "handler": "record.update",
@@ -106,7 +106,7 @@
               "id": "field:id",
               "materialCode": "field:materialCode"
             },
-            "when": "!isEmpty(values.materialCode)"
+            "when": "not isEmpty(values.materialCode)"
           },
           {
             "as": "number",
@@ -184,7 +184,7 @@
               "id": "step:item.project",
               "jobNumber": "field:jobNumber"
             },
-            "when": "!isEmpty(values.jobNumber) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.jobNumber) and not isEmpty(steps.item.project)"
           },
           {
             "handler": "record.update",
@@ -199,7 +199,7 @@
               "id": "step:item.project",
               "unitCode": "field:unitCode"
             },
-            "when": "!isEmpty(values.unitCode) && !isEmpty(steps.item.project)"
+            "when": "not isEmpty(values.unitCode) and not isEmpty(steps.item.project)"
           },
           {
             "handler": "record.update",
@@ -214,7 +214,7 @@
               "id": "field:id",
               "typologyCode": "field:typologyCode"
             },
-            "when": "!isEmpty(values.typologyCode)"
+            "when": "not isEmpty(values.typologyCode)"
           },
           {
             "as": "number",

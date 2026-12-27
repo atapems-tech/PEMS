@@ -12497,6 +12497,18 @@
             "roles": []
           }
         ],
+        "unique": [
+          {
+            "fields": [
+              "condition"
+            ],
+            "message": {
+              "en": "A mapping for this condition already exists.",
+              "fa": "نگاشتی برای این وضعیت از قبل وجود دارد."
+            },
+            "whenChanged": true
+          }
+        ],
         "write": {
           "delete": "maintenance.condition-priority.delete"
         }
@@ -13536,6 +13548,28 @@
             "set": "content",
             "show": {},
             "when": "counts.same > 0"
+          }
+        ],
+        "unique": [
+          {
+            "fields": [
+              "family-id"
+            ],
+            "ignoreEmpty": true,
+            "message": {
+              "en": "A draft or in-review version of this strategy already exists.",
+              "fa": "نسخه‌ی پیش‌نویس یا در حال بازبینی این استراتژی از قبل وجود دارد."
+            },
+            "whenChanged": true,
+            "where": {
+              "is-active": true,
+              "status": {
+                "in": [
+                  "Draft",
+                  "InReview"
+                ]
+              }
+            }
           }
         ],
         "write": {

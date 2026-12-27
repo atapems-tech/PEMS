@@ -250,7 +250,7 @@
         "file": "file",
         "fill": {
           "set": {
-            "state": "values.status == 'Approved' ? 'approved' : values.status == 'Rejected' ? 'rejected' : values.status == 'Submitted' ? 'submitted' : 'draft'"
+            "state": "if(values.status == 'Approved', 'approved', if(values.status == 'Rejected', 'rejected', if(values.status == 'Submitted', 'submitted', 'draft')))"
           }
         },
         "folder": "mdr/imports",
