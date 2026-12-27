@@ -73,7 +73,6 @@
         }
       ]
     },
-    "access": { "use": "production.access" },
     "list": {
       "production-order-runs": {
         "title": { "en": "Runs", "fa": "اجراها" },

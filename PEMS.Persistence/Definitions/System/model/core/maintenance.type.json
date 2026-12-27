@@ -27,12 +27,6 @@
       { "slug": "display-order", "type": "number", "default": 0 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A maintenance type with the same code already exists.", "fa": "نوع نگهداری با همین کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
-    },
     "list": {
       "mmd-maintenance-types": {
         "title": { "en": "Maintenance types", "fa": "انواع نگهداری" },

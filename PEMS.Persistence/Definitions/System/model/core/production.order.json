@@ -125,7 +125,6 @@
         }
       ]
     },
-    "access": { "use": "production.access" },
     "list": {
       "production-orders": {
         "title": { "en": "Production Orders", "fa": "سفارش‌های تولید" },

@@ -118,7 +118,6 @@
         }
       ]
     },
-    "access": { "use": "production.access" },
     "list": {
       "production-run-outputs": {
         "title": { "en": "Outputs", "fa": "خروجی‌ها" },

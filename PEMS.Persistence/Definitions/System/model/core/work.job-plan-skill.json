@@ -31,12 +31,6 @@
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
     "rules": { "unique": [{ "fields": ["job-plan", "skill"], "message": { "en": "This skill is already added.", "fa": "این مهارت قبلاً اضافه شده است." } }] },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
-      "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
-    },
     "list": {
       "job-plan-required-skills": {
         "title": { "en": "Required skills", "fa": "مهارت‌های لازم" },

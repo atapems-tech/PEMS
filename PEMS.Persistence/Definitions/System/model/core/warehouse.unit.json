@@ -22,11 +22,6 @@
       { "scale": 6, "slug": "conversion-factor", "type": "decimal", "title": { "en": "Conversion factor", "fa": "ضریب تبدیل" } }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
-    },
     "list": {
       "uoms": {
         "title": { "en": "Units of measure", "fa": "واحدهای اندازه‌گیری" },

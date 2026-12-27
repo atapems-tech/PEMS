@@ -26,12 +26,6 @@
       { "slug": "qualification-confirmed", "type": "bool", "title": { "fa": "صلاحیت تأییدشده", "en": "Qualification confirmed" }, "default": false }
     ],
     "rules": { "unique": [{ "fields": ["tender", "vendor"], "message": { "fa": "این فروشنده قبلاً دعوت شده است.", "en": "This vendor has already been invited." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
-      "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
-    },
     "list": {
       "tender-vendors": {
         "title": { "en": "Invited vendors", "fa": "فروشندگان دعوت‌شده" },

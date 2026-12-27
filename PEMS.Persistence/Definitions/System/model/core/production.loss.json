@@ -65,7 +65,6 @@
         }
       ]
     },
-    "access": { "use": "production.access" },
     "list": {
       "production-recent-losses": {
         "title": { "en": "Recent production losses", "fa": "افت‌های اخیر" },

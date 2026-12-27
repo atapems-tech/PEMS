@@ -21,13 +21,6 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A qualification with this name already exists.", "fa": "صلاحیتی با همین نام از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
-      "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
-    },
     "list": {
       "qualifications": {
         "title": { "en": "Qualifications", "fa": "صلاحیت‌ها" },

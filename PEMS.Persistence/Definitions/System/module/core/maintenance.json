@@ -271,6 +271,23 @@
       "flows": ["maintenance.strategy-approval"],
       "screens": ["core.maintenance-master-data", "core.strategy-coverage"]
     },
+    "access": {
+      "master-data": {
+        "models": ["maintenance.condition-priority", "maintenance.evaluation-limit", "maintenance.evaluation-profile", "maintenance.type"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
+      },
+      "proofs-of-people": {
+        "models": ["maintenance.certification", "maintenance.qualification"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
+        "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
+        "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
+      }
+    },
     "seed": {
       "maintenance-failure-causes": {
         "version": 1,

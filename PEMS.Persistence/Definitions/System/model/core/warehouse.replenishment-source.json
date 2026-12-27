@@ -44,11 +44,6 @@
       { "scale": 3, "slug": "gross-quantity", "type": "decimal", "title": { "fa": "تقاضای کل", "en": "Gross demand" } },
       { "scale": 3, "slug": "covered-quantity", "type": "decimal", "title": { "fa": "پوشش", "en": "Covered" } },
       { "scale": 3, "slug": "unreserved-quantity", "type": "decimal", "title": { "fa": "رزروشده‌نشده", "en": "Unreserved" } }
-    ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] }
-    }
+    ]
   }
 }

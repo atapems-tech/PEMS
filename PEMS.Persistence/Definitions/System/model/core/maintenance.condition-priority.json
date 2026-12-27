@@ -32,12 +32,6 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
-    },
     "list": {
       "mmd-condition-priorities": {
         "title": { "en": "Condition to priority mappings", "fa": "نگاشت وضعیت به اولویت" },

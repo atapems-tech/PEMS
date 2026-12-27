@@ -82,6 +82,30 @@
       ],
       "screens": ["core.report-procurement"]
     },
+    "access": {
+      "suppliers": {
+        "models": ["supply.audit-finding", "supply.blocked-supplier", "supply.supplier-audit", "supply.supplier-level"],
+        "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" },
+        "derived": "read"
+      },
+      "settings": {
+        "models": ["supply.code", "supply.deal-level", "supply.progress-step", "supply.purchase-model"],
+        "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" },
+        "derived": "read"
+      },
+      "opening": {
+        "models": ["supply.award", "supply.opening-envelope", "supply.opening-minutes"],
+        "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" },
+        "derived": "read"
+      },
+      "tender-parts": {
+        "models": ["core.bid-evaluation", "core.tender-invitation-dispatch", "core.tender-invited-vendor"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
+        "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
+      }
+    },
     "permissions": {
       "supply-defaults": {
         "version": 1,

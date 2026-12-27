@@ -34,12 +34,6 @@
       { "slug": "notes", "maxLength": 1000 }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A production product with this code already exists.", "fa": "محصول تولیدی با این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Create" } }
-    },
     "list": {
       "production-products": {
         "title": { "en": "Production Products (Operations)", "fa": "محصولات تولیدی (بهره‌برداری)" },

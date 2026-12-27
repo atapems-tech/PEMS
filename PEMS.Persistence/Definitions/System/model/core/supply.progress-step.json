@@ -25,7 +25,6 @@
       },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-progress-steps",
       "supply-progress-steps": {

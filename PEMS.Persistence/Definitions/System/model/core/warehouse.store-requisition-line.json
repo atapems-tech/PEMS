@@ -69,7 +69,6 @@
         }
       ]
     },
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] } },
     "list": {
       "store-requisition-lines": {
         "title": { "en": "Lines", "fa": "اقلام" },

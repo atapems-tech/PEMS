@@ -75,7 +75,6 @@
         "labelWith": "model"
       },
       { "slug": "reserved-date", "type": "datetime", "title": { "fa": "تاریخ رزرو", "en": "Reserved" } }
-    ],
-    "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] } }
+    ]
   }
 }

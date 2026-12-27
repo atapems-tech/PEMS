@@ -16,7 +16,6 @@
       { "slug": "due-date", "type": "date", "title": { "fa": "مهلت", "en": "Due date" } },
       { "slug": "closed", "type": "bool", "title": { "fa": "بسته‌شده", "en": "Closed" }, "default": false }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" }, "derived": "read" },
     "list": {
       "page": "/p/supply-audit-findings",
       "supply-audit-findings": {

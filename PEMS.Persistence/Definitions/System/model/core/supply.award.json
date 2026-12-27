@@ -20,7 +20,6 @@
       { "slug": "signed-letter", "type": "file", "title": { "fa": "نامه‌ی ابلاغ امضاشده", "en": "Signed award letter" } },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" }, "derived": "read" },
     "list": {
       "page": "/p/supply-awards",
       "supply-awards": {

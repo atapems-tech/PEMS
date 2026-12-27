@@ -60,7 +60,6 @@
         },
         { "when": "not isEmpty(row['end-time'])", "on": "update", "message": { "fa": "این رویداد توقف قبلاً بسته شده است.", "en": "This stop is already closed." } }
       ]
-    },
-    "access": { "use": "production.access" }
+    }
   }
 }

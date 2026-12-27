@@ -75,6 +75,14 @@
       ],
       "screens": ["core.organization-import", "core.organization-issues"]
     },
+    "access": {
+      "proofs-of-an-employee": {
+        "models": ["organization.employee-certification", "organization.employee-labor-rate", "organization.employee-qualification", "organization.employee-skill"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin", "EngineeringManager"] }] }
+      }
+    },
     "seed": {
       "organization-departments": {
         "version": 1,

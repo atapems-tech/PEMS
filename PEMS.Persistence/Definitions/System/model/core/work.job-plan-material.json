@@ -31,12 +31,6 @@
       { "slug": "uom", "type": "number", "title": { "en": "Unit of measure", "fa": "واحد" } }
     ],
     "rules": { "unique": [{ "fields": ["job-plan", "material-item"], "message": { "en": "This material is already added.", "fa": "این متریال قبلاً اضافه شده است." } }] },
-    "access": {
-      "everyone": ["read", "create", "delete"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
-      "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
-    },
     "list": {
       "job-plan-required-materials": {
         "title": { "en": "Required materials", "fa": "مواد لازم" },

@@ -16,7 +16,6 @@
       { "precision": 5, "slug": "result-score", "type": "decimal", "title": { "fa": "امتیاز نتیجه", "en": "Result score" }, "min": 0, "max": 100 },
       { "slug": "conclusion", "title": { "fa": "جمع‌بندی", "en": "Conclusion" }, "multiline": true }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" }, "derived": "read" },
     "list": {
       "page": "/p/supply-audits",
       "supply-audits": {

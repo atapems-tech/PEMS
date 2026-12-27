@@ -31,11 +31,6 @@
       { "slug": "parent-category", "type": "lookup", "title": { "en": "Parent category", "fa": "دسته‌ی والد" }, "target": "warehouse.material-category" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
-    },
     "list": {
       "material-categories": {
         "title": { "en": "Material categories", "fa": "دسته‌بندی‌های مواد" },

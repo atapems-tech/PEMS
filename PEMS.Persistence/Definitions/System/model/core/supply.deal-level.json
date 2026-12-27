@@ -19,7 +19,6 @@
       { "slug": "lead-time-days", "type": "number", "title": { "fa": "زمان تدارک از درخواست تا سفارش (روز)", "en": "Lead time, request to order (days)" }, "min": 0 },
       { "slug": "sort-order", "type": "number" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Admin", "edit": "Supply.Admin", "delete": "Supply.Admin" }, "derived": "read" },
     "list": {
       "page": "/p/supply-deal-levels",
       "supply-deal-levels": {

@@ -33,12 +33,6 @@
       { "slug": "low-inclusive", "type": "bool", "title": { "en": "Low value included", "fa": "شامل مقدار پایین" }, "default": false },
       { "slug": "high-inclusive", "type": "bool", "title": { "en": "High value included", "fa": "شامل مقدار بالا" }, "default": false }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
-    },
     "list": {
       "mmd-evaluation-limits": {
         "title": { "en": "Evaluation limits", "fa": "حدود ارزیابی" },

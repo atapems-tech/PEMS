@@ -21,13 +21,6 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
     "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A certification with the same name already exists.", "fa": "گواهینامه‌ای با همین نام از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } },
-      "grants": [{ "roles": ["SystemAdmin", "EngineeringManager"], "fields": ["name", "is-active"] }]
-    },
     "list": {
       "mmd-certifications": {
         "title": { "en": "Certifications", "fa": "گواهینامه‌ها" },

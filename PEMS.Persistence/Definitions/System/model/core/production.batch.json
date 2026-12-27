@@ -65,7 +65,6 @@
       },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
     ],
-    "access": { "use": "production.access" },
     "list": {
       "production-recent-batches": {
         "title": { "en": "Recent production batches", "fa": "بچ‌های اخیر" },

@@ -86,6 +86,26 @@
       "flows": ["warehouse.irn", "warehouse.irn-hold-resolution", "warehouse.store-requisition", "warehouse.warehouse-intake"],
       "screens": ["core.inventory", "core.inventory-master-data"]
     },
+    "access": {
+      "master-data": {
+        "models": ["warehouse.material-category", "warehouse.storage-location", "warehouse.unit", "warehouse.warehouse"],
+        "everyone": ["read", "create", "edit"],
+        "derived": "none",
+        "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
+      },
+      "replenishment": {
+        "models": ["warehouse.replenishment-history", "warehouse.replenishment-run", "warehouse.replenishment-source"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "ReplenishmentRecommendation.View" }] }
+      },
+      "requisition-lines": {
+        "models": ["warehouse.reservation", "warehouse.store-requisition-history", "warehouse.store-requisition-line"],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "StoreRequisition.View" }] }
+      }
+    },
     "seed": {
       "warehouse-warehouses": {
         "version": 1,

@@ -16,7 +16,6 @@
       { "slug": "guarantee", "type": "lookup", "title": { "fa": "ضمانت‌نامه‌ی شرکت در مناقصه", "en": "Bid guarantee" }, "target": "supply.guarantee" },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "maxLength": 400 }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" }, "derived": "read" },
     "list": {
       "page": "/p/supply-opened-offers",
       "supply-opened-offers": {

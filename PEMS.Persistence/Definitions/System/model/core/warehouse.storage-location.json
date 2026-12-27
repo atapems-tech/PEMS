@@ -30,11 +30,6 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "gates": { "create": { "permission": "InventoryMasterData.Create" }, "edit": { "permission": "InventoryMasterData.Edit" } }
-    },
     "list": {
       "storage-locations": {
         "title": { "en": "Storage locations", "fa": "محل‌های نگهداری" },

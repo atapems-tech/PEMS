@@ -62,12 +62,6 @@
         }
       ]
     },
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Create" } }
-    },
     "list": {
       "production-recipes": {
         "title": { "en": "Production Recipes & BOM", "fa": "فرمول‌ها و BOM تولید" },

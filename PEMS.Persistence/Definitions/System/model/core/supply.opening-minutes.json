@@ -17,7 +17,6 @@
       { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Tender", "edit": "Supply.Tender", "delete": "Supply.Approve" }, "derived": "read" },
     "list": {
       "page": "/p/supply-openings",
       "supply-openings": {

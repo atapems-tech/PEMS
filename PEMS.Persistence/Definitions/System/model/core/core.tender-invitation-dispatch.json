@@ -46,12 +46,6 @@
       { "slug": "queued-at", "type": "datetime", "title": { "fa": "زمان ثبت", "en": "Queued" }, "default": "$now" },
       { "slug": "sent-at", "type": "datetime", "title": { "fa": "زمان ارسال", "en": "Sent" } }
     ],
-    "access": {
-      "everyone": ["read", "create", "edit", "steps"],
-      "derived": "read",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Tender.View" }, { "permission": "Tender.Edit" }, { "permission": "Tender.Approve" }] },
-      "gates": { "edit": { "permission": "Tender.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } } }
-    },
     "list": {
       "tender-invitation-log": {
         "title": { "en": "Invitation emails", "fa": "ایمیل‌های دعوت" },

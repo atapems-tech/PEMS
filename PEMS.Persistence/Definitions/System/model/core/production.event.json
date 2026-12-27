@@ -65,7 +65,22 @@
       },
       { "slug": "details", "title": { "fa": "جزئیات", "en": "Details" }, "maxLength": 1000 }
     ],
-    "access": { "use": "production.access", "gates": null },
+    "access": {
+      "everyone": ["read", "create", "edit", "steps"],
+      "derived": "read",
+      "rowAccess": {
+        "default": "none",
+        "rules": [
+          { "permission": "Production.View" },
+          { "permission": "Production.Create" },
+          { "permission": "Production.Edit" },
+          { "permission": "Production.Approve" },
+          { "permission": "Production.Hold" },
+          { "permission": "Production.ReleaseHold" },
+          { "permission": "Production.Delete" }
+        ]
+      }
+    },
     "list": {
       "production-run-events": {
         "title": { "en": "Events", "fa": "رویدادها" },

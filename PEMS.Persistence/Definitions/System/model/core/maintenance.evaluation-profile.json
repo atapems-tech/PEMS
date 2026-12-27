@@ -33,12 +33,6 @@
     "rules": {
       "unique": [{ "fields": ["code"], "message": { "en": "An evaluation profile with this code already exists.", "fa": "پروفایل ارزیابی با همین کد از قبل وجود دارد." } }]
     },
-    "access": {
-      "everyone": ["read", "create", "edit"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "MaintenanceMasterData.View" }] },
-      "gates": { "create": { "permission": "MaintenanceMasterData.Create" }, "edit": { "permission": "MaintenanceMasterData.Edit" } }
-    },
     "list": {
       "mmd-evaluation-profiles": {
         "title": { "en": "Evaluation profiles", "fa": "پروفایل‌های ارزیابی" },

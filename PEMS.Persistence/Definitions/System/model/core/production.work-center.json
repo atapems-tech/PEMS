@@ -29,12 +29,6 @@
       { "slug": "description", "title": { "en": "Description & capacity notes", "fa": "توضیحات و مشخصات ظرفیت" }, "multiline": true }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "en": "A work center with this code already exists.", "fa": "مرکز کاری با این کد از قبل وجود دارد." } }] },
-    "access": {
-      "everyone": ["read", "create"],
-      "derived": "none",
-      "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
-      "gates": { "create": { "permission": "Production.Create" } }
-    },
     "list": {
       "production-work-centers": {
         "title": { "en": "Production Work Centers", "fa": "مراکز کار تولید (Work Centers)" },

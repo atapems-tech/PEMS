@@ -16,7 +16,6 @@
       { "slug": "evidence", "type": "file", "title": { "fa": "مستندات", "en": "Evidence" } },
       { "slug": "status", "type": "status" }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" }, "derived": "read" },
     "list": {
       "page": "/p/supply-blocked-suppliers",
       "supply-blocked-suppliers": {

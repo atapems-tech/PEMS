@@ -54,6 +54,15 @@
       "flows": ["work.work-order", "work.work-order-review", "work.work-request"],
       "screens": ["core.cmms-operations", "core.cmms-readiness", "core.kpi", "core.report-cmms"]
     },
+    "access": {
+      "job-plan-parts": {
+        "models": ["work.job-plan-material", "work.job-plan-skill", "work.job-plan-task"],
+        "everyone": ["read", "create", "delete"],
+        "derived": "read",
+        "rowAccess": { "default": "none", "rules": [{ "roles": ["SystemAdmin"] }, { "permission": "JobPlan.View" }] },
+        "gates": { "create": { "permission": "JobPlan.Edit" }, "delete": { "permission": "JobPlan.Edit" } }
+      }
+    },
     "sources": {
       "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" }
     },

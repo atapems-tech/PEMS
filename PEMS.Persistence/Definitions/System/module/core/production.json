@@ -11,30 +11,6 @@
   "payload": {
     "module": { "slug": "production" },
     "shared": {
-      "access": {
-        "everyone": ["read", "create", "edit", "steps"],
-        "derived": "read",
-        "rowAccess": {
-          "default": "none",
-          "rules": [
-            { "permission": "Production.View" },
-            { "permission": "Production.Create" },
-            { "permission": "Production.Edit" },
-            { "permission": "Production.Approve" },
-            { "permission": "Production.Hold" },
-            { "permission": "Production.ReleaseHold" },
-            { "permission": "Production.Delete" }
-          ]
-        },
-        "gates": {
-          "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
-          "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
-        }
-      },
       "cancel-with-reason": [
         {
           "as": "reason",
@@ -329,6 +305,49 @@
       ],
       "flows": ["production.batch", "production.order", "production.run"],
       "screens": ["core.production-dashboard", "core.report-operations"]
+    },
+    "access": {
+      "runs": {
+        "models": [
+          "production.batch",
+          "production.downtime",
+          "production.input",
+          "production.loss",
+          "production.order",
+          "production.output",
+          "production.run",
+          "production.target"
+        ],
+        "everyone": ["read", "create", "edit", "steps"],
+        "derived": "read",
+        "rowAccess": {
+          "default": "none",
+          "rules": [
+            { "permission": "Production.View" },
+            { "permission": "Production.Create" },
+            { "permission": "Production.Edit" },
+            { "permission": "Production.Approve" },
+            { "permission": "Production.Hold" },
+            { "permission": "Production.ReleaseHold" },
+            { "permission": "Production.Delete" }
+          ]
+        },
+        "gates": {
+          "create": { "permission": "Production.Create", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "edit": { "permission": "Production.Edit", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "approve": { "permission": "Production.Approve", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "hold": { "permission": "Production.Hold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "release-hold": { "permission": "Production.ReleaseHold", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } },
+          "delete": { "permission": "Production.Delete", "message": { "fa": "شما مجاز به انجام این کار نیستید.", "en": "You are not allowed to do this." } }
+        }
+      },
+      "master-data": {
+        "models": ["production.product", "production.recipe", "production.work-center"],
+        "everyone": ["read", "create"],
+        "derived": "none",
+        "rowAccess": { "default": "none", "rules": [{ "permission": "Production.View" }] },
+        "gates": { "create": { "permission": "Production.Create" } }
+      }
     }
   }
 }

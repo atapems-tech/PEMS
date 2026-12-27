@@ -16,7 +16,6 @@
       { "slug": "decided-by", "type": "user", "title": { "fa": "تصمیم‌گیرنده", "en": "Decided by" }, "default": "$user" },
       { "slug": "note", "title": { "fa": "یادداشت", "en": "Note" }, "multiline": true }
     ],
-    "access": { "permissions": { "read": "Supply.View", "create": "Supply.Suppliers", "edit": "Supply.Suppliers", "delete": "Supply.Suppliers" }, "derived": "read" },
     "list": {
       "page": "/p/supply-supplier-levels",
       "supply-supplier-levels": {
