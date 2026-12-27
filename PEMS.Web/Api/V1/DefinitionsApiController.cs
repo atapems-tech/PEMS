@@ -46,12 +46,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Get one definition")]
     [EndpointDescription("Returns the envelope with its versions and the actions the user may take; the ETag is the envelope revision.")]
     public async Task<IActionResult> Get(int id, CancellationToken ct)
-    {
-        var r = await service.GetAsync(id, ct);
-        if (!r.Success) return Problem(r);
-        SetRevisionETag(r.Value!.Summary.Revision);
-        return Ok(await ResourceAsync(r.Value));
-    }
+        => await DetailResultAsync(await service.GetAsync(id, ct));
 
     [HttpGet("{id:int}/versions/{number:int}")]
     [ApiPermission(Module, "View")]
@@ -60,12 +55,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Get one version with its payload")]
     [EndpointDescription("Returns any version (draft, published or retired) with its payload.")]
     public async Task<IActionResult> GetVersion(int id, int number, CancellationToken ct)
-    {
-        var r = await service.GetVersionAsync(id, number, ct);
-        if (!r.Success) return Problem(r);
-        SetRevisionETag(r.Value!.Info.Revision);
-        return Ok(DefinitionVersionPayloadResource.From(r.Value));
-    }
+        => VersionResult(await service.GetVersionAsync(id, number, ct));
 
     [HttpGet("{id:int}/draft")]
     [ApiPermission(Module, "View")]
@@ -74,12 +64,7 @@ public sealed class DefinitionsApiController(IDefinitionService service, IDefini
     [EndpointSummary("Get the open draft")]
     [EndpointDescription("Returns the open draft (Draft or Validated) with its payload; the ETag is the draft revision.")]
     public async Task<IActionResult> GetDraft(int id, CancellationToken ct)
-    {
-        var r = await service.GetDraftAsync(id, ct);
-        if (!r.Success) return Problem(r);
-        SetRevisionETag(r.Value!.Info.Revision);
-        return Ok(DefinitionVersionPayloadResource.From(r.Value));
-    }
+        => VersionResult(await service.GetDraftAsync(id, ct));
 
     [HttpGet("{id:int}/export")]
     [ApiPermission(Module, "View")]
