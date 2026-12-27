@@ -25,8 +25,8 @@
     function words(text) { return (text || '').split(' ').filter(Boolean); }
 
     /** What a panel does with the answer to a post: show the form in it, or take the parts of the page after the save. */
-    function next(url, hasForm) {
-        var path = new URL(url, 'http://localhost/').pathname;
+    function next(url, hasForm, here) {
+        var path = new URL(url, here).pathname;
         return hasForm && formKey(path) ? 'form' : 'page';
     }
 
@@ -35,7 +35,7 @@
      * another page or another record.
      */
     function pageAfter(answer, here) {
-        var a = new URL(answer, 'http://localhost/'), h = new URL(here, 'http://localhost/');
+        var h = new URL(here), a = new URL(answer, h);
         if (a.pathname !== h.pathname) return '';
         var other = Array.from(a.searchParams).some(function (p) { return h.searchParams.has(p[0]) && h.searchParams.get(p[0]) !== p[1]; });
         if (other) return '';
@@ -186,7 +186,7 @@
         return request(p, form.getAttribute('action'), { method: 'POST', body: data }).then(function (a) {
             if (!a) return;
             var answer = a.doc.querySelector('form.pems-form'), toast = a.doc.querySelector('.toast .toast-body');
-            if (next(a.url, !!answer) === 'form') { show(p, a.doc, answer, a.url); return; }
+            if (next(a.url, !!answer, location.href) === 'form') { show(p, a.doc, answer, a.url); return; }
             if (!a.ok) { say(p, 'failed'); return; }
             var said = (toast && toast.textContent.trim()) || textOf(p, 'saved'), again = pageAfter(a.url, location.href);
             if (again) { rest(p); return reload(p, said, again).then(function () { backTo(p, from); }); }

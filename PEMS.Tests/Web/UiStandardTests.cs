@@ -90,10 +90,12 @@ public class UiStandardTests
         // SCRUM-1250 (wave 2f): the addresses, icon and texts of both components come from the settings.context of a module definition (ModuleSettings), so the tags carry those inputs
         // and show only when a module has the settings; the layout names no module and no address of one.
         Assert.Contains("<pems-context-button context-key=\"@(ViewData[\"ContextKey\"] as string)\" icon=\"@contextButtonIcon\" texts=\"@contextTexts\" />", layout);
-        Assert.Contains("<pems-context-drawer context-url=\"@contextUrl\" article-url=\"@contextArticleUrl\" index-url=\"@contextIndexUrl\" icon=\"@contextIcon\" texts=\"@contextTexts\" />", layout);
+        Assert.Contains("<pems-context-drawer context-url=\"@contextUrl\" article-url=\"@contextArticleUrl\" index-url=\"@contextIndexUrl\" icon=\"@contextIcon\" texts=\"@contextTexts\" />", OneLine(layout));
         Assert.Contains("@if (contextSettings is not null)", layout);
         Assert.DoesNotContain("/Help/", layout);
     }
+
+    private static string OneLine(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\s+", " ");
 
     // ---------------------------------------------------------------- D3: content inserted after load is enhanced
 

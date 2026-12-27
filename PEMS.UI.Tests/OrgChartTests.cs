@@ -143,14 +143,14 @@ public sealed class OrgChartTests
         // parity: a rows chart that names neither keeps the SCRUM-1016 element exactly
         var html = System.Net.WebUtility.HtmlDecode(Render("en", RowsChart));
         Assert.Contains("data-rows=\"{\"id\":\"id\",\"parent\":\"parentId\",\"title\":\"positionTitle\",\"subtitle\":\"employeeName\",\"badge\":\"lifecycle\",\"itemUrl\":\"/p/position-details?id={id}\",\"kind\":\"Position\"}\"", html);
-        Assert.DoesNotContain("\"filter\"", html);
+        Assert.DoesNotContain("\"filter\":", html);
         Assert.DoesNotContain("\"summary\"", html);
         Assert.Matches(new Regex(@"data-org=""filter""[^>]*hidden|hidden[^>]*data-org=""filter"""), html);
         Assert.Matches(new Regex(@"data-org=""filterSearch""[^>]*hidden|hidden[^>]*data-org=""filterSearch"""), html);
 
         // a blank filter or a summary without its vacant field is the same as none
         var blank = System.Net.WebUtility.HtmlDecode(Render("en", """{"rows":{"url":"/d/organization-chart-rows","title":"positionTitle","filter":" ","summary":{"vacant":""}}}"""));
-        Assert.DoesNotContain("\"filter\"", blank);
+        Assert.DoesNotContain("\"filter\":", blank);
         Assert.DoesNotContain("\"summary\"", blank);
         Assert.Matches(new Regex(@"data-org=""filter""[^>]*hidden|hidden[^>]*data-org=""filter"""), blank);
 
