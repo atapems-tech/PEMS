@@ -215,6 +215,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.
+  The `args` of a list page say it the same way for its `url` and its `exportUrl`, and a table that is `asked` something writes `"asked": "?"`.
 - **Written once, used in several places** (`SharedPieces.cs`, `tools/unify/shared_pieces.py`), in every kind of container:
   - the section `shared` gives a piece a name, `"shared": { "columns": [ ... ] }`, and `{ "use": "columns" }` stands for it. A piece that is a list goes into the list it is used in;
   - what stands beside `use` is what differs: an object goes into the object of the piece, any other value takes its place, `null` takes a line away;

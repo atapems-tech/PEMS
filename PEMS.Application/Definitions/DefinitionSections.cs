@@ -122,7 +122,7 @@ public static partial class DefinitionSections
 
     /// <summary>The sections with the shared pieces filled in and the parts, the steps and the grants that are written short in full.</summary>
     private static JsonObject WrittenOut(JsonObject payload, List<DefinitionFieldError> problems, ModulePieces? modules = null)
-        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules))))));
+        => GrantShapes.Whole(StepShapes.Whole(PartShapes.WholeSections(FilteredParts.WholeLists(OldTargets.Read(OldWords.Read(SharedPieces.Whole(payload, problems, modules)))))));
 
     /// <summary>
     /// Every definition the container gives: its head (if it has one) and the old definitions its member sections hold, in section order. The payloads are not

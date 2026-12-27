@@ -122,6 +122,20 @@ public class ShortFormsTests
         Same(part, regions["content"]![1]);
     }
 
+    [Fact]
+    public void A_list_page_and_what_a_table_is_asked_follow_the_filters_too()
+    {
+        const string State = "f.state={{params.state|url}}", Site = "f.site={{params.site|url}}";
+        var page = FilteredParts.WholeLists(O($$"""
+            { "list": { "orders": { "args": { "url": "/d/orders", "exportUrl": "/a/orders-export?f.kind=a", "idField": "id", "filtered": true }, "parts": { "filters": [ {{Filters}} ] } } } }
+            """))["list"]!["orders"]!;
+        Same($$"""{ "url": "/d/orders?{{State}}&{{Site}}", "exportUrl": "/a/orders-export?f.kind=a&{{State}}&{{Site}}", "idField": "id" }""", page["args"]);
+        var regions = O($$"""{ "content": [ {{Filters}}, { "component": "def:lines", "inputs": { "asked": "?" }, "filtered": [ "site" ] } ] }""");
+        Same($$"""{ "component": "def:lines", "inputs": { "asked": "?{{Site}}" } }""", FilteredParts.Whole(regions)["content"]![1]);
+        var wrong = O("""{ "list": { "orders": { "args": { "filtered": "all" } } } }""");
+        Assert.Same(wrong, FilteredParts.WholeLists(wrong));
+    }
+
     [Theory]
     [InlineData("\"none\"", "create,delete,edit,export,read,toggle,transition")]
     [InlineData("\"read\"", "create,delete,edit,export,toggle,transition")]
