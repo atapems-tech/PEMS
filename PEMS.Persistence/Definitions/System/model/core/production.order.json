@@ -57,8 +57,8 @@
       {
         "slug": "material",
         "use": "production.material",
-        "title": { "fa": "متریال / محصول" },
-        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست." } }
+        "title": { "fa": "متریال / محصول", "en": "Material" },
+        "mustExist": { "message": { "fa": "متریال/محصول انتخاب‌شده معتبر نیست.", "en": "The selected material is not valid." } }
       },
       {
         "slug": "product",
