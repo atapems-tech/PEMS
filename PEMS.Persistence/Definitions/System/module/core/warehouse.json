@@ -33,7 +33,7 @@
         "warehouse.warehouse"
       ],
       "flows": ["warehouse.irn", "warehouse.irn-hold-resolution", "warehouse.store-requisition", "warehouse.warehouse-intake"],
-      "screens": ["core.inventory", "core.inventory-master-data", "core.irn-details", "core.irn-osd", "core.material-item-details", "core.store-requisition-details"]
+      "screens": ["core.inventory", "core.inventory-master-data"]
     },
     "seed": {
       "warehouse-warehouses": {

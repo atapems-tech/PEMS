@@ -36,6 +36,7 @@
       },
       { "slug": "needs-confirmation", "type": "bool", "title": { "fa": "نیازمند تایید", "en": "Needs confirmation" }, "default": false }
     ],
+    "rules": { "unique": [{ "fields": ["parent-group", "child-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }] },
     "access": { "everyone": ["read", "create", "delete"], "derived": "none" },
     "list": {
       "pc-admin-group2-maps": {
@@ -69,8 +70,7 @@
           "success": { "en": "Saved.", "fa": "ذخیره شد." },
           "redirect": "/p/pc-admin",
           "handler": "record.create",
-          "map": { "parentGroupId": "parent-group", "childGroupId": "child-group" },
-          "unique": [{ "fields": ["parent-group", "child-group"], "message": { "en": "Already exists.", "fa": "قبلاً ثبت شده است." } }]
+          "map": { "parentGroupId": "parent-group", "childGroupId": "child-group" }
         },
         "fields": [
           { "name": "parentGroupId", "label": { "en": "Group 1 id", "fa": "شناسه‌ی گروه ۱" }, "kind": "number", "required": true },

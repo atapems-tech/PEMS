@@ -115,10 +115,11 @@
         "args": { "id": "queue", "url": "/d/classification-review-queue" }
       }
     },
-    "detail": {
+    "views": {
       "classification-review-queue": {
         "title": { "en": "Classification review queue", "fa": "صف بازبینی طبقه‌بندی" },
         "permission": "MaintenanceMasterData.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {

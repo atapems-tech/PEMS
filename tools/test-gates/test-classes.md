@@ -4,8 +4,8 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 
 | Tier | Files | Tests (Fact/Theory attributes) |
 |---|---|---|
-| free | 359 | 2586 |
-| source-scan | 99 | 749 |
+| free | 360 | 2600 |
+| source-scan | 98 | 735 |
 | in-memory | 125 | 994 |
 | host | 3 | 8 |
 | sql | 39 | 188 |
@@ -326,6 +326,7 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/TasksMeetingAccessShippedTests.cs | TasksMeetingAccessShippedTests | 2 |
 | free | Definitions/TasksVdrHelpAccessShippedTests.cs | TasksVdrHelpAccessShippedTests | 8 |
 | free | Definitions/TemplatePageDefaultTests.cs | TemplatePageDefaultTests | 2 |
+| free | Definitions/TenderShippedTests.cs | TenderShippedTests | 14 |
 | free | Definitions/TreeRulesSqlTests.cs | TreeRulesSqlTests | 3 |
 | free | Definitions/TreeRulesTests.cs | TreeRulesTests | 7 |
 | free | Definitions/VdrDisciplineCodeShippedTests.cs | VdrDisciplineCodeShippedTests | 1 |
@@ -543,7 +544,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | source-scan | Definitions/ShippedApprovalFlowsTests.cs | ShippedApprovalFlowsTests | 4 |
 | source-scan | Definitions/SlugTests.cs | SlugTests | 17 |
 | source-scan | Definitions/TasksPlatformLeftoversShippedTests.cs | TasksPlatformLeftoversShippedTests | 4 |
-| source-scan | Definitions/TenderShippedTests.cs | TenderShippedTests | 14 |
 | source-scan | Definitions/TypedSearchTests.cs | TypedSearchTests | 12 |
 | source-scan | Definitions/VdrReportShippedTests.cs | VdrReportShippedTests | 9 |
 | source-scan | Definitions/Wave2gVdrTests.cs | Wave2gVdrTests | 2 |

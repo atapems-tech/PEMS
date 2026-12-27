@@ -110,7 +110,7 @@
         "save": {
           "title": { "en": "Request contract value change", "fa": "درخواست تغییر ارزش قرارداد" },
           "success": { "en": "The value change request was recorded (awaiting approval).", "fa": "درخواست تغییر ارزش ثبت شد (در انتظار تأیید)." },
-          "redirect": "/Contract/Details/{contractId}",
+          "redirect": "/p/contract-details?id={contractId}",
           "steps": [
             { "as": "c", "handler": "record.read", "recordType": "supply.contract", "match": { "id": "contractId" }, "values": { "contractId": "field:contractId" } },
             {

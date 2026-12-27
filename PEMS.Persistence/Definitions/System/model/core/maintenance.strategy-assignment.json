@@ -250,6 +250,176 @@
           "counts": [{ "name": "planCount", "recordType": "work.pm-plan", "parent": "strategy-assignment", "where": { "is-active": true }, "everyRow": true }],
           "as": { "maintenanceStrategyId": "strategy", "overrideStatus": "override-status" }
         }
+      },
+      "strategy-bulk-assign": {
+        "title": { "en": "Bulk define a maintenance strategy", "fa": "تخصیص دسته‌جمعی استراتژی" },
+        "permission": "MaintenanceStrategy.Approve",
+        "columns": [
+          { "key": "tag", "width": 160 },
+          { "key": "name", "width": 240 },
+          { "key": "class", "width": 180, "header": { "en": "Class", "fa": "کلاس" } },
+          { "key": "criticality", "header": { "en": "Criticality", "fa": "بحرانی بودن" } },
+          { "key": "conflict", "width": 200, "header": { "en": "Conflict", "fa": "تداخل" } },
+          { "key": "willReceive", "type": "bool", "header": { "en": "Will Receive", "fa": "دریافت خواهد کرد" } }
+        ],
+        "width": 110,
+        "args": {
+          "id": "strategy-bulk-assign",
+          "url": "/d/strategy-candidates?f.strategyId={{params.strategyId|url}}&f.classId={{params.classId|url}}&f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.plant={{params.plant|url}}&f.area={{params.area|url}}&f.unit={{params.unit|url}}&f.tagSearch={{params.tagSearch|url}}&f.tagList={{params.tagList|url}}",
+          "selectable": true,
+          "bulkActions": [{ "key": "assign", "label": { "en": "Assign the strategy", "fa": "تخصیص استراتژی" }, "formUrl": "/f/strategy-assign?strategyId={{params.strategyId|url}}" }],
+          "bulkPosition": "bottom",
+          "viewsKey": null
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "intro",
+              "blocks": [
+                {
+                  "css": "text-muted small",
+                  "text": {
+                    "en": "Narrow the equipment with at least one filter (at most 200 rows are shown), choose the strategy to see which tags would receive it, select the rows and assign.",
+                    "fa": "تجهیزات را با دست‌کم یک فیلتر محدود کنید (حداکثر ۲۰۰ ردیف)، استراتژی را برای دیدن تگ‌های دریافت‌کننده انتخاب کنید، ردیف‌ها را انتخاب و تخصیص دهید."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "strategy-bulk-filters",
+              "filters": [
+                { "name": "strategyId", "label": { "en": "Strategy", "fa": "استراتژی" }, "kind": "select", "source": "/d/strategy-strategies-opts" },
+                { "name": "classId", "label": { "en": "Equipment class", "fa": "کلاس تجهیز" }, "kind": "select", "source": "/d/strategy-bulk-classes" },
+                { "name": "disciplineId", "kind": "select", "source": "/d/letter-compose-disciplines-opts" },
+                { "name": "equipmentType", "label": { "en": "Equipment type", "fa": "نوع تجهیز" }, "kind": "select", "source": "/d/strategy-bulk-types" },
+                { "name": "plant", "label": { "en": "Plant", "fa": "کارخانه" }, "kind": "select", "source": "/d/strategy-bulk-plants" },
+                { "name": "area", "kind": "select", "source": "/d/strategy-bulk-areas" },
+                { "name": "unit", "kind": "select", "source": "/d/strategy-bulk-units" },
+                { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "شامل تگ" }, "kind": "text" },
+                { "name": "tagList", "label": { "en": "Tag list (comma or line separated)", "fa": "فهرست تگ‌ها (با ویرگول یا خط جدید)" }, "kind": "text" }
+              ],
+              "settings": { "variant": "minimal" },
+              "resetUrl": "/p/strategy-bulk-assign"
+            },
+            { "id": "list", "list": "def:entity-list" }
+          ]
+        },
+        "rows": {
+          "key": "strategy-candidates",
+          "title": { "en": "Candidate equipment", "fa": "تجهیزات نامزد" },
+          "permission": "MaintenanceStrategy.Approve",
+          "parameters": {
+            "source": "strategy-tag-fit",
+            "args": { "strategyId": "param:strategyId?" },
+            "permission": "MaintenanceStrategy.Approve",
+            "needs": ["classId", "disciplineId", "equipmentType", "plant", "area", "unit", "tagSearch", "tagList"],
+            "maxRows": 50000,
+            "stages": [
+              { "compute": { "askedClass": "param.classId", "askedDiscipline": "param.disciplineId" } },
+              {
+                "join": {
+                  "source": "strategy-places",
+                  "args": { "functionalLocationId": "rows:functionalLocationId" },
+                  "match": { "functionalLocationId": "functionalLocationId" },
+                  "columns": { "plant": "plant", "area": "area", "unit": "unit" }
+                }
+              },
+              { "join": { "source": "class-line", "match": { "equipmentClassId": "id", "askedClass": "overId" }, "columns": { "classHit": "overId" } } },
+              { "join": { "source": "strategy-disciplines", "match": { "askedDiscipline": "disciplineId" }, "columns": { "askedName": "name" } } },
+              { "join": { "source": "strategy-disciplines", "match": { "disciplineId": "disciplineId" }, "columns": { "ownName": "name", "ownActive": "isActive" } } },
+              {
+                "compute": {
+                  "narrowed": "not (isEmpty(param.classId) and isEmpty(param.disciplineId) and isEmpty(param.equipmentType) and isEmpty(param.plant) and isEmpty(param.area) and isEmpty(param.unit) and isEmpty(param.tagSearch))",
+                  "fits": "(isEmpty(param.classId) or not isEmpty(row.classHit)) and (isEmpty(param.disciplineId) or text(row.disciplineId) == param.disciplineId or (row.ownActive == true and lower(trim(row.ownName)) == lower(trim(row.askedName)))) and (isEmpty(param.equipmentType) or lower(coalesce(row.equipmentType, '')) == lower(param.equipmentType)) and (isEmpty(param.plant) or lower(coalesce(row.plant, '')) == lower(param.plant)) and (isEmpty(param.area) or lower(coalesce(row.area, '')) == lower(param.area)) and (isEmpty(param.unit) or lower(coalesce(row.unit, '')) == lower(param.unit)) and (isEmpty(param.tagSearch) or contains(lower(row.tagNumber), lower(trim(param.tagSearch))))",
+                  "listed": "not isEmpty(param.tagList) and contains(',' + replace(replace(collapse(replace(replace(replace(lower(param.tagList), '\\n', ','), '\\r', ','), ';', ',')), ', ', ','), ' ,', ',') + ',', ',' + lower(row.tagNumber) + ',')"
+                }
+              },
+              { "where": "(row.narrowed and row.fits) or row.listed" },
+              { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "className": "name" } } },
+              { "compute": { "willReceive": "isEmpty(row.conflict) or row.conflict == 'None'" } },
+              { "sort": ["tagNumber"] },
+              { "limit": 200 },
+              {
+                "select": {
+                  "id": "equipmentId",
+                  "tag": "tagNumber",
+                  "name": "name",
+                  "class": "className",
+                  "criticality": "criticality",
+                  "conflict": "conflict",
+                  "willReceive": "willReceive"
+                }
+              }
+            ]
+          }
+        },
+        "reads": {
+          "strategy-places": {
+            "title": { "en": "Plants, areas and units", "fa": "مجتمع‌ها، ناحیه‌ها و واحدها" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "recordType": "assets.functional-location",
+              "fields": ["plant", "area", "unit"],
+              "permission": "MaintenanceStrategy.Approve",
+              "as": { "functionalLocationId": "id" }
+            }
+          },
+          "strategy-disciplines": {
+            "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "recordType": "organization.discipline",
+              "fields": ["name", "is-active"],
+              "permission": "MaintenanceStrategy.Approve",
+              "as": { "isActive": "is-active", "disciplineId": "id" }
+            }
+          },
+          "strategy-bulk-areas": {
+            "title": { "en": "Areas", "fa": "نواحی" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "recordType": "assets.functional-location",
+              "permission": "MaintenanceStrategy.Approve",
+              "groupBy": "area",
+              "where": { "is-active": true, "$expr": "row.area != null and row.area != ''" },
+              "measures": [{ "name": "rows", "fn": "count" }]
+            }
+          },
+          "strategy-bulk-plants": {
+            "title": { "en": "Plants", "fa": "کارخانه‌ها" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "recordType": "assets.functional-location",
+              "permission": "MaintenanceStrategy.Approve",
+              "groupBy": "plant",
+              "where": { "is-active": true, "$expr": "row.plant != null and row.plant != ''" },
+              "measures": [{ "name": "rows", "fn": "count" }]
+            }
+          },
+          "strategy-bulk-types": {
+            "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "permission": "MaintenanceStrategy.Approve",
+              "groupBy": "equipment-type",
+              "as": { "equipmentType": "equipment-type" },
+              "where": { "is-active": true, "$expr": "row['equipment-type'] != null and row['equipment-type'] != ''" },
+              "measures": [{ "name": "rows", "fn": "count" }]
+            }
+          },
+          "strategy-bulk-units": {
+            "title": { "en": "Units", "fa": "واحدها" },
+            "permission": "MaintenanceStrategy.Approve",
+            "parameters": {
+              "recordType": "assets.functional-location",
+              "permission": "MaintenanceStrategy.Approve",
+              "groupBy": "unit",
+              "where": { "is-active": true, "$expr": "row.unit != null and row.unit != ''" },
+              "measures": [{ "name": "rows", "fn": "count" }]
+            }
+          }
+        }
       }
     },
     "form": {
@@ -366,6 +536,113 @@
           { "field": "strategy", "label": { "en": "Strategy", "fa": "استراتژی" }, "optionsFrom": "strategy-strategies-opts" },
           { "name": "ids", "label": { "en": "Equipment", "fa": "تجهیزات" }, "required": true, "hidden": true }
         ]
+      }
+    },
+    "views": {
+      "strategy-tag": {
+        "title": { "en": "Tag maintenance", "fa": "نگهداری تگ" },
+        "permission": "MaintenanceStrategy.View",
+        "layout": "detail-page",
+        "parts": {
+          "content": [
+            {
+              "id": "links",
+              "component": "content-blocks",
+              "inputs": {
+                "id": "strategy-tag-links",
+                "blocks": [
+                  { "href": "/p/strategy-list", "text": { "en": "Back to the strategies", "fa": "بازگشت به استراتژی‌ها" } },
+                  { "href": "/p/equipment-passport?id={{params.equipmentId|url}}", "text": { "en": "Equipment passport", "fa": "شناسنامه تجهیز" } }
+                ]
+              }
+            },
+            {
+              "id": "strategy-tag-identity",
+              "record": "/d/strategy-tag-identity",
+              "bindings": { "record": { "source": "/d/strategy-tag-identity", "idField": "equipmentId", "id": "{{params.equipmentId}}" } },
+              "fields": [
+                "tag",
+                "name",
+                { "key": "equipmentClassName", "label": { "en": "Class", "fa": "کلاس" } },
+                { "key": "areaUnit", "label": { "en": "Area / unit", "fa": "ناحیه / واحد" } },
+                { "key": "criticalityClass", "label": { "en": "Criticality", "fa": "بحرانیت" } }
+              ]
+            },
+            { "id": "strategy-tag-assignments", "component": "def:strategy-tag-assignments", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
+            { "id": "strategy-tag-plans", "component": "def:strategy-tag-plans", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } },
+            { "id": "strategy-tag-work-orders", "component": "def:strategy-tag-work-orders", "inputs": { "asked": "?f.equipmentId={{params.equipmentId|url}}" } }
+          ]
+        },
+        "reads": {
+          "strategy-tag-identity": {
+            "title": { "en": "Tag identity", "fa": "هویت تگ" },
+            "permission": "MaintenanceStrategy.View",
+            "parameters": {
+              "source": "strategy-tag-equipment",
+              "args": { "equipmentId": "param:equipmentId" },
+              "permission": "MaintenanceStrategy.View",
+              "maxRows": 50000,
+              "stages": [
+                {
+                  "join": {
+                    "source": "strategy-coverage-places",
+                    "match": { "functionalLocationId": "functionalLocationId" },
+                    "columns": { "placeArea": "area", "unit": "unit" }
+                  }
+                },
+                { "join": { "source": "class-all-rows", "match": { "equipmentClassId": "id" }, "columns": { "equipmentClassName": "name" } } },
+                {
+                  "join": {
+                    "source": "strategy-tag-criticality",
+                    "args": { "equipmentId": "param:equipmentId" },
+                    "match": { "equipmentId": "equipmentId" },
+                    "columns": { "criticalityClass": "criticality-class" }
+                  }
+                },
+                {
+                  "compute": {
+                    "place": "if(isEmpty(row.placeArea), row.area, row.placeArea)",
+                    "areaUnit": "if(isEmpty(row.place), row.unit, if(isEmpty(row.unit), row.place, row.place + ' / ' + row.unit))",
+                    "criticalityClass": "if(isEmpty(row.criticalityClass), 'Unrated', row.criticalityClass)"
+                  }
+                },
+                {
+                  "select": {
+                    "equipmentId": "equipmentId",
+                    "tag": "tagNumber",
+                    "name": "name",
+                    "equipmentClassName": "equipmentClassName",
+                    "areaUnit": "areaUnit",
+                    "criticalityClass": "criticalityClass"
+                  }
+                }
+              ]
+            }
+          },
+          "strategy-tag-equipment": {
+            "title": { "en": "The equipment of the page", "fa": "تجهیز صفحه" },
+            "permission": "MaintenanceStrategy.View",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "permission": "MaintenanceStrategy.View",
+              "fields": ["tag-number", "name", "equipment-class", "functional-location", "area"],
+              "as": { "tagNumber": "tag-number", "equipmentClassId": "equipment-class", "functionalLocationId": "functional-location", "equipmentId": "id" },
+              "where": { "id": "param:equipmentId" }
+            }
+          },
+          "strategy-tag-criticality": {
+            "title": { "en": "Criticality of the equipment of the page", "fa": "بحرانیت تجهیز صفحه" },
+            "permission": "MaintenanceStrategy.View",
+            "parameters": {
+              "recordType": "assets.equipment-criticality",
+              "permission": "MaintenanceStrategy.View",
+              "fields": ["criticality-class", { "name": "equipment", "hidden": true }],
+              "where": { "equipment": "param:equipmentId", "is-active": true },
+              "sort": ["id"],
+              "as": { "equipmentId": "equipment" }
+            }
+          }
+        }
       }
     },
     "import": {
@@ -573,26 +850,6 @@
           "where": { "is-active": true }
         }
       },
-      "strategy-places": {
-        "title": { "en": "Plants, areas and units", "fa": "مجتمع‌ها، ناحیه‌ها و واحدها" },
-        "permission": "MaintenanceStrategy.Approve",
-        "parameters": {
-          "recordType": "assets.functional-location",
-          "fields": ["plant", "area", "unit"],
-          "permission": "MaintenanceStrategy.Approve",
-          "as": { "functionalLocationId": "id" }
-        }
-      },
-      "strategy-disciplines": {
-        "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
-        "permission": "MaintenanceStrategy.Approve",
-        "parameters": {
-          "recordType": "organization.discipline",
-          "fields": ["name", "is-active"],
-          "permission": "MaintenanceStrategy.Approve",
-          "as": { "isActive": "is-active", "disciplineId": "id" }
-        }
-      },
       "strategy-tag-fit": {
         "title": { "en": "Which tags may receive the strategy", "fa": "کدام تگ‌ها می‌توانند استراتژی را بگیرند" },
         "description": {
@@ -694,6 +951,16 @@
             { "select": { "equipmentId": "equipmentId", "shown": "shown", "reason": "reason" } }
           ]
         }
+      },
+      "strategy-strategies-opts": {
+        "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
+        "permission": "MaintenanceStrategy.Approve",
+        "kind": "provider",
+        "provider": "rows-options",
+        "source": "strategy-usable",
+        "value": "id",
+        "label": "{classShown} · {strategyType} · {modeShown} · v{version}",
+        "maxRows": 500
       }
     }
   }

@@ -58,6 +58,9 @@
       { "slug": "maintenance-type", "type": "lookup", "title": { "en": "Maintenance type", "fa": "نوع تعمیرات" }, "target": "maintenance.type" },
       { "slug": "name-fa", "maxLength": 200 }
     ],
+    "rules": {
+      "unique": [{ "fields": ["code"], "message": { "en": "A maintenance activity with this code already exists.", "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد." } }]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "read",
@@ -117,7 +120,6 @@
           "gate": "create",
           "map": { "code": "code", "name": "name", "nameFa": "name-fa", "maintenanceGroupId": "group", "maintenanceTypeId": "maintenance-type", "description": "description" },
           "required": ["group"],
-          "unique": [{ "fields": ["code"], "message": { "en": "A maintenance activity with this code already exists.", "fa": "فعالیت تعمیراتی با همین کد از قبل وجود دارد." } }],
           "deny": [
             {
               "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",

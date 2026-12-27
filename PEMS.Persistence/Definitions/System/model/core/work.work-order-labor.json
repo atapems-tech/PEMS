@@ -80,7 +80,7 @@
         "save": {
           "title": { "en": "Add a labor entry", "fa": "ثبت ساعت کار" },
           "success": { "en": "The labor hours were recorded.", "fa": "ساعت کار ثبت شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "permission": "WorkOrder.Edit",
           "steps": [
             {

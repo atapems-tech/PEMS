@@ -250,36 +250,80 @@
         "columns": 1
       }
     },
-    "sources": {
-      "qc-itp-head": {
-        "title": { "fa": "سرصفحه ITP", "en": "ITP head" },
-        "description": {
-          "fa": "یک برنامه با نام دیسیپلین، تجهیز، بسته خرید و قرارداد آن.",
-          "en": "One plan with the names of its discipline, equipment, procurement package and contract."
-        },
+    "detail": {
+      "qc-itp-details": {
+        "title": { "en": "ITP details", "fa": "جزئیات ITP" },
         "permission": "Inspection.View",
-        "fields": ["itp-number", "title", "status", "revision", "discipline", "equipment", "package", "contract", "reference-standard", "description", "approved-date"],
-        "lookups": [
-          { "name": "disciplineName", "field": "discipline", "label": "Name" },
-          { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
-          { "name": "statusName", "field": "status" },
-          { "name": "packageName", "field": "package", "label": "PackageNumber" },
-          { "name": "contractName", "field": "contract", "label": "ContractNo" }
-        ],
-        "as": {
-          "itpNumber": "itp-number",
-          "status": "statusName",
-          "discipline": "disciplineName",
-          "equipment": "equipmentName",
-          "packageId": "package",
-          "contractId": "contract",
-          "package": "packageName",
-          "contract": "contractName",
-          "referenceCodeStandard": "reference-standard",
-          "approvedDate": "approved-date"
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/qc-itp-head",
+              "inputId": "itp-record",
+              "fields": [
+                { "key": "itpNumber", "label": { "en": "ITP", "fa": "ITP" } },
+                "title",
+                "status",
+                { "key": "revision", "type": null },
+                "discipline",
+                "equipment",
+                { "key": "package", "label": { "en": "Procurement package", "fa": "پکیج" }, "hrefTemplate": "/p/procurement-package-details?id={{packageId}}" },
+                { "key": "contract", "hrefTemplate": "/p/contract-details?id={{contractId}}" },
+                { "key": "referenceCodeStandard", "label": { "en": "Reference code / standard", "fa": "کد / استاندارد مرجع" } },
+                { "key": "approvedDate", "label": { "en": "Approved", "fa": "تأیید" }, "type": "date" },
+                { "key": "description", "label": { "en": "Description", "fa": "توضیحات" } }
+              ]
+            },
+            {
+              "id": "actions",
+              "bindings": { "record": { "source": "/d/qc-itp-head", "idField": "id", "id": "{{params.id}}" } },
+              "blocks": [
+                {
+                  "href": "/f/qc-itp-approve?id={{params.id}}",
+                  "text": { "en": "Approve and activate", "fa": "تأیید و فعال‌سازی" },
+                  "showWhen": "record.canApprove == true"
+                },
+                { "href": "/f/qc-itp-add-line-item?itpId={{params.id}}", "text": { "en": "Add a line item", "fa": "افزودن ردیف" }, "permission": "Inspection.Create" },
+                { "href": "/p/qc-itps", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "lines", "component": "def:qc-itp-line-items", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
         },
-        "computed": [{ "name": "canApprove", "gate": "approve" }]
-      },
+        "reads": {
+          "qc-itp-head": {
+            "title": { "fa": "سرصفحه ITP", "en": "ITP head" },
+            "description": {
+              "fa": "یک برنامه با نام دیسیپلین، تجهیز، بسته خرید و قرارداد آن.",
+              "en": "One plan with the names of its discipline, equipment, procurement package and contract."
+            },
+            "permission": "Inspection.View",
+            "fields": ["itp-number", "title", "status", "revision", "discipline", "equipment", "package", "contract", "reference-standard", "description", "approved-date"],
+            "lookups": [
+              { "name": "disciplineName", "field": "discipline", "label": "Name" },
+              { "name": "equipmentName", "field": "equipment", "label": "TagNumber" },
+              { "name": "statusName", "field": "status" },
+              { "name": "packageName", "field": "package", "label": "PackageNumber" },
+              { "name": "contractName", "field": "contract", "label": "ContractNo" }
+            ],
+            "as": {
+              "itpNumber": "itp-number",
+              "status": "statusName",
+              "discipline": "disciplineName",
+              "equipment": "equipmentName",
+              "packageId": "package",
+              "contractId": "contract",
+              "package": "packageName",
+              "contract": "contractName",
+              "referenceCodeStandard": "reference-standard",
+              "approvedDate": "approved-date"
+            },
+            "computed": [{ "name": "canApprove", "gate": "approve" }]
+          }
+        }
+      }
+    },
+    "sources": {
       "qc-project-options": {
         "title": { "fa": "پروژه‌ها", "en": "Projects" },
         "permission": "Inspection.View",

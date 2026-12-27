@@ -125,6 +125,128 @@
           "limit": 50,
           "as": { "barcodeIdentityId": "id", "targetType": "target-type", "targetId": "target-id", "createdDate": "created-at", "printCount": "print-count" }
         }
+      },
+      "barcode-bulk": {
+        "title": { "en": "Bulk generate equipment barcodes", "fa": "ساخت گروهی بارکد تجهیزات" },
+        "description": {
+          "en": "Filter the equipment (a filter is needed), then generate and download the label sheet (page definition)",
+          "fa": "تجهیزات را فیلتر کنید (فیلتر لازم است)، سپس بسازید و برگه‌ی برچسب را بگیرید (تعریف صفحه)"
+        },
+        "layout": "detail-page",
+        "permission": "Barcode.Approve",
+        "columns": [
+          { "key": "equipmentId", "header": { "en": "Id", "fa": "شناسه" }, "width": 80, "type": "number" },
+          { "key": "tagNumber", "width": 160 },
+          { "key": "name", "width": 240 },
+          { "key": "equipmentType", "header": { "en": "Type", "fa": "نوع" } },
+          { "key": "alreadyBarcoded", "header": { "en": "Has a barcode", "fa": "بارکد دارد" }, "width": 120, "type": "bool" }
+        ],
+        "args": {
+          "url": "/d/barcode-candidates?f.disciplineId={{params.disciplineId|url}}&f.equipmentType={{params.equipmentType|url}}&f.tagSearch={{params.tagSearch|url}}",
+          "idField": "equipmentId",
+          "bulkActions": [{ "key": "generate", "label": { "en": "Generate barcodes for the selected", "fa": "ساخت بارکد برای انتخاب‌شده‌ها" }, "formUrl": "/f/barcode-bulk-generate" }]
+        },
+        "parts": {
+          "content": [
+            {
+              "id": "filters",
+              "filters": [
+                { "name": "disciplineId", "kind": "select", "options": [], "source": "/d/barcode-disciplines-filter", "labelField": "label" },
+                {
+                  "name": "equipmentType",
+                  "label": { "en": "Equipment type", "fa": "نوع تجهیز" },
+                  "kind": "select",
+                  "options": [],
+                  "source": "/d/barcode-equipment-types-filter",
+                  "labelField": "label"
+                },
+                { "name": "tagSearch", "label": { "en": "Tag contains", "fa": "تگ شامل" }, "kind": "text" }
+              ],
+              "inputId": "bulk-filters",
+              "resetUrl": "/p/barcode-bulk"
+            },
+            {
+              "id": "go",
+              "blocks": [
+                { "href": "/f/barcode-bulk-generate", "text": { "en": "Generate barcodes for chosen equipment ids", "fa": "ساخت بارکد برای شناسه‌های تجهیز انتخابی" } },
+                { "href": "/p/barcodes", "text": { "en": "Back", "fa": "بازگشت" } }
+              ]
+            },
+            { "id": "candidates", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 50, "selectable": true } }
+          ]
+        },
+        "rows": {
+          "key": "barcode-candidates",
+          "title": { "en": "Equipment for bulk barcodes", "fa": "تجهیزات برای بارکد گروهی" },
+          "permission": "Barcode.Approve",
+          "needs": ["disciplineId", "equipmentType", "tagSearch"],
+          "source": "barcode-equipment-found",
+          "args": { "disciplineId": "param:disciplineId?", "equipmentType": "param:equipmentType?", "tagSearch": "param:tagSearch?" },
+          "stages": [
+            { "compute": { "alreadyBarcoded": "number(coalesce(row.marked, 0)) > 0" } },
+            { "select": { "equipmentId": "id", "tagNumber": "tagNumber", "name": "name", "equipmentType": "equipmentType", "alreadyBarcoded": "alreadyBarcoded" } }
+          ]
+        },
+        "reads": {
+          "barcode-equipment-found": {
+            "title": { "en": "Equipment of the bulk filter", "fa": "تجهیزات فیلتر گروهی" },
+            "permission": "Barcode.Approve",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "permission": "Barcode.Approve",
+              "fields": ["id", "tag-number", "name", "equipment-type"],
+              "where": { "is-active": true, "discipline": "param:disciplineId?", "equipment-type": "param:equipmentType?", "tag-number": { "contains": "param:tagSearch?" } },
+              "sort": ["tag-number"],
+              "counts": [
+                {
+                  "name": "marked",
+                  "recordType": "barcode.identity",
+                  "parent": "target-id",
+                  "on": "id",
+                  "permission": "Barcode.Approve",
+                  "where": { "target-type": "Equipment", "status": "Active" }
+                }
+              ],
+              "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type" },
+              "limit": 200
+            }
+          },
+          "barcode-disciplines-filter": {
+            "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
+            "permission": "Barcode.Approve",
+            "source": "barcode-equipment-disciplines",
+            "stages": [{ "compute": { "value": "text(row.discipline)" } }, { "sort": ["label"] }, { "select": { "value": "value", "label": "label" } }]
+          },
+          "barcode-equipment-types-filter": {
+            "title": { "en": "Equipment types", "fa": "انواع تجهیز" },
+            "permission": "Barcode.Approve",
+            "source": "barcode-equipment-types",
+            "stages": [{ "where": "not isEmpty(row['equipment-type'])" }, { "select": { "value": "equipment-type", "label": "equipment-type" } }, { "sort": ["label"] }]
+          },
+          "barcode-equipment-disciplines": {
+            "title": { "en": "Disciplines that have equipment", "fa": "دیسیپلین‌های دارای تجهیز" },
+            "permission": "Barcode.Approve",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "permission": "Barcode.Approve",
+              "where": { "is-active": true, "discipline": { "null": false } },
+              "groupBy": "discipline",
+              "lookups": [{ "name": "label", "field": "discipline", "label": "Name", "labelAccess": "grid" }],
+              "measures": [{ "name": "count", "fn": "count" }]
+            }
+          },
+          "barcode-equipment-types": {
+            "title": { "en": "Types the equipment has", "fa": "نوع‌های موجود تجهیز" },
+            "permission": "Barcode.Approve",
+            "parameters": {
+              "recordType": "assets.equipment",
+              "permission": "Barcode.Approve",
+              "where": { "is-active": true, "equipment-type": { "null": false } },
+              "groupBy": "equipment-type",
+              "measures": [{ "name": "count", "fn": "count" }]
+            }
+          }
+        }
       }
     },
     "form": {
@@ -412,7 +534,7 @@
         ]
       }
     },
-    "detail": {
+    "views": {
       "barcode-scan": {
         "title": { "en": "Scan a barcode", "fa": "اسکن بارکد" },
         "description": {
@@ -420,6 +542,7 @@
           "fa": "کد را بنویسید یا اسکن کنید: به چه چیزی اشاره دارد و کجا باز می‌شود (تعریف صفحه)"
         },
         "permission": "Barcode.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             { "id": "filters", "filters": [{ "name": "code", "kind": "text" }], "inputId": "scan-filters", "resetUrl": "/p/barcode-scan" },
@@ -445,6 +568,7 @@
         "title": { "en": "Verify a barcode", "fa": "تطبیق بارکد" },
         "description": { "en": "Check a code against the record the label should be on (page definition)", "fa": "کد را با رکوردی که برچسب باید روی آن باشد تطبیق دهید (تعریف صفحه)" },
         "permission": "Barcode.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {
@@ -623,7 +747,7 @@
               "success": "row.status == 'Active'",
               "errorCode": "isEmpty(row.asked) ? 'BARCODE_INVALID' : isEmpty(row.status) ? 'BARCODE_NOT_FOUND' : row.status == 'Active' ? '' : row.status == 'Disabled' ? 'BARCODE_DISABLED' : 'BARCODE_REVOKED'",
               "mismatch": "row.status == 'Active' and not isEmpty(param.expectedTargetType) and not isEmpty(param.expectedTargetId) and (lower(row.targetType) != lower(param.expectedTargetType) or text(row.targetId) != text(param.expectedTargetId))",
-              "targetUrl": "row.status != 'Active' ? '' : row.targetType == 'Equipment' ? '/Equipment/Details/' + text(row.targetId) : row.targetType == 'MaterialItem' ? '/p/material-item-details?id=' + text(row.targetId) : row.targetType in ['Warehouse', 'StorageLocation'] ? '/p/inventory-master-data' : ''"
+              "targetUrl": "row.status != 'Active' ? '' : row.targetType == 'Equipment' ? '/p/equipment-passport?id=' + text(row.targetId) : row.targetType == 'MaterialItem' ? '/p/material-item-details?id=' + text(row.targetId) : row.targetType in ['Warehouse', 'StorageLocation'] ? '/p/inventory-master-data' : ''"
             }
           },
           {
@@ -709,6 +833,7 @@
         "disposition": "attachment"
       },
       "barcode-label-sheet": {
+        "title": { "en": "Barcode label sheet (PDF)", "fa": "برگه‌ی برچسب بارکد (PDF)" },
         "permission": "Barcode.View",
         "kind": "provider",
         "provider": "pdf",
@@ -728,8 +853,39 @@
         },
         "fileName": "barcode-label",
         "disposition": "attachment",
-        "title": { "en": "Barcode label sheet (PDF)", "fa": "برگه‌ی برچسب بارکد (PDF)" },
         "datasets": { "labels": { "source": "barcode-labels", "args": { "ids": "param:ids" }, "required": true } }
+      },
+      "barcode-equipment-chosen": {
+        "title": { "en": "Equipment chosen for barcodes", "fa": "تجهیزات انتخاب‌شده برای بارکد" },
+        "permission": "Barcode.Approve",
+        "parameters": {
+          "recordType": "assets.equipment",
+          "fields": ["id", "tag-number", "name", "equipment-type"],
+          "permission": "Barcode.Approve",
+          "where": { "id": { "in": "param:ids" } },
+          "sort": ["tag-number"],
+          "counts": [
+            {
+              "name": "marked",
+              "recordType": "barcode.identity",
+              "parent": "target-id",
+              "on": "id",
+              "permission": "Barcode.Approve",
+              "where": { "target-type": "Equipment", "status": "Active" }
+            }
+          ],
+          "as": { "tagNumber": "tag-number", "equipmentType": "equipment-type" }
+        }
+      },
+      "barcode-made": {
+        "title": { "en": "Active barcodes of the chosen equipment", "fa": "بارکدهای فعال تجهیزات انتخاب‌شده" },
+        "permission": "Barcode.Approve",
+        "parameters": {
+          "fields": ["id"],
+          "permission": "Barcode.Approve",
+          "where": { "target-type": "Equipment", "status": "Active", "target-id": { "in": "param:targetIds" } },
+          "sort": ["id"]
+        }
       }
     }
   }

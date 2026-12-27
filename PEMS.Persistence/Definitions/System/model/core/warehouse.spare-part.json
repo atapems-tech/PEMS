@@ -243,7 +243,7 @@
       "weights": [1, 0.8, 0.5],
       "label": "part-number",
       "subLabel": ["part-name", "storage-location"],
-      "url": ["/SparePart/Index"],
+      "url": ["/p/spare-parts"],
       "mark": { "when": "row['reorder-point'] != null and row['quantity-on-hand'] <= row['reorder-point']", "text": { "en": "Low stock", "fa": "کمبود موجودی" } }
     }
   }

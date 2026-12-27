@@ -20,6 +20,7 @@
       { "slug": "discipline", "type": "lookup", "target": "organization.discipline" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true }
     ],
+    "rules": { "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -104,8 +105,7 @@
             "handler": "record.create",
             "gate": "create",
             "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
-            "required": ["name"],
-            "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
+            "required": ["name"]
           }
         },
         "edit": {
@@ -115,12 +115,7 @@
             "success": { "en": "Skill saved.", "fa": "مهارت ذخیره شد." },
             "redirect": "/p/skills",
             "handler": "record.update",
-            "parameters": {
-              "permission": "MaintenanceMasterData.Edit",
-              "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
-              "required": ["name"],
-              "unique": [{ "fields": ["name"], "message": { "en": "A skill with this name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
-            }
+            "parameters": { "permission": "MaintenanceMasterData.Edit", "map": { "name": "name", "disciplineId": "discipline", "description": "description" }, "required": ["name"] }
           }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
@@ -140,8 +135,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": { "name": "name", "disciplineId": "discipline", "description": "description" },
-          "required": ["name"],
-          "unique": [{ "fields": ["name"], "message": { "en": "A skill with the same name already exists.", "fa": "مهارتی با همین نام از قبل وجود دارد." } }]
+          "required": ["name"]
         },
         "columns": 1,
         "fields": [

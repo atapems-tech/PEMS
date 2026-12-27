@@ -226,15 +226,15 @@
               "name": "status",
               "expression": "row.state",
               "texts": {
-                "draft": { "fa": "Draft", "en": "Draft" },
-                "submitted": { "fa": "Submitted", "en": "Submitted" },
-                "approved": { "fa": "Approved", "en": "Approved" },
-                "reserved": { "fa": "Reserved", "en": "Reserved" },
-                "partially-issued": { "fa": "PartiallyIssued", "en": "PartiallyIssued" },
-                "issued": { "fa": "Issued", "en": "Issued" },
-                "closed": { "fa": "Closed", "en": "Closed" },
-                "rejected": { "fa": "Rejected", "en": "Rejected" },
-                "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
+                "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                "approved": { "fa": "تاییدشده", "en": "Approved" },
+                "reserved": { "fa": "رزروشده", "en": "Reserved" },
+                "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
+                "issued": { "fa": "صادرشده", "en": "Issued" },
+                "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                "rejected": { "fa": "ردشده", "en": "Rejected" },
+                "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
               }
             }
           ],
@@ -810,10 +810,101 @@
       }
     },
     "detail": {
+      "store-requisition-details": {
+        "title": { "en": "Store requisition", "fa": "درخواست انبار" },
+        "description": { "en": "One requisition: status flow, lines, quantities and history (page definition)", "fa": "یک درخواست: جریان وضعیت، اقلام، مقدارها و تاریخچه (تعریف صفحه)" },
+        "permission": "StoreRequisition.View",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/store-requisition-detail",
+              "inputId": "sr-record",
+              "fields": [
+                { "key": "requisitionNumber", "label": { "en": "Number", "fa": "شماره" }, "mono": true },
+                "status",
+                { "key": "nextStatus", "label": { "en": "Next status", "fa": "وضعیت بعدی" } },
+                { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
+                "requestedBy",
+                "approvedBy",
+                "workOrder",
+                { "key": "requestedDate", "label": { "en": "Requested", "fa": "تاریخ درخواست" }, "type": "date" },
+                { "key": "purpose", "wide": true }
+              ]
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "href": "/f/store-requisition-advance?id={{params.id}}", "text": { "en": "Move to the next status", "fa": "رفتن به وضعیت بعدی" } },
+                { "href": "/f/store-requisition-issue-all?id={{params.id}}", "text": { "en": "Issue everything that is reserved", "fa": "تحویل همه‌ی رزرو" } },
+                { "href": "/f/store-requisition-close-short?id={{params.id}}", "text": { "en": "Close with a shortage", "fa": "بستن با کسری" } },
+                { "href": "/f/store-requisition-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } },
+                { "href": "/f/store-requisition-cancel?id={{params.id}}", "text": { "en": "Cancel", "fa": "لغو" } },
+                {
+                  "href": "/f/store-requisition-add-line?storeRequisitionId={{params.id}}",
+                  "text": { "en": "Add a line (Draft only)", "fa": "افزودن قلم (فقط پیش‌نویس)" }
+                },
+                { "href": "/p/store-requisitions", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }
+              ]
+            },
+            { "id": "lines", "component": "def:store-requisition-lines", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "history", "component": "def:store-requisition-history", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "store-requisition-detail": {
+            "title": { "fa": "درخواست کالا", "en": "Store requisition" },
+            "permission": "StoreRequisition.View",
+            "fields": [
+              "id",
+              "requisition-number",
+              "requested-date",
+              "purpose",
+              { "name": "state", "hidden": true },
+              { "name": "warehouse", "hidden": true },
+              { "name": "requested-by", "hidden": true },
+              { "name": "approved-by", "hidden": true },
+              { "name": "work-order", "hidden": true }
+            ],
+            "where": { "id": "param:id" },
+            "lookups": {
+              "warehouseCode": "warehouse.Code",
+              "requestedBy": "requested-by.{FirstName} {LastName}",
+              "approvedBy": "approved-by.{FirstName} {LastName}",
+              "workOrder": "work-order.WorkOrderNumber"
+            },
+            "computed": [
+              {
+                "name": "status",
+                "expression": "row.state",
+                "texts": {
+                  "draft": { "fa": "پیش‌نویس", "en": "Draft" },
+                  "submitted": { "fa": "ارسال‌شده", "en": "Submitted" },
+                  "approved": { "fa": "تاییدشده", "en": "Approved" },
+                  "reserved": { "fa": "رزروشده", "en": "Reserved" },
+                  "partially-issued": { "fa": "تحویل بخشی", "en": "PartiallyIssued" },
+                  "issued": { "fa": "صادرشده", "en": "Issued" },
+                  "closed": { "fa": "بسته‌شده", "en": "Closed" },
+                  "rejected": { "fa": "ردشده", "en": "Rejected" },
+                  "cancelled": { "fa": "لغوشده", "en": "Cancelled" }
+                }
+              },
+              {
+                "name": "nextStatus",
+                "expression": "row.state == 'draft' ? 'Submitted' : (row.state == 'submitted' ? 'Approved' : (row.state == 'approved' ? 'Reserved' : (row.state == 'reserved' or row.state == 'partially-issued' ? 'Issued' : (row.state == 'issued' ? 'Closed' : ''))))"
+              }
+            ],
+            "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
+          }
+        }
+      }
+    },
+    "views": {
       "warehouse-intake": {
         "title": { "en": "Warehouse intake", "fa": "دریافت انبار" },
         "description": { "en": "The stock lines of one work order: source them from a warehouse (page definition)", "fa": "اقلام انباری یک دستور کار: تأمین از انبار (تعریف صفحه)" },
         "permission": "StoreRequisition.View",
+        "layout": "detail-page",
         "parts": {
           "content": [
             {
@@ -856,7 +947,7 @@
             {
               "id": "go",
               "blocks": [
-                { "href": "/WorkOrder/Details/{{params.id}}", "text": { "en": "Open the work order", "fa": "باز کردن دستور کار" } },
+                { "href": "/p/work-order-details?id={{params.id}}", "text": { "en": "Open the work order", "fa": "باز کردن دستور کار" } },
                 {
                   "href": "/f/warehouse-intake-source-all?workOrderId={{params.id}}",
                   "text": { "en": "Source every open line from one warehouse", "fa": "تأمین همه‌ی اقلام باز از یک انبار" }
@@ -1110,50 +1201,6 @@
       }
     },
     "sources": {
-      "store-requisition-detail": {
-        "title": { "fa": "درخواست کالا", "en": "Store requisition" },
-        "permission": "StoreRequisition.View",
-        "fields": [
-          "id",
-          "requisition-number",
-          "requested-date",
-          "purpose",
-          { "name": "state", "hidden": true },
-          { "name": "warehouse", "hidden": true },
-          { "name": "requested-by", "hidden": true },
-          { "name": "approved-by", "hidden": true },
-          { "name": "work-order", "hidden": true }
-        ],
-        "where": { "id": "param:id" },
-        "lookups": {
-          "warehouseCode": "warehouse.Code",
-          "requestedBy": "requested-by.{FirstName} {LastName}",
-          "approvedBy": "approved-by.{FirstName} {LastName}",
-          "workOrder": "work-order.WorkOrderNumber"
-        },
-        "computed": [
-          {
-            "name": "status",
-            "expression": "row.state",
-            "texts": {
-              "draft": { "fa": "Draft", "en": "Draft" },
-              "submitted": { "fa": "Submitted", "en": "Submitted" },
-              "approved": { "fa": "Approved", "en": "Approved" },
-              "reserved": { "fa": "Reserved", "en": "Reserved" },
-              "partially-issued": { "fa": "PartiallyIssued", "en": "PartiallyIssued" },
-              "issued": { "fa": "Issued", "en": "Issued" },
-              "closed": { "fa": "Closed", "en": "Closed" },
-              "rejected": { "fa": "Rejected", "en": "Rejected" },
-              "cancelled": { "fa": "Cancelled", "en": "Cancelled" }
-            }
-          },
-          {
-            "name": "nextStatus",
-            "expression": "row.state == 'draft' ? 'Submitted' : (row.state == 'submitted' ? 'Approved' : (row.state == 'approved' ? 'Reserved' : (row.state == 'reserved' or row.state == 'partially-issued' ? 'Issued' : (row.state == 'issued' ? 'Closed' : ''))))"
-          }
-        ],
-        "as": { "requisitionNumber": "requisition-number", "requestedDate": "requested-date" }
-      },
       "store-requisition-awaiting-count": {
         "title": { "en": "Store requisitions awaiting approval", "fa": "درخواست‌های انبار در انتظار تأیید" },
         "description": {

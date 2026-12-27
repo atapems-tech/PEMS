@@ -3,8 +3,8 @@
   "key": "core.qc",
   "appKey": "core",
   "version": 1,
-  "title": { "en": "QC / QA", "fa": "QC / QA" },
-  "description": { "en": "QC / QA", "fa": "QC / QA" },
+  "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" },
+  "description": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" },
   "payload": {
     "screen": { "module": "core", "slug": "qc" },
     "menu": { "in": "sec.quality", "order": 10, "key": "quality.qc", "title": { "en": "QC / QA", "fa": "کنترل کیفیت / تضمین کیفیت" }, "icon": "bi-patch-check" },

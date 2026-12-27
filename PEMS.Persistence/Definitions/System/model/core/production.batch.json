@@ -125,11 +125,11 @@
                 "name": "qualityStatus",
                 "expression": "row['quality-status']",
                 "texts": {
-                  "produced": { "en": "Produced", "fa": "Produced" },
-                  "awaiting-qc": { "en": "AwaitingQC", "fa": "AwaitingQC" },
-                  "released": { "en": "Released", "fa": "Released" },
-                  "blocked": { "en": "Blocked", "fa": "Blocked" },
-                  "rejected": { "en": "Rejected", "fa": "Rejected" }
+                  "produced": { "en": "Produced", "fa": "تولیدشده" },
+                  "awaiting-qc": { "en": "AwaitingQC", "fa": "در انتظار کنترل کیفیت" },
+                  "released": { "en": "Released", "fa": "آزادشده" },
+                  "blocked": { "en": "Blocked", "fa": "مسدود" },
+                  "rejected": { "en": "Rejected", "fa": "ردشده" }
                 }
               }
             ],
@@ -146,7 +146,7 @@
         "step": "submit",
         "save": {
           "success": { "en": "The batch was submitted for QC.", "fa": "بچ برای بازرسی کیفیت ارسال شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Create"
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
@@ -158,7 +158,7 @@
         "step": "release",
         "save": {
           "success": { "en": "The batch was released.", "fa": "بچ Release شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Approve",
           "steps": [{ "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } }]
         },
@@ -172,7 +172,7 @@
         "step": "block",
         "save": {
           "success": { "en": "The batch was blocked.", "fa": "بچ متوقف شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Hold",
           "steps": [
             {
@@ -199,7 +199,7 @@
         "step": "unblock",
         "save": {
           "success": { "en": "The batch was unblocked.", "fa": "توقف بچ برداشته شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.ReleaseHold"
         },
         "fields": [{ "name": "id", "label": { "en": "Batch id", "fa": "شناسه‌ی بچ" }, "kind": "number", "required": true }],
@@ -212,7 +212,7 @@
         "step": "reject",
         "save": {
           "success": { "en": "The batch was rejected.", "fa": "بچ رد شد." },
-          "redirect": "/ProductionRun/BatchDetails/{id}",
+          "redirect": "/p/production-batch-details?id={id}",
           "permission": "Production.Approve",
           "steps": [
             { "as": "sod", "handler": "access.check", "resource": "Production", "action": "Approve", "mode": "sod", "values": { "resourceId": "field:id" } },
@@ -264,7 +264,7 @@
               "id": "actions",
               "blocks": [
                 { "href": "/f/production-batch-submit-qc?id={{params.id}}", "text": { "en": "Submit for QC", "fa": "ارسال برای QC" } },
-                { "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "Release" } },
+                { "href": "/f/production-batch-release?id={{params.id}}", "text": { "en": "Release", "fa": "آزادسازی" } },
                 { "href": "/f/production-batch-block?id={{params.id}}", "text": { "en": "Block", "fa": "توقف" } },
                 { "href": "/f/production-batch-unblock?id={{params.id}}", "text": { "en": "Unblock", "fa": "رفع توقف" } },
                 { "href": "/f/production-batch-reject?id={{params.id}}", "text": { "en": "Reject", "fa": "رد" } }

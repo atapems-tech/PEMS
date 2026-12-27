@@ -133,7 +133,7 @@
             {
               "name": "status",
               "expression": "row['on-hand-quantity'] <= 0 ? 'out' : (row['reorder-point'] != null && row['on-hand-quantity'] - row['reserved-quantity'] <= row['reorder-point'] ? 'low' : 'ok')",
-              "texts": { "out": { "fa": "Out of stock", "en": "Out of stock" }, "low": { "fa": "Low", "en": "Low" }, "ok": { "fa": "OK", "en": "OK" } }
+              "texts": { "out": { "fa": "تمام‌شده", "en": "Out of stock" }, "low": { "fa": "کم", "en": "Low" }, "ok": { "fa": "OK", "en": "OK" } }
             }
           ],
           "as": {

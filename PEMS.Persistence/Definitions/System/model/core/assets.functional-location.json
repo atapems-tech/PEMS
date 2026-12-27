@@ -73,7 +73,7 @@
         "args": { "newUrl": "/f/functional-location", "newLabel": { "en": "New functional location", "fa": "محل عملکردی جدید" } },
         "rows": {
           "key": "functional-location-grid",
-          "title": { "en": "functional location grid", "fa": "functional location grid" },
+          "title": { "en": "functional location grid", "fa": "فهرست محل‌های عملکردی" },
           "permission": "FunctionalLocation.View",
           "fields": ["id", "code", "name", "plant", "area", "unit", "parent", "is-active"],
           "where": { "is-active": true },
@@ -166,7 +166,7 @@
     },
     "sources": {
       "asset-location-options": {
-        "title": { "en": "asset location options", "fa": "asset location options" },
+        "title": { "en": "asset location options", "fa": "گزینه‌های محل دارایی" },
         "kind": "provider",
         "provider": "record-options",
         "value": "id",

@@ -93,7 +93,7 @@
           "title": { "en": "Record spare part usage", "fa": "ثبت مصرف قطعه" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The spare part usage was recorded.", "fa": "مصرف قطعه ثبت شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
             {
               "handler": "phase.check",
@@ -229,7 +229,7 @@
           "title": { "en": "Return spare part", "fa": "برگشت قطعه" },
           "permission": "WorkOrder.Edit",
           "success": { "en": "The spare part return was recorded.", "fa": "برگشت قطعه ثبت شد." },
-          "redirect": "/WorkOrder/Details/{workOrderId}",
+          "redirect": "/p/work-order-details?id={workOrderId}",
           "steps": [
             {
               "handler": "phase.check",
