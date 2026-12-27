@@ -5573,7 +5573,6 @@
               "component": "def:related-table",
               "inputs": {
                 "url": "/d/letter-report-subordinates",
-                "idField": "id",
                 "density": "compact",
                 "id": "subordinates",
                 "columns": [
