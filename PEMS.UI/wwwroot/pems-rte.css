@@ -91,12 +91,10 @@
     background: color-mix(in srgb, var(--pems-primary) 10%, transparent);
 }
 html[dir="rtl"] .pems-rte-box .ql-toolbar.ql-snow .ql-picker .ql-picker-label {
-    padding-right: 8px;
-    padding-left: 24px;
+    padding-inline: 8px 24px;
 }
 html[dir="rtl"] .pems-rte-box .ql-toolbar.ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) svg {
-    right: auto;
-    left: 4px;
+    inset-inline: auto 4px;
 }
 .pems-rte-box .ql-snow .ql-picker-options {
     background: var(--pems-surface);

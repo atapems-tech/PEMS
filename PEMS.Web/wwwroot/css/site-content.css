@@ -105,5 +105,3 @@ main.pems-content:focus { outline: none; }
     .pems-sidebar:not(:hover):not(:focus-within) .pems-sb-search,
     .pems-sidebar:not(:hover):not(:focus-within) .pems-sb-status { display: none; }
 }
-.pems-sidebar.collapsed .pems-sb-search,
-.pems-sidebar.collapsed .pems-sb-status { display: none; }

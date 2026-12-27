@@ -112,7 +112,7 @@ html[dir="rtl"] .kpi-card[data-pems-variant="minimal"].kpi-link .kpi-label::afte
 html[dir="rtl"] .kpi-value {
     direction: ltr;
     unicode-bidi: isolate;
-    text-align: right;
+    text-align: end;
 }
 
 .kpi-label {

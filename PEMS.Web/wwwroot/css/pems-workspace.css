@@ -184,10 +184,10 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .btn:focus
    open state to margin-right (RTL) / .show (LTR), so in LTR the hamburger never revealed the menu. Direction-aware, transform based,
    and the closed menu is removed from the tab order. */
 @media (max-width: 991.98px) {
-    .pems-sidebar { position: fixed; top: var(--topbar-height); bottom: 0; left: 0; right: auto; margin: 0 !important; width: var(--sidebar-width) !important;
+    .pems-sidebar { position: fixed; top: var(--topbar-height); bottom: 0; inset-inline: 0 auto; margin: 0 !important; width: var(--sidebar-width) !important;
         transform: translateX(-105%); visibility: hidden; transition: transform .2s ease-in-out, visibility 0s linear .2s; z-index: 1050; overflow-y: auto; }
-    html[dir="rtl"] .pems-sidebar { left: auto; right: 0; transform: translateX(105%); }
-    .pems-sidebar.pems-opened, .pems-sidebar.show, html[dir="rtl"] .pems-sidebar.pems-opened, html[dir="rtl"] .pems-sidebar.show { transform: none;
+    html[dir="rtl"] .pems-sidebar { transform: translateX(105%); }
+    .pems-sidebar.pems-opened, html[dir="rtl"] .pems-sidebar.pems-opened { transform: none;
         visibility: visible; transition: transform .2s ease-in-out, visibility 0s; box-shadow: 0 0 24px var(--pems-color-000000-a30); }
 }
 
@@ -207,6 +207,6 @@ a:focus-visible, button:focus-visible, [role="button"]:focus-visible, .btn:focus
 #notifDropdownBody { width: min(360px, calc(100vw - 16px)); }
 @media (max-width: 575.98px) { .dropdown-menu { overflow-x: auto; } }
 @media (max-width: 767.98px) {
-    .pems-topbar .dropdown-menu.show { position: fixed !important; top: var(--topbar-height, 56px) !important; left: 8px !important; right: 8px !important;
+    .pems-topbar .dropdown-menu.show { position: fixed !important; top: var(--topbar-height, 56px) !important; inset-inline: 8px !important;
         width: auto !important; max-width: none !important; transform: none !important; }
 }

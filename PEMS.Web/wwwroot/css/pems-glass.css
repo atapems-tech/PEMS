@@ -148,10 +148,7 @@
 [data-theme="turquoise"] .pems-sidebar {
     background: linear-gradient(180deg, var(--pems-color-08202a) 0%, var(--pems-color-061821) 38%, var(--pems-color-051119) 100%);
     border-inline-end: 1px solid var(--pems-color-1bc5b3-a16);
-    border-right-width: 1px;
 }
-
-html[dir="rtl"][data-theme="turquoise"] .pems-sidebar { border-right: 0; border-left: 0; border-inline-end: 1px solid var(--pems-color-1bc5b3-a16); }
 
 /* نقش هندسی سایدبار: در بالا دیده می‌شود و به‌تدریج محو می‌شود (Mask) */
 [data-theme="turquoise"] .pems-sidebar::before {

@@ -50,15 +50,10 @@
         position: fixed !important;
         top: var(--topbar-height);
         bottom: 0;
-        left: 0;
+        inset-inline-start: 0;
         width: 64px !important;
         z-index: 1035;
         transition: width 200ms ease;
-    }
-
-    html[dir="rtl"] .pems-sidebar {
-        left: auto;
-        right: 0;
     }
 
     /* Overlay: عرض واقعی نوار تغییر می‌کند ولی چون position:fixed است، هیچ محتوایی
@@ -88,22 +83,13 @@
     /* چون نوار حالا position:fixed است (خارج از چیدمان Flex)، محتوا باید فضای نوار باریک
        را خودش رزرو کند - فقط عرض حالت جمع‌شده (۶۴px)، نه عرض حالت باز (Overlay است). */
     .pems-content {
-        margin-left: 64px;
-    }
-
-    html[dir="rtl"] .pems-content {
-        margin-left: 0;
-        margin-right: 64px;
+        margin-inline-start: 64px;
     }
 
     /* وقتی نوار با دکمه‌ی همبرگر کاملاً پنهان شده (نه فقط جمع به Icon Rail)، محتوا دیگر
        فضایی رزرو نمی‌کند. */
     body.pems-sidebar-fully-hidden .pems-content {
-        margin-left: 0;
-    }
-
-    html[dir="rtl"] body.pems-sidebar-fully-hidden .pems-content {
-        margin-right: 0;
+        margin-inline-start: 0;
     }
 
     /* حالت Icon Rail - طبق اصلاح ممیزی بصری: تکیه‌ی صرف به overflow:hidden روی خودِ
@@ -118,8 +104,7 @@
     .pems-sidebar .nav-link,
     .pems-sidebar .nav-section-title {
         justify-content: center !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+        padding-inline: 0 !important;
     }
 
     .pems-sidebar .nav-link .nav-label,
@@ -133,8 +118,7 @@
     }
 
     .pems-sidebar .collapse .nav-link {
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+        padding-inline: 0 !important;
     }
 
     .pems-sidebar .nav-section-chevron {
@@ -157,8 +141,7 @@
     .pems-sidebar:focus-within .nav-link,
     .pems-sidebar:focus-within .nav-section-title {
         justify-content: flex-start !important;
-        padding-left: 20px !important;
-        padding-right: 20px !important;
+        padding-inline: 20px !important;
     }
 
     .pems-sidebar:hover .nav-link .nav-label,
@@ -171,13 +154,7 @@
 
     .pems-sidebar:hover .collapse .nav-link,
     .pems-sidebar:focus-within .collapse .nav-link {
-        padding-left: 36px !important;
-    }
-
-    html[dir="rtl"] .pems-sidebar:hover .collapse .nav-link,
-    html[dir="rtl"] .pems-sidebar:focus-within .collapse .nav-link {
-        padding-left: 20px !important;
-        padding-right: 36px !important;
+        padding-inline-start: 36px !important;
     }
 
     .pems-sidebar:hover .nav-section-chevron,
@@ -199,15 +176,11 @@
         position: fixed;
         top: 60px;
         bottom: 0;
-        right: 0;
-        margin-right: calc(-1 * var(--sidebar-width));
         z-index: 1040;
         overflow-y: auto;
-        transition: margin-right .2s ease-in-out;
     }
 
         .pems-sidebar.pems-opened {
-            margin-right: 0 !important;
             box-shadow: -8px 0 24px var(--pems-color-000000-a25);
         }
 }
@@ -230,7 +203,7 @@
     transition: width 0.25s ease-in-out, padding 0.25s ease-in-out;
     overflow-x: hidden;
     overflow-y: auto;
-    border-right: 1px solid var(--pems-color-ffffff-a05);
+    border-inline-end: 1px solid var(--pems-color-ffffff-a05);
 }
 
 /* طبق «PEMS Premium Three-Theme UI/UX Redesign»: نسخه‌ی کامل‌تر و لایه‌ای‌تر الگوی هندسی
@@ -244,40 +217,8 @@
         position: fixed;
         top: var(--topbar-height);
         bottom: 0;
-        left: 0;
-        margin-left: calc(-1 * var(--sidebar-width));
         z-index: 1050;
     }
-
-        .pems-sidebar.show {
-            margin-left: 0;
-            box-shadow: 8px 0 24px var(--pems-color-000000-a30);
-        }
-}
-
-html[dir="rtl"] .pems-sidebar {
-    border-right: none;
-    border-left: 1px solid var(--pems-color-ffffff-a05);
-}
-
-html[dir="rtl"] @media (max-width: 991px) {
-    .pems-sidebar {
-        left: auto;
-        right: 0;
-        margin-left: 0;
-        margin-right: calc(-1 * var(--sidebar-width));
-    }
-
-        .pems-sidebar.show {
-            margin-right: 0;
-        }
-}
-
-/* Desktop Collapse Logic */
-.pems-sidebar.collapsed {
-    width: 0;
-    padding: 0;
-    border: none;
 }
 
 /* Sidebar Menu Items */
@@ -339,10 +280,10 @@ html[dir="rtl"] @media (max-width: 991px) {
 }
 
 .pems-sidebar .collapse .nav-link {
-    padding-left: 36px;
+    padding-inline-start: 36px;
 }
 
+/* a sub item keeps the wide end only from left to right */
 html[dir="rtl"] .pems-sidebar .collapse .nav-link {
-    padding-left: 20px;
-    padding-right: 36px;
+    padding-inline-end: 20px;
 }

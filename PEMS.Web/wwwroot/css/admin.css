@@ -256,7 +256,7 @@ body {
         }
 
     .pems-sidebar .nav-subitem {
-        padding-right: 46px;
+        padding-inline-end: 46px;
         font-size: 13px;
     }
 
@@ -272,26 +272,12 @@ body {
         color: var(--pems-color-ffffff-a45);
     }
 
-    /* حالت جمع شده سایدبار در دسکتاپ */
-    .pems-sidebar.collapsed {
-        width: 0;
-        padding: 0;
-        border: none;
-    }
-
 @media (max-width: 991px) {
     .pems-sidebar {
         position: fixed;
         top: 60px;
         bottom: 0;
-        right: 0;
-        margin-right: calc(-1 * var(--sidebar-width));
         z-index: 1040;
         overflow-y: auto;
     }
-
-        .pems-sidebar.show {
-            margin-right: 0;
-            box-shadow: -8px 0 24px var(--pems-color-000000-a25);
-        }
 }

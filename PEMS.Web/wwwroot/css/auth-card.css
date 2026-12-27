@@ -261,14 +261,14 @@ html[dir="rtl"] .auth-wrapper-login .auth-brand-login,
 html[dir="rtl"] .auth-wrapper-login .auth-card-login,
 html[dir="rtl"] .auth-wrapper-login .auth-footer-login {
     direction: rtl;
-    text-align: right;
+    text-align: start;
 }
 
 html[dir="ltr"] .auth-wrapper-login .auth-brand-login,
 html[dir="ltr"] .auth-wrapper-login .auth-card-login,
 html[dir="ltr"] .auth-wrapper-login .auth-footer-login {
     direction: ltr;
-    text-align: left;
+    text-align: start;
 }
 
 /* Responsive */
