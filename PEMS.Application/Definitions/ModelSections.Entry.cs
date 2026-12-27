@@ -233,6 +233,7 @@ public static partial class ModelSections
             if (parameters["lookups"] is JsonObject texts)
                 parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, Word(t.Value))).ToArray());
             parameters = Lines.Over(fields.Asked(Word(source["provider"])), parameters);
+            fields.WriteNames(parameters, Word(source["provider"]));
             if (parameters.Count > 0) source["parameters"] = parameters;
             return source;
         }
@@ -253,9 +254,8 @@ public static partial class ModelSections
             if (handler?.StartsWith("record.", StringComparison.Ordinal) == true) parameters = Lines.Over(fields.Named(), parameters);
             if (handler == "file.export" && parameters["columns"] is JsonArray columns)
                 parameters["columns"] = Lines.Lines(columns, n => fields.ExportColumn(n, _names), "field");
-            if (parameters["map"] is JsonArray same)
-                parameters["map"] = new JsonObject(same.Select(n => Word(n) ?? throw new FormatException("map is a list of names, or an object.")).Distinct()
-                    .Select(n => KeyValuePair.Create(n, (JsonNode?)n)));
+            fields.WriteMap(parameters);
+            if (parameters["map"] is JsonArray) throw new FormatException("map is a list of names, or an object.");
             if (parameters["steps"] is JsonArray steps) parameters["steps"] = new JsonArray(steps.Select(s => Step(s, filled)).ToArray());
             if (parameters.Count > 0) action["parameters"] = parameters;
             return action;

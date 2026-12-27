@@ -8,6 +8,7 @@ namespace PEMS.Application.Definitions;
 /// <item>A parameter of the handler stands on the step itself, without <c>parameters</c>; the parameter <c>values</c> is written <c>compute</c> there,
 /// because <c>values</c> are what the step is given;</item>
 /// <item>A step on the rows of the model it stands in names no <c>recordType</c>;</item>
+/// <item>The <c>map</c> of a write may be a list of names: a name in camel case stands for the field of that name;</item>
 /// <item><c>id</c> is the value <c>id</c>; a step that works on one record and says none takes the posted one.</item>
 /// </list>
 /// A step that is written out already stays as it is. A name the catalog does not declare for the handler stays on the step, where the check of the
@@ -37,8 +38,13 @@ public static class StepShapes
     {
         if (!StepsOf(payload).Any()) return payload;
         var whole = (JsonObject)payload.DeepClone();
-        var model = Word(new ModelFieldLines(payload).Named()[RecordType]);
-        foreach (var step in StepsOf(whole).ToList()) WriteOut(step, model);
+        var fields = new ModelFieldLines(payload);
+        var model = Word(fields.Named()[RecordType]);
+        foreach (var step in StepsOf(whole).ToList())
+        {
+            WriteOut(step, model);
+            fields.WriteMap(step[Parameters] as JsonObject);
+        }
         return whole;
     }
 
