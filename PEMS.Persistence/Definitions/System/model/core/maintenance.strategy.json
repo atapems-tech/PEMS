@@ -1240,20 +1240,7 @@
             "success": { "en": "Strategy created as a draft.", "fa": "استراتژی به‌صورت پیش‌نویس ایجاد شد." },
             "redirect": "/p/strategy-details?id={n.id}",
             "steps": [
-              {
-                "use": "schedule",
-                "compute": {
-                  "let": {
-                    "daily": "text(settings['maintenance.settings']['daily-days'])",
-                    "weekly": "text(settings['maintenance.settings']['weekly-days'])",
-                    "monthly": "text(settings['maintenance.settings']['monthly-days'])",
-                    "quarterly": "text(settings['maintenance.settings']['quarterly-days'])",
-                    "semi-annual": "text(settings['maintenance.settings']['semi-annual-days'])",
-                    "yearly": "text(settings['maintenance.settings']['yearly-days'])"
-                  },
-                  "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), pick(values.frequency, 'Daily', let.daily, 'Weekly', let.weekly, 'Monthly', let.monthly, 'Quarterly', let.quarterly, 'SemiAnnual', let.semi-annual, 'Yearly', let.yearly, ''), values.defaultIntervalDays)"
-                }
-              },
+              { "use": "schedule" },
               {
                 "as": "m",
                 "handler": "record.read",
@@ -1763,18 +1750,7 @@
                 "message": { "en": "A strategy with status {status} cannot be edited.", "fa": "استراتژی با وضعیت {status} قابل ویرایش نیست." }
               }
             ],
-            "compute": {
-              "let": {
-                "daily": "text(settings['maintenance.settings']['daily-days'])",
-                "weekly": "text(settings['maintenance.settings']['weekly-days'])",
-                "monthly": "text(settings['maintenance.settings']['monthly-days'])",
-                "quarterly": "text(settings['maintenance.settings']['quarterly-days'])",
-                "semi-annual": "text(settings['maintenance.settings']['semi-annual-days'])",
-                "yearly": "text(settings['maintenance.settings']['yearly-days'])"
-              },
-              "defaultIntervalDays": "if(isEmpty(values.defaultIntervalDays), pick(values.frequency, 'Daily', let.daily, 'Weekly', let.weekly, 'Monthly', let.monthly, 'Quarterly', let.quarterly, 'SemiAnnual', let.semi-annual, 'Yearly', let.yearly, ''), values.defaultIntervalDays)",
-              "equipmentClassId": "if(isEmpty(values.equipmentClassId), values.heldclass, values.equipmentClassId)"
-            },
+            "compute": { "equipmentClassId": "if(isEmpty(values.equipmentClassId), values.heldclass, values.equipmentClassId)" },
             "values": { "status": "step:s.status", "active": "step:s.is-active", "heldclass": "step:s.equipment-class" }
           },
           {

@@ -10,7 +10,10 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "bid", "titleField": "bid-number" },
-    "shared": { "bid": { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true } },
+    "shared": {
+      "bid": { "name": "bidId", "label": { "en": "Bid id", "fa": "شناسه‌ی پیشنهاد" }, "kind": "number", "required": true },
+      "tender-and-comment": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }, { "use": "bid" }]
+    },
     "storage": {
       "adopt": {
         "entity": "Bid",
@@ -144,7 +147,7 @@
         "title": { "en": "Approve the negotiation", "fa": "تأیید مذاکره" },
         "submitLabel": { "en": "Approve", "fa": "تأیید" },
         "warnOnLeave": true,
-        "fields": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }, { "use": "bid" }],
+        "fields": { "use": "tender-and-comment" },
         "columns": 1
       },
       "tender-record-evaluation": {
@@ -182,7 +185,7 @@
         "title": { "en": "Select the winner", "fa": "انتخاب برنده" },
         "submitLabel": { "en": "Select as winner", "fa": "انتخاب به‌عنوان برنده" },
         "warnOnLeave": true,
-        "fields": [{ "name": "tenderId", "label": { "en": "Tender id", "fa": "شناسه‌ی مناقصه" }, "kind": "number", "required": true }, { "use": "bid" }],
+        "fields": { "use": "tender-and-comment" },
         "columns": 1
       },
       "tender-submit-bid": {

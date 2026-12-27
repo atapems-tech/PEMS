@@ -4,7 +4,10 @@
   "appKey": "core",
   "version": 1,
   "title": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
-  "description": { "en": "Strategy coverage", "fa": "پوشش استراتژی" },
+  "description": {
+    "en": "How much of the equipment has an approved or active maintenance strategy, by class and criticality, and the critical equipment without one.",
+    "fa": "چه بخشی از تجهیزات استراتژی نگهداری تاییدشده یا فعال دارد، به تفکیک کلاس و بحرانیت، و تجهیزات بحرانی بدون استراتژی."
+  },
   "payload": {
     "screen": { "module": "core", "slug": "strategy-coverage" },
     "shared": {
@@ -12,6 +15,15 @@
         "totalEquipment": { "calc": "count" },
         "withApprovedStrategy": { "calc": "count", "when": "row.covered" },
         "withoutStrategy": { "calc": "count", "when": "not row.covered" }
+      },
+      "percent": {
+        "select": {
+          "key": "key",
+          "totalEquipment": "totalEquipment",
+          "withApprovedStrategy": "withApprovedStrategy",
+          "withoutStrategy": "withoutStrategy",
+          "coveragePercent": "coveragePercent"
+        }
       }
     },
     "pages": {
@@ -133,15 +145,7 @@
             { "group": { "by": ["key"], "measures": { "use": "counts" } } },
             { "compute": { "coveragePercent": "if(row.totalEquipment == 0, 0, round(row.withApprovedStrategy * 100 / row.totalEquipment, 1))" } },
             { "sort": ["-withoutStrategy", "key"] },
-            {
-              "select": {
-                "key": "key",
-                "totalEquipment": "totalEquipment",
-                "withApprovedStrategy": "withApprovedStrategy",
-                "withoutStrategy": "withoutStrategy",
-                "coveragePercent": "coveragePercent"
-              }
-            }
+            { "use": "percent" }
           ]
         }
       },
@@ -162,15 +166,7 @@
               }
             },
             { "sort": ["place"] },
-            {
-              "select": {
-                "key": "key",
-                "totalEquipment": "totalEquipment",
-                "withApprovedStrategy": "withApprovedStrategy",
-                "withoutStrategy": "withoutStrategy",
-                "coveragePercent": "coveragePercent"
-              }
-            }
+            { "use": "percent" }
           ]
         }
       },

@@ -11,21 +11,20 @@
   "payload": {
     "flow": { "slug": "work-request", "model": "work-request" },
     "shared": {
-      "not-own": [
-        {
-          "when": "user.employee != null and user.employee == row['requested-by']",
-          "message": {
-            "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-            "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-          },
-          "override": ["SystemAdmin"]
-        }
-      ],
+      "not-own": [{ "use": "requester" }],
       "log": {
         "kind": "create-record",
         "model": "work.work-request-status",
         "field": "work-request",
         "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "reason": "step.comment", "changed-by": "user.employee", "changed-date": "now()" }
+      },
+      "requester": {
+        "when": "user.employee != null and user.employee == row['requested-by']",
+        "message": {
+          "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
+          "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
+        },
+        "override": ["SystemAdmin"]
       }
     },
     "statuses": [
@@ -75,14 +74,7 @@
         "gate": "approve",
         "inbox": false,
         "deny": [
-          {
-            "when": "user.employee != null and user.employee == row['requested-by']",
-            "message": {
-              "fa": "درخواست‌دهنده نمی‌تواند همان درخواست را بازبینی/تأیید/برنامه‌ریزی/رد کند (تفکیک وظایف).",
-              "en": "The requester cannot review, approve, plan or reject their own request (segregation of duties)."
-            },
-            "override": ["SystemAdmin"]
-          },
+          { "use": "requester" },
           {
             "when": "user.employee != null and user.employee == row['reviewed-by']",
             "message": { "fa": "تأییدکننده نمی‌تواند همان بازبین باشد (تفکیک وظایف).", "en": "The approver cannot be the same person as the reviewer (segregation of duties)." },

@@ -42,6 +42,14 @@
           "expr": "row.status == 'Open' or row.status == 'Assigned' or row.status == 'InProgress' or row.status == 'OnHold' or row.status == 'Completed'"
         },
         "next-due-date": { "lte": "$now" }
+      },
+      "read-job-plan": {
+        "as": "assignment",
+        "handler": "record.read",
+        "when": "not isEmpty(steps.plan['strategy-assignment'])",
+        "recordType": "maintenance.strategy-assignment",
+        "id": "step:plan.strategy-assignment",
+        "permission": "MaintenancePlan.Edit"
       }
     },
     "menu": { "in": "cmms.sub.planning", "order": 20, "key": "cmms.plan", "title": { "en": "Maintenance Plan", "fa": "برنامه نگهداری" }, "icon": "bi-calendar-check" },
@@ -763,14 +771,7 @@
                 "permission": "MaintenancePlan.Edit",
                 "values": { "plan": "step:asked.id" }
               },
-              {
-                "as": "assignment",
-                "handler": "record.read",
-                "when": "not isEmpty(steps.plan['strategy-assignment'])",
-                "recordType": "maintenance.strategy-assignment",
-                "id": "step:plan.strategy-assignment",
-                "permission": "MaintenancePlan.Edit"
-              },
+              { "use": "read-job-plan" },
               {
                 "as": "done",
                 "handler": "record.read",
@@ -853,14 +854,7 @@
               "values": { "plan": "step:asked.id" }
             },
             { "as": "creator", "handler": "person.read", "values": { "employee": "context:employeeId" } },
-            {
-              "as": "assignment",
-              "handler": "record.read",
-              "when": "not isEmpty(steps.plan['strategy-assignment'])",
-              "recordType": "maintenance.strategy-assignment",
-              "id": "step:plan.strategy-assignment",
-              "permission": "MaintenancePlan.Edit"
-            },
+            { "use": "read-job-plan" },
             { "as": "strategy", "handler": "record.read", "recordType": "work.plan-strategy", "id": "step:plan.strategy", "permission": "MaintenancePlan.Edit" },
             {
               "as": "criticality",

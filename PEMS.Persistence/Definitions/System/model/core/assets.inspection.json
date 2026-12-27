@@ -180,14 +180,7 @@
               "name": "conditionStatus",
               "expression": "if(isEmpty(row['measurement-value']), \"Unknown\", if(let.no-limits, \"Unknown\", if(let.outside, \"Alert\", \"Normal\")))"
             },
-            {
-              "use": "due-status",
-              "let": {
-                "overdue": "diffDays(today(), row['next-inspection-date']) > 0",
-                "soon": "diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0"
-              },
-              "expression": "if(isEmpty(row['next-inspection-date']), \"Unknown\", if(let.overdue, \"Overdue\", if(let.soon, \"DueSoon\", \"OK\")))"
-            }
+            { "use": "due-status" }
           ]
         }
       },
@@ -264,14 +257,7 @@
               "name": "conditionStatus",
               "expression": "(isEmpty(row['measurement-value']) or let.no-limits) ? 'Unknown' : (let.below or let.above ? 'Alert' : 'Normal')"
             },
-            {
-              "use": "due-status",
-              "let": {
-                "overdue": "diffDays(today(), row['next-inspection-date']) > 0",
-                "soon": "diffDays(addDays(today(), settings['assets.settings']['inspection-soon-days'] + 1), row['next-inspection-date']) > 0"
-              },
-              "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK'))"
-            }
+            { "use": "due-status", "expression": "isEmpty(row['next-inspection-date']) ? 'Unknown' : (let.overdue ? 'Overdue' : (let.soon ? 'DueSoon' : 'OK'))" }
           ]
         }
       }
