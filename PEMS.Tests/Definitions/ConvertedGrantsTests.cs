@@ -6,7 +6,7 @@ using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
-/// <summary>SCRUM-1474: a model converted from a record type answers to the grants stored for the old kind and key, a deny first.</summary>
+/// <summary>SCRUM-1474: a deny stored for the record type a model was converted from still closes the model; an allow stored there opens nothing.</summary>
 public sealed class ConvertedGrantsTests
 {
     private const string Model = """
@@ -60,10 +60,11 @@ public sealed class ConvertedGrantsTests
     }
 
     [Fact]
-    public async Task An_allow_on_the_old_record_type_still_opens_the_model()
+    public async Task An_allow_on_the_old_record_type_opens_nothing()
     {
-        Assert.False(await OpensAsync(permission: false));
-        Assert.True(await OpensAsync(permission: false, Old("allow")));
+        Assert.False(await OpensAsync(permission: false, Old("allow")));
+        Assert.True(await OpensAsync(permission: false, New("allow")));
+        Assert.False(await OpensAsync(permission: false, New("allow"), Old("deny")));
     }
 
     [Theory]

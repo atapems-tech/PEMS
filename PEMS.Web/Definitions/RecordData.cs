@@ -116,12 +116,11 @@ public static class RecordAccess
     /// <summary>The definition kind whose grants count for the type: <c>record-type</c>, or <c>model</c> for a model of the redesign.</summary>
     internal static string KindOf(RecordType t) => t.IsModel ? SlugKinds.Model : DerivedDataSources.RecordTypeKind;
 
-    /// <summary>The permission with the grants of the type; a model converted from a record type answers to the grants of its old key too.</summary>
+    /// <summary>The permission with the grants of the type; a deny stored for the record type a model was converted from closes it too.</summary>
     internal static Task<bool> OpensAsync(IServiceProvider scope, RecordType t, string? permission, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        var names = new List<(string Kind, string Key)> { (KindOf(t), t.Key) };
-        if (t.IsModel && t.KeptKey != t.Key) names.Add((DerivedDataSources.RecordTypeKind, t.KeptKey));
-        return scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync(names, permission, roles, ct);
+        (string Kind, string Key)? former = t.IsModel && t.KeptKey != t.Key ? (DerivedDataSources.RecordTypeKind, t.KeptKey) : null;
+        return scope.GetRequiredService<IDefinitionAccess>().CanOpenAsync((KindOf(t), t.Key), former, permission, roles, ct);
     }
 }
 
