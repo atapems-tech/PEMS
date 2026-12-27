@@ -93,17 +93,9 @@
         "rows": {
           "key": "km-key-employee-grid",
           "title": { "fa": "ردیف‌های کارمند کلیدی", "en": "Key employee rows" },
-          "fields": ["code", "job-title", "unit", "exit-year", "remaining-years", "transfer-priority", "transfer-status", "is-active"],
+          "fields": ["code", "jobTitle", "unit", "exitYear", "remainingYears", "transferPriority", "transferStatus", "isActive"],
           "search": ["code", "job-title", "unit"],
-          "sort": ["-code"],
-          "as": {
-            "jobTitle": "job-title",
-            "exitYear": "exit-year",
-            "remainingYears": "remaining-years",
-            "transferPriority": "transfer-priority",
-            "transferStatus": "transfer-status",
-            "isActive": "is-active"
-          }
+          "sort": ["-code"]
         }
       },
       "km-transfer-by-status": {
@@ -116,7 +108,7 @@
           "groupBy": "transfer-status",
           "measures": [{ "name": "employees", "fn": "count" }],
           "where": { "is-active": true },
-          "as": { "transferStatus": "transfer-status" }
+          "as": ["transferStatus"]
         }
       }
     },

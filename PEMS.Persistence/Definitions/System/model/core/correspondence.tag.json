@@ -192,7 +192,7 @@
           "key": "cartable-tag-list",
           "description": { "en": "The tag tree of the signed-in user with letter counts", "fa": "درخت برچسب‌های کاربر با تعداد نامه‌ها" },
           "permission": "Correspondence.View",
-          "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+          "fields": ["id", "name", "color", "parent", "owner", "sortOrder"],
           "where": { "is-active": true },
           "sort": ["owner", "sort-order", "name"],
           "tree": { "parent": "parent", "label": "name" },
@@ -212,7 +212,7 @@
             { "name": "canEdit", "gate": "edit" },
             { "name": "colorText", "expression": "row.color", "texts": "correspondence.tag.color" }
           ],
-          "as": { "tagId": "id", "parentTagId": "parent", "sortOrder": "sort-order" }
+          "as": { "tagId": "id", "parentTagId": "parent" }
         },
         "actions": {
           "cartable-tag-delete": {
@@ -242,7 +242,7 @@
               "as": "personal",
               "handler": "record.create",
               "when": "isEmpty(values.id) and values.personal == 'true'",
-              "parameters": { "defaults": { "owner": "$userId", "creator": "$userId" }, "map": { "name": "name", "color": "color", "parentTagId": "parent" } }
+              "parameters": { "defaults": { "owner": "$userId", "creator": "$userId" }, "map": ["name", "color", { "parentTagId": "parent" }] }
             },
             {
               "as": "shared",
@@ -256,14 +256,14 @@
                     "message": { "fa": "اجازه‌ی تغییر این برچسب را ندارید.", "en": "You are not allowed to change this tag." }
                   }
                 ],
-                "map": { "name": "name", "color": "color", "parentTagId": "parent" }
+                "map": ["name", "color", { "parentTagId": "parent" }]
               }
             },
             {
               "as": "changed",
               "handler": "record.update",
               "when": "not isEmpty(values.id)",
-              "parameters": { "gate": "edit", "map": { "name": "name", "color": "color", "parentTagId": "parent", "sortOrder": "sort-order" } }
+              "parameters": { "gate": "edit", "map": ["name", "color", "sortOrder", { "parentTagId": "parent" }] }
             }
           ]
         },
@@ -273,10 +273,10 @@
             "description": { "fa": "مقدارهای یک برچسب برای فرم ویرایش", "en": "The values of one tag for its edit form" },
             "permission": "Correspondence.View",
             "gate": "edit",
-            "fields": ["id", "name", "color", "parent", "owner", "sort-order"],
+            "fields": ["id", "name", "color", "parent", "owner", "sortOrder"],
             "where": { "id": "param:id", "is-active": true },
             "computed": [{ "name": "personal", "expression": "row.owner != null" }],
-            "as": { "parentTagId": "parent", "sortOrder": "sort-order" }
+            "as": { "parentTagId": "parent" }
           }
         },
         "fields": [

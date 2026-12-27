@@ -41,14 +41,7 @@
           "search": ["code", "title", "title-fa", "indicator-code"],
           "sort": ["code"],
           "lookups": { "unitStrategyName": "unit-strategy.title", "indicatorName": "indicator.name", "periodName": "period.title", "directionName": "direction.title" },
-          "as": {
-            "unitStrategyId": "unit-strategy",
-            "titleFa": "title-fa",
-            "indicatorCode": "indicator-code",
-            "indicatorId": "indicator",
-            "unitOfMeasure": "unit-of-measure",
-            "isActive": "is-active"
-          }
+          "as": ["unitStrategyId", "titleFa", "indicatorCode", "indicatorId", "unitOfMeasure", "isActive"]
         }
       },
       "corp-strategy-micro-objective-grid": {

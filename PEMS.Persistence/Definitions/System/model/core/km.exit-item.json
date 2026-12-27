@@ -40,7 +40,7 @@
         "search": [],
         "sort": ["key-employee"],
         "lookups": { "keyEmployeeLabel": "key-employee.code", "checkLabel": "check.title" },
-        "as": { "keyEmployeeId": "key-employee", "checkId": "check", "confirmedBy": "confirmed-by", "confirmedOn": "confirmed-on", "isActive": "is-active" }
+        "as": ["keyEmployeeId", "checkId", "confirmedBy", "confirmedOn", "isActive"]
       }
     },
     "components": {

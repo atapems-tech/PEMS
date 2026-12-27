@@ -61,7 +61,7 @@
           "search": ["unit-strategy"],
           "sort": ["unit-strategy"],
           "lookups": { "unitStrategyName": "unit-strategy.title" },
-          "as": { "unitStrategyId": "unit-strategy", "scorecardShare": "scorecard-share", "sentOn": "sent-on", "isActive": "is-active" }
+          "as": ["unitStrategyId", "scorecardShare", "sentOn", "isActive"]
         }
       },
       "corp-strategy-risk-notice-grid": {

@@ -198,7 +198,7 @@
             "description",
             "transmittal-date",
             "sent-date",
-            "supersedes",
+            "supersedesId",
             "response-required",
             "response-due-date",
             "response-received-date",
@@ -235,7 +235,6 @@
             "to": "to-party",
             "created": "transmittal-date",
             "sent": "sent-date",
-            "supersedesId": "supersedes",
             "responseDue": "response-due-date",
             "responseReceived": "response-received-date"
           }
@@ -311,16 +310,13 @@
               "as": "made",
               "handler": "record.create",
               "parameters": {
-                "map": {
-                  "transmittalNo": "transmittal-no",
-                  "projectId": "project-id",
-                  "from": "from-party",
-                  "to": "to-party",
-                  "purpose": "purpose-code",
-                  "description": "description",
-                  "responseRequired": "response-required",
-                  "date": "transmittal-date"
-                }
+                "map": [
+                  "transmittalNo",
+                  "projectId",
+                  "description",
+                  "responseRequired",
+                  { "from": "from-party", "to": "to-party", "purpose": "purpose-code", "date": "transmittal-date" }
+                ]
               },
               "values": { "to": "step:v.to", "date": "step:v.date" }
             },
@@ -402,7 +398,7 @@
                   "source": "transmittal-chosen-files",
                   "args": { "ids": "param:ids", "revision": "rows:revision" },
                   "match": { "revision": "revision" },
-                  "columns": { "file": "id", "fileName": "fileName", "fileHash": "fileHash", "fileSize": "fileSize" }
+                  "columns": ["fileName", "fileHash", "fileSize", { "file": "id" }]
                 }
               }
             ]
@@ -412,11 +408,11 @@
             "permission": "Transmittal.Create",
             "parameters": {
               "recordType": "documents.item",
-              "fields": ["id", "document-no", "revision-no", "on-hold"],
+              "fields": ["id", "documentNo", "revisionNo", "on-hold"],
               "where": { "id": { "in": "param:ids" } },
               "sort": ["id"],
-              "as": { "documentNo": "document-no", "revisionNo": "revision-no", "isOnHold": "on-hold" },
-              "permission": "Transmittal.Create"
+              "permission": "Transmittal.Create",
+              "as": { "isOnHold": "on-hold" }
             }
           },
           "transmittal-chosen-revisions": {
@@ -424,10 +420,9 @@
             "permission": "Transmittal.Create",
             "parameters": {
               "recordType": "documents.revision",
-              "fields": ["id", "document", "revision-no"],
+              "fields": ["id", "document", "revisionNo"],
               "where": { "document": { "in": "param:ids" } },
               "sort": ["-id"],
-              "as": { "revisionNo": "revision-no" },
               "permission": "Transmittal.Create"
             }
           },
@@ -436,10 +431,9 @@
             "permission": "Transmittal.Create",
             "parameters": {
               "recordType": "ai.file",
-              "fields": ["id", "revision", "file-name", "file-hash", "file-size", { "name": "created-at", "hidden": true }],
+              "fields": ["id", "revision", "fileName", "fileHash", "fileSize", { "name": "created-at", "hidden": true }],
               "where": { "revision.document": { "in": "param:ids" }, "official": true, "is-active": true },
               "sort": ["-created-at", "-id"],
-              "as": { "fileName": "file-name", "fileHash": "file-hash", "fileSize": "file-size" },
               "permission": "Transmittal.Create"
             }
           }
@@ -521,7 +515,7 @@
               "as": "response",
               "handler": "record.update",
               "writes": ["response-note"],
-              "parameters": { "gate": "respond", "map": { "responseReceivedDate": "response-received-date" } },
+              "parameters": { "gate": "respond", "map": ["responseReceivedDate"] },
               "values": { "responseReceivedDate": "literal:$now" }
             }
           ]

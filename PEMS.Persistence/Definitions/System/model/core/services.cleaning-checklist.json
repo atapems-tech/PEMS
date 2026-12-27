@@ -54,11 +54,7 @@
               {
                 "as": "head",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "week-start": "week-start", "staff-name": "staff-name", "area": "area", "note": "note" },
-                  "required": ["week-start", "staff-name", "area"],
-                  "defaults": { "officer": "$user" }
-                }
+                "parameters": { "map": ["week-start", "staff-name", "area", "note"], "required": ["week-start", "staff-name", "area"], "defaults": { "officer": "$user" } }
               },
               {
                 "handler": "record.createFrom",

@@ -23,10 +23,9 @@
         "rows": {
           "key": "km-category-grid",
           "title": { "fa": "ردیف‌های دسته‌های دانش", "en": "Knowledge categories rows" },
-          "fields": ["code", "title", "priority", "is-active"],
+          "fields": ["code", "title", "priority", "isActive"],
           "search": ["code", "title"],
-          "sort": ["-code"],
-          "as": { "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },

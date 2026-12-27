@@ -46,7 +46,7 @@
           "search": ["title", "title-fa"],
           "sort": ["stakeholder-group"],
           "lookups": { "stakeholderGroupName": "stakeholder-group.title" },
-          "as": { "stakeholderGroup": "stakeholder-group", "titleFa": "title-fa", "isKey": "is-key", "isActive": "is-active" }
+          "as": ["stakeholderGroup", "titleFa", "isKey", "isActive"]
         },
         "actions": {
           "corp-strategy-stakeholder-export": {

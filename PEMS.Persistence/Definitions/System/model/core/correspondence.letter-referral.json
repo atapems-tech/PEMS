@@ -77,13 +77,13 @@
         "permission": "Correspondence.View",
         "fields": [
           "id",
-          "letter",
+          "letterId",
           "instructions",
           "due-date",
           "status",
-          "is-read",
-          "referred-by",
-          "response-note",
+          "isRead",
+          "referredBy",
+          "responseNote",
           "created-at",
           { "name": "employee", "hidden": true },
           { "name": "department", "hidden": true }
@@ -97,7 +97,7 @@
           { "name": "canComplete", "expression": "row.status != 'Completed'" },
           { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-referral.status" }
         ],
-        "as": { "letterId": "letter", "due": "due-date", "isRead": "is-read", "referredBy": "referred-by", "responseNote": "response-note", "referred": "created-at" }
+        "as": { "due": "due-date", "referred": "created-at" }
       },
       "letter-events-referrals": {
         "title": { "fa": "رویدادهای ارجاع‌ها", "en": "Events of the referrals" },

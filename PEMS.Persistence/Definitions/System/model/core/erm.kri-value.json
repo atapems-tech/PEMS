@@ -24,7 +24,7 @@
           "search": ["period"],
           "sort": ["kri"],
           "lookups": { "kriCode": "kri.code" },
-          "as": { "kriId": "kri", "isActive": "is-active" }
+          "as": ["kriId", "isActive"]
         }
       },
       "erm-kri-value-grid": {

@@ -58,16 +58,7 @@
           "search": ["title", "title-fa"],
           "sort": ["action"],
           "lookups": { "actionName": "action.title" },
-          "as": {
-            "actionId": "action",
-            "rowNo": "row-no",
-            "titleFa": "title-fa",
-            "startDate": "start-date",
-            "endDate": "end-date",
-            "reportTo": "report-to",
-            "weightedProgress": "weighted-progress",
-            "isActive": "is-active"
-          }
+          "as": ["actionId", "rowNo", "titleFa", "startDate", "endDate", "reportTo", "weightedProgress", "isActive"]
         }
       },
       "corp-strategy-action-progress-action-progress": {
@@ -91,7 +82,7 @@
           "where": { "is-active": true },
           "groupBy": ["action"],
           "lookups": { "actionCode": "action.code" },
-          "as": { "actionId": "action" }
+          "as": ["actionId"]
         }
       },
       "corp-strategy-action-step-grid": {

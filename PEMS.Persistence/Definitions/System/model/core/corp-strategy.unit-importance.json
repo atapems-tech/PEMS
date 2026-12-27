@@ -29,7 +29,7 @@
           "search": ["unit-code"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title", "unitName": "unit.name" },
-          "as": { "objectiveId": "objective", "unitCode": "unit-code", "unitId": "unit", "isActive": "is-active" }
+          "as": ["objectiveId", "unitCode", "unitId", "isActive"]
         }
       },
       "corp-strategy-unit-importance-grid": {

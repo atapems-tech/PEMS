@@ -29,11 +29,10 @@
     "sources": {
       "km-interview-answer-grid": {
         "title": { "fa": "ردیف‌های پاسخ مصاحبه", "en": "Interview answer rows" },
-        "fields": ["interview", "question", "is-active"],
+        "fields": ["interviewId", "questionId", "isActive"],
         "search": [],
         "sort": ["interview"],
-        "lookups": { "interviewLabel": "interview.code", "questionLabel": "question.title" },
-        "as": { "interviewId": "interview", "questionId": "question", "isActive": "is-active" }
+        "lookups": { "interviewLabel": "interview.code", "questionLabel": "question.title" }
       }
     },
     "components": {

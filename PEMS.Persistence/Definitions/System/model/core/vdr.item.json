@@ -232,13 +232,13 @@
           "title": { "fa": "مدارک VDR برای شماره‌گذاری", "en": "VDR items for numbering" },
           "description": { "fa": "مدارک یافت‌شده", "en": "VDR items found by the search" },
           "permission": "VDR.Edit",
-          "fields": ["document-number", "document-description", { "name": "vendor", "hidden": true }, { "name": "created-at", "hidden": true }],
+          "fields": ["documentNumber", "documentDescription", { "name": "vendor", "hidden": true }, { "name": "created-at", "hidden": true }],
           "search": ["document-number", "document-description", "vendor.name"],
           "searchParam": "search",
           "where": { "is-active": true },
           "sort": ["-created-at"],
           "lookups": { "vendorName": "vendor.name" },
-          "as": { "vdrItemId": "id", "documentNumber": "document-number", "documentDescription": "document-description" }
+          "as": { "vdrItemId": "id" }
         }
       },
       "vdr": {
@@ -318,7 +318,7 @@
           },
           "permission": "VDR.View",
           "fields": [
-            "document-number",
+            "documentNumber",
             "document-description",
             "document-type-code",
             "workflow-status",
@@ -348,7 +348,7 @@
             },
             { "name": "overdueText", "expression": "if(row.overdue, 'x', null)", "texts": { "x": { "fa": "بله", "en": "Yes" } } }
           ],
-          "as": { "documentNumber": "document-number", "description": "document-description", "type": "document-type-code" }
+          "as": { "description": "document-description", "type": "document-type-code" }
         },
         "reads": {
           "vdr-vendors-at-risk": {
@@ -374,17 +374,17 @@
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "permission": "VDR.View",
             "recordType": "core.project",
-            "fields": ["project-name"],
-            "as": { "projectName": "project-name", "projectId": "id" },
-            "sort": ["project-name"]
+            "fields": ["projectName"],
+            "sort": ["project-name"],
+            "as": { "projectId": "id" }
           },
           "vdr-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
             "permission": "VDR.View",
             "recordType": "core.vendor",
             "fields": ["name"],
-            "as": { "vendorId": "id" },
-            "sort": ["name"]
+            "sort": ["name"],
+            "as": { "vendorId": "id" }
           }
         }
       },
@@ -762,7 +762,7 @@
           "permission": "VDR.View",
           "fields": [
             "id",
-            "document-number",
+            "documentNumber",
             "document-description",
             "document-type-code",
             "workflow-status",
@@ -771,11 +771,11 @@
             "multi-discipline",
             "document-class",
             "vendor-format-number",
-            "on-hold",
+            "onHold",
             "review-step",
             "review-disciplines",
-            "vendor",
-            "equipment",
+            "vendorId",
+            "equipmentId",
             "po",
             "project",
             "discipline"
@@ -831,18 +831,14 @@
             { "name": "editClass", "expression": "text(coalesce(row['document-class'], ''))" }
           ],
           "as": {
-            "documentNumber": "document-number",
             "description": "document-description",
             "editDescription": "document-description",
             "type": "document-type-code",
             "plannedFirstIssue": "planned-first-issue-date",
             "vendorFormatNo": "vendor-format-number",
-            "onHold": "on-hold",
             "class": "document-class",
             "editDiscipline": "discipline-code",
             "editEquipment": "equipmentTag",
-            "vendorId": "vendor",
-            "equipmentId": "equipment",
             "vendor": "vendorName",
             "project": "projectName",
             "po": "poNumber",
@@ -873,7 +869,7 @@
           "permission": "DisciplineWorkspace.View",
           "parameters": {
             "permission": "DisciplineWorkspace.View",
-            "fields": ["id", "document-number", "workflow-status", { "name": "vendor", "hidden": true }],
+            "fields": ["id", "documentNumber", "workflow-status", { "name": "vendor", "hidden": true }],
             "where": {
               "is-active": true,
               "project": "param:projectId?",
@@ -884,7 +880,7 @@
             },
             "sort": ["id"],
             "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name", "labelAccess": "grid" }],
-            "as": { "vdrItemId": "id", "documentNumber": "document-number", "vendor": "vendorName", "status": "workflow-status" }
+            "as": { "vdrItemId": "id", "vendor": "vendorName", "status": "workflow-status" }
           }
         }
       },
@@ -905,7 +901,7 @@
         "rows": {
           "title": { "en": "equipment vdr", "fa": "مدارک سازنده تجهیز" },
           "parameters": {
-            "fields": ["id", "sequence-no", "document-number", "document-type-code", "vendor", "workflow-status", "planned-first-issue-date"],
+            "fields": ["id", "sequenceNo", "documentNumber", "documentTypeCode", "vendor", "workflowStatus", "plannedFirstIssueDate"],
             "where": { "equipment": "param:id", "is-active": true },
             "sort": ["id"],
             "lookups": { "vendorName": "vendor.name" },
@@ -917,14 +913,7 @@
               }
             ],
             "permission": "Equipment.View|VDR.View",
-            "as": {
-              "vdrItemId": "id",
-              "sequenceNo": "sequence-no",
-              "documentNumber": "document-number",
-              "documentTypeCode": "document-type-code",
-              "workflowStatus": "workflow-status",
-              "plannedFirstIssueDate": "planned-first-issue-date"
-            }
+            "as": { "vdrItemId": "id" }
           }
         }
       }
@@ -1238,14 +1227,14 @@
                     "message": { "fa": "مدرک {document-number} از قبل در وضعیت Hold است.", "en": "The document {document-number} is already on hold." }
                   }
                 ],
-                "map": { "onHold": "on-hold" }
+                "map": ["onHold"]
               },
               "values": { "id": "field:vdrItemId", "onHold": "literal:true", "reason": "field:reason" }
             },
             {
               "handler": "record.create",
               "writes": ["reason"],
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "hold", "map": { "document": "document", "holdBy": "hold-by" } },
+              "parameters": { "recordType": "vdr.hold-cycle", "gate": "hold", "map": ["document", "holdBy"] },
               "values": { "id": "literal:", "document": "field:vdrItemId", "holdBy": "context:employeeId" }
             }
           ]
@@ -1309,7 +1298,7 @@
                     "message": { "fa": "مدرک {document-number} در وضعیت Hold نیست.", "en": "The document {document-number} is not on hold." }
                   }
                 ],
-                "map": { "onHold": "on-hold" }
+                "map": ["onHold"]
               },
               "values": { "id": "field:vdrItemId", "onHold": "literal:false", "reason": "field:reason" }
             },
@@ -1326,7 +1315,7 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "release", "map": { "releaseReason": "release-reason", "releaseBy": "release-by" } },
+              "parameters": { "recordType": "vdr.hold-cycle", "gate": "release", "map": ["releaseReason", "releaseBy"] },
               "values": { "id": "step:open.id", "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
             }
           ]
@@ -1442,7 +1431,7 @@
                     "message": { "fa": "تجهیزی با این شماره‌ی تگ وجود ندارد.", "en": "No equipment has this tag number." }
                   }
                 },
-                "map": { "documentClassRaw": "document-class-raw", "equipmentId": "equipment", "vendorFormatDocumentNumber": "vendor-format-number" }
+                "map": ["documentClassRaw", "equipmentId", { "vendorFormatDocumentNumber": "vendor-format-number" }]
               },
               "values": {
                 "id": "field:vdrItemId",
@@ -1851,7 +1840,7 @@
               "ai-stage": "Uploaded"
             },
             "seed": [{ "recordType": "vdr.submission", "parent": "vdr-item", "values": { "revision-no": 0, "vendor-issued-date": "$now", "main-file": "field:attachmentId" } }],
-            "map": { "vendorId": "vendor" },
+            "map": ["vendorId"],
             "values": { "vendorName": "field:vendorName", "attachmentId": "field:attachmentId" }
           }
         ]

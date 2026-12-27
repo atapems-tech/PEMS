@@ -243,8 +243,8 @@
             "sheet",
             "zone",
             "comment-text",
-            "required-action",
-            "raised-by",
+            "requiredAction",
+            "raisedBy",
             "created-at",
             "action-status",
             "response-text",
@@ -255,14 +255,7 @@
           "sort": ["-created-at"],
           "lookups": { "revision": "submission.revision-no" },
           "computed": [{ "use": "vdr.words-of-a-comment" }],
-          "as": {
-            "no": "comment-no",
-            "comment": "comment-text",
-            "requiredAction": "required-action",
-            "raisedBy": "raised-by",
-            "raised": "created-at",
-            "response": "response-text"
-          }
+          "as": { "no": "comment-no", "comment": "comment-text", "raised": "created-at", "response": "response-text" }
         }
       },
       "eng-intel-review-comments": {
@@ -291,11 +284,11 @@
           "permission": "EngineeringDocuments.View",
           "parameters": {
             "permission": "EngineeringDocuments.View",
-            "fields": ["id", "comment-text", "raised-by", "created-at", "action-status", "response-text"],
+            "fields": ["id", "comment-text", "raisedBy", "created-at", "action-status", "response-text"],
             "where": { "vdr-item": "param:id" },
             "sort": ["-created-at", "-id"],
             "computed": [{ "name": "canRespond", "expression": "isEmpty(row['response-text'])" }],
-            "as": { "comment": "comment-text", "raisedBy": "raised-by", "raised": "created-at", "status": "action-status", "response": "response-text" }
+            "as": { "comment": "comment-text", "raised": "created-at", "status": "action-status", "response": "response-text" }
           }
         }
       }
@@ -383,13 +376,13 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.ratt.id)",
-              "parameters": { "map": { "replyAttachment": "reply-attachment" } },
+              "parameters": { "map": ["replyAttachment"] },
               "values": { "id": "field:commentId", "replyAttachment": "step:ratt.id" }
             },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "parameters": { "map": { "actionStatus": "action-status" } },
+              "parameters": { "map": ["actionStatus"] },
               "values": { "id": "field:commentId", "actionStatus": "literal:Verified" }
             }
           ]
@@ -434,7 +427,7 @@
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "parameters": { "gate": "engCreate", "map": { "actionStatus": "action-status" } },
+              "parameters": { "gate": "engCreate", "map": ["actionStatus"] },
               "values": { "actionStatus": "literal:Verified", "id": "field:commentId" }
             }
           ]

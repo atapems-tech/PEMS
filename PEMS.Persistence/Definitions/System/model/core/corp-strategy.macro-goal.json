@@ -32,7 +32,7 @@
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": { "perspectiveName": "perspective.title" },
-          "as": { "titleFa": "title-fa", "startYear": "start-year", "endYear": "end-year", "isActive": "is-active" }
+          "as": ["titleFa", "startYear", "endYear", "isActive"]
         }
       }
     },

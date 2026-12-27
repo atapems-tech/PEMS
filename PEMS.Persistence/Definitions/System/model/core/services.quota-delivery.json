@@ -60,14 +60,7 @@
                 "as": "row",
                 "handler": "record.create",
                 "parameters": {
-                  "map": {
-                    "period": "period",
-                    "delivery-date": "delivery-date",
-                    "location": "location",
-                    "receiver-name": "receiver-name",
-                    "note": "note",
-                    "receiver": "receiver"
-                  },
+                  "map": ["period", "delivery-date", "location", "receiver-name", "note", "receiver"],
                   "required": ["period", "delivery-date", "location", "receiver-name", "receiver"],
                   "defaults": { "officer": "$user" }
                 }

@@ -148,10 +148,7 @@
             {
               "when": "not isEmpty(steps.r['tag-number'])",
               "handler": "record.create",
-              "parameters": {
-                "recordType": "assets.io-point",
-                "map": { "instrument": "instrument", "tag": "tag-number", "type": "io-type", "channel": "channel", "address": "address", "description": "description" }
-              },
+              "parameters": { "recordType": "assets.io-point", "map": ["instrument", "channel", "address", "description", { "tag": "tag-number", "type": "io-type" }] },
               "values": {
                 "instrument": "step:i.id",
                 "tag": "step:r.tag-number",
@@ -259,7 +256,7 @@
             "title": { "en": "Review batch", "fa": "بسته بازبینی" },
             "permission": "TableExtraction.View",
             "parameters": {
-              "fields": ["id", "file-name", "method", "total-rows", "created-at"],
+              "fields": ["id", "file-name", "method", "totalRows", "created-at"],
               "permission": "TableExtraction.View",
               "counts": [
                 { "name": "unmatched", "recordType": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Unmatched" } },
@@ -280,7 +277,7 @@
                 { "name": "confirmed", "recordType": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Confirmed" } },
                 { "name": "rejected", "recordType": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Rejected" } }
               ],
-              "as": { "tableExtractionBatchId": "id", "sourceFileName": "file-name", "extractionMethod": "method", "totalRows": "total-rows", "createdDate": "created-at" }
+              "as": { "tableExtractionBatchId": "id", "sourceFileName": "file-name", "extractionMethod": "method", "createdDate": "created-at" }
             }
           }
         }
@@ -292,7 +289,7 @@
         "permission": "TableExtraction.View",
         "parameters": {
           "recordType": "ai.table-row",
-          "fields": ["id", "tag-number", "description", "junction-box", "cable-no", "dcs-tag-no", "match-status", "equipment", "instrument"],
+          "fields": ["id", "tag-number", "description", "junctionBox", "cableNo", "dcsTagNo", "matchStatus", "equipment", "instrument"],
           "permission": "TableExtraction.View",
           "search": ["tag-number", "description", "junction-box", "cable-no", "dcs-tag-no"],
           "where": { "batch": "param:batchId" },
@@ -309,10 +306,6 @@
           "as": {
             "tableExtractionRowId": "id",
             "tag": "tag-number",
-            "junctionBox": "junction-box",
-            "cableNo": "cable-no",
-            "dcsTagNo": "dcs-tag-no",
-            "matchStatus": "match-status",
             "matchedEquipmentId": "equipment",
             "equipment": "equipmentTag",
             "resultInstrumentId": "instrument",

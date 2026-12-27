@@ -45,11 +45,7 @@
               {
                 "as": "head",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "inspection-date": "inspection-date", "block": "block", "note": "note" },
-                  "required": ["inspection-date", "block"],
-                  "defaults": { "inspector": "$user" }
-                }
+                "parameters": { "map": ["inspection-date", "block", "note"], "required": ["inspection-date", "block"], "defaults": { "inspector": "$user" } }
               },
               {
                 "handler": "record.createFrom",

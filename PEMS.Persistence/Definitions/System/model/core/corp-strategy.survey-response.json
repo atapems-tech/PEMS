@@ -36,7 +36,7 @@
           "search": ["factor"],
           "sort": ["factor"],
           "lookups": { "factorName": "factor.title", "respondentGroupName": "respondent-group.title" },
-          "as": { "factorId": "factor", "respondentGroup": "respondent-group", "isActive": "is-active" }
+          "as": ["factorId", "respondentGroup", "isActive"]
         }
       },
       "corp-strategy-survey-response-grid": {

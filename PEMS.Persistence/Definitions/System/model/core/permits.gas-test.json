@@ -72,12 +72,12 @@
           "permission": "Permit.View",
           "fields": [
             "id",
-            "permit",
+            "permitId",
             "location",
-            "tested-at",
+            "testedAt",
             "instrument-tag",
-            "valid-until",
-            "invalidation-reason",
+            "validUntil",
+            "invalidationReason",
             { "name": "state", "hidden": true },
             { "name": "tester", "hidden": true },
             { "name": "instrument-calibration-due", "hidden": true }
@@ -118,15 +118,7 @@
             { "name": "isExpired", "expression": "row.state in ['passed', 'failed'] and row['valid-until'] != null and row['valid-until'] < now()" },
             { "name": "canInvalidate", "expression": "row.state != 'invalidated'" }
           ],
-          "as": {
-            "permitId": "permit",
-            "testedAt": "tested-at",
-            "tester": "testerName",
-            "instrument": "instrument-tag",
-            "status": "statusWord",
-            "validUntil": "valid-until",
-            "invalidationReason": "invalidation-reason"
-          }
+          "as": { "tester": "testerName", "instrument": "instrument-tag", "status": "statusWord" }
         }
       }
     },
@@ -219,7 +211,7 @@
               "as": "made",
               "handler": "record.create",
               "writes": ["permit", "equipment", "functional-location", "tested-at", "instrument-tag"],
-              "parameters": { "gate": "create", "map": { "location": "location", "calibrationDue": "instrument-calibration-due", "validUntil": "valid-until" } },
+              "parameters": { "gate": "create", "map": ["location", "validUntil", { "calibrationDue": "instrument-calibration-due" }] },
               "values": { "location": "step:given.location", "calibrationDue": "field:instrumentCalibrationDueDate", "validUntil": "step:valid.until" }
             },
             { "use": "stored-reading", "with": { "name": "o2", "gas": "O2", "unit": "literal:%VOL" } },
@@ -273,8 +265,8 @@
               "where": { "parameter": "param:parameter", "is-active": true, "$or": [{ "permit-type": "param:type" }, { "permit-type": { "null": true } }] },
               "sort": ["-permit-type"],
               "limit": 1,
-              "as": { "min": "min-value", "max": "max-value" },
-              "permission": "GasTest.Create"
+              "permission": "GasTest.Create",
+              "as": { "min": "min-value", "max": "max-value" }
             }
           }
         },
@@ -363,7 +355,7 @@
         "parameters": {
           "recordType": "permits.gas-reading",
           "gate": "create",
-          "map": { "testId": "gas-test", "parameter": "parameter", "value": "value", "unit": "unit", "result": "result" },
+          "map": ["parameter", "value", "unit", "result", { "testId": "gas-test" }],
           "defaults": { "result": "Unknown" }
         },
         "values": { "testId": "step:made.id", "parameter": "literal:{gas}", "value": "field:{name}", "unit": "{unit}", "result": "step:{name}.result" }

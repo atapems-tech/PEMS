@@ -129,7 +129,7 @@
           "redirectBack": true,
           "handler": "record.create",
           "gate": "create",
-          "map": { "workSpaceId": "work-space", "name": "name", "goal": "goal", "startDate": "start-date", "endDate": "end-date" }
+          "map": ["workSpaceId", "name", "goal", "startDate", "endDate"]
         },
         "fields": [
           { "field": "work-space", "kind": "number", "label": { "fa": "شناسه فضا", "en": "Space id" }, "optionsFrom": null },
@@ -163,10 +163,10 @@
           "task-sprint-head": {
             "title": { "fa": "اسپرینت", "en": "Sprint" },
             "permission": "Task.View",
-            "fields": ["work-space", "name", "goal", "start-date", "end-date"],
+            "fields": ["work-space", "name", "goal", "startDate", "endDate"],
             "where": { "id": "param:id" },
             "asStored": true,
-            "as": { "key": "work-space", "startDate": "start-date", "endDate": "end-date" }
+            "as": { "key": "work-space" }
           }
         },
         "fields": [

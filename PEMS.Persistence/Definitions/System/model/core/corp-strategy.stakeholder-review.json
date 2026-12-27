@@ -47,14 +47,7 @@
           "search": ["stakeholder"],
           "sort": ["stakeholder"],
           "lookups": { "stakeholderName": "stakeholder.title", "trendName": "trend.title" },
-          "as": {
-            "stakeholderId": "stakeholder",
-            "reviewYear": "review-year",
-            "findingFa": "finding-fa",
-            "followUp": "follow-up",
-            "followUpFa": "follow-up-fa",
-            "isActive": "is-active"
-          }
+          "as": ["stakeholderId", "reviewYear", "findingFa", "followUp", "followUpFa", "isActive"]
         },
         "actions": {
           "corp-strategy-stakeholder-review-export": {

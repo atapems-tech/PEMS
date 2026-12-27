@@ -266,14 +266,14 @@
           "letter-date",
           "reference-number",
           "category",
-          "response-required",
+          "responseRequired",
           "response-due-date",
-          "signed-by",
-          "signed-date",
+          "signedBy",
+          "signedDate",
           "body",
           "registered-by",
-          "related-document",
-          "related-mr",
+          "relatedDocumentId",
+          "relatedMrId",
           "returned-by",
           "returned-date",
           "return-reason",
@@ -324,19 +324,8 @@
             "where": { "tag.is-active": true, "$or": [{ "tag.owner": null }, { "tag.owner": "$userId" }] }
           }
         ],
-        "as": {
-          "number": "letter-number",
-          "type": "letter-type",
-          "date": "letter-date",
-          "reference": "reference-number",
-          "responseRequired": "response-required",
-          "responseDue": "response-due-date",
-          "signedBy": "signed-by",
-          "signedDate": "signed-date",
-          "relatedDocumentId": "related-document",
-          "relatedMrId": "related-mr"
-        },
-        "computed": [{ "use": "head-words" }]
+        "computed": [{ "use": "head-words" }],
+        "as": { "number": "letter-number", "type": "letter-type", "date": "letter-date", "reference": "reference-number", "responseDue": "response-due-date" }
       },
       "head-words": [
         { "name": "author", "expression": "row['registered-by'] == user.id" },
@@ -953,11 +942,11 @@
           "where": { "exists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "employee": "employee", "where": { "status": { "ne": "Completed" } } } },
           "search": ["letter-number", "subject"],
           "sort": ["-letter-date", "-id"],
-          "as": { "number": "letter-number", "type": "letter-type", "date": "letter-date" },
           "computed": [
             { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
             { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-          ]
+          ],
+          "as": { "number": "letter-number", "type": "letter-type", "date": "letter-date" }
         }
       },
       "letters": {
@@ -2130,14 +2119,14 @@
           "where": { "is-active": true, "letter-type": "Incoming" },
           "sort": ["-letter-date"],
           "limit": 10,
-          "as": { "number": "letter-number", "date": "letter-date" },
           "computed": [
             {
               "name": "link",
               "expression": "if(row['related-document'] != null, 'document', if(row['related-mr'] != null, 'mr', 'none'))",
               "texts": { "document": { "fa": "مدرک", "en": "Document" }, "mr": { "fa": "MR", "en": "MR" }, "none": { "fa": "وصل‌نشده", "en": "Unlinked" } }
             }
-          ]
+          ],
+          "as": { "number": "letter-number", "date": "letter-date" }
         }
       },
       "mr-letters": {
@@ -2437,21 +2426,20 @@
           "success": { "en": "Letter registered successfully.", "fa": "نامه با موفقیت ثبت شد." },
           "redirect": "/p/letter-details?id={id}",
           "handler": "record.create",
-          "map": {
-            "letterNumber": "letter-number",
-            "letterDate": "letter-date",
-            "sender": "sender",
-            "subject": "subject",
-            "body": "body",
-            "priority": "priority",
-            "confidentialityLevel": "confidentiality",
-            "projectId": "project",
-            "disciplineId": "discipline",
-            "relatedDocumentId": "related-document",
-            "relatedMRId": "related-mr",
-            "responseRequired": "response-required",
-            "responseDueDate": "response-due-date"
-          },
+          "map": [
+            "letterNumber",
+            "letterDate",
+            "sender",
+            "subject",
+            "body",
+            "priority",
+            "projectId",
+            "disciplineId",
+            "relatedDocumentId",
+            "responseRequired",
+            "responseDueDate",
+            { "confidentialityLevel": "confidentiality", "relatedMRId": "related-mr" }
+          ],
           "required": ["subject", "sender"],
           "takes": {
             "letterNumber": { "when": "values.useManualNumber == 'true'", "permission": "Correspondence.ManualNumber" },
@@ -2572,10 +2560,10 @@
             "title": { "fa": "نامه‌ی برگشت‌خورده‌ی کاربر", "en": "Returned letter of the user" },
             "description": { "fa": "نامه‌ای که کاربر خودش نوشته و برای اصلاح برگشته است.", "en": "A letter the user wrote that was returned for revision." },
             "permission": "Correspondence.View",
-            "fields": ["id", "subject", "body", "return-reason"],
+            "fields": ["id", "subject", "body", "returnReason"],
             "where": { "id": "param:id", "is-active": true, "registered-by": "$userId", "status": "ReturnedForRevision" },
-            "as": { "letterId": "id", "returnReason": "return-reason" },
-            "versionAs": "rowVersion"
+            "versionAs": "rowVersion",
+            "as": { "letterId": "id" }
           }
         },
         "fields": [
@@ -2680,7 +2668,7 @@
               "as": "made",
               "handler": "record.create",
               "when": "isEmpty(values.tagId) and not isEmpty(trim(values.newTagName)) and steps.named.found != 'true'",
-              "parameters": { "recordType": "correspondence.tag", "map": { "name": "name", "color": "color" }, "defaults": { "color": "secondary", "creator": "$userId" } },
+              "parameters": { "recordType": "correspondence.tag", "map": ["name", "color"], "defaults": { "color": "secondary", "creator": "$userId" } },
               "values": { "id": "literal:", "name": "field:newTagName", "color": "field:newTagColor" }
             },
             {
@@ -2753,7 +2741,7 @@
               "as": "done",
               "handler": "record.update",
               "writes": ["response-note"],
-              "parameters": { "recordType": "correspondence.letter-referral", "defaults": { "completed-date": "$now" }, "map": { "status": "status" } },
+              "parameters": { "recordType": "correspondence.letter-referral", "defaults": { "completed-date": "$now" }, "map": ["status"] },
               "values": { "id": "field:referralId", "status": "literal:Completed" }
             },
             {
@@ -2935,7 +2923,7 @@
                     "message": { "fa": "مهلت پاسخ نمی‌تواند قبل از تاریخ نامه باشد.", "en": "The response due date cannot be before the letter date." }
                   }
                 ],
-                "map": { "responseRequired": "response-required" }
+                "map": ["responseRequired"]
               },
               "values": { "id": "field:letterId", "responseRequired": "literal:true" }
             },
@@ -2954,7 +2942,7 @@
                     }
                   }
                 ],
-                "map": { "responseRequired": "response-required", "responseDueDate": "response-due-date" }
+                "map": ["responseRequired", "responseDueDate"]
               },
               "values": { "id": "field:letterId", "responseRequired": "literal:false", "responseDueDate": "literal:" }
             }
@@ -3016,14 +3004,7 @@
               "when": "not isEmpty(steps.up.key)",
               "parameters": {
                 "recordType": "correspondence.letter-attachment",
-                "map": {
-                  "letterId": "letter",
-                  "fileName": "file-name",
-                  "fileExtension": "file-extension",
-                  "filePath": "file-path",
-                  "fileSize": "file-size",
-                  "mimeType": "mime-type"
-                },
+                "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType", { "letterId": "letter" }],
                 "defaults": { "ai-status": "NotApplicable" }
               },
               "values": {
@@ -3071,7 +3052,7 @@
               "as": "letterReferred",
               "handler": "record.update",
               "when": "steps.letter['letter-type'] == 'Incoming' and steps.letter.status == 'Registered'",
-              "parameters": { "map": { "status": "status" } },
+              "parameters": { "map": ["status"] },
               "values": { "status": "literal:Referred", "id": "field:letterId" }
             }
           ]
@@ -3259,45 +3240,47 @@
                 "join": {
                   "source": "letter-compose-start",
                   "args": { "id": "param:id?", "referTo": "param:referTo?", "replyTo": "param:replyTo?" },
-                  "columns": {
-                    "mode": "mode",
-                    "rowVersion": "rowVersion",
-                    "sId": "id",
-                    "sNumber": "letter-number",
-                    "sStatus": "status",
-                    "sType": "letter-type",
-                    "sCategory": "category",
-                    "sSubject": "subject",
-                    "sBody": "body",
-                    "sPriority": "priority",
-                    "sConfidentiality": "confidentiality",
-                    "sDate": "letter-date",
-                    "sReference": "reference-number",
-                    "projectId": "project",
-                    "disciplineId": "discipline",
-                    "relatedDepartmentId": "related-department",
-                    "sSenderDepartment": "sender-department",
-                    "relatedDocumentId": "related-document",
-                    "relatedMRId": "related-mr",
-                    "contractId": "contract",
-                    "sParty": "party",
-                    "sSender": "sender",
-                    "sReceiver": "receiver",
-                    "sResponse": "response-required",
-                    "sDue": "response-due-date",
-                    "sApproval": "approval-required",
-                    "sReferral": "is-referral",
-                    "sParent": "parent-letter",
-                    "sSenderEmployee": "sender-employee",
-                    "sTo": "to",
-                    "sCc": "cc",
-                    "sApprovers": "approvers",
-                    "sSenderName": "senderEmployeeName",
-                    "sSenderActive": "senderEmployeeActive",
-                    "sRegistrar": "registrarEmployee",
-                    "sProject": "projectName",
-                    "sParentReference": "parentReference"
-                  }
+                  "columns": [
+                    "mode",
+                    "rowVersion",
+                    {
+                      "sId": "id",
+                      "sNumber": "letter-number",
+                      "sStatus": "status",
+                      "sType": "letter-type",
+                      "sCategory": "category",
+                      "sSubject": "subject",
+                      "sBody": "body",
+                      "sPriority": "priority",
+                      "sConfidentiality": "confidentiality",
+                      "sDate": "letter-date",
+                      "sReference": "reference-number",
+                      "projectId": "project",
+                      "disciplineId": "discipline",
+                      "relatedDepartmentId": "related-department",
+                      "sSenderDepartment": "sender-department",
+                      "relatedDocumentId": "related-document",
+                      "relatedMRId": "related-mr",
+                      "contractId": "contract",
+                      "sParty": "party",
+                      "sSender": "sender",
+                      "sReceiver": "receiver",
+                      "sResponse": "response-required",
+                      "sDue": "response-due-date",
+                      "sApproval": "approval-required",
+                      "sReferral": "is-referral",
+                      "sParent": "parent-letter",
+                      "sSenderEmployee": "sender-employee",
+                      "sTo": "to",
+                      "sCc": "cc",
+                      "sApprovers": "approvers",
+                      "sSenderName": "senderEmployeeName",
+                      "sSenderActive": "senderEmployeeActive",
+                      "sRegistrar": "registrarEmployee",
+                      "sProject": "projectName",
+                      "sParentReference": "parentReference"
+                    }
+                  ]
                 }
               },
               { "where": "not isEmpty(row.mode) or isEmpty(param.id) and isEmpty(param.referTo) and isEmpty(param.replyTo)" },
@@ -3950,7 +3933,7 @@
                 "when": "steps.how.version == 'new'",
                 "recordType": "correspondence.letter-version",
                 "id": "literal:",
-                "map": { "versionOf": "letter", "subject": "subject", "savedBody": "body", "reason": "reason" },
+                "map": ["subject", "reason", { "versionOf": "letter", "savedBody": "body" }],
                 "defaults": { "saved-by": "$userId", "saved-date": "$now" },
                 "values": { "versionOf": "step:l.id", "savedBody": "step:l.body", "reason": "step:how.reason" }
               },
@@ -4476,34 +4459,36 @@
               "handler": "record.create",
               "parameters": {
                 "defaults": { "letter-type": "Incoming", "registered-by": "$userId" },
-                "map": {
-                  "state": "state",
-                  "letterDate": "letter-date",
-                  "documentDate": "document-date",
-                  "received": "received-date",
-                  "receiptChannel": "receipt-channel",
-                  "reference": "sender-reference",
-                  "partyName": "sender",
-                  "partyId": "party",
-                  "contractId": "contract",
-                  "subject": "subject",
-                  "body": "body",
-                  "priority": "priority",
-                  "category": "category",
-                  "confidentialityLevel": "confidentiality",
-                  "projectId": "project",
-                  "disciplineId": "discipline",
-                  "document": "related-document",
-                  "requisition": "related-mr",
-                  "parentLetterId": "parent-letter",
-                  "responseRequired": "response-required",
-                  "responseDueDate": "response-due-date",
-                  "cc": "cc",
-                  "linkDocumentIds": "linked-documents",
-                  "linkVdrItemIds": "linked-vdr-items",
-                  "linkRequisitionIds": "linked-requisitions",
-                  "linkTransmittalIds": "linked-transmittals"
-                }
+                "map": [
+                  "state",
+                  "letterDate",
+                  "documentDate",
+                  "receiptChannel",
+                  "subject",
+                  "body",
+                  "priority",
+                  "category",
+                  "projectId",
+                  "disciplineId",
+                  "parentLetterId",
+                  "responseRequired",
+                  "responseDueDate",
+                  "cc",
+                  {
+                    "received": "received-date",
+                    "reference": "sender-reference",
+                    "partyName": "sender",
+                    "partyId": "party",
+                    "contractId": "contract",
+                    "confidentialityLevel": "confidentiality",
+                    "document": "related-document",
+                    "requisition": "related-mr",
+                    "linkDocumentIds": "linked-documents",
+                    "linkVdrItemIds": "linked-vdr-items",
+                    "linkRequisitionIds": "linked-requisitions",
+                    "linkTransmittalIds": "linked-transmittals"
+                  }
+                ]
               },
               "values": {
                 "partyId": "step:party.id",
@@ -4617,7 +4602,7 @@
               "en": "The thirty newest sent or received letters with the chosen party, only those the user may see."
             },
             "permission": "Correspondence.Create",
-            "fields": ["id", "letter-number", "letter-type", "subject", "letter-date", "status", "sender-reference", "response-required", "response-due-date"],
+            "fields": ["id", "letterNumber", "letter-type", "subject", "letter-date", "status", "sender-reference", "response-required", "response-due-date"],
             "where": {
               "is-active": true,
               "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
@@ -4638,7 +4623,7 @@
             },
             "sort": ["-letter-date"],
             "limit": 30,
-            "as": { "letterId": "id", "letterNumber": "letter-number", "direction": "letter-type", "date": "letter-date" }
+            "as": { "letterId": "id", "direction": "letter-type", "date": "letter-date" }
           },
           "dcc-incoming-disciplines-opts": {
             "title": { "en": "Disciplines", "fa": "دیسیپلین‌ها" },
@@ -5144,32 +5129,23 @@
                 "union": {
                   "source": "letter-events-recipients",
                   "args": { "id": "param:id" },
-                  "columns": { "event": "event", "when": "when", "who": "who", "recipient": "person", "kind": "type", "isRead": "is-read" }
+                  "columns": ["event", "when", "who", { "recipient": "person", "kind": "type", "isRead": "is-read" }]
                 }
               },
               {
                 "union": {
                   "source": "letter-events-referrals",
                   "args": { "id": "param:id" },
-                  "columns": {
-                    "event": "event",
-                    "when": "when",
-                    "who": "who",
-                    "referral": "person",
-                    "isRead": "is-read",
-                    "state": "status",
-                    "note": "instructions",
-                    "answer": "response-note",
-                    "by": "referred-by"
-                  }
+                  "columns": [
+                    "event",
+                    "when",
+                    "who",
+                    { "referral": "person", "isRead": "is-read", "state": "status", "note": "instructions", "answer": "response-note", "by": "referred-by" }
+                  ]
                 }
               },
               {
-                "union": {
-                  "source": "letter-events-response",
-                  "args": { "id": "param:id" },
-                  "columns": { "when": "timestamp", "changes": "changes", "by": "userName", "action": "action" }
-                }
+                "union": { "source": "letter-events-response", "args": { "id": "param:id" }, "columns": ["changes", "action", { "when": "timestamp", "by": "userName" }] }
               },
               {
                 "where": "(isEmpty(row.changes) or row.action == 'Update') and (row.event != 'read-date' or row.isRead == true) and (row.event != 'completed-date' or row.state == 'Completed')"
@@ -5508,21 +5484,14 @@
                 "join": {
                   "source": "letter-report-referrals",
                   "args": { "from": "param:from?", "to": "param:to?" },
-                  "columns": { "openReferrals": "openReferrals", "overdueReferrals": "overdueReferrals", "completedReferrals": "completedReferrals", "avgReferral": "avgReferral" }
+                  "columns": ["openReferrals", "overdueReferrals", "completedReferrals", "avgReferral"]
                 }
               },
               {
                 "join": {
                   "source": "letter-report-answers",
                   "args": { "from": "param:from?", "to": "param:to?" },
-                  "columns": {
-                    "responseRequired": "responseRequired",
-                    "answeredOnTime": "answeredOnTime",
-                    "answeredLate": "answeredLate",
-                    "openOverdue": "openOverdue",
-                    "openWithinSla": "openWithinSla",
-                    "avgResponse": "avgResponse"
-                  }
+                  "columns": ["responseRequired", "answeredOnTime", "answeredLate", "openOverdue", "openWithinSla", "avgResponse"]
                 }
               },
               {
@@ -5611,7 +5580,7 @@
                   "source": "letter-report-people-letters",
                   "args": { "from": "param:from?", "to": "param:to?" },
                   "match": { "id": "employee" },
-                  "columns": { "received": "received", "unread": "unread" },
+                  "columns": ["received", "unread"],
                   "default": 0
                 }
               },
@@ -5620,7 +5589,7 @@
                   "source": "letter-report-people-referrals",
                   "args": { "from": "param:from?", "to": "param:to?" },
                   "match": { "id": "employee" },
-                  "columns": { "openReferrals": "openReferrals", "overdueReferrals": "overdueReferrals", "completedReferrals": "completedReferrals", "avgReferral": "avgReferral" }
+                  "columns": ["openReferrals", "overdueReferrals", "completedReferrals", "avgReferral"]
                 }
               },
               {
@@ -5898,13 +5867,7 @@
           "permission": "Correspondence.View",
           "source": "letter-dashboard-letters",
           "stages": [
-            {
-              "join": {
-                "source": "letter-dashboard-referrals",
-                "columns": { "openReferrals": "openReferrals", "overdueReferrals": "overdueReferrals", "myOpenReferrals": "myOpenReferrals" },
-                "default": 0
-              }
-            },
+            { "join": { "source": "letter-dashboard-referrals", "columns": ["openReferrals", "overdueReferrals", "myOpenReferrals"], "default": 0 } },
             { "compute": { "rowKey": "1" } }
           ]
         },
@@ -5989,7 +5952,7 @@
             "source": "letter-attention-referrals",
             "stages": [
               { "compute": { "reasonKey": "'OverdueReferral'" } },
-              { "union": { "source": "letter-attention-responses", "columns": { "id": "id", "number": "number", "subject": "subject", "due": "due" } } },
+              { "union": { "source": "letter-attention-responses", "columns": ["id", "number", "subject", "due"] } },
               { "compute": { "reasonKey": "if(isEmpty(row.reasonKey), 'OverdueResponse', row.reasonKey)", "daysOverdue": "max(1, diffDays(today(), row.due))" } },
               {
                 "texts": {
@@ -6236,7 +6199,7 @@
                 "join": {
                   "source": "report-correspondence-referrals",
                   "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
-                  "columns": { "OverdueReferrals": "OverdueReferrals", "average": "average" }
+                  "columns": ["OverdueReferrals", "average"]
                 }
               },
               {
@@ -6488,14 +6451,14 @@
             "union": {
               "source": "letter-events-recipients",
               "args": { "id": "param:id" },
-              "columns": { "when": "when", "event": "event", "recipient": "person", "reason": "type", "isRead": "is-read" }
+              "columns": ["when", "event", { "recipient": "person", "reason": "type", "isRead": "is-read" }]
             }
           },
           {
             "union": {
               "source": "letter-events-referrals",
               "args": { "id": "param:id" },
-              "columns": { "when": "when", "event": "event", "referral": "person", "actor": "referred-by", "note": "instructions", "answer": "response-note" }
+              "columns": ["when", "event", { "referral": "person", "actor": "referred-by", "note": "instructions", "answer": "response-note" }]
             }
           },
           {
@@ -6607,7 +6570,7 @@
           "sender",
           "receiver",
           "sender-employee",
-          "sender-title",
+          "senderTitle",
           "sender-department",
           "signed-by",
           "signed-date",
@@ -6648,7 +6611,7 @@
           },
           { "name": "printed", "expression": "now()" }
         ],
-        "as": { "number": "letter-number", "date": "letter-date", "reference": "reference-number", "senderTitle": "sender-title" }
+        "as": { "number": "letter-number", "date": "letter-date", "reference": "reference-number" }
       },
       "letter-compose-user": {
         "title": { "fa": "نویسنده‌ی نامه", "en": "Author of the letter" },
@@ -6793,7 +6756,7 @@
             "when": "steps.mine.found == 'true'",
             "recordType": "correspondence.letter-recipient",
             "id": "step:mine.id",
-            "map": { "isRead": "is-read" },
+            "map": ["isRead"],
             "defaults": { "read-date": "$now" },
             "values": { "isRead": "literal:true" }
           }
@@ -6817,7 +6780,7 @@
             "handler": "record.update",
             "recordType": "correspondence.letter-referral",
             "id": "field:referralId",
-            "map": { "isRead": "is-read" },
+            "map": ["isRead"],
             "defaults": { "read-date": "$now" },
             "values": { "isRead": "literal:true" }
           },
@@ -6827,7 +6790,7 @@
             "when": "steps.ref.status == 'Pending'",
             "recordType": "correspondence.letter-referral",
             "id": "field:referralId",
-            "map": { "status": "status" },
+            "map": ["status"],
             "values": { "status": "literal:InProgress" }
           },
           { "as": "told", "handler": "notification.read", "id": "step:ref.letter", "relatedType": ["Letter", "model:correspondence.letter"] }

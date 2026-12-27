@@ -33,7 +33,7 @@
           "search": ["decisions", "follow-up", "decisions-fa"],
           "sort": ["body"],
           "lookups": { "bodyName": "body.title", "meetingTitle": "meeting.title" },
-          "as": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up", "isActive": "is-active" }
+          "as": ["bodyId", "meetingId", "decisionsFa", "followUp", "isActive"]
         }
       },
       "erm-body-meeting-grid": {

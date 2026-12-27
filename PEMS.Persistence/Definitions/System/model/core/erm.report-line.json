@@ -41,7 +41,7 @@
           "search": ["code", "description", "entry-status", "description-fa"],
           "sort": ["report"],
           "lookups": { "unitName": "unit.title" },
-          "as": { "reportId": "report", "unitId": "unit", "entryType": "entry-type", "descriptionFa": "description-fa", "entryStatus": "entry-status", "isActive": "is-active" }
+          "as": ["reportId", "unitId", "entryType", "descriptionFa", "entryStatus", "isActive"]
         }
       },
       "erm-report-line-grid": {

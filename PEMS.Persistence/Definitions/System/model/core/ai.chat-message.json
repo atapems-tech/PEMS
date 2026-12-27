@@ -55,11 +55,7 @@
               "compute": { "q": "trim(values.message)" },
               "values": { "message": "field:message" }
             },
-            {
-              "handler": "record.create",
-              "parameters": { "defaults": { "owner": "$userId", "role": "User" }, "map": { "content": "content" } },
-              "values": { "content": "step:c.q" }
-            },
+            { "handler": "record.create", "parameters": { "defaults": { "owner": "$userId", "role": "User" }, "map": ["content"] }, "values": { "content": "step:c.q" } },
             {
               "as": "foc",
               "handler": "rows.read",
@@ -227,7 +223,7 @@
             },
             {
               "handler": "record.create",
-              "parameters": { "defaults": { "owner": "$userId", "role": "Assistant" }, "map": { "content": "content" } },
+              "parameters": { "defaults": { "owner": "$userId", "role": "Assistant" }, "map": ["content"] },
               "values": { "content": "step:ai.text" }
             }
           ],

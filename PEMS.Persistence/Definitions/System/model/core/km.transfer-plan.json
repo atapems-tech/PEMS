@@ -53,11 +53,10 @@
         "rows": {
           "key": "km-transfer-plan-grid",
           "title": { "fa": "ردیف‌های برنامه‌ی انتقال دانش", "en": "Knowledge transfer plan rows" },
-          "fields": ["code", "key-employee", "successor", "start-date", "plan-status", "is-active"],
+          "fields": ["code", "keyEmployeeId", "successor", "startDate", "planStatus", "isActive"],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "keyEmployeeLabel": "key-employee.code" },
-          "as": { "keyEmployeeId": "key-employee", "startDate": "start-date", "planStatus": "plan-status", "isActive": "is-active" }
+          "lookups": { "keyEmployeeLabel": "key-employee.code" }
         }
       }
     },

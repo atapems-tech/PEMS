@@ -203,15 +203,15 @@
             "revision-no",
             "vendor-transmittal-no",
             "client-transmittal-no",
-            "client-transmittal",
+            "clientTransmittalId",
             "vendor-issued-date",
             "purpose-code",
-            "comment-sheet-no",
-            "comment-date",
+            "commentSheetNo",
+            "commentDate",
             "review-category",
             "reply-sheet-date",
-            "comment-sheet-file",
-            "reply-sheet-file",
+            "commentSheetFile",
+            "replySheetFile",
             "ftp-uploaded-date"
           ],
           "where": { "vdr-item": "param:id" },
@@ -254,12 +254,7 @@
             "clientTransmittal": "client-transmittal-no",
             "vendorIssued": "vendor-issued-date",
             "purpose": "purpose-code",
-            "commentSheetNo": "comment-sheet-no",
-            "commentDate": "comment-date",
-            "category": "review-category",
-            "commentSheetFile": "comment-sheet-file",
-            "replySheetFile": "reply-sheet-file",
-            "clientTransmittalId": "client-transmittal"
+            "category": "review-category"
           }
         }
       },
@@ -327,11 +322,7 @@
               "as": "csatt",
               "handler": "record.create",
               "when": "not isEmpty(steps.csup.key)",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
+              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
               "values": {
                 "id": "literal:",
                 "fileName": "step:csup.fileName",
@@ -364,11 +355,7 @@
               "as": "rsatt",
               "handler": "record.create",
               "when": "not isEmpty(steps.rsup.key)",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
+              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
               "values": {
                 "id": "literal:",
                 "fileName": "step:rsup.fileName",
@@ -410,11 +397,7 @@
               "as": "Mainatt",
               "handler": "record.create",
               "when": "(values.kind == 'Main') and (not isEmpty(steps.Mainup.key))",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
+              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
               "values": {
                 "id": "literal:",
                 "fileName": "step:Mainup.fileName",
@@ -444,11 +427,7 @@
               "as": "CommentSheetatt",
               "handler": "record.create",
               "when": "(values.kind == 'CommentSheet') and (not isEmpty(steps.CommentSheetup.key))",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
+              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
               "values": {
                 "id": "literal:",
                 "fileName": "step:CommentSheetup.fileName",
@@ -478,11 +457,7 @@
               "as": "ReplySheetatt",
               "handler": "record.create",
               "when": "(values.kind == 'ReplySheet') and (not isEmpty(steps.ReplySheetup.key))",
-              "parameters": {
-                "recordType": "vdr.file",
-                "map": { "fileName": "file-name", "fileExtension": "file-extension", "filePath": "file-path", "fileSize": "file-size", "mimeType": "mime-type" },
-                "defaults": { "ai-status": "NotApplicable" }
-              },
+              "parameters": { "recordType": "vdr.file", "map": ["fileName", "fileExtension", "filePath", "fileSize", "mimeType"], "defaults": { "ai-status": "NotApplicable" } },
               "values": {
                 "id": "literal:",
                 "fileName": "step:ReplySheetup.fileName",
@@ -528,7 +503,7 @@
             {
               "as": "check",
               "handler": "record.update",
-              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": { "vdrItem": "vdr-item" } },
+              "parameters": { "gate": "edit", "deny": [{ "use": "of-this-item" }], "map": ["vdrItem"] },
               "values": { "id": "field:submissionId", "vdrItem": "field:vdrItemId", "vdrItemId": "field:vdrItemId" }
             },
             {

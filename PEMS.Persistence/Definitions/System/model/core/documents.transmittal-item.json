@@ -55,7 +55,7 @@
             "en": "The transmittals a document was sent in, with the revision it was sent as."
           },
           "permission": "EngineeringDocuments.View",
-          "fields": ["id", "revision-no", { "name": "transmittal", "hidden": true }],
+          "fields": ["id", "revision-no", { "name": "transmittalId", "hidden": true }],
           "where": { "document": "param:id" },
           "sort": ["-id"],
           "lookups": {
@@ -65,8 +65,8 @@
             "sent": "transmittal.sent-date",
             "purpose": "transmittal.purpose-code"
           },
-          "as": { "revision": "revision-no", "transmittalId": "transmittal" },
-          "computed": [{ "name": "purposeText", "expression": "row.purpose", "texts": "documents.item.issue-purpose" }]
+          "computed": [{ "name": "purposeText", "expression": "row.purpose", "texts": "documents.item.issue-purpose" }],
+          "as": { "revision": "revision-no" }
         }
       },
       "transmittal-items": {

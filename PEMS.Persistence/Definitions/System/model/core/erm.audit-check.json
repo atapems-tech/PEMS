@@ -41,7 +41,7 @@
           "search": ["area", "question", "guide", "area-fa"],
           "sort": ["audit"],
           "lookups": { "auditCode": "audit.code" },
-          "as": { "auditId": "audit", "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa", "isActive": "is-active" }
+          "as": ["auditId", "sortOrder", "areaFa", "questionFa", "guideFa", "isActive"]
         }
       },
       "erm-audit-check-grid": {

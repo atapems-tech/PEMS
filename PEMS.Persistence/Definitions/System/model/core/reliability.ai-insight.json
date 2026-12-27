@@ -145,10 +145,10 @@
             { "name": "type", "hidden": true },
             { "name": "suggestion", "hidden": true },
             { "name": "facts", "hidden": true },
-            { "name": "model-name", "hidden": true },
+            { "name": "modelName", "hidden": true },
             { "name": "reviewed-at", "hidden": true },
-            { "name": "review-comment", "hidden": true },
-            { "name": "generated-date", "hidden": true }
+            { "name": "reviewComment", "hidden": true },
+            { "name": "generatedDate", "hidden": true }
           ],
           "where": { "is-active": true },
           "sort": ["-generated-date"],
@@ -168,11 +168,8 @@
             "insightType": "type",
             "suggestionText": "suggestion",
             "sourceDataSummary": "facts",
-            "modelName": "model-name",
             "reviewStatus": "status",
-            "reviewedDate": "reviewed-at",
-            "reviewComment": "review-comment",
-            "generatedDate": "generated-date"
+            "reviewedDate": "reviewed-at"
           }
         },
         "actions": {

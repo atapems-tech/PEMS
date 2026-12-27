@@ -53,7 +53,7 @@
           "permission": "Reliability.View",
           "source": "predictive-model-total",
           "stages": [
-            { "join": { "source": "predictive-result-total", "columns": { "resultCount": "resultCount" }, "default": 0 } },
+            { "join": { "source": "predictive-result-total", "columns": ["resultCount"], "default": 0 } },
             {
               "compute": {
                 "engineStatus": "'READY'",
@@ -113,13 +113,13 @@
           "fields": [
             "algorithm",
             "description",
-            { "name": "target-name", "hidden": true },
-            { "name": "training-data-status", "hidden": true },
-            { "name": "validation-status", "hidden": true }
+            { "name": "targetName", "hidden": true },
+            { "name": "trainingDataStatus", "hidden": true },
+            { "name": "validationStatus", "hidden": true }
           ],
           "where": { "is-active": true },
           "counts": [{ "name": "resultCount", "recordType": "reliability.predictive-result", "parent": "model", "where": { "is-active": true } }],
-          "as": { "predictiveMaintenanceModelId": "id", "targetName": "target-name", "trainingDataStatus": "training-data-status", "validationStatus": "validation-status" }
+          "as": { "predictiveMaintenanceModelId": "id" }
         }
       }
     }

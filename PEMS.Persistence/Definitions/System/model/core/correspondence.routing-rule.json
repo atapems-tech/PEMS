@@ -200,7 +200,7 @@
             "id",
             "name",
             "active",
-            "sort-order",
+            "sortOrder",
             "letter-type",
             "priority",
             "category",
@@ -208,19 +208,22 @@
             "discipline",
             "sender-contains",
             "subject-contains",
-            "apply-tag",
+            "applyTagId",
             "star",
             "refer-to",
             "instruction",
-            "match-count",
+            "matchCount",
             "last-matched"
           ],
           "sort": ["sort-order", "id"],
           "lookups": { "applyTagName": "apply-tag.name", "referToName": "refer-to.{first-name} {last-name}" },
+          "computed": [
+            { "name": "matchLetterTypeText", "expression": "row['letter-type']", "texts": "correspondence.routing-rule.letter-type" },
+            { "name": "matchPriorityText", "expression": "row.priority", "texts": "correspondence.routing-rule.priority" }
+          ],
           "as": {
             "letterRoutingRuleId": "id",
             "isActive": "active",
-            "sortOrder": "sort-order",
             "matchLetterType": "letter-type",
             "matchPriority": "priority",
             "matchCategory": "category",
@@ -228,17 +231,11 @@
             "matchDisciplineId": "discipline",
             "matchSenderContains": "sender-contains",
             "matchSubjectContains": "subject-contains",
-            "applyTagId": "apply-tag",
             "starLetter": "star",
             "referToEmployeeId": "refer-to",
             "referInstruction": "instruction",
-            "matchCount": "match-count",
             "lastMatchedDate": "last-matched"
-          },
-          "computed": [
-            { "name": "matchLetterTypeText", "expression": "row['letter-type']", "texts": "correspondence.routing-rule.letter-type" },
-            { "name": "matchPriorityText", "expression": "row.priority", "texts": "correspondence.routing-rule.priority" }
-          ]
+          }
         },
         "actions": {
           "cartable-rule-delete": { "title": { "en": "Delete a routing rule", "fa": "حذف قانون مسیریابی" }, "success": { "en": "Saved.", "fa": "ذخیره شد." }, "handler": "record.delete" },
@@ -249,7 +246,7 @@
               {
                 "handler": "record.update",
                 "deny": [{ "when": "row.active == false", "message": { "fa": "قانون از قبل غیرفعال است.", "en": "The rule is already off." } }],
-                "map": { "active": "active" },
+                "map": ["active"],
                 "values": { "active": "literal:false" }
               }
             ]
@@ -261,7 +258,7 @@
               {
                 "handler": "record.update",
                 "deny": [{ "when": "row.active == true", "message": { "fa": "قانون از قبل فعال است.", "en": "The rule is already on." } }],
-                "map": { "active": "active" },
+                "map": ["active"],
                 "values": { "active": "literal:true" }
               }
             ]
@@ -305,7 +302,7 @@
               "discipline",
               "sender-contains",
               "subject-contains",
-              "apply-tag",
+              "applyTagId",
               "star",
               "refer-to",
               "instruction"
@@ -319,7 +316,6 @@
               "matchDisciplineId": "discipline",
               "matchSenderContains": "sender-contains",
               "matchSubjectContains": "subject-contains",
-              "applyTagId": "apply-tag",
               "starLetter": "star",
               "referToEmployeeId": "refer-to",
               "referInstruction": "instruction"

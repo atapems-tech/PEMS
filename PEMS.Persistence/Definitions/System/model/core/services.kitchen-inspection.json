@@ -60,11 +60,7 @@
               {
                 "as": "head",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "inspection-date": "inspection-date", "meal": "meal", "note": "note" },
-                  "required": ["inspection-date", "meal"],
-                  "defaults": { "inspector": "$user" }
-                }
+                "parameters": { "map": ["inspection-date", "meal", "note"], "required": ["inspection-date", "meal"], "defaults": { "inspector": "$user" } }
               },
               {
                 "handler": "record.createFrom",

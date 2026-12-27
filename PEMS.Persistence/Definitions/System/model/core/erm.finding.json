@@ -31,7 +31,7 @@
           "search": ["text", "capa-ref", "text-fa"],
           "sort": ["audit"],
           "lookups": { "auditCode": "audit.code" },
-          "as": { "auditId": "audit", "findingClass": "finding-class", "textFa": "text-fa", "dueOn": "due-on", "capaRef": "capa-ref", "isActive": "is-active" }
+          "as": ["auditId", "findingClass", "textFa", "dueOn", "capaRef", "isActive"]
         }
       },
       "erm-finding-grid": {

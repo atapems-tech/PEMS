@@ -28,10 +28,9 @@
       "letter-tags": {
         "title": { "fa": "برچسب‌های نامه", "en": "Letter tags" },
         "permission": "Correspondence.View",
-        "fields": ["id", "letter", "tag"],
+        "fields": ["id", "letter", "tagId"],
         "where": { "letter": "param:id", "tag.is-active": true, "$or": [{ "tag.owner": null }, { "tag.owner": "$userId" }] },
-        "lookups": { "name": "tag.name" },
-        "as": { "tagId": "tag" }
+        "lookups": { "name": "tag.name" }
       },
       "report-correspondence-top-tags-counts": {
         "title": { "en": "Top Tags", "fa": "برچسب‌های پرکاربرد" },

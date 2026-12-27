@@ -144,15 +144,15 @@
           "key": "letter-templates",
           "title": { "fa": "قالب‌های نامه", "en": "Letter templates" },
           "permission": "Correspondence.Approve",
-          "fields": ["id", "name", "letter-type", "subject", "priority", "confidentiality", "is-active"],
+          "fields": ["id", "name", "letterType", "subject", "priority", "confidentiality", "isActive"],
           "search": ["name", "subject"],
           "sort": ["name"],
-          "as": { "letterTemplateId": "id", "letterType": "letter-type", "confidentialityLevel": "confidentiality", "isActive": "is-active" },
           "computed": [
             { "name": "letterTypeText", "expression": "row['letter-type']", "texts": "correspondence.letter-template.letter-type" },
             { "name": "priorityText", "expression": "row.priority", "texts": "correspondence.letter-template.priority" },
             { "name": "confidentialityLevelText", "expression": "row.confidentiality", "texts": "correspondence.letter-template.confidentiality" }
-          ]
+          ],
+          "as": { "letterTemplateId": "id", "confidentialityLevel": "confidentiality" }
         },
         "actions": {
           "letter-template-activate": {
@@ -188,7 +188,7 @@
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
             "handler": "record.create",
-            "map": { "name": "name", "letterType": "letter-type", "subject": "subject", "body": "body", "priority": "priority", "confidentialityLevel": "confidentiality" }
+            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
           }
         },
         "edit": {
@@ -199,7 +199,7 @@
             "success": { "en": "Template saved.", "fa": "قالب ذخیره شد." },
             "redirect": "/p/letter-templates",
             "handler": "record.update",
-            "map": { "name": "name", "letterType": "letter-type", "subject": "subject", "body": "body", "priority": "priority", "confidentialityLevel": "confidentiality" }
+            "map": ["name", "letterType", "subject", "body", "priority", { "confidentialityLevel": "confidentiality" }]
           }
         },
         "fields": [

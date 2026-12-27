@@ -77,7 +77,7 @@
       "letter-steps": {
         "title": { "fa": "مرحله‌های تأیید نامه", "en": "Letter approval steps" },
         "permission": "Correspondence.View",
-        "fields": ["id", "letter", "step-order", "status", "decided-date", "comment", "approver"],
+        "fields": ["id", "letterId", "step-order", "status", "decided-date", "comment", "approver"],
         "where": { "letter": "param:id" },
         "sort": ["step-order"],
         "lookups": { "approver": "approver.{full-name}", "letterStatus": "letter.status" },
@@ -89,7 +89,6 @@
           },
           { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter-approval-step.status" }
         ],
-        "as": { "letterId": "letter", "order": "step-order", "decided": "decided-date" },
         "counts": [
           {
             "name": "firstPending",
@@ -100,7 +99,8 @@
             "field": "step-order",
             "where": { "status": "Pending" }
           }
-        ]
+        ],
+        "as": { "order": "step-order", "decided": "decided-date" }
       }
     },
     "components": {

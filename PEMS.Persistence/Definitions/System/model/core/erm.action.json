@@ -56,20 +56,10 @@
         "new": { "fa": "جدید: اقدام‌های تیمار", "en": "New: Treatment actions" },
         "rows": {
           "title": { "fa": "فهرست اقدام‌های تیمار", "en": "Treatment actions list" },
-          "fields": ["code", "entry", "description", "description-fa", "unit", "doer", "follow-up-owner", "start-on", "due-on", "progress", "action-state", "is-active"],
+          "fields": ["code", "entryId", "description", "descriptionFa", "unitId", "doer", "followUpOwner", "startOn", "dueOn", "progress", "actionState", "isActive"],
           "search": ["code", "description", "description-fa"],
           "sort": ["code"],
-          "lookups": { "entryCode": "entry.code", "unitName": "unit.title" },
-          "as": {
-            "entryId": "entry",
-            "descriptionFa": "description-fa",
-            "unitId": "unit",
-            "followUpOwner": "follow-up-owner",
-            "startOn": "start-on",
-            "dueOn": "due-on",
-            "actionState": "action-state",
-            "isActive": "is-active"
-          }
+          "lookups": { "entryCode": "entry.code", "unitName": "unit.title" }
         }
       },
       "erm-action-grid": {
@@ -144,7 +134,7 @@
         "groupBy": "action-state",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgProgress", "fn": "avg", "field": "progress" }],
         "where": { "action-state": "IN_PROGRESS", "is-active": true },
-        "as": { "actionState": "action-state" }
+        "as": ["actionState"]
       }
     }
   }

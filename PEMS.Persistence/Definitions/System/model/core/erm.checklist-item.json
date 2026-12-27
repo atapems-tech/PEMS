@@ -31,7 +31,7 @@
           "title": { "fa": "فهرست الگوی چک‌لیست ممیزی", "en": "Audit checklist template list" },
           "search": ["area", "question", "guide", "area-fa"],
           "sort": ["sort-order"],
-          "as": { "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa", "isActive": "is-active" }
+          "as": ["sortOrder", "areaFa", "questionFa", "guideFa", "isActive"]
         }
       }
     },

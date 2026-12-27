@@ -75,18 +75,10 @@
         "rows": {
           "key": "km-session-grid",
           "title": { "fa": "ردیف‌های جلسه‌های تسهیم دانش", "en": "Knowledge-sharing session rows" },
-          "fields": ["code", "meeting", "topic", "presenter", "category", "unit", "attendee-count", "feedback-score", "follow-up-owner", "is-active"],
+          "fields": ["code", "meetingId", "topic", "presenter", "categoryId", "unit", "attendeeCount", "feedbackScore", "followUpOwner", "isActive"],
           "search": ["code", "topic", "unit"],
           "sort": ["-code"],
-          "lookups": { "meetingTitle": "meeting.title", "categoryLabel": "category.title" },
-          "as": {
-            "meetingId": "meeting",
-            "categoryId": "category",
-            "attendeeCount": "attendee-count",
-            "feedbackScore": "feedback-score",
-            "followUpOwner": "follow-up-owner",
-            "isActive": "is-active"
-          }
+          "lookups": { "meetingTitle": "meeting.title", "categoryLabel": "category.title" }
         }
       }
     },

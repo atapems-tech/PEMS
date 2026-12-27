@@ -278,19 +278,7 @@
         "maxRows": 50000,
         "stages": [
           { "compute": { "kind": "'document'" } },
-          {
-            "union": {
-              "source": "ai-insights-planned-vendor-documents",
-              "columns": {
-                "id": "id",
-                "status": "status",
-                "planned-date": "planned-date",
-                "actual-date": "actual-date",
-                "disciplineName": "disciplineName",
-                "vendorName": "vendorName"
-              }
-            }
-          },
+          { "union": { "source": "ai-insights-planned-vendor-documents", "columns": ["id", "status", "planned-date", "actual-date", "disciplineName", "vendorName"] } },
           {
             "compute": {
               "kind": "coalesce(row.kind, 'vendor')",

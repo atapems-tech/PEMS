@@ -35,14 +35,7 @@
           "title": { "fa": "فهرست ارکان حاکمیتی", "en": "Governance bodies list" },
           "search": ["code", "title", "chair-role", "title-fa"],
           "sort": ["code"],
-          "as": {
-            "titleFa": "title-fa",
-            "chairRole": "chair-role",
-            "chairRoleFa": "chair-role-fa",
-            "meetingsPerYear": "meetings-per-year",
-            "documentRef": "document-ref",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "chairRole", "chairRoleFa", "meetingsPerYear", "documentRef", "isActive"]
         }
       }
     },

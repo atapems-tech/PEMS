@@ -28,10 +28,9 @@
         "rows": {
           "key": "km-criterion-grid",
           "title": { "fa": "ردیف‌های معیارهای امتیازدهی پیشنهاد", "en": "Suggestion scoring criteria rows" },
-          "fields": ["code", "title", "max-score", "is-active"],
+          "fields": ["code", "title", "maxScore", "isActive"],
           "search": ["code", "title"],
-          "sort": ["-code"],
-          "as": { "maxScore": "max-score", "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },

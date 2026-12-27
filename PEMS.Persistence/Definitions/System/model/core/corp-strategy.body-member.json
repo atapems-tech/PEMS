@@ -32,7 +32,7 @@
           "search": ["body"],
           "sort": ["body"],
           "lookups": { "bodyName": "body.title" },
-          "as": { "postFa": "post-fa", "bodyRole": "body-role", "bodyRoleFa": "body-role-fa", "basisFa": "basis-fa", "isActive": "is-active" }
+          "as": ["postFa", "bodyRole", "bodyRoleFa", "basisFa", "isActive"]
         }
       }
     },

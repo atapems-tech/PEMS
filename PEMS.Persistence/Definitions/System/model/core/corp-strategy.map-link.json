@@ -29,7 +29,7 @@
           "search": ["from-objective"],
           "sort": ["from-objective"],
           "lookups": { "fromObjectiveName": "from-objective.title", "toObjectiveName": "to-objective.title" },
-          "as": { "fromObjectiveId": "from-objective", "toObjectiveId": "to-objective", "logicFa": "logic-fa", "isActive": "is-active" }
+          "as": ["fromObjectiveId", "toObjectiveId", "logicFa", "isActive"]
         }
       },
       "corp-strategy-map-link-grid": {

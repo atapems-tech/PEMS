@@ -64,11 +64,7 @@
               {
                 "as": "row",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "period": "period", "staff-name": "staff-name", "position": "position", "note": "note" },
-                  "required": ["period", "staff-name", "position"],
-                  "defaults": { "evaluator": "$user" }
-                }
+                "parameters": { "map": ["period", "staff-name", "position", "note"], "required": ["period", "staff-name", "position"], "defaults": { "evaluator": "$user" } }
               },
               {
                 "handler": "record.createFrom",

@@ -78,12 +78,12 @@
         },
         "rows": {
           "title": { "en": "AI routing rules rows", "fa": "ردیف‌های قواعد مسیریابی هوش مصنوعی" },
-          "fields": ["id", "category", "target-module", "auto-route", "description"],
+          "fields": ["id", "category", "targetModule", "auto-route", "description"],
           "where": { "is-active": true },
           "search": ["category", "target-module", "description"],
           "sort": ["category"],
-          "as": { "routingRuleId": "id", "documentCategory": "category", "targetModule": "target-module", "allowAutoRouting": "auto-route" },
-          "computed": [{ "name": "targetModuleText", "expression": "row['target-module']", "texts": "ai.routing-rule.target-module" }]
+          "computed": [{ "name": "targetModuleText", "expression": "row['target-module']", "texts": "ai.routing-rule.target-module" }],
+          "as": { "routingRuleId": "id", "documentCategory": "category", "allowAutoRouting": "auto-route" }
         }
       }
     },
@@ -96,7 +96,7 @@
           "success": { "en": "Routing rule saved.", "fa": "قاعده‌ی مسیریابی ذخیره شد." },
           "redirect": "/p/routing-rules",
           "handler": "record.save",
-          "map": { "documentCategory": "category", "targetModule": "target-module", "allowAutoRouting": "auto-route", "description": "description" },
+          "map": ["targetModule", "description", { "documentCategory": "category", "allowAutoRouting": "auto-route" }],
           "update": { "map": { "targetModule": "target-module", "allowAutoRouting": "auto-route", "description": "description" } },
           "create": false
         },

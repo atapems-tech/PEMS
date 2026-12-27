@@ -44,7 +44,7 @@
           "search": [],
           "sort": ["entry"],
           "lookups": { "entryCode": "entry.code" },
-          "as": { "entryId": "entry", "assessedOn": "assessed-on", "isActive": "is-active" }
+          "as": ["entryId", "assessedOn", "isActive"]
         }
       },
       "erm-assessment-grid": {

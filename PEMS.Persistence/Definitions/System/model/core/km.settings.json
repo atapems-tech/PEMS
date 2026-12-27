@@ -68,19 +68,19 @@
           "title": { "fa": "ردیف‌های تنظیمات مدیریت دانش", "en": "Knowledge management settings rows" },
           "search": ["title", "title-fa"],
           "sort": ["title"],
-          "as": {
-            "titleFa": "title-fa",
-            "savingTier1": "saving-tier1",
-            "savingPoints1": "saving-points1",
-            "savingTier2": "saving-tier2",
-            "savingPoints2": "saving-points2",
-            "savingTier3": "saving-tier3",
-            "savingPoints3": "saving-points3",
-            "savingTier4": "saving-tier4",
-            "savingPoints4": "saving-points4",
-            "horizonYears": "horizon-years",
-            "isActive": "is-active"
-          }
+          "as": [
+            "titleFa",
+            "savingTier1",
+            "savingPoints1",
+            "savingTier2",
+            "savingPoints2",
+            "savingTier3",
+            "savingPoints3",
+            "savingTier4",
+            "savingPoints4",
+            "horizonYears",
+            "isActive"
+          ]
         }
       }
     },

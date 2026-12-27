@@ -33,10 +33,10 @@
         "args": { "idField": "functionalRequirementId", "id": "fr" },
         "rows": {
           "fields": ["code", "title"],
-          "as": { "functionalRequirementId": "id" },
           "sort": ["code"],
           "where": { "is-active": true, "equipment-class": "param:id" },
-          "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }]
+          "computed": [{ "name": "label", "expression": "row.code + \" - \" + row.title" }],
+          "as": { "functionalRequirementId": "id" }
         }
       }
     },
@@ -50,7 +50,7 @@
           "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
           "handler": "record.create",
           "gate": "create",
-          "map": { "code": "code", "title": "title", "equipmentClassId": "equipment-class", "description": "description", "requiredFunction": "required-function" },
+          "map": ["code", "title", "equipmentClassId", "description", "requiredFunction"],
           "required": ["equipment-class", "code", "title"],
           "unique": [
             {

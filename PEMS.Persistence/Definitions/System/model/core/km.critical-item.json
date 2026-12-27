@@ -126,18 +126,10 @@
         "rows": {
           "key": "km-critical-item-grid",
           "title": { "fa": "ردیف‌های دانش حیاتی", "en": "Critical knowledge item rows" },
-          "fields": ["code", "unit", "category", "title", "knowledge-type", "importance", "loss-probability", "loss-risk", "priority", "map-status", "is-active"],
+          "fields": ["code", "unit", "categoryId", "title", "knowledgeType", "importance", "lossProbability", "lossRisk", "priority", "mapStatus", "isActive"],
           "search": ["code", "unit", "title"],
           "sort": ["-code"],
-          "lookups": { "categoryLabel": "category.title" },
-          "as": {
-            "categoryId": "category",
-            "knowledgeType": "knowledge-type",
-            "lossProbability": "loss-probability",
-            "lossRisk": "loss-risk",
-            "mapStatus": "map-status",
-            "isActive": "is-active"
-          }
+          "lookups": { "categoryLabel": "category.title" }
         }
       },
       "km-critical-by-unit": {
@@ -193,7 +185,7 @@
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }

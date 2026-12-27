@@ -28,10 +28,9 @@
         "rows": {
           "key": "km-question-grid",
           "title": { "fa": "ردیف‌های پرسش‌های مصاحبه", "en": "Interview questions rows" },
-          "fields": ["code", "title", "display-order", "is-active"],
+          "fields": ["code", "title", "displayOrder", "isActive"],
           "search": ["code", "title"],
-          "sort": ["-code"],
-          "as": { "displayOrder": "display-order", "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },

@@ -28,7 +28,7 @@
         "search": [],
         "sort": ["lesson"],
         "lookups": { "lessonLabel": "lesson.subject" },
-        "as": { "lessonId": "lesson", "isActive": "is-active" }
+        "as": ["lessonId", "isActive"]
       }
     },
     "components": {

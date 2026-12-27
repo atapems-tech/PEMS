@@ -122,19 +122,19 @@
           "search": ["indicator-code"],
           "sort": ["indicator-code"],
           "lookups": { "indicatorName": "indicator.name", "objectiveName": "objective.title", "microObjectiveName": "micro-objective.code", "unitName": "unit.name" },
-          "as": {
-            "indicatorCode": "indicator-code",
-            "indicatorId": "indicator",
-            "objectiveId": "objective",
-            "microObjectiveId": "micro-objective",
-            "periodYear": "period-year",
-            "unitId": "unit",
-            "weightedScore": "weighted-score",
-            "resultFa": "result-fa",
-            "needsAction": "needs-action",
-            "recordedBy": "recorded-by",
-            "isActive": "is-active"
-          }
+          "as": [
+            "indicatorCode",
+            "indicatorId",
+            "objectiveId",
+            "microObjectiveId",
+            "periodYear",
+            "unitId",
+            "weightedScore",
+            "resultFa",
+            "needsAction",
+            "recordedBy",
+            "isActive"
+          ]
         }
       },
       "corp-strategy-scorecard-by-objective": {
@@ -170,20 +170,11 @@
         "rows": {
           "title": { "fa": "پیشنهادهای اقدام اصلاحی", "en": "Corrective action proposals" },
           "description": { "fa": "مقادیر شاخص زیر آستانه‌ی نزدیک به هدف", "en": "Indicator values under the near-target threshold" },
-          "fields": ["indicator-code", "objective", "unit", "period-year", "quarter", "achievement", "result", "result-fa", "needs-action", "is-active"],
+          "fields": ["indicatorCode", "objectiveId", "unitId", "periodYear", "quarter", "achievement", "result", "resultFa", "needsAction", "isActive"],
           "search": ["indicator-code"],
           "sort": ["period-year", "quarter"],
           "where": { "is-active": true, "needs-action": true },
-          "lookups": { "objectiveName": "objective.title", "unitName": "unit.name" },
-          "as": {
-            "indicatorCode": "indicator-code",
-            "objectiveId": "objective",
-            "unitId": "unit",
-            "periodYear": "period-year",
-            "resultFa": "result-fa",
-            "needsAction": "needs-action",
-            "isActive": "is-active"
-          }
+          "lookups": { "objectiveName": "objective.title", "unitName": "unit.name" }
         }
       },
       "corp-strategy-scorecard-by-unit": {
@@ -358,7 +349,7 @@
             "where": { "is-active": true },
             "filterable": ["period-year", "quarter"],
             "groupBy": ["period-year", "quarter"],
-            "as": { "periodYear": "period-year" }
+            "as": ["periodYear"]
           }
         }
       },
@@ -383,7 +374,7 @@
         "measures": [{ "name": "achievement", "fn": "avg", "field": "achievement" }],
         "where": { "is-active": true },
         "groupBy": ["indicator-code"],
-        "as": { "indicatorCode": "indicator-code" }
+        "as": ["indicatorCode"]
       }
     }
   }

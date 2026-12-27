@@ -58,7 +58,7 @@
           "search": ["action"],
           "sort": ["action"],
           "lookups": { "actionName": "action.title", "componentTypeName": "component-type.title" },
-          "as": { "actionId": "action", "componentType": "component-type", "descriptionFa": "description-fa", "detailFa": "detail-fa", "isActive": "is-active" }
+          "as": ["actionId", "componentType", "descriptionFa", "detailFa", "isActive"]
         }
       },
       "corp-strategy-action-component-grid": {

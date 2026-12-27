@@ -32,7 +32,7 @@
         "search": [],
         "sort": ["key-employee"],
         "lookups": { "keyEmployeeLabel": "key-employee.code", "criticalItemLabel": "critical-item.title" },
-        "as": { "keyEmployeeId": "key-employee", "criticalItemId": "critical-item", "isActive": "is-active" }
+        "as": ["keyEmployeeId", "criticalItemId", "isActive"]
       }
     },
     "components": {

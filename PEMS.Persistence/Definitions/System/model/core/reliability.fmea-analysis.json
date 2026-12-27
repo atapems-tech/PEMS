@@ -129,10 +129,9 @@
       "rcm-fmea-analysis-rows": {
         "title": { "en": "FMEA analyses of a class, as stored", "fa": "تحلیل‌های FMEA یک کلاس، چنان‌که ذخیره شده" },
         "permission": "RCMFMEA.View",
-        "fields": ["title", "revision", "state", "prepared-by", "approved-by", "approved-at"],
+        "fields": ["title", "revision", "state", "preparedBy", "approvedBy", "approvedAt"],
         "where": { "equipment-class": "param:id", "is-active": true },
-        "sort": ["-revision"],
-        "as": { "preparedBy": "prepared-by", "approvedBy": "approved-by", "approvedAt": "approved-at" }
+        "sort": ["-revision"]
       },
       "rcm-fmea-analyses": {
         "title": { "fa": "تحلیل‌های FMEA یک کلاس تجهیز", "en": "FMEA analyses of an equipment class" },

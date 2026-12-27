@@ -13,7 +13,7 @@
     "shared": {
       "point-with-last-reading": {
         "permission": "Reliability.View",
-        "fields": ["variable-type", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }, { "name": "evaluation-profile", "hidden": true }],
+        "fields": ["variableType", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipmentId", "hidden": true }, { "name": "evaluationProfileId", "hidden": true }],
         "lookups": { "equipmentTagNumber": "equipment.tag-number", "evaluationProfileCode": "evaluation-profile.code" },
         "counts": [
           { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point", "on": "id" },
@@ -43,13 +43,7 @@
             "permission": "Reliability.View"
           }
         ],
-        "as": {
-          "equipmentId": "equipment",
-          "evaluationProfileId": "evaluation-profile",
-          "variableType": "variable-type",
-          "alarmThresholdLow": "alarm-low",
-          "alarmThresholdHigh": "alarm-high"
-        }
+        "as": { "alarmThresholdLow": "alarm-low", "alarmThresholdHigh": "alarm-high" }
       },
       "readings-in-the-trend": [
         {
@@ -160,7 +154,7 @@
           "permission": "Reliability.View",
           "source": "condition-point-total",
           "stages": [
-            { "join": { "source": "condition-reading-total", "columns": { "readingCount": "readingCount" }, "default": 0 } },
+            { "join": { "source": "condition-reading-total", "columns": ["readingCount"], "default": 0 } },
             { "compute": { "foundationStatus": "'READY'", "liveTelemetryStatus": "if(row.readingCount > 0, 'PARTIAL', 'NOT_READY')" } }
           ]
         },
@@ -388,17 +382,19 @@
               "parameters": {
                 "recordType": "reliability.condition-reading",
                 "gate": "record",
-                "map": {
-                  "point": "point",
-                  "date": "reading-date",
-                  "source": "source",
-                  "alarm": "is-alarm",
-                  "by": "recorded-by",
-                  "instrument": "instrument",
-                  "profile": "evaluation-profile",
-                  "version": "evaluation-profile-version",
-                  "status": "evaluation-status"
-                }
+                "map": [
+                  "point",
+                  "source",
+                  "instrument",
+                  {
+                    "date": "reading-date",
+                    "alarm": "is-alarm",
+                    "by": "recorded-by",
+                    "profile": "evaluation-profile",
+                    "version": "evaluation-profile-version",
+                    "status": "evaluation-status"
+                  }
+                ]
               },
               "values": {
                 "id": "literal:",
@@ -629,14 +625,12 @@
                 "recordType": "reliability.finding",
                 "gate": "create",
                 "required": ["condition-reading", "description"],
-                "map": {
-                  "conditionReadingId": "condition-reading",
-                  "failureModeId": "failure-mode",
-                  "failureCauseId": "failure-cause",
-                  "equipment": "equipment",
-                  "observedAt": "observed-at",
-                  "condition": "condition"
-                }
+                "map": [
+                  "equipment",
+                  "observedAt",
+                  "condition",
+                  { "conditionReadingId": "condition-reading", "failureModeId": "failure-mode", "failureCauseId": "failure-cause" }
+                ]
               },
               "values": {
                 "conditionReadingId": "field:conditionReadingId",
@@ -737,12 +731,8 @@
                   }
                 }
               },
-              {
-                "join": { "source": "cbm-finding-totals", "columns": { "openFindingCount": "openFindingCount", "linkedFindingCount": "linkedFindingCount" }, "default": 0 }
-              },
-              {
-                "join": { "source": "cbm-plan-totals", "columns": { "overdueCbmPlanCount": "overdueCbmPlanCount", "dueSoonCbmPlanCount": "dueSoonCbmPlanCount" }, "default": 0 }
-              }
+              { "join": { "source": "cbm-finding-totals", "columns": ["openFindingCount", "linkedFindingCount"], "default": 0 } },
+              { "join": { "source": "cbm-plan-totals", "columns": ["overdueCbmPlanCount", "dueSoonCbmPlanCount"], "default": 0 } }
             ]
           },
           "rel-cbm-attention": {
@@ -772,7 +762,7 @@
               { "where": "row.nextDueDate < now()" },
               { "sort": ["nextDueDate"] },
               { "limit": 50 },
-              { "join": { "source": "condition-point-rows", "match": { "pointId": "id" }, "columns": { "variableType": "variableType", "tag": "tag" } } },
+              { "join": { "source": "condition-point-rows", "match": { "pointId": "id" }, "columns": ["variableType", "tag"] } },
               { "where": "not isEmpty(row.tag)" },
               { "compute": { "now": "now()", "late": { "calc": "days", "from": "nextDueDate", "to": "now" }, "daysOverdue": "round(row.late - 0.5)" } },
               { "texts": { "variableTypeText": { "of": "variableType", "texts": "reliability.condition-point.variable-type" } } }
@@ -813,10 +803,7 @@
             "permission": "Reliability.View",
             "source": "cbm-due-plans",
             "maxRows": 50000,
-            "stages": [
-              { "join": { "source": "cbm-strategy-points", "match": { "strategyId": "id" }, "columns": { "pointId": "pointId" } } },
-              { "where": "not isEmpty(row.pointId)" }
-            ]
+            "stages": [{ "join": { "source": "cbm-strategy-points", "match": { "strategyId": "id" }, "columns": ["pointId"] } }, { "where": "not isEmpty(row.pointId)" }]
           },
           "cbm-strategy-points": {
             "title": { "en": "Active strategies that follow a monitoring point", "fa": "استراتژی‌های فعالی که یک نقطه‌ی پایش را دنبال می‌کنند" },
@@ -825,8 +812,8 @@
               "recordType": "maintenance.strategy",
               "where": { "is-active": true, "condition-point": { "null": false } },
               "fields": ["strategy-type", { "name": "condition-point", "hidden": true }],
-              "as": { "pointId": "condition-point" },
-              "permission": "Reliability.View"
+              "permission": "Reliability.View",
+              "as": { "pointId": "condition-point" }
             }
           },
           "cbm-due-plans": {
@@ -835,11 +822,11 @@
             "parameters": {
               "recordType": "work.pm-plan",
               "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
-              "fields": ["next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
+              "fields": ["nextDueDate", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
               "sort": ["next-due-date"],
               "lookups": { "equipmentTagNumber": "equipment.tag-number" },
-              "as": { "nextDueDate": "next-due-date", "strategyId": "strategy" },
-              "permission": "Reliability.View"
+              "permission": "Reliability.View",
+              "as": { "strategyId": "strategy" }
             }
           }
         }
@@ -935,7 +922,7 @@
                 "join": {
                   "source": "condition-trend-total",
                   "args": { "pointId": "param:pointId", "range": "param:range?", "from": "param:from?", "to": "param:to?" },
-                  "columns": { "totalInRange": "totalInRange" },
+                  "columns": ["totalInRange"],
                   "default": 0
                 }
               },
@@ -965,9 +952,9 @@
             "title": { "en": "Readings of a monitoring point", "fa": "قرائت‌های یک نقطه‌ی پایش" },
             "permission": "Reliability.View",
             "recordType": "reliability.condition-reading",
-            "fields": ["reading-date", "value", "evaluation-status", "is-alarm", { "name": "point", "hidden": true }],
+            "fields": ["readingDate", "value", "evaluationStatus", "isAlarm", { "name": "point", "hidden": true }],
             "sort": ["reading-date"],
-            "as": { "pointId": "point", "readingDate": "reading-date", "evaluationStatus": "evaluation-status", "isAlarm": "is-alarm" }
+            "as": { "pointId": "point" }
           },
           "condition-trend-range": {
             "title": { "en": "The dates a trend covers", "fa": "بازه‌ی یک روند" },

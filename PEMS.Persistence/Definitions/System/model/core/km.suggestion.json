@@ -191,11 +191,11 @@
         "args": { "newUrl": "/f/km-suggestion", "newLabel": { "fa": "پیشنهاد جدید", "en": "New suggestion" } },
         "rows": {
           "description": { "fa": "پیشنهادهایی که کاربر واردشده ثبت کرده است.", "en": "Suggestions the signed-in user submitted." },
-          "fields": ["code", "kind", "kind-fa", "title", "title-fa", "status", "created-at"],
+          "fields": ["code", "kind", "kindFa", "title", "titleFa", "status", "created-at"],
           "search": ["code", "title"],
           "sort": ["-code"],
           "where": { "created-by": "$user" },
-          "as": { "kindFa": "kind-fa", "titleFa": "title-fa", "createdAtUtc": "created-at" }
+          "as": { "createdAtUtc": "created-at" }
         }
       },
       "km-suggestions": {
@@ -247,56 +247,36 @@
             "kind",
             "channel",
             "anonymous",
-            "external-name",
+            "externalName",
             "unit",
             "title",
             "quantitative",
-            "cost-before",
-            "cost-after",
-            "yearly-quantity",
-            "other-saving",
-            "running-cost",
+            "costBefore",
+            "costAfter",
+            "yearlyQuantity",
+            "otherSaving",
+            "runningCost",
             "investment",
             "confidence",
-            "gross-saving",
-            "net-saving",
-            "adjusted-saving",
-            "payback-months",
-            "horizon-saving",
-            "saving-score",
+            "grossSaving",
+            "netSaving",
+            "adjustedSaving",
+            "paybackMonths",
+            "horizonSaving",
+            "savingScore",
             "decision",
-            "rejection-reason",
+            "rejectionReasonId",
             "implementer",
-            "follow-up-member",
-            "due-date",
-            "real-saving",
-            "sent-to-hr-on",
+            "followUpMember",
+            "dueDate",
+            "realSaving",
+            "sentToHrOn",
             "status",
-            "is-active"
+            "isActive"
           ],
           "search": ["code", "unit", "title"],
           "sort": ["-code"],
-          "lookups": { "rejectionReasonLabel": "rejection-reason.title" },
-          "as": {
-            "externalName": "external-name",
-            "costBefore": "cost-before",
-            "costAfter": "cost-after",
-            "yearlyQuantity": "yearly-quantity",
-            "otherSaving": "other-saving",
-            "runningCost": "running-cost",
-            "grossSaving": "gross-saving",
-            "netSaving": "net-saving",
-            "adjustedSaving": "adjusted-saving",
-            "paybackMonths": "payback-months",
-            "horizonSaving": "horizon-saving",
-            "savingScore": "saving-score",
-            "rejectionReasonId": "rejection-reason",
-            "followUpMember": "follow-up-member",
-            "dueDate": "due-date",
-            "realSaving": "real-saving",
-            "sentToHrOn": "sent-to-hr-on",
-            "isActive": "is-active"
-          }
+          "lookups": { "rejectionReasonLabel": "rejection-reason.title" }
         }
       },
       "km-suggestions-by-status": {
@@ -446,7 +426,7 @@
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "saving", "fn": "sum", "field": "adjusted-saving" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }

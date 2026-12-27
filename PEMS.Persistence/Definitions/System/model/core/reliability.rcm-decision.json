@@ -369,7 +369,7 @@
               "parameters": {
                 "recordType": "maintenance.strategy-history",
                 "gate": "fromDecision",
-                "map": { "strategy": "strategy", "action": "action", "status": "to-status", "comment": "comment", "actor": "actor-name" }
+                "map": ["strategy", "action", "comment", { "status": "to-status", "actor": "actor-name" }]
               },
               "values": {
                 "id": "literal:",
@@ -400,7 +400,7 @@
               "as": "ng",
               "handler": "record.create",
               "when": "steps.g.found != 'true'",
-              "parameters": { "recordType": "maintenance.strategy-assignment", "gate": "fromDecision", "map": { "strategy": "strategy", "equipment": "equipment" } },
+              "parameters": { "recordType": "maintenance.strategy-assignment", "gate": "fromDecision", "map": ["strategy", "equipment"] },
               "values": { "id": "literal:", "strategy": "step:sid.id", "equipment": "field:equipmentId" }
             },
             {
@@ -456,7 +456,7 @@
               "parameters": {
                 "recordType": "work.pm-plan",
                 "gate": "fromDecision",
-                "map": { "use": "plan-fields", "title": "title", "equipment": "equipment", "strategy": "strategy", "assignment": "strategy-assignment" }
+                "map": ["title", "equipment", "strategy", { "use": "plan-fields", "assignment": "strategy-assignment" }]
               },
               "values": {
                 "use": "plan-of-the-template",
@@ -488,8 +488,8 @@
         "title": { "en": "RCM decisions of a class, as stored", "fa": "تصمیم‌های RCM یک کلاس، چنان‌که ذخیره شده" },
         "permission": "RCMFMEA.View",
         "fields": [
-          "decision-type",
-          "consequence-category",
+          "decisionType",
+          "consequenceCategory",
           "state",
           { "name": "analysis", "hidden": true },
           { "name": "item", "hidden": true },
@@ -503,7 +503,7 @@
           { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" },
           { "name": "pmTemplateName", "field": "pm-template", "label": "name" }
         ],
-        "as": { "rcmDecisionId": "id", "decisionType": "decision-type", "consequenceCategory": "consequence-category", "fmeaItemId": "item" }
+        "as": { "rcmDecisionId": "id", "fmeaItemId": "item" }
       },
       "rcm-item-modes": {
         "title": { "en": "Failure mode of each FMEA item of a class", "fa": "حالت خرابی هر ردیف FMEA یک کلاس" },
@@ -520,15 +520,7 @@
         "source": "rcm-decision-rows",
         "args": { "id": "param:id" },
         "stages": [
-          {
-            "join": {
-              "source": "rcm-item-modes",
-              "args": { "id": "param:id" },
-              "match": { "fmeaItemId": "id" },
-              "columns": { "failureModeName": "failureModeName" },
-              "default": ""
-            }
-          },
+          { "join": { "source": "rcm-item-modes", "args": { "id": "param:id" }, "match": { "fmeaItemId": "id" }, "columns": ["failureModeName"], "default": "" } },
           {
             "compute": { "status": "upper(row.state)", "rcmStatus": "if(row.rcmState == 'draft', 'DRAFT', if(row.rcmState == 'under-review', 'UNDER_REVIEW', upper(row.rcmState)))" }
           },

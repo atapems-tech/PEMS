@@ -100,18 +100,7 @@
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": { "microObjectiveName": "micro-objective.code" },
-          "as": {
-            "microObjectiveId": "micro-objective",
-            "titleFa": "title-fa",
-            "aimFa": "aim-fa",
-            "startDate": "start-date",
-            "endDate": "end-date",
-            "actionOwner": "action-owner",
-            "coWorker": "co-worker",
-            "stepWeight": "step-weight",
-            "costTotal": "cost-total",
-            "isActive": "is-active"
-          }
+          "as": ["microObjectiveId", "titleFa", "aimFa", "startDate", "endDate", "actionOwner", "coWorker", "stepWeight", "costTotal", "isActive"]
         }
       },
       "corp-strategy-action-grid": {

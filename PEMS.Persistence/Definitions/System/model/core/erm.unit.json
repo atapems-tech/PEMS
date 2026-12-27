@@ -39,7 +39,7 @@
           "search": ["code", "title", "category", "title-fa"],
           "sort": ["code"],
           "lookups": { "departmentName": "department.name" },
-          "as": { "titleFa": "title-fa", "categoryFa": "category-fa", "specialistOwner": "specialist-owner", "departmentId": "department", "isActive": "is-active" }
+          "as": ["titleFa", "categoryFa", "specialistOwner", "departmentId", "isActive"]
         }
       }
     },

@@ -15,36 +15,23 @@
         "permission": "CriticalityAssessment.View",
         "fields": [
           "state",
-          "framework-version",
-          "prepared-by",
-          "approved-by",
-          "reviewed-by",
-          "approved-at",
-          "assessment-date",
-          "reason-for-change",
+          "frameworkVersion",
+          "preparedBy",
+          "approvedBy",
+          "reviewedBy",
+          "approvedAt",
+          "assessmentDate",
+          "reasonForChange",
           "created-at",
-          "safety-score",
-          "production-score",
-          "environment-score",
+          "safetyScore",
+          "productionScore",
+          "environmentScore",
           "rationale",
-          { "name": "equipment", "hidden": true }
+          { "name": "equipmentId", "hidden": true }
         ],
         "sort": ["-created-at"],
         "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "columns": { "equipmentClassId": "equipment-class" } }],
-        "as": {
-          "frameworkVersion": "framework-version",
-          "preparedBy": "prepared-by",
-          "approvedBy": "approved-by",
-          "reviewedBy": "reviewed-by",
-          "approvedAt": "approved-at",
-          "assessmentDate": "assessment-date",
-          "reasonForChange": "reason-for-change",
-          "createdDate": "created-at",
-          "safetyScore": "safety-score",
-          "productionScore": "production-score",
-          "environmentScore": "environment-score",
-          "equipmentId": "equipment"
-        }
+        "as": { "createdDate": "created-at" }
       },
       "score-choices": [
         { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
@@ -188,11 +175,11 @@
             "title": { "en": "Equipment classes (filter choices)", "fa": "کلاس‌های تجهیز (گزینه‌های فیلتر)" },
             "recordType": "assets.equipment-class",
             "fields": ["name"],
-            "as": { "equipmentClassId": "id" },
             "sort": ["name"],
             "where": { "is-active": true },
             "labels": [{ "name": "label", "template": "{name}" }],
-            "asStored": true
+            "asStored": true,
+            "as": { "equipmentClassId": "id" }
           },
           "criticality-assessment-classes": {
             "title": { "en": "Equipment classes, for the names of the assessments", "fa": "کلاس‌های تجهیز، برای نام‌ها در ارزیابی‌ها" },
@@ -301,7 +288,7 @@
               "as": "new",
               "handler": "record.create",
               "writes": ["source-identifier", "reference", "description"],
-              "parameters": { "recordType": "reliability.criticality-evidence", "gate": "create", "map": { "assessment": "assessment", "sourceType": "source-type" } },
+              "parameters": { "recordType": "reliability.criticality-evidence", "gate": "create", "map": ["assessment", "sourceType"] },
               "values": { "id": "literal:", "assessment": "field:id", "sourceType": "step:c.source" }
             }
           ]
@@ -812,18 +799,11 @@
         "description": { "en": "The evidence recorded on a criticality assessment, oldest first", "fa": "شواهد ثبت‌شده برای یک ارزیابی بحرانی‌بودن، به ترتیب از قدیمی‌ترین" },
         "permission": "CriticalityAssessment.View",
         "recordType": "reliability.criticality-evidence",
-        "fields": ["source-type", "source-identifier", "reference", "description", "created-by", "created-at", "assessment"],
+        "fields": ["sourceType", "sourceIdentifier", "reference", "description", "createdBy", "created-at", "assessment"],
         "search": ["source-type", "source-identifier", "reference", "description"],
         "sort": ["created-at"],
-        "as": {
-          "criticalityAssessmentEvidenceId": "id",
-          "criticalityAssessmentId": "assessment",
-          "sourceType": "source-type",
-          "sourceIdentifier": "source-identifier",
-          "createdBy": "created-by",
-          "createdDate": "created-at"
-        },
-        "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }]
+        "computed": [{ "name": "sourceTypeText", "expression": "row['source-type']", "texts": "reliability.criticality-evidence.source-type" }],
+        "as": { "criticalityAssessmentEvidenceId": "id", "criticalityAssessmentId": "assessment", "createdDate": "created-at" }
       }
     }
   }

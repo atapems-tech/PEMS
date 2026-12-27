@@ -67,12 +67,12 @@
         "args": { "id": "attachments", "title": null },
         "rows": {
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "file-name"],
+          "fields": ["id", "letterId", "file-name"],
           "where": { "letter": "param:id", "is-active": true },
           "sort": ["id"],
           "lookups": { "letterStatus": "letter.status", "author": "letter.registered-by" },
           "computed": [{ "name": "canRemove", "expression": "row.author == user.id and (row.letterStatus == 'Draft' or row.letterStatus == 'ReturnedForRevision')" }],
-          "as": { "file": "file-name", "letterId": "letter" }
+          "as": { "file": "file-name" }
         }
       }
     }

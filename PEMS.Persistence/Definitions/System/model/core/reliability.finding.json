@@ -107,30 +107,18 @@
         "rows": {
           "key": "finding-list",
           "fields": [
-            "equipment",
-            "observed-at",
+            "equipmentId",
+            "observedAt",
             "condition",
             "description",
-            "recommended-action",
+            "recommendedAction",
             "status",
-            "failure-mode",
-            "failure-cause",
-            "condition-reading",
-            "inspection-record",
-            "work-request"
+            "failureModeId",
+            "failureCauseId",
+            "conditionReadingId",
+            "inspectionRecordId",
+            "workRequestId"
           ],
-          "as": {
-            "equipment": "equipmentText",
-            "equipmentId": "equipment",
-            "observedAt": "observed-at",
-            "recommendedAction": "recommended-action",
-            "failureModeId": "failure-mode",
-            "failureCauseId": "failure-cause",
-            "conditionReadingId": "condition-reading",
-            "inspectionRecordId": "inspection-record",
-            "workRequestId": "work-request",
-            "findingId": "id"
-          },
           "sort": ["-observed-at"],
           "where": { "is-active": true },
           "lookups": [
@@ -144,7 +132,8 @@
               "expression": "if(isEmpty(row['condition-reading']), if(isEmpty(row['inspection-record']), \"\", \"Inspection #\" + text(row['inspection-record'])), \"Reading #\" + text(row['condition-reading']))"
             },
             { "name": "statusText", "expression": "row.status", "texts": "reliability.finding.status" }
-          ]
+          ],
+          "as": { "equipment": "equipmentText", "findingId": "id" }
         }
       }
     },
@@ -227,16 +216,7 @@
               "handler": "record.create",
               "parameters": {
                 "recordType": "work.work-request",
-                "map": {
-                  "title": "title",
-                  "description": "description",
-                  "requestedBy": "requested-by",
-                  "equipmentId": "equipment",
-                  "reportedCondition": "reported-condition",
-                  "requestedPriority": "requested-priority",
-                  "sourceType": "source-type",
-                  "sourceIdentifier": "source-identifier"
-                },
+                "map": ["title", "description", "requestedBy", "reportedCondition", "requestedPriority", "sourceType", "sourceIdentifier", { "equipmentId": "equipment" }],
                 "required": ["title"]
               },
               "values": {
@@ -253,7 +233,7 @@
             {
               "as": "link",
               "handler": "record.update",
-              "parameters": { "permission": "WorkRequest.Create", "map": { "workRequestId": "work-request", "status": "status" } },
+              "parameters": { "permission": "WorkRequest.Create", "map": ["workRequestId", "status"] },
               "values": { "id": "field:findingId", "workRequestId": "step:wr.id", "status": "literal:Linked" }
             }
           ]

@@ -124,12 +124,12 @@
         "rows": {
           "key": "cartable-reminder-list",
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "remind-at", "note"],
+          "fields": ["id", "letterId", "remindAt", "note"],
           "where": { "is-done": false, "letter.is-active": true },
           "sort": ["remind-at"],
           "lookups": { "letterNumber": "letter.letter-number", "subject": "letter.subject" },
           "computed": [{ "name": "isDue", "expression": "row['remind-at'] <= now()" }],
-          "as": { "letterReminderId": "id", "letterId": "letter", "remindAt": "remind-at" }
+          "as": { "letterReminderId": "id" }
         },
         "actions": {
           "cartable-reminder-complete": {
@@ -162,7 +162,7 @@
               "as": "reminder",
               "handler": "record.create",
               "id": "literal:",
-              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": { "letterId": "letter", "remindAt": "remind-at", "note": "note" } }
+              "parameters": { "defaults": { "owner": "$userId", "is-done": false }, "map": ["letterId", "remindAt", "note"] }
             }
           ]
         },

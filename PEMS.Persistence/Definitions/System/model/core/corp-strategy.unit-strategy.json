@@ -72,17 +72,7 @@
             "horizonName": "horizon.title",
             "perspectiveName": "perspective.title"
           },
-          "as": {
-            "unitCode": "unit-code",
-            "unitId": "unit",
-            "strategyType": "strategy-type",
-            "internalFactorId": "internal-factor",
-            "externalFactorId": "external-factor",
-            "macroStrategyId": "macro-strategy",
-            "changeStatus": "change-status",
-            "titleFa": "title-fa",
-            "isActive": "is-active"
-          }
+          "as": ["unitCode", "unitId", "strategyType", "internalFactorId", "externalFactorId", "macroStrategyId", "changeStatus", "titleFa", "isActive"]
         }
       },
       "corp-strategy-unit-strategy-grid": {

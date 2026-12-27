@@ -69,16 +69,7 @@
                 "as": "head",
                 "handler": "record.create",
                 "parameters": {
-                  "map": {
-                    "questionnaire": "questionnaire",
-                    "title": "title",
-                    "title-fa": "title-fa",
-                    "period": "period",
-                    "audience": "audience",
-                    "open-date": "open-date",
-                    "close-date": "close-date",
-                    "note": "note"
-                  },
+                  "map": ["questionnaire", "title", "title-fa", "period", "audience", "open-date", "close-date", "note"],
                   "required": ["questionnaire", "title", "period", "open-date", "close-date"]
                 }
               },
@@ -88,17 +79,7 @@
                 "parameters": {
                   "recordType": "survey.campaign-question",
                   "source": { "recordType": "survey.question", "match": { "questionnaire": "questionnaire" }, "order": "item-order" },
-                  "map": {
-                    "questionnaire": "questionnaire",
-                    "text": "text",
-                    "text-fa": "text-fa",
-                    "item-order": "item-order",
-                    "group-name": "group-name",
-                    "group-name-fa": "group-name-fa",
-                    "kind": "kind",
-                    "scale-max": "scale-max",
-                    "weight": "weight"
-                  },
+                  "map": ["questionnaire", "text", "text-fa", "item-order", "group-name", "group-name-fa", "kind", "scale-max", "weight"],
                   "parent": "campaign"
                 },
                 "values": { "parentId": "step:head.id" }

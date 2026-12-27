@@ -30,7 +30,7 @@
           "search": ["action"],
           "sort": ["action"],
           "lookups": { "actionName": "action.title", "costTypeName": "cost-type.title" },
-          "as": { "actionId": "action", "costType": "cost-type", "noteFa": "note-fa", "isActive": "is-active" }
+          "as": ["actionId", "costType", "noteFa", "isActive"]
         }
       },
       "corp-strategy-action-cost-grid": {

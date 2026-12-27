@@ -52,16 +52,7 @@
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
           "lookups": { "unitName": "unit.title" },
-          "as": {
-            "titleFa": "title-fa",
-            "unitId": "unit",
-            "fromLevel": "from-level",
-            "toLevel": "to-level",
-            "startOn": "start-on",
-            "endOn": "end-on",
-            "initiativeState": "initiative-state",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "unitId", "fromLevel", "toLevel", "startOn", "endOn", "initiativeState", "isActive"]
         }
       }
     },

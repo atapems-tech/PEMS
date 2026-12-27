@@ -33,7 +33,7 @@
           "sort": ["code"],
           "lookups": { "parentName": "parent.title" },
           "tree": { "parent": "parent", "label": "title" },
-          "as": { "titleFa": "title-fa", "parentId": "parent", "isActive": "is-active" }
+          "as": ["titleFa", "parentId", "isActive"]
         }
       }
     },

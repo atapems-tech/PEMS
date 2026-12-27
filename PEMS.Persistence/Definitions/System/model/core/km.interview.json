@@ -57,17 +57,10 @@
         "rows": {
           "key": "km-interview-grid",
           "title": { "fa": "ردیف‌های مصاحبه‌ی دانش ضمنی", "en": "Tacit knowledge interview rows" },
-          "fields": ["code", "key-employee", "critical-item", "interviewer", "interview-date", "recording-consent", "status", "is-active"],
+          "fields": ["code", "keyEmployeeId", "criticalItemId", "interviewer", "interviewDate", "recordingConsent", "status", "isActive"],
           "search": ["code"],
           "sort": ["-code"],
-          "lookups": { "keyEmployeeLabel": "key-employee.code", "criticalItemLabel": "critical-item.title" },
-          "as": {
-            "keyEmployeeId": "key-employee",
-            "criticalItemId": "critical-item",
-            "interviewDate": "interview-date",
-            "recordingConsent": "recording-consent",
-            "isActive": "is-active"
-          }
+          "lookups": { "keyEmployeeLabel": "key-employee.code", "criticalItemLabel": "critical-item.title" }
         }
       }
     },

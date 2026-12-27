@@ -48,15 +48,7 @@
           "title": { "fa": "فهرست اعلام ریسک برنامه‌ها", "en": "Programme risk declarations list" },
           "search": ["code", "title", "perspective", "title-fa"],
           "sort": ["code"],
-          "as": {
-            "titleFa": "title-fa",
-            "perspectiveFa": "perspective-fa",
-            "declarationResult": "declaration-result",
-            "declaredOn": "declared-on",
-            "assessedOn": "assessed-on",
-            "highestLevel": "highest-level",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "perspectiveFa", "declarationResult", "declaredOn", "assessedOn", "highestLevel", "isActive"]
         }
       }
     },

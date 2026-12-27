@@ -148,18 +148,12 @@
         },
         "rows": {
           "key": "tq-list",
-          "fields": ["id", "query-number", "query-type", "subject", "discipline", "priority", "required-response-date", "status", "raised-date"],
+          "fields": ["id", "queryNumber", "queryType", "subject", "discipline", "priority", "requiredResponseDate", "status", "raised-date"],
           "where": { "is-active": true, "query-type": "param:queryType?", "status": "param:status?", "project": "param:projectId?" },
           "sort": ["-raised-date", "-id"],
           "lookups": { "disciplineName": "discipline.name" },
           "computed": [{ "use": "query-texts" }],
-          "as": {
-            "technicalQueryId": "id",
-            "queryNumber": "query-number",
-            "queryType": "query-type",
-            "discipline": "disciplineName",
-            "requiredResponseDate": "required-response-date"
-          }
+          "as": { "technicalQueryId": "id", "discipline": "disciplineName" }
         },
         "reads": {
           "tq-counts": {
@@ -238,17 +232,17 @@
               "as": "made",
               "handler": "record.create",
               "parameters": {
-                "map": {
-                  "type": "query-type",
-                  "subject": "subject",
-                  "description": "description",
-                  "projectId": "project",
-                  "disciplineId": "discipline",
-                  "relatedDocumentId": "related-document",
-                  "relatedEquipmentId": "related-equipment",
-                  "requiredResponseDate": "required-response-date",
-                  "priority": "priority"
-                }
+                "map": [
+                  "subject",
+                  "description",
+                  "projectId",
+                  "disciplineId",
+                  "relatedDocumentId",
+                  "relatedEquipmentId",
+                  "requiredResponseDate",
+                  "priority",
+                  { "type": "query-type" }
+                ]
               },
               "values": { "type": "step:query.type" }
             },
@@ -295,7 +289,7 @@
               "flow": "documents.technical-query-response",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Confirm" }
             },
-            { "handler": "record.update", "parameters": { "map": { "status": "status" } }, "values": { "id": "field:technicalQueryId", "status": "literal:Closed" } }
+            { "handler": "record.update", "parameters": { "map": ["status"] }, "values": { "id": "field:technicalQueryId", "status": "literal:Closed" } }
           ]
         },
         "columns": 1,
@@ -315,7 +309,7 @@
               "flow": "documents.technical-query-response",
               "values": { "recordId": "field:technicalQueryId", "actionType": "literal:Reopen", "comment": "field:reason" }
             },
-            { "handler": "record.update", "parameters": { "map": { "status": "status" } }, "values": { "id": "field:technicalQueryId", "status": "literal:Reopened" } }
+            { "handler": "record.update", "parameters": { "map": ["status"] }, "values": { "id": "field:technicalQueryId", "status": "literal:Reopened" } }
           ]
         },
         "columns": 1,
@@ -352,7 +346,7 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "map": { "responseText": "response-text", "by": "responded-by", "date": "responded-date", "status": "status" } },
+              "parameters": { "map": ["responseText", "status", { "by": "responded-by", "date": "responded-date" }] },
               "values": { "id": "field:technicalQueryId", "by": "context:employeeId", "date": "step:answer.now", "status": "literal:PendingConfirmation" }
             }
           ]
@@ -440,20 +434,20 @@
             "title": { "en": "One technical query", "fa": "یک پرسش فنی" },
             "fields": [
               "id",
-              "query-number",
-              "query-type",
+              "queryNumber",
+              "queryType",
               "status",
               "subject",
               "description",
               "project",
               "discipline",
-              "related-document",
-              "related-equipment",
+              "relatedDocumentId",
+              "relatedEquipmentId",
               "priority",
-              "raised-date",
-              "required-response-date",
-              "response-text",
-              "responded-date"
+              "raisedDate",
+              "requiredResponseDate",
+              "responseText",
+              "respondedDate"
             ],
             "computed": [{ "use": "query-texts" }],
             "where": { "id": "param:id" },
@@ -463,21 +457,7 @@
               { "name": "documentNo", "field": "related-document", "label": "document-no" },
               { "name": "equipmentTag", "field": "related-equipment", "label": "tag-number", "labelAccess": "grid" }
             ],
-            "as": {
-              "technicalQueryId": "id",
-              "queryNumber": "query-number",
-              "queryType": "query-type",
-              "project": "projectName",
-              "discipline": "disciplineName",
-              "relatedDocument": "documentNo",
-              "relatedDocumentId": "related-document",
-              "relatedEquipment": "equipmentTag",
-              "relatedEquipmentId": "related-equipment",
-              "raisedDate": "raised-date",
-              "requiredResponseDate": "required-response-date",
-              "responseText": "response-text",
-              "respondedDate": "responded-date"
-            }
+            "as": { "technicalQueryId": "id", "project": "projectName", "discipline": "disciplineName", "relatedDocument": "documentNo", "relatedEquipment": "equipmentTag" }
           },
           "tq-workflow": {
             "title": { "en": "Response workflow of a technical query", "fa": "گردش پاسخ یک پرسش فنی" },

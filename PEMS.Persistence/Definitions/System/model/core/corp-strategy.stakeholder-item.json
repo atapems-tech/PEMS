@@ -46,14 +46,7 @@
           "search": ["stakeholder"],
           "sort": ["stakeholder"],
           "lookups": { "stakeholderName": "stakeholder.title", "itemTypeName": "item-type.title", "reviewPeriodName": "review-period.title" },
-          "as": {
-            "stakeholderId": "stakeholder",
-            "itemType": "item-type",
-            "textFa": "text-fa",
-            "itemOwner": "item-owner",
-            "reviewPeriod": "review-period",
-            "isActive": "is-active"
-          }
+          "as": ["stakeholderId", "itemType", "textFa", "itemOwner", "reviewPeriod", "isActive"]
         },
         "actions": {
           "corp-strategy-stakeholder-item-export": {

@@ -50,11 +50,7 @@
               {
                 "as": "head",
                 "handler": "record.create",
-                "parameters": {
-                  "map": { "period": "period", "staff-name": "staff-name", "pantry": "pantry", "note": "note" },
-                  "required": ["period", "staff-name", "pantry"],
-                  "defaults": { "officer": "$user" }
-                }
+                "parameters": { "map": ["period", "staff-name", "pantry", "note"], "required": ["period", "staff-name", "pantry"], "defaults": { "officer": "$user" } }
               },
               {
                 "handler": "record.createFrom",

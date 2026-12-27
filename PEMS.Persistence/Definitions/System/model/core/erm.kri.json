@@ -81,16 +81,7 @@
           "search": ["code", "title", "bank-code", "title-fa"],
           "sort": ["code"],
           "lookups": { "unitName": "unit.title", "entryCode": "entry.code", "indicatorName": "indicator.name" },
-          "as": {
-            "titleFa": "title-fa",
-            "unitId": "unit",
-            "entryId": "entry",
-            "bankCode": "bank-code",
-            "lastValue": "last-value",
-            "kriState": "kri-state",
-            "indicatorId": "indicator",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "unitId", "entryId", "bankCode", "lastValue", "kriState", "indicatorId", "isActive"]
         }
       },
       "erm-kri-grid": {

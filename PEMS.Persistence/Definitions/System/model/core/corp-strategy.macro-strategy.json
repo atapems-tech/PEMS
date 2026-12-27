@@ -65,15 +65,7 @@
             "macroGoalName": "macro-goal.title",
             "changeStatusName": "change-status.title"
           },
-          "as": {
-            "strategyType": "strategy-type",
-            "internalFactorId": "internal-factor",
-            "externalFactorId": "external-factor",
-            "macroGoalId": "macro-goal",
-            "changeStatus": "change-status",
-            "titleFa": "title-fa",
-            "isActive": "is-active"
-          }
+          "as": ["strategyType", "internalFactorId", "externalFactorId", "macroGoalId", "changeStatus", "titleFa", "isActive"]
         }
       },
       "corp-strategy-macro-strategy-grid": {

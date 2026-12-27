@@ -267,24 +267,24 @@
         "title": { "en": "Discipline workspace disciplines", "fa": "دیسیپلین‌های فضای کاری" },
         "recordType": "organization.discipline",
         "fields": ["name"],
-        "as": { "disciplineId": "id" },
         "sort": ["name"],
-        "where": { "is-active": true }
+        "where": { "is-active": true },
+        "as": { "disciplineId": "id" }
       },
       "dw-projects": {
         "title": { "en": "Discipline workspace projects", "fa": "پروژه‌های فضای کاری دیسیپلین" },
         "recordType": "core.project",
-        "fields": ["project-name"],
-        "as": { "projectName": "project-name", "projectId": "id" },
+        "fields": ["projectName"],
         "sort": ["project-name"],
-        "where": { "is-active": true }
+        "where": { "is-active": true },
+        "as": { "projectId": "id" }
       },
       "tq-projects-filter": {
         "title": { "en": "Projects", "fa": "پروژه‌ها" },
         "recordType": "core.project",
-        "fields": ["project-name"],
-        "as": { "projectName": "project-name", "projectId": "id" },
-        "where": { "is-active": true }
+        "fields": ["projectName"],
+        "where": { "is-active": true },
+        "as": { "projectId": "id" }
       }
     },
     "settings": {

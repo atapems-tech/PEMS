@@ -723,17 +723,10 @@
         "title": { "en": "Equipment with what the import wrote about its requisition and order", "fa": "تجهیزها با آنچه ورود اطلاعات درباره‌ی درخواست و سفارششان نوشته" },
         "recordType": "assets.equipment",
         "byGrant": true,
-        "fields": ["tag-number", "name", "area", "related-mr", "mr-number-raw", "po-number-raw", "discipline"],
-        "as": {
-          "tagNumber": "tag-number",
-          "relatedMRId": "related-mr",
-          "mRNumberRaw": "mr-number-raw",
-          "pONumberRaw": "po-number-raw",
-          "disciplineId": "discipline",
-          "equipmentId": "id"
-        },
+        "fields": ["tagNumber", "name", "area", "related-mr", "mr-number-raw", "po-number-raw", "discipline"],
         "where": { "is-active": true, "project": "param:projectId?", "id": "param:equipmentId?" },
-        "lookups": { "disciplineName": "discipline.name" }
+        "lookups": { "disciplineName": "discipline.name" },
+        "as": { "relatedMRId": "related-mr", "mRNumberRaw": "mr-number-raw", "pONumberRaw": "po-number-raw", "disciplineId": "discipline", "equipmentId": "id" }
       },
       "relationship-requisition-rows": {
         "title": { "en": "Numbers of the requisitions", "fa": "شماره‌ی درخواست‌های خرید" },
@@ -744,15 +737,15 @@
       "relationship-order-rows": {
         "title": { "en": "Numbers of the purchase orders", "fa": "شماره‌ی سفارش‌های خرید" },
         "recordType": "core.purchase-order",
-        "fields": ["po-number"],
-        "as": { "poNumber": "po-number", "poId": "id" }
+        "fields": ["poNumber"],
+        "as": { "poId": "id" }
       },
       "relationship-free-document-rows": {
         "title": { "en": "Vendor documents of an order without an equipment", "fa": "مدارک فروشنده‌ی یک سفارش که به تجهیزی وصل نیستند" },
         "recordType": "vdr.item",
-        "fields": [{ "name": "document-number", "hidden": true }, { "name": "po", "hidden": true }],
+        "fields": [{ "name": "documentNumber", "hidden": true }, { "name": "po", "hidden": true }],
         "where": { "equipment": { "null": true }, "po": { "null": false } },
-        "as": { "documentNumber": "document-number", "orderId": "po" }
+        "as": { "orderId": "po" }
       },
       "relationship-requisition-keys": {
         "title": { "en": "Requisitions by number", "fa": "درخواست‌های خرید به تفکیک شماره" },
@@ -1384,7 +1377,7 @@
             "recordType": "vdr.item",
             "id": "step:found.target",
             "gate": "link",
-            "map": { "equipment": "equipment" },
+            "map": ["equipment"],
             "permission": "Relationship.Approve",
             "values": { "equipment": "step:found.equipment" }
           }

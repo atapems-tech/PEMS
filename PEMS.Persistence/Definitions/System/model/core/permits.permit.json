@@ -34,12 +34,12 @@
         "permission": "Permit.View",
         "fields": [
           "id",
-          "permit-number",
-          "permit-type",
+          "permitNumber",
+          "permitType",
           "title",
           "priority",
-          "valid-from",
-          "valid-to",
+          "validFrom",
+          "validTo",
           "created-at",
           { "name": "state", "hidden": true },
           { "name": "equipment", "hidden": true },
@@ -78,20 +78,16 @@
           { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" },
           { "name": "priorityText", "expression": "row.priority", "texts": "permits.permit.priority" }
         ],
+        "sort": ["-created-at", "-id"],
         "as": {
           "permitId": "id",
-          "permitNumber": "permit-number",
-          "permitType": "permit-type",
           "status": "statusWord",
           "equipment": "equipmentTag",
           "workOrder": "workOrderNumber",
           "issuer": "issuerName",
           "receiver": "receiverName",
-          "validFrom": "valid-from",
-          "validTo": "valid-to",
           "createdDate": "created-at"
-        },
-        "sort": ["-created-at", "-id"]
+        }
       },
       "ask-the-permit-rules": {
         "as": "authority",
@@ -574,7 +570,7 @@
               "as": "made",
               "handler": "record.create",
               "writes": ["permit-type", "priority", "description", "equipment", "functional-location", "work-order", "valid-from", "valid-to"],
-              "parameters": { "gate": "create", "map": { "title": "title", "receiverId": "receiver" } },
+              "parameters": { "gate": "create", "map": ["title", "receiverId"] },
               "values": { "title": "step:input.title", "receiverId": "field:permitReceiverEmployeeId" }
             }
           ]
@@ -774,7 +770,7 @@
               "parameters": {
                 "recordType": "permits.gate-decision",
                 "gate": "create",
-                "map": { "permitId": "permit", "status": "from-status", "toStatus": "to-status", "reasons": "reasons" },
+                "map": ["toStatus", "reasons", { "permitId": "permit", "status": "from-status" }],
                 "defaults": { "result": "Blocked", "is-override": false }
               },
               "values": { "permitId": "field:permitId", "status": "step:permit.state.stored", "toStatus": "step:permit.state.stored", "reasons": "step:gate.text" }
@@ -1277,16 +1273,16 @@
             "permission": "Permit.View",
             "fields": [
               "id",
-              "permit-number",
+              "permitNumber",
               "title",
-              "permit-type",
+              "permitType",
               "priority",
               "description",
-              "valid-from",
-              "valid-to",
-              "closed-date",
-              "cancellation-reason",
-              "revocation-reason",
+              "validFrom",
+              "validTo",
+              "closedDate",
+              "cancellationReason",
+              "revocationReason",
               { "name": "state", "hidden": true },
               { "name": "equipment", "hidden": true },
               { "name": "functional-location", "hidden": true },
@@ -1327,20 +1323,13 @@
               { "name": "canEmergencyOverride", "expression": "row.state in ['issued', 'suspended'] and hasPermission('ExecutionGate.EmergencyOverride')" }
             ],
             "as": {
-              "permitNumber": "permit-number",
-              "permitType": "permit-type",
               "status": "statusWord",
               "equipment": "equipmentTag",
               "location": "locationPath",
               "workOrder": "workOrderNumber",
               "requestedBy": "requestedByName",
               "issuer": "issuerName",
-              "receiver": "receiverText",
-              "validFrom": "valid-from",
-              "validTo": "valid-to",
-              "closedDate": "closed-date",
-              "cancellationReason": "cancellation-reason",
-              "revocationReason": "revocation-reason"
+              "receiver": "receiverText"
             }
           },
           "permit-neighbours": {
@@ -1349,12 +1338,12 @@
             "permission": "Permit.View",
             "fields": [
               "id",
-              "permit-number",
+              "permitNumber",
               "title",
-              "permit-type",
-              "valid-from",
-              "valid-to",
-              { "name": "equipment" },
+              "permitType",
+              "validFrom",
+              "validTo",
+              { "name": "equipmentId" },
               { "name": "functional-location" },
               { "name": "state", "hidden": true }
             ],
@@ -1374,22 +1363,14 @@
               { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
               { "name": "permitTypeText", "expression": "row['permit-type']", "texts": "permits.permit.permit-type" }
             ],
-            "as": {
-              "permitNumber": "permit-number",
-              "permitType": "permit-type",
-              "status": "statusWord",
-              "equipmentId": "equipment",
-              "locationId": "functional-location",
-              "validFrom": "valid-from",
-              "validTo": "valid-to"
-            }
+            "as": { "status": "statusWord", "locationId": "functional-location" }
           },
           "permit-place": {
             "title": { "fa": "محل و زمان یک مجوز", "en": "Place and time of a permit" },
             "permission": "Permit.View",
-            "fields": ["id", "equipment", "functional-location", "valid-from", "valid-to"],
+            "fields": ["id", "equipmentId", "functional-location", "validFrom", "validTo"],
             "where": { "id": "param:id" },
-            "as": { "equipmentId": "equipment", "locationId": "functional-location", "validFrom": "valid-from", "validTo": "valid-to" }
+            "as": { "locationId": "functional-location" }
           }
         },
         "actions": {
@@ -1665,10 +1646,10 @@
         "recordType": "permits.gate-decision",
         "fields": [
           "id",
-          "from-status",
-          "to-status",
+          "fromStatus",
+          "toStatus",
           "result",
-          "decision-date",
+          "decisionDate",
           "is-override",
           { "name": "actor", "hidden": true },
           { "name": "reasons", "hidden": true },
@@ -1683,21 +1664,14 @@
           { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" },
           { "name": "resultText", "expression": "row.result", "texts": "permits.gate-decision.result" }
         ],
-        "as": {
-          "fromStatus": "from-status",
-          "toStatus": "to-status",
-          "actor": "actorName",
-          "decisionDate": "decision-date",
-          "isEmergencyOverride": "is-override",
-          "reason": "reasonText"
-        }
+        "as": { "actor": "actorName", "isEmergencyOverride": "is-override", "reason": "reasonText" }
       },
       "permit-candidate-work-orders": {
         "title": { "fa": "دستورکارهای همان تجهیز بدون مجوز", "en": "Work orders of the same equipment without a permit" },
         "permission": "Permit.View",
         "parameters": {
           "recordType": "work.work-order",
-          "fields": ["id", "work-order-number", "start-date", "completion-date", { "name": "equipment", "hidden": true }],
+          "fields": ["id", "workOrderNumber", "startDate", "completionDate", { "name": "equipment", "hidden": true }],
           "sort": ["id"],
           "where": {
             "status": { "notIn": ["Completed", "Closed"] },
@@ -1705,8 +1679,8 @@
             "notExists": { "model": "permits.permit", "match": { "work-order": "id" }, "where": { "is-active": true } }
           },
           "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
-          "as": { "workOrderNumber": "work-order-number", "equipment": "equipmentTag", "startDate": "start-date", "completionDate": "completion-date" },
-          "permission": "Permit.View"
+          "permission": "Permit.View",
+          "as": { "equipment": "equipmentTag" }
         }
       },
       "permit-handovers": {
@@ -1714,11 +1688,10 @@
         "permission": "Permit.View",
         "parameters": {
           "recordType": "work.shift-handover",
-          "fields": ["id", "status", "prepared-date"],
+          "fields": ["id", "status", "preparedDate"],
           "where": { "exists": { "model": "work.shift-handover-item", "match": { "handover": "id" }, "where": { "reference-type": "Permit", "reference": "param:id" } } },
           "sort": ["id"],
           "computed": [{ "name": "handoverId", "expression": "row.id" }],
-          "as": { "preparedDate": "prepared-date" },
           "permission": "Permit.View"
         }
       }

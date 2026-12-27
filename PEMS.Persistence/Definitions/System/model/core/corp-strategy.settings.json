@@ -99,16 +99,7 @@
           "title": { "fa": "ردیف‌های تنظیمات استراتژی", "en": "Strategy settings rows" },
           "search": ["title", "title-fa"],
           "sort": ["title"],
-          "as": {
-            "titleFa": "title-fa",
-            "mandatoryTotal": "mandatory-total",
-            "mandatoryShare": "mandatory-share",
-            "watchTotal": "watch-total",
-            "achievedThreshold": "achieved-threshold",
-            "nearThreshold": "near-threshold",
-            "swotAlpha": "swot-alpha",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "mandatoryTotal", "mandatoryShare", "watchTotal", "achievedThreshold", "nearThreshold", "swotAlpha", "isActive"]
         }
       }
     },

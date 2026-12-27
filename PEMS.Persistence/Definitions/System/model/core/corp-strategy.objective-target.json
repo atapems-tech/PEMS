@@ -28,7 +28,7 @@
           "search": ["objective"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title" },
-          "as": { "objectiveId": "objective", "planYear": "plan-year", "isActive": "is-active" }
+          "as": ["objectiveId", "planYear", "isActive"]
         }
       },
       "corp-strategy-objective-target-grid": {

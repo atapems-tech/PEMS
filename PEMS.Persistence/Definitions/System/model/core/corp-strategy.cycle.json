@@ -118,20 +118,20 @@
           "title": { "fa": "ردیف‌های دوره‌ی برنامه‌ریزی", "en": "Planning cycle rows" },
           "search": ["code", "title", "title-fa"],
           "sort": ["code"],
-          "as": {
-            "titleFa": "title-fa",
-            "startYear": "start-year",
-            "endYear": "end-year",
-            "internalScore": "internal-score",
-            "internalConfirmations": "internal-confirmations",
-            "externalScore": "external-score",
-            "externalConfirmations": "external-confirmations",
-            "ieColumn": "ie-column",
-            "ieRow": "ie-row",
-            "ieCell": "ie-cell",
-            "zoneFa": "zone-fa",
-            "isActive": "is-active"
-          }
+          "as": [
+            "titleFa",
+            "startYear",
+            "endYear",
+            "internalScore",
+            "internalConfirmations",
+            "externalScore",
+            "externalConfirmations",
+            "ieColumn",
+            "ieRow",
+            "ieCell",
+            "zoneFa",
+            "isActive"
+          ]
         }
       }
     },

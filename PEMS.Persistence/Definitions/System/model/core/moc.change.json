@@ -198,7 +198,7 @@
           "key": "moc-list",
           "title": { "fa": "مدیریت تغییر", "en": "Management of change" },
           "description": { "fa": "فهرست MOC با فیلترها، جدیدترین اول", "en": "The MOC list with its filters, newest first" },
-          "fields": ["moc-number", "title", "discipline", "change-type", "risk-level", "status", "project", "requested-date"],
+          "fields": ["mocNumber", "title", "discipline", "change-type", "risk-level", "status", "project", "requested-date"],
           "search": ["moc-number", "title"],
           "sort": ["-requested-date", "-moc-number"],
           "where": { "is-active": true },
@@ -208,7 +208,7 @@
             { "name": "riskLevelName", "field": "risk-level" },
             { "name": "statusName", "field": "status" }
           ],
-          "as": { "mocId": "id", "mocNumber": "moc-number", "discipline": "disciplineName", "changeType": "changeTypeName", "riskLevel": "riskLevelName" }
+          "as": { "mocId": "id", "discipline": "disciplineName", "changeType": "changeTypeName", "riskLevel": "riskLevelName" }
         },
         "reads": {
           "moc-counts": {
@@ -253,8 +253,8 @@
             { "name": "isConfirmed", "expression": "false" }
           ],
           "allRows": true,
-          "as": { "nodeId": "id", "label": "moc-number", "plannedOrDueDate": "requested-date" },
-          "lookups": [{ "name": "riskName", "field": "risk-level" }, { "name": "statusName", "field": "status" }]
+          "lookups": [{ "name": "riskName", "field": "risk-level" }, { "name": "statusName", "field": "status" }],
+          "as": { "nodeId": "id", "label": "moc-number", "plannedOrDueDate": "requested-date" }
         }
       }
     },
@@ -275,14 +275,7 @@
         "success": { "en": "The risk assessment was recorded.", "fa": "ارزیابی ریسک ثبت شد." },
         "redirect": "/moc/change/{mocId}",
         "save": {
-          "steps": [
-            {
-              "as": "text",
-              "handler": "record.update",
-              "id": "field:mocId",
-              "parameters": { "required": ["risk-assessment-text"], "map": { "riskAssessmentText": "risk-assessment-text" } }
-            }
-          ]
+          "steps": [{ "as": "text", "handler": "record.update", "id": "field:mocId", "parameters": { "required": ["risk-assessment-text"], "map": ["riskAssessmentText"] } }]
         },
         "columns": 1,
         "fields": [{ "use": "chosen-change" }, { "field": "risk-assessment-text", "kind": "text", "required": true, "span": null }]
@@ -331,7 +324,7 @@
               "handler": "record.update",
               "parameters": {
                 "deny": [{ "when": "user.employee == null", "message": { "fa": "«actorEmployeeId» الزامی است.", "en": "'actorEmployeeId' is required." } }],
-                "map": { "trainingCompleted": "training-completed" }
+                "map": ["trainingCompleted"]
               },
               "values": { "id": "field:mocId", "trainingCompleted": "literal:true" }
             }
@@ -360,7 +353,7 @@
                     "message": { "fa": "این MOC هنوز تایید نهایی نشده - ابتدا باید تایید بشه.", "en": "This MOC is not finally approved yet; it must be approved first." }
                   }
                 ],
-                "map": { "implementationPlan": "implementation-plan" }
+                "map": ["implementationPlan"]
               }
             }
           ]
@@ -427,19 +420,19 @@
             "success": { "en": "The MOC was raised.", "fa": "MOC ثبت شد." },
             "redirect": "/moc/change",
             "handler": "record.create",
-            "map": {
-              "title": "title",
-              "description": "description",
-              "reason": "reason",
-              "changeType": "change-type",
-              "riskLevel": "risk-level",
-              "projectId": "project",
-              "disciplineId": "discipline",
-              "relatedDocumentId": "related-document",
-              "relatedEquipmentId": "related-equipment",
-              "temporaryExpiryDate": "temporary-expiry-date",
-              "trainingRequired": "training-required"
-            }
+            "map": [
+              "title",
+              "description",
+              "reason",
+              "changeType",
+              "riskLevel",
+              "projectId",
+              "disciplineId",
+              "relatedDocumentId",
+              "relatedEquipmentId",
+              "temporaryExpiryDate",
+              "trainingRequired"
+            ]
           }
         },
         "fields": [

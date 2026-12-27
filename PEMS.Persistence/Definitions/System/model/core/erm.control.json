@@ -32,7 +32,7 @@
           "search": ["description", "description-fa"],
           "sort": ["entry"],
           "lookups": { "entryCode": "entry.code" },
-          "as": { "entryId": "entry", "descriptionFa": "description-fa", "controlType": "control-type", "assessedOn": "assessed-on", "isActive": "is-active" }
+          "as": ["entryId", "descriptionFa", "controlType", "assessedOn", "isActive"]
         }
       },
       "erm-control-grid": {

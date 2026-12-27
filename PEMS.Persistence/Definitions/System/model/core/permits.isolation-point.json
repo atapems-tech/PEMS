@@ -141,15 +141,15 @@
           "permission": "Permit.View",
           "fields": [
             "id",
-            "energy-type",
+            "energyType",
             "location",
-            "required-state",
+            "requiredState",
             "method",
-            "lock-number",
-            "tag-number",
-            "isolated-date",
-            "verified-date",
-            "permit",
+            "lockNumber",
+            "tagNumber",
+            "isolatedDate",
+            "verifiedDate",
+            "permitId",
             { "name": "state", "hidden": true },
             { "name": "equipment", "hidden": true },
             { "name": "isolated-by", "hidden": true },
@@ -179,19 +179,7 @@
             { "name": "energyTypeText", "expression": "row['energy-type']", "texts": "permits.isolation-point.energy-type" },
             { "name": "permitOpen", "expression": "row.openPermits > 0" }
           ],
-          "as": {
-            "permitId": "permit",
-            "energyType": "energy-type",
-            "requiredState": "required-state",
-            "lockNumber": "lock-number",
-            "tagNumber": "tag-number",
-            "status": "statusWord",
-            "equipment": "equipmentTag",
-            "isolatedBy": "isolatedByName",
-            "isolatedDate": "isolated-date",
-            "verifiedBy": "verifiedByName",
-            "verifiedDate": "verified-date"
-          }
+          "as": { "status": "statusWord", "equipment": "equipmentTag", "isolatedBy": "isolatedByName", "verifiedBy": "verifiedByName" }
         }
       }
     },
@@ -247,7 +235,7 @@
               "as": "made",
               "handler": "record.create",
               "writes": ["permit", "energy-type", "normal-state", "equipment"],
-              "parameters": { "gate": "create", "map": { "location": "location", "requiredState": "required-state", "method": "method" } },
+              "parameters": { "gate": "create", "map": ["location", "requiredState", "method"] },
               "values": { "location": "step:input.location", "requiredState": "field:requiredIsolationState", "method": "field:isolationMethod" }
             }
           ]

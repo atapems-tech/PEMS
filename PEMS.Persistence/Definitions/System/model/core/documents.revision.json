@@ -134,12 +134,12 @@
           "parameters": {
             "fields": [
               "id",
-              "document",
-              "revision-no",
-              "previous-revision-no",
+              "documentId",
+              "revisionNo",
+              "previousRevisionNo",
               "status",
-              "issue-purpose",
-              "revision-date",
+              "issuePurpose",
+              "revisionDate",
               { "name": "prepared-by", "hidden": true },
               { "name": "checked-by", "hidden": true },
               { "name": "approved-by", "hidden": true }
@@ -152,13 +152,6 @@
               "preparedBy": "prepared-by.{first-name} {last-name}",
               "checkedBy": "checked-by.{first-name} {last-name}",
               "approvedBy": "approved-by.{first-name} {last-name}"
-            },
-            "as": {
-              "documentId": "document",
-              "revisionNo": "revision-no",
-              "previousRevisionNo": "previous-revision-no",
-              "issuePurpose": "issue-purpose",
-              "revisionDate": "revision-date"
             },
             "computed": [
               { "name": "statusText", "expression": "row.status", "texts": "documents.item.state" },
@@ -197,7 +190,7 @@
               "issued-date",
               "effective-date",
               "change-description",
-              "vendor-comment",
+              "vendorComment",
               { "name": "status", "hidden": true },
               { "name": "created-by-employee", "hidden": true },
               { "name": "reviewer", "hidden": true },
@@ -223,14 +216,7 @@
               },
               { "name": "reasonText", "expression": "row.reason", "texts": "documents.revision.reason" }
             ],
-            "as": {
-              "revision": "revision-no",
-              "created": "created-at",
-              "issued": "issued-date",
-              "effective": "effective-date",
-              "change": "change-description",
-              "vendorComment": "vendor-comment"
-            }
+            "as": { "revision": "revision-no", "created": "created-at", "issued": "issued-date", "effective": "effective-date", "change": "change-description" }
           }
         }
       }
@@ -310,14 +296,14 @@
                     }
                   }
                 ],
-                "map": { "document": "document", "revisionNo": "revision-no", "comment": "comment", "last": "superseded-revision", "by": "created-by-employee" }
+                "map": ["document", "revisionNo", "comment", { "last": "superseded-revision", "by": "created-by-employee" }]
               },
               "values": { "id": "literal:", "document": "field:id", "revisionNo": "step:n.next", "comment": "step:n.comment", "last": "step:last.id", "by": "context:employeeId" }
             },
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.last.id)",
-              "parameters": { "map": { "status": "status" } },
+              "parameters": { "map": ["status"] },
               "values": { "id": "step:last.id", "status": "literal:Superseded" }
             },
             {
@@ -325,13 +311,7 @@
               "parameters": {
                 "recordType": "documents.item",
                 "gate": "create",
-                "map": {
-                  "revisionNo": "revision-no",
-                  "status": "status",
-                  "clientStatus": "client-status",
-                  "clientComment": "client-comment",
-                  "clientDate": "client-response-date"
-                }
+                "map": ["revisionNo", "status", "clientStatus", "clientComment", { "clientDate": "client-response-date" }]
               },
               "values": { "revisionNo": "step:n.next", "status": "literal:Draft", "clientStatus": "literal:", "clientComment": "literal:", "clientDate": "literal:" }
             },

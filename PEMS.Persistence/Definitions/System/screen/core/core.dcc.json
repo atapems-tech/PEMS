@@ -45,7 +45,7 @@
         "title": { "en": "DCC figures", "fa": "شاخص‌های DCC" },
         "permission": "DCC.View",
         "source": "dcc-unlinked-count",
-        "stages": [{ "join": { "source": "dcc-pending-count", "columns": { "pendingIssue": "pendingIssue" } } }, { "compute": { "rowKey": "1" } }]
+        "stages": [{ "join": { "source": "dcc-pending-count", "columns": ["pendingIssue"] } }, { "compute": { "rowKey": "1" } }]
       },
       "dcc-pending-count": {
         "title": { "fa": "تعداد مدارک منتظر صدور", "en": "Number of documents waiting for issue" },

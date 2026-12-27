@@ -34,7 +34,7 @@
           "title": { "fa": "فهرست معیارهای ریسک", "en": "Risk criteria list" },
           "search": ["title", "title-fa"],
           "sort": ["title"],
-          "as": { "titleFa": "title-fa", "mediumFrom": "medium-from", "highFrom": "high-from", "approvedOn": "approved-on", "isActive": "is-active" }
+          "as": ["titleFa", "mediumFrom", "highFrom", "approvedOn", "isActive"]
         }
       }
     },

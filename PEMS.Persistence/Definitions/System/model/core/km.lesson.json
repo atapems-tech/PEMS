@@ -157,12 +157,11 @@
             "fa": "درس‌آموخته‌های مرحله‌ی ارزیابی خبرگان، بدون نام ثبت‌کننده (ارزیابی بی‌نام).",
             "en": "Lessons at the expert review stage, without the author (anonymous review)."
           },
-          "fields": ["code", "subject", "subject-fa", "kind", "kind-fa", "source-kind", "source-kind-fa", "rank", "category", "status"],
+          "fields": ["code", "subject", "subjectFa", "kind", "kindFa", "sourceKind", "sourceKindFa", "rank", "categoryId", "status"],
           "search": ["code", "subject"],
           "sort": ["code"],
           "where": { "status": "expert-review" },
-          "lookups": { "categoryLabel": "category.title" },
-          "as": { "subjectFa": "subject-fa", "kindFa": "kind-fa", "sourceKind": "source-kind", "sourceKindFa": "source-kind-fa", "categoryId": "category" }
+          "lookups": { "categoryLabel": "category.title" }
         }
       },
       "km-lessons": {
@@ -193,26 +192,10 @@
         "rows": {
           "key": "km-lesson-grid",
           "title": { "fa": "ردیف‌های درس‌آموخته", "en": "Lesson learned rows" },
-          "fields": [
-            "code",
-            "subject",
-            "kind",
-            "source-kind",
-            "is-group",
-            "impact",
-            "repeatability",
-            "rank",
-            "speed",
-            "category",
-            "unit",
-            "follow-up-owner",
-            "status",
-            "is-active"
-          ],
+          "fields": ["code", "subject", "kind", "sourceKind", "isGroup", "impact", "repeatability", "rank", "speed", "categoryId", "unit", "followUpOwner", "status", "isActive"],
           "search": ["code", "subject", "unit"],
           "sort": ["-code"],
-          "lookups": { "categoryLabel": "category.title" },
-          "as": { "sourceKind": "source-kind", "isGroup": "is-group", "categoryId": "category", "followUpOwner": "follow-up-owner", "isActive": "is-active" }
+          "lookups": { "categoryLabel": "category.title" }
         }
       },
       "km-lessons-by-status": {
@@ -331,7 +314,7 @@
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }

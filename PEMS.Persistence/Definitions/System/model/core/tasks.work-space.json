@@ -263,12 +263,7 @@
         ],
         "buttonsWidth": 900,
         "args": { "id": "task-admin-tools" },
-        "rows": {
-          "permission": "tasks.work-space.write",
-          "where": { "id": "param:id" },
-          "asStored": true,
-          "as": { "nameFa": "name-fa", "ownerDepartmentId": "owner-department", "isActive": "is-active" }
-        }
+        "rows": { "permission": "tasks.work-space.write", "where": { "id": "param:id" }, "asStored": true, "as": ["nameFa", "ownerDepartmentId", "isActive"] }
       },
       "task-backlog-head": {
         "title": { "en": "Backlog of a space", "fa": "بک‌لاگ فضا" },
@@ -369,7 +364,7 @@
           "redirect": "/p/task-admin-space?id={id}",
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "handler": "record.create",
-          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active", "key": "key" },
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive", "key"],
           "deny": [
             {
               "when": "not matches(upper(trim(coalesce(values.key, ''))), '^[A-Z][A-Z0-9]{1,9}$')",
@@ -453,7 +448,7 @@
           "success": { "en": "The change was saved.", "fa": "تغییر ذخیره شد." },
           "redirect": "/p/task-admin-space?id={id}",
           "handler": "record.update",
-          "map": { "name": "name", "nameFa": "name-fa", "description": "description", "ownerDepartmentId": "owner-department", "isActive": "is-active" }
+          "map": ["name", "nameFa", "description", "ownerDepartmentId", "isActive"]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Space id", "fa": "شناسه فضا" }, "required": true },
@@ -829,7 +824,7 @@
           "work-item-status",
           "priority",
           { "name": "assigned-to", "hidden": true },
-          "due-date",
+          "dueDate",
           "story-points",
           "is-active",
           { "name": "updated-at", "hidden": true },
@@ -858,22 +853,21 @@
           { "name": "sprintIdValue", "expression": "coalesce(row.sprint, 0)" },
           { "name": "canRank", "gate": "rank" }
         ],
+        "sort": ["rank"],
+        "where": {
+          "work-space.key": "param:key",
+          "is-active": true,
+          "$or": [{ "sprint.status": { "in": ["future", "active"] } }, { "sprint": { "null": true }, "status": { "notIn": ["completed", "cancelled"] } }]
+        },
         "as": {
           "key": "keyText",
           "type": "typeName",
           "status": "statusText",
           "priority": "priorityText",
           "assignee": "assigneeText",
-          "dueDate": "due-date",
           "points": "story-points",
           "sprintId": "sprintIdValue",
           "sprint": "sprintText"
-        },
-        "sort": ["rank"],
-        "where": {
-          "work-space.key": "param:key",
-          "is-active": true,
-          "$or": [{ "sprint.status": { "in": ["future", "active"] } }, { "sprint": { "null": true }, "status": { "notIn": ["completed", "cancelled"] } }]
         }
       }
     },

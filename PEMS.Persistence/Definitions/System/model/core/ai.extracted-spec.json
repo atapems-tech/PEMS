@@ -76,19 +76,12 @@
         "rows": {
           "permission": "AIExtraction.View",
           "parameters": {
-            "fields": ["id", "file", "related-tag", "field-name", "field-value", "unit", "review-status"],
+            "fields": ["id", "file", "relatedTag", "field-name", "field-value", "unit", "review-status"],
             "permission": "AIExtraction.View",
             "where": { "file": "param:id" },
             "sort": ["id"],
-            "as": {
-              "extractedSpecificationId": "id",
-              "attachmentId": "file",
-              "relatedTag": "related-tag",
-              "field": "field-name",
-              "value": "field-value",
-              "status": "review-status"
-            },
-            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }]
+            "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }],
+            "as": { "extractedSpecificationId": "id", "attachmentId": "file", "field": "field-name", "value": "field-value", "status": "review-status" }
           }
         },
         "actions": {

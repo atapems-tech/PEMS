@@ -73,11 +73,10 @@
     "sources": {
       "km-transfer-step-grid": {
         "title": { "fa": "ردیف‌های گام انتقال", "en": "Transfer step rows" },
-        "fields": ["plan", "topic", "method", "due-date", "learning-check", "progress", "evidence-note", "is-active"],
+        "fields": ["planId", "topic", "method", "dueDate", "learningCheck", "progress", "evidenceNote", "isActive"],
         "search": ["topic"],
         "sort": ["plan"],
-        "lookups": { "planLabel": "plan.code" },
-        "as": { "planId": "plan", "dueDate": "due-date", "learningCheck": "learning-check", "evidenceNote": "evidence-note", "isActive": "is-active" }
+        "lookups": { "planLabel": "plan.code" }
       }
     },
     "components": {

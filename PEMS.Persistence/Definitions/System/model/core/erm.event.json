@@ -49,14 +49,7 @@
           "search": ["code", "description", "consequence", "description-fa"],
           "sort": ["code"],
           "lookups": { "entryCode": "entry.code" },
-          "as": {
-            "occurredOn": "occurred-on",
-            "entryId": "entry",
-            "descriptionFa": "description-fa",
-            "consequenceFa": "consequence-fa",
-            "lessonFa": "lesson-fa",
-            "isActive": "is-active"
-          }
+          "as": ["occurredOn", "entryId", "descriptionFa", "consequenceFa", "lessonFa", "isActive"]
         }
       },
       "erm-event-grid": {
@@ -85,7 +78,7 @@
           "measures": [{ "name": "count", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
           "where": { "is-active": true },
           "lookups": { "entryCode": "entry.code" },
-          "as": { "entryId": "entry" }
+          "as": ["entryId"]
         }
       }
     },
@@ -123,7 +116,7 @@
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "loss", "fn": "sum", "field": "loss" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }

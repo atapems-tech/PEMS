@@ -40,22 +40,15 @@
         "args": { "id": "status-history", "idField": "permitStatusHistoryId" },
         "rows": {
           "permission": "Permit.View",
-          "fields": ["id", "permit", "from-status", "to-status", "changed-date", "reason", { "name": "changed-by", "hidden": true }],
+          "fields": ["id", "permitId", "fromStatus", "toStatus", "changedDate", "reason", { "name": "changed-by", "hidden": true }],
           "where": { "permit": "param:permitId" },
           "sort": ["-changed-date", "-id"],
           "lookups": [{ "name": "changedByName", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
-          "as": {
-            "permitStatusHistoryId": "id",
-            "permitId": "permit",
-            "fromStatus": "from-status",
-            "toStatus": "to-status",
-            "changedBy": "changedByName",
-            "changedDate": "changed-date"
-          },
           "computed": [
             { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
             { "name": "toStatusText", "expression": "row['to-status']", "texts": "permits.permit.state" }
-          ]
+          ],
+          "as": { "permitStatusHistoryId": "id", "changedBy": "changedByName" }
         }
       }
     }

@@ -81,17 +81,7 @@
           "search": ["code", "title", "title-fa", "indicator-code"],
           "sort": ["code"],
           "lookups": { "perspectiveName": "perspective.title", "macroStrategyName": "macro-strategy.title", "indicatorName": "indicator.name", "directionName": "direction.title" },
-          "as": {
-            "titleFa": "title-fa",
-            "macroStrategyId": "macro-strategy",
-            "indicatorCode": "indicator-code",
-            "indicatorId": "indicator",
-            "unitOfMeasure": "unit-of-measure",
-            "approvedWeight": "approved-weight",
-            "swotImportance": "swot-importance",
-            "unitImportance": "unit-importance",
-            "isActive": "is-active"
-          }
+          "as": ["titleFa", "macroStrategyId", "indicatorCode", "indicatorId", "unitOfMeasure", "approvedWeight", "swotImportance", "unitImportance", "isActive"]
         }
       },
       "corp-strategy-objective-grid": {
@@ -327,12 +317,11 @@
       "corp-strategy-map-objectives": {
         "title": { "fa": "اهداف نقشه‌ی استراتژی", "en": "Strategy map objectives" },
         "description": { "fa": "اهداف فعال با کد منظرشان برای لایه‌های نقشه", "en": "Active objectives with their perspective code for the map layers" },
-        "fields": ["code", "title", "title-fa", "perspective", "is-active"],
+        "fields": ["code", "title", "titleFa", "perspective", "isActive"],
         "search": ["code", "title", "title-fa"],
         "sort": ["code"],
         "where": { "is-active": true },
-        "lookups": { "perspectiveCode": "perspective.code" },
-        "as": { "titleFa": "title-fa", "isActive": "is-active" }
+        "lookups": { "perspectiveCode": "perspective.code" }
       },
       "corp-strategy-total-objectives": { "title": { "fa": "تعداد اهداف راهبردی", "en": "Strategic objectives count" }, "measures": [{ "name": "value", "fn": "count" }], "where": { "is-active": true } },
       "corp-strategy-weight-by-objective": {

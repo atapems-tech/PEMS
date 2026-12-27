@@ -27,7 +27,7 @@
           "search": ["objective"],
           "sort": ["objective"],
           "lookups": { "objectiveName": "objective.title", "macroGoalName": "macro-goal.title" },
-          "as": { "objectiveId": "objective", "macroGoalId": "macro-goal", "isActive": "is-active" }
+          "as": ["objectiveId", "macroGoalId", "isActive"]
         }
       },
       "corp-strategy-objective-goal-grid": {

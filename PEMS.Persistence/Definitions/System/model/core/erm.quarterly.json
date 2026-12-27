@@ -33,7 +33,7 @@
           "search": ["quarter", "high-risks", "open-actions"],
           "sort": ["quarter"],
           "lookups": { "unitName": "unit.title" },
-          "as": { "unitId": "unit", "highRisks": "high-risks", "openActions": "open-actions", "isActive": "is-active" }
+          "as": ["unitId", "highRisks", "openActions", "isActive"]
         }
       }
     },

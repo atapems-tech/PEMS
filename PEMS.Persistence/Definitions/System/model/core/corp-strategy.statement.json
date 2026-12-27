@@ -47,16 +47,7 @@
           "search": ["unit-code"],
           "sort": ["unit-code"],
           "lookups": { "unitName": "unit.name" },
-          "as": {
-            "unitCode": "unit-code",
-            "unitId": "unit",
-            "kpiPrefix": "kpi-prefix",
-            "visionFa": "vision-fa",
-            "missionFa": "mission-fa",
-            "valuesFa": "values-fa",
-            "policyFa": "policy-fa",
-            "isActive": "is-active"
-          }
+          "as": ["unitCode", "unitId", "kpiPrefix", "visionFa", "missionFa", "valuesFa", "policyFa", "isActive"]
         }
       }
     },

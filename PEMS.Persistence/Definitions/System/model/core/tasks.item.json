@@ -36,19 +36,19 @@
             "gate": "create",
             "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
             "after": [{ "use": "assignee-told" }],
-            "map": {
-              "workSpaceId": "work-space",
-              "title": "title",
-              "description": "description",
-              "typeId": "type",
-              "priority": "priority",
-              "assigneeEmployeeId": "assigned-to",
-              "dueDate": "due-date",
-              "startDate": "start-date",
-              "parentId": "parent",
-              "sprintId": "sprint",
-              "storyPoints": "story-points"
-            }
+            "map": [
+              "workSpaceId",
+              "title",
+              "description",
+              "typeId",
+              "priority",
+              "dueDate",
+              "startDate",
+              "parentId",
+              "sprintId",
+              "storyPoints",
+              { "assigneeEmployeeId": "assigned-to" }
+            ]
           }
         },
         {
@@ -104,7 +104,7 @@
           "due-date",
           "related-type",
           "related-id",
-          "completion-note",
+          "completionNote",
           "is-active"
         ],
         "sort": ["due-date"],
@@ -122,6 +122,9 @@
           { "name": "canTransition", "gate": "transition" },
           { "name": "canMove", "expression": "row.canTransition == true and row['work-space'] == null" }
         ],
+        "key": "task-action-items",
+        "title": { "en": "Tasks assigned to me", "fa": "وظایف اقدام" },
+        "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } },
         "as": {
           "key": "item-key",
           "assignedTo": "assigneeName",
@@ -130,12 +133,8 @@
           "priority": "priorityText",
           "status": "statusText",
           "related": "relatedText",
-          "completionNote": "completion-note",
           "statusCode": "status"
-        },
-        "key": "task-action-items",
-        "title": { "en": "Tasks assigned to me", "fa": "وظایف اقدام" },
-        "where": { "assigned-to": "$userEmployee", "is-active": true, "status": { "notIn": ["completed", "cancelled"] } }
+        }
       },
       "space-tasks-names": [
         { "name": "keyText", "expression": "coalesce(row['item-key'], '#' + text(row.id))" },
@@ -564,7 +563,6 @@
           ],
           "lookups": { "spaceKey": "work-space.{key}", "typeName": "type.{name}", "statusName": "work-item-status.{name}", "assigneeName": "assigned-to.{first-name} {last-name}" },
           "computed": [{ "use": "space-tasks-names" }],
-          "as": { "use": "space-tasks-keys" },
           "inactiveParam": "includeArchived",
           "sort": ["-updated-at"],
           "search": ["title", "item-key", "description"],
@@ -579,7 +577,8 @@
               "other": { "null": false },
               "map": { "ToDo": "open", "InProgress": "in-progress", "Done": { "in": ["completed", "cancelled"] }, "NotDone": { "notIn": ["completed", "cancelled"] } }
             }
-          }
+          },
+          "as": { "use": "space-tasks-keys" }
         },
         "reads": {
           "tm-all-assignee-options": {
@@ -684,23 +683,23 @@
             "item-key",
             "title",
             "description",
-            "work-space",
-            "type",
+            "workSpaceId",
+            "typeId",
             "work-item-status",
             "status",
             "priority",
             "story-points",
-            "start-date",
-            "due-date",
+            "startDate",
+            "dueDate",
             "completed-date",
-            "sprint",
+            "sprintId",
             "assigned-to",
             "reporter",
             "assigned-by-name",
             "related-type",
             "related-id",
-            "completion-note",
-            "parent",
+            "completionNote",
+            "parentId",
             "is-active",
             "created-at"
           ],
@@ -770,8 +769,6 @@
             "priorityCode": "priority",
             "priority": "priorityText",
             "points": "story-points",
-            "startDate": "start-date",
-            "dueDate": "due-date",
             "created": "created-at",
             "completed": "completed-date",
             "sprint": "sprintText",
@@ -781,11 +778,6 @@
             "related": "relatedText",
             "relatedUrl": "relatedLink",
             "watchers": "watcherCount",
-            "completionNote": "completion-note",
-            "typeId": "type",
-            "workSpaceId": "work-space",
-            "sprintId": "sprint",
-            "parentId": "parent",
             "assigneeId": "assigned-to",
             "subtaskTypeId": "subtaskIds",
             "canLink": "canEdit"
@@ -828,9 +820,9 @@
           ],
           "lookups": { "spaceKey": "work-space.{key}", "typeName": "type.{name}", "statusName": "work-item-status.{name}", "assigneeName": "assigned-to.{first-name} {last-name}" },
           "computed": [{ "use": "space-tasks-names" }],
-          "as": { "use": "space-tasks-keys" },
           "where": { "parent": "param:id", "is-active": true },
-          "sort": ["rank"]
+          "sort": ["rank"],
+          "as": { "use": "space-tasks-keys" }
         }
       },
       "task-history": {
@@ -1099,15 +1091,7 @@
                 "gate": "create-personal",
                 "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user" },
                 "after": [{ "use": "assignee-told" }],
-                "map": {
-                  "title": "title",
-                  "description": "description",
-                  "assignedToEmployeeId": "assigned-to",
-                  "dueDate": "due-date",
-                  "priority": "priority",
-                  "relatedType": "related-type",
-                  "relatedId": "related-id"
-                }
+                "map": ["title", "description", "dueDate", "priority", "relatedType", "relatedId", { "assignedToEmployeeId": "assigned-to" }]
               }
             },
             { "use": "watcher-added" },
@@ -1246,16 +1230,7 @@
                 "gate": "edit",
                 "version": "rowVersion",
                 "stale": { "use": "changed-by-someone-else" },
-                "map": {
-                  "title": "title",
-                  "description": "description",
-                  "typeId": "type",
-                  "priority": "priority",
-                  "dueDate": "due-date",
-                  "startDate": "start-date",
-                  "parentId": "parent",
-                  "storyPoints": "story-points"
-                }
+                "map": ["title", "description", "typeId", "priority", "dueDate", "startDate", "parentId", "storyPoints"]
               }
             }
           ]
@@ -1487,7 +1462,7 @@
             "id": "literal:",
             "defaults": { "reporter": "$employee", "assigned-by-user": "$userId", "assigned-by-name": "$user", "related-type": "Meeting" },
             "after": [{ "use": "assignee-told" }],
-            "map": { "title": "title", "description": "description", "assignedToEmployeeId": "assigned-to", "dueDate": "due-date", "relatedId": "related-id" }
+            "map": ["title", "description", "dueDate", "relatedId", { "assignedToEmployeeId": "assigned-to" }]
           }
         ]
       }

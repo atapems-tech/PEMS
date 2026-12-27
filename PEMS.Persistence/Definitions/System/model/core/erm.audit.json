@@ -86,35 +86,26 @@
           "title": { "fa": "فهرست ممیزی‌های ریسک", "en": "Risk audits list" },
           "fields": [
             "code",
-            "audit-kind",
-            "unit",
+            "auditKind",
+            "unitId",
             "auditor",
-            "audited-on",
+            "auditedOn",
             "criteria",
             "score",
             "result",
-            "critical-findings",
-            "immediate-action",
-            "check-average",
+            "criticalFindings",
+            "immediateAction",
+            "checkAverage",
             "summary",
             "strengths",
             "weaknesses",
             "recommendations",
             "status",
-            "is-active"
+            "isActive"
           ],
           "search": ["code", "criteria", "summary"],
           "sort": ["code"],
-          "lookups": { "unitName": "unit.title" },
-          "as": {
-            "auditKind": "audit-kind",
-            "unitId": "unit",
-            "auditedOn": "audited-on",
-            "criticalFindings": "critical-findings",
-            "immediateAction": "immediate-action",
-            "checkAverage": "check-average",
-            "isActive": "is-active"
-          }
+          "lookups": { "unitName": "unit.title" }
         }
       }
     },
@@ -136,20 +127,20 @@
                 "parameters": {
                   "required": ["audit-kind"],
                   "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلا ثبت شده است.", "en": "This code already exists." } }],
-                  "map": {
-                    "code": "code",
-                    "audit-kind": "audit-kind",
-                    "unit": "unit",
-                    "auditor": "auditor",
-                    "audited-on": "audited-on",
-                    "criteria": "criteria",
-                    "score": "score",
-                    "summary": "summary",
-                    "strengths": "strengths",
-                    "weaknesses": "weaknesses",
-                    "recommendations": "recommendations",
-                    "reportFileKey": "report-file"
-                  }
+                  "map": [
+                    "code",
+                    "audit-kind",
+                    "unit",
+                    "auditor",
+                    "audited-on",
+                    "criteria",
+                    "score",
+                    "summary",
+                    "strengths",
+                    "weaknesses",
+                    "recommendations",
+                    { "reportFileKey": "report-file" }
+                  ]
                 },
                 "values": { "reportFileKey": "step:reportFile.key" }
               },
@@ -160,15 +151,7 @@
                 "parameters": {
                   "recordType": "erm.audit-check",
                   "source": { "recordType": "erm.checklist-item", "where": { "is-active": true }, "order": "sort-order" },
-                  "map": {
-                    "sort-order": "sort-order",
-                    "area": "area",
-                    "area-fa": "area-fa",
-                    "question": "question",
-                    "question-fa": "question-fa",
-                    "guide": "guide",
-                    "guide-fa": "guide-fa"
-                  },
+                  "map": ["sort-order", "area", "area-fa", "question", "question-fa", "guide", "guide-fa"],
                   "parent": "audit",
                   "limit": 200
                 }

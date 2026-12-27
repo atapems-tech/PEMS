@@ -243,7 +243,7 @@
                     "message": { "fa": "تعارضی برای این جفت Permit از قبل ثبت شده.", "en": "A conflict of these two permits is already recorded." }
                   }
                 ],
-                "map": { "a": "permit-a", "b": "permit-b", "basis": "basis", "severity": "severity" }
+                "map": ["basis", "severity", { "a": "permit-a", "b": "permit-b" }]
               },
               "values": { "a": "field:permitId", "b": "field:otherPermitId", "basis": "step:basis.basis", "severity": "step:basis.severity" }
             },
@@ -306,8 +306,8 @@
           "id",
           "basis",
           "severity",
-          "permit-a",
-          "permit-b",
+          "permitA",
+          "permitB",
           { "name": "state", "hidden": true },
           { "name": "raised-by", "hidden": true },
           { "name": "resolution-notes", "hidden": true },
@@ -332,7 +332,7 @@
             "expression": "if(row.state == 'resolved', coalesce(row['resolution-notes'], ''), if(row['accepted-date'] != null, coalesce(row['acceptance-justification'], ''), ''))"
           }
         ],
-        "as": { "permitA": "permit-a", "permitB": "permit-b", "status": "statusWord", "raisedBy": "raisedByName" }
+        "as": { "status": "statusWord", "raisedBy": "raisedByName" }
       },
       "permit-simops-conflicts": {
         "title": { "fa": "تعارض‌های SIMOPS مجوز", "en": "SIMOPS conflicts of a permit" },

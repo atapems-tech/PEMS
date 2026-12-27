@@ -54,7 +54,7 @@
         "search": [],
         "sort": ["suggestion"],
         "lookups": { "suggestionLabel": "suggestion.title", "criterionLabel": "criterion.title" },
-        "as": { "suggestionId": "suggestion", "criterionId": "criterion", "isActive": "is-active" }
+        "as": ["suggestionId", "criterionId", "isActive"]
       }
     },
     "components": {

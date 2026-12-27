@@ -103,19 +103,7 @@
           "search": ["code", "description", "cause", "description-fa"],
           "sort": ["code"],
           "lookups": { "unitName": "unit.title" },
-          "as": {
-            "unitId": "unit",
-            "entryType": "entry-type",
-            "rbsId": "rbs",
-            "objectiveId": "objective",
-            "identifiedOn": "identified-on",
-            "descriptionFa": "description-fa",
-            "causeFa": "cause-fa",
-            "consequenceFa": "consequence-fa",
-            "targetLevel": "target-level",
-            "sameAsId": "same-as",
-            "isActive": "is-active"
-          }
+          "as": ["unitId", "entryType", "rbsId", "objectiveId", "identifiedOn", "descriptionFa", "causeFa", "consequenceFa", "targetLevel", "sameAsId", "isActive"]
         }
       },
       "erm-by-level": {
@@ -268,7 +256,7 @@
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }, { "name": "avgRpn", "fn": "avg", "field": "rpn" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       },
       "erm-total-high": {
         "title": { "fa": "ریسک‌های سطح بالا", "en": "High risks" },

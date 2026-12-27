@@ -34,7 +34,7 @@
           "title": { "fa": "فهرست اشتهای ریسک", "en": "Risk appetite list" },
           "search": ["area", "statement", "indicator", "area-fa"],
           "sort": ["area"],
-          "as": { "areaFa": "area-fa", "statementFa": "statement-fa", "indicatorFa": "indicator-fa", "approvedOn": "approved-on", "isActive": "is-active" }
+          "as": ["areaFa", "statementFa", "indicatorFa", "approvedOn", "isActive"]
         }
       }
     },

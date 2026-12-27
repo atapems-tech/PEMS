@@ -85,21 +85,21 @@
             "measurementName": "measurement.indicator-code",
             "unitName": "unit.name"
           },
-          "as": {
-            "objectiveId": "objective",
-            "microObjectiveId": "micro-objective",
-            "measurementId": "measurement",
-            "unitCode": "unit-code",
-            "unitId": "unit",
-            "periodYear": "period-year",
-            "deviationFa": "deviation-fa",
-            "rootCause": "root-cause",
-            "rootCauseFa": "root-cause-fa",
-            "remedyFa": "remedy-fa",
-            "caOwner": "ca-owner",
-            "dueDate": "due-date",
-            "isActive": "is-active"
-          }
+          "as": [
+            "objectiveId",
+            "microObjectiveId",
+            "measurementId",
+            "unitCode",
+            "unitId",
+            "periodYear",
+            "deviationFa",
+            "rootCause",
+            "rootCauseFa",
+            "remedyFa",
+            "caOwner",
+            "dueDate",
+            "isActive"
+          ]
         }
       },
       "corp-strategy-corrective-action-grid": {

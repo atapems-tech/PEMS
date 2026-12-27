@@ -158,14 +158,14 @@
             "reason",
             { "name": "equipment", "hidden": true },
             { "name": "strategy", "hidden": true },
-            { "name": "repeat-failure-count", "hidden": true },
+            { "name": "repeatFailureCount", "hidden": true },
             { "name": "failure-count", "hidden": true },
             { "name": "downtime-hours", "hidden": true },
-            { "name": "window-days", "hidden": true },
-            { "name": "generated-date", "hidden": true },
-            { "name": "reviewed-by", "hidden": true },
-            { "name": "reviewed-at", "hidden": true },
-            { "name": "review-notes", "hidden": true }
+            { "name": "windowDays", "hidden": true },
+            { "name": "generatedDate", "hidden": true },
+            { "name": "reviewedBy", "hidden": true },
+            { "name": "reviewedAt", "hidden": true },
+            { "name": "reviewNotes", "hidden": true }
           ],
           "where": { "is-active": true },
           "sort": ["-generated-date"],
@@ -179,22 +179,11 @@
               "permission": "Reliability.View"
             }
           ],
-          "as": {
-            "rcmReviewRecommendationId": "id",
-            "triggerReason": "reason",
-            "repeatFailureCount": "repeat-failure-count",
-            "failureCountInWindow": "failure-count",
-            "totalDowntimeHoursInWindow": "downtime-hours",
-            "windowDays": "window-days",
-            "generatedDate": "generated-date",
-            "reviewedBy": "reviewed-by",
-            "reviewedAt": "reviewed-at",
-            "reviewNotes": "review-notes"
-          },
           "computed": [
             { "name": "statusText", "expression": "row.status", "texts": "reliability.rcm-recommendation.status" },
             { "name": "reasonText", "expression": "row.reason", "texts": "reliability.rcm-recommendation.reason" }
-          ]
+          ],
+          "as": { "rcmReviewRecommendationId": "id", "triggerReason": "reason", "failureCountInWindow": "failure-count", "totalDowntimeHoursInWindow": "downtime-hours" }
         },
         "reads": {
           "rcm-evidence-due": {
@@ -299,9 +288,8 @@
           "rcm-pending-reasons": {
             "title": { "en": "Reasons that already wait for review", "fa": "دلیل‌هایی که اکنون در انتظار بازبینی‌اند" },
             "permission": "Reliability.View",
-            "fields": ["reason", { "name": "strategy", "hidden": true }],
-            "where": { "status": "PENDING" },
-            "as": { "strategyId": "strategy" }
+            "fields": ["reason", { "name": "strategyId", "hidden": true }],
+            "where": { "status": "PENDING" }
           },
           "rcm-window-failures": {
             "title": { "fa": "خرابی‌های بازه‌ی شواهد", "en": "Failures of the evidence window" },
@@ -381,7 +369,7 @@
           { "join": { "source": "rcm-strategies-own", "match": { "strategyId": "id" }, "columns": { "code": "code", "known": "id" } } },
           { "where": "not isEmpty(row.known)" },
           { "select": { "strategyId": "strategyId", "equipmentId": "equipmentId", "code": "code" } },
-          { "union": { "source": "rcm-strategies-own", "columns": { "strategyId": "id", "equipmentId": "equipmentId", "code": "code" } } },
+          { "union": { "source": "rcm-strategies-own", "columns": ["equipmentId", "code", { "strategyId": "id" }] } },
           { "where": "not isEmpty(row.equipmentId)" },
           { "group": { "by": ["strategyId", "equipmentId"], "measures": { "code": { "calc": "first", "of": "code" } } } }
         ]

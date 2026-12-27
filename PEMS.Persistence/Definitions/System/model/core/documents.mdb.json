@@ -130,17 +130,17 @@
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
             "permission": "MDB.View",
             "recordType": "core.project",
-            "fields": ["project-name"],
-            "as": { "projectName": "project-name", "projectId": "id" },
-            "where": { "is-active": true }
+            "fields": ["projectName"],
+            "where": { "is-active": true },
+            "as": { "projectId": "id" }
           },
           "mdb-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
             "permission": "MDB.View",
             "recordType": "core.vendor",
             "fields": ["name"],
-            "as": { "vendorId": "id" },
-            "where": { "is-active": true }
+            "where": { "is-active": true },
+            "as": { "vendorId": "id" }
           }
         }
       },
@@ -191,7 +191,7 @@
             "state",
             "planned-final-issue-date",
             "index-submitted-date",
-            "hard-copy-count",
+            "hardCopyCount",
             "hard-copy-shipped-date",
             "soft-copy-delivered-date",
             { "name": "equipment-id", "hidden": true },
@@ -220,7 +220,6 @@
             "plannedIssue": "planned-final-issue-date",
             "indexSubmitted": "index-submitted-date",
             "hardCopyShipped": "hard-copy-shipped-date",
-            "hardCopyCount": "hard-copy-count",
             "softCopyDelivered": "soft-copy-delivered-date"
           }
         },
@@ -229,7 +228,7 @@
             "title": { "fa": "ثبت ارسال فهرست محتوا", "en": "Index of contents submitted" },
             "success": { "fa": "فهرست محتوا ارسال‌شده ثبت شد.", "en": "Index of Contents marked as submitted" },
             "redirect": "/p/mdb-details?id={id}",
-            "steps": [{ "as": "set", "handler": "record.update", "map": { "indexSubmittedDate": "index-submitted-date" }, "values": { "indexSubmittedDate": "literal:$now" } }],
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["indexSubmittedDate"], "values": { "indexSubmittedDate": "literal:$now" } }],
             "step": { "take": "submit-index", "when": "steps.set.state == 'planned'" }
           },
           "mdb-final-issued": {
@@ -242,14 +241,7 @@
             "title": { "fa": "تحویل نسخه‌ی نرم", "en": "Soft copy delivered" },
             "success": { "fa": "تحویل نسخه‌ی الکترونیکی ثبت شد.", "en": "Soft copy delivery recorded" },
             "redirect": "/p/mdb-details?id={id}",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" },
-                "values": { "softCopyDeliveredDate": "literal:$now" }
-              }
-            ],
+            "steps": [{ "as": "set", "handler": "record.update", "map": ["softCopyDeliveredDate"], "values": { "softCopyDeliveredDate": "literal:$now" } }],
             "step": { "take": "deliver", "when": "not isEmpty(steps.set['hard-copy-shipped-date'])" }
           }
         }
@@ -335,7 +327,7 @@
               "as": "item",
               "handler": "record.create",
               "writes": ["equipment-id", "project-id", "planned-final-issue-date"],
-              "parameters": { "map": { "vendorId": "vendor-id", "poId": "po-id" } },
+              "parameters": { "map": ["vendorId", "poId"] },
               "values": { "vendorId": "field:vendorId", "poId": "field:poId" }
             }
           ]
@@ -381,7 +373,7 @@
               "as": "set",
               "handler": "record.update",
               "writes": ["hard-copy-count"],
-              "parameters": { "map": { "hardCopyShippedDate": "hard-copy-shipped-date" } },
+              "parameters": { "map": ["hardCopyShippedDate"] },
               "values": { "id": "field:mdbId", "hardCopyShippedDate": "literal:$now" }
             }
           ]

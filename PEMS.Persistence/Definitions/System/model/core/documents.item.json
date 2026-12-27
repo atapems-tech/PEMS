@@ -739,11 +739,11 @@
           "parameters": {
             "fields": [
               "id",
-              "document-no",
+              "documentNo",
               "title",
               "document-type",
               "area",
-              "comment-status",
+              "commentStatus",
               "frozen",
               { "name": "revision-no", "hidden": true },
               "created-at",
@@ -787,7 +787,7 @@
             ],
             "searchParam": "search",
             "counts": [{ "name": "revisions", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
-            "as": { "documentNo": "document-no", "documentType": "documentTypeText", "commentStatus": "comment-status", "created": "created-at" }
+            "as": { "documentType": "documentTypeText", "created": "created-at" }
           }
         },
         "reads": {
@@ -796,9 +796,9 @@
             "permission": "EngineeringDocuments.View",
             "recordType": "organization.discipline",
             "fields": ["name"],
-            "as": { "disciplineId": "id" },
             "sort": ["name"],
-            "where": { "is-active": true }
+            "where": { "is-active": true },
+            "as": { "disciplineId": "id" }
           }
         }
       },
@@ -866,16 +866,11 @@
             {
               "union": {
                 "source": "document-history-old",
-                "columns": {
-                  "workflowId": "key",
-                  "documentNo": "documentNo",
-                  "fromStatus": "from",
-                  "toStatus": "to",
-                  "actionType": "title",
-                  "comment": "comment",
-                  "actionDate": "when",
-                  "actionBy": "person"
-                }
+                "columns": [
+                  "documentNo",
+                  "comment",
+                  { "workflowId": "key", "fromStatus": "from", "toStatus": "to", "actionType": "title", "actionDate": "when", "actionBy": "person" }
+                ]
               }
             },
             { "sort": ["-actionDate"] },
@@ -1310,22 +1305,22 @@
           "parameters": {
             "fields": [
               "id",
-              "document-no",
+              "documentNo",
               "title",
               "document-type",
               "area",
               "created-at",
               "description",
-              "issue-purpose",
+              "issuePurpose",
               "prepared-by-name",
-              "comment-status",
+              "commentStatus",
               { "name": "revision-no", "hidden": true },
               "frozen",
-              "on-hold",
+              "onHold",
               "status",
-              "client-status",
-              "equipment",
-              "contract",
+              "clientStatus",
+              "equipmentId",
+              "contractId",
               { "name": "project", "hidden": true },
               { "name": "discipline", "hidden": true },
               { "name": "checked-by-name", "hidden": true },
@@ -1426,18 +1421,7 @@
               { "name": "purposeText", "expression": "row['issue-purpose']", "texts": "documents.item.issue-purpose" },
               { "name": "clientStatusText", "expression": "row['client-status']", "texts": "documents.item.client-status" }
             ],
-            "as": {
-              "documentNo": "document-no",
-              "type": "document-type",
-              "created": "created-at",
-              "issuePurpose": "issue-purpose",
-              "preparedBy": "prepared-by-name",
-              "commentStatus": "comment-status",
-              "onHold": "on-hold",
-              "clientStatus": "client-status",
-              "equipmentId": "equipment",
-              "contractId": "contract"
-            }
+            "as": { "type": "document-type", "created": "created-at", "preparedBy": "prepared-by-name" }
           }
         },
         "reads": {
@@ -1535,10 +1519,10 @@
           "parameters": {
             "fields": [
               "id",
-              "document-no",
+              "documentNo",
               "title",
               "status",
-              "revision-no",
+              "revisionNo",
               { "name": "project", "hidden": true },
               { "name": "discipline", "hidden": true },
               { "name": "updated-at", "hidden": true }
@@ -1557,8 +1541,8 @@
             },
             "sort": ["updated-at", "id"],
             "lookups": { "projectName": "project.project-name", "disciplineName": "discipline.name" },
-            "as": { "documentId": "id", "documentNo": "document-no", "revisionNo": "revision-no" },
-            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "documents.item.state" }]
+            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "documents.item.state" }],
+            "as": { "documentId": "id" }
           }
         },
         "actions": {
@@ -1577,11 +1561,11 @@
         ],
         "args": { "idField": "documentId", "id": "pending", "title": null },
         "rows": {
-          "fields": ["document-no", "title", "updated-at"],
-          "as": { "documentNo": "document-no", "modifiedDate": "updated-at", "documentId": "id" },
+          "fields": ["documentNo", "title", "updated-at"],
           "sort": ["-updated-at"],
           "where": { "is-active": true, "status": "Approved" },
-          "limit": 10
+          "limit": 10,
+          "as": { "modifiedDate": "updated-at", "documentId": "id" }
         }
       },
       "dw-documents": {
@@ -1597,10 +1581,10 @@
         "buttonsWidth": 110,
         "args": { "id": "documents", "idField": "documentId" },
         "rows": {
-          "fields": ["document-no", "title", "status", "created-at"],
-          "as": { "documentNo": "document-no", "createdDate": "created-at", "documentId": "id" },
+          "fields": ["documentNo", "title", "status", "created-at"],
           "sort": ["-created-at"],
-          "where": { "is-active": true, "discipline": "param:disciplineId", "project": "param:projectId?" }
+          "where": { "is-active": true, "discipline": "param:disciplineId", "project": "param:projectId?" },
+          "as": { "createdDate": "created-at", "documentId": "id" }
         }
       },
       "eng-intel-pending": {
@@ -1621,7 +1605,7 @@
           "permission": "EngineeringDocuments.View",
           "parameters": {
             "permission": "EngineeringDocuments.View",
-            "fields": ["id", "document-no", "title", { "name": "ai-stage", "hidden": true }],
+            "fields": ["id", "documentNo", "title", { "name": "ai-stage", "hidden": true }],
             "where": { "exists": { "model": "ai.classification", "match": { "document": "id" }, "where": { "review-status": "Draft" } } },
             "sort": ["id"],
             "counts": [
@@ -1642,8 +1626,7 @@
                 "where": { "review-status": "Draft", "ai-proposed": true }
               }
             ],
-            "computed": [{ "use": "ai-stage" }],
-            "as": { "documentNo": "document-no" }
+            "computed": [{ "use": "ai-stage" }]
           }
         }
       },
@@ -1661,11 +1644,11 @@
         "rows": {
           "title": { "en": "equipment documents", "fa": "مدارک تجهیز" },
           "parameters": {
-            "fields": ["id", "document-no", "title", "document-type", "revision-no", "status"],
+            "fields": ["id", "documentNo", "title", "documentType", "revisionNo", "status"],
             "where": { "equipment": "param:id", "is-active": true },
             "sort": ["id"],
             "permission": "Equipment.View|EngineeringDocuments.View",
-            "as": { "documentId": "id", "documentNo": "document-no", "documentType": "document-type", "revisionNo": "revision-no" }
+            "as": { "documentId": "id" }
           }
         }
       },
@@ -1753,14 +1736,7 @@
           "stages": [
             { "where": "not (isEmpty(param.q) and isEmpty(param.discipline) and isEmpty(param.documentType) and isEmpty(param.status))" },
             { "where": "isEmpty(param.discipline) or contains(lower(coalesce(row.disciplineName, '')), lower(param.discipline))" },
-            {
-              "join": {
-                "source": "ai-search-file-hits",
-                "args": { "q": "param:q?" },
-                "match": { "id": "document" },
-                "columns": { "summary": "summary", "keywords": "keywords", "tags": "tags" }
-              }
-            },
+            { "join": { "source": "ai-search-file-hits", "args": { "q": "param:q?" }, "match": { "id": "document" }, "columns": ["summary", "keywords", "tags"] } },
             { "compute": { "term": "lower(trim(coalesce(param.q, '')))" } },
             {
               "compute": {
@@ -1821,8 +1797,8 @@
             "permission": "EngineeringDocuments.View",
             "recordType": "organization.discipline",
             "fields": ["name"],
-            "as": { "disciplineId": "id" },
-            "computed": [{ "name": "value", "expression": "row.name" }]
+            "computed": [{ "name": "value", "expression": "row.name" }],
+            "as": { "disciplineId": "id" }
           },
           "ai-search-document-types": {
             "title": { "en": "Document types", "fa": "انواع مدرک" },
@@ -1929,9 +1905,9 @@
           "permission": "EngineeringDocuments.View",
           "source": "eng-intel-documents",
           "stages": [
-            { "join": { "source": "eng-intel-count-classifications", "columns": { "pendingClassification": "pendingClassification" }, "default": 0 } },
-            { "join": { "source": "eng-intel-count-tags", "columns": { "pendingTags": "pendingTags" }, "default": 0 } },
-            { "join": { "source": "eng-intel-count-comments", "columns": { "openComments": "openComments" }, "default": 0 } },
+            { "join": { "source": "eng-intel-count-classifications", "columns": ["pendingClassification"], "default": 0 } },
+            { "join": { "source": "eng-intel-count-tags", "columns": ["pendingTags"], "default": 0 } },
+            { "join": { "source": "eng-intel-count-comments", "columns": ["openComments"], "default": 0 } },
             { "select": { "total": "total", "pendingClassification": "pendingClassification", "pendingTags": "pendingTags", "openComments": "openComments" } }
           ]
         },
@@ -2320,13 +2296,13 @@
             {
               "handler": "record.update",
               "when": "not isEmpty(steps.ratt.id)",
-              "parameters": { "recordType": "vdr.comment", "map": { "replyAttachment": "reply-attachment" } },
+              "parameters": { "recordType": "vdr.comment", "map": ["replyAttachment"] },
               "values": { "id": "field:commentId", "replyAttachment": "step:ratt.id" }
             },
             {
               "handler": "record.update",
               "when": "steps.c['action-status'] == 'OpenComment' or steps.c['action-status'] == 'VendorResponsePending'",
-              "parameters": { "recordType": "vdr.comment", "map": { "actionStatus": "action-status" } },
+              "parameters": { "recordType": "vdr.comment", "map": ["actionStatus"] },
               "values": { "id": "field:commentId", "actionStatus": "literal:Verified" }
             }
           ]
@@ -2406,18 +2382,14 @@
                     "message": { "fa": "مدرک {document-no} از قبل در وضعیت Hold است.", "en": "The document {document-no} is already on hold." }
                   }
                 ],
-                "map": { "onHold": "on-hold" }
+                "map": ["onHold"]
               },
               "values": { "onHold": "literal:true", "reason": "field:reason" }
             },
             {
               "handler": "record.create",
               "writes": ["reason"],
-              "parameters": {
-                "recordType": "vdr.hold-cycle",
-                "gate": "engHold",
-                "map": { "document": "document", "holdBy": "hold-by", "responsibleDiscipline": "responsible-discipline" }
-              },
+              "parameters": { "recordType": "vdr.hold-cycle", "gate": "engHold", "map": ["document", "holdBy", "responsibleDiscipline"] },
               "values": { "id": "literal:", "document": "field:id", "holdBy": "context:employeeId", "responsibleDiscipline": "field:responsibleDisciplineId" }
             }
           ]
@@ -2587,17 +2559,7 @@
               "when": "steps.v.letter == 'yes'",
               "parameters": {
                 "recordType": "correspondence.letter",
-                "map": {
-                  "type": "letter-type",
-                  "state": "state",
-                  "number": "letter-number",
-                  "receiver": "receiver",
-                  "subject": "subject",
-                  "body": "body",
-                  "project": "project",
-                  "discipline": "discipline",
-                  "document": "related-document"
-                },
+                "map": ["state", "receiver", "subject", "body", "project", "discipline", { "type": "letter-type", "number": "letter-number", "document": "related-document" }],
                 "defaults": { "priority": "Normal", "letter-date": "$now", "registered-by": "$userId" }
               },
               "values": {
@@ -2619,7 +2581,7 @@
               "when": "steps.v.letter == 'yes' and values.deliveryUnitType != 'InternalDCC'",
               "parameters": {
                 "recordType": "correspondence.letter-recipient",
-                "map": { "letter": "letter", "department": "department", "receiver": "external-name" },
+                "map": ["letter", "department", { "receiver": "external-name" }],
                 "defaults": { "type": "To", "is-read": false }
               },
               "values": { "id": "literal:", "letter": "step:l.id", "department": "step:v.department", "receiver": "step:v.receiver" }
@@ -2688,7 +2650,7 @@
                   { "when": "isEmpty(trim(values.reason))", "message": { "fa": "دلیل الزامی است.", "en": "A reason is required." } },
                   { "when": "row['on-hold'] != true", "message": { "fa": "مدرک {document-no} در وضعیت Hold نیست.", "en": "The document {document-no} is not on hold." } }
                 ],
-                "map": { "onHold": "on-hold" }
+                "map": ["onHold"]
               },
               "values": { "onHold": "literal:false", "reason": "field:reason" }
             },
@@ -2705,7 +2667,7 @@
             },
             {
               "handler": "record.update",
-              "parameters": { "recordType": "vdr.hold-cycle", "gate": "engRelease", "map": { "releaseReason": "release-reason", "releaseBy": "release-by" } },
+              "parameters": { "recordType": "vdr.hold-cycle", "gate": "engRelease", "map": ["releaseReason", "releaseBy"] },
               "values": { "id": "step:open.id", "releaseReason": "field:reason", "releaseBy": "context:employeeId" }
             }
           ]
@@ -2874,18 +2836,13 @@
               "handler": "record.create",
               "parameters": {
                 "recordType": "ai.file",
-                "map": {
-                  "document": "document",
-                  "revision": "revision",
-                  "role": "file-role",
-                  "official": "official",
-                  "key": "file-path",
-                  "fileName": "file-name",
-                  "extension": "file-extension",
-                  "size": "file-size",
-                  "contentType": "mime-type",
-                  "hash": "file-hash"
-                },
+                "map": [
+                  "document",
+                  "revision",
+                  "official",
+                  "fileName",
+                  { "role": "file-role", "key": "file-path", "extension": "file-extension", "size": "file-size", "contentType": "mime-type", "hash": "file-hash" }
+                ],
                 "defaults": { "ai-status": "Pending" }
               },
               "values": {
@@ -3030,15 +2987,7 @@
               "writes": ["area"],
               "parameters": {
                 "defaults": { "document-kind": "Engineering", "status": "Draft", "ai-stage": "Classified", "frozen": false, "on-hold": false },
-                "map": {
-                  "project": "project",
-                  "discipline": "discipline",
-                  "number": "document-no",
-                  "title": "title",
-                  "docType": "document-type",
-                  "rev": "revision-no",
-                  "purpose": "issue-purpose"
-                }
+                "map": ["project", "discipline", "title", { "number": "document-no", "docType": "document-type", "rev": "revision-no", "purpose": "issue-purpose" }]
               },
               "values": {
                 "project": "step:c.project",
@@ -3285,36 +3234,24 @@
             "parameters": {
               "fields": [
                 "id",
-                "document-no",
-                "document-type",
+                "documentNo",
+                "documentType",
                 "title",
                 "description",
-                "project",
-                "discipline",
+                "projectId",
+                "disciplineId",
                 "area",
-                "issue-purpose",
+                "issuePurpose",
                 "prepared-by-name",
                 "checked-by-name",
                 "approved-by-name",
-                "equipment",
-                "contract",
+                "equipmentId",
+                "contractId",
                 "related-mr"
               ],
               "permission": "EngineeringDocuments.Edit",
               "where": { "id": "param:id" },
-              "as": {
-                "documentNo": "document-no",
-                "documentType": "document-type",
-                "projectId": "project",
-                "disciplineId": "discipline",
-                "issuePurpose": "issue-purpose",
-                "preparedBy": "prepared-by-name",
-                "checkedBy": "checked-by-name",
-                "approvedBy": "approved-by-name",
-                "equipmentId": "equipment",
-                "contractId": "contract",
-                "relatedMRId": "related-mr"
-              }
+              "as": { "preparedBy": "prepared-by-name", "checkedBy": "checked-by-name", "approvedBy": "approved-by-name", "relatedMRId": "related-mr" }
             }
           },
           "eng-doc-form-requisitions-opts": {
@@ -3679,7 +3616,7 @@
                 "union": {
                   "source": "eng-doc-history-answers",
                   "args": { "id": "param:id" },
-                  "columns": { "id": "id", "when": "answeredAt", "title": "title", "detail": "answer", "by": "who", "comment": "comment", "decision": "answer", "tone": "tone" }
+                  "columns": ["id", "title", "comment", "tone", { "when": "answeredAt", "detail": "answer", "by": "who", "decision": "answer" }]
                 }
               },
               { "sort": ["-when"] }
@@ -3878,7 +3815,7 @@
             "permission": "EngineeringDocuments.View",
             "parameters": {
               "permission": "EngineeringDocuments.View",
-              "fields": ["id", "document-no", "title", "status", { "name": "ai-stage", "hidden": true }],
+              "fields": ["id", "documentNo", "title", "status", { "name": "ai-stage", "hidden": true }],
               "where": { "id": "param:id" },
               "counts": [
                 {
@@ -3892,8 +3829,7 @@
                   "order": "ai-processed-at"
                 }
               ],
-              "computed": [{ "name": "stageKey", "expression": "row['ai-stage']" }, { "use": "ai-stage" }],
-              "as": { "documentNo": "document-no" }
+              "computed": [{ "name": "stageKey", "expression": "row['ai-stage']" }, { "use": "ai-stage" }]
             }
           }
         }
@@ -4168,7 +4104,7 @@
                 "join": {
                   "source": "eng-dash-quality-totals",
                   "args": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "minRevisionCount": "param:minRevisionCount?" },
-                  "columns": { "documents": "documents", "atRisk": "atRisk", "known": "known", "passed": "passed" },
+                  "columns": ["documents", "atRisk", "known", "passed"],
                   "default": 0
                 }
               },
@@ -4294,7 +4230,7 @@
             "permission": "EngineeringDocuments.View",
             "parameters": {
               "permission": "EngineeringDocuments.View",
-              "fields": ["id", "document-no", "status", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
+              "fields": ["id", "documentNo", "status", { "name": "discipline", "hidden": true }, { "name": "vendor", "hidden": true }],
               "where": {
                 "is-active": true,
                 "project": "param:projectId?",
@@ -4322,8 +4258,7 @@
               },
               "sort": ["id"],
               "lookups": { "disciplineName": "discipline.name", "vendorName": "vendor.name" },
-              "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }],
-              "as": { "documentNo": "document-no" }
+              "counts": [{ "name": "issues", "recordType": "documents.revision", "parent": "document", "where": { "is-active": true } }]
             }
           },
           "eng-doc-outcomes-steps": {
@@ -4675,8 +4610,8 @@
           "sheet",
           "zone",
           "comment-text",
-          "required-action",
-          "raised-by",
+          "requiredAction",
+          "raisedBy",
           "created-at",
           "action-status",
           "response-text",
@@ -4688,25 +4623,17 @@
         "sort": ["-created-at"],
         "lookups": { "revision": "submission.revision-no" },
         "computed": [{ "use": "vdr.words-of-a-comment" }],
-        "as": {
-          "no": "comment-no",
-          "comment": "comment-text",
-          "requiredAction": "required-action",
-          "raisedBy": "raised-by",
-          "raised": "created-at",
-          "response": "response-text",
-          "marksRevision": "marks-revision-required"
-        }
+        "as": { "no": "comment-no", "comment": "comment-text", "raised": "created-at", "response": "response-text", "marksRevision": "marks-revision-required" }
       },
       "eng-doc-holds": {
         "title": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" },
         "permission": "EngineeringDocuments.View",
         "recordType": "vdr.hold-cycle",
-        "fields": ["reason", "created-at", "hold-by", "responsible-discipline", "release-date", "release-by", "release-reason"],
+        "fields": ["reason", "created-at", "hold-by", "responsible-discipline", "release-date", "release-by", "releaseReason"],
         "where": { "document": "param:id" },
         "sort": ["-created-at"],
         "lookups": { "by": "hold-by.{first-name} {last-name}", "discipline": "responsible-discipline.{name}", "releasedBy": "release-by.{first-name} {last-name}" },
-        "as": { "held": "created-at", "released": "release-date", "releaseReason": "release-reason" }
+        "as": { "held": "created-at", "released": "release-date" }
       },
       "eng-doc-letters": {
         "title": { "en": "Related letters", "fa": "مکاتبات مرتبط" },
@@ -4732,11 +4659,11 @@
             ]
           },
           "sort": ["-letter-date"],
-          "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" },
           "computed": [
             { "name": "typeText", "expression": "row['letter-type']", "texts": "correspondence.letter.letter-type" },
             { "name": "statusText", "expression": "row.status", "texts": "correspondence.letter.state" }
-          ]
+          ],
+          "as": { "type": "letter-type", "number": "letter-number", "date": "letter-date" }
         }
       }
     },

@@ -22,10 +22,9 @@
         "rows": {
           "key": "km-rejection-reason-grid",
           "title": { "fa": "ردیف‌های دلایل رد پیشنهاد", "en": "Suggestion rejection reasons rows" },
-          "fields": ["code", "title", "is-active"],
+          "fields": ["code", "title", "isActive"],
           "search": ["code", "title"],
-          "sort": ["-code"],
-          "as": { "isActive": "is-active" }
+          "sort": ["-code"]
         }
       }
     },

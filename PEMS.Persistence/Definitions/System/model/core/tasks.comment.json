@@ -82,7 +82,7 @@
                     "link": "/p/task-details?id={item}"
                   }
                 ],
-                "map": { "itemId": "item" }
+                "map": ["itemId"]
               },
               "values": { "itemId": "field:id", "id": "literal:" }
             },
@@ -104,13 +104,7 @@
           "success": { "en": "The comment was deleted.", "fa": "نظر حذف شد." },
           "redirect": "/p/task-details?id={id}",
           "redirectBack": true,
-          "steps": [
-            {
-              "handler": "record.update",
-              "parameters": { "gate": "delete", "map": { "isDeleted": "is-deleted" } },
-              "values": { "id": "field:commentId", "isDeleted": "literal:true" }
-            }
-          ]
+          "steps": [{ "handler": "record.update", "parameters": { "gate": "delete", "map": ["isDeleted"] }, "values": { "id": "field:commentId", "isDeleted": "literal:true" } }]
         },
         "fields": [
           { "name": "id", "kind": "number", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "required": true },

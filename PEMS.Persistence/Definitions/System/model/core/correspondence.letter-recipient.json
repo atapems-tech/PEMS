@@ -80,7 +80,7 @@
         "args": { "id": "recipients", "title": null },
         "rows": {
           "permission": "Correspondence.View",
-          "fields": ["id", "letter", "type", "is-read", "read-date", "external-name", { "name": "employee", "hidden": true }, { "name": "department", "hidden": true }],
+          "fields": ["id", "letterId", "type", "isRead", "read-date", "external-name", { "name": "employee", "hidden": true }, { "name": "department", "hidden": true }],
           "where": { "letter": "param:id" },
           "sort": ["id"],
           "lookups": { "employeeName": "employee.{first-name} {last-name}", "departmentName": "department.name" },
@@ -92,8 +92,7 @@
             { "name": "readWord", "expression": "'read'", "texts": { "read": { "fa": "خوانده‌شده", "en": "Read" } } },
             { "name": "read", "expression": "if(row['is-read'] == true, if(isEmpty(row['read-date']), row.readWord, left(row['read-date'], 10)), '')" },
             { "name": "typeText", "expression": "row.type", "texts": "correspondence.letter-recipient.type" }
-          ],
-          "as": { "letterId": "letter", "isRead": "is-read" }
+          ]
         }
       }
     },

@@ -120,18 +120,9 @@
         "rows": {
           "title": { "fa": "بانک دانش به ترتیب بازنگری", "en": "Knowledge bank by review date" },
           "description": { "fa": "اقلام بانک دانش با نزدیک‌ترین تاریخ بازنگری در ابتدا.", "en": "Bank items with the nearest review date first." },
-          "fields": ["code", "title", "title-fa", "item-status", "item-status-fa", "access-level", "access-level-fa", "next-review-date", "is-active"],
+          "fields": ["code", "title", "titleFa", "itemStatus", "itemStatusFa", "accessLevel", "accessLevelFa", "nextReviewDate", "isActive"],
           "search": ["code", "title"],
-          "sort": ["next-review-date"],
-          "as": {
-            "titleFa": "title-fa",
-            "itemStatus": "item-status",
-            "itemStatusFa": "item-status-fa",
-            "accessLevel": "access-level",
-            "accessLevelFa": "access-level-fa",
-            "nextReviewDate": "next-review-date",
-            "isActive": "is-active"
-          }
+          "sort": ["next-review-date"]
         }
       },
       "km-bank": {
@@ -164,31 +155,21 @@
           "fields": [
             "code",
             "title",
-            "category",
-            "item-kind",
+            "categoryId",
+            "itemKind",
             "unit",
-            "item-date",
-            "item-version",
-            "access-level",
+            "itemDate",
+            "itemVersion",
+            "accessLevel",
             "origin",
             "keywords",
-            "next-review-date",
-            "item-status",
-            "is-active"
+            "nextReviewDate",
+            "itemStatus",
+            "isActive"
           ],
           "search": ["code", "title", "unit"],
           "sort": ["-code"],
-          "lookups": { "categoryLabel": "category.title" },
-          "as": {
-            "categoryId": "category",
-            "itemKind": "item-kind",
-            "itemDate": "item-date",
-            "itemVersion": "item-version",
-            "accessLevel": "access-level",
-            "nextReviewDate": "next-review-date",
-            "itemStatus": "item-status",
-            "isActive": "is-active"
-          }
+          "lookups": { "categoryLabel": "category.title" }
         }
       }
     },
@@ -266,7 +247,7 @@
         "groupBy": "is-active",
         "measures": [{ "name": "value", "fn": "count" }],
         "where": { "is-active": true },
-        "as": { "isActive": "is-active" }
+        "as": ["isActive"]
       }
     }
   }
