@@ -9,10 +9,8 @@ public class RoleAssignment : BaseEntity
 {
     public int RoleAssignmentId { get; set; }
 
-    // FK به ApplicationUser.Id (AspNetUsers)
     public int UserId { get; set; }
 
-    // FK به ApplicationRole.Id (AspNetRoles)
     public int RoleId { get; set; }
 
     // Global, Department, Discipline, Project, Plant, Area, Warehouse, Shift, Document, RecordOwner

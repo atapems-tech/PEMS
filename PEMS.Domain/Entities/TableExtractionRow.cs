@@ -1,9 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// یک ردیف خام استخراج‌شده از جدول (Wiring Diagram/Instrument Index/...) پیش از تایید. مقادیر همان
-/// چیزی هستند که خواندن فایل (منبع file-analysis) برگردانده - این‌جا فقط برای بازبینی نگه داشته می‌شوند.
-/// </summary>
 public class TableExtractionRow
 {
     public int TableExtractionRowId { get; set; }
@@ -28,17 +24,14 @@ public class TableExtractionRow
     public bool? SpareOrHotSpare { get; set; }
     public string? Remarks { get; set; }
 
-    // فیلدهای ناشناخته (ستون‌هایی که به هیچ فیلد استاندارد نگاشت نشدند) - JSON از Dictionary اصلی
     public string? RawExtraJson { get; set; }
 
     // Unmatched, MatchedNoInstrument, MatchedHasInstrument, Confirmed, Rejected
     public string MatchStatus { get; set; } = "Unmatched";
 
-    // Equipment ای که با تطبیق TagNumber پیدا شد (قبل از تایید کاربر - فقط پیشنهاد است)
     public int? MatchedEquipmentId { get; set; }
     public Equipment? MatchedEquipment { get; set; }
 
-    // بعد از Confirm - Instrument ای که ساخته/به‌روزرسانی شد
     public int? ResultInstrumentId { get; set; }
     public Instrument? ResultInstrument { get; set; }
 

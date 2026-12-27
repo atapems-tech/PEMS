@@ -1,10 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق CMMS Production Baseline v1 بند ۱۰.۳ (Required Materials روی Job Plan) - دقیقاً هم‌شکل
-/// WorkOrderMaterial، ولی زمان برنامه‌ریزی. وقتی WorkOrder از این Job Plan ساخته می‌شود، این
-/// ردیف‌ها روی WorkOrderMaterial همان WorkOrder کپی می‌شوند (Snapshot، نه Join زنده).
-/// </summary>
 public class JobPlanRequiredMaterial
 {
     public int JobPlanRequiredMaterialId { get; set; }

@@ -1,10 +1,5 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق سند Inventory بخش ۲۰: خط لوله‌ی Import برای فایل‌های واقعی MRS - دقیقاً همان الگوی
-/// Stage-سپس-تایید TableExtractionBatch/Row. هیچ ردیفی مستقیم در MaterialItem/InventoryTransaction
-/// نمی‌نشیند؛ فقط بعد از تایید صریح کاربر در صفحه‌ی Review.
-/// </summary>
 public class MrsImportBatch
 {
     public int MrsImportBatchId { get; set; }
@@ -18,9 +13,6 @@ public class MrsImportBatch
 
     public DateTime ImportDate { get; set; } = DateTime.Now;
 
-    // طبق سند Metadata Extraction بخش ۶ (Do Not Lose Document Context): خودِ فایل Excel آپلودشده
-    // به‌عنوان یک DocumentAttachment واقعی ذخیره می‌شود (نه فقط نام رشته‌ای SourceFileName) -
-    // با همان زیرساخت آپلود موجود پروژه (نه جدول جدید).
     public int? SourceAttachmentId { get; set; }
     public DocumentAttachment? SourceAttachment { get; set; }
 

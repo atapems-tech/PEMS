@@ -18,7 +18,7 @@ public class FunctionalRequirement : BaseEntity
     public string? RequiredFunction { get; set; }
     public string? PerformanceRequirement { get; set; }
 
-    // طبق بند ۱۱: اگر مقدار مهندسی معتبری موجود نیست، Null می‌ماند - هرگز جعل نمی‌شود
+    // اگر مقدار مهندسی معتبری موجود نیست، Null می‌ماند - هرگز جعل نمی‌شود
     public decimal? MinimumPerformance { get; set; }
     public decimal? MaximumPerformance { get; set; }
     public string? Unit { get; set; }

@@ -2,9 +2,6 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// درخواست استعلام قیمت مرتبط با یک MR (Material Requisition For Quotation).
-/// </summary>
 public class MaterialRequisitionQuotation
 {
     [Key]
@@ -15,7 +12,6 @@ public class MaterialRequisitionQuotation
     public int MRId { get; set; }
     public MaterialRequisition? MR { get; set; }
 
-    // طبق سند Engineering Intelligence Redesign: گزارش‌دهی یکپارچه در سطح Procurement Package
     public int? ProcurementPackageId { get; set; }
     public ProcurementPackage? ProcurementPackage { get; set; }
 

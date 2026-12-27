@@ -3,10 +3,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق سند Inventory بخش ۹: موجودی واقعی یک MaterialItem در یک Warehouse/Location مشخص -
-/// جدا از تعریف خودِ متریال (MaterialItem). AvailableQuantity محاسباتیه، ذخیره نمی‌شه.
-/// </summary>
 public class MaterialStock : BaseEntity
 {
     public int MaterialStockId { get; set; }
@@ -38,7 +34,6 @@ public class MaterialStock : BaseEntity
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 
-    // طبق فرمول بخش ۹ سند: AvailableQuantity = OnHandQuantity - ReservedQuantity
     [NotMapped]
     public decimal AvailableQuantity => OnHandQuantity - ReservedQuantity;
 

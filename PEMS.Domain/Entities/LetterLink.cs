@@ -2,11 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// پیوند یک نامه به چند مدرک/مورد مرتبط (مدرک مهندسی، آیتم VDR، MR، ترنسمیتال). فیلدهای تکی RelatedDocumentId / RelatedMRId روی Letter
-/// برای سازگاری با گذشته می‌مانند و اولین پیوند مدرک/MR همچنان در آن‌ها هم نوشته می‌شود؛ پیوندهای بیشتر فقط اینجا نگه‌داری می‌شوند.
-/// شماره‌ی هدف به‌صورت «عکس لحظه‌ای» ذخیره می‌شود تا با تغییر بعدی شماره‌ی مدرک، نمایش نامه‌ی قدیمی عوض نشود.
-/// </summary>
 public class LetterLink
 {
     public int LetterLinkId { get; set; }

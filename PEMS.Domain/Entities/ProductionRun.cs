@@ -2,13 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// طبق «PEMS Operations &amp; Production Architecture Spec v1» بخش U/W: «چه اتفاقی واقعاً افتاد» -
-/// جدا از ProductionOrder («چه چیزی باید تولید شود»). مقدار واقعی تولیدشده عمداً این‌جا
-/// ذخیره/نگهداری نمی‌شود - از مجموع ProductionOutput های همین Run مشتق می‌شود (مثل الگوی
-/// MaterialStock.OnHandQuantity که فقط از طریق Service نگهداری می‌شود، نه یک فیلد مستقل دوم
-/// که ممکنه با واقعیت ناهماهنگ شود).
-/// </summary>
 public class ProductionRun : BaseEntity
 {
     public int ProductionRunId { get; set; }
@@ -26,7 +19,6 @@ public class ProductionRun : BaseEntity
 
     public string? PreHoldStatus { get; set; }
 
-    // اختیاری - اگر خالی باشد از ProductionOrder.ProductionWorkCenterId استفاده می‌شود
     public int? ProductionWorkCenterId { get; set; }
     public ProductionWorkCenter? ProductionWorkCenter { get; set; }
 

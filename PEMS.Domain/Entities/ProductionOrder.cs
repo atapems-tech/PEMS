@@ -29,13 +29,11 @@ public class ProductionOrder : BaseEntity
 
     public string Status { get; set; } = "Draft";
 
-    // طبق «Hold/Resume»: وضعیت قبل از تعلیق، تا Resume دقیقاً به همان‌جا برگردد (نه همیشه InProgress)
     public string? PreHoldStatus { get; set; }
 
     public int ProductionWorkCenterId { get; set; }
     public ProductionWorkCenter? ProductionWorkCenter { get; set; }
 
-    // اختیاری - اگر خالی باشد، تجهیز اصلیِ ProductionWorkCenter استفاده می‌شود
     public int? EquipmentId { get; set; }
     public Equipment? Equipment { get; set; }
 

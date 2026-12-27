@@ -2,8 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The reference table of the maintenance policies (PM, PDM, CBM, CM, EM, RTF, RCM, …). Not MaintenanceStrategy, which is a record per equipment
-/// and failure mode: its free text StrategyType stays, and MaintenanceStrategyTypeId is an optional link to this table.</summary>
 public class MaintenanceStrategyType : BaseEntity
 {
     public int MaintenanceStrategyTypeId { get; set; }

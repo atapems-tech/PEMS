@@ -2,9 +2,6 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>
-/// PPC Stage 1: Master Recipe / Bill of Materials header supporting Process, Discrete, and Hybrid manufacturing modes (ISA-95).
-/// </summary>
 public class ProductionRecipe : BaseEntity
 {
     public int ProductionRecipeId { get; set; }
