@@ -23,6 +23,17 @@
         }
       }
     },
+    "shared": {
+      "strategy-columns": [
+        { "key": "code" },
+        { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
+        { "key": "perspectiveName", "header": { "en": "Perspective", "fa": "منظر" } },
+        "title",
+        "titleFa",
+        { "key": "changeStatusName", "header": { "en": "Change status", "fa": "وضعیت تغییر" } },
+        "status"
+      ]
+    },
     "menu": { "in": "corp-strategy", "order": 13, "key": "corp-strategy-macro-strategy-link" },
     "fields": [
       { "slug": "code", "maxLength": 10, "required": true, "unique": true },
@@ -72,45 +83,21 @@
       "corp-strategy-macro-strategy-grid": {
         "title": { "fa": "استراتژی کلان (عامل داخلی)", "en": "Macro strategy (Internal factor)" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          { "key": "perspectiveName", "header": { "en": "Perspective", "fa": "منظر" } },
-          "title",
-          "titleFa",
-          { "key": "changeStatusName", "header": { "en": "Change status", "fa": "وضعیت تغییر" } },
-          "status"
-        ],
+        "columns": [{ "use": "strategy-columns" }],
         "width": 160,
         "args": { "id": "corp-strategy-factor-macro-strategy-internalFactorId" }
       },
       "corp-strategy-factor-details-macro-strategy-externalFactorId": {
         "title": { "fa": "استراتژی کلان (عامل خارجی)", "en": "Macro strategy (External factor)" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          { "key": "perspectiveName", "header": { "en": "Perspective", "fa": "منظر" } },
-          "title",
-          "titleFa",
-          { "key": "changeStatusName", "header": { "en": "Change status", "fa": "وضعیت تغییر" } },
-          "status"
-        ],
+        "columns": [{ "use": "strategy-columns" }],
         "width": 160,
         "args": { "url": "/d/corp-strategy-macro-strategy-grid", "id": "corp-strategy-factor-macro-strategy-externalFactorId" }
       },
       "corp-strategy-macro-goal-details-macro-strategy": {
         "title": { "fa": "استراتژی کلان", "en": "Macro strategy" },
         "table": "def:related-table",
-        "columns": [
-          { "key": "code" },
-          { "key": "strategyTypeName", "header": { "fa": "نوع", "en": "Type" } },
-          { "key": "perspectiveName", "header": { "en": "Perspective", "fa": "منظر" } },
-          "title",
-          "titleFa",
-          { "key": "changeStatusName", "header": { "en": "Change status", "fa": "وضعیت تغییر" } },
-          "status"
-        ],
+        "columns": [{ "use": "strategy-columns" }],
         "width": 160,
         "args": { "url": "/d/corp-strategy-macro-strategy-grid", "id": "corp-strategy-macro-goal-macro-strategy" }
       }
