@@ -31,7 +31,7 @@ internal static class ShippedKinds
         return new StepsAction(services.BuildServiceProvider(), null!);
     }
 
-    /// <summary>Every action handler Program.cs registers (no scope unless one is given: then their access gates run too), so a shipped action that names one validates (action.steps validates each step against them too: the shipped warehouses-create-with-location uses it).</summary>
+    /// <summary>Every action handler Program.cs registers (no scope unless one is given: then their access gates run too), so a shipped action that names one validates (action.steps validates each step against them too).</summary>
     public static IActionHandler[] ActionHandlers(EntityCatalog? entities = null, IServiceScopeFactory? scopes = null)
     {
         var cat = entities ?? EntityCatalog.Default();

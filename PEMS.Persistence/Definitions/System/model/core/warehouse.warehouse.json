@@ -81,48 +81,6 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": ["code", { "field": "name", "maxLength": 100 }, { "field": "description", "kind": "textArea", "maxLength": 500 }]
-      },
-      "warehouses-create-with-location": {
-        "title": { "en": "New warehouse with a location", "fa": "انبار جدید با محل نگهداری" },
-        "submitLabel": { "en": "Create", "fa": "ایجاد" },
-        "warnOnLeave": true,
-        "name": { "en": "Create warehouse with its first location", "fa": "ایجاد انبار با نخستین محل نگهداری" },
-        "description": { "en": "A new warehouse and its first storage location in one step", "fa": "انبار جدید و نخستین محل نگهداری آن در یک مرحله" },
-        "save": {
-          "description": {
-            "en": "Two writes in one transaction (action.steps): the warehouse, then its first storage location with the id of the new warehouse. A refusal of the second leaves the first unwritten (SCRUM-799).",
-            "fa": "دو نوشتن در یک تراکنش: انبار و سپس نخستین محل نگهداری آن. رد شدن مرحله دوم مرحله اول را نمی‌نویسد."
-          },
-          "success": { "en": "Warehouse and its first location created.", "fa": "انبار و نخستین محل نگهداری ایجاد شد." },
-          "redirect": "/p/warehouses",
-          "transaction": true,
-          "steps": [
-            {
-              "as": "warehouse",
-              "handler": "record.create",
-              "parameters": { "gate": "create", "required": ["code", "name"], "map": { "code": "code", "name": "name", "description": "description" } }
-            },
-            {
-              "as": "location",
-              "handler": "record.create",
-              "values": { "warehouseId": "step:warehouse.id" },
-              "parameters": {
-                "recordType": "warehouse.storage-location",
-                "gate": "create",
-                "map": { "locationCode": "code", "locationName": "name", "warehouseId": "warehouse" },
-                "required": ["code", "name", "warehouse"]
-              }
-            }
-          ]
-        },
-        "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          "code",
-          { "field": "name", "maxLength": 100 },
-          { "field": "description", "kind": "textArea", "maxLength": 500 },
-          { "name": "locationCode", "label": { "en": "Location code", "fa": "کد محل نگهداری" }, "maxLength": 30, "required": true },
-          { "name": "locationName", "label": { "en": "Location name", "fa": "نام محل نگهداری" }, "maxLength": 100, "required": true }
-        ]
       }
     },
     "actions": {

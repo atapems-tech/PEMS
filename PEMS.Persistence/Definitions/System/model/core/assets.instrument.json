@@ -65,9 +65,7 @@
           "trip-setpoint",
           "calibration-interval",
           "last-calibration-date",
-          "next-calibration-due",
-          "last-maintenance-date",
-          "next-maintenance-due"
+          "next-calibration-due"
         ],
         "columns": { "ip-rating": "IPRating", "sil": "SIL", "io-card-channel": "IOCardChannel" },
         "write": true,
@@ -121,9 +119,7 @@
       { "scale": 4, "slug": "trip-setpoint", "type": "decimal", "title": { "fa": "نقطه تنظیم تریپ", "en": "Trip setpoint" } },
       { "slug": "calibration-interval", "type": "number", "title": { "fa": "دوره کالیبراسیون (روز)", "en": "Calibration interval (days)" } },
       { "slug": "last-calibration-date", "type": "datetime", "title": { "fa": "آخرین کالیبراسیون", "en": "Last calibration" } },
-      { "slug": "next-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون بعدی", "en": "Next calibration due" } },
-      { "slug": "last-maintenance-date", "type": "datetime", "title": { "fa": "آخرین نگهداری", "en": "Last maintenance" } },
-      { "slug": "next-maintenance-due", "type": "datetime", "title": { "fa": "سررسید نگهداری بعدی", "en": "Next maintenance due" } }
+      { "slug": "next-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون بعدی", "en": "Next calibration due" } }
     ],
     "access": {
       "everyone": ["read", "create", "edit"],

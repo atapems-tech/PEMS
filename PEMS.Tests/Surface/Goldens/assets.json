@@ -2021,7 +2021,6 @@
           "certificate-no": {},
           "instrument": {},
           "next-due": {},
-          "range-unit": {},
           "remarks": {},
           "result": {
             "choices": [
@@ -2460,11 +2459,9 @@
           "ip-rating": {},
           "junction-box": {},
           "last-calibration-date": {},
-          "last-maintenance-date": {},
           "loop-number": {},
           "marshalling-cabinet": {},
           "next-calibration-due": {},
-          "next-maintenance-due": {},
           "output-signal": {},
           "power-supply": {},
           "process-connection": {},

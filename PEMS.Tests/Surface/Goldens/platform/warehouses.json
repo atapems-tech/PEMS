@@ -24,60 +24,6 @@
         "fa": "انبار ایجاد شد."
       }
     },
-    "/a/warehouses-create-with-location": {
-      "handler": "action.steps",
-      "handlerGate": true,
-      "key": "warehouses-create-with-location",
-      "kind": "action",
-      "parameters": {
-        "steps": [
-          {
-            "as": "warehouse",
-            "handler": "record.create",
-            "parameters": {
-              "gate": "create",
-              "map": {
-                "code": "code",
-                "description": "description",
-                "name": "name"
-              },
-              "recordType": "warehouse.warehouse",
-              "required": [
-                "code",
-                "name"
-              ]
-            }
-          },
-          {
-            "as": "location",
-            "handler": "record.create",
-            "parameters": {
-              "gate": "create",
-              "map": {
-                "locationCode": "code",
-                "locationName": "name",
-                "warehouseId": "warehouse"
-              },
-              "recordType": "warehouse.storage-location",
-              "required": [
-                "code",
-                "name",
-                "warehouse"
-              ]
-            },
-            "values": {
-              "warehouseId": "step:warehouse.id"
-            }
-          }
-        ],
-        "transaction": true
-      },
-      "redirect": "/p/warehouses",
-      "success": {
-        "en": "Warehouse and its first location created.",
-        "fa": "انبار و نخستین محل نگهداری ایجاد شد."
-      }
-    },
     "/a/warehouses-edit": {
       "handler": "record.update",
       "handlerGate": true,
@@ -243,344 +189,6 @@
       "title": {
         "en": "New warehouse",
         "fa": "انبار جدید"
-      }
-    },
-    "/f/warehouses-create-with-location": {
-      "fieldOrder": [
-        "code",
-        "name",
-        "description",
-        "locationCode",
-        "locationName"
-      ],
-      "fields": {
-        "code": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Code",
-            "fa": "کد"
-          },
-          "labelHidden": false,
-          "maxLength": 30,
-          "messages": {
-            "required": {
-              "en": "Code is required.",
-              "fa": "کد الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "code",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "description": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Description",
-            "fa": "توضیحات"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "description",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "locationCode": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Location code",
-            "fa": "کد محل نگهداری"
-          },
-          "labelHidden": false,
-          "maxLength": 30,
-          "messages": {
-            "required": {
-              "en": "Location code is required.",
-              "fa": "کد محل نگهداری الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "locationCode",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "locationName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Location name",
-            "fa": "نام محل نگهداری"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Location name is required.",
-              "fa": "نام محل نگهداری الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "locationName",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "name": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name",
-            "fa": "نام"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Name is required.",
-              "fa": "نام الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "name",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "warehouses-create-with-location",
-      "kind": "form",
-      "mode": "create",
-      "submits": "/a/warehouses-create-with-location",
-      "title": {
-        "en": "New warehouse with a location",
-        "fa": "انبار جدید با محل نگهداری"
-      }
-    },
-    "/f/warehouses-create-with-location/{id}": {
-      "fieldOrder": [
-        "code",
-        "name",
-        "description",
-        "locationCode",
-        "locationName"
-      ],
-      "fields": {
-        "code": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Code",
-            "fa": "کد"
-          },
-          "labelHidden": false,
-          "maxLength": 30,
-          "messages": {
-            "required": {
-              "en": "Code is required.",
-              "fa": "کد الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "code",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "description": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "textArea",
-          "label": {
-            "en": "Description",
-            "fa": "توضیحات"
-          },
-          "labelHidden": false,
-          "maxLength": 500,
-          "multiple": false,
-          "name": "description",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": false,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false,
-          "span": 2
-        },
-        "locationCode": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Location code",
-            "fa": "کد محل نگهداری"
-          },
-          "labelHidden": false,
-          "maxLength": 30,
-          "messages": {
-            "required": {
-              "en": "Location code is required.",
-              "fa": "کد محل نگهداری الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "locationCode",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "locationName": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Location name",
-            "fa": "نام محل نگهداری"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Location name is required.",
-              "fa": "نام محل نگهداری الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "locationName",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        },
-        "name": {
-          "autoFocus": false,
-          "columnToggles": false,
-          "hidden": false,
-          "kind": "text",
-          "label": {
-            "en": "Name",
-            "fa": "نام"
-          },
-          "labelHidden": false,
-          "maxLength": 100,
-          "messages": {
-            "required": {
-              "en": "Name is required.",
-              "fa": "نام الزامی است."
-            }
-          },
-          "multiple": false,
-          "name": "name",
-          "ordered": false,
-          "readOnly": false,
-          "reload": false,
-          "required": true,
-          "reveal": false,
-          "rowFilter": false,
-          "rowToggles": false,
-          "searchable": false,
-          "searched": false,
-          "secret": false,
-          "slugFrozen": false
-        }
-      },
-      "key": "warehouses-create-with-location",
-      "kind": "form",
-      "mode": "edit",
-      "submits": "/a/warehouses-create-with-location",
-      "title": {
-        "en": "New warehouse with a location",
-        "fa": "انبار جدید با محل نگهداری"
       }
     },
     "/f/warehouses/{id}": {
@@ -856,7 +464,6 @@
   "definitions": {
     "action": [
       "warehouses-create",
-      "warehouses-create-with-location",
       "warehouses-edit",
       "warehouses-toggle"
     ],
@@ -867,8 +474,7 @@
       "warehouses-grid"
     ],
     "form": [
-      "warehouses",
-      "warehouses-create-with-location"
+      "warehouses"
     ],
     "page": [
       "warehouses"
@@ -885,8 +491,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -905,8 +509,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -925,8 +527,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -945,8 +545,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -965,8 +563,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -985,8 +581,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1005,8 +599,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1025,8 +617,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1045,8 +635,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1065,8 +653,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1085,8 +671,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1105,8 +689,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1125,8 +707,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1145,8 +725,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1165,8 +743,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1184,13 +760,10 @@
     "EngineeringManager": {
       "may": {
         "/a/warehouses-create": true,
-        "/a/warehouses-create-with-location": true,
         "/a/warehouses-edit": true,
         "/a/warehouses-toggle": true,
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1208,13 +781,10 @@
     "EngineeringSupervisor": {
       "may": {
         "/a/warehouses-create": true,
-        "/a/warehouses-create-with-location": true,
         "/a/warehouses-edit": true,
         "/a/warehouses-toggle": true,
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1233,8 +803,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1253,8 +821,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1273,8 +839,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1293,8 +857,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1313,8 +875,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1333,8 +893,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1353,8 +911,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1373,8 +929,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1393,8 +947,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1413,8 +965,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1433,8 +983,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1453,8 +1001,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1473,8 +1019,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1493,8 +1037,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1513,8 +1055,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1533,8 +1073,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1553,8 +1091,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1573,8 +1109,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1593,8 +1127,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1613,8 +1145,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1633,8 +1163,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1653,8 +1181,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1673,8 +1199,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1693,8 +1217,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1713,8 +1235,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1732,13 +1252,10 @@
     "MaintenanceEngineer": {
       "may": {
         "/a/warehouses-create": true,
-        "/a/warehouses-create-with-location": true,
         "/a/warehouses-edit": true,
         "/a/warehouses-toggle": true,
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1757,8 +1274,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1777,8 +1292,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1797,8 +1310,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1817,8 +1328,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1837,8 +1346,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1857,8 +1364,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1877,8 +1382,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1897,8 +1400,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1917,8 +1418,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1937,8 +1436,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1957,8 +1454,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1977,8 +1472,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -1997,8 +1490,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2017,8 +1508,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2037,8 +1526,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2057,8 +1544,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2077,8 +1562,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2097,8 +1580,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2117,8 +1598,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2137,8 +1616,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2157,8 +1634,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2177,8 +1652,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2197,8 +1670,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2217,8 +1688,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2237,8 +1706,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2257,8 +1724,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2277,8 +1742,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2297,8 +1760,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2317,8 +1778,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2337,8 +1796,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2357,8 +1814,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2377,8 +1832,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2397,8 +1850,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2417,8 +1868,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2437,8 +1886,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2457,8 +1904,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2476,13 +1921,10 @@
     "SystemAdmin": {
       "may": {
         "/a/warehouses-create": true,
-        "/a/warehouses-create-with-location": true,
         "/a/warehouses-edit": true,
         "/a/warehouses-toggle": true,
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2501,8 +1943,6 @@
       "may": {
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2523,8 +1963,6 @@
         "/a/warehouses-toggle": true,
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },
@@ -2542,13 +1980,10 @@
     "WH.Storekeeper": {
       "may": {
         "/a/warehouses-create": true,
-        "/a/warehouses-create-with-location": true,
         "/a/warehouses-edit": true,
         "/a/warehouses-toggle": true,
         "/d/warehouses-grid": true,
         "/f/warehouses": true,
-        "/f/warehouses-create-with-location": true,
-        "/f/warehouses-create-with-location/{id}": true,
         "/f/warehouses/{id}": true,
         "/p/warehouses": true
       },

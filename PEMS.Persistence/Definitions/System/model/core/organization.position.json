@@ -264,7 +264,7 @@
         "columns": [
           { "key": "positionCode", "header": { "en": "Code", "fa": "کد" } },
           { "key": "title", "width": 240 },
-          { "key": "departmentName", "header": { "en": "Department", "fa": "دپارتمان" }, "width": 180 },
+          { "field": "departmentName", "width": 180 },
           { "key": "parentLabel", "header": { "en": "Parent", "fa": "مافوق" }, "width": 220 },
           { "key": "holderName", "header": { "en": "Holder", "fa": "دارنده" }, "width": 200 },
           { "key": "lifecycle", "header": { "en": "State", "fa": "وضعیت" } },

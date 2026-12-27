@@ -35,7 +35,7 @@
         { "key": "equipment", "width": 150 },
         { "key": "severity", "width": 100 },
         { "key": "status" },
-        { "key": "disposition", "header": { "en": "Disposition", "fa": "تعیین تکلیف" } },
+        { "key": "disposition" },
         { "key": "raisedDate", "header": { "en": "Raised", "fa": "ثبت" }, "width": 120, "type": "date" },
         { "key": "closedDate", "header": { "en": "Closed", "fa": "بسته‌شدن" }, "width": 120, "type": "date" }
       ]
@@ -511,13 +511,20 @@
         "reads": {
           "qc-kpi": {
             "title": { "fa": "شاخص‌های NCR", "en": "NCR indicators" },
-            "description": { "fa": "شمار NCR ها و درصد بسته‌شده‌ها در مهلت تعیین‌شده.", "en": "The number of NCRs and the percent of the closed ones closed within the set number of days." },
+            "description": {
+              "fa": "شمار NCR ها و درصد بسته‌شده‌ها در مهلت تعیین‌شده.",
+              "en": "The number of NCRs and the percent of the closed ones closed within the set number of days."
+            },
             "permission": "Inspection.View",
             "where": { "is-active": true },
             "measures": [
               { "name": "totalNcr", "fn": "count" },
               { "name": "closed", "fn": "count", "where": { "$expr": "row['closed-date'] != null" } },
-              { "name": "onTime", "fn": "count", "where": { "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], settings['quality.settings']['ncr-close-days'])" } },
+              {
+                "name": "onTime",
+                "fn": "count",
+                "where": { "$expr": "row['closed-date'] != null && row['closed-date'] <= addDays(row['raised-date'], settings['quality.settings']['ncr-close-days'])" }
+              },
               { "name": "closedOnTimeRate", "fn": "expr", "expr": "measures.closed == 0 ? 0 : round(100 * measures.onTime / measures.closed, 1)" }
             ]
           },

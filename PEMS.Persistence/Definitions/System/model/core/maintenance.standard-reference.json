@@ -23,7 +23,6 @@
           "description",
           "is-system-default",
           "edition",
-          "published-date",
           "effective-from",
           "effective-to",
           "status"
@@ -42,7 +41,6 @@
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false },
       { "slug": "edition", "title": { "en": "Edition", "fa": "ویرایش" }, "multiline": true },
-      { "slug": "published-date", "type": "datetime", "title": { "en": "Published on", "fa": "تاریخ انتشار" } },
       { "slug": "effective-from", "type": "datetime", "title": { "en": "Effective from", "fa": "از تاریخ" } },
       { "slug": "effective-to", "type": "datetime", "title": { "en": "Effective to", "fa": "تا تاریخ" } },
       {
