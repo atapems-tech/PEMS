@@ -35,6 +35,60 @@
       "derived": "none",
       "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
       "gates": { "create": { "permission": "RCMFMEA.Edit" } }
+    },
+    "list": {
+      "rcm-fmea-functional-failures": {
+        "title": { "en": "Functional failures", "fa": "خرابی‌های کارکردی" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "requirementCode", "header": { "en": "Requirement", "fa": "الزام" }, "width": 130 },
+          { "key": "code", "width": 110 },
+          { "key": "title", "width": 240 },
+          { "key": "failureDefinition", "width": 320 }
+        ],
+        "args": { "idField": "functionalFailureId", "id": "ff" },
+        "rows": {
+          "title": { "en": "RCM and FMEA functional failures", "fa": "خرابی‌های کارکردی" },
+          "fields": ["functional-requirement", "code", "title", "failure-definition"],
+          "as": { "functionalRequirementId": "functional-requirement", "failureDefinition": "failure-definition", "functionalFailureId": "id" },
+          "sort": ["title"],
+          "where": { "is-active": true, "functional-requirement.equipment-class": "param:id" },
+          "lookups": { "requirementCode": "functional-requirement.code" }
+        }
+      }
+    },
+    "form": {
+      "rcm-functional-failure-create": {
+        "title": { "en": "New functional failure", "fa": "خرابی کارکردی جدید" },
+        "openIn": "dialog",
+        "save": {
+          "title": { "en": "Create functional failure", "fa": "ایجاد شکست عملکردی" },
+          "success": { "en": "Functional failure created.", "fa": "Functional Failure ساخته شد." },
+          "redirect": "/p/rcm-fmea-class?id={equipmentClassId}",
+          "handler": "record.create",
+          "gate": "create",
+          "map": { "functionalRequirementId": "functional-requirement", "code": "code", "title": "title", "failureDefinition": "failure-definition" },
+          "required": ["functional-requirement", "code", "title"]
+        },
+        "reads": {
+          "rcm-functional-requirement-options": {
+            "title": { "en": "RCM functional requirement choices", "fa": "گزینه‌های نیاز کارکردی" },
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "reliability.functional-requirement",
+            "label": "{code} - {title}",
+            "order": "code",
+            "where": { "equipment-class": "param:equipmentClassId" }
+          }
+        },
+        "fields": [
+          { "name": "equipmentClassId", "label": { "en": "Equipment class id", "fa": "شناسه کلاس تجهیز" }, "kind": "number", "required": true },
+          { "field": "functional-requirement", "optionsFrom": "rcm-functional-requirement-options", "optionsArgs": { "equipmentClassId": "equipmentClassId" } },
+          "code",
+          "title",
+          { "field": "failure-definition", "kind": "textArea", "maxLength": 2000, "span": null }
+        ]
+      }
     }
   }
 }

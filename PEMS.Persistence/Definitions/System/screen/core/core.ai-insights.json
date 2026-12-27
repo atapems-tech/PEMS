@@ -180,7 +180,8 @@
         "maxRows": 50000,
         "stages": [
           { "where": "row.kind == 'vendor'" },
-          { "compute": { "vendorName": "isEmpty(row.vendorName) ? 'نامشخص' : row.vendorName" } },
+          { "compute": { "vendorName": "isEmpty(row.vendorName) ? 'none' : row.vendorName" } },
+          { "texts": { "vendorName": { "of": "vendorName", "texts": { "none": { "en": "Unknown", "fa": "نامشخص" } } } } },
           { "group": { "by": ["vendorName"], "measures": { "count": { "calc": "count" }, "average": { "calc": "avg", "of": "days" } } } },
           { "compute": { "avgDelayDays": "round(row.average, 1)" } },
           { "sort": ["-count"] },
@@ -199,7 +200,7 @@
               "measures": { "ncrCount": { "calc": "count" }, "ncrNumbers": { "calc": "join", "of": "ncr-number", "separator": ", " } }
             }
           },
-          { "where": "row.ncrCount >= 3" },
+          { "where": "row.ncrCount >= settings['ai.settings']['ncr-pattern-from']" },
           { "join": { "source": "ai-insights-ncr-disciplines", "match": { "equipment": "equipment" }, "columns": { "dominantQcDiscipline": "qc" } } },
           { "join": { "source": "ai-insights-open-mocs", "match": { "equipment": "related-equipment" }, "columns": { "moc": "id" } } },
           { "compute": { "hasOpenMoc": "not isEmpty(row.moc)", "advice": "isEmpty(row.moc) ? 'propose' : 'open'" } },
@@ -305,9 +306,10 @@
             "compute": {
               "kind": "coalesce(row.kind, 'vendor')",
               "days": "diffDays(isEmpty(row['actual-date']) ? now() : row['actual-date'], row['planned-date'])",
-              "disciplineName": "isEmpty(row.disciplineName) ? 'نامشخص' : row.disciplineName"
+              "disciplineName": "isEmpty(row.disciplineName) ? 'none' : row.disciplineName"
             }
           },
+          { "texts": { "disciplineName": { "of": "disciplineName", "texts": { "none": { "en": "Unknown", "fa": "نامشخص" } } } } },
           { "where": "row.days >= 1" },
           { "compute": { "days": "round(row.days - 0.5, 0)" } }
         ]

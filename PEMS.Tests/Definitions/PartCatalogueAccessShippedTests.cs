@@ -61,7 +61,7 @@ public sealed class PartCatalogueAccessShippedTests
         Assert.Equal(26, Models.Length);
         foreach (var model in Models)
         {
-            var off = ShippedDefinitions.Payload("model", model)["derivedOff"]!.AsArray().Select(v => v!.GetValue<string>()).ToList();
+            var off = ModelDerivedOff.Of(ShippedDefinitions.Payload("model", model).AsObject()).ToList();
             Assert.Equal(ModelDerivedOff.Verbs.Order(StringComparer.Ordinal), off.Order(StringComparer.Ordinal));   // the rows come through the sources of the module only, each with its right
             Assert.Null(Type(model).ReadPermission);
         }

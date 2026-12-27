@@ -221,7 +221,8 @@ public sealed class KpiPagesShippedTests
         async Task<ActionOutcome> Run(string name, Dictionary<string, string?> values)
             => await new ValuesComputeStep().ExecuteAsync(new ActionInvocation(values, "en", [], "tester", (JsonObject)steps.Single(s => (string?)s!["as"] == name)!["parameters"]!.DeepClone()), default);
 
-        var given = (await Run("given", new() { ["target"] = target, ["warn"] = warn })).Returned!;
+        var typed = (await Run("typed", new() { ["target"] = target, ["warn"] = warn })).Returned!;
+        var given = (await Run("given", new(typed))).Returned!;
         var found = Over().Read("kpi-catalog").Where(k => ((string)k["key"]!).Contains(key, StringComparison.Ordinal)).ToList();   // a filter of a source finds a part of a text
         var outcome = await Run("checked", new() { ["key"] = key, ["found"] = found.FirstOrDefault()?["key"] as string, ["unit"] = found.FirstOrDefault()?["unit"] as string, ["direction"] = found.FirstOrDefault()?["direction"] as string, ["target"] = given["target"], ["warn"] = given["warn"] });
         return (outcome, outcome.Returned);
@@ -240,7 +241,7 @@ public sealed class KpiPagesShippedTests
         Assert.Equal(("action.steps", "Reliability.Edit"), ((string)save["handler"]!, (string)save["permission"]!));
 
         var access = ShippedDefinitions.ContainerPayload("model", "reliability.kpi-target")["access"]!;
-        Assert.Contains("read", access["derivedOff"]!.AsArray().Select(a => (string)a!));
+        Assert.Contains("read", ModelDerivedOff.Of(access.AsObject()));
         Assert.Equal("none", (string)access["rowAccess"]!["default"]!);
         Assert.Equal(("Reliability.Edit", "Reliability.Edit"), ((string)access["gates"]!["create"]!["permission"]!, (string)access["gates"]!["edit"]!["permission"]!));
     }

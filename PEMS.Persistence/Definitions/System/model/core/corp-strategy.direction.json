@@ -21,7 +21,14 @@
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
     "access": {
       "permissions": { "read": "CorpStrategy.View", "create": "CorpStrategy.Edit", "edit": "CorpStrategy.Edit", "delete": "CorpStrategy.Edit" },
-      "derived": ["read", "create", "edit"]
+      "derived": ["read", "create", "edit", "toggle"]
+    },
+    "list": {
+      "corp-strategy.direction.list": {
+        "title": { "fa": "جهت شاخص", "en": "Indicator direction" },
+        "buttons": ["new", "edit", "toggle"],
+        "columns": ["code", "title", "title-fa", "display-order", "is-active"]
+      }
     },
     "sources": {
       "corp-strategy-direction-options": {

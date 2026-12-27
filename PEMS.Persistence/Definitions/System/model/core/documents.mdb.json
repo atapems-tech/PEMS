@@ -46,115 +46,214 @@
       { "slug": "hard-copy-count", "type": "number", "title": { "fa": "تعداد جلد نسخه‌ی کاغذی", "en": "Hard copy volumes" }, "min": 0 },
       { "slug": "hard-copy-shipped-date", "type": "date", "title": { "fa": "تاریخ ارسال نسخه‌ی کاغذی", "en": "Hard copy shipped" } },
       { "slug": "soft-copy-delivered-date", "type": "date", "title": { "fa": "تاریخ تحویل نسخه‌ی نرم", "en": "Soft copy delivered" } },
-      { "slug": "notes", "type": "text", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
+      { "slug": "notes", "title": { "fa": "توضیحات", "en": "Notes" }, "multiline": true }
     ],
     "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "MDB.View" }] } },
     "list": {
       "mdb": {
         "title": { "en": "Manufacturer data books (MDB)", "fa": "کتاب‌های اطلاعات سازنده (MDB)" },
         "permission": "MDB.View",
+        "columns": [
+          { "key": "equipment", "href": "/p/mdb-details?id={id}" },
+          { "key": "vendor" },
+          { "key": "po", "width": 110, "header": { "en": "PO", "fa": "سفارش خرید" } },
+          { "key": "project" },
+          { "key": "plannedIssue", "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
+          { "key": "indexDue", "width": 150, "type": "date", "header": { "en": "Index due", "fa": "سررسید اندیس" } },
+          { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "اندیس عقب‌افتاده" } },
+          { "key": "status", "width": 110 },
+          { "key": "hardCopy", "width": 100, "header": { "en": "Hard copy", "fa": "نسخه‌ی کاغذی" }, "type": "badge" },
+          { "key": "softCopy", "width": 100, "header": { "en": "Soft copy", "fa": "نسخه‌ی نرم" }, "type": "badge" }
+        ],
+        "buttons": [{ "key": "open", "method": null }],
+        "buttonsWidth": 100,
+        "args": {
+          "id": "mdb",
+          "url": "/d/mdb-list?f.projectId={{params.projectId|url}}&f.vendorId={{params.vendorId|url}}",
+          "newUrl": "/f/mdb-create",
+          "newLabel": { "en": "New data book", "fa": "کتاب اطلاعات جدید" }
+        },
         "parts": {
           "content": [
             {
               "id": "mdb-filters",
               "filters": [
-                { "name": "projectId", "kind": "select", "source": "/d/mdb-projects", "valueField": "projectId", "labelField": "projectName" },
-                { "name": "vendorId", "kind": "select", "source": "/d/mdb-vendors", "valueField": "vendorId", "labelField": "name" }
+                { "name": "projectId", "kind": "select", "valueField": "projectId", "source": "/d/mdb-projects", "labelField": "projectName" },
+                { "name": "vendorId", "kind": "select", "valueField": "vendorId", "source": "/d/mdb-vendors", "labelField": "name" }
               ],
               "settings": { "variant": "minimal" },
               "resetUrl": "/p/mdb"
             },
-            {
-              "id": "list",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "mdb",
-                "url": "/d/mdb-list",
-                "viewsKey": "mdb",
-                "newUrl": "/f/mdb-create",
-                "newLabel": { "en": "New data book", "fa": "کتاب اطلاعات جدید" },
-                "columns": [
-                  { "key": "equipment", "href": "/p/mdb-details?id={id}" },
-                  { "key": "vendor" },
-                  { "key": "po", "width": 110, "header": { "en": "PO", "fa": "سفارش خرید" } },
-                  { "key": "project" },
-                  { "field": "plannedIssue", "header": { "en": "Planned final issue", "fa": "صدور برنامه‌ریزی‌شده" } },
-                  { "key": "indexDue", "width": 150, "type": "date", "header": { "en": "Index due", "fa": "سررسید اندیس" } },
-                  { "key": "indexOverdue", "width": 110, "type": "bool", "header": { "en": "Index overdue", "fa": "اندیس عقب‌افتاده" } },
-                  { "key": "status", "width": 110 },
-                  { "key": "hardCopy", "width": 100, "header": { "en": "Hard copy", "fa": "نسخه‌ی کاغذی" }, "type": "badge" },
-                  { "key": "softCopy", "width": 100, "header": { "en": "Soft copy", "fa": "نسخه‌ی نرم" }, "type": "badge" },
-                  {
-                    "key": "_actions",
-                    "type": "actions",
-                    "width": 100,
-                    "sortable": false,
-                    "filterable": false,
-                    "actions": [{ "key": "open", "url": "/p/mdb-details?id={id}" }]
-                  }
-                ],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact"
-              },
-              "filtered": true
-            }
+            { "id": "list", "list": "def:entity-list" }
           ]
         },
-        "reads": {
-          "mdb-list": {
-            "title": { "fa": "کتاب‌های اطلاعات سازنده", "en": "Manufacturer data books" },
-            "description": {
-              "fa": "کتاب‌های اطلاعات سازنده‌ی فعال با تجهیز، فروشنده، سفارش، پروژه و وضعیت فهرست محتوا و دو نسخه، فیلتر شده با پروژه و فروشنده.",
-              "en": "The active manufacturer data books with their equipment, vendor, order, project and the state of the index and of the two copies, filtered by project and vendor."
-            },
-            "permission": "MDB.View",
-            "fields": [
-              "id",
-              "state",
-              "planned-final-issue-date",
-              "index-submitted-date",
-              "hard-copy-shipped-date",
-              "soft-copy-delivered-date",
-              { "name": "equipment-id", "hidden": true },
-              { "name": "vendor-id", "hidden": true },
-              { "name": "po-id", "hidden": true },
-              { "name": "project-id", "hidden": true },
-              { "name": "created-at", "hidden": true }
-            ],
-            "where": { "is-active": true, "project-id": "param:projectId?", "vendor-id": "param:vendorId?" },
-            "sort": ["-created-at"],
-            "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
-              {
-                "name": "indexDue",
-                "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
-              },
-              {
-                "name": "indexOverdue",
-                "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
-              },
-              { "name": "hardCopy", "expression": "row['hard-copy-shipped-date'] != null ? 'x' : null", "texts": { "x": { "fa": "ارسال‌شده", "en": "Shipped" } } },
-              { "name": "softCopy", "expression": "row['soft-copy-delivered-date'] != null ? 'x' : null", "texts": { "x": { "fa": "تحویل‌شده", "en": "Delivered" } } }
-            ],
-            "as": { "plannedIssue": "planned-final-issue-date" }
+        "rows": {
+          "key": "mdb-list",
+          "title": { "fa": "کتاب‌های اطلاعات سازنده", "en": "Manufacturer data books" },
+          "description": {
+            "fa": "کتاب‌های اطلاعات سازنده‌ی فعال با تجهیز، فروشنده، سفارش، پروژه و وضعیت فهرست محتوا و دو نسخه، فیلتر شده با پروژه و فروشنده.",
+            "en": "The active manufacturer data books with their equipment, vendor, order, project and the state of the index and of the two copies, filtered by project and vendor."
           },
+          "permission": "MDB.View",
+          "fields": [
+            "id",
+            "state",
+            "planned-final-issue-date",
+            "index-submitted-date",
+            "hard-copy-shipped-date",
+            "soft-copy-delivered-date",
+            { "name": "equipment-id", "hidden": true },
+            { "name": "vendor-id", "hidden": true },
+            { "name": "po-id", "hidden": true },
+            { "name": "project-id", "hidden": true },
+            { "name": "created-at", "hidden": true }
+          ],
+          "where": { "is-active": true, "project-id": "param:projectId?", "vendor-id": "param:vendorId?" },
+          "sort": ["-created-at"],
+          "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
+          "computed": [
+            { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
+            {
+              "name": "indexDue",
+              "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
+            },
+            {
+              "name": "indexOverdue",
+              "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
+            },
+            { "name": "hardCopy", "expression": "row['hard-copy-shipped-date'] != null ? 'x' : null", "texts": { "x": { "fa": "ارسال‌شده", "en": "Shipped" } } },
+            { "name": "softCopy", "expression": "row['soft-copy-delivered-date'] != null ? 'x' : null", "texts": { "x": { "fa": "تحویل‌شده", "en": "Delivered" } } }
+          ],
+          "as": { "plannedIssue": "planned-final-issue-date" }
+        },
+        "reads": {
           "mdb-projects": {
             "title": { "en": "Projects", "fa": "پروژه‌ها" },
-            "recordType": "core.project",
             "permission": "MDB.View",
+            "recordType": "core.project",
             "fields": ["project-name"],
             "as": { "projectName": "project-name", "projectId": "id" },
             "where": { "is-active": true }
           },
           "mdb-vendors": {
             "title": { "en": "Vendors", "fa": "فروشندگان" },
-            "recordType": "core.vendor",
             "permission": "MDB.View",
+            "recordType": "core.vendor",
             "fields": ["name"],
             "as": { "vendorId": "id" },
             "where": { "is-active": true }
+          }
+        }
+      },
+      "mdb-head": {
+        "title": { "en": "Manufacturer data book", "fa": "کتاب اطلاعات سازنده" },
+        "table": "data-grid",
+        "settings": { "pageSize": 1, "height": 110 },
+        "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false }],
+        "buttons": [
+          {
+            "key": "index-submitted",
+            "url": "/a/mdb-index-submitted",
+            "showWhen": "row.canIndex == true",
+            "label": { "en": "Index submitted", "fa": "ثبت اندیس" },
+            "method": "post"
+          },
+          {
+            "key": "final-issued",
+            "url": "/a/mdb-final-issued",
+            "showWhen": "row.canFinal == true",
+            "label": { "en": "Final issued", "fa": "صدور نهایی" },
+            "method": "post"
+          },
+          {
+            "key": "hard-copy-shipped",
+            "url": "/f/mdb-hard-copy-shipped?mdbId={id}",
+            "showWhen": "row.canHardCopy == true",
+            "label": { "en": "Hard copy shipped", "fa": "نسخه‌ی کاغذی ارسال شد" }
+          },
+          {
+            "key": "soft-copy-delivered",
+            "url": "/a/mdb-soft-copy-delivered",
+            "showWhen": "row.canSoftCopy == true",
+            "label": { "en": "Soft copy delivered", "fa": "نسخه‌ی نرم تحویل شد" },
+            "method": "post"
+          }
+        ],
+        "buttonsWidth": 900,
+        "args": { "id": "mdb-actions" },
+        "rows": {
+          "description": {
+            "fa": "یک کتاب اطلاعات سازنده با نام‌ها، تاریخ‌ها و کارهایی که می‌شود روی آن کرد.",
+            "en": "One manufacturer data book with its labels, dates and what may be done with it."
+          },
+          "permission": "MDB.View",
+          "fields": [
+            "id",
+            "state",
+            "planned-final-issue-date",
+            "index-submitted-date",
+            "hard-copy-count",
+            "hard-copy-shipped-date",
+            "soft-copy-delivered-date",
+            { "name": "equipment-id", "hidden": true },
+            { "name": "vendor-id", "hidden": true },
+            { "name": "po-id", "hidden": true },
+            { "name": "project-id", "hidden": true }
+          ],
+          "where": { "id": "param:id" },
+          "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
+          "computed": [
+            { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
+            {
+              "name": "indexDue",
+              "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
+            },
+            {
+              "name": "indexOverdue",
+              "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
+            },
+            { "name": "canIndex", "expression": "row['index-submitted-date'] == null" },
+            { "name": "canFinal", "expression": "row.state != 'final-issued' && row.state != 'delivered'" },
+            { "name": "canHardCopy", "expression": "row['hard-copy-shipped-date'] == null" },
+            { "name": "canSoftCopy", "expression": "row['soft-copy-delivered-date'] == null" }
+          ],
+          "as": {
+            "plannedIssue": "planned-final-issue-date",
+            "indexSubmitted": "index-submitted-date",
+            "hardCopyShipped": "hard-copy-shipped-date",
+            "hardCopyCount": "hard-copy-count",
+            "softCopyDelivered": "soft-copy-delivered-date"
+          }
+        },
+        "actions": {
+          "mdb-index-submitted": {
+            "title": { "fa": "ثبت ارسال فهرست محتوا", "en": "Index of contents submitted" },
+            "success": { "fa": "فهرست محتوا ارسال‌شده ثبت شد.", "en": "Index of Contents marked as submitted" },
+            "redirect": "/p/mdb-details?id={id}",
+            "steps": [
+              { "as": "set", "handler": "record.update", "map": { "indexSubmittedDate": "index-submitted-date" }, "values": { "indexSubmittedDate": "literal:$now" } },
+              { "as": "move", "handler": "workflow.transition", "when": "steps.set.state == 'planned'", "values": { "transition": "literal:submit-index" } }
+            ]
+          },
+          "mdb-final-issued": {
+            "title": { "fa": "صدور نهایی", "en": "Final issued" },
+            "success": { "fa": "MDB به‌صورت صدور نهایی ثبت شد.", "en": "MDB marked as Final Issued" },
+            "redirect": "/p/mdb-details?id={id}",
+            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue-final" } }]
+          },
+          "mdb-soft-copy-delivered": {
+            "title": { "fa": "تحویل نسخه‌ی نرم", "en": "Soft copy delivered" },
+            "success": { "fa": "تحویل نسخه‌ی الکترونیکی ثبت شد.", "en": "Soft copy delivery recorded" },
+            "redirect": "/p/mdb-details?id={id}",
+            "steps": [
+              {
+                "as": "set",
+                "handler": "record.update",
+                "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" },
+                "values": { "softCopyDeliveredDate": "literal:$now" }
+              },
+              { "as": "move", "handler": "workflow.transition", "when": "!isEmpty(steps.set['hard-copy-shipped-date'])", "values": { "transition": "literal:deliver" } }
+            ]
           }
         }
       }
@@ -318,71 +417,24 @@
                 "project",
                 { "key": "po", "label": { "en": "PO", "fa": "سفارش خرید" } },
                 "status",
-                { "key": "plannedIssue", "label": { "en": "Planned final issue", "fa": "صدور نهایی برنامه‌ریزی‌شده" }, "type": "date" },
+                { "key": "plannedIssue", "label": { "en": "Planned final issue", "fa": "صدور نهایی برنامه‌ریزی‌شده" } },
                 { "key": "indexDue", "label": { "en": "Index of contents due", "fa": "سررسید فهرست مطالب" }, "type": "date" },
                 { "key": "indexOverdue", "label": { "en": "Index overdue", "fa": "فهرست مطالب دیرکرد دارد" }, "type": "bool" },
                 { "key": "indexSubmitted", "label": { "en": "Index submitted", "fa": "فهرست مطالب تحویل شد" }, "type": "date" },
-                { "key": "hardCopy", "label": { "en": "Hard copy", "fa": "نسخه کاغذی" } },
-                { "key": "softCopy", "label": { "en": "Soft copy", "fa": "نسخه الکترونیک" } }
+                { "key": "hardCopyShipped", "label": { "en": "Hard copy shipped", "fa": "ارسال نسخه‌ی کاغذی" }, "type": "date" },
+                { "key": "hardCopyCount", "label": { "en": "Hard copy volumes", "fa": "تعداد جلد نسخه‌ی کاغذی" }, "type": "number" },
+                { "key": "softCopyDelivered", "label": { "en": "Soft copy delivered", "fa": "تحویل نسخه‌ی الکترونیک" }, "type": "date" }
               ]
             },
-            {
-              "id": "actions",
-              "grid": "/d/mdb-head?f.id={{params.id|url}}",
-              "inputId": "mdb-actions",
-              "settings": { "pageSize": 1, "height": 110 },
-              "idField": "id",
-              "columns": [{ "key": "status", "width": 120, "sortable": false, "filterable": false }],
-              "buttons": [
-                { "key": "index-submitted", "url": "/a/mdb-index-submitted", "showWhen": "row.canIndex == true", "label": { "en": "Index submitted", "fa": "ثبت اندیس" } },
-                { "key": "final-issued", "url": "/a/mdb-final-issued", "showWhen": "row.canFinal == true", "label": { "en": "Final issued", "fa": "صدور نهایی" } },
-                {
-                  "key": "hard-copy-shipped",
-                  "url": "/f/mdb-hard-copy-shipped?mdbId={id}",
-                  "showWhen": "row.canHardCopy == true",
-                  "label": { "en": "Hard copy shipped", "fa": "نسخه‌ی کاغذی ارسال شد" }
-                },
-                {
-                  "key": "soft-copy-delivered",
-                  "url": "/a/mdb-soft-copy-delivered",
-                  "showWhen": "row.canSoftCopy == true",
-                  "label": { "en": "Soft copy delivered", "fa": "نسخه‌ی نرم تحویل شد" }
-                }
-              ],
-              "buttonsWidth": 900
-            },
+            { "id": "actions", "component": "def:mdb-head", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             { "id": "h-a", "blocks": [{ "level": 6, "text": { "en": "Part A - Engineering Dossier", "fa": "بخش A - پرونده مهندسی" } }] },
-            {
-              "id": "part-a",
-              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=a",
-              "columns": [
-                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                { "key": "title", "width": 280 },
-                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-              ],
-              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
-              "buttonsWidth": 120
-            },
+            { "id": "part-a", "component": "def:mdb-documents", "inputs": { "asked": "?f.id={{params.id|url}}&f.part=a" } },
             {
               "id": "add-a",
               "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=a", "text": { "en": "Add a document to part A", "fa": "افزودن مدرک به بخش A" } }]
             },
             { "id": "h-b", "blocks": [{ "level": 6, "text": { "en": "Part B - Manufacturer's Inspection Data Book", "fa": "بخش B - کتاب بازرسی سازنده" } }] },
-            {
-              "columns": [
-                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                { "key": "title", "width": 280 },
-                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-              ],
-              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
-              "buttonsWidth": 120,
-              "id": "part-b",
-              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=b"
-            },
+            { "id": "part-b", "component": "def:mdb-details-part-b", "inputs": { "asked": "?f.id={{params.id|url}}&f.part=b" } },
             {
               "id": "add-b",
               "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=b", "text": { "en": "Add a document to part B", "fa": "افزودن مدرک به بخش B" } }]
@@ -396,124 +448,12 @@
                 }
               ]
             },
-            {
-              "columns": [
-                { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
-                { "key": "title", "width": 280 },
-                { "key": "dvdVolume", "width": 100, "type": "number", "header": { "en": "DVD volume", "fa": "حجم DVD" } },
-                { "key": "notApplicable", "width": 120, "header": { "en": "Not applicable", "fa": "نامرتبط" } },
-                { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
-              ],
-              "buttons": [{ "key": "remove", "url": "/a/mdb-remove-document", "tone": "danger" }],
-              "buttonsWidth": 120,
-              "id": "part-c",
-              "table": "/d/mdb-documents?f.id={{params.id|url}}&f.part=c"
-            },
+            { "id": "part-c", "component": "def:mdb-details-part-c", "inputs": { "asked": "?f.id={{params.id|url}}&f.part=c" } },
             {
               "id": "add-c",
               "blocks": [{ "href": "/f/mdb-add-document?mdbId={{params.id|url}}&part=c", "text": { "en": "Add a document to part C", "fa": "افزودن مدرک به بخش C" } }]
             }
           ]
-        },
-        "reads": {
-          "mdb-head": {
-            "description": {
-              "fa": "یک کتاب اطلاعات سازنده با نام‌ها، تاریخ‌ها و کارهایی که می‌شود روی آن کرد.",
-              "en": "One manufacturer data book with its labels, dates and what may be done with it."
-            },
-            "permission": "MDB.View",
-            "fields": [
-              "id",
-              "state",
-              "planned-final-issue-date",
-              "index-submitted-date",
-              "hard-copy-count",
-              "hard-copy-shipped-date",
-              "soft-copy-delivered-date",
-              { "name": "equipment-id", "hidden": true },
-              { "name": "vendor-id", "hidden": true },
-              { "name": "po-id", "hidden": true },
-              { "name": "project-id", "hidden": true }
-            ],
-            "where": { "id": "param:id" },
-            "lookups": { "equipment": "equipment-id.tag-number", "vendor": "vendor-id.name", "po": "po-id.po-number", "project": "project-id.project-name" },
-            "computed": [
-              { "name": "status", "expression": "row.state", "texts": "documents.mdb.state" },
-              {
-                "name": "indexDue",
-                "expression": "row['planned-final-issue-date'] != null ? addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) : null"
-              },
-              {
-                "name": "indexOverdue",
-                "expression": "row['planned-final-issue-date'] != null && row['index-submitted-date'] == null && addDays(row['planned-final-issue-date'], -settings['documents.settings']['mdb-index-days']) < now()"
-              },
-              {
-                "name": "hardCopy",
-                "expression": "row['hard-copy-shipped-date'] != null ? 'Shipped ' + left(text(row['hard-copy-shipped-date']), 10) + ' (' + text(coalesce(row['hard-copy-count'], 0)) + ' vol)' : 'Not shipped'"
-              },
-              {
-                "name": "softCopy",
-                "expression": "row['soft-copy-delivered-date'] != null ? 'Delivered ' + left(text(row['soft-copy-delivered-date']), 10) : 'Not delivered'"
-              },
-              { "name": "canIndex", "expression": "row['index-submitted-date'] == null" },
-              { "name": "canFinal", "expression": "row.state != 'final-issued' && row.state != 'delivered'" },
-              { "name": "canHardCopy", "expression": "row['hard-copy-shipped-date'] == null" },
-              { "name": "canSoftCopy", "expression": "row['soft-copy-delivered-date'] == null" }
-            ],
-            "as": { "plannedIssue": "planned-final-issue-date", "indexSubmitted": "index-submitted-date" }
-          },
-          "mdb-documents": {
-            "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
-            "description": {
-              "fa": "مدارک یک کتاب اطلاعات سازنده؛ یک بخش (A، B یا C) وقتی بخش داده شود.",
-              "en": "The documents of a manufacturer data book, one part (A, B or C) when the part is given."
-            },
-            "permission": "MDB.View",
-            "recordType": "documents.mdb-document",
-            "fields": ["id", "part", "title", "notes", "dvd-volume-no", "is-not-applicable", { "name": "document", "hidden": true }, { "name": "created-at", "hidden": true }],
-            "where": { "mdb": "param:id", "part": "param:part?" },
-            "sort": ["created-at"],
-            "lookups": { "documentNo": "document.document-no" },
-            "computed": [{ "name": "notApplicable", "expression": "row['is-not-applicable'] == true ? 'x' : null", "texts": { "x": { "fa": "نامرتبط", "en": "Not applicable" } } }],
-            "as": { "dvdVolume": "dvd-volume-no" }
-          }
-        },
-        "actions": {
-          "mdb-index-submitted": {
-            "title": { "fa": "ثبت ارسال فهرست محتوا", "en": "Index of contents submitted" },
-            "success": { "fa": "فهرست محتوا ارسال‌شده ثبت شد.", "en": "Index of Contents marked as submitted" },
-            "redirect": "/p/mdb-details?id={id}",
-            "steps": [
-              { "as": "set", "handler": "record.update", "map": { "indexSubmittedDate": "index-submitted-date" }, "values": { "indexSubmittedDate": "literal:$now" } },
-              { "as": "move", "handler": "workflow.transition", "when": "steps.set.state == 'planned'", "values": { "transition": "literal:submit-index" } }
-            ]
-          },
-          "mdb-final-issued": {
-            "title": { "fa": "صدور نهایی", "en": "Final issued" },
-            "success": { "fa": "MDB به‌صورت صدور نهایی ثبت شد.", "en": "MDB marked as Final Issued" },
-            "redirect": "/p/mdb-details?id={id}",
-            "steps": [{ "as": "move", "handler": "workflow.transition", "values": { "transition": "literal:issue-final" } }]
-          },
-          "mdb-soft-copy-delivered": {
-            "title": { "fa": "تحویل نسخه‌ی نرم", "en": "Soft copy delivered" },
-            "success": { "fa": "تحویل نسخه‌ی الکترونیکی ثبت شد.", "en": "Soft copy delivery recorded" },
-            "redirect": "/p/mdb-details?id={id}",
-            "steps": [
-              {
-                "as": "set",
-                "handler": "record.update",
-                "map": { "softCopyDeliveredDate": "soft-copy-delivered-date" },
-                "values": { "softCopyDeliveredDate": "literal:$now" }
-              },
-              { "as": "move", "handler": "workflow.transition", "when": "!isEmpty(steps.set['hard-copy-shipped-date'])", "values": { "transition": "literal:deliver" } }
-            ]
-          },
-          "mdb-remove-document": {
-            "title": { "fa": "حذف مدرک", "en": "Remove a document" },
-            "success": { "fa": "مدرک از MDB حذف شد.", "en": "Document removed from the MDB." },
-            "redirect": "/p/mdb",
-            "steps": [{ "as": "gone", "handler": "record.delete", "recordType": "documents.mdb-document" }]
-          }
         }
       }
     },
@@ -535,6 +475,29 @@
         "label": "name",
         "model": "documents.mdb",
         "field": "vendor-id"
+      },
+      "mdb-documents": {
+        "title": { "fa": "مدارک کتاب اطلاعات سازنده", "en": "Manufacturer data book documents" },
+        "description": {
+          "fa": "مدارک یک کتاب اطلاعات سازنده؛ یک بخش (A، B یا C) وقتی بخش داده شود.",
+          "en": "The documents of a manufacturer data book, one part (A, B or C) when the part is given."
+        },
+        "permission": "MDB.View",
+        "recordType": "documents.mdb-document",
+        "fields": ["id", "part", "title", "notes", "dvd-volume-no", "is-not-applicable", { "name": "document", "hidden": true }, { "name": "created-at", "hidden": true }],
+        "where": { "mdb": "param:id", "part": "param:part?" },
+        "sort": ["created-at"],
+        "lookups": { "documentNo": "document.document-no" },
+        "computed": [{ "name": "notApplicable", "expression": "row['is-not-applicable'] == true ? 'x' : null", "texts": { "x": { "fa": "نامرتبط", "en": "Not applicable" } } }],
+        "as": { "dvdVolume": "dvd-volume-no" }
+      }
+    },
+    "actions": {
+      "mdb-remove-document": {
+        "title": { "fa": "حذف مدرک", "en": "Remove a document" },
+        "success": { "fa": "مدرک از MDB حذف شد.", "en": "Document removed from the MDB." },
+        "redirect": "/p/mdb",
+        "steps": [{ "as": "gone", "handler": "record.delete", "recordType": "documents.mdb-document" }]
       }
     }
   }

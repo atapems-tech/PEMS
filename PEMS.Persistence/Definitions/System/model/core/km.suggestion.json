@@ -297,6 +297,22 @@
             "isActive": "is-active"
           }
         }
+      },
+      "km-suggestions-by-status": {
+        "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "status", "width": 160 },
+          { "key": "suggestions", "header": { "fa": "تعداد", "en": "Suggestions" }, "width": 90, "type": "number" },
+          { "key": "adjustedSaving", "header": { "fa": "صرفه‌ی تعدیل‌شده", "en": "Adjusted saving" }, "width": 130, "type": "number" }
+        ],
+        "args": { "idField": "status", "id": "suggestions-status" },
+        "rows": {
+          "description": { "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).", "en": "Suggestions by status (dashboard)." },
+          "groupBy": "status",
+          "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjusted-saving" }],
+          "where": { "is-active": true }
+        }
       }
     },
     "form": {
@@ -414,17 +430,7 @@
                 { "href": "/p/km-suggestions", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "km-suggestion-score",
-              "table": "/d/km-suggestion-score-grid?f.suggestionId=eq:{{params.id|url}}",
-              "title": { "fa": "امتیاز معیارها", "en": "Criteria scores" },
-              "columns": [
-                { "field": "criterionLabel", "width": 200 },
-                { "key": "score", "header": { "fa": "امتیاز (در سقف معیار)", "en": "Score (within the criterion maximum)" }, "width": 120, "type": "number" },
-                { "field": "comment", "width": 150 },
-                { "actions": [{ "key": "edit", "url": "/f/km-suggestion-score/{id}" }] }
-              ]
-            }
+            { "id": "km-suggestion-score", "component": "def:km-suggestion-score-grid", "inputs": { "asked": "?f.suggestionId=eq:{{params.id|url}}" } }
           ]
         },
         "reads": {
@@ -447,13 +453,6 @@
       }
     },
     "sources": {
-      "km-suggestions-by-status": {
-        "title": { "fa": "پیشنهادها به تفکیک وضعیت", "en": "Suggestions by status" },
-        "description": { "fa": "پیشنهادها به تفکیک وضعیت (داشبورد).", "en": "Suggestions by status (dashboard)." },
-        "groupBy": "status",
-        "measures": [{ "name": "suggestions", "fn": "count" }, { "name": "adjustedSaving", "fn": "sum", "field": "adjusted-saving" }],
-        "where": { "is-active": true }
-      },
       "km-total-suggestions": {
         "title": { "fa": "پیشنهادها", "en": "Suggestions" },
         "description": { "fa": "پیشنهادها (داشبورد).", "en": "Suggestions (dashboard)." },

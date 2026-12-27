@@ -71,6 +71,18 @@
             "columns": ["stakeholderName", "reviewYear", "half", "satisfaction", "trendName", "isActive"]
           }
         }
+      },
+      "corp-strategy-stakeholder-review-grid": {
+        "title": { "fa": "پایش ذی‌نفع", "en": "Stakeholder review" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "reviewYear", "header": { "fa": "سال", "en": "Year" }, "type": "number" },
+          "half",
+          "satisfaction",
+          { "key": "trendName", "header": { "fa": "روند", "en": "Trend" } }
+        ],
+        "width": 160,
+        "args": { "id": "corp-strategy-stakeholder-stakeholder-review" }
       }
     },
     "form": {

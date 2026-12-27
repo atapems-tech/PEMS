@@ -106,7 +106,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ای در انتظار تأیید شماست", "en": "Letter awaiting your approval" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           }
         ],
         "inbox": false
@@ -197,7 +197,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ای در انتظار تأیید شماست", "en": "Letter awaiting your approval" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           },
           {
             "kind": "notify",
@@ -205,7 +205,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی شما یک مرحله‌ی تأیید را گذراند", "en": "Your letter passed an approval step" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           }
         ],
         "inbox": false
@@ -282,7 +282,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی شما تأیید شد", "en": "Your letter was approved" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           }
         ],
         "inbox": false
@@ -366,7 +366,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی شما برای اصلاح برگشت داده شد", "en": "Your letter was returned for revision" },
             "text": { "fa": "{letter-number} - {subject} دلیل / نظر: {return-reason}", "en": "{letter-number} - {subject} Reason/comment: {return-reason}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           }
         ],
         "inbox": false
@@ -444,7 +444,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی شما رد شد", "en": "Your letter was rejected" },
             "text": { "fa": "{letter-number} - {subject} دلیل / نظر: {reject-reason}", "en": "{letter-number} - {subject} Reason/comment: {reject-reason}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           }
         ],
         "inbox": false
@@ -495,7 +495,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی اصلاح‌شده در انتظار تأیید شماست", "en": "Revised letter awaiting your approval" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           }
         ],
         "inbox": false
@@ -584,7 +584,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی شما صادر شد", "en": "Your letter was issued" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}"
+            "link": "/p/letter-details?id={id}"
           }
         ],
         "inbox": false
@@ -722,7 +722,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['is-referral'] == true and values['response-required'] == true and not isEmpty(values['response-due-date'])"
           },
           {
@@ -735,7 +735,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['is-referral'] == true and (values['response-required'] != true or isEmpty(values['response-due-date']))"
           },
           {
@@ -748,7 +748,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['is-referral'] != true and values['response-required'] == true and not isEmpty(values['response-due-date'])"
           },
           {
@@ -761,7 +761,7 @@
             "exceptActor": true,
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['is-referral'] != true and (values['response-required'] != true or isEmpty(values['response-due-date']))"
           },
           {
@@ -816,7 +816,7 @@
                       "about": "letter",
                       "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
                       "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-                      "link": "/Letter/Details/{id}"
+                      "link": "/p/letter-details?id={id}"
                     }
                   ],
                   "texts": { "byRule": { "fa": "{{name}} (قانون خودکار)", "en": "{{name}} (automatic rule)" } },
@@ -885,7 +885,7 @@
             ],
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
           },
           {
@@ -897,7 +897,7 @@
             ],
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
           },
           {
@@ -914,7 +914,7 @@
             ],
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
           },
           {
@@ -931,7 +931,7 @@
             ],
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
           },
           {
@@ -986,7 +986,7 @@
                       "about": "letter",
                       "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
                       "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-                      "link": "/Letter/Details/{id}"
+                      "link": "/p/letter-details?id={id}"
                     }
                   ],
                   "texts": { "byRule": { "fa": "{{name}} (قانون خودکار)", "en": "{{name}} (automatic rule)" } },
@@ -1030,7 +1030,7 @@
             ],
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
           },
           {
@@ -1042,7 +1042,7 @@
             ],
             "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
           },
           {
@@ -1059,7 +1059,7 @@
             ],
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "fa": "{letter-number} - {subject} (مهلت پاسخ: {response-due-date})", "en": "{letter-number} - {subject} (response required by {response-due-date})" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] == true and not isEmpty(values['response-due-date'])"
           },
           {
@@ -1076,7 +1076,7 @@
             ],
             "title": { "fa": "نامه‌ی جدید دریافت شد", "en": "New letter received" },
             "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-            "link": "/Letter/Details/{id}",
+            "link": "/p/letter-details?id={id}",
             "when": "values['response-required'] != true or isEmpty(values['response-due-date'])"
           },
           {
@@ -1131,7 +1131,7 @@
                       "about": "letter",
                       "title": { "fa": "نامه‌ای به شما ارجاع شد", "en": "A letter was referred to you" },
                       "text": { "fa": "{letter-number} - {subject}", "en": "{letter-number} - {subject}" },
-                      "link": "/Letter/Details/{id}"
+                      "link": "/p/letter-details?id={id}"
                     }
                   ],
                   "texts": { "byRule": { "fa": "{{name}} (قانون خودکار)", "en": "{{name}} (automatic rule)" } },

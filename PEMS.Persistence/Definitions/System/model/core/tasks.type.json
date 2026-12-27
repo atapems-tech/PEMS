@@ -58,6 +58,33 @@
         ]
       }
     },
+    "list": {
+      "task-admin-types": {
+        "title": { "en": "Types of a space", "fa": "انواع فضا" },
+        "table": "def:related-table",
+        "columns": [{ "key": "name", "width": 240 }, { "key": "icon", "width": 160, "header": null }, "subtask", "active"],
+        "width": 90,
+        "buttons": [
+          {
+            "key": "toggle",
+            "url": "/f/tm-set-type-active?workSpaceId={{params.id}}&typeId={id}&isActive={raw.nextActive}",
+            "label": { "en": "Toggle", "fa": "تغییر وضعیت" },
+            "method": "get",
+            "confirm": null
+          }
+        ],
+        "buttonsWidth": 200,
+        "args": { "id": "task-admin-types", "title": null },
+        "rows": {
+          "permission": "tasks.work-space.write",
+          "fields": ["name", "icon", "is-subtask", "is-active", "sort-order"],
+          "where": { "work-space": "param:id" },
+          "sort": ["sort-order"],
+          "computed": [{ "name": "nextActive", "expression": "row['is-active'] != true" }],
+          "as": { "subtask": "is-subtask", "active": "is-active" }
+        }
+      }
+    },
     "form": {
       "tm-add-type": {
         "title": { "en": "Add a type", "fa": "افزودن نوع" },
@@ -103,17 +130,6 @@
           { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
           { "name": "isActive", "kind": "checkbox" }
         ]
-      }
-    },
-    "sources": {
-      "task-admin-types": {
-        "title": { "en": "Types of a space", "fa": "انواع فضا" },
-        "permission": "tasks.work-space.write",
-        "fields": ["name", "icon", "is-subtask", "is-active", "sort-order"],
-        "where": { "work-space": "param:id" },
-        "sort": ["sort-order"],
-        "computed": [{ "name": "nextActive", "expression": "row['is-active'] != true" }],
-        "as": { "subtask": "is-subtask", "active": "is-active" }
       }
     }
   }

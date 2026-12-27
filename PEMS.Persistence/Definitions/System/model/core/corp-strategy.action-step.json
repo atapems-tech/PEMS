@@ -76,6 +76,45 @@
             "isActive": "is-active"
           }
         }
+      },
+      "corp-strategy-action-progress-action-progress": {
+        "title": { "fa": "پیشرفت اقدامات", "en": "Action progress" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "actionCode", "width": null },
+          { "key": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" } },
+          { "key": "progress", "header": { "fa": "پیشرفت وزنی (درصد)", "en": "Weighted progress (%)" } }
+        ],
+        "width": 130,
+        "args": { "idField": "actionId", "id": "corp-strategy-action-progress" },
+        "rows": {
+          "key": "corp-strategy-action-progress",
+          "title": { "fa": "پیشرفت وزنی اقدامات", "en": "Weighted progress of actions" },
+          "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
+          "measures": [
+            { "name": "weight", "fn": "sum", "field": "weight" },
+            { "name": "weighted", "fn": "sum", "field": "weighted-progress" },
+            { "name": "progress", "fn": "ratio", "of": "weighted", "by": "weight" }
+          ],
+          "where": { "is-active": true },
+          "groupBy": ["action"],
+          "lookups": { "actionCode": "action.code" },
+          "as": { "actionId": "action" }
+        }
+      },
+      "corp-strategy-action-step-grid": {
+        "title": { "fa": "گام اقدام", "en": "Action step" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "type": "number" },
+          "title",
+          "titleFa",
+          { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "type": "date" },
+          { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "type": "date" },
+          "weight"
+        ],
+        "width": 160,
+        "args": { "id": "corp-strategy-action-action-step" }
       }
     },
     "form": {
@@ -109,37 +148,7 @@
       "corp-strategy-action-progress": {
         "title": { "fa": "پیشرفت وزنی اقدامات", "en": "Weighted progress of actions" },
         "description": { "fa": "پیشرفت هر اقدام از پیشرفت وزنی گام‌هایش", "en": "Each action's progress from the weighted progress of its steps" },
-        "parts": {
-          "main": [
-            {
-              "id": "action-progress",
-              "table": "/d/corp-strategy-action-progress",
-              "inputId": "corp-strategy-action-progress",
-              "idField": "actionId",
-              "title": { "fa": "پیشرفت اقدامات", "en": "Action progress" },
-              "columns": [
-                "actionCode",
-                { "field": "weight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "width": 130 },
-                { "field": "progress", "header": { "fa": "پیشرفت وزنی (درصد)", "en": "Weighted progress (%)" }, "width": 130 }
-              ]
-            }
-          ]
-        }
-      }
-    },
-    "sources": {
-      "corp-strategy-action-progress": {
-        "title": { "fa": "پیشرفت وزنی اقدامات", "en": "Weighted progress of actions" },
-        "description": { "fa": "خواندن تجمیعی برای داشبورد پایش", "en": "Aggregate read for the monitoring dashboard" },
-        "measures": [
-          { "name": "weight", "fn": "sum", "field": "weight" },
-          { "name": "weighted", "fn": "sum", "field": "weighted-progress" },
-          { "name": "progress", "fn": "ratio", "of": "weighted", "by": "weight" }
-        ],
-        "where": { "is-active": true },
-        "groupBy": ["action"],
-        "lookups": { "actionCode": "action.code" },
-        "as": { "actionId": "action" }
+        "parts": { "main": [{ "id": "action-progress", "component": "def:corp-strategy-action-progress-action-progress" }] }
       }
     }
   }

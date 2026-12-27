@@ -142,7 +142,7 @@ public sealed class TechnicalQueryShippedTests
         Assert.NotNull(NumberTokens.Parse(number, out _));
 
         Assert.Equal(["create", "edit", "read"], model["access"]!["everyone"]!.AsArray().Select(r => (string?)r).Order());   // as before: no permission was asked
-        Assert.Equal(["create", "delete", "edit", "export", "read", "toggle", "transition"], model["access"]!["derivedOff"]!.AsArray().Select(r => (string?)r).Order());
+        Assert.Equal(["create", "delete", "edit", "export", "read", "toggle", "transition"], ModelDerivedOff.Of(model["access"]!.AsObject()).Order());
         Assert.Equal("-raised-date", (string?)ShippedDefinitions.Payload("data-source", "tq-list")["parameters"]!["sort"]![0]);
         Assert.Equal("record.attach", (string?)ShippedDefinitions.Payload("action", "tq-upload-attachment")["handler"]);
     }

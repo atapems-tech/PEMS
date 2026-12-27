@@ -35,46 +35,70 @@
       "unique": [{ "fields": ["transmittal", "document"], "message": { "fa": "این مدرک از قبل در ترنسمیتال هست.", "en": "This document is already in the transmittal." } }]
     },
     "access": { "everyone": ["read", "create", "edit", "steps"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Transmittal.View" }] } },
-    "sources": {
-      "transmittal-items": {
-        "title": { "fa": "مدارک ترنسمیتال", "en": "Transmittal documents" },
-        "description": {
-          "fa": "مدارکی که یک ترنسمیتال دارد، با ویرایش و فایل همان لحظه‌ی ارسال.",
-          "en": "The documents a transmittal carries, with the revision and the file as they were at sending."
-        },
-        "permission": "Transmittal.View",
-        "fields": ["id", "revision-no", "remarks", "snapshot-file-name", "snapshot-file-hash", { "name": "document", "hidden": true }],
-        "where": { "transmittal": "param:id" },
-        "sort": ["id"],
-        "lookups": { "documentNo": "document.document-no", "title": "document.title" },
-        "computed": [
-          {
-            "name": "file",
-            "expression": "isEmpty(row['snapshot-file-name']) ? 'none' : row['snapshot-file-name'] + (isEmpty(row['snapshot-file-hash']) ? '' : ' (' + left(row['snapshot-file-hash'], 8) + '...)')",
-            "texts": { "none": { "fa": "در زمان ارسال فایل رسمی ثبت نشده بود", "en": "No official file was on record at time of sending" } }
-          }
-        ],
-        "as": { "revision": "revision-no" }
-      },
+    "list": {
       "document-transmittals": {
         "title": { "fa": "ترنسمیتال‌های یک مدرک", "en": "Transmittals of a document" },
-        "description": {
-          "fa": "ترنسمیتال‌هایی که مدرک در آن‌ها فرستاده شده، با ویرایشی که فرستاده شد.",
-          "en": "The transmittals a document was sent in, with the revision it was sent as."
-        },
-        "permission": "EngineeringDocuments.View",
-        "fields": ["id", "revision-no", { "name": "transmittal", "hidden": true }],
-        "where": { "document": "param:id" },
-        "sort": ["-id"],
-        "lookups": {
-          "no": "transmittal.transmittal-no",
-          "status": "transmittal.state",
-          "date": "transmittal.transmittal-date",
-          "sent": "transmittal.sent-date",
-          "purpose": "transmittal.purpose-code"
-        },
-        "as": { "revision": "revision-no", "transmittalId": "transmittal" },
-        "computed": [{ "name": "purposeText", "expression": "row.purpose", "texts": "documents.item.issue-purpose" }]
+        "table": "def:related-table",
+        "columns": [
+          { "key": "no", "width": 150, "href": "/p/transmittal-details?id={transmittalId}", "header": { "en": "No", "fa": "شماره" } },
+          { "key": "status", "header": null },
+          { "key": "date", "width": 110, "type": "date", "header": null },
+          { "key": "sent", "width": 110, "type": "date", "header": { "en": "Sent", "fa": "ارسال‌شده" } },
+          { "key": "purposeText", "header": { "en": "Purpose", "fa": "هدف" } },
+          { "key": "revision", "width": 90 }
+        ],
+        "width": 120,
+        "args": { "id": "transmittals", "title": null },
+        "rows": {
+          "description": {
+            "fa": "ترنسمیتال‌هایی که مدرک در آن‌ها فرستاده شده، با ویرایشی که فرستاده شد.",
+            "en": "The transmittals a document was sent in, with the revision it was sent as."
+          },
+          "permission": "EngineeringDocuments.View",
+          "fields": ["id", "revision-no", { "name": "transmittal", "hidden": true }],
+          "where": { "document": "param:id" },
+          "sort": ["-id"],
+          "lookups": {
+            "no": "transmittal.transmittal-no",
+            "status": "transmittal.state",
+            "date": "transmittal.transmittal-date",
+            "sent": "transmittal.sent-date",
+            "purpose": "transmittal.purpose-code"
+          },
+          "as": { "revision": "revision-no", "transmittalId": "transmittal" },
+          "computed": [{ "name": "purposeText", "expression": "row.purpose", "texts": "documents.item.issue-purpose" }]
+        }
+      },
+      "transmittal-items": {
+        "title": { "fa": "مدارک ترنسمیتال", "en": "Transmittal documents" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "documentNo", "width": 160, "header": { "en": "Document No", "fa": "شماره مدرک" } },
+          { "key": "title", "width": 300, "header": null },
+          { "key": "revision", "width": 90 },
+          { "key": "file", "width": 260 },
+          { "key": "remarks", "width": 240 }
+        ],
+        "args": { "id": "items", "title": null },
+        "rows": {
+          "description": {
+            "fa": "مدارکی که یک ترنسمیتال دارد، با ویرایش و فایل همان لحظه‌ی ارسال.",
+            "en": "The documents a transmittal carries, with the revision and the file as they were at sending."
+          },
+          "permission": "Transmittal.View",
+          "fields": ["id", "revision-no", "remarks", "snapshot-file-name", "snapshot-file-hash", { "name": "document", "hidden": true }],
+          "where": { "transmittal": "param:id" },
+          "sort": ["id"],
+          "lookups": { "documentNo": "document.document-no", "title": "document.title" },
+          "computed": [
+            {
+              "name": "file",
+              "expression": "isEmpty(row['snapshot-file-name']) ? 'none' : row['snapshot-file-name'] + (isEmpty(row['snapshot-file-hash']) ? '' : ' (' + left(row['snapshot-file-hash'], 8) + '...)')",
+              "texts": { "none": { "fa": "در زمان ارسال فایل رسمی ثبت نشده بود", "en": "No official file was on record at time of sending" } }
+            }
+          ],
+          "as": { "revision": "revision-no" }
+        }
       }
     }
   }

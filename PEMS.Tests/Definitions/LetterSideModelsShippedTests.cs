@@ -238,7 +238,7 @@ public sealed class LetterSideModelsShippedTests
         var en = CultureInfo.GetCultureInfo("en");
         Assert.Equal("L-5 - Pumps — call back", RecordReminders.Fill(noted.Message.Resolve(en), rows[0], en));
         Assert.Equal("L-6 - Valves", RecordReminders.Fill(plain.Message.Resolve(en), rows[1], en));
-        Assert.Equal("/Letter/Details/5", RecordReminders.Fill(noted.Url, rows[0], en, escape: true));
+        Assert.Equal("/p/letter-details?id=5", RecordReminders.Fill(noted.Url, rows[0], en, escape: true));
     }
 
     // ---------- all of them ----------

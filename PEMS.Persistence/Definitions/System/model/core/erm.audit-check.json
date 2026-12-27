@@ -45,6 +45,12 @@
           "lookups": { "auditCode": "audit.code" },
           "as": { "auditId": "audit", "sortOrder": "sort-order", "areaFa": "area-fa", "questionFa": "question-fa", "guideFa": "guide-fa", "isActive": "is-active" }
         }
+      },
+      "erm-audit-check-grid": {
+        "title": { "fa": "ردیف‌های چک‌لیست ممیزی", "en": "Audit checklist rows" },
+        "table": "def:related-table",
+        "columns": [{ "key": "sortOrder", "type": "number" }, { "key": "area", "width": 280 }, "question", "score"],
+        "args": { "id": "erm-audit-audit-check" }
       }
     },
     "form": {

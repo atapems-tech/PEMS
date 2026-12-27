@@ -120,6 +120,21 @@
             "isActive": "is-active"
           }
         }
+      },
+      "corp-strategy-action-grid": {
+        "title": { "fa": "اقدام", "en": "Action" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "code" },
+          "title",
+          "titleFa",
+          { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "type": "date" },
+          { "key": "actionOwner", "header": { "fa": "مسئول", "en": "Owner" } },
+          { "key": "stepWeight", "header": { "fa": "جمع وزن گام‌ها", "en": "Sum of step weights" }, "type": "number" },
+          { "key": "costTotal", "header": { "fa": "جمع هزینه‌ها (ریال)", "en": "Total cost (rial)" }, "type": "number" }
+        ],
+        "width": 160,
+        "args": { "id": "corp-strategy-micro-objective-action" }
       }
     },
     "form": {
@@ -183,45 +198,17 @@
                 { "href": "/p/corp-strategy-action", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "action-step",
-              "table": "/d/corp-strategy-action-step-grid?f.actionId={{params.id|url}}",
-              "inputId": "corp-strategy-action-action-step",
-              "title": { "fa": "گام اقدام", "en": "Action step" },
-              "columns": [
-                { "key": "rowNo", "header": { "fa": "ردیف", "en": "Row" }, "width": 160, "type": "number" },
-                { "key": "title", "header": { "fa": "عنوان (انگلیسی)", "en": "Title (English)" }, "width": 160 },
-                { "key": "titleFa", "width": 160 },
-                { "key": "startDate", "header": { "fa": "شروع", "en": "Start" }, "width": 160, "type": "date" },
-                { "key": "endDate", "header": { "fa": "پایان", "en": "End" }, "width": 160, "type": "date" },
-                { "field": "weight", "width": 160, "type": "number" }
-              ]
-            },
+            { "id": "action-step", "component": "def:corp-strategy-action-step-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
             {
               "id": "action-step-new",
               "blocks": [{ "href": "/f/corp-strategy-action-step?actionId={{params.id|url}}", "text": { "fa": "جدید: گام اقدام", "en": "New: Action step" } }]
             },
-            {
-              "id": "action-cost",
-              "table": "/d/corp-strategy-action-cost-grid?f.actionId={{params.id|url}}",
-              "inputId": "corp-strategy-action-action-cost",
-              "title": { "fa": "هزینه‌ی اقدام", "en": "Action cost line" },
-              "columns": [
-                { "key": "costTypeName", "header": { "fa": "نوع هزینه", "en": "Cost type" }, "width": 160 },
-                { "key": "amount", "header": { "fa": "مبلغ (ریال)", "en": "Amount (rial)" }, "width": 160, "type": "number" }
-              ]
-            },
+            { "id": "action-cost", "component": "def:corp-strategy-action-cost-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
             {
               "id": "action-cost-new",
               "blocks": [{ "href": "/f/corp-strategy-action-cost?actionId={{params.id|url}}", "text": { "fa": "جدید: هزینه‌ی اقدام", "en": "New: Action cost line" } }]
             },
-            {
-              "id": "action-component",
-              "table": "/d/corp-strategy-action-component-grid?f.actionId={{params.id|url}}",
-              "inputId": "corp-strategy-action-action-component",
-              "title": { "fa": "جزء اقدام", "en": "Action component" },
-              "columns": [{ "key": "componentTypeName", "header": { "fa": "نوع جزء", "en": "Component type" }, "width": 160 }]
-            },
+            { "id": "action-component", "component": "def:corp-strategy-action-component-grid", "inputs": { "asked": "?f.actionId={{params.id|url}}" } },
             {
               "id": "action-component-new",
               "blocks": [{ "href": "/f/corp-strategy-action-component?actionId={{params.id|url}}", "text": { "fa": "جدید: جزء اقدام", "en": "New: Action component" } }]

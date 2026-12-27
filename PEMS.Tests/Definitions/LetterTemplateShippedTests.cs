@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Expressions;
 using PEMS.Tests.TestSupport;
+using PEMS.Web.Definitions;
 
 namespace PEMS.Tests.Definitions;
 
@@ -23,7 +24,7 @@ public sealed class LetterTemplateShippedTests
         var access = ShippedDefinitions.ContainerPayload("model", "correspondence.letter-template")["access"]!;
         Assert.Null(access["permissions"]);   // read for a record type only: the right of a write stands on its action
         Assert.All(new[] { "create", "save", "activate", "deactivate" }, a => Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("action", "letter-template-" + a)["permission"]));
-        Assert.Contains("delete", access["derivedOff"]!.AsArray().Select(v => (string?)v));
+        Assert.Contains("delete", ModelDerivedOff.Of(access.AsObject()));
         Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("data-source", "letter-templates")["permission"]);
         Assert.Equal("Correspondence.Approve", (string?)ShippedDefinitions.Payload("data-source", "letter-template-preview")["permission"]);
         Assert.Equal("Correspondence.Create", (string?)ShippedDefinitions.Payload("data-source", "letter-compose-templates-opts")["permission"]);
@@ -49,10 +50,10 @@ public sealed class LetterTemplateShippedTests
     {
         var computed = ShippedDefinitions.Payload("data-source", "letter-template-preview")["parameters"]!["computed"]!.AsArray();
         string? Shown(string name, Dictionary<string, object?> row) => ExpressionCompiler.Compile((string)computed.Single(c => (string?)c!["name"] == name)!["expression"]!, ["row", "user"])
-            .Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row }, new DateTime(2026, 12, 24))) as string;
-        var row = new Dictionary<string, object?> { ["subject"] = "Re {{ParentSubject}} - {{Bogus}} - {{LetterType}}", ["body"] = "<p>{{UserName}} / {{Counterparty}} / {{ParentNumber}}</p>", ["letter-type"] = null };
-        Assert.Equal("Re Sample subject - {{Bogus}} - Outgoing", Shown("subjectText", row));
-        Assert.Equal("<p>Sample User / Sample Company / LTR-0001</p>", Shown("bodyText", row));
+            .Evaluate(new ExpressionContext(new Dictionary<string, object?> { ["row"] = row, ["user"] = new Dictionary<string, object?> { ["name"] = "sara" } }, new DateTime(2026, 12, 24))) as string;
+        var row = new Dictionary<string, object?> { ["subject"] = "Re {{ParentSubject}} - {{Bogus}} - {{LetterType}}", ["body"] = "<p>{{UserName}} / {{Counterparty}} / {{ParentNumber}}</p>", ["letter-type"] = null, ["name"] = "Reminder" };
+        Assert.Equal("Re Reminder - {{Bogus}} - Outgoing", Shown("subjectText", row));
+        Assert.Equal("<p>sara / CO-0001 / LTR-0001</p>", Shown("bodyText", row));
     }
 
     [Fact]

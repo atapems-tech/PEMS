@@ -36,6 +36,12 @@
           "lookups": { "entryCode": "entry.code" },
           "as": { "entryId": "entry", "descriptionFa": "description-fa", "controlType": "control-type", "assessedOn": "assessed-on", "isActive": "is-active" }
         }
+      },
+      "erm-control-grid": {
+        "title": { "fa": "کنترل‌های موجود", "en": "Existing controls" },
+        "table": "def:related-table",
+        "columns": [{ "key": "description", "width": 280 }, { "key": "controlType", "header": { "fa": "نوع", "en": "Type" } }, "effectiveness", "isActive"],
+        "args": { "id": "erm-entry-control" }
       }
     },
     "form": {

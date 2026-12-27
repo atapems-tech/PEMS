@@ -338,7 +338,7 @@ public sealed class PmPlanCreateShippedTests
         Assert.Equal((table, entity + "Id"), ((string?)adopt["table"]!["name"], (string?)adopt["table"]!["key"]));
         // the actions of the strategy page change them; nobody adds or removes a row through the model
         Assert.True((bool)adopt["write"]!);
-        Assert.Subset(ShippedDefinitions.Payload("model", "maintenance." + slug)["derivedOff"]!.AsArray().Select(d => (string)d!).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
+        Assert.Subset(ModelDerivedOff.Of(ShippedDefinitions.Payload("model", "maintenance." + slug).AsObject()).ToHashSet(), new HashSet<string> { "create", "edit", "delete" });
         Assert.False(type.RowAccessDefaultAll);   // no row for a reader without the right
         Assert.Equal(permission.Split(','), type.RowAccess!.Where(r => r.Permission is not null).Select(r => r.Permission!));
         Assert.DoesNotContain(type.RowAccess!, r => r.Everyone);

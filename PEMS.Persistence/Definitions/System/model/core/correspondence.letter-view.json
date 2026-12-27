@@ -38,16 +38,27 @@
         ]
       }
     },
-    "sources": {
+    "list": {
       "letter-history-viewed": {
         "title": { "fa": "مشاهده‌کنندگان نامه", "en": "Who viewed the letter" },
-        "permission": "Correspondence.View",
-        "fields": ["id", "letter", "user", "user-name", "first-viewed", "last-viewed", "view-count"],
-        "where": { "letter": "param:id" },
-        "sort": ["-last-viewed"],
-        "lookups": { "fullName": "user.{full-name}" },
-        "computed": [{ "name": "userName", "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)" }],
-        "as": { "firstViewed": "first-viewed", "lastViewed": "last-viewed", "viewCount": "view-count" }
+        "table": "def:related-table",
+        "columns": [
+          { "key": "userName", "width": 240, "header": { "en": "User Name", "fa": "نام کاربر" } },
+          { "key": "firstViewed", "header": { "en": "First Viewed", "fa": "اولین مشاهده" } },
+          { "key": "lastViewed", "header": { "en": "Last Viewed", "fa": "آخرین مشاهده" } },
+          { "key": "viewCount", "width": 100, "header": { "en": "View Count", "fa": "تعداد مشاهده" } }
+        ],
+        "width": 160,
+        "args": { "id": "viewed", "title": null },
+        "rows": {
+          "permission": "Correspondence.View",
+          "fields": ["id", "letter", "user", "user-name", "first-viewed", "last-viewed", "view-count"],
+          "where": { "letter": "param:id" },
+          "sort": ["-last-viewed"],
+          "lookups": { "fullName": "user.{full-name}" },
+          "computed": [{ "name": "userName", "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)" }],
+          "as": { "firstViewed": "first-viewed", "lastViewed": "last-viewed", "viewCount": "view-count" }
+        }
       }
     }
   }

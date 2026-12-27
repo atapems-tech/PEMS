@@ -48,15 +48,27 @@
         ]
       }
     },
-    "sources": {
+    "list": {
       "letter-history-versions": {
         "title": { "fa": "نسخه‌های نامه", "en": "Letter versions" },
-        "permission": "Correspondence.View",
-        "fields": ["id", "letter", "version-no", "reason", "saved-by", "saved-date", "subject"],
-        "where": { "letter": "param:id" },
-        "sort": ["-version-no"],
-        "lookups": { "savedBy": "saved-by.{full-name}" },
-        "as": { "versionNo": "version-no", "saved": "saved-date" }
+        "table": "def:related-table",
+        "columns": [
+          { "key": "versionNo", "width": 80, "header": { "en": "Version No", "fa": "شماره‌ی نسخه" } },
+          { "key": "reason", "header": null },
+          { "key": "savedBy", "width": 180, "header": { "en": "Saved By", "fa": "ذخیره‌کننده" } },
+          { "key": "saved", "header": { "en": "Saved", "fa": "ذخیره‌شده" } },
+          { "key": "subject", "width": 360 }
+        ],
+        "width": 160,
+        "args": { "id": "versions", "title": null },
+        "rows": {
+          "permission": "Correspondence.View",
+          "fields": ["id", "letter", "version-no", "reason", "saved-by", "saved-date", "subject"],
+          "where": { "letter": "param:id" },
+          "sort": ["-version-no"],
+          "lookups": { "savedBy": "saved-by.{full-name}" },
+          "as": { "versionNo": "version-no", "saved": "saved-date" }
+        }
       }
     }
   }

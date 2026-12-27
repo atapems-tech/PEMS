@@ -19,7 +19,17 @@
       { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": ["read", "create", "edit"] },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+      "derived": ["read", "create", "edit", "toggle"]
+    },
+    "list": {
+      "erm.dimension.list": {
+        "title": { "fa": "ابعاد بلوغ", "en": "Maturity dimensions" },
+        "buttons": ["new", "edit", "toggle"],
+        "columns": ["code", "title", "title-fa", "display-order", "is-active"]
+      }
+    },
     "sources": {
       "erm-dimension-options": {
         "title": { "fa": "گزینه‌های ابعاد بلوغ", "en": "Maturity dimensions options" },

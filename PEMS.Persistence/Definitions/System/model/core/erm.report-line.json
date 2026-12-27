@@ -45,6 +45,21 @@
           "lookups": { "unitName": "unit.title" },
           "as": { "reportId": "report", "unitId": "unit", "entryType": "entry-type", "descriptionFa": "description-fa", "entryStatus": "entry-status", "isActive": "is-active" }
         }
+      },
+      "erm-report-line-grid": {
+        "title": { "fa": "عکس فوری ثبت ریسک در گزارش", "en": "Report register snapshot" },
+        "table": "def:related-table",
+        "columns": [
+          "code",
+          { "key": "unitName", "header": { "en": "Unit", "fa": "واحد" } },
+          { "key": "entryType", "header": { "fa": "نوع", "en": "Type" } },
+          { "key": "description", "width": 280 },
+          "rpn",
+          "level",
+          "strategy",
+          { "key": "entryStatus", "header": { "fa": "وضعیت در ثبت", "en": "Register status" } }
+        ],
+        "args": { "id": "erm-report-report-line" }
       }
     },
     "form": {

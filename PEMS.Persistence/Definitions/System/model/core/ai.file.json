@@ -28,6 +28,15 @@
           "title": { "en": "Table Extraction", "fa": "استخراج جدول" },
           "icon": "bi-table",
           "page": "table-extraction"
+        },
+        {
+          "in": "admin.sub.ai",
+          "order": 10,
+          "key": "admin.intake",
+          "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوش مصنوعی" },
+          "icon": "bi-inboxes",
+          "roles": ["SystemAdmin"],
+          "page": "intake"
         }
       ]
     },
@@ -129,7 +138,7 @@
     ],
     "access": {
       "everyone": ["read", "create", "edit"],
-      "derived": "none",
+      "derivedOff": ["read", "create", "edit", "delete", "export", "toggle", "transition"],
       "rowAccess": {
         "default": "none",
         "rules": [{ "permission": "AIExtraction.View" }, { "everyone": true, "where": { "uploaded-by": "$userEmployee", "intake-stage": { "null": false } } }]
@@ -194,6 +203,87 @@
           }
         }
       },
+      "eng-doc-files": {
+        "title": { "en": "Files of a document", "fa": "فایل‌های مدرک" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "fileName", "width": 280, "header": { "en": "File Name", "fa": "نام فایل" } },
+          "revisionNo",
+          { "key": "role", "header": { "en": "Role", "fa": "نقش" }, "width": 130 },
+          { "key": "officialText", "header": { "en": "Official", "fa": "رسمی" } },
+          { "key": "size" },
+          { "key": "aiStatusText", "width": 110, "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
+          { "key": "uploaded", "width": 110, "type": "date", "header": { "en": "Uploaded", "fa": "بارگذاری‌شده" } },
+          { "key": "verified", "header": { "en": "Verified", "fa": "تأییدشده" }, "width": null }
+        ],
+        "width": 90,
+        "buttons": [
+          { "key": "preview", "url": "/Files/Preview/{id}", "label": { "en": "Preview", "fa": "پیش‌نمایش" }, "method": null },
+          { "key": "download", "url": "/Files/Download/{id}", "label": { "en": "Download", "fa": "دانلود" }, "method": null },
+          {
+            "key": "ai-data",
+            "url": "/p/ai-extraction-review?id={id}",
+            "showWhen": "row.aiDone == true",
+            "label": { "en": "Ai data", "fa": "داده‌ی هوش مصنوعی" },
+            "method": null
+          },
+          {
+            "key": "intelligence",
+            "url": "/p/eng-intel-review?id={{params.id}}",
+            "showWhen": "row.aiDone == true",
+            "label": { "en": "Intelligence", "fa": "هوشمندی" },
+            "method": null
+          },
+          { "key": "reanalyze", "url": "/a/ocr-retry", "label": { "en": "Reanalyze", "fa": "تحلیل مجدد" }, "method": "post" },
+          { "key": "delete", "url": "/f/eng-doc-delete-attachment?attachmentId={id}&documentId={{params.id}}", "method": null }
+        ],
+        "buttonsWidth": 220,
+        "args": { "id": "files", "title": null },
+        "rows": {
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "fields": [
+              "id",
+              "file-name",
+              "file-role",
+              "ai-status",
+              "created-at",
+              { "name": "revision", "hidden": true },
+              { "name": "official", "hidden": true },
+              { "name": "file-size", "hidden": true },
+              { "name": "file-hash", "hidden": true }
+            ],
+            "permission": "EngineeringDocuments.View",
+            "where": {
+              "document": "param:id",
+              "is-active": true,
+              "document.is-active": true,
+              "$when": [
+                {
+                  "without": "EngineeringDocuments.ViewAllDisciplines",
+                  "where": {
+                    "$or": [
+                      { "document.discipline": "$userDisciplines" },
+                      { "document.discipline": null },
+                      { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
+                    ]
+                  }
+                }
+              ]
+            },
+            "sort": ["id"],
+            "lookups": { "revisionNo": "revision.revision-no" },
+            "computed": [
+              { "name": "officialText", "expression": "row.official ? 'Official' : ''", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
+              { "name": "size", "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'" },
+              { "name": "aiDone", "expression": "row['ai-status'] == 'Completed'" },
+              { "name": "verified", "expression": "isEmpty(row['file-hash']) ? '' : 'SHA-256 ' + left(row['file-hash'], 8)" },
+              { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
+            ],
+            "as": { "fileName": "file-name", "role": "file-role", "aiStatus": "ai-status", "uploaded": "created-at" }
+          }
+        }
+      },
       "ai-extraction": {
         "title": { "en": "AI Extraction", "fa": "استخراج هوش مصنوعی" },
         "description": {
@@ -202,39 +292,32 @@
         },
         "layout": "detail-page",
         "permission": "AIExtraction.View",
-        "parts": {
-          "content": [
-            {
-              "id": "files",
-              "grid": "/d/ai-extraction-files",
-              "inputId": "ai-files",
-              "settings": { "pageSize": 25, "height": 560 },
-              "idField": "attachmentId",
-              "columns": [
-                { "field": "fileName", "width": 240 },
-                { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 160 },
-                { "field": "summary", "width": 360 },
-                { "field": "confidence", "width": 110 },
-                { "key": "pendingTags", "header": { "en": "Pending tags", "fa": "تگ‌های منتظر" }, "width": 120, "type": "number" },
-                { "key": "pendingSpecs", "header": { "en": "Pending specs", "fa": "مشخصه‌های منتظر" }, "width": 130, "type": "number" },
-                { "width": 110, "actions": [{ "key": "review", "url": "/p/ai-extraction-review?id={id}" }] }
-              ]
-            }
-          ]
+        "columns": [
+          { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 240 },
+          { "key": "documentNo", "header": { "en": "Document", "fa": "مدرک" }, "width": 160 },
+          { "key": "summary", "width": 360 },
+          { "key": "confidence", "width": 110 },
+          { "key": "pendingTags", "header": { "en": "Pending tags", "fa": "تگ‌های منتظر" }, "width": 120, "type": "number" },
+          { "key": "pendingSpecs", "header": { "en": "Pending specs", "fa": "مشخصه‌های منتظر" }, "width": 130, "type": "number" }
+        ],
+        "buttons": [{ "key": "review", "url": "/p/ai-extraction-review?id={id}", "method": null }],
+        "buttonsWidth": 110,
+        "args": { "id": "ai-files", "idField": "attachmentId" },
+        "parts": { "content": [{ "id": "files", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 560 } }] },
+        "rows": {
+          "key": "ai-extraction-files",
+          "title": { "en": "AI analysed files", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی" },
+          "permission": "AIExtraction.View",
+          "source": "ai-extraction-files-read",
+          "stages": [{ "sort": ["-ai-processed-at"] }]
         },
         "reads": {
-          "ai-extraction-files": {
-            "title": { "en": "AI analysed files", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی" },
-            "permission": "AIExtraction.View",
-            "source": "ai-extraction-files-read",
-            "stages": [{ "sort": ["-ai-processed-at"] }]
-          },
           "ai-extraction-files-read": {
             "title": { "en": "AI analysed files (read)", "fa": "فایل‌های تحلیل‌شده با هوش مصنوعی (خواندن)" },
             "permission": "AIExtraction.View",
             "parameters": {
-              "permission": "AIExtraction.View",
               "fields": ["id", "file-name", "document", "ai-summary", "ai-confidence", "ai-processed-at"],
+              "permission": "AIExtraction.View",
               "where": { "ai-status": "Completed" },
               "sort": ["-ai-processed-at"],
               "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
@@ -248,107 +331,73 @@
           }
         }
       },
-      "ocr-processing": {
-        "title": { "en": "OCR Processing", "fa": "پردازش OCR" },
+      "intake": {
+        "title": { "en": "AI Intake Queue", "fa": "صف دریافت هوشمند" },
         "description": {
-          "en": "The OCR and AI queue of the attachments with the retry of a failed one (page definition)",
-          "fa": "صف OCR و AI پیوست‌ها با امکان تحلیل مجدد (تعریف صفحه)"
+          "en": "Uploaded files that are not classified or routed yet, or wait for a human decision (page definition)",
+          "fa": "فایل‌های بارگذاری‌شده‌ای که هنوز طبقه‌بندی یا مسیریابی نشده‌اند یا منتظر تأیید انسانی‌اند (تعریف صفحه)"
         },
         "layout": "detail-page",
-        "permission": "OCRProcessing.View",
+        "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
+        "columns": [
+          { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 300 },
+          { "key": "project", "width": 180 },
+          { "key": "aiStatusText", "header": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" }, "width": null },
+          { "key": "stageText", "header": { "en": "Stage", "fa": "مرحله" }, "width": 200 },
+          { "key": "routedModuleText", "header": { "en": "Routed to", "fa": "مسیریابی به" }, "width": 130 },
+          { "key": "confidence", "width": 110 },
+          { "key": "predictedCategory", "header": { "en": "Category", "fa": "دسته" }, "width": 160 },
+          { "key": "suggestedModuleText", "header": { "en": "Suggested module", "fa": "ماژول پیشنهادی" } },
+          { "key": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "type": "date" }
+        ],
+        "width": 150,
+        "buttons": [{ "key": "review", "label": { "en": "Review", "fa": "بررسی" }, "url": "/p/intake-review?id={id}", "method": null }],
+        "buttonsWidth": 120,
+        "args": { "url": "/d/intake-queue?f.stage={{params.stage|url}}", "idField": "attachmentId" },
         "parts": {
           "content": [
             {
-              "source": "/d/ocr-counts",
-              "tiles": [
-                { "id": "k-pending", "value": "pending", "label": { "en": "Pending", "fa": "در انتظار" }, "icon": "bi-hourglass" },
-                {
-                  "id": "k-processing",
-                  "value": "processing",
-                  "label": { "en": "Processing", "fa": "در حال پردازش" },
-                  "icon": "bi-arrow-repeat",
-                  "settings": { "tone": "info" }
-                },
-                {
-                  "id": "k-completed",
-                  "value": "completed",
-                  "label": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "icon": "bi-check-circle",
-                  "settings": { "tone": "success" }
-                },
-                { "id": "k-failed", "value": "failed", "label": { "en": "Failed", "fa": "ناموفق" }, "icon": "bi-x-circle", "settings": { "tone": "danger" } }
-              ]
-            },
-            {
               "id": "filters",
-              "filters": [{ "name": "status", "kind": "select", "source": "/d/ai.file.ai-status.options" }],
-              "inputId": "ocr-filters",
-              "resetUrl": "/p/ocr-processing"
+              "filters": [{ "name": "stage", "kind": "select", "source": "/d/ai.file.intake-stage.options" }],
+              "inputId": "intake-filters",
+              "resetUrl": "/p/intake"
             },
-            {
-              "id": "attachments",
-              "grid": "/d/ocr-queue",
-              "settings": { "pageSize": 25, "height": 520 },
-              "idField": "attachmentId",
-              "columns": [
-                { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 240 },
-                "documentNo",
-                { "key": "fileExtension", "header": { "en": "Type", "fa": "نوع" }, "width": 80 },
-                { "field": "fileSize", "header": { "en": "Size", "fa": "حجم" }, "width": 100 },
-                { "key": "aiStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
-                { "field": "aiSummary", "width": 260 },
-                { "key": "aiError", "header": { "en": "Error", "fa": "خطا" }, "width": 220 },
-                { "field": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150 },
-                {
-                  "actions": [
-                    {
-                      "key": "retry",
-                      "label": { "en": "Analyse again", "fa": "تحلیل مجدد" },
-                      "url": "/a/ocr-retry",
-                      "showWhen": "row.aiStatus == 'Failed' || row.aiStatus == 'Completed'",
-                      "method": "post"
-                    }
-                  ]
-                }
-              ],
-              "filtered": true
-            }
+            { "id": "queue", "list": "data-grid", "settings": { "variant": "embedded", "density": "compact", "pageSize": 25, "height": 560 } }
           ]
         },
+        "rows": {
+          "key": "intake-queue",
+          "title": { "en": "AI intake queue", "fa": "صف دریافت هوشمند" },
+          "source": "intake-queue-read",
+          "args": { "stage": "param:stage?" },
+          "stages": [{ "sort": ["-uploadDate"] }]
+        },
         "reads": {
-          "ocr-counts": {
-            "title": { "en": "OCR and AI queue counts", "fa": "شمارنده‌های صف OCR و AI" },
-            "permission": "OCRProcessing.View",
-            "parameters": {
-              "permission": "OCRProcessing.View",
-              "measures": [
-                { "name": "pending", "fn": "count", "where": { "ai-status": "Pending" } },
-                { "name": "processing", "fn": "count", "where": { "ai-status": "Processing" } },
-                { "name": "completed", "fn": "count", "where": { "ai-status": "Completed" } },
-                { "name": "failed", "fn": "count", "where": { "ai-status": "Failed" } }
-              ]
-            }
-          },
-          "ocr-queue": {
-            "title": { "en": "OCR and AI queue", "fa": "صف OCR و AI" },
-            "permission": "OCRProcessing.View",
-            "parameters": {
-              "permission": "OCRProcessing.View",
-              "fields": ["id", "file-name", "file-extension", "file-size", "ai-status", "ai-summary", "ai-error", "created-at", { "name": "document", "hidden": true }],
-              "where": { "ai-status": "param:status?" },
-              "sort": ["-created-at", "-id"],
-              "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
-              "as": {
-                "attachmentId": "id",
-                "fileName": "file-name",
-                "fileExtension": "file-extension",
-                "fileSize": "file-size",
-                "aiStatus": "ai-status",
-                "aiSummary": "ai-summary",
-                "aiError": "ai-error",
-                "uploadDate": "created-at"
-              },
-              "computed": [{ "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }]
+          "intake-queue-read": {
+            "title": { "en": "AI intake queue (read)", "fa": "صف دریافت هوشمند (خواندن)" },
+            "fields": ["id", "file-name", "project", "ai-status", "intake-stage", "routed-module", "ai-confidence", "created-at"],
+            "where": { "intake-stage": "param:stage?", "$all": [{ "intake-stage": { "null": false } }] },
+            "sort": ["-created-at"],
+            "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }],
+            "counts": [
+              { "name": "predictedCategory", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "category", "everyRow": true },
+              { "name": "suggestedModule", "recordType": "ai.classification", "parent": "file", "measure": "latest", "field": "target-module", "everyRow": true }
+            ],
+            "computed": [
+              { "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" },
+              { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" },
+              { "name": "stageText", "expression": "row['intake-stage']", "texts": "ai.file.intake-stage" },
+              { "name": "routedModuleText", "expression": "row['routed-module']", "texts": "ai.routing-rule.target-module" },
+              { "name": "suggestedModuleText", "expression": "row.suggestedModule", "texts": "ai.routing-rule.target-module" }
+            ],
+            "as": {
+              "attachmentId": "id",
+              "fileName": "file-name",
+              "project": "projectName",
+              "aiStatus": "ai-status",
+              "stage": "intake-stage",
+              "routedModule": "routed-module",
+              "uploadDate": "created-at"
             }
           }
         }
@@ -387,222 +436,328 @@
           { "name": "attachmentId", "kind": "number", "label": { "en": "Attachment", "fa": "پیوست" }, "required": true, "hidden": true },
           { "field": "document", "kind": "number", "required": true, "hidden": true, "optionsFrom": null }
         ]
-      }
-    },
-    "detail": {
-      "ai-extraction-review": {
-        "title": { "en": "Review AI extracted data", "fa": "بازبینی داده‌های استخراج‌شده" },
-        "description": {
-          "en": "Approve or reject the tags and specifications AI extracted from one file (page definition)",
-          "fa": "تأیید یا رد تگ‌ها و مشخصات استخراج‌شده از یک فایل (تعریف صفحه)"
-        },
-        "permission": "AIExtraction.View",
-        "parts": {
-          "content": [
+      },
+      "document-upload": {
+        "title": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
+        "submitLabel": { "en": "Upload to the AI intake queue", "fa": "بارگذاری در صف ورودی هوشمند" },
+        "save": {
+          "title": { "en": "Upload documents into the AI intake queue", "fa": "بارگذاری مدارک در صف ورودی هوشمند" },
+          "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+          "success": { "en": "Uploaded.", "fa": "بارگذاری شد." },
+          "redirect": "/p/intake",
+          "steps": [
             {
-              "source": "/d/ai-extraction-review?f.id={{params.id|url}}",
-              "tiles": [
-                { "id": "file", "value": "fileName", "label": { "en": "File", "fa": "فایل" }, "icon": "bi-file-earmark-text" },
-                { "id": "confidence", "value": "confidence", "label": { "en": "Confidence", "fa": "اطمینان" }, "icon": "bi-percent" },
-                { "id": "summary", "value": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-card-text" }
+              "as": "files",
+              "handler": "file.upload-each",
+              "field": "files",
+              "profile": "attachment",
+              "folder": "intake",
+              "maxFileMb": 50,
+              "required": true,
+              "steps": [
+                {
+                  "as": "row",
+                  "handler": "record.create",
+                  "parameters": {
+                    "recordType": "ai.file",
+                    "map": {
+                      "project": "project",
+                      "key": "file-path",
+                      "fileName": "file-name",
+                      "extension": "file-extension",
+                      "size": "file-size",
+                      "contentType": "mime-type",
+                      "hash": "file-hash"
+                    },
+                    "defaults": { "intake-stage": "Uploaded", "ai-status": "Pending", "official": false, "uploaded-by": "$employee" }
+                  },
+                  "values": { "project": "field:projectId" }
+                },
+                { "handler": "action.queue", "parameters": { "action": "intake-start", "pass": ["id"] }, "values": { "id": "step:row.id" } }
               ]
             },
-            { "id": "back", "blocks": [{ "href": "/p/ai-extraction", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }] },
             {
-              "id": "back-document",
-              "bindings": {
-                "record": {
-                  "source": "/d/ai-extraction-review?f.id={{params.id|url}}",
-                  "first": true,
-                  "showWhen": "record.documentId > 0",
-                  "map": { "blocks.0.href": "/p/eng-doc-details?id={documentId}" }
-                }
+              "handler": "values.compute",
+              "compute": { "count": "values.count" },
+              "message": {
+                "en": "{count} file(s) uploaded to the AI Intake Queue and are being classified.",
+                "fa": "{count} فایل در صف ورودی هوشمند بارگذاری شد و در حال طبقه‌بندی است."
               },
-              "blocks": [{ "href": "/p/eng-docs", "text": { "en": "Back to Document", "fa": "بازگشت به سند" } }]
-            },
-            { "id": "h-tags", "blocks": [{ "level": 6, "text": { "en": "Extracted equipment tags", "fa": "تگ‌های تجهیز استخراج‌شده" } }] },
-            {
-              "id": "tags",
-              "grid": "/d/ai-extraction-tags?f.id={{params.id|url}}",
-              "inputId": "ai-tags",
-              "settings": { "pageSize": 25, "height": 360 },
-              "idField": "extractedTagId",
-              "columns": [
-                { "key": "tagNumber", "header": { "en": "Tag number", "fa": "شماره تگ" }, "width": 180 },
-                { "key": "tagType", "header": { "en": "Type", "fa": "نوع" }, "width": 120 },
-                { "field": "area", "width": 120 },
-                { "key": "service", "header": { "en": "Service", "fa": "سرویس" } },
-                { "key": "description", "width": 240 },
-                { "field": "statusText", "width": 110 },
-                {
-                  "width": 220,
-                  "actions": [
-                    { "key": "approve", "url": "/f/ai-tag-approve?extractedTagId={id}&attachmentId={raw.attachmentId}", "showWhen": "row.status == 'Draft'" },
-                    {
-                      "key": "reject",
-                      "url": "/a/ai-tag-reject",
-                      "confirm": { "en": "Reject this tag?", "fa": "این تگ رد شود؟" },
-                      "showWhen": "row.status == 'Draft'",
-                      "method": "post"
-                    }
-                  ]
-                }
-              ]
-            },
-            { "id": "h-specs", "blocks": [{ "level": 6, "text": { "en": "Extracted specifications", "fa": "مشخصات استخراج‌شده" } }] },
-            {
-              "id": "specs",
-              "grid": "/d/ai-extraction-specs?f.id={{params.id|url}}",
-              "inputId": "ai-specs",
-              "settings": { "pageSize": 25, "height": 360 },
-              "idField": "extractedSpecificationId",
-              "columns": [
-                { "key": "relatedTag", "header": { "en": "Related tag", "fa": "تگ مرتبط" }, "width": 160 },
-                { "key": "field", "header": { "en": "Field", "fa": "فیلد" }, "width": 180 },
-                { "key": "value", "header": { "en": "Value", "fa": "مقدار" }, "width": 200 },
-                { "key": "unit", "width": 100 },
-                { "field": "statusText", "width": 110 },
-                {
-                  "width": 220,
-                  "actions": [
-                    { "key": "approve", "url": "/a/ai-spec-approve", "showWhen": "row.status == 'Draft'", "method": "post" },
-                    {
-                      "key": "reject",
-                      "url": "/a/ai-spec-reject",
-                      "confirm": { "en": "Reject this specification?", "fa": "این مشخصه رد شود؟" },
-                      "showWhen": "row.status == 'Draft'",
-                      "method": "post"
-                    }
-                  ]
-                }
-              ]
+              "values": { "count": "step:files.count" }
             }
           ]
         },
         "reads": {
-          "ai-extraction-review": {
-            "title": { "en": "AI extraction review header", "fa": "سرتیتر بازبینی استخراج هوش مصنوعی" },
-            "permission": "AIExtraction.View",
-            "parameters": {
-              "permission": "AIExtraction.View",
-              "fields": ["id", "file-name", "document", "ai-summary", "ai-confidence"],
-              "where": { "id": "param:id" },
-              "computed": [{ "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" }],
-              "as": { "fileName": "file-name", "summary": "ai-summary", "documentId": "document" }
-            }
+          "intake-read-head": {
+            "title": { "en": "What was read in an intake file", "fa": "آنچه در فایل دریافتی خوانده شد" },
+            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "provider": "file-analysis",
+            "setup": "ai-file-read-head",
+            "source": "intake-read-file",
+            "part": "head"
           },
-          "ai-extraction-specs": {
-            "title": { "en": "AI extracted specifications", "fa": "مشخصات استخراج‌شده" },
-            "permission": "AIExtraction.View",
-            "parameters": {
-              "recordType": "ai.extracted-spec",
-              "permission": "AIExtraction.View",
-              "fields": ["id", "file", "related-tag", "field-name", "field-value", "unit", "review-status"],
-              "where": { "file": "param:id" },
-              "sort": ["id"],
-              "as": {
-                "extractedSpecificationId": "id",
-                "attachmentId": "file",
-                "relatedTag": "related-tag",
-                "field": "field-name",
-                "value": "field-value",
-                "status": "review-status"
-              },
-              "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }]
-            }
-          },
-          "ai-extraction-tags": {
-            "title": { "en": "AI extracted tags", "fa": "تگ‌های استخراج‌شده" },
-            "permission": "AIExtraction.View",
-            "parameters": {
-              "recordType": "ai.extracted-tag",
-              "permission": "AIExtraction.View",
-              "fields": ["id", "file", "tag-number", "tag-type", "area", "service", "description", "review-status"],
-              "where": { "file": "param:id" },
-              "sort": ["id"],
-              "as": { "extractedTagId": "id", "attachmentId": "file", "tagNumber": "tag-number", "tagType": "tag-type", "status": "review-status" },
-              "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }]
-            }
+          "intake-read-file": {
+            "title": { "en": "Intake file to read", "fa": "فایل دریافتی برای خواندن" },
+            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "fields": ["id", "file-name", "file-path"],
+            "where": { "id": "param:id", "intake-stage": { "null": false } }
           }
         },
         "actions": {
-          "ai-spec-approve": {
-            "title": { "en": "Approve an extracted specification", "fa": "تأیید مشخصه استخراج‌شده" },
-            "permission": "AIExtraction.Approve",
-            "success": { "en": "Specification approved.", "fa": "مشخصه تأیید شد." },
+          "intake-start": {
+            "title": { "en": "Read an intake file", "fa": "خواندن فایل دریافتی" },
+            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "success": { "en": "The file is being read.", "fa": "فایل در حال خوانده شدن است." },
             "steps": [
               {
-                "as": "r",
+                "as": "f",
                 "handler": "record.read",
-                "recordType": "ai.extracted-spec",
                 "id": "field:id",
-                "permission": "AIExtraction.Approve",
                 "match": { "id": "id" },
-                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+                "missing": { "en": "The file is not in the intake queue.", "fa": "فایل در صف دریافت نیست." },
+                "where": { "intake-stage": "Uploaded" }
               },
               {
                 "handler": "record.update-where",
-                "recordType": "ai.extracted-spec",
                 "id": "field:id",
-                "permission": "AIExtraction.Approve",
                 "where": { "id": "param:id" },
-                "set": { "review-status": "'Approved'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
-                "values": { "actor": "context:employeeId" }
+                "set": { "ai-status": "'Processing'", "intake-stage": "'Classifying'" }
+              },
+              { "handler": "action.queue", "id": "field:id", "action": "intake-classify", "pass": ["id"], "failed": "intake-failed", "tries": 3 }
+            ]
+          },
+          "intake-failed": {
+            "title": { "en": "Note a failed reading of an intake file", "fa": "ثبت خطای خواندن فایل دریافتی" },
+            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "success": { "en": "Noted.", "fa": "ثبت شد." },
+            "steps": [
+              {
+                "handler": "record.update-where",
+                "id": "field:id",
+                "where": { "id": "param:id", "intake-stage": "Classifying" },
+                "set": { "ai-status": "'Failed'", "ai-error": "values.reason", "ai-processed-at": "now()", "intake-stage": "'PendingManualClassification'" },
+                "values": { "reason": "field:reason" }
               }
             ]
           },
-          "ai-spec-reject": {
-            "title": { "en": "Reject an extracted specification", "fa": "رد مشخصه استخراج‌شده" },
-            "permission": "AIExtraction.Create",
-            "success": { "en": "Specification rejected.", "fa": "مشخصه رد شد." },
+          "intake-classify": {
+            "title": { "en": "Classify an intake file", "fa": "طبقه‌بندی فایل دریافتی" },
+            "roles": ["SystemAdmin", "EngineeringManager", "DisciplineEngineer", "DocumentController", "ContractManager"],
+            "success": { "en": "The file was classified.", "fa": "فایل طبقه‌بندی شد." },
             "steps": [
+              {
+                "as": "f",
+                "handler": "record.read",
+                "id": "field:id",
+                "match": { "id": "id" },
+                "missing": { "en": "The file is not in the intake queue.", "fa": "فایل در صف دریافت نیست." },
+                "where": { "intake-stage": "Classifying" }
+              },
+              {
+                "as": "h",
+                "handler": "rows.read",
+                "id": "field:id",
+                "source": "intake-read-head",
+                "args": { "id": "param:id" },
+                "first": {
+                  "success": "success",
+                  "described": "described",
+                  "error": "error",
+                  "summary": "summary",
+                  "confidence": "confidence",
+                  "keywords": "keywords",
+                  "tags": "equipmentTagsKeys",
+                  "category": "category",
+                  "documentType": "documentType",
+                  "discipline": "discipline",
+                  "area": "area",
+                  "revisionNo": "revisionNo",
+                  "issuePurpose": "issuePurpose",
+                  "vendorName": "vendorName",
+                  "relatedMRNumber": "relatedMRNumber",
+                  "documentNo": "documentNo"
+                }
+              },
+              {
+                "as": "c",
+                "handler": "values.compute",
+                "refuse": [
+                  { "when": "lower(values.success) != 'true' and not isEmpty(values.error)", "message": { "en": "{error}", "fa": "{error}" } },
+                  {
+                    "when": "lower(values.success) != 'true' or lower(values.described) != 'true'",
+                    "message": { "en": "Nothing was recognised in the file.", "fa": "چیزی در فایل تشخیص داده نشد." }
+                  }
+                ],
+                "compute": { "category": "isEmpty(values.read) ? 'Other' : values.read" },
+                "values": { "success": "step:h.success", "described": "step:h.described", "error": "step:h.error", "read": "step:h.category" }
+              },
               {
                 "as": "r",
                 "handler": "record.read",
-                "recordType": "ai.extracted-spec",
-                "id": "field:id",
-                "permission": "AIExtraction.Create",
-                "match": { "id": "id" },
-                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+                "recordType": "ai.routing-rule",
+                "match": { "category": "category" },
+                "where": { "is-active": true },
+                "allRows": true,
+                "optional": true,
+                "values": { "category": "step:c.category" }
+              },
+              {
+                "as": "m",
+                "handler": "record.measure",
+                "measures": [
+                  { "name": "high", "recordType": "ai.confidence-setting", "where": { "high": { "lte": "param:confidence" } } },
+                  { "name": "medium", "recordType": "ai.confidence-setting", "where": { "medium": { "lte": "param:confidence" } } }
+                ],
+                "values": { "confidence": "step:h.confidence" }
+              },
+              {
+                "as": "v",
+                "handler": "values.compute",
+                "compute": {
+                  "level": "number(values.high) > 0 ? 'High' : (number(values.medium) > 0 ? 'Medium' : 'Low')",
+                  "target": "isEmpty(values.routed) ? 'Unrouted' : values.routed",
+                  "stage": "number(values.high) == 0 and number(values.medium) > 0 ? 'PendingEngineeringReview' : 'PendingManualClassification'"
+                },
+                "values": { "high": "step:m.high", "medium": "step:m.medium", "routed": "step:r.target-module" }
               },
               {
                 "handler": "record.update-where",
-                "recordType": "ai.extracted-spec",
                 "id": "field:id",
-                "permission": "AIExtraction.Create",
                 "where": { "id": "param:id" },
-                "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
-                "values": { "actor": "context:employeeId" }
-              }
-            ]
-          },
-          "ai-tag-reject": {
-            "title": { "en": "Reject an extracted tag", "fa": "رد تگ استخراج‌شده" },
-            "permission": "AIExtraction.Create",
-            "success": { "en": "Tag rejected.", "fa": "تگ رد شد." },
-            "steps": [
-              {
-                "as": "r",
-                "handler": "record.read",
-                "recordType": "ai.extracted-tag",
-                "id": "field:id",
-                "permission": "AIExtraction.Create",
-                "match": { "id": "id" },
-                "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+                "set": {
+                  "ai-status": "'Completed'",
+                  "ai-error": "''",
+                  "ai-summary": "values.summary",
+                  "ai-keywords": "values.keywords",
+                  "ai-tags": "values.tags",
+                  "ai-confidence": "values.confidence",
+                  "ai-processed-at": "now()",
+                  "intake-stage": "values.stage"
+                },
+                "values": { "summary": "step:h.summary", "keywords": "step:h.keywords", "tags": "step:h.tags", "confidence": "step:h.confidence", "stage": "step:v.stage" }
               },
               {
                 "handler": "record.update-where",
-                "recordType": "ai.extracted-tag",
+                "recordType": "ai.classification",
                 "id": "field:id",
-                "permission": "AIExtraction.Create",
-                "where": { "id": "param:id" },
-                "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
-                "values": { "actor": "context:employeeId" }
+                "where": { "file": "param:id", "review-status": "Draft" },
+                "delete": true,
+                "maxRows": 5000
+              },
+              {
+                "handler": "record.create-rows",
+                "recordType": "ai.classification",
+                "id": "field:id",
+                "source": "intake-read-head",
+                "args": { "id": "param:id" },
+                "maxRows": 1,
+                "compute": {
+                  "file": "number(values.id)",
+                  "document-type": "row.documentType",
+                  "discipline-code": "row.discipline",
+                  "revision-no": "row.revisionNo",
+                  "issue-purpose": "row.issuePurpose",
+                  "vendor-name": "row.vendorName",
+                  "mr-number": "row.relatedMRNumber",
+                  "confidence": "row.confidence",
+                  "review-status": "'Draft'",
+                  "category": "values.category",
+                  "project-hint": "row.projectHint",
+                  "area": "row.area",
+                  "unit": "row.unit",
+                  "system": "row.system",
+                  "subsystem": "row.subsystem",
+                  "equipment-tag": "row.equipmentTagsFirst",
+                  "confidence-level": "values.level",
+                  "target-module": "values.target"
+                },
+                "values": { "category": "step:c.category", "level": "step:v.level", "target": "step:v.target" }
+              },
+              {
+                "handler": "action.queue",
+                "when": "steps.v.level == 'High' and lower(steps.r['auto-route']) == 'true' and steps.v.target in ['MDR', 'VDR'] and not isEmpty(steps.h.documentNo)",
+                "action": "intake-route",
+                "pass": [
+                  "attachmentId",
+                  "targetModule",
+                  "category",
+                  "documentType",
+                  "disciplineCode",
+                  "projectId",
+                  "area",
+                  "revisionNo",
+                  "issuePurpose",
+                  "vendorName",
+                  "mrNumber"
+                ],
+                "values": {
+                  "attachmentId": "field:id",
+                  "targetModule": "step:v.target",
+                  "category": "step:c.category",
+                  "documentType": "step:h.documentType",
+                  "disciplineCode": "step:h.discipline",
+                  "projectId": "step:f.project",
+                  "area": "step:h.area",
+                  "revisionNo": "step:h.revisionNo",
+                  "issuePurpose": "step:h.issuePurpose",
+                  "vendorName": "step:h.vendorName",
+                  "mrNumber": "step:h.relatedMRNumber"
+                }
               }
             ]
           }
-        }
+        },
+        "fields": [
+          { "field": "project", "required": true, "optionsFrom": "report-projects" },
+          {
+            "name": "files",
+            "kind": "file",
+            "label": { "en": "Files", "fa": "فایل‌ها" },
+            "required": true,
+            "multiple": true,
+            "accept": ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.bmp,.tif,.tiff",
+            "helpText": {
+              "en": "Supported: PDF, Word (.docx), Excel (.xlsx), images/scans (OCR). Every file enters the AI intake queue first; the AI classifies it and routes it or leaves it for your review.",
+              "fa": "قالب‌های پشتیبانی‌شده: PDF، Word (.docx)، Excel (.xlsx)، تصویر/اسکن (OCR). هر فایل ابتدا وارد صف ورودی هوشمند می‌شود؛ هوش مصنوعی آن را طبقه‌بندی و مسیریابی می‌کند یا برای بازبینی شما نگه می‌دارد."
+            },
+            "span": 2
+          }
+        ]
       },
+      "intake-reject": {
+        "title": { "en": "Reject an intake file", "fa": "رد فایل دریافتی" },
+        "submitLabel": { "en": "Reject", "fa": "رد" },
+        "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
+        "save": {
+          "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
+          "success": { "en": "The file was rejected and removed from the queue.", "fa": "فایل رد و از صف حذف شد." },
+          "redirect": "/p/intake",
+          "steps": [
+            {
+              "as": "f",
+              "handler": "record.read",
+              "id": "field:attachmentId",
+              "match": { "id": "id" },
+              "missing": { "en": "The file is not in the intake queue.", "fa": "فایل در صف دریافت نیست." },
+              "where": { "intake-stage": { "null": false } }
+            },
+            { "handler": "record.update-where", "id": "field:attachmentId", "where": { "id": "param:id" }, "set": { "intake-stage": "'Rejected'" } },
+            {
+              "handler": "record.update-where",
+              "recordType": "ai.classification",
+              "id": "field:attachmentId",
+              "where": { "file": "param:id", "review-status": "Draft" },
+              "set": { "review-status": "'Rejected'", "reviewed-by": "values.user", "reviewed-at": "now()" },
+              "first": { "order": "id", "desc": true },
+              "values": { "user": "context:userId" }
+            }
+          ]
+        },
+        "columns": 1,
+        "fields": [{ "name": "attachmentId", "kind": "number", "label": { "en": "File id", "fa": "شناسه‌ی فایل" }, "required": true }]
+      }
+    },
+    "detail": {
       "table-extraction-result": {
         "title": { "en": "Table extraction result", "fa": "نتیجه استخراج جدول" },
         "permission": "TableExtraction.View",
@@ -635,9 +790,15 @@
             },
             {
               "id": "head",
-              "record": "/d/table-extraction-analysis",
+              "record": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
               "inputId": "table-extraction-head",
-              "bindings": { "record": { "source": "/d/table-extraction-analysis", "idField": "id", "id": "{{params.attachmentId}}" } },
+              "bindings": {
+                "record": {
+                  "source": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+                  "idField": "id",
+                  "id": "{{params.attachmentId}}"
+                }
+              },
               "fields": [
                 "file",
                 { "key": "error", "label": { "en": "Error", "fa": "خطا" }, "wide": true },
@@ -654,12 +815,11 @@
                 "vendor",
                 { "key": "areaUnit", "label": { "en": "Area / Unit", "fa": "ناحیه / واحد" } },
                 "system"
-              ],
-              "filtered": true
+              ]
             },
             {
               "id": "stage",
-              "grid": "/d/table-extraction-analysis",
+              "grid": "/d/table-extraction-analysis?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
               "inputId": "table-extraction-stage",
               "settings": { "pageSize": 1, "height": 90 },
               "idField": "id",
@@ -677,20 +837,18 @@
                     }
                   ]
                 }
-              ],
-              "filtered": true
+              ]
             },
             { "id": "h-warnings", "blocks": [{ "level": 6, "text": { "en": "Warnings reported by the model", "fa": "هشدارهای گزارش‌شده توسط مدل" } }] },
             {
               "id": "warnings",
-              "table": "/d/table-extraction-warnings",
-              "columns": [{ "key": "warning", "width": 600, "header": { "en": "Warning", "fa": "هشدار" } }],
-              "filtered": true
+              "table": "/d/table-extraction-warnings?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
+              "columns": [{ "key": "warning", "width": 600, "header": { "en": "Warning", "fa": "هشدار" } }]
             },
             { "id": "h-rows", "blocks": [{ "level": 6, "text": { "en": "Rows", "fa": "ردیف‌ها" } }] },
             {
               "id": "rows",
-              "table": "/d/table-extraction-rows",
+              "table": "/d/table-extraction-rows?f.attachmentId={{params.attachmentId|url}}&f.mode={{params.mode|url}}&f.hint={{params.hint|url}}",
               "columns": [
                 "tag",
                 { "key": "description", "width": 240, "header": { "en": "Description", "fa": "شرح" } },
@@ -704,8 +862,7 @@
                 { "key": "spare", "width": 80, "header": { "en": "Spare", "fa": "قطعه‌ی یدکی" } },
                 { "field": "remarks", "width": 200 },
                 { "key": "rawExtra", "width": 240, "header": { "en": "Raw Extra", "fa": "داده‌ی خام اضافی" } }
-              ],
-              "filtered": true
+              ]
             }
           ]
         },
@@ -1066,6 +1223,227 @@
             ]
           }
         }
+      },
+      "ai-extraction-review": {
+        "title": { "en": "Review AI extracted data", "fa": "بازبینی داده‌های استخراج‌شده" },
+        "description": {
+          "en": "Approve or reject the tags and specifications AI extracted from one file (page definition)",
+          "fa": "تأیید یا رد تگ‌ها و مشخصات استخراج‌شده از یک فایل (تعریف صفحه)"
+        },
+        "permission": "AIExtraction.View",
+        "parts": {
+          "content": [
+            {
+              "source": "/d/ai-extraction-review?f.id={{params.id|url}}",
+              "tiles": [
+                { "id": "file", "value": "fileName", "label": { "en": "File", "fa": "فایل" }, "icon": "bi-file-earmark-text" },
+                { "id": "confidence", "value": "confidence", "label": { "en": "Confidence", "fa": "اطمینان" }, "icon": "bi-percent" },
+                { "id": "summary", "value": "summary", "label": { "en": "Summary", "fa": "خلاصه" }, "icon": "bi-card-text" }
+              ]
+            },
+            { "id": "back", "blocks": [{ "href": "/p/ai-extraction", "text": { "en": "Back to the list", "fa": "بازگشت به فهرست" } }] },
+            {
+              "id": "back-document",
+              "bindings": {
+                "record": {
+                  "source": "/d/ai-extraction-review?f.id={{params.id|url}}",
+                  "first": true,
+                  "showWhen": "record.documentId > 0",
+                  "map": { "blocks.0.href": "/p/eng-doc-details?id={documentId}" }
+                }
+              },
+              "blocks": [{ "href": "/p/eng-docs", "text": { "en": "Back to Document", "fa": "بازگشت به سند" } }]
+            },
+            { "id": "h-tags", "blocks": [{ "level": 6, "text": { "en": "Extracted equipment tags", "fa": "تگ‌های تجهیز استخراج‌شده" } }] },
+            { "id": "tags", "component": "def:ai-extraction-tags", "inputs": { "asked": "?f.id={{params.id|url}}" } },
+            { "id": "h-specs", "blocks": [{ "level": 6, "text": { "en": "Extracted specifications", "fa": "مشخصات استخراج‌شده" } }] },
+            { "id": "specs", "component": "def:ai-extraction-specs", "inputs": { "asked": "?f.id={{params.id|url}}" } }
+          ]
+        },
+        "reads": {
+          "ai-extraction-review": {
+            "title": { "en": "AI extraction review header", "fa": "سرتیتر بازبینی استخراج هوش مصنوعی" },
+            "permission": "AIExtraction.View",
+            "parameters": {
+              "fields": ["id", "file-name", "document", "ai-summary", "ai-confidence"],
+              "permission": "AIExtraction.View",
+              "where": { "id": "param:id" },
+              "computed": [{ "name": "confidence", "expression": "isEmpty(row['ai-confidence']) ? '-' : text(round(row['ai-confidence'] * 100, 0)) + ' %'" }],
+              "as": { "fileName": "file-name", "summary": "ai-summary", "documentId": "document" }
+            }
+          }
+        }
+      },
+      "intake-review": {
+        "title": { "en": "Review an intake file", "fa": "بررسی فایل دریافتی" },
+        "description": {
+          "en": "What the AI suggests for one file; confirm or correct it and route it, or reject it (page definition)",
+          "fa": "پیشنهاد هوش مصنوعی برای یک فایل؛ تأیید یا اصلاح و مسیریابی، یا رد (تعریف صفحه)"
+        },
+        "permission": "AIExtraction.View|EngineeringDocuments.Create|Contracts.Create",
+        "parts": {
+          "content": [
+            {
+              "id": "record",
+              "record": "/d/intake-detail",
+              "inputId": "intake-record",
+              "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId", "id": "{{params.id}}" } },
+              "fields": [
+                { "key": "fileName", "wide": true },
+                "project",
+                { "key": "aiStatusText", "label": { "en": "AI status", "fa": "وضعیت هوش مصنوعی" } },
+                { "key": "aiError", "label": { "en": "AI error", "fa": "خطای هوش مصنوعی" }, "wide": true },
+                "stageText",
+                { "key": "routedModuleText", "label": { "en": "Routed to", "fa": "مسیریابی به" } },
+                "confidence",
+                { "key": "confidenceLevelText", "label": { "en": "Confidence level", "fa": "سطح اطمینان" } },
+                { "key": "suggestedModuleText", "label": { "en": "Suggested module", "fa": "ماژول پیشنهادی" } },
+                { "key": "category", "label": { "en": "Predicted category", "fa": "دسته‌ی پیش‌بینی‌شده" } },
+                { "key": "documentType", "label": { "en": "Predicted document type", "fa": "نوع مدرک پیش‌بینی‌شده" } },
+                { "key": "discipline", "label": { "en": "Predicted discipline", "fa": "دیسیپلین پیش‌بینی‌شده" } },
+                { "key": "projectHint", "label": { "en": "Project hint", "fa": "اشاره‌ی پروژه" } },
+                { "key": "area", "label": { "en": "Area", "fa": "منطقه" } },
+                { "key": "unit", "label": { "en": "Unit", "fa": "یونیت" } },
+                "system",
+                { "key": "subsystem", "label": { "en": "Subsystem", "fa": "زیرسیستم" } },
+                { "key": "equipmentTag", "label": { "en": "Equipment tag", "fa": "تگ تجهیز" } },
+                { "key": "revision", "label": { "en": "Revision", "fa": "بازنگری" } },
+                "issuePurpose",
+                "vendor",
+                { "key": "mrNumber", "label": { "en": "MR number", "fa": "شماره MR" } },
+                "reviewStatusText"
+              ]
+            },
+            {
+              "id": "actions",
+              "blocks": [
+                { "href": "/f/intake-route?attachmentId={{params.id}}", "text": { "en": "Confirm or correct, then route", "fa": "تأیید یا اصلاح و مسیریابی" } },
+                { "href": "/f/intake-reject?attachmentId={{params.id}}", "text": { "en": "Reject this file", "fa": "رد این فایل" } },
+                { "href": "/p/intake", "text": { "en": "Back to the queue", "fa": "بازگشت به صف" } }
+              ]
+            }
+          ]
+        },
+        "reads": {
+          "intake-detail": {
+            "title": { "en": "Intake file", "fa": "فایل دریافت" },
+            "source": "intake-file",
+            "args": { "id": "param:id" },
+            "stages": [
+              {
+                "join": {
+                  "source": "intake-classification",
+                  "args": { "id": "row:id" },
+                  "match": { "id": "file" },
+                  "columns": {
+                    "category": "category",
+                    "documentType": "document-type",
+                    "discipline": "discipline-code",
+                    "projectHint": "project-hint",
+                    "area": "area",
+                    "unit": "unit",
+                    "system": "system",
+                    "subsystem": "subsystem",
+                    "revision": "revision-no",
+                    "issuePurpose": "issue-purpose",
+                    "vendor": "vendor-name",
+                    "mrNumber": "mr-number",
+                    "equipmentTag": "equipment-tag",
+                    "score": "confidence",
+                    "level": "confidence-level",
+                    "suggestedModule": "target-module",
+                    "review": "review-status"
+                  }
+                }
+              },
+              {
+                "compute": {
+                  "confidence": "text(round(coalesce(row.score, 0) * 100, 0)) + ' %'",
+                  "confidenceLevel": "coalesce(row.level, 'Low')",
+                  "reviewStatus": "coalesce(row.review, 'Draft')"
+                }
+              },
+              {
+                "texts": {
+                  "aiStatusText": { "of": "ai-status", "texts": "ai.file.ai-status" },
+                  "stageText": { "of": "intake-stage", "texts": "ai.file.intake-stage" },
+                  "confidenceLevelText": { "of": "confidenceLevel", "texts": "ai.classification.confidence-level" },
+                  "reviewStatusText": { "of": "reviewStatus", "texts": "ai.classification.review-status" },
+                  "suggestedModuleText": { "of": "suggestedModule", "texts": "ai.routing-rule.target-module" },
+                  "routedModuleText": { "of": "routed-module", "texts": "ai.routing-rule.target-module" }
+                }
+              },
+              {
+                "select": {
+                  "attachmentId": "id",
+                  "fileName": "file-name",
+                  "project": "projectName",
+                  "aiStatus": "ai-status",
+                  "aiError": "ai-error",
+                  "stage": "intake-stage",
+                  "routedModule": "routed-module",
+                  "category": "category",
+                  "documentType": "documentType",
+                  "discipline": "discipline",
+                  "projectHint": "projectHint",
+                  "area": "area",
+                  "unit": "unit",
+                  "system": "system",
+                  "subsystem": "subsystem",
+                  "revision": "revision",
+                  "issuePurpose": "issuePurpose",
+                  "vendor": "vendor",
+                  "mrNumber": "mrNumber",
+                  "equipmentTag": "equipmentTag",
+                  "confidence": "confidence",
+                  "confidenceLevel": "confidenceLevel",
+                  "suggestedModule": "suggestedModule",
+                  "reviewStatus": "reviewStatus",
+                  "aiStatusText": "aiStatusText",
+                  "stageText": "stageText",
+                  "confidenceLevelText": "confidenceLevelText",
+                  "reviewStatusText": "reviewStatusText",
+                  "suggestedModuleText": "suggestedModuleText",
+                  "routedModuleText": "routedModuleText"
+                }
+              }
+            ]
+          },
+          "intake-file": {
+            "title": { "en": "File of the intake queue", "fa": "فایل صف دریافت" },
+            "fields": ["id", "file-name", "project", "ai-status", "ai-error", "intake-stage", "routed-module"],
+            "where": { "$all": [{ "id": "param:id" }, { "intake-stage": { "null": false } }] },
+            "lookups": [{ "name": "projectName", "field": "project", "label": "project-name", "labelAccess": "grid" }]
+          },
+          "intake-classification": {
+            "title": { "en": "Latest AI classification of a file", "fa": "آخرین طبقه‌بندی هوش مصنوعی فایل" },
+            "recordType": "ai.classification",
+            "fields": [
+              "id",
+              "file",
+              "area",
+              "category",
+              "confidence",
+              "confidence-level",
+              "discipline-code",
+              "document-type",
+              "equipment-tag",
+              "issue-purpose",
+              "mr-number",
+              "project-hint",
+              "review-status",
+              "revision-no",
+              "subsystem",
+              "system",
+              "target-module",
+              "unit",
+              "vendor-name"
+            ],
+            "where": { "file": "param:id" },
+            "sort": ["-id"],
+            "limit": 1
+          }
+        }
       }
     },
     "search": {
@@ -1076,7 +1454,7 @@
       "weights": [1, 0.6, 0.6, 0.4],
       "label": "file-name",
       "subLabel": ["ai-summary"],
-      "url": ["/EngineeringDocuments/Details/{document}", "/Letter/Details/{letter}"],
+      "url": ["/p/eng-doc-details?id={document}", "/p/letter-details?id={letter}"],
       "project": "project",
       "order": ["-created-at"]
     },
@@ -1087,52 +1465,76 @@
       "when": "not isEmpty(row['intake-stage'])",
       "parents": [{ "field": "document" }, { "field": "letter" }, { "field": "routed-id", "model": "vdr.item", "where": { "routed-module": "VDR" } }]
     },
-    "sources": {
-      "eng-doc-files": {
-        "title": { "en": "Files of a document", "fa": "فایل‌های مدرک" },
-        "permission": "EngineeringDocuments.View",
-        "parameters": {
-          "fields": [
-            "id",
-            "file-name",
-            "file-role",
-            "ai-status",
-            "created-at",
-            { "name": "revision", "hidden": true },
-            { "name": "official", "hidden": true },
-            { "name": "file-size", "hidden": true },
-            { "name": "file-hash", "hidden": true }
-          ],
-          "permission": "EngineeringDocuments.View",
-          "where": {
-            "document": "param:id",
-            "is-active": true,
-            "document.is-active": true,
-            "$when": [
-              {
-                "without": "EngineeringDocuments.ViewAllDisciplines",
-                "where": {
-                  "$or": [
-                    { "document.discipline": "$userDisciplines" },
-                    { "document.discipline": null },
-                    { "notExists": { "model": "organization.employee", "employee": "id", "where": { "id": { "ne": 0 } } } }
+    "pages": {
+      "ocr-processing": {
+        "title": { "en": "OCR Processing", "fa": "پردازش OCR" },
+        "description": {
+          "en": "The OCR and AI queue of the attachments with the retry of a failed one (page definition)",
+          "fa": "صف OCR و AI پیوست‌ها با امکان تحلیل مجدد (تعریف صفحه)"
+        },
+        "parts": {
+          "content": [
+            {
+              "source": "/d/ocr-counts",
+              "tiles": [
+                { "id": "k-pending", "value": "pending", "label": { "en": "Pending", "fa": "در انتظار" }, "icon": "bi-hourglass" },
+                {
+                  "id": "k-processing",
+                  "value": "processing",
+                  "label": { "en": "Processing", "fa": "در حال پردازش" },
+                  "icon": "bi-arrow-repeat",
+                  "settings": { "tone": "info" }
+                },
+                {
+                  "id": "k-completed",
+                  "value": "completed",
+                  "label": { "en": "Completed", "fa": "تکمیل‌شده" },
+                  "icon": "bi-check-circle",
+                  "settings": { "tone": "success" }
+                },
+                { "id": "k-failed", "value": "failed", "label": { "en": "Failed", "fa": "ناموفق" }, "icon": "bi-x-circle", "settings": { "tone": "danger" } }
+              ]
+            },
+            {
+              "id": "filters",
+              "filters": [{ "name": "status", "kind": "select", "source": "/d/ai.file.ai-status.options" }],
+              "inputId": "ocr-filters",
+              "resetUrl": "/p/ocr-processing"
+            },
+            {
+              "id": "attachments",
+              "grid": "/d/ocr-queue?f.status={{params.status|url}}",
+              "settings": { "pageSize": 25, "height": 520 },
+              "idField": "attachmentId",
+              "columns": [
+                { "key": "fileName", "header": { "en": "File", "fa": "فایل" }, "width": 240 },
+                "documentNo",
+                { "key": "fileExtension", "header": { "en": "Type", "fa": "نوع" }, "width": 80 },
+                { "field": "fileSize", "header": { "en": "Size", "fa": "حجم" }, "width": 100 },
+                { "key": "aiStatusText", "header": { "en": "Status", "fa": "وضعیت" }, "width": 110 },
+                { "field": "aiSummary", "width": 260 },
+                { "key": "aiError", "header": { "en": "Error", "fa": "خطا" }, "width": 220 },
+                { "field": "uploadDate", "header": { "en": "Uploaded", "fa": "بارگذاری" }, "width": 150 },
+                {
+                  "actions": [
+                    {
+                      "key": "retry",
+                      "label": { "en": "Analyse again", "fa": "تحلیل مجدد" },
+                      "url": "/a/ocr-retry",
+                      "showWhen": "row.aiStatus == 'Failed' || row.aiStatus == 'Completed'",
+                      "method": "post"
+                    }
                   ]
                 }
-              }
-            ]
-          },
-          "sort": ["id"],
-          "lookups": { "revisionNo": "revision.revision-no" },
-          "computed": [
-            { "name": "officialText", "expression": "row.official ? 'Official' : ''", "texts": { "Official": { "en": "Official", "fa": "رسمی" } } },
-            { "name": "size", "expression": "before(text(coalesce(row['file-size'], 0) / 1024), '.') + ' KB'" },
-            { "name": "aiDone", "expression": "row['ai-status'] == 'Completed'" },
-            { "name": "verified", "expression": "isEmpty(row['file-hash']) ? '' : 'SHA-256 ' + left(row['file-hash'], 8)" },
-            { "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }
-          ],
-          "as": { "fileName": "file-name", "role": "file-role", "aiStatus": "ai-status", "uploaded": "created-at" }
-        }
-      },
+              ]
+            }
+          ]
+        },
+        "layout": "detail-page",
+        "permission": "OCRProcessing.View"
+      }
+    },
+    "sources": {
       "eng-doc-preview": {
         "title": { "en": "The newest PDF of a document", "fa": "تازه‌ترین PDF مدرک" },
         "permission": "EngineeringDocuments.View",
@@ -1162,6 +1564,158 @@
           "computed": [{ "name": "src", "expression": "'/Files/Preview/' + text(row.id)" }],
           "as": { "title": "file-name" }
         }
+      },
+      "ocr-counts": {
+        "title": { "en": "OCR and AI queue counts", "fa": "شمارنده‌های صف OCR و AI" },
+        "permission": "OCRProcessing.View",
+        "parameters": {
+          "permission": "OCRProcessing.View",
+          "measures": [
+            { "name": "pending", "fn": "count", "where": { "ai-status": "Pending" } },
+            { "name": "processing", "fn": "count", "where": { "ai-status": "Processing" } },
+            { "name": "completed", "fn": "count", "where": { "ai-status": "Completed" } },
+            { "name": "failed", "fn": "count", "where": { "ai-status": "Failed" } }
+          ]
+        }
+      },
+      "ocr-queue": {
+        "title": { "en": "OCR and AI queue", "fa": "صف OCR و AI" },
+        "permission": "OCRProcessing.View",
+        "parameters": {
+          "fields": ["id", "file-name", "file-extension", "file-size", "ai-status", "ai-summary", "ai-error", "created-at", { "name": "document", "hidden": true }],
+          "permission": "OCRProcessing.View",
+          "where": { "ai-status": "param:status?" },
+          "sort": ["-created-at", "-id"],
+          "lookups": [{ "name": "documentNo", "field": "document", "label": "document-no", "labelAccess": "grid" }],
+          "as": {
+            "attachmentId": "id",
+            "fileName": "file-name",
+            "fileExtension": "file-extension",
+            "fileSize": "file-size",
+            "aiStatus": "ai-status",
+            "aiSummary": "ai-summary",
+            "aiError": "ai-error",
+            "uploadDate": "created-at"
+          },
+          "computed": [{ "name": "aiStatusText", "expression": "row['ai-status']", "texts": "ai.file.ai-status" }]
+        }
+      },
+      "ai-extraction-specs": {
+        "title": { "en": "AI extracted specifications", "fa": "مشخصات استخراج‌شده" },
+        "permission": "AIExtraction.View",
+        "parameters": {
+          "recordType": "ai.extracted-spec",
+          "fields": ["id", "file", "related-tag", "field-name", "field-value", "unit", "review-status"],
+          "permission": "AIExtraction.View",
+          "where": { "file": "param:id" },
+          "sort": ["id"],
+          "as": {
+            "extractedSpecificationId": "id",
+            "attachmentId": "file",
+            "relatedTag": "related-tag",
+            "field": "field-name",
+            "value": "field-value",
+            "status": "review-status"
+          },
+          "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-spec.review-status" }]
+        }
+      },
+      "ai-extraction-tags": {
+        "title": { "en": "AI extracted tags", "fa": "تگ‌های استخراج‌شده" },
+        "permission": "AIExtraction.View",
+        "parameters": {
+          "recordType": "ai.extracted-tag",
+          "fields": ["id", "file", "tag-number", "tag-type", "area", "service", "description", "review-status"],
+          "permission": "AIExtraction.View",
+          "where": { "file": "param:id" },
+          "sort": ["id"],
+          "as": { "extractedTagId": "id", "attachmentId": "file", "tagNumber": "tag-number", "tagType": "tag-type", "status": "review-status" },
+          "computed": [{ "name": "statusText", "expression": "row['review-status']", "texts": "ai.extracted-tag.review-status" }]
+        }
+      }
+    },
+    "actions": {
+      "ai-spec-approve": {
+        "title": { "en": "Approve an extracted specification", "fa": "تأیید مشخصه استخراج‌شده" },
+        "permission": "AIExtraction.Approve",
+        "success": { "en": "Specification approved.", "fa": "مشخصه تأیید شد." },
+        "steps": [
+          {
+            "as": "r",
+            "handler": "record.read",
+            "recordType": "ai.extracted-spec",
+            "id": "field:id",
+            "permission": "AIExtraction.Approve",
+            "match": { "id": "id" },
+            "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+          },
+          {
+            "handler": "record.update-where",
+            "recordType": "ai.extracted-spec",
+            "id": "field:id",
+            "permission": "AIExtraction.Approve",
+            "where": { "id": "param:id" },
+            "set": { "review-status": "'Approved'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+            "values": { "actor": "context:employeeId" }
+          }
+        ]
+      },
+      "ai-spec-reject": {
+        "title": { "en": "Reject an extracted specification", "fa": "رد مشخصه استخراج‌شده" },
+        "permission": "AIExtraction.Create",
+        "success": { "en": "Specification rejected.", "fa": "مشخصه رد شد." },
+        "steps": [
+          {
+            "as": "r",
+            "handler": "record.read",
+            "recordType": "ai.extracted-spec",
+            "id": "field:id",
+            "permission": "AIExtraction.Create",
+            "match": { "id": "id" },
+            "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+          },
+          {
+            "handler": "record.update-where",
+            "recordType": "ai.extracted-spec",
+            "id": "field:id",
+            "permission": "AIExtraction.Create",
+            "where": { "id": "param:id" },
+            "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+            "values": { "actor": "context:employeeId" }
+          }
+        ]
+      },
+      "ai-tag-reject": {
+        "title": { "en": "Reject an extracted tag", "fa": "رد تگ استخراج‌شده" },
+        "permission": "AIExtraction.Create",
+        "success": { "en": "Tag rejected.", "fa": "تگ رد شد." },
+        "steps": [
+          {
+            "as": "r",
+            "handler": "record.read",
+            "recordType": "ai.extracted-tag",
+            "id": "field:id",
+            "permission": "AIExtraction.Create",
+            "match": { "id": "id" },
+            "missing": { "en": "The extracted record was not found.", "fa": "رکورد استخراج‌شده پیدا نشد." }
+          },
+          {
+            "handler": "record.update-where",
+            "recordType": "ai.extracted-tag",
+            "id": "field:id",
+            "permission": "AIExtraction.Create",
+            "where": { "id": "param:id" },
+            "set": { "review-status": "'Rejected'", "reviewed-by": "values.actor", "reviewed-at": "now()" },
+            "values": { "actor": "context:employeeId" }
+          }
+        ]
+      },
+      "ocr-retry": {
+        "title": { "en": "Analyse again", "fa": "تحلیل مجدد" },
+        "permission": "OCRProcessing.Create",
+        "success": { "en": "Re-analysis started in the background.", "fa": "تحلیل مجدد در پس‌زمینه شروع شد." },
+        "redirect": "/p/ocr-processing",
+        "steps": [{ "handler": "action.run", "id": "field:id", "action": "ai-file-analyse" }]
       }
     }
   }

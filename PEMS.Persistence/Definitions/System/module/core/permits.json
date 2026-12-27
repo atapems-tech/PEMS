@@ -70,7 +70,6 @@
       "permits-execution-requirement": {
         "version": 1,
         "title": { "fa": "الزام‌های شروع کار", "en": "Execution requirements" },
-        "description": { "fa": "الزام‌های شروع کار", "en": "Execution requirements" },
         "payload": {
           "list": "permits-execution-requirement",
           "owner": "platform",
@@ -92,7 +91,6 @@
       "permits-gas-limit": {
         "version": 1,
         "title": { "fa": "حد مجاز گازها", "en": "Gas limits" },
-        "description": { "fa": "حد مجاز گازها", "en": "Gas limits" },
         "payload": {
           "list": "permits-gas-limit",
           "owner": "platform",
@@ -109,7 +107,6 @@
       "permits-gas-validity": {
         "version": 1,
         "title": { "fa": "دوره‌ی اعتبار تست گاز", "en": "Validity of gas tests" },
-        "description": { "fa": "دوره‌ی اعتبار تست گاز", "en": "Validity of gas tests" },
         "payload": {
           "list": "permits-gas-validity",
           "owner": "platform",
@@ -121,7 +118,6 @@
       "permits-simops-rule": {
         "version": 1,
         "title": { "fa": "قواعد تعارض مجوزها", "en": "SIMOPS rules" },
-        "description": { "fa": "قواعد تعارض مجوزها", "en": "SIMOPS rules" },
         "payload": {
           "list": "permits-simops-rule",
           "owner": "platform",

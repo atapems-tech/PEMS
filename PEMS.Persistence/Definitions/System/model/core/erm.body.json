@@ -80,17 +80,7 @@
                 { "href": "/p/erm-body", "text": { "fa": "بازگشت به فهرست", "en": "Back to the list" } }
               ]
             },
-            {
-              "id": "body-meeting",
-              "table": "/d/erm-body-meeting-grid?f.bodyId={{params.id|url}}",
-              "inputId": "erm-body-body-meeting",
-              "title": { "fa": "جلسات ارکان", "en": "Body meetings" },
-              "columns": [
-                { "key": "meetingTitle", "header": { "fa": "جلسه", "en": "Meeting" } },
-                { "key": "decisions", "header": { "fa": "تصمیم‌های ریسک (انگلیسی)", "en": "Risk decisions (English)" } },
-                { "key": "followUp", "header": { "fa": "مرجع پیگیری", "en": "Follow-up reference" } }
-              ]
-            },
+            { "id": "body-meeting", "component": "def:erm-body-meeting-grid", "inputs": { "asked": "?f.bodyId={{params.id|url}}" } },
             {
               "id": "body-meeting-new",
               "blocks": [{ "href": "/f/erm-body-meeting?bodyId={{params.id|url}}", "text": { "fa": "جدید: جلسات ارکان", "en": "New: Body meetings" } }]

@@ -49,6 +49,50 @@
         ]
       }
     ],
-    "access": { "everyone": ["read", "create"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Relationship.View" }] } }
+    "access": { "everyone": ["read", "create"], "derived": "read", "rowAccess": { "default": "none", "rules": [{ "permission": "Relationship.View" }] } },
+    "form": {
+      "relationship-bulk-confirm": {
+        "title": { "en": "Confirm suggested links in bulk", "fa": "تأیید دسته‌جمعی اتصال‌ها" },
+        "submitLabel": { "en": "Confirm the selected links", "fa": "تأیید اتصال‌های انتخاب‌شده" },
+        "save": {
+          "title": { "en": "Confirm the selected suggestions", "fa": "تأیید پیشنهادهای انتخاب‌شده" },
+          "permission": "Relationship.Approve",
+          "redirect": "/f/relationship-bulk-confirm",
+          "steps": [
+            {
+              "handler": "record.bulk",
+              "ids": "ids",
+              "max": 500,
+              "choose": "choice",
+              "actions": { "confirm": "relationship-confirm-suggestion" },
+              "result": { "en": "{done} suggestions were confirmed and linked, {failed} failed.", "fa": "{done} پیشنهاد تأیید و وصل شد، {failed} ناموفق بود." },
+              "values": { "ids": "field:selectedItems", "choice": "literal:confirm" }
+            }
+          ]
+        },
+        "fields": [
+          {
+            "name": "selectedItems",
+            "kind": "multiSelect",
+            "label": { "en": "Suggestions (they become official links)", "fa": "پیشنهادها (به اتصال رسمی تبدیل می‌شوند)" },
+            "required": true,
+            "optionsFrom": "relationship-suggestion-choices"
+          }
+        ],
+        "columns": 1,
+        "reads": {
+          "relationship-suggestion-choices": {
+            "title": { "en": "Suggested links as choices", "fa": "اتصال‌های پیشنهادی به شکل گزینه" },
+            "kind": "provider",
+            "provider": "rows-options",
+            "source": "relationship-suggestions",
+            "args": { "projectId": "param:projectId?" },
+            "value": "id",
+            "label": "{equipmentTag} → {nodeType}: {label} ({rawValue})",
+            "maxRows": 5000
+          }
+        }
+      }
+    }
   }
 }

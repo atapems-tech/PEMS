@@ -26,6 +26,81 @@
       { "slug": "review-status", "title": { "en": "Review status", "fa": "وضعیت بازبینی" }, "maxLength": 30 },
       { "slug": "confidence", "type": "decimal" }
     ],
-    "access": { "everyone": ["read", "create", "edit"], "derived": "none" }
+    "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
+    "list": {
+      "eng-intel-review-tags": {
+        "title": { "en": "Related equipment tags", "fa": "تگ‌های مرتبط" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "tagNumber", "width": 160 },
+          { "key": "source", "width": 120 },
+          { "key": "status", "width": 110, "header": null },
+          { "key": "confidenceText", "header": { "en": "Confidence", "fa": "اطمینان" }, "width": 100 }
+        ],
+        "buttons": [
+          { "key": "approve", "url": "/f/eng-intel-approve-tag-link?documentId={{params.id}}&tagLinkId={id}", "showWhen": "row.canReview == true", "method": null },
+          {
+            "key": "reject",
+            "url": "/f/eng-intel-reject-tag-link?documentId={{params.id}}&tagLinkId={id}",
+            "showWhen": "row.canReview == true",
+            "tone": "danger",
+            "method": null
+          }
+        ],
+        "args": { "id": "tags", "title": null },
+        "rows": {
+          "permission": "EngineeringDocuments.View",
+          "parameters": {
+            "permission": "EngineeringDocuments.View",
+            "fields": ["id", "review-status", { "name": "tag", "hidden": true }, { "name": "ai-proposed", "hidden": true }, { "name": "confidence", "hidden": true }],
+            "where": { "document": "param:id" },
+            "sort": ["id"],
+            "lookups": [{ "name": "tagNumber", "field": "tag", "label": "tag-number", "labelAccess": "grid" }],
+            "computed": [
+              {
+                "name": "source",
+                "expression": "row['ai-proposed'] == true ? 'ai' : 'manual'",
+                "texts": { "ai": { "fa": "پیشنهاد هوش مصنوعی", "en": "AI proposed" }, "manual": { "fa": "دستی", "en": "Manual" } }
+              },
+              { "name": "confidenceText", "expression": "isEmpty(row.confidence) ? '' : text(round(number(row.confidence) * 100, 0)) + '%'" },
+              { "name": "canReview", "expression": "row['ai-proposed'] == true and row['review-status'] == 'Draft'" }
+            ],
+            "as": { "status": "review-status" }
+          }
+        }
+      }
+    },
+    "form": {
+      "eng-intel-approve-tag-link": {
+        "title": { "en": "Approve the tag link", "fa": "تأیید پیوند تگ" },
+        "submitLabel": { "en": "Approve the tag link", "fa": "تأیید پیوند تگ" },
+        "save": {
+          "title": { "en": "Approve a tag link", "fa": "تأیید پیوند تگ" },
+          "permission": "EngineeringDocuments.Approve",
+          "success": { "en": "Done.", "fa": "انجام شد." },
+          "redirect": "/p/eng-intel-review?id={documentId}",
+          "steps": [{ "handler": "record.update", "parameters": { "map": { "status": "review-status" } }, "values": { "status": "literal:Approved", "id": "field:tagLinkId" } }]
+        },
+        "fields": [
+          { "field": "document", "name": "documentId", "required": true, "hidden": true },
+          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
+        ]
+      },
+      "eng-intel-reject-tag-link": {
+        "title": { "en": "Reject the tag link", "fa": "رد پیوند تگ" },
+        "submitLabel": { "en": "Reject the tag link", "fa": "رد پیوند تگ" },
+        "save": {
+          "title": { "en": "Reject a tag link", "fa": "رد پیوند تگ" },
+          "permission": "EngineeringDocuments.Create",
+          "success": { "en": "Done.", "fa": "انجام شد." },
+          "redirect": "/p/eng-intel-review?id={documentId}",
+          "steps": [{ "handler": "record.update", "parameters": { "map": { "status": "review-status" } }, "values": { "status": "literal:Rejected", "id": "field:tagLinkId" } }]
+        },
+        "fields": [
+          { "field": "document", "name": "documentId", "required": true, "hidden": true },
+          { "name": "tagLinkId", "kind": "number", "label": { "en": "Tag link", "fa": "پیوند تگ" }, "required": true, "hidden": true }
+        ]
+      }
+    }
   }
 }

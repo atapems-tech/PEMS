@@ -161,6 +161,33 @@
         "min": 1,
         "max": 3660,
         "default": 730
+      },
+      {
+        "slug": "bad-actors-top",
+        "type": "number",
+        "title": { "fa": "پرخرابی‌ها: چند جایگاه وقتی عددی خواسته نشده", "en": "Bad actors: how many places when none is asked" },
+        "required": true,
+        "min": 1,
+        "max": 500,
+        "default": 20
+      },
+      {
+        "slug": "simulation-runs",
+        "type": "number",
+        "title": { "fa": "شبیه‌سازی: تعداد تکرار وقتی عددی خواسته نشده", "en": "Simulation: runs when none is asked" },
+        "required": true,
+        "min": 100,
+        "max": 100000,
+        "default": 1000
+      },
+      {
+        "slug": "simulation-hours",
+        "type": "number",
+        "title": { "fa": "شبیه‌سازی: افق (ساعت) وقتی عددی خواسته نشده", "en": "Simulation: horizon in hours when none is asked" },
+        "required": true,
+        "min": 1,
+        "max": 1000000,
+        "default": 8760
       }
     ]
   }

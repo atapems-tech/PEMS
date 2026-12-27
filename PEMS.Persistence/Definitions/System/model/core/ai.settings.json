@@ -121,6 +121,45 @@
         "min": 0,
         "max": 1,
         "default": 0.2
+      },
+      {
+        "precision": 9,
+        "slug": "search-summary",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن خلاصه‌ی یک فایل", "en": "Document search: weight of the summary of a file" },
+        "required": true,
+        "min": 0,
+        "max": 1,
+        "default": 0.5
+      },
+      {
+        "precision": 9,
+        "slug": "search-keywords",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن کلیدواژه‌های یک فایل", "en": "Document search: weight of the keywords of a file" },
+        "required": true,
+        "min": 0,
+        "max": 1,
+        "default": 0.4
+      },
+      {
+        "precision": 9,
+        "slug": "search-tags",
+        "type": "decimal",
+        "title": { "fa": "جستجوی مدرک: وزن برچسب‌های یک فایل", "en": "Document search: weight of the tags of a file" },
+        "required": true,
+        "min": 0,
+        "max": 1,
+        "default": 0.5
+      },
+      {
+        "slug": "ncr-pattern-from",
+        "type": "number",
+        "title": { "fa": "الگوی تکراری NCR از چند مورد برای یک تجهیز", "en": "Recurring NCR pattern from (NCRs of one equipment)" },
+        "required": true,
+        "min": 2,
+        "max": 100,
+        "default": 3
       }
     ]
   }

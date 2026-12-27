@@ -286,60 +286,7 @@
                 { "key": "rejected", "label": { "en": "Rejected", "fa": "ردشده" }, "type": "number" }
               ]
             },
-            {
-              "id": "list",
-              "component": "def:entity-list",
-              "inputs": {
-                "id": "table-extraction-review",
-                "url": "/d/table-extraction-batch-rows?f.batchId={{params.batchId|url}}",
-                "idField": "tableExtractionRowId",
-                "selectable": true,
-                "columns": [
-                  "tag",
-                  { "key": "description", "width": 260, "header": { "en": "Description", "fa": "شرح" } },
-                  { "key": "junctionBox", "width": 120, "header": { "en": "Junction Box", "fa": "جانکشن باکس" } },
-                  { "key": "cableNo", "width": 110, "header": { "en": "Cable No", "fa": "شماره کابل" } },
-                  { "key": "dcsTagNo", "width": 110, "header": { "en": "Dcs Tag", "fa": "تگ DCS" } },
-                  { "key": "matchStatusText", "width": 160, "header": { "en": "Status", "fa": "وضعیت" } },
-                  { "key": "equipment", "sortable": false, "filterable": false },
-                  { "key": "instrument", "width": 110, "header": { "en": "Instrument", "fa": "ابزار دقیق" }, "sortable": false, "filterable": false },
-                  {
-                    "width": 360,
-                    "actions": [
-                      {
-                        "key": "confirm",
-                        "url": "/f/table-extraction-confirm-row?rowId={id}&equipmentId={raw.matchedEquipmentId}&batchId={{params.batchId}}",
-                        "showWhen": "row.canConfirm == true",
-                        "label": { "en": "Confirm", "fa": "تأیید" }
-                      },
-                      {
-                        "key": "reject",
-                        "url": "/f/table-extraction-reject-row?rowId={id}&batchId={{params.batchId}}",
-                        "showWhen": "row.canConfirm == true",
-                        "tone": "danger"
-                      },
-                      {
-                        "key": "link",
-                        "url": "/f/table-extraction-confirm-row-manual?rowId={id}&batchId={{params.batchId}}",
-                        "showWhen": "row.canLink == true",
-                        "label": { "en": "Link", "fa": "پیوند" }
-                      }
-                    ]
-                  }
-                ],
-                "bulkActions": [
-                  {
-                    "key": "confirm-selected",
-                    "label": { "en": "Confirm selected", "fa": "تأیید انتخاب‌شده‌ها" },
-                    "formUrl": "/f/table-extraction-bulk-confirm?batchId={{params.batchId|url}}"
-                  }
-                ],
-                "variant": "minimal",
-                "fit": "viewport",
-                "density": "compact",
-                "bulkPosition": "bottom"
-              }
-            }
+            { "id": "list", "component": "def:table-extraction-batch-rows", "inputs": { "asked": "?f.batchId={{params.batchId|url}}" } }
           ]
         },
         "reads": {
@@ -347,8 +294,8 @@
             "title": { "en": "Review batch", "fa": "بسته بازبینی" },
             "permission": "TableExtraction.View",
             "parameters": {
-              "permission": "TableExtraction.View",
               "fields": ["id", "file-name", "method", "total-rows", "created-at"],
+              "permission": "TableExtraction.View",
               "counts": [
                 { "name": "unmatched", "recordType": "ai.table-row", "parent": "batch", "permission": "TableExtraction.View", "where": { "match-status": "Unmatched" } },
                 {
@@ -370,39 +317,41 @@
               ],
               "as": { "tableExtractionBatchId": "id", "sourceFileName": "file-name", "extractionMethod": "method", "totalRows": "total-rows", "createdDate": "created-at" }
             }
-          },
-          "table-extraction-batch-rows": {
-            "title": { "en": "Review rows", "fa": "ردیف‌های بازبینی" },
-            "permission": "TableExtraction.View",
-            "parameters": {
-              "recordType": "ai.table-row",
-              "permission": "TableExtraction.View",
-              "fields": ["id", "tag-number", "description", "junction-box", "cable-no", "dcs-tag-no", "match-status", "equipment", "instrument"],
-              "search": ["tag-number", "description", "junction-box", "cable-no", "dcs-tag-no"],
-              "where": { "batch": "param:batchId" },
-              "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
-              "orderBy": [{ "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" }],
-              "sort": ["tag-number"],
-              "computed": [
-                { "name": "reviewed", "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" },
-                { "name": "instrumentNo", "expression": "isEmpty(row.instrument) ? '' : '#' + text(row.instrument)" },
-                { "name": "canConfirm", "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'" },
-                { "name": "canLink", "expression": "row['match-status'] == 'Unmatched'" },
-                { "name": "matchStatusText", "expression": "row['match-status']", "texts": "ai.table-row.match-status" }
-              ],
-              "as": {
-                "tableExtractionRowId": "id",
-                "tag": "tag-number",
-                "junctionBox": "junction-box",
-                "cableNo": "cable-no",
-                "dcsTagNo": "dcs-tag-no",
-                "matchStatus": "match-status",
-                "matchedEquipmentId": "equipment",
-                "equipment": "equipmentTag",
-                "resultInstrumentId": "instrument",
-                "instrument": "instrumentNo"
-              }
-            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "table-extraction-batch-rows": {
+        "title": { "en": "Review rows", "fa": "ردیف‌های بازبینی" },
+        "permission": "TableExtraction.View",
+        "parameters": {
+          "recordType": "ai.table-row",
+          "fields": ["id", "tag-number", "description", "junction-box", "cable-no", "dcs-tag-no", "match-status", "equipment", "instrument"],
+          "permission": "TableExtraction.View",
+          "search": ["tag-number", "description", "junction-box", "cable-no", "dcs-tag-no"],
+          "where": { "batch": "param:batchId" },
+          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
+          "orderBy": [{ "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" }],
+          "sort": ["tag-number"],
+          "computed": [
+            { "name": "reviewed", "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" },
+            { "name": "instrumentNo", "expression": "isEmpty(row.instrument) ? '' : '#' + text(row.instrument)" },
+            { "name": "canConfirm", "expression": "row['match-status'] == 'MatchedNoInstrument' or row['match-status'] == 'MatchedHasInstrument'" },
+            { "name": "canLink", "expression": "row['match-status'] == 'Unmatched'" },
+            { "name": "matchStatusText", "expression": "row['match-status']", "texts": "ai.table-row.match-status" }
+          ],
+          "as": {
+            "tableExtractionRowId": "id",
+            "tag": "tag-number",
+            "junctionBox": "junction-box",
+            "cableNo": "cable-no",
+            "dcsTagNo": "dcs-tag-no",
+            "matchStatus": "match-status",
+            "matchedEquipmentId": "equipment",
+            "equipment": "equipmentTag",
+            "resultInstrumentId": "instrument",
+            "instrument": "instrumentNo"
           }
         }
       }

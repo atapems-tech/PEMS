@@ -19,7 +19,17 @@
       { "slug": "display-order", "type": "number" }
     ],
     "rules": { "unique": [{ "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }] },
-    "access": { "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" }, "derived": ["read", "create", "edit"] },
+    "access": {
+      "permissions": { "read": "Erm.View", "create": "Erm.Configure", "edit": "Erm.Configure", "delete": "Erm.Configure" },
+      "derived": ["read", "create", "edit", "toggle"]
+    },
+    "list": {
+      "erm.control-type.list": {
+        "title": { "fa": "نوع کنترل", "en": "Control types" },
+        "buttons": ["new", "edit", "toggle"],
+        "columns": ["code", "title", "title-fa", "display-order", "is-active"]
+      }
+    },
     "sources": {
       "erm-control-type-options": {
         "title": { "fa": "گزینه‌های نوع کنترل", "en": "Control types options" },

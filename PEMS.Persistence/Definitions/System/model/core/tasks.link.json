@@ -50,6 +50,24 @@
         }
       }
     },
+    "list": {
+      "task-links": {
+        "title": { "en": "Links", "fa": "پیوندها" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "type", "width": 200 },
+          { "key": "otherKey", "width": 120, "header": { "en": "Other Key", "fa": "کلید دیگر" } },
+          { "key": "otherTitle", "width": 320, "header": { "en": "Other Title", "fa": "عنوان دیگر" } },
+          { "key": "otherStatus", "header": { "en": "Other Status", "fa": "وضعیت دیگر" } }
+        ],
+        "buttons": [
+          { "key": "open", "url": "/p/task-details?id={raw.otherId}", "showWhen": "row.visible == true" },
+          { "key": "remove", "url": "/f/tm-remove-link?id={{params.id}}&linkId={id}", "showWhen": "row.canRemove == true", "tone": "danger" }
+        ],
+        "buttonsWidth": 240,
+        "args": { "id": "task-links", "title": null }
+      }
+    },
     "form": {
       "tm-add-link": {
         "title": { "en": "Add a link", "fa": "افزودن پیوند" },

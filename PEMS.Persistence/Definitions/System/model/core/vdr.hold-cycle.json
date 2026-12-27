@@ -65,6 +65,22 @@
         "engHold": { "permission": "EngineeringDocuments.Hold" },
         "engRelease": { "permission": "EngineeringDocuments.ReleaseHold" }
       }
+    },
+    "list": {
+      "eng-doc-holds": {
+        "title": { "en": "Hold history", "fa": "تاریخچه نگه‌داشتن" },
+        "table": "def:related-table",
+        "columns": [
+          { "key": "reason", "width": 240 },
+          { "key": "held", "width": 130, "type": "datetime", "header": { "en": "Held", "fa": "نگه‌داشته" } },
+          { "key": "by" },
+          "discipline",
+          { "key": "released", "width": 130, "type": "datetime", "header": { "en": "Released", "fa": "آزادشده" } },
+          { "key": "releasedBy", "header": { "en": "Released By", "fa": "آزادکننده" } },
+          { "key": "releaseReason", "width": 240, "header": { "en": "Release Reason", "fa": "دلیل آزادسازی" } }
+        ],
+        "args": { "id": "holds", "title": null }
+      }
     }
   }
 }
