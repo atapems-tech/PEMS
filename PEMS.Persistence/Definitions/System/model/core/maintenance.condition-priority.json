@@ -23,6 +23,15 @@
       { "slug": "priority", "maxLength": 20, "default": "Medium" },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["condition"],
+          "whenChanged": true,
+          "message": { "en": "A mapping for this condition already exists.", "fa": "نگاشتی برای این وضعیت از قبل وجود دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -61,8 +70,7 @@
           "handler": "record.create",
           "gate": "create",
           "map": ["condition", "priority"],
-          "required": ["condition", "priority"],
-          "unique": [{ "fields": ["condition"], "message": { "en": "A mapping for this condition already exists.", "fa": "نگاشتی برای این وضعیت از قبل وجود دارد." } }]
+          "required": ["condition", "priority"]
         },
         "fields": [{ "name": "condition", "maxLength": 500 }, { "name": "priority", "required": true, "maxLength": 500 }],
         "columns": 1

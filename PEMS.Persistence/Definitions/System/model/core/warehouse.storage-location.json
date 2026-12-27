@@ -7,14 +7,6 @@
   "description": { "en": "The places inside a warehouse, on the StorageLocations table.", "fa": "جاهای درون یک انبار، روی جدول StorageLocations." },
   "payload": {
     "model": { "module": "warehouse", "slug": "storage-location", "titleField": "name" },
-    "shared": {
-      "unique-code": [
-        {
-          "fields": ["warehouse", "code"],
-          "message": { "en": "A location with this code already exists in this warehouse.", "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد." }
-        }
-      ]
-    },
     "storage": {
       "adopt": {
         "table": { "name": "StorageLocations", "key": "StorageLocationId" },
@@ -29,6 +21,15 @@
       { "slug": "warehouse", "type": "lookup", "target": "warehouse.warehouse", "required": true },
       { "slug": "parent-location", "type": "lookup", "title": { "en": "Parent location", "fa": "محل والد" }, "target": "warehouse.storage-location" }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["warehouse", "code"],
+          "whenChanged": true,
+          "message": { "en": "A location with this code already exists in this warehouse.", "fa": "محل نگهداری با همین کد در این انبار از قبل وجود دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -82,8 +83,7 @@
             "handler": "record.create",
             "gate": "create",
             "map": ["code", "name", "warehouseId", "parentLocationId"],
-            "required": ["code", "name", "warehouse"],
-            "unique": { "use": "unique-code" }
+            "required": ["code", "name", "warehouse"]
           }
         },
         "edit": {
@@ -94,7 +94,7 @@
             "success": { "en": "Storage location saved.", "fa": "محل نگهداری ذخیره شد." },
             "redirect": "/p/storage-locations",
             "handler": "record.update",
-            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentLocationId"], "required": ["name"], "unique": { "use": "unique-code" } }
+            "parameters": { "permission": "InventoryMasterData.Edit", "map": ["name", "parentLocationId"], "required": ["name"] }
           }
         },
         "reads": {

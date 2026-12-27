@@ -11,13 +11,6 @@
   "payload": {
     "model": { "module": "organization", "slug": "employee" },
     "shared": {
-      "unique": [
-        {
-          "fields": ["personnel-code"],
-          "ignoreEmpty": true,
-          "message": { "en": "This personnel code is already used by another employee.", "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است." }
-        }
-      ],
       "held-now": {
         "model": "organization.assignment",
         "match": { "employee": "id" },
@@ -150,6 +143,16 @@
       { "slug": "signature", "title": { "fa": "تصویر امضا", "en": "Signature image" }, "maxLength": 500, "write": ["SystemAdmin"] },
       { "slug": "photo-path", "title": { "en": "Photo", "fa": "عکس" }, "multiline": true }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["personnel-code"],
+          "ignoreEmpty": true,
+          "whenChanged": true,
+          "message": { "en": "This personnel code is already used by another employee.", "fa": "این کد پرسنلی برای کارمند دیگری ثبت شده است." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -383,7 +386,6 @@
                 "as": "person",
                 "handler": "record.create",
                 "parameters": {
-                  "unique": { "use": "unique" },
                   "deny": [
                     {
                       "when": "!isEmpty(values.kind) and !(values.kind == 'Internal' or values.kind == 'Contractor' or values.kind == 'External' or values.kind == 'Temporary')",
@@ -482,7 +484,6 @@
               "shift",
               "homeAddress"
             ],
-            "unique": { "use": "unique" },
             "deny": [
               {
                 "when": "!isEmpty(values.personnelType) and !(values.personnelType == 'Internal' or values.personnelType == 'Contractor' or values.personnelType == 'External' or values.personnelType == 'Temporary')",

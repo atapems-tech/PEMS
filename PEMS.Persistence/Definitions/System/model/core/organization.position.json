@@ -11,9 +11,6 @@
   "payload": {
     "model": { "module": "organization", "slug": "position", "titleField": "title" },
     "shared": {
-      "unique": [
-        { "fields": ["position-code"], "ignoreEmpty": true, "message": { "en": "Another position already uses this code.", "fa": "سمت دیگری از این کد استفاده می‌کند." } }
-      ],
       "fields-of-batch": [{ "name": "id", "kind": "number", "label": { "en": "Import batch ID", "fa": "شناسه‌ی دسته‌ی ایمپورت" }, "required": true, "readonly": true }],
       "held-now": {
         "is-active": true,
@@ -80,6 +77,16 @@
       { "slug": "team", "type": "lookup", "target": "organization.team" },
       { "slug": "sort-order", "type": "number", "title": { "en": "Sort order", "fa": "ترتیب" }, "default": 0 }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["position-code"],
+          "ignoreEmpty": true,
+          "whenChanged": true,
+          "message": { "en": "Another position already uses this code.", "fa": "سمت دیگری از این کد استفاده می‌کند." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -436,7 +443,6 @@
             "redirect": "/p/organization-positions",
             "handler": "record.create",
             "map": ["title", "positionCode", "departmentId", "description", "parentPositionId"],
-            "unique": { "use": "unique" },
             "deny": [{ "when": "isEmpty(values.title)", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }]
           }
         },
@@ -450,7 +456,6 @@
             "redirect": "/p/organization-positions",
             "handler": "record.update",
             "map": ["title", "positionCode", "departmentId", "description"],
-            "unique": { "use": "unique" },
             "deny": [{ "when": "isEmpty(values.title)", "message": { "en": "Position title is required.", "fa": "عنوان سمت الزامی است." } }]
           }
         },
@@ -471,8 +476,7 @@
           "success": { "en": "Hierarchy saved.", "fa": "سلسله‌مراتب ذخیره شد." },
           "redirect": "/p/organization-positions",
           "handler": "record.update",
-          "map": ["positionCode", "parentPositionId"],
-          "unique": { "use": "unique" }
+          "map": ["positionCode", "parentPositionId"]
         },
         "fields": [
           { "field": "position-code", "kind": null },

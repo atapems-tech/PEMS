@@ -373,6 +373,15 @@
       { "slug": "supersedes", "type": "lookup", "title": { "fa": "جایگزین نسخه‌ی", "en": "Replaces version" }, "target": "maintenance.strategy" }
     ],
     "rules": {
+      "unique": [
+        {
+          "fields": ["family-id"],
+          "where": { "is-active": true, "status": { "in": ["Draft", "InReview"] } },
+          "ignoreEmpty": true,
+          "whenChanged": true,
+          "message": { "en": "A draft or in-review version of this strategy already exists.", "fa": "نسخه‌ی پیش‌نویس یا در حال بازبینی این استراتژی از قبل وجود دارد." }
+        }
+      ],
       "validation": [
         {
           "set": "content",
@@ -1787,13 +1796,6 @@
             "gate": "newVersion",
             "rules": "content",
             "defaults": { "author-employee": "$employee" },
-            "unique": [
-              {
-                "fields": ["family-id"],
-                "where": { "is-active": true, "status": { "in": ["Draft", "InReview"] } },
-                "message": { "en": "A draft or in-review version of this strategy already exists.", "fa": "نسخه‌ی پیش‌نویس یا در حال بازبینی این استراتژی از قبل وجود دارد." }
-              }
-            ],
             "changes": { "against": "previous", "fields": { "use": "logged-fields" }, "empty": "null" },
             "map": [
               "equipmentClassId",

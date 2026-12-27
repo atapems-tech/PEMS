@@ -19,7 +19,6 @@
         "contactEmail": "contact-email",
         "contactPhone": "contact-phone"
       },
-      "unique": [{ "fields": ["name"], "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }],
       "counts": [
         { "name": "contracts", "recordType": "supply.contract", "parent": "vendor", "on": "id" },
         { "name": "vdrItems", "recordType": "vdr.item", "parent": "vendor", "on": "id", "everyRow": true },
@@ -121,6 +120,7 @@
         "normalize": ["trim", "emptyNull", { "cut": 1000 }]
       }
     ],
+    "rules": { "unique": [{ "fields": ["name"], "whenChanged": true, "message": { "en": "A vendor with this name already exists.", "fa": "فروشنده‌ای با این نام وجود دارد." } }] },
     "access": {
       "everyone": ["read", "create", "edit", "steps"],
       "derived": "read",
@@ -204,8 +204,7 @@
             "handler": "record.create",
             "gate": "create",
             "map": { "use": "columns" },
-            "required": ["name"],
-            "unique": { "use": "unique" }
+            "required": ["name"]
           }
         },
         "edit": {
@@ -215,7 +214,7 @@
             "success": { "en": "The vendor was updated.", "fa": "فروشنده به‌روز شد." },
             "redirect": "/p/vendors",
             "handler": "record.update",
-            "parameters": { "permission": "Vendors.Edit", "map": { "use": "columns" }, "required": ["name"], "unique": { "use": "unique" } }
+            "parameters": { "permission": "Vendors.Edit", "map": { "use": "columns" }, "required": ["name"] }
           }
         },
         "fields": [

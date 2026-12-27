@@ -63,6 +63,12 @@
           "fields": ["asset-number"],
           "where": { "is-active": true },
           "message": { "en": "This asset number is already used.", "fa": "این شماره Asset قبلاً استفاده شده است." }
+        },
+        {
+          "fields": ["equipment"],
+          "where": { "is-active": true },
+          "whenChanged": true,
+          "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
         }
       ]
     },
@@ -166,14 +172,7 @@
               "equipmentId",
               { "functionalLocation": "location-text" }
             ],
-            "required": ["equipment", "asset-number"],
-            "unique": [
-              {
-                "fields": ["equipment"],
-                "where": { "is-active": true },
-                "message": { "en": "This equipment already has an asset.", "fa": "این تجهیز از قبل یک Asset دارد." }
-              }
-            ]
+            "required": ["equipment", "asset-number"]
           }
         },
         "edit": {

@@ -50,6 +50,16 @@
       { "slug": "model", "maxLength": 200 },
       { "slug": "description", "maxLength": 2000, "multiline": true }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["equipment"],
+          "ignoreEmpty": true,
+          "whenChanged": true,
+          "message": { "en": "This equipment already has a mechanical equipment profile.", "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد." }
+        }
+      ]
+    },
     "access": { "everyone": ["read", "create", "edit"], "derived": "none" },
     "list": {
       "mechanical-equipments": {
@@ -228,14 +238,7 @@
             "redirect": "/p/mechanical-equipments",
             "handler": "record.create",
             "map": ["equipmentId", "tagNumber", "equipmentType", "manufacturer", "model", "description"],
-            "required": ["tag-number", "equipment-type"],
-            "unique": [
-              {
-                "fields": ["equipment"],
-                "message": { "en": "This equipment already has a mechanical equipment profile.", "fa": "این تجهیز از قبل یک پروفایل Mechanical Equipment دارد." },
-                "ignoreEmpty": true
-              }
-            ]
+            "required": ["tag-number", "equipment-type"]
           }
         },
         "edit": {

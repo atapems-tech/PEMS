@@ -52,6 +52,13 @@
       }
     ],
     "rules": {
+      "unique": [
+        {
+          "fields": ["work-order", "material-item"],
+          "whenChanged": true,
+          "message": { "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده.", "en": "This material is already a required material of this work order." }
+        }
+      ],
       "validation": [
         {
           "on": "update",
@@ -111,20 +118,7 @@
               "missing": { "fa": "قلم کالا پیدا نشد یا غیرفعال است.", "en": "The material item was not found or is inactive." },
               "values": { "materialItemId": "field:materialItemId" }
             },
-            {
-              "as": "material",
-              "handler": "record.create",
-              "writes": ["work-order", "material-item", "required-quantity"],
-              "parameters": {
-                "gate": "add",
-                "unique": [
-                  {
-                    "fields": ["work-order", "material-item"],
-                    "message": { "fa": "این متریال از قبل به‌عنوان نیاز این WorkOrder ثبت شده.", "en": "This material is already a required material of this work order." }
-                  }
-                ]
-              }
-            },
+            { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "parameters": { "gate": "add" } },
             {
               "handler": "phase.record",
               "recordType": "work.work-order",

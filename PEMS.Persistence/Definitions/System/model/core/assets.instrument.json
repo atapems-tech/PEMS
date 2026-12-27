@@ -121,6 +121,15 @@
       { "slug": "last-calibration-date", "type": "datetime", "title": { "fa": "آخرین کالیبراسیون", "en": "Last calibration" } },
       { "slug": "next-calibration-due", "type": "datetime", "title": { "fa": "سررسید کالیبراسیون بعدی", "en": "Next calibration due" } }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["equipment"],
+          "whenChanged": true,
+          "message": { "en": "This equipment already has an instrument profile.", "fa": "این تجهیز از قبل پروفایل ابزار دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -298,8 +307,7 @@
             "calibrationInterval"
           ],
           "required": ["equipment", "instrument-type"],
-          "defaults": { "current-status": "InService" },
-          "unique": [{ "fields": ["equipment"], "message": { "en": "This equipment already has an instrument profile.", "fa": "این تجهیز از قبل پروفایل ابزار دارد." } }]
+          "defaults": { "current-status": "InService" }
         },
         "fields": [
           { "field": "equipment", "optionsFrom": "equipment-options", "searched": true },

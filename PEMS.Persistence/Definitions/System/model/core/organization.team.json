@@ -12,10 +12,6 @@
     "model": { "module": "organization", "slug": "team" },
     "shared": {
       "chart": { "id": "chart", "blocks": [{ "href": "/p/team-org-chart", "text": { "en": "Organization chart", "fa": "نمودار سازمانی" } }] },
-      "unique": [
-        { "fields": ["code"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } },
-        { "fields": ["name"], "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." } }
-      ],
       "counts": [
         { "name": "members", "recordType": "organization.team-member", "parent": "team", "where": { "is-active": true }, "everyRow": true },
         { "name": "positions", "recordType": "organization.position", "parent": "team", "everyRow": true },
@@ -74,6 +70,20 @@
         "mustExist": { "message": { "en": "Supervisor not found.", "fa": "کارمند سرپرست یافت نشد." } }
       }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["code"],
+          "whenChanged": true,
+          "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." }
+        },
+        {
+          "fields": ["name"],
+          "whenChanged": true,
+          "message": { "en": "A team with the same code or name already exists.", "fa": "تیمی با همین کد یا نام از قبل وجود دارد." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "edit"],
       "derived": "none",
@@ -152,7 +162,6 @@
               "handler": "record.create",
               "id": "literal:",
               "parameters": {
-                "unique": { "use": "unique" },
                 "deny": [
                   {
                     "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",
@@ -244,7 +253,6 @@
               "as": "team",
               "handler": "record.create",
               "parameters": {
-                "unique": { "use": "unique" },
                 "deny": [
                   {
                     "when": "isEmpty(trim(values.code)) or isEmpty(trim(values.name))",

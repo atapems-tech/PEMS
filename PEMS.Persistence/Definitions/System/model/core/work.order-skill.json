@@ -34,6 +34,15 @@
       { "slug": "minimum-level", "title": { "en": "Minimum level", "fa": "حداقل سطح" }, "maxLength": 4000 },
       { "slug": "planned-hours", "type": "decimal", "title": { "en": "Planned hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
     ],
+    "rules": {
+      "unique": [
+        {
+          "fields": ["work-order", "skill"],
+          "whenChanged": true,
+          "message": { "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.", "en": "This skill is already a required skill of this work order." }
+        }
+      ]
+    },
     "access": {
       "everyone": ["read", "create", "delete"],
       "derived": "read",
@@ -94,16 +103,7 @@
               "as": "skill",
               "handler": "record.create",
               "writes": ["work-order", "skill", "planned-hours"],
-              "parameters": {
-                "gate": "add",
-                "unique": [
-                  {
-                    "fields": ["work-order", "skill"],
-                    "message": { "fa": "این مهارت از قبل به‌عنوان پیش‌نیاز این WorkOrder ثبت شده.", "en": "This skill is already a required skill of this work order." }
-                  }
-                ],
-                "map": { "minimumProficiencyLevel": "minimum-level" }
-              },
+              "parameters": { "gate": "add", "map": { "minimumProficiencyLevel": "minimum-level" } },
               "values": { "minimumProficiencyLevel": "field:minimumProficiencyLevel" }
             },
             {
