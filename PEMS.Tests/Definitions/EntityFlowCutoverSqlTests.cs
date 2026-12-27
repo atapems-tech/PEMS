@@ -49,7 +49,7 @@ public sealed class EntityFlowCutoverSqlTests
             { "slug": "verify", "from": [ "isolated" ], "to": "verified" } ],
           "legacy": { "entity": "IsolationPoint",
             "values": { "Requested": "requested", "Isolated": "isolated", "Verified": "verified", "Deisolated": "deisolated", "Cancelled": "cancelled" },
-            "histories": [ { "table": "IsolationStatusHistories", "key": "IsolationPointId", "from": "FromStatus", "to": "ToStatus", "by": "ChangedById", "at": "ChangedDate", "comment": "Reason" } ] } }
+            "histories": [ { "table": "ShiftHandoverStatusHistories", "key": "ShiftHandoverId", "from": "FromStatus", "to": "ToStatus", "by": "ChangedById", "at": "ChangedDate", "comment": "Reason" } ] } }
         """;
 
     private sealed record People(int Requester, int Manager, int Deputy);
@@ -170,11 +170,11 @@ public sealed class EntityFlowCutoverSqlTests
         await using var db = sql.NewContext();
         var p = await SeedAsync(sql, db, ("isolation-point", IsolationModel));
         var point = await InsertAsync(sql, db, "isolation-point", "Verified");
-        // the history rows point at the model row's id; the fixture has no IsolationPoint entity row
-        await db.Database.ExecuteSqlRawAsync("ALTER TABLE [dbo].[IsolationStatusHistories] NOCHECK CONSTRAINT ALL;");
+        // the history rows point at the model row's id; the fixture has no row in the table they belong to
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE [dbo].[ShiftHandoverStatusHistories] NOCHECK CONSTRAINT ALL;");
         var t0 = new DateTime(2026, 3, 1, 8, 0, 0);
         await db.Database.ExecuteSqlRawAsync(
-            "INSERT INTO [dbo].[IsolationStatusHistories] ([IsolationPointId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason]) VALUES ({0}, N'Requested', N'Isolated', {1}, {2}, N'locked'), ({0}, N'Isolated', N'Verified', {3}, {4}, NULL);",
+            "INSERT INTO [dbo].[ShiftHandoverStatusHistories] ([ShiftHandoverId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason]) VALUES ({0}, N'Requested', N'Isolated', {1}, {2}, N'locked'), ({0}, N'Isolated', N'Verified', {3}, {4}, NULL);",
             point, p.Manager, t0, p.Deputy, t0.AddHours(1));
 
         var services = Services(db, new PublishedDefinition("workflow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
@@ -266,9 +266,9 @@ public sealed class EntityFlowCutoverSqlTests
         await using var db = sql.NewContext();
         var p = await SeedAsync(sql, db, ("isolation-point", IsolationModel));
         var point = await InsertAsync(sql, db, "isolation-point", "Isolated");
-        await db.Database.ExecuteSqlRawAsync("ALTER TABLE [dbo].[IsolationStatusHistories] NOCHECK CONSTRAINT ALL;");
+        await db.Database.ExecuteSqlRawAsync("ALTER TABLE [dbo].[ShiftHandoverStatusHistories] NOCHECK CONSTRAINT ALL;");
         await db.Database.ExecuteSqlRawAsync(
-            "INSERT INTO [dbo].[IsolationStatusHistories] ([IsolationPointId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason]) VALUES ({0}, N'Requested', N'Isolated', {1}, {2}, NULL);",
+            "INSERT INTO [dbo].[ShiftHandoverStatusHistories] ([ShiftHandoverId], [FromStatus], [ToStatus], [ChangedById], [ChangedDate], [Reason]) VALUES ({0}, N'Requested', N'Isolated', {1}, {2}, NULL);",
             point, p.Manager, new DateTime(2026, 3, 1, 8, 0, 0));
         var services = Services(db, new PublishedDefinition("workflow", "desk.isolation-point", "core", 1, IsolationFlow, "w1"),
             new PublishedDefinition("model", "desk.isolation-point", "core", 1, IsolationModel, "m1"));

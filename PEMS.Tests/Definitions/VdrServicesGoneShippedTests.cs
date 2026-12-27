@@ -41,7 +41,7 @@ public sealed class VdrServicesGoneShippedTests
         Assert.Equal("document-number", spec.Label);
         Assert.Equal(new[] { "document-description", "vendor.name", "workflow-status" }, spec.SubLabels);
         Assert.Equal("project", spec.Project);
-        Assert.Equal("/VDR/Details/7", RecordSearch.Url(spec, 7));
+        Assert.Equal("/p/vdr-details?id=7", RecordSearch.Url(spec, 7));
         var errors = new List<DefinitionFieldError>();
         RecordSearch.Validate(model["payload"]!["search"], type, errors);
         Assert.Empty(errors);
