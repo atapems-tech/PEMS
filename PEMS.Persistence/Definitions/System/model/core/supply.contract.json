@@ -191,23 +191,7 @@
             { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
-          "computed": [
-            {
-              "name": "status",
-              "expression": "row.state",
-              "texts": {
-                "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                "under-review": { "en": "Under review", "fa": "در حال بررسی" },
-                "approved": { "en": "Approved", "fa": "تاییدشده" },
-                "signed": { "en": "Signed", "fa": "امضاشده" },
-                "effective": { "en": "Effective", "fa": "مؤثر" },
-                "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                "terminated": { "en": "Terminated", "fa": "فسخ‌شده" },
-                "rejected": { "en": "Rejected", "fa": "ردشده" },
-                "active": { "en": "Active", "fa": "فعال" }
-              }
-            }
-          ]
+          "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }]
         }
       }
     },
@@ -822,18 +806,7 @@
             { "id": "revisions", "component": "def:contract-revisions", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             { "id": "documents", "component": "def:contract-documents", "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" } },
             { "id": "ntps", "component": "def:contract-ntps", "inputs": { "asked": "?f.contractId=eq:{{params.id|url}}" } },
-            {
-              "id": "kickoffs",
-              "table": "/d/contract-kickoffs?f.id={{params.id|url}}",
-              "title": { "en": "Kick-off meetings", "fa": "جلسات Kick-off" },
-              "columns": [
-                { "key": "title", "width": 260 },
-                { "key": "meetingDate", "header": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
-                { "key": "status", "width": 110 },
-                { "width": 120, "actions": [{ "key": "open", "url": "/p/meeting-details?id={id}" }] }
-              ],
-              "idField": null
-            },
+            { "id": "kickoffs", "component": "def:contract-kickoffs", "inputs": { "asked": "?f.id={{params.id|url}}" } },
             { "id": "itps", "component": "def:contract-itps", "inputs": { "asked": "?f.id={{params.id|url}}" } }
           ]
         },
@@ -869,21 +842,7 @@
               { "name": "packageNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "list", "text": "{package.package-number}", "labelAccess": "grid" }
             ],
             "computed": [
-              {
-                "name": "status",
-                "expression": "row.state",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "under-review": { "en": "Under review", "fa": "در حال بررسی" },
-                  "approved": { "en": "Approved", "fa": "تاییدشده" },
-                  "signed": { "en": "Signed", "fa": "امضاشده" },
-                  "effective": { "en": "Effective", "fa": "مؤثر" },
-                  "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "terminated": { "en": "Terminated", "fa": "فسخ‌شده" },
-                  "rejected": { "en": "Rejected", "fa": "ردشده" },
-                  "active": { "en": "Active", "fa": "فعال" }
-                }
-              },
+              { "name": "status", "expression": "row.state", "texts": "supply.contract.state" },
               { "name": "canSubmit", "expression": "row.status == 'Draft' or row.status == 'Rejected'" },
               { "name": "canDecide", "expression": "row.status == 'UnderReview'" },
               { "name": "canSign", "expression": "row.status == 'Approved'" },
@@ -892,15 +851,6 @@
               { "name": "canTerminate", "expression": "row.status != 'Completed' and row.status != 'Terminated'" },
               { "name": "canExecute", "expression": "row.status == 'Signed' or row.status == 'Effective'" }
             ]
-          },
-          "contract-kickoffs": {
-            "title": { "en": "Contract: Kick-off meetings", "fa": "قرارداد: Kick-off meetings" },
-            "permission": "Contracts.View",
-            "recordType": "tasks.meeting",
-            "fields": ["title", "meeting-date", "status"],
-            "where": { "contract": "param:id", "meeting-type": "KickOff" },
-            "sort": ["-meeting-date"],
-            "as": { "meetingDate": "meeting-date" }
           }
         }
       }

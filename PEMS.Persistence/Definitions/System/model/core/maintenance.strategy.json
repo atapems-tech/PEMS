@@ -73,13 +73,17 @@
         "slug": "strategy-type",
         "title": { "fa": "نوع استراتژی", "en": "Strategy type" },
         "choices": [
-          { "slug": "preventive", "value": "Preventive" },
-          { "slug": "predictive", "value": "Predictive" },
-          { "slug": "cbm", "value": "CBM" },
-          { "slug": "corrective", "value": "Corrective" },
-          { "slug": "run-to-failure", "value": "RunToFailure" },
-          { "slug": "failure-finding", "value": "FailureFinding" },
-          { "slug": "redesign", "value": "Redesign" }
+          {
+            "slug": "preventive",
+            "value": "Preventive",
+            "title": { "en": "Preventive (scheduled restoration/discard)", "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)" }
+          },
+          { "slug": "predictive", "value": "Predictive", "title": { "en": "Predictive", "fa": "پیش‌بینانه" } },
+          { "slug": "cbm", "value": "CBM", "title": { "en": "Condition-based (on-condition)", "fa": "مبتنی بر وضعیت" } },
+          { "slug": "corrective", "value": "Corrective", "title": { "en": "Corrective", "fa": "اصلاحی" } },
+          { "slug": "run-to-failure", "value": "RunToFailure", "title": { "en": "Run to failure", "fa": "اجرا تا خرابی" } },
+          { "slug": "failure-finding", "value": "FailureFinding", "title": { "en": "Failure-finding", "fa": "کشف خرابی پنهان" } },
+          { "slug": "redesign", "value": "Redesign", "title": { "en": "Redesign", "fa": "بازطراحی" } }
         ],
         "required": true,
         "maxLength": 50
@@ -90,7 +94,11 @@
       {
         "slug": "recommended-trigger-type",
         "title": { "fa": "نوع محرک پیشنهادی", "en": "Recommended trigger type" },
-        "choices": [{ "slug": "calendar", "value": "Calendar" }, { "slug": "meter", "value": "Meter" }, { "slug": "both", "value": "Both" }],
+        "choices": [
+          { "slug": "calendar", "value": "Calendar", "title": { "en": "Calendar", "fa": "تقویم" } },
+          { "slug": "meter", "value": "Meter", "title": { "en": "Meter", "fa": "کنتور" } },
+          { "slug": "both", "value": "Both", "title": { "en": "Both", "fa": "هر دو" } }
+        ],
         "default": "Calendar",
         "maxLength": 30
       },
@@ -106,11 +114,11 @@
         "slug": "consequence-category",
         "title": { "fa": "پیامد", "en": "Consequence" },
         "choices": [
-          { "slug": "hidden", "value": "Hidden" },
-          { "slug": "safety", "value": "Safety" },
-          { "slug": "environmental", "value": "Environmental" },
-          { "slug": "operational", "value": "Operational" },
-          { "slug": "non-operational", "value": "NonOperational" }
+          { "slug": "hidden", "value": "Hidden", "title": { "en": "Hidden", "fa": "پنهان" } },
+          { "slug": "safety", "value": "Safety", "title": { "en": "Safety", "fa": "ایمنی" } },
+          { "slug": "environmental", "value": "Environmental", "title": { "en": "Environmental", "fa": "زیست‌محیطی" } },
+          { "slug": "operational", "value": "Operational", "title": { "en": "Operational", "fa": "عملیاتی" } },
+          { "slug": "non-operational", "value": "NonOperational", "title": { "en": "Non-operational", "fa": "غیرعملیاتی" } }
         ],
         "maxLength": 50
       },
@@ -120,12 +128,12 @@
         "slug": "frequency",
         "title": { "fa": "تناوب", "en": "Frequency" },
         "choices": [
-          { "slug": "daily", "value": "Daily" },
-          { "slug": "weekly", "value": "Weekly" },
-          { "slug": "monthly", "value": "Monthly" },
-          { "slug": "quarterly", "value": "Quarterly" },
-          { "slug": "semi-annual", "value": "SemiAnnual" },
-          { "slug": "yearly", "value": "Yearly" }
+          { "slug": "daily", "value": "Daily", "title": { "en": "Daily", "fa": "روزانه" } },
+          { "slug": "weekly", "value": "Weekly", "title": { "en": "Weekly", "fa": "هفتگی" } },
+          { "slug": "monthly", "value": "Monthly", "title": { "en": "Monthly", "fa": "ماهانه" } },
+          { "slug": "quarterly", "value": "Quarterly", "title": { "en": "Quarterly", "fa": "سه‌ماهه" } },
+          { "slug": "semi-annual", "value": "SemiAnnual", "title": { "en": "Semi-annual", "fa": "شش‌ماهه" } },
+          { "slug": "yearly", "value": "Yearly", "title": { "en": "Yearly", "fa": "سالانه" } }
         ],
         "maxLength": 4000
       },
@@ -133,14 +141,14 @@
         "slug": "task-type",
         "title": { "fa": "نوع وظیفه", "en": "Task type" },
         "choices": [
-          { "slug": "inspection", "value": "Inspection" },
-          { "slug": "lubrication", "value": "Lubrication" },
-          { "slug": "calibration", "value": "Calibration" },
-          { "slug": "function-test", "value": "FunctionTest" },
-          { "slug": "restoration", "value": "Restoration" },
-          { "slug": "replacement", "value": "Replacement" },
-          { "slug": "condition-monitoring", "value": "ConditionMonitoring" },
-          { "slug": "overhaul", "value": "Overhaul" }
+          { "slug": "inspection", "value": "Inspection", "title": { "en": "Inspection", "fa": "بازرسی" } },
+          { "slug": "lubrication", "value": "Lubrication", "title": { "en": "Lubrication", "fa": "روانکاری" } },
+          { "slug": "calibration", "value": "Calibration", "title": { "en": "Calibration", "fa": "کالیبراسیون" } },
+          { "slug": "function-test", "value": "FunctionTest", "title": { "en": "Function test", "fa": "تست عملکرد" } },
+          { "slug": "restoration", "value": "Restoration", "title": { "en": "Restoration", "fa": "بازسازی" } },
+          { "slug": "replacement", "value": "Replacement", "title": { "en": "Replacement", "fa": "تعویض" } },
+          { "slug": "condition-monitoring", "value": "ConditionMonitoring", "title": { "en": "Condition monitoring", "fa": "پایش وضعیت" } },
+          { "slug": "overhaul", "value": "Overhaul", "title": { "en": "Overhaul", "fa": "اورهال" } }
         ]
       },
       {
@@ -153,11 +161,11 @@
       {
         "slug": "source",
         "choices": [
-          { "slug": "oem", "value": "OEM" },
-          { "slug": "rcm-study", "value": "RcmStudy" },
-          { "slug": "history", "value": "History" },
-          { "slug": "standard", "value": "Standard" },
-          { "slug": "regulation", "value": "Regulation" }
+          { "slug": "oem", "value": "OEM", "title": { "en": "OEM recommendation", "fa": "توصیه‌ی سازنده" } },
+          { "slug": "rcm-study", "value": "RcmStudy", "title": { "en": "RCM study", "fa": "مطالعه‌ی RCM" } },
+          { "slug": "history", "value": "History", "title": { "en": "Failure history", "fa": "سابقه‌ی خرابی" } },
+          { "slug": "standard", "value": "Standard", "title": { "en": "Standard / code", "fa": "استاندارد / آیین‌نامه" } },
+          { "slug": "regulation", "value": "Regulation", "title": { "en": "Regulation", "fa": "الزام قانونی" } }
         ],
         "maxLength": 30
       },
@@ -200,13 +208,13 @@
       "validation": [
         {
           "set": "content",
-          "when": "not (values['strategy-type'] in ['Preventive', 'Predictive', 'CBM', 'Corrective', 'RunToFailure', 'FailureFinding', 'Redesign'])",
+          "when": "not (values['strategy-type'] in choices['maintenance.strategy.strategy-type'])",
           "message": { "en": "The strategy type is not valid.", "fa": "نوع استراتژی معتبر نیست." },
           "field": "strategy-type"
         },
         {
           "set": "content",
-          "when": "not (values['consequence-category'] in ['Hidden', 'Safety', 'Environmental', 'Operational', 'NonOperational'])",
+          "when": "not (values['consequence-category'] in choices['maintenance.strategy.consequence-category'])",
           "message": { "en": "The consequence category is not valid.", "fa": "طبقه‌ی پیامد معتبر نیست." },
           "field": "consequence-category"
         },
@@ -224,25 +232,25 @@
         },
         {
           "set": "content",
-          "when": "not isEmpty(values['frequency']) and not (values['frequency'] in ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'SemiAnnual', 'Yearly'])",
+          "when": "not isEmpty(values['frequency']) and not (values['frequency'] in choices['maintenance.strategy.frequency'])",
           "message": { "en": "The frequency is not valid.", "fa": "تناوب معتبر نیست." },
           "field": "frequency"
         },
         {
           "set": "content",
-          "when": "not isEmpty(values['recommended-trigger-type']) and not (values['recommended-trigger-type'] in ['Calendar', 'Meter', 'Both'])",
+          "when": "not isEmpty(values['recommended-trigger-type']) and not (values['recommended-trigger-type'] in choices['maintenance.strategy.recommended-trigger-type'])",
           "message": { "en": "The trigger type is not valid.", "fa": "نوع تریگر معتبر نیست." },
           "field": "recommended-trigger-type"
         },
         {
           "set": "content",
-          "when": "not isEmpty(values['task-type']) and not (values['task-type'] in ['Inspection', 'Lubrication', 'Calibration', 'FunctionTest', 'Restoration', 'Replacement', 'ConditionMonitoring', 'Overhaul'])",
+          "when": "not isEmpty(values['task-type']) and not (values['task-type'] in choices['maintenance.strategy.task-type'])",
           "message": { "en": "The task type is not valid.", "fa": "نوع کار معتبر نیست." },
           "field": "task-type"
         },
         {
           "set": "content",
-          "when": "not isEmpty(values['source']) and not (values['source'] in ['OEM', 'RcmStudy', 'History', 'Standard', 'Regulation'])",
+          "when": "not isEmpty(values['source']) and not (values['source'] in choices['maintenance.strategy.source'])",
           "message": { "en": "The source is not valid.", "fa": "منبع معتبر نیست." },
           "field": "source"
         },
@@ -707,74 +715,18 @@
                 "Retired": { "fa": "بایگانی‌شده", "en": "Retired" }
               }
             },
-            {
-              "name": "strategyType",
-              "expression": "row['strategy-type']",
-              "texts": {
-                "Preventive": { "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)", "en": "Preventive (scheduled restoration/discard)" },
-                "Predictive": { "fa": "پیش‌بینانه", "en": "Predictive" },
-                "CBM": { "fa": "مبتنی بر وضعیت", "en": "Condition-based (on-condition)" },
-                "FailureFinding": { "fa": "کشف خرابی پنهان", "en": "Failure-finding" },
-                "Corrective": { "fa": "اصلاحی", "en": "Corrective" },
-                "RunToFailure": { "fa": "اجرا تا خرابی", "en": "Run to failure" },
-                "Redesign": { "fa": "بازطراحی", "en": "Redesign" }
-              }
-            },
+            { "name": "strategyType", "expression": "row['strategy-type']", "texts": "maintenance.strategy.strategy-type" },
             { "name": "failureMode", "expression": "isEmpty(row.modeShown) ? row.modeName : row.modeShown" },
             { "name": "hiddenText", "expression": "row['is-hidden-failure'] ? 'hidden' : ''", "texts": { "hidden": { "fa": "خرابی پنهان", "en": "Hidden failure" } } },
-            {
-              "name": "consequenceText",
-              "expression": "row['consequence-category']",
-              "texts": {
-                "Safety": { "fa": "ایمنی", "en": "Safety" },
-                "Environmental": { "fa": "زیست‌محیطی", "en": "Environmental" },
-                "Hidden": { "fa": "پنهان", "en": "Hidden" },
-                "Operational": { "fa": "عملیاتی", "en": "Operational" },
-                "NonOperational": { "fa": "غیرعملیاتی", "en": "Non-operational" }
-              }
-            },
+            { "name": "consequenceText", "expression": "row['consequence-category']", "texts": "maintenance.strategy.consequence-category" },
             { "name": "consequence", "expression": "row.consequenceText + (isEmpty(row.hiddenText) ? '' : ' / ' + row.hiddenText)" },
-            {
-              "name": "taskType",
-              "expression": "row['task-type']",
-              "texts": {
-                "Inspection": { "fa": "بازرسی", "en": "Inspection" },
-                "Lubrication": { "fa": "روانکاری", "en": "Lubrication" },
-                "Calibration": { "fa": "کالیبراسیون", "en": "Calibration" },
-                "FunctionTest": { "fa": "تست عملکرد", "en": "Function test" },
-                "Replacement": { "fa": "تعویض", "en": "Replacement" },
-                "Overhaul": { "fa": "اورهال", "en": "Overhaul" },
-                "Restoration": { "fa": "بازسازی", "en": "Restoration" },
-                "ConditionMonitoring": { "fa": "پایش وضعیت", "en": "Condition monitoring" }
-              }
-            },
-            {
-              "name": "frequencyText",
-              "expression": "row.frequency",
-              "texts": {
-                "Daily": { "fa": "روزانه", "en": "Daily" },
-                "Weekly": { "fa": "هفتگی", "en": "Weekly" },
-                "Monthly": { "fa": "ماهانه", "en": "Monthly" },
-                "Quarterly": { "fa": "سه‌ماهه", "en": "Quarterly" },
-                "SemiAnnual": { "fa": "شش‌ماهه", "en": "Semi-annual" },
-                "Yearly": { "fa": "سالانه", "en": "Yearly" }
-              }
-            },
+            { "name": "taskType", "expression": "row['task-type']", "texts": "maintenance.strategy.task-type" },
+            { "name": "frequencyText", "expression": "row.frequency", "texts": "maintenance.strategy.frequency" },
             {
               "name": "frequencyShown",
               "expression": "trim(coalesce(row.frequencyText, '') + (row['default-interval-days'] == null ? '' : ' (' + text(row['default-interval-days']) + ' d)'))"
             },
-            {
-              "name": "sourceText",
-              "expression": "row.source",
-              "texts": {
-                "OEM": { "fa": "توصیه‌ی سازنده", "en": "OEM recommendation" },
-                "RcmStudy": { "fa": "مطالعه‌ی RCM", "en": "RCM study" },
-                "History": { "fa": "سابقه‌ی خرابی", "en": "Failure history" },
-                "Standard": { "fa": "استاندارد / آیین‌نامه", "en": "Standard / code" },
-                "Regulation": { "fa": "الزام قانونی", "en": "Regulation" }
-              }
-            },
+            { "name": "sourceText", "expression": "row.source", "texts": "maintenance.strategy.source" },
             {
               "name": "cbm",
               "expression": "row['strategy-type'] in ['CBM', 'Predictive'] ? trim(coalesce(row['cbm-parameter'], '') + ' ' + coalesce(row['threshold-unit'], '')) : null"

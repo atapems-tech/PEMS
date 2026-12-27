@@ -290,22 +290,7 @@
             "where": { "is-active": true, "status": { "in": ["planned", "released", "in-progress", "on-hold"] } },
             "lookups": { "materialCode": "material.material-code", "materialDescription": "material.description", "uomText": "uom.code", "workCenter": "work-center.code" },
             "counts": [{ "name": "runCount", "recordType": "production.run", "parent": "order", "permission": "Production.View" }],
-            "computed": [
-              {
-                "name": "statusText",
-                "expression": "row.status",
-                "texts": {
-                  "draft": { "en": "Draft", "fa": "پیش‌نویس" },
-                  "planned": { "en": "Planned", "fa": "زمان‌بندی‌شده" },
-                  "released": { "en": "Released", "fa": "آزادشده" },
-                  "in-progress": { "en": "InProgress", "fa": "در حال انجام" },
-                  "on-hold": { "en": "OnHold", "fa": "معلق" },
-                  "completed": { "en": "Completed", "fa": "تکمیل‌شده" },
-                  "closed": { "en": "Closed", "fa": "بسته‌شده" },
-                  "cancelled": { "en": "Cancelled", "fa": "لغوشده" }
-                }
-              }
-            ],
+            "computed": [{ "name": "statusText", "expression": "row.status", "texts": "production.order.status" }],
             "limit": 20,
             "permission": "Production.View"
           }

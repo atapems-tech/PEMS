@@ -144,6 +144,7 @@ internal static class RecordDb
         {
             await using var cmd = db.Database.GetDbConnection().CreateCommand();
             cmd.CommandText = sql;
+            cmd.CommandTimeout = Math.Max(cmd.CommandTimeout, db.Database.GetCommandTimeout() ?? 120);
             cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
             for (var i = 0; i < parameters.Count; i++)
             {
