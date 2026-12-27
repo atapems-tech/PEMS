@@ -204,7 +204,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
                 errors.Add(new(prefix + "/" + input, "needs-model", "Def_Err_Type", $"{input} is for a list whose recordType is a model (module.model)."));
         if (root["retire"] is { } retire
             && (retire is not JsonObject r || Str(r["field"]) is not { } rf || !Slug.IsValid(rf) || r["value"] is not JsonValue
-            || r.Any(p => p.Key is not ("field" or "value"))))
+            || CatalogInputs.Of("reference-data.retire").Unknown(r).Any()))
             errors.Add(new(prefix + "/retire", "wrong-type", "Def_Err_Type", "retire is { field (a field slug), value (the value that switches a row off) }."));
         if (root["defaults"] is { } defaults && (defaults is not JsonObject d || d.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue)))
             errors.Add(new(prefix + "/defaults", "wrong-type", "Def_Err_Type", "defaults maps a field slug to a text, number, true or false."));
@@ -216,14 +216,14 @@ public sealed class ReferenceDataKind : IDefinitionKind
             else for (var i = 0; i < list.Count; i++)
                 if (list[i] is not JsonObject e || Str(e["recordType"]) is not { } target || !IsTargetKey(target) || !target.Contains('.')
                     || Str(e["key"]) is not { } key || !KeyShape.IsMatch(key) || e["values"] is not JsonObject { Count: > 0 } v
-                    || v.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue) || e.Any(p => p.Key is not ("recordType" or "key" or "values")))
+                    || v.Any(p => !Slug.IsValid(p.Key) || p.Value is not JsonValue) || CatalogInputs.Of("reference-data.ensure").Unknown(e).Any())
                     errors.Add(new($"{prefix}/ensure/{i}", "wrong-type", "Def_Err_Type", "An ensure row is { recordType (a model), key, values }."));
         }
         if (root["legacy"] is { } legacy
             && (legacy is not JsonObject l || Str(l["list"]) is not { } ll || !KeyShape.IsMatch(ll) || l["names"] is not JsonObject names
             || names.Any(p => !Slug.IsValid(p.Key) || Str(p.Value) is null)
             || (l["keys"] is { } keys && (keys is not JsonArray ka || ka.Any(k => Str(k) is not { } ks || !Slug.IsValid(ks))))
-            || l.Any(p => p.Key is not ("list" or "names" or "keys"))))
+            || CatalogInputs.Of("reference-data.legacy").Unknown(l).Any()))
             errors.Add(new(prefix + "/legacy", "wrong-type", "Def_Err_Type",
                 "legacy is { list (the old list key), names (field slug to the value name it was remembered under), keys (lookup slugs remembered by the key "
                 + "of their target) }."));
@@ -234,7 +234,7 @@ public sealed class ReferenceDataKind : IDefinitionKind
             errors.Add(new(prefix + "/onlyEmpty", "wrong-type", "Def_Err_Type", "onlyEmpty is true or false."));
         if (root["file"] is { } file && (file is not JsonObject fo || Str(fo["name"]) is not { Length: > 0 }
             || fo["columns"] is not JsonArray { Count: > 0 } fileColumns || fileColumns.Any(c => Str(c) is not { } cs || !Slug.IsValid(cs))
-            || fo.Any(p => p.Key is not ("name" or "columns")) || root["addMissing"] is null || root["rows"] is not null))
+            || CatalogInputs.Of("reference-data.file").Unknown(fo).Any() || root["addMissing"] is null || root["rows"] is not null))
             errors.Add(new(prefix + "/file", "wrong-type", "Def_Err_Type",
                 "file is { name (a shipped data file), columns (the field of each column) }; it stands in place of rows and needs addMissing."));
         if (root["rows"] is JsonArray rows)

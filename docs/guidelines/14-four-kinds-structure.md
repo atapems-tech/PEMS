@@ -214,10 +214,14 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
   - `{ "each": [ { "id": "ncrs", "title": {...} } ], "part": { ... } }` in a list is the part once per entry, with `{id}` and `{title}` of the entry;
   - `"let": { "due": "expression" }` names an expression, read as `let.due` in the object that says it and in all it holds. A later name may use an earlier one.
   - `shared_pieces.py --blocks 20` lists what stands in several places, `--share <file> <name> <pointer> <pointer>` writes it once and keeps what the container says.
+  - `{ "use": "module.name" }` is a piece of the section `shared` of that module, for every model, flow and screen (`ModulePieces.cs`). Inside such a piece another one is named with its module too. A change of the piece
+    reaches all of them at publish; a piece that is still used cannot be taken away. `shared_pieces.py --module <module> <name> <file>:<pointer> [...]` writes it. Use it for what means the same, not for what is equal by chance.
 - **What a model takes from another of its module** (`BorrowedModelParts.cs`, `tools/unify/borrowed_parts.py`): `"access": { "of": "shop.order" }` is the rows, rights, gates and conditions of that model, and what stands
   beside `of` comes before them; the grants, phases and fixed access stay with each model. `"choices": "shop.order.priority"` is the choices of that field. Use it only where a change of one must change the other.
   A model that is not there gives no access, and a change that breaks a model which takes the part is refused before it is published.
 - **Pick a value by a word**: `pick(row.kind, 'a', 'First', 'b', 'Second', 'Other')` in place of an `if` in an `if`; without a last value it is null.
+- **State of a due date**: `dueState(row.due, 30)` is `Unknown` (no date), `Overdue`, `DueSoon` (within these days) or `OK`.
+- **Same text**: `sameText(values.author, user.name)` compares without spaces at the ends and without case; an empty text is the same as none.
 - **A setting always has its value**: a required field with a default gives the default while no row is saved, and where a row was saved before the field came. `settings['shop.settings']['days']` stands in a flow too.
 - **A unique rule with `"whenChanged": true`** is asked in an update only when one of its fields changes, so an old pair of equal rows does not stop another change.
 - **A short part of a page** (SCRUM-1446). In place of `component`, a part names what it shows: `"table": "/d/order-lines"`, `"grid": "/d/..."`, `"record": "/d/..."` or `"filters": [fields]`. Every other property (columns, fields, title) is an input of the component; `buttons` are the buttons of the rows, `inputId` the id the component is given when it is not the id of the part. A field of the filters names in `source` the address of its choices. `null` leaves a default out.

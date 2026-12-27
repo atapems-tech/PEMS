@@ -24,6 +24,7 @@ import step_shapes
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = "PEMS.Persistence/Definitions/System"
 HERE = Path(__file__).resolve().parent
+CATALOG = "PEMS.Application/Definitions"
 MAX_BYTES = 1_048_576   # the store refuses a larger file (DefinitionLimits.MaxPayloadBytes, FileDefinitionStore; tools/module-guard)
 MAX_SHARE = 0.70        # SCRUM-1316: a container over 70% of the limit is a problem (room for later members; the light test ContainerSizeTests says the same)
 
@@ -268,6 +269,37 @@ def contents_problems(files: dict[str, str]) -> list[str]:
         if (of, key) not in there]
 
 
+def regions_of(node) -> set[str]:
+    """The regions a layout draws."""
+    if isinstance(node, list):
+        return set().union(*map(regions_of, node))
+    if not isinstance(node, dict):
+        return set()
+    return ({node["region"]} if isinstance(node.get("region"), str) else set()).union(*map(regions_of, node.values()))
+
+
+LAYOUTS = {f.stem: regions_of(json.loads(f.read_text(encoding="utf-8"))) for f in (ROOT / CATALOG / "Registered" / "layout").glob("*.json")}
+BUTTON = set(json.loads((ROOT / CATALOG / "definition-catalog.json").read_text(encoding="utf-8"))["definitions"]["rowButton"]["properties"])
+
+
+def region_problems(path: str, page: dict) -> list[str]:
+    """A page fills only regions its layout draws; the program would log the others and show nothing."""
+    filled, drawn = page["payload"].get("regions"), LAYOUTS.get(str(page["payload"].get("layout")))
+    lost = [name for name, parts in filled.items() if parts and name not in drawn] if drawn and isinstance(filled, dict) else []
+    return [f"{path}: page {page['key']} fills {lost}, which the layout {page['payload']['layout']} does not have"] if lost else []
+
+
+def button_problems(path: str, node) -> list[str]:
+    """A button of a row has only inputs of the catalog (definitions/rowButton)."""
+    if isinstance(node, list):
+        return [p for one in node for p in button_problems(path, one)]
+    if not isinstance(node, dict):
+        return []
+    buttons = [b for b in node["buttons"] if isinstance(b, dict)] if isinstance(node.get("buttons"), list) else []
+    return [f"{path}: button {b.get('key')} has the unknown inputs {sorted({*b} - BUTTON)}" for b in buttons if {*b} - BUTTON] \
+        + [p for one in node.values() for p in button_problems(path, one)]
+
+
 def check_containers(files: dict[str, str]) -> list[str]:
     """What is wrong with the containers (path relative to the definitions folder -> text): each file is a container of the four kinds at its path, with known
     sections; each
@@ -306,6 +338,8 @@ def check_containers(files: dict[str, str]) -> list[str]:
             try:
                 for old in unpack(doc):
                     held[(old["kind"], old["key"])].append(path)
+                    problems += region_problems(path, old) if old["kind"] == "page" else []
+                problems += button_problems(path, payload.get("list"))
             except (KeyError, TypeError, AttributeError, IndexError) as ex:
                 problems.append(f"{path}: the head does not give back its old document by origin.props, or an entry of a section its page or form ({ex!r})")
     for (kind, key), paths in sorted(held.items()):

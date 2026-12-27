@@ -62,6 +62,10 @@
     ofText('upper', function (s) { return s.toUpperCase(); });
     ofText('trim', function (s) { return s.trim(); });
     ofText('normalize', V.normalizeText);
+    define('sameText', 2, 2, function (a) {
+        var one = str(a[0], 'sameText').trim().toLowerCase();
+        return one !== '' && one === str(a[1], 'sameText').trim().toLowerCase();
+    });
     ofText('collapse', words);
     ofText('digits', function (s) { return s.replace(/[^0-9]/g, ''); });
 
@@ -231,6 +235,13 @@
     define('today', 0, 0, function (a, env) { return env.today; });
     define('now', 0, 0, function (a, env) { return env.now || (env.today.length > 10 ? env.today : env.today + 'T00:00:00'); });
     define('addDays', 2, 2, function (a) { var d = parseDate(a[0]); return d && typeof a[1] === 'number' ? V.dayText(d.getTime() + a[1] * V.DAY) : null; });
+    /** The state of a due date: Unknown, Overdue, DueSoon (within the days given) or OK. */
+    define('dueState', 2, 2, function (a, env) {
+        var due = parseDate(a[0]), first = parseDate(env.today);
+        if (!due) return 'Unknown';
+        if (due < first) return 'Overdue';
+        return typeof a[1] === 'number' && due.getTime() <= first.getTime() + a[1] * V.DAY ? 'DueSoon' : 'OK';
+    });
     define('diffDays', 2, 2, function (a) { var d = parseDate(a[0]), from = parseDate(a[1]); return d && from ? (d - from) / V.DAY : null; });
 
     /** Days that are not the day off (friday when no other is given). */

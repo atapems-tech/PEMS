@@ -184,7 +184,9 @@ public sealed class DefinitionStore : IDefinitionStore
         var own = await db.Definitions.AsNoTracking()
             .Where(d => d.Kind == MenuSection.Kind && d.PublishedVersionId != null && (d.IsCustomized || d.Origin == DefinitionOrigin.Customer))
             .Select(d => new { d.AppKey, d.Kind, d.Key }).ToListAsync(ct);
-        return DefinitionSectionIndex.Build(rows, own.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet());
+        var index = DefinitionSectionIndex.Build(rows, own.Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet());
+        index.Pieces.Publish();
+        return index;
     }
 
     /// <summary>
