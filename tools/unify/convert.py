@@ -136,10 +136,15 @@ def origin_is_spare(container: dict) -> bool:
     return said["kind"] != "workflow" or all((prop in said["props"]) == (prop in left["props"]) for prop in ("stages", "legacy"))
 
 
+def written_out(container: dict) -> dict:
+    """The container with every short shape written out."""
+    return model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(shared_pieces.whole(container))))))
+
+
 def unpack(container: dict) -> list[dict]:
     """The old documents a container holds, rebuilt: the head from its sections (origin.props), the members whole."""
     out = []
-    container = model_sections.titled(derived_words.whole(grant_shapes.whole(step_shapes.whole(part_shapes.whole(shared_pieces.whole(container))))))
+    container = written_out(container)
     kind, payload = container["kind"], model_sections.whole(container["payload"])
     origin = origin_of({**container, "payload": payload})
     app = container.get("appKey", "core")

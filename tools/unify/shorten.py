@@ -24,6 +24,7 @@ import filtered_parts
 import form_steps
 import grant_shapes
 import model_sections as ms
+import name_lists
 import part_shapes
 import readable as rd
 import shared_pieces
@@ -305,7 +306,7 @@ def shorten(doc: dict, used: dict) -> dict:
 def same_documents(doc: dict, new: dict) -> bool:
     """True when both ways to write a container give the same documents."""
     before, after = (sorted(ms.norm(rd_member(d)) for d in cv.unpack(x)) for x in (doc, new))
-    return before == after and ms.same(ar.expand(doc), ar.expand(new))
+    return before == after and ms.same(*(ar.expand(cv.written_out(x)) for x in (doc, new)))
 
 
 def rd_member(d: dict) -> dict:
@@ -338,7 +339,7 @@ def without_provider(doc: dict) -> dict:
 def shapes(doc: dict) -> dict:
     """The container with its steps, forms, parts, sources, grants and derived parts in their short shapes."""
     parts = part_shapes.short(filtered_parts.short(step_shapes.short(doc)))
-    return derived_words.short(grant_shapes.short(without_provider(form_steps.short(parts))))
+    return name_lists.short(derived_words.short(grant_shapes.short(without_provider(form_steps.short(parts)))))
 
 
 def shape_files(short, what: str, about: str) -> int:

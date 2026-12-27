@@ -131,6 +131,71 @@ public sealed class ModelFieldLines
         => string.Concat(slug.Split('-').Select((word, at) => at == 0 ? word : Capital(word)))
             + (Word(_fields.GetValueOrDefault(slug)?["type"]) == "lookup" ? "Id" : "");
 
+    /// <summary>
+    /// the field of <paramref name="record"/> a name in camel case stands for: <c>issueDate</c> is <c>issue-date</c>, and <c>supplierId</c> is the lookup
+    /// <c>supplier</c> when the record is this model (<see cref="Filled"/> the other way round). A record type from before the models keeps its own names.
+    /// </summary>
+    private string SlugOf(string name, string? record)
+    {
+        var own = record == _record;
+        if (!name.Any(char.IsUpper) || record?.Contains('.', StringComparison.Ordinal) != true || own && !_slugs) return name;
+        var slug = string.Concat(name.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
+        return own && !_fields.ContainsKey(slug) && slug.EndsWith("-id", StringComparison.Ordinal)
+            && Word(_fields.GetValueOrDefault(slug[..^3])?["type"]) == "lookup" ? slug[..^3] : slug;
+    }
+
+    /// <summary>Writes out the <c>map</c> of a write that is a list of names (<see cref="NameList"/>).</summary>
+    public void WriteMap(JsonObject? write)
+    {
+        if (write?["map"] is JsonArray names && NameList(names, n => SlugOf(n, Word(write["recordType"]) ?? _record)) is { } map) write["map"] = map;
+    }
+
+    /// <summary>The same for every write of an entry as it is stored, for the designer that adds a field to it or takes one away.</summary>
+    public void WriteMaps(JsonNode? entry)
+    {
+        WriteMap(entry as JsonObject);
+        foreach (var part in entry is JsonObject parts ? parts.Select(p => p.Value) : entry as JsonArray ?? []) WriteMaps(part);
+    }
+
+    /// <summary>Writes out what a source reads: a name in camel case in <c>fields</c> reads its field under that name (<c>as</c>), and <c>as</c>
+    /// itself and the <c>columns</c> of a join or a union may be a list of names.</summary>
+    public void WriteNames(JsonObject asked, string? provider)
+    {
+        if (asked["as"] is JsonArray names && NameList(names, n => SlugOf(n, Word(asked["recordType"]))) is { } seconds) asked["as"] = seconds;
+        if (provider == "record" && asked["fields"] is JsonArray fields)
+        {
+            var read = new JsonArray();
+            var places = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var line in fields.Select(f => f?.DeepClone()))
+            {
+                if ((Word(line) ?? Word((line as JsonObject)?["name"])) is not { } name) { read.Add(line); continue; }
+                var slug = SlugOf(name, Word(asked["recordType"]));
+                if (slug != name && (asked["as"] ??= new JsonObject()) is JsonObject second) second[name] ??= slug;
+                JsonNode field = line is JsonObject said ? Over([], said.Append(KeyValuePair.Create("name", (JsonNode?)slug))) : slug;
+                if (places.TryAdd(slug, read.Count)) read.Add(field);
+                else if (field is not JsonObject) read[places[slug]] = field;   // read twice: a plain name wins over one that says it is hidden
+            }
+            asked["fields"] = read;
+        }
+        foreach (var stage in (asked["stages"] as JsonArray ?? []).OfType<JsonObject>())
+            if ((stage["join"] ?? stage["union"]) is JsonObject other && other["columns"] is JsonArray taken && NameList(taken, n => n) is { } columns)
+                other["columns"] = columns;
+    }
+
+    // a list in place of an object of names: each name with what it stands for, and an object among them for those that say something else; null when it is
+    // no such list
+    private static JsonObject? NameList(JsonArray written, Func<string, string> standsFor)
+    {
+        var all = new JsonObject();
+        foreach (var item in written)
+        {
+            if (item is JsonObject others) foreach (var (name, value) in others) all[name] = value?.DeepClone();
+            else if (Word(item) is { } alone) all[alone] = standsFor(alone);
+            else return null;
+        }
+        return all;
+    }
+
     internal static string Capital(string word) => word.Length == 0 ? word : char.ToUpperInvariant(word[0]) + word[1..];
 
     /// <summary>What a source over the rows of the model asks when it says nothing else: the model, and for its rows every field.</summary>
