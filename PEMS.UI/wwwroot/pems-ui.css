@@ -323,6 +323,37 @@
 .pems-chat__status { font-size: .8125rem; color: var(--pems-text-muted); }
 .pems-chat__status.is-error { color: var(--pems-danger, var(--pems-text)); }
 
+.pems-file-preview--empty:empty { display: none !important; }
+
+/* SCRUM-1249: full-height flex chain for detail pages so the last component in a tab panel fills remaining vertical space cleanly */
+.vs-page {
+    min-block-size: calc(100dvh - var(--pems-topbar-h, 58px) - 2rem);
+    display: flex;
+    flex-direction: column;
+}
+.vs-page > .row {
+    flex: 1 1 auto;
+    min-block-size: 0;
+}
+.vs-page > .row > main {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+}
+.vs-page .pems-tabs {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-block-size: 0;
+}
+.vs-page .pems-tabs__panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-block-size: 0;
+    padding-block: .5rem 0;
+}
+
 /* SCRUM-862: prevent standalone .kpi-card in non-grid regions from stretching to 100% container height. */
 .vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
 /* SCRUM-1249: arrange multiple KPI tiles in any section, main, or div region as a responsive modern minimal horizontal grid, while keeping non-KPI siblings (grids, headings, alerts) full-width. */
