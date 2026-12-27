@@ -82,6 +82,25 @@ public sealed partial class ParameterTextsTests
         Assert.Empty(asked.Where(a => ShippedSettings.TextsOf(a.Field) is not { Count: > 0 }).Select(a => $"{a.Place}: {a.Field}"));
     }
 
+    /// <summary>SCRUM-1459: a new title of a status reaches every list, so no source or action writes the names of the statuses of a flow again: it names the field.</summary>
+    [Fact]
+    public void No_shipped_source_or_action_repeats_the_names_of_the_statuses_of_a_flow()
+    {
+        var fields = ShippedDefinitions.All("model").Select(d => ModelRecords.Parse(d.Key.Split('.')[0], d.Key.Split('.')[1], (JsonObject)JsonNode.Parse(d.PayloadJson)!))
+            .SelectMany(t => t.Fields.Where(f => f.Type == "status" && ShippedDefinitions.Exists("workflow", t.FlowKey)).Select(f => (Field: $"{t.Key}.{f.Name}", Flow: t.FlowKey)))
+            .Select(f => (f.Field, Slugs: ShippedDefinitions.Payload("workflow", f.Flow)["statuses"]!.AsArray().Select(s => (string)s!["slug"]!).ToHashSet()))
+            .Where(f => f.Slugs.Count > 3).ToList();   // three names may be the same by chance
+        static IEnumerable<HashSet<string>> Written(JsonNode? node) => node switch
+        {
+            JsonObject o => o.SelectMany(p => Written(p.Value)).Concat(o["texts"] is JsonObject texts ? [texts.Select(t => t.Key).ToHashSet()] : []),
+            JsonArray a => a.SelectMany(Written),
+            _ => [],
+        };
+        Assert.NotEmpty(fields);
+        Assert.Empty(ShippedDefinitions.All("data-source").Concat(ShippedDefinitions.All("action"))
+            .SelectMany(d => Written(d.Envelope["payload"]).SelectMany(w => fields.Where(f => f.Slugs.SetEquals(w)).Select(f => $"{d.Kind} {d.Key}: \"texts\": \"{f.Field}\"")).Take(1)));
+    }
+
     [Theory]
     [InlineData("fa", "رد D-1")]
     [InlineData("en", "Rejected D-1")]

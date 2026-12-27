@@ -115,7 +115,7 @@ public sealed class StrategyPagesShippedTests
     /// <summary>The computed columns of a shipped source over one row as the grid read gives it.</summary>
     private static Dictionary<string, object?> Row(string source, string culture, Dictionary<string, object?> row)
     {
-        var expressions = new JsonArray(Parameters(source)["computed"]!.AsArray().Where(c => c!["gate"] is null).Select(c => c!.DeepClone()).ToArray());
+        var expressions = new JsonArray(ShippedSettings.Filled(Payload(source))["parameters"]!["computed"]!.AsArray().Where(c => c!["gate"] is null).Select(c => c!.DeepClone()).ToArray());
         RecordReadColumns.FillComputed([row], expressions, new Dictionary<string, object?>(), [], new DateTime(2026, 12, 23, 10, 0, 0), culture);
         return row;
     }

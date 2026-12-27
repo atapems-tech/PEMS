@@ -1210,26 +1210,8 @@
                 "Rejected": { "en": "Rejected", "fa": "ردشده" }
               }
             },
-            {
-              "name": "priorityText",
-              "expression": "row['priority']",
-              "texts": {
-                "Low": { "en": "Low", "fa": "کم" },
-                "Medium": { "en": "Medium", "fa": "متوسط" },
-                "High": { "en": "High", "fa": "زیاد" },
-                "Critical": { "en": "Critical", "fa": "بحرانی" }
-              }
-            },
-            {
-              "name": "typeText",
-              "expression": "row['work-order-type']",
-              "texts": {
-                "Preventive": { "en": "Preventive", "fa": "پیشگیرانه" },
-                "Corrective": { "en": "Corrective", "fa": "اصلاحی" },
-                "Emergency": { "en": "Emergency", "fa": "اضطراری" },
-                "Predictive": { "en": "Predictive", "fa": "پیش‌بینانه" }
-              }
-            },
+            { "name": "priorityText", "expression": "row['priority']", "texts": "work.work-order.priority" },
+            { "name": "typeText", "expression": "row['work-order-type']", "texts": "work.work-order.work-order-type" },
             {
               "name": "criticalityText",
               "expression": "coalesce(row.criticalityClass, 'Unrated')",
