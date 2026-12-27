@@ -19,11 +19,11 @@
             g.el.searchBtn = slot(tpl('dg-search-btn', { button: { attrs: text } }), 'button');
             g.el.tools.insertBefore(g.el.searchBtn, g.el.tools.firstChild);
         }
-        function mark() { if (g.el.searchBtn) g.el.searchBtn.classList.toggle('has-query', !!box.value.trim()); }
+        function markSearch() { if (g.el.searchBtn) g.el.searchBtn.classList.toggle('has-query', !!box.value.trim()); }
         box.value = g.state.search;
-        mark();
+        markSearch();
         box.addEventListener('input', function () {
-            mark();
+            markSearch();
             clearTimeout(timer);
             timer = setTimeout(function () { g.state.search = box.value.trim(); Grid.reload(g); }, Grid.FILTER_DELAY);
         });
@@ -83,19 +83,19 @@
             var v = g.state.filters[facets.field];
             return String((v && typeof v === 'object' ? v.value : v) || '').trim();   // an older saved view keeps an object
         }
-        function pick(value) {
+        function pickFacet(value) {
             if (!value || active() === value) delete g.state.filters[facets.field]; else g.state.filters[facets.field] = value;
             Grid.showFilter(g, facets.field);
-            draw();
+            drawFacets();
             Grid.reload(g, true);
         }
         function chip(value, label, count) {
             var node = tpl('dg-facet-chip', { label: label, count: String(count) }), button = slot(node, 'btn');
             button.classList.toggle('is-active', value === active());
-            button.addEventListener('click', function () { pick(value); });
+            button.addEventListener('click', function () { pickFacet(value); });
             box.appendChild(node);
         }
-        function draw() {
+        function drawFacets() {
             if (!rows.length || (drawn === active() && box.childElementCount)) return;
             drawn = active();
             box.textContent = '';
@@ -104,9 +104,9 @@
             box.hidden = false;
         }
 
-        g.root.pemsRefreshFacets = draw;
+        g.root.pemsRefreshFacets = drawFacets;
         Dom.getJson(Dom.withQuery(facets.source, 'page=1&pageSize=100'))
-            .then(function (d) { rows = (d && d.items) || []; draw(); })
+            .then(function (d) { rows = (d && d.items) || []; drawFacets(); })
             .catch(function () { /* no answer: the list has no facets */ });
     }
 

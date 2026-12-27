@@ -108,7 +108,7 @@ public sealed class OrgChartTests
         var js = UiScripts.Read("pems-org-chart");
         foreach (var part in new[] { "new d3.OrgChart()", ".layout(look.layout || 'top')", ".connections((look.connections || [])", ".exportImg({ full: true })", ".exportSvg()" })
             Assert.Contains(part, js);
-        Assert.Contains("Dom.mount('[data-pems-org-chart]', start)", js);
+        Assert.Contains("Dom.mount('[data-pems-org-chart]', startChart)", js);
         Assert.DoesNotContain("getElementById", js);
     }
 

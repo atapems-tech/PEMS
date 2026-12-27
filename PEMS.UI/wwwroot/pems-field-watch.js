@@ -20,16 +20,10 @@
     // the suggestions and checks of a field read stored data sources only
     function isSource(href) { return typeof href === 'string' && href.indexOf('/d/') === 0; }
 
-    // a named control of the form (a radio group or a list of check boxes is not a single value and is left out)
-    function control(form, name) {
-        var c = form && form.elements ? form.elements.namedItem(name) : null;
-        return c && c.tagName ? c : null;
-    }
-
-    function address(source, input, value) {
+    function filledSource(source, input, value) {
         return source.replace(PLACEHOLDER, function (m, name) {
             if (name === 'value') return encodeURIComponent(text(value).trim());
-            var c = control(input.form, name);
+            var c = Dom.control(input.form, name);
             return encodeURIComponent(c ? text(c.value).trim() : '');
         });
     }
@@ -40,15 +34,13 @@
         return names;
     }
 
-    function items(url) { return Dom.getJson(url).then(function (d) { return d && Array.isArray(d.items) ? d.items : []; }); }
-
     // ---- one field `w`: its suggestion, its check, and the box under it
 
     /** Puts the values of an item into the other fields of the form; their own scripts hear of it. */
-    function fill(w, item) {
+    function fillTargets(w, item) {
         var targets = w.suggest.fill || {};
         Object.keys(targets).forEach(function (target) {
-            var c = control(w.input.form, target);
+            var c = Dom.control(w.input.form, target);
             if (!c || c === w.input) return;
             c.value = text(valueOf(item, targets[target]));
             c.dispatchEvent(new Event('input', { bubbles: true }));
@@ -57,14 +49,14 @@
     }
 
     function showSuggestion(w, found) {
-        if (found.length === 1) fill(w, found[0]);
+        if (found.length === 1) fillTargets(w, found[0]);
         if (found.length < 2) return;
         var part = tpl('fw-suggest', { note: Dom.fmt(w.suggest.ambiguous, found.length) }), list = Dom.slot(part, 'list');
         var label = w.suggest.labelField || Object.values(w.suggest.fill || {})[0];
         found.slice(0, 10).forEach(function (item) {
             var pick = tpl('fw-pick', { text: text(valueOf(item, label)) });
             pick.addEventListener('click', function () {
-                fill(w, item);
+                fillTargets(w, item);
                 part.remove();
                 w.box.hidden = !w.box.firstChild;
             });
@@ -93,13 +85,13 @@
     }
 
     /** What the user typed; with firstLine only the first line of a text area. */
-    function typed(w) { var v = text(w.input.value); return w.firstLine ? v.split(/\r?\n/)[0] : v; }
+    function typedText(w) { var v = text(w.input.value); return w.firstLine ? v.split(/\r?\n/)[0] : v; }
 
-    function run(w) {
-        var mine = ++w.seq, value = typed(w);
-        function ask(part) { return part ? items(address(part.source, w.input, value)).catch(function () { return null; }) : null; }
+    function runWatch(w) {
+        var mine = ++w.seq, value = typedText(w);
+        function askPart(part) { return part ? Dom.getItems(filledSource(part.source, w.input, value)).catch(function () { return null; }) : null; }
         if (!value.trim()) { w.box.textContent = ''; w.box.hidden = true; return; }
-        Promise.all([ask(w.suggest), ask(w.check)]).then(function (answers) {
+        Promise.all([askPart(w.suggest), askPart(w.check)]).then(function (answers) {
             if (mine !== w.seq) return;   // the text changed meanwhile: this answer is old
             w.box.textContent = '';
             if (answers[0]) showSuggestion(w, answers[0]);
@@ -108,9 +100,9 @@
         });
     }
 
-    function schedule(w) { clearTimeout(w.timer); w.timer = setTimeout(function () { run(w); }, DELAY_MS); }
+    function scheduleWatch(w) { clearTimeout(w.timer); w.timer = setTimeout(function () { runWatch(w); }, DELAY_MS); }
 
-    function attach(input) {
+    function watchField(input) {
         if (input.pemsWatch) return;
         var cfg;
         try { cfg = JSON.parse(input.getAttribute('data-pems-watch') || '{}'); } catch (e) { return; }
@@ -122,22 +114,22 @@
         w.box = tpl('fw-box');
         input.parentNode.insertBefore(w.box, input.nextSibling);
 
-        var lastLine = typed(w);
-        function changed() {
-            if (w.firstLine && typed(w) === lastLine) return;   // a change below the first line asks nothing
-            lastLine = typed(w);
-            schedule(w);
+        var lastLine = typedText(w);
+        function onChanged() {
+            if (w.firstLine && typedText(w) === lastLine) return;   // a change below the first line asks nothing
+            lastLine = typedText(w);
+            scheduleWatch(w);
         }
-        input.addEventListener('input', changed);
-        input.addEventListener('change', changed);
+        input.addEventListener('input', onChanged);
+        input.addEventListener('change', onChanged);
         if (!w.check) return;
         namesIn(w.check.source).forEach(function (name) {
-            var c = control(input.form, name);
-            if (c && c !== input) c.addEventListener('change', function () { schedule(w); });
+            var c = Dom.control(input.form, name);
+            if (c && c !== input) c.addEventListener('change', function () { scheduleWatch(w); });
         });
-        if (text(input.value).trim()) schedule(w);   // an edit form shows the check of the value it opens with
+        if (text(input.value).trim()) scheduleWatch(w);   // an edit form shows the check of the value it opens with
     }
 
     // a form opened later (the shared form dialog) gets its suggestions and checks too
-    window.PemsFieldWatch = { init: Dom.mount('[data-pems-watch]', attach) };
+    window.PemsFieldWatch = { init: Dom.mount('[data-pems-watch]', watchField) };
 })();

@@ -10,7 +10,7 @@
     /** Reads page after page with a "more" button; add gets the rows of each page. */
     function paged(v, holder, sort, add) {
         var page = 1, more = null;
-        function next() {
+        function nextPage() {
             var query = { page: String(page), pageSize: String(v.cfg.pageSize) };
             if (sort) query.sort = sort;
             Views.load(v, query, function (items, total) {
@@ -20,12 +20,12 @@
                 Views.say(v, total === 0 ? v.T.empty : '');
                 if (page * v.cfg.pageSize >= total) return;
                 more = tpl('dv-more', { button: v.T.more });
-                slot(more, 'button').addEventListener('click', function () { page++; next(); });
+                slot(more, 'button').addEventListener('click', function () { page++; nextPage(); });
                 v.el.body.appendChild(more);
             });
         }
         v.el.body.textContent = '';
-        next();
+        nextPage();
     }
 
     function showCards(v) {
@@ -129,7 +129,7 @@
 
     function treeNode(v, item, children, level) {
         var li = tpl('dv-tree-node'), title = slot(li, 'title'), toggle = slot(li, 'toggle'), badge = slot(li, 'badge'), box = slot(li, 'children');
-        function open(on) {
+        function openCard(on) {
             box.hidden = !on;
             li.setAttribute('aria-expanded', on ? 'true' : 'false');
             toggle.textContent = on ? v.T.collapse : v.T.expand;
@@ -143,12 +143,12 @@
         children.forEach(function (c) { box.appendChild(c); });
         toggle.hidden = box.hidden = !children.length;
         if (!children.length) return li;
-        toggle.addEventListener('click', function () { open(box.hidden); });
-        open(level < 2);
+        toggle.addEventListener('click', function () { openCard(box.hidden); });
+        openCard(level < 2);
         return li;
     }
 
-    function showTree(v) {
+    function showCardTree(v) {
         v.el.body.textContent = '';
         Views.load(v, { page: '1', pageSize: String(BOARD_LIMIT) }, function (items) {
             var ids = items.map(function (item) { return Views.idOf(v, item); }), childrenOf = {}, roots = [], seen = {}, tree = tpl('dv-tree');
@@ -170,5 +170,5 @@
         });
     }
 
-    Object.assign(Views, { showCards: showCards, showTimeline: showTimeline, showBoard: showBoard, showTree: showTree, BOARD_LIMIT: BOARD_LIMIT });
+    Object.assign(Views, { showCards: showCards, showTimeline: showTimeline, showBoard: showBoard, showTree: showCardTree, BOARD_LIMIT: BOARD_LIMIT });
 })();

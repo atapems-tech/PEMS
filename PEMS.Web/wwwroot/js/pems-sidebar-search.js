@@ -10,7 +10,7 @@
 
     // q must already be normalised. Spaces are ignored on both sides: Persian compounds are written both as
     // "ابزار دقیق" and "ابزاردقیق", and a user should find the item either way.
-    function matches(label, q) {
+    function containsQuery(label, q) {
         var needle = q.replace(/ /g, "");
         return needle !== "" && normalize(label).replace(/ /g, "").indexOf(needle) !== -1;
     }
@@ -27,7 +27,7 @@
 
     function label(el) { return (el.querySelector(".nav-label") || el).textContent; }
 
-    function show(el, on) { el.classList.toggle(HIDDEN, !on); }
+    function showEntry(el, on) { el.classList.toggle(HIDDEN, !on); }
 
     function expand(section, on) {
         if (!section.body) return;
@@ -39,8 +39,8 @@
 
     /** Shows a link that matches, or that stands under a title that does; gives how many are shown (1 or 0). */
     function filterLink(link, q, all) {
-        var on = all || matches(label(link), q);
-        show(link, on);
+        var on = all || containsQuery(label(link), q);
+        showEntry(link, on);
         return on ? 1 : 0;
     }
 
@@ -48,24 +48,24 @@
     function filterSubheadings(body) {
         var head = null;
         Array.prototype.forEach.call(body.children, function (c) {
-            if (c.classList.contains("nav-subheading")) { head = c; show(head, false); }
-            else if (head && c.matches("a.nav-link:not(." + HIDDEN + ")")) show(head, true);
+            if (c.classList.contains("nav-subheading")) { head = c; showEntry(head, false); }
+            else if (head && c.matches("a.nav-link:not(." + HIDDEN + ")")) showEntry(head, true);
         });
     }
 
     function filterSection(section, q) {
-        var all = matches(section.title.textContent, q), shown = 0;
+        var all = containsQuery(section.title.textContent, q), shown = 0;
         if (section.body) {
             section.body.querySelectorAll("a.nav-link").forEach(function (link) { shown += filterLink(link, q, all); });
             filterSubheadings(section.body);
-            show(section.body, all || shown > 0);
+            showEntry(section.body, all || shown > 0);
         }
-        show(section.title, all || shown > 0);
+        showEntry(section.title, all || shown > 0);
         if (all || shown > 0) expand(section, true);
         return shown;
     }
 
-    function init(doc, cfg) {
+    function initSearch(doc, cfg) {
         var nav = doc.getElementById("pemsSidebar");
         if (!nav || nav.querySelector(".pems-sb-search")) return null;
         var box = Dom.tpl("sb-search", null, doc), input = box.querySelector("input"), status = Dom.tpl("sb-status", null, doc);
@@ -76,14 +76,14 @@
         nav.insertBefore(status, box.nextElementSibling);
 
         function restore() {
-            nav.querySelectorAll("." + HIDDEN).forEach(function (el) { show(el, true); });
+            nav.querySelectorAll("." + HIDDEN).forEach(function (el) { showEntry(el, true); });
             (saved || []).forEach(function (s) { expand(s.section, s.shown); });
             saved = null;
             status.textContent = "";
             return 0;
         }
 
-        function filter(raw) {
+        function filterMenu(raw) {
             var q = normalize(raw), entries = entriesOf(nav);
             if (!q) return restore();
             saved = saved || entries.filter(function (e) { return e.body; })
@@ -95,20 +95,20 @@
 
         input.addEventListener("input", function () {
             clearTimeout(timer);
-            timer = setTimeout(function () { filter(input.value); }, 80);
+            timer = setTimeout(function () { filterMenu(input.value); }, 80);
         });
         input.addEventListener("keydown", function (e) {
             var first = nav.querySelector("a.nav-link:not(." + HIDDEN + ")");
-            if (e.key === "Escape") { input.value = ""; filter(""); }
+            if (e.key === "Escape") { input.value = ""; filterMenu(""); }
             if (!first || (e.key !== "ArrowDown" && !(e.key === "Enter" && input.value.trim()))) return;
             e.preventDefault();
             if (e.key === "Enter") first.click(); else first.focus();
         });
-        return { input: input, status: status, filter: filter };
+        return { input: input, status: status, filter: filterMenu };
     }
 
     // the script is loaded at the end of <body>, so the sidebar already exists; its texts are the data-* attributes of the script tag
-    init(document, document.currentScript.dataset);
+    initSearch(document, document.currentScript.dataset);
 
-    window.PemsSidebarSearch = { normalize: normalize, matches: matches, init: init };
+    window.PemsSidebarSearch = { normalize: normalize, matches: containsQuery, init: initSearch };
 })();

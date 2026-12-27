@@ -13,10 +13,10 @@
     'use strict';
 
     // ---- pure helpers (no DOM) ----
-    function clamp(v) { return Math.max(0, Math.min(100, v)); }                 // a percent coordinate stays on the page
+    function clampPercent(v) { return Math.max(0, Math.min(100, v)); }                 // a percent coordinate stays on the page
     function mirror(x, rtl) { return rtl ? 100 - x : x; }                       // x is stored from the left; an RTL layer draws it from the right
     function pageSrc(base, page) { return String(base || '').split('#')[0] + '#page=' + page; }   // the PDF frame shows one page
-    var helpers = { clamp: clamp, mirror: mirror, pageSrc: pageSrc };
+    var helpers = { clamp: clampPercent, mirror: mirror, pageSrc: pageSrc };
     if (typeof module === 'object' && module.exports) { module.exports = helpers; return; }
 
     if (window.PemsAnnotate) return;
@@ -24,10 +24,10 @@
     var Dom = window.PemsDom, tpl = Dom.tpl, slot = Dom.slot;
 
     // a stored action may answer with nothing: then the answer is empty, not an error
-    function post(url, body) {
+    function postForAnswer(url, body) {
         return Dom.postJson(url, body).then(function (r) { return r.json().catch(function () { return {}; }); });
     }
-    function load(url) {
+    function loadNotes(url) {
         return Dom.getJson(url).then(function (data) {
             var list = data && data.items ? data.items : data;
             return Array.isArray(list) ? list : [];
@@ -36,14 +36,14 @@
 
     // ---- one preview `v`: its elements, the page in view, the notes and the note form that is open
 
-    function say(v, text) { v.status.textContent = text || ''; }
+    function sayNote(v, text) { v.status.textContent = text || ''; }
 
-    function place(v, el, x, y) {
+    function placeAt(v, el, x, y) {
         el.style.setProperty('--x', String(mirror(x, v.rtl)));
         el.style.setProperty('--y', String(y));
     }
 
-    function build(root, frame) {
+    function buildPreview(root, frame) {
         var cfg = JSON.parse(root.getAttribute('data-pems-annotate')), T = cfg.texts || {};
         var bar = tpl('fp-bar', { prev: T.previous, next: T.next, pageLabel: T.page, annotate: T.annotate }), stage = tpl('fp-stage');
         var v = {
@@ -61,10 +61,10 @@
         return v;
     }
 
-    function reload(v) {
+    function reloadNotes(v) {
         if (!v.cfg.listUrl) return;
-        say(v, v.T.loading);
-        load(v.cfg.listUrl).then(function (list) { v.items = list; say(v, ''); draw(v); }).catch(function () { say(v, v.T.error); });
+        sayNote(v, v.T.loading);
+        loadNotes(v.cfg.listUrl).then(function (list) { v.items = list; sayNote(v, ''); drawPins(v); }).catch(function () { sayNote(v, v.T.error); });
     }
 
     // ---- the pins of the page in view
@@ -73,18 +73,18 @@
         v.page = Math.max(1, n);
         v.pageInput.value = String(v.page);
         v.frame.setAttribute('src', pageSrc(v.base, v.page));
-        close(v);
-        draw(v);
+        closeNote(v);
+        drawPins(v);
     }
 
-    function draw(v) {
+    function drawPins(v) {
         v.layer.querySelectorAll('.pems-file-preview__pin').forEach(function (p) { p.remove(); });
         v.items.filter(function (a) { return (+a.page || 1) === v.page; }).forEach(function (a, i) { v.layer.appendChild(pinFor(v, a, i + 1)); });
     }
 
     function pinFor(v, a, n) {
         var pin = tpl('fp-pin', { pin: String(n) });
-        place(v, pin, +a.x || 0, +a.y || 0);
+        placeAt(v, pin, +a.x || 0, +a.y || 0);
         pin.setAttribute('title', String(a.note || ''));
         pin.setAttribute('aria-label', (v.T.pin || '') + ' ' + n + (a.note ? ': ' + a.note : ''));
         pin.addEventListener('click', function (e) { e.stopPropagation(); edit(v, a, pin); });
@@ -93,26 +93,26 @@
 
     // ---- the note of a pin
 
-    function close(v) { if (v.open) v.open.remove(); v.open = null; }
+    function closeNote(v) { if (v.open) v.open.remove(); v.open = null; }
 
     function edit(v, a, anchor) {
         var T = v.T, canEdit = !!v.cfg.saveUrl, form = tpl('fp-note', { label: T.note, save: T.save, remove: T.remove, cancel: T.cancel });
         var text = slot(form, 'text'), del = slot(form, 'remove'), save = slot(form, 'save');
-        function leave() { close(v); draw(v); if (anchor) anchor.focus(); }
-        close(v);
+        function leaveForm() { closeNote(v); drawPins(v); if (anchor) anchor.focus(); }
+        closeNote(v);
         text.value = String(a.note || '');
         text.readOnly = !canEdit;
         save.hidden = !canEdit;
         del.hidden = !(canEdit && a.id != null && v.cfg.deleteUrl);
-        place(v, form, +a.x || 0, +a.y || 0);
+        placeAt(v, form, +a.x || 0, +a.y || 0);
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var note = text.value.trim();
             if (note) saveNote(v, a, note, save); else text.focus();
         });
         del.addEventListener('click', function () { removeNote(v, a); });
-        slot(form, 'cancel').addEventListener('click', leave);
-        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); leave(); } });
+        slot(form, 'cancel').addEventListener('click', leaveForm);
+        form.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); leaveForm(); } });
         v.layer.appendChild(form);
         v.open = form;
         text.focus();
@@ -121,26 +121,26 @@
     function saveNote(v, a, note, button) {
         var body = { id: a.id == null ? null : a.id, fileId: v.cfg.fileId, page: v.page, x: +a.x, y: +a.y, note: note };
         button.disabled = true;
-        post(v.cfg.saveUrl, body).then(function (res) {
+        postForAnswer(v.cfg.saveUrl, body).then(function (res) {
             a.note = note;
             a.page = v.page;
             if (a.id == null && res && res.id != null) a.id = res.id;
             if (v.items.indexOf(a) < 0) v.items.push(a);
-            close(v);
-            draw(v);
-            say(v, '');
-            if (a.id == null) reload(v);   // the action answered without the new id: read the list again
-        }).catch(function () { button.disabled = false; say(v, v.T.error); });
+            closeNote(v);
+            drawPins(v);
+            sayNote(v, '');
+            if (a.id == null) reloadNotes(v);   // the action answered without the new id: read the list again
+        }).catch(function () { button.disabled = false; sayNote(v, v.T.error); });
     }
 
     function removeNote(v, a) {
-        post(v.cfg.deleteUrl, { id: a.id })
-            .then(function () { v.items = v.items.filter(function (x) { return x !== a; }); close(v); draw(v); say(v, ''); })
-            .catch(function () { say(v, v.T.error); });
+        postForAnswer(v.cfg.deleteUrl, { id: a.id })
+            .then(function () { v.items = v.items.filter(function (x) { return x !== a; }); closeNote(v); drawPins(v); sayNote(v, ''); })
+            .catch(function () { sayNote(v, v.T.error); });
     }
 
     function addAt(v, x, y) {
-        function tenth(n) { return Math.round(clamp(n) * 10) / 10; }
+        function tenth(n) { return Math.round(clampPercent(n) * 10) / 10; }
         edit(v, { id: null, page: v.page, x: tenth(x), y: tenth(y), note: '' }, null);
     }
 
@@ -157,7 +157,7 @@
         } else {
             v.layer.removeAttribute('tabindex');
             v.layer.removeAttribute('aria-label');
-            close(v);
+            closeNote(v);
         }
     }
 
@@ -168,16 +168,16 @@
         if (!by && e.key !== 'Enter') return;
         e.preventDefault();
         if (!by) { addAt(v, ghost.x, ghost.y); return; }
-        ghost.x = clamp(ghost.x + by[0]);
-        ghost.y = clamp(ghost.y + by[1]);
-        say(v, Math.round(ghost.x) + '%, ' + Math.round(ghost.y) + '%');
+        ghost.x = clampPercent(ghost.x + by[0]);
+        ghost.y = clampPercent(ghost.y + by[1]);
+        sayNote(v, Math.round(ghost.x) + '%, ' + Math.round(ghost.y) + '%');
     }
 
-    function init(root) {
+    function initPreview(root) {
         var frame = root.querySelector('iframe');
         if (!frame || root.hasAttribute('data-pems-annotate-ready')) return;
         root.setAttribute('data-pems-annotate-ready', '');
-        var v = build(root, frame);
+        var v = buildPreview(root, frame);
         v.toggle.addEventListener('click', function () { setAnnotating(v, !v.annotating); });
         v.layer.addEventListener('click', function (e) {
             var r = v.layer.getBoundingClientRect();
@@ -188,8 +188,8 @@
         slot(v.bar, 'prev').addEventListener('click', function () { goTo(v, v.page - 1); });
         slot(v.bar, 'next').addEventListener('click', function () { goTo(v, v.page + 1); });
         v.pageInput.addEventListener('change', function () { goTo(v, parseInt(v.pageInput.value, 10) || 1); });
-        if (root.getAttribute('data-pems-variant') !== 'modal') reload(v);
-        root.pemsAnnotate = { reload: function () { reload(v); }, page: function () { return v.page; } };
+        if (root.getAttribute('data-pems-variant') !== 'modal') reloadNotes(v);
+        root.pemsAnnotate = { reload: function () { reloadNotes(v); }, page: function () { return v.page; } };
     }
 
     /** A preview that opens in a window over the page: a button in its place, the file is read when it opens first. */
@@ -227,7 +227,7 @@
         modal.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { e.stopPropagation(); hide(); } });
     }
 
-    var scanPages = Dom.mount('[data-pems-annotate]', init);
+    var scanPages = Dom.mount('[data-pems-annotate]', initPreview);
     var scanModals = Dom.mount('.pems-file-preview[data-pems-variant="modal"]', initModal);
-    window.PemsAnnotate = { init: init, scan: function (scope) { scanPages(scope); scanModals(scope); } };
+    window.PemsAnnotate = { init: initPreview, scan: function (scope) { scanPages(scope); scanModals(scope); } };
 })();

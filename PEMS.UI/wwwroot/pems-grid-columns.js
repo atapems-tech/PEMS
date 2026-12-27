@@ -34,7 +34,7 @@
         return { cols: layoutOf(g.cols), sort: g.state.sort, filters: g.state.filters, search: g.state.search, density: g.state.density };
     }
 
-    function remember(g) { Grid.store(g.stateKey, snapshot(g)); }
+    function rememberLayout(g) { Grid.store(g.stateKey, snapshot(g)); }
 
     /** A saved layout or view with the present keys of the columns: a column names the key it had before (formerKey). */
     function presentKeys(view, columns) {
@@ -120,10 +120,10 @@
         g.el.scroller.classList.toggle('is-compact', g.state.density === 'compact');
     }
 
-    function redraw(g) { layoutColumns(g); Grid.draw(g); }
+    function redrawColumns(g) { layoutColumns(g); Grid.draw(g); }
     function rebuild(g) { layoutColumns(g); buildHeader(g); Grid.draw(g); }
 
-    function setDensity(g, density) { g.state.density = density; redraw(g); remember(g); }
+    function setDensity(g, density) { g.state.density = density; redrawColumns(g); rememberLayout(g); }
 
     function alignOf(c) { return c.align || (c.type === 'number' ? 'end' : 'start'); }
 
@@ -162,9 +162,9 @@
     function startResize(g, e, c) {
         e.preventDefault();
         var startX = e.clientX, startWidth = c.width, direction = Dom.isRtl(g.root) ? -1 : 1;
-        function move(ev) { c.width = Math.max(60, startWidth + (ev.clientX - startX) * direction); redraw(g); }
-        function up() { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); remember(g); }
-        document.addEventListener('pointermove', move);
+        function resizeTo(ev) { c.width = Math.max(60, startWidth + (ev.clientX - startX) * direction); redrawColumns(g); }
+        function up() { document.removeEventListener('pointermove', resizeTo); document.removeEventListener('pointerup', up); rememberLayout(g); }
+        document.addEventListener('pointermove', resizeTo);
         document.addEventListener('pointerup', up);
     }
 
@@ -177,7 +177,7 @@
         var moved = g.cols.splice(from, 1)[0];
         g.cols.splice(indexOf(g.cols, toKey) + (after ? 1 : 0), 0, moved);
         rebuild(g);
-        remember(g);
+        rememberLayout(g);
     }
 
     function makeMovable(g, cell, c, resizer) {
@@ -277,9 +277,9 @@
     }
 
     Object.assign(Grid, {
-        FILTER_DELAY: FILTER_DELAY, columnOf: columnOf, layoutOf: layoutOf, snapshot: snapshot, remember: remember, presentKeys: presentKeys,
-        applyView: applyView, resetColumns: resetColumns, visibleCols: visibleCols, rowHeight: rowHeight, layoutColumns: layoutColumns, redraw:
-        redraw, rebuild: rebuild, setDensity: setDensity, alignOf: alignOf, pinCell: pinCell, checkCell: checkCell, buildHeader: buildHeader,
+        FILTER_DELAY: FILTER_DELAY, columnOf: columnOf, layoutOf: layoutOf, snapshot: snapshot, remember: rememberLayout, presentKeys: presentKeys,
+        applyView: applyView, resetColumns: resetColumns, visibleCols: visibleCols, rowHeight: rowHeight, layoutColumns: layoutColumns,
+        redraw: redrawColumns, rebuild: rebuild, setDensity: setDensity, alignOf: alignOf, pinCell: pinCell, checkCell: checkCell, buildHeader: buildHeader,
         syncHeader: syncHeader, showFilter: showFilter
     });
 })();

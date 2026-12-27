@@ -15,7 +15,7 @@
         info: 'bi-info-circle', primary: 'bi-arrow-repeat', neutral: 'bi-dash-circle'
     };
 
-    function toneOf(el) {
+    function badgeTone(el) {
         var m = /(?:^|\s)(?:text-)?bg-(success|danger|warning|info|primary|secondary|light|dark)(?:-subtle)?(?:\s|$)/.exec(el.className)
             || /(?:^|\s)text-bg-(success|danger|warning|info|primary|secondary|light|dark)(?:\s|$)/.exec(el.className);
         if (m) return (m[1] === 'secondary' || m[1] === 'light' || m[1] === 'dark') ? 'neutral' : m[1];
@@ -33,7 +33,7 @@
             if (b.classList.contains('position-absolute')) continue;
             var text = (b.textContent || '').trim();
             if (!text || text.length > 28 || /^[\d.,%+\-/]+$/.test(text)) continue;
-            var tone = toneOf(b);
+            var tone = badgeTone(b);
             if (!tone) continue;
             var ic = window.PemsTemplate.clone('auto-icon');
             ic.classList.add(TONE_ICON[tone]);
@@ -135,7 +135,7 @@
     }
 
     function enhance(root) { enhanceBadges(root); nameIconOnlyControls(root); nameFormControls(root); wrapTables(root); }
-    function run(root) { configureDropdowns(); enhance(root && root.nodeType === 1 ? root : undefined); }
+    function enhancePage(root) { configureDropdowns(); enhance(root && root.nodeType === 1 ? root : undefined); }
 
     /* 6) Lifecycle: content inserted after load (fetch/AJAX partials, JS-built rows) gets the same enhancements. Debounced; only the
           parents of added nodes are rescanned; nodes created by this file (data-pems-auto) and transient Bootstrap UI are ignored,
@@ -147,7 +147,7 @@
         var roots = pending; pending = [];
         for (var i = 0; i < roots.length; i++) { if (roots[i].isConnected) enhance(roots[i]); }
     }
-    function observe() {
+    function observeBody() {
         if (!window.MutationObserver || !document.body) return;
         new MutationObserver(function (mutations) {
             for (var i = 0; i < mutations.length; i++) {
@@ -195,7 +195,7 @@
         }
     }
 
-    function init() { run(); observe(); rememberTabsOnSubmit(); restoreTabs(); }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-    window.PemsUi = { refresh: run };
+    function startPage() { enhancePage(); observeBody(); rememberTabsOnSubmit(); restoreTabs(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startPage); else startPage();
+    window.PemsUi = { refresh: enhancePage };
 })();

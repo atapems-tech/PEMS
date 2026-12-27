@@ -2,7 +2,9 @@
 // Node 18+, no packages; synthetic rows only.
 'use strict';
 const assert = require('assert');
-const Logic = require('../../PEMS.UI/wwwroot/pems-org-chart-logic.js');
+global.window = global;
+['pems-dom.js', 'pems-org-chart-logic.js'].forEach((name) => require('../../PEMS.UI/wwwroot/' + name));
+const Logic = window.PemsOrgChartLogic;
 
 let failed = 0, total = 0;
 function test(name, run) {

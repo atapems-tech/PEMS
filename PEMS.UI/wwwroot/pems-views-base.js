@@ -43,26 +43,26 @@
 
     // ---- the status line and the requests
 
-    function say(v, message) { v.el.status.textContent = message || ''; }
+    function sayView(v, message) { v.el.status.textContent = message || ''; }
 
     /** Reads rows and gives them to draw; the answer of an older request, or of a view that shows something else by now, is dropped. */
-    function load(v, query, draw, before) {
+    function loadRows(v, query, draw, before) {
         var mine = ++v.generation;
-        say(v, v.T.loading);
+        sayView(v, v.T.loading);
         Promise.resolve(before).then(function () { return Dom.getJson(Dom.withQuery(v.cfg.url, new URLSearchParams(query).toString())); })
             .then(function (data) { if (mine === v.generation) draw(data.items || [], data.total); })
-            .catch(function () { if (mine === v.generation) say(v, v.T.error); });
+            .catch(function () { if (mine === v.generation) sayView(v, v.T.error); });
     }
 
     // ---- a row
 
-    function idOf(v, item) { return text(item[v.F.id || 'id']); }
-    function field(v, item, name) { return v.F[name] ? text(item[v.F[name]]) : ''; }
-    function list(value) { return (Array.isArray(value) ? value : text(value).split(',')).map(function (x) { return String(x).trim(); }).filter(Boolean); }
+    function itemId(v, item) { return text(item[v.F.id || 'id']); }
+    function fieldText(v, item, name) { return v.F[name] ? text(item[v.F[name]]) : ''; }
+    function textList(value) { return (Array.isArray(value) ? value : text(value).split(',')).map(function (x) { return String(x).trim(); }).filter(Boolean); }
 
     /** The address of a row on a link; without one it is no link. */
     function setLink(v, a, item) {
-        if (v.cfg.itemUrl) a.setAttribute('href', v.cfg.itemUrl.split('{id}').join(encodeURIComponent(idOf(v, item))));
+        if (v.cfg.itemUrl) a.setAttribute('href', v.cfg.itemUrl.split('{id}').join(encodeURIComponent(itemId(v, item))));
         else a.removeAttribute('href');
     }
 
@@ -74,34 +74,34 @@
         el.setAttribute('data-move', JSON.stringify(values));
     }
 
-    function toneOf(tone) { return TONES.indexOf(tone) >= 0 ? tone : 'secondary'; }
+    function knownTone(tone) { return TONES.indexOf(tone) >= 0 ? tone : 'secondary'; }
 
     /** The flags of a row the definition knows (late, in conflict). */
     function flagsOf(v, item) {
-        var names = v.F.flags ? list(item[v.F.flags]) : [];
+        var names = v.F.flags ? textList(item[v.F.flags]) : [];
         return names.map(function (n) { return (v.cfg.flags || []).filter(function (f) { return f.value === n; })[0]; }).filter(Boolean);
     }
 
     function markFlags(v, el, item, into) {
         var flags = flagsOf(v, item);
-        if (flags.length) el.classList.add('is-flagged', 'is-' + toneOf(flags[0].tone));
+        if (flags.length) el.classList.add('is-flagged', 'is-' + knownTone(flags[0].tone));
         flags.forEach(function (f) {
             var mark = tpl('dv-flag', { flag: f.label });
-            mark.classList.add('is-' + toneOf(f.tone));
+            mark.classList.add('is-' + knownTone(f.tone));
             into.appendChild(mark);
         });
     }
 
     function cardFor(v, item) {
-        var image = field(v, item, 'image'), subtitle = v.F.subtitle ? item[v.F.subtitle] : null;
+        var image = fieldText(v, item, 'image'), subtitle = v.F.subtitle ? item[v.F.subtitle] : null;
         var card = tpl('dv-card', {
-            title: field(v, item, 'title'), badge: field(v, item, 'badge') || null,
+            title: fieldText(v, item, 'title'), badge: fieldText(v, item, 'badge') || null,
             subtitle: subtitle === null || subtitle === undefined ? null : String(subtitle),
             image: image ? { attrs: { src: image } } : null
         });
         setLink(v, card, item);
-        card.setAttribute('data-id', idOf(v, item));
-        if (v.cfg.allowedField) card.setAttribute('data-allowed', list(item[v.cfg.allowedField]).join(','));
+        card.setAttribute('data-id', itemId(v, item));
+        if (v.cfg.allowedField) card.setAttribute('data-allowed', textList(item[v.cfg.allowedField]).join(','));
         keepMoveFields(v, card, item);
         markFlags(v, card, item, card.querySelector('.pems-view__card-body'));
         return card;
@@ -122,7 +122,7 @@
         var known = groups.map(function (g) { return { value: g.value, label: g.label, tone: g.tone || 'secondary', items: [] }; });
         var rest = { value: '', label: v.T.uncategorized, tone: 'secondary', items: [] };
         items.forEach(function (item) {
-            var name = field(v, item, 'group');
+            var name = fieldText(v, item, 'group');
             (known.filter(function (g) { return g.value === name; })[0] || rest).items.push(item);
         });
         return rest.items.length ? known.concat(rest) : known;
@@ -131,12 +131,12 @@
     // ---- moving: by dragging, or with Alt and the arrows; the element moves at once and goes back when the server refuses
 
     /** Puts an element in another list and posts the move. done(ok) hears how it ended. */
-    function move(v, el, target, body, done) {
+    function moveCard(v, el, target, body, done) {
         var from = el.parentNode;
         target.appendChild(el);
         Dom.postJson(v.cfg.moveUrl, body)
             .then(function () { if (done) done(true); })
-            .catch(function () { from.appendChild(el); say(v, v.T.error); if (done) done(false); });
+            .catch(function () { from.appendChild(el); sayView(v, v.T.error); if (done) done(false); });
     }
 
     function draggable(v, el, dragged) {
@@ -167,8 +167,8 @@
 
     Object.assign(Views, {
         iso: iso, utc: utc, addDays: addDays, daysBetween: daysBetween, dateKey: dateKey, dayOf: dayOf, today: today, jparts: jparts, jFirst:
-        jFirst, formatter: formatter, say: say, load: load, idOf: idOf, field: field, setLink: setLink, keepMoveFields: keepMoveFields, toneOf:
-        toneOf, flagsOf: flagsOf, markFlags: markFlags, cardFor: cardFor, loadGroups: loadGroups, grouped: grouped, move: move, draggable:
+        jFirst, formatter: formatter, say: sayView, load: loadRows, idOf: itemId, field: fieldText, setLink: setLink, keepMoveFields: keepMoveFields, toneOf:
+        knownTone, flagsOf: flagsOf, markFlags: markFlags, cardFor: cardFor, loadGroups: loadGroups, grouped: grouped, move: moveCard, draggable:
         draggable, droppable: droppable, arrows: arrows
     });
 })();

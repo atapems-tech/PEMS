@@ -110,16 +110,16 @@
     /** Fills a day; a day of a month shows a few items and a button for the rest, a week or a day has room for all. */
     function fillDay(v, cell, items) {
         var list = slot(cell, 'items'), room = v.span === 'month' ? MAX_PER_DAY : items.length, counts = dayCounts(v, items), rest = items.slice(room);
-        function add(item) { list.appendChild(chipFor(v, item)); }
+        function addChip(item) { list.appendChild(chipFor(v, item)); }
         if (counts) cell.insertBefore(counts, list);
-        items.slice(0, room).forEach(add);
+        items.slice(0, room).forEach(addChip);
         if (!rest.length) return;
         var more = tpl('dv-more-items', { button: Dom.fmt(v.T.moreItems, rest.length) });
-        slot(more, 'button').addEventListener('click', function () { more.remove(); rest.forEach(add); });
+        slot(more, 'button').addEventListener('click', function () { more.remove(); rest.forEach(addChip); });
         list.appendChild(more);
     }
 
-    function gridOf(v, range, items, byDay) {
+    function calendarBox(v, range, items, byDay) {
         var box = tpl('dv-cal'), name = Views.formatter(v, v.calendar, { weekday: 'short' });
         box.setAttribute('data-span', v.span);
         daysOf(range, Math.min(7, range.days)).forEach(function (d) { slot(box, 'weekdays').appendChild(tpl('dv-cal-wd', { text: name.format(d) })); });
@@ -179,7 +179,7 @@
         Views.load(v, query, function (items) {
             var byDay = {};
             items.forEach(function (item) { var key = Views.dateKey(item[v.F.date]); (byDay[key] = byDay[key] || []).push(item); });
-            var box = (laned ? lanesOf : gridOf)(v, range, items, byDay);
+            var box = (laned ? lanesOf : calendarBox)(v, range, items, byDay);
             v.el.body.textContent = '';
             v.el.body.appendChild(box);
             Views.say(v, items.length ? '' : v.T.empty);

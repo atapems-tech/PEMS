@@ -245,7 +245,7 @@ public sealed class FormEngineRenderTests
         Assert.Contains("\"firstLine\":true", html);
         Assert.DoesNotContain("firstLine", System.Net.WebUtility.HtmlDecode(Render(Form(1, F("partName") with { Suggest = area.Suggest! with { FirstLine = false } }, F("technicalClassId")))));
         var js = File.ReadAllText(Path.Combine(Root(), "PEMS.UI", "wwwroot", "pems-field-watch.js"));
-        Assert.Contains("if (w.firstLine && typed(w) === lastLine) return;", js);
+        Assert.Contains("if (w.firstLine && typedText(w) === lastLine) return;", js);
     }
 
     [Fact]

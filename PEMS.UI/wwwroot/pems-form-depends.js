@@ -26,7 +26,7 @@
         select.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
-    function attach(select) {
+    function attachDependent(select) {
         if (select.dataset.pemsDependsInit) return;
         select.dataset.pemsDependsInit = '1';
         var form = select.form || document;
@@ -37,7 +37,7 @@
         var full = Array.prototype.filter.call(select.options, function (o) { return o.value !== ''; })
             .map(function (o) { return { value: o.value, label: o.textContent }; });
         var token = 0;
-        function refresh(initial) {
+        function refreshOptions(initial) {
             var chosen = select.value;
             var value = parent.value;
             var mine = ++token;
@@ -46,11 +46,11 @@
                 .then(function (data) { if (mine === token) setOptions(select, (data && data.items) || [], chosen); })
                 .catch(function () { if (mine === token) setOptions(select, full, chosen); });
         }
-        parent.addEventListener('change', function () { refresh(false); });
-        refresh(true);
+        parent.addEventListener('change', function () { refreshOptions(false); });
+        refreshOptions(true);
     }
 
-    function scan(scope) { (scope || document).querySelectorAll('select[data-pems-depends-on]').forEach(attach); }
-    window.PemsFormDepends = { scan: scan };
-    Dom.ready(scan);
+    function scanDependents(scope) { (scope || document).querySelectorAll('select[data-pems-depends-on]').forEach(attachDependent); }
+    window.PemsFormDepends = { scan: scanDependents };
+    Dom.ready(scanDependents);
 })();

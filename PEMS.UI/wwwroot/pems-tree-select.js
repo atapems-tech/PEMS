@@ -16,19 +16,20 @@
 
     // ---- one field `s`: its elements and the number of the last request, so that a late answer never overwrites a newer list
 
-    function build(root) {
-        function part(name) { return root.querySelector('.pems-tree-select__' + name); }
+    function treeParts(root) {
+        function treePart(name) { return root.querySelector('.pems-tree-select__' + name); }
         return {
             root: root, url: root.getAttribute('data-url'), hidden: root.querySelector('[data-pems-tree-select-value]'),
-            button: part('button'), panel: part('panel'), search: part('search'), tree: part('tree'), status: part('status'), loaded: false, asked: 0
+            button: treePart('button'), panel: treePart('panel'), search: treePart('search'), tree: treePart('tree'), status: treePart('status'),
+            loaded: false, asked: 0
         };
     }
 
-    function textOf(s, name) { return s.root.getAttribute('data-' + name) || ''; }
-    function say(s, message) { s.status.textContent = message; }
+    function treeText(s, name) { return s.root.getAttribute('data-' + name) || ''; }
+    function sayTree(s, message) { s.status.textContent = message; }
 
     /** The nodes in view: none inside a closed node. */
-    function items(s) {
+    function visibleNodes(s) {
         return Array.prototype.filter.call(s.tree.querySelectorAll('[role="treeitem"]'), function (li) {
             var closed = li.parentElement.closest('[hidden]');
             return !closed || !s.tree.contains(closed);
@@ -36,7 +37,7 @@
     }
 
     function focusItem(s, li) {
-        items(s).forEach(function (x) { x.setAttribute('tabindex', '-1'); });
+        visibleNodes(s).forEach(function (x) { x.setAttribute('tabindex', '-1'); });
         if (!li) return;
         li.setAttribute('tabindex', '0');
         li.focus();
@@ -56,30 +57,30 @@
     }
 
     /** Reads a page of nodes into a list; query names the parent or the searched text. "More" asks the next page of the same list. */
-    function fill(s, list, query, level, page) {
+    function fillNodes(s, list, query, level, page) {
         var params = new URLSearchParams(query), mine = ++s.asked;
         if (page > 1) params.set('page', String(page));
-        say(s, textOf(s, 'loading'));
+        sayTree(s, treeText(s, 'loading'));
         return Dom.getJson(Dom.withQuery(s.url, params.toString())).then(function (data) {
             if (mine !== s.asked) return;
             var more = list.querySelector(':scope > .pems-tree-select__more-item');
             if (more) more.remove();
             (data.items || []).forEach(function (d) { list.appendChild(nodeItem(s, d, level)); });
             if (data.hasMore) {
-                more = tpl('ts-more', { button: textOf(s, 'more') });
-                more.querySelector('button').addEventListener('click', function () { fill(s, list, query, level, page + 1); });
+                more = tpl('ts-more', { button: treeText(s, 'more') });
+                more.querySelector('button').addEventListener('click', function () { fillNodes(s, list, query, level, page + 1); });
                 list.appendChild(more);
             }
-            say(s, list.querySelector('[role="treeitem"]') ? '' : textOf(s, 'no-results'));
-            var first = items(s)[0];
+            sayTree(s, list.querySelector('[role="treeitem"]') ? '' : treeText(s, 'no-results'));
+            var first = visibleNodes(s)[0];
             if (first && !s.tree.querySelector('[tabindex="0"]')) first.setAttribute('tabindex', '0');
-        }).catch(function () { if (mine === s.asked) say(s, textOf(s, 'no-results')); });
+        }).catch(function () { if (mine === s.asked) sayTree(s, treeText(s, 'no-results')); });
     }
 
-    function showTree(s) {
+    function drawTree(s) {
         var q = s.search.value.trim();
         s.tree.textContent = '';
-        fill(s, s.tree, q.length < SEARCH_MIN ? {} : { q: q }, 1, 1);
+        fillNodes(s, s.tree, q.length < SEARCH_MIN ? {} : { q: q }, 1, 1);
     }
 
     function setExpanded(s, li, on) {
@@ -89,46 +90,46 @@
         group.hidden = !on;
         if (!on || group.hasAttribute('data-loaded')) return;
         group.setAttribute('data-loaded', '');
-        fill(s, group, { parentId: li.getAttribute('data-value') }, Number(li.getAttribute('aria-level')) + 1, 1);
+        fillNodes(s, group, { parentId: li.getAttribute('data-value') }, Number(li.getAttribute('aria-level')) + 1, 1);
     }
 
     function isExpanded(li) { return li.getAttribute('aria-expanded') === 'true'; }
 
     // ---- the panel under the button
 
-    function open(s) {
+    function openTree(s) {
         if (s.button.disabled) return;
         s.panel.hidden = false;
         s.button.setAttribute('aria-expanded', 'true');
-        if (!s.loaded) { s.loaded = true; showTree(s); }
+        if (!s.loaded) { s.loaded = true; drawTree(s); }
         s.search.focus();
     }
 
-    function close(s, focusButton) {
+    function closeTree(s, focusButton) {
         s.panel.hidden = true;
         s.button.setAttribute('aria-expanded', 'false');
         if (focusButton) s.button.focus();
     }
 
-    function pick(s, li) {
+    function pickNode(s, li) {
         s.hidden.value = li.getAttribute('data-value');
         s.button.textContent = li.getAttribute('data-text');
         s.hidden.dispatchEvent(new Event('change', { bubbles: true }));
-        close(s, true);
+        closeTree(s, true);
     }
 
     function enter(s, li) {
         if (isExpanded(li)) { var child = li.querySelector('[role="treeitem"]'); if (child) focusItem(s, child); } else setExpanded(s, li, true);
     }
 
-    function leave(s, li) {
+    function leaveNode(s, li) {
         var parent = li.parentElement.closest('[role="treeitem"]');
         if (isExpanded(li)) setExpanded(s, li, false); else if (parent) focusItem(s, parent);
     }
 
     // what a key does in the panel, with the nodes in view and the place of the focused one (-1 in the search box)
     var KEYS = {
-        'Escape': function (s) { close(s, true); },
+        'Escape': function (s) { closeTree(s, true); },
         'ArrowDown': function (s, list, at) { focusItem(s, list[Math.min(at + 1, list.length - 1)]); },
         'ArrowUp': function (s, list, at) { if (at <= 0) s.search.focus(); else focusItem(s, list[at - 1]); }
     };
@@ -136,31 +137,31 @@
         'Home': function (s, list) { focusItem(s, list[0]); },
         'End': function (s, list) { focusItem(s, list[list.length - 1]); },
         'ArrowRight': function (s, list, at) { enter(s, list[at]); },
-        'ArrowLeft': function (s, list, at) { leave(s, list[at]); },
-        'Enter': function (s, list, at) { pick(s, list[at]); },
-        ' ': function (s, list, at) { pick(s, list[at]); }
+        'ArrowLeft': function (s, list, at) { leaveNode(s, list[at]); },
+        'Enter': function (s, list, at) { pickNode(s, list[at]); },
+        ' ': function (s, list, at) { pickNode(s, list[at]); }
     };
 
-    function init(root) {
+    function initTreeSelect(root) {
         if (root.hasAttribute('data-pems-tree-select-ready')) return;
         root.setAttribute('data-pems-tree-select-ready', '');
-        var s = build(root), timer = null;
-        s.button.addEventListener('click', function () { if (s.panel.hidden) open(s); else close(s, true); });
-        s.button.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' && s.panel.hidden) { e.preventDefault(); open(s); } });
-        s.search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { showTree(s); }, DELAY); });
+        var s = treeParts(root), timer = null;
+        s.button.addEventListener('click', function () { if (s.panel.hidden) openTree(s); else closeTree(s, true); });
+        s.button.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown' && s.panel.hidden) { e.preventDefault(); openTree(s); } });
+        s.search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { drawTree(s); }, DELAY); });
         s.tree.addEventListener('click', function (e) {
             var li = e.target.closest('[role="treeitem"]');
             if (!li) return;
-            if (e.target.closest('.pems-tree-select__toggle')) setExpanded(s, li, !isExpanded(li)); else pick(s, li);
+            if (e.target.closest('.pems-tree-select__toggle')) setExpanded(s, li, !isExpanded(li)); else pickNode(s, li);
         });
         s.panel.addEventListener('keydown', function (e) {
-            var list = items(s), at = list.indexOf(e.target.closest('[role="treeitem"]')), run = KEYS[e.key] || (at >= 0 ? NODE_KEYS[e.key] : null);
+            var list = visibleNodes(s), at = list.indexOf(e.target.closest('[role="treeitem"]')), run = KEYS[e.key] || (at >= 0 ? NODE_KEYS[e.key] : null);
             if (!run) return;
             e.preventDefault();
             run(s, list, at);
         });
-        document.addEventListener('click', function (e) { if (!s.panel.hidden && !root.contains(e.target)) close(s, false); });
+        document.addEventListener('click', function (e) { if (!s.panel.hidden && !root.contains(e.target)) closeTree(s, false); });
     }
 
-    window.PemsTreeSelect = { init: init, scan: Dom.mount('[data-pems-tree-select]', init) };
+    window.PemsTreeSelect = { init: initTreeSelect, scan: Dom.mount('[data-pems-tree-select]', initTreeSelect) };
 })();

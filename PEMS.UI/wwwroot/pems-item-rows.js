@@ -28,23 +28,21 @@
         });
     }
 
-    function cells(tr) { return Array.prototype.slice.call(tr.querySelectorAll('[data-pems-item-col]')); }
+    function rowInputs(tr) { return Array.prototype.slice.call(tr.querySelectorAll('[data-pems-item-col]')); }
 
     // ---- one text area `r`: its columns, the table body and the options read for it
 
     /** The rows as the lines of the text area; an empty row is no line. */
     function write(r) {
-        r.area.value = Array.prototype.map.call(r.body.rows, function (tr) { return cells(tr).map(function (input) { return clean(input.value); }); })
+        r.area.value = Array.prototype.map.call(r.body.rows, function (tr) { return rowInputs(tr).map(function (input) { return clean(input.value); }); })
             .filter(function (values) { return values.some(Boolean); })
             .map(function (values) { return values.join(' | '); }).join('\n');
     }
 
     /** The first row carries the requirement of the field; the server checks the field itself. */
     function markRequired(r) {
-        Array.prototype.forEach.call(r.body.rows, function (tr, i) { var first = cells(tr)[0]; if (first) first.required = r.required && i === 0; });
+        Array.prototype.forEach.call(r.body.rows, function (tr, i) { var first = rowInputs(tr)[0]; if (first) first.required = r.required && i === 0; });
     }
-
-    function itemsOf(url) { return Dom.getJson(url).then(function (data) { return data && Array.isArray(data.items) ? data.items : []; }); }
 
     // ---- a lookup column
 
@@ -61,7 +59,7 @@
         write(r);
     }
 
-    function lookup(r, row, column, input, cell) {
+    function lookupCell(r, row, column, input, cell) {
         var known = {}, timer = null, asked = 0, list = tpl('ir-lookup'), flag = tpl('ir-flag');
         list.id = (r.area.id || r.area.name) + '-items-' + (++seq);
         input.setAttribute('list', list.id);
@@ -86,7 +84,7 @@
             if (!q || !isLocal(column.source)) return;
             timer = setTimeout(function () {
                 var mine = ++asked;
-                itemsOf(column.source.split('{q}').join(encodeURIComponent(q))).then(function (items) { if (mine === asked) offer(items); })
+                Dom.getItems(column.source.split('{q}').join(encodeURIComponent(q))).then(function (items) { if (mine === asked) offer(items); })
                     .catch(function () { /* the typed value is kept as not catalogued */ });
             }, DEBOUNCE_MS);
         });
@@ -104,7 +102,7 @@
             return field ? encodeURIComponent(field.value) : all;
         });
         if (!isLocal(source)) return Promise.resolve([]);
-        r.offered[column.key] = itemsOf(source).then(function (items) {
+        r.offered[column.key] = Dom.getItems(source).then(function (items) {
             return items.map(function (item) { return { value: text(valueOf(item, column.valueField)), label: text(valueOf(item, column.labelField)) }; });
         }).catch(function () { return []; });
         return r.offered[column.key];
@@ -137,7 +135,7 @@
         input.setAttribute('aria-label', text(column.label));
         input.value = value;
         input[isSelect ? 'disabled' : 'readOnly'] = r.readOnly;
-        if (column.kind === 'lookup') lookup(r, row, column, input, cell);
+        if (column.kind === 'lookup') lookupCell(r, row, column, input, cell);
         return cell;
     }
 
@@ -157,7 +155,7 @@
         return tr;
     }
 
-    function attach(area) {
+    function attachRows(area) {
         if (area.pemsItemRows) return;
         var config;
         try { config = JSON.parse(area.getAttribute('data-pems-item-rows') || '{}'); } catch (e) { return; }
@@ -178,9 +176,9 @@
 
         r.body.addEventListener('input', function () { write(r); });
         r.body.addEventListener('change', function () { write(r); });
-        add.addEventListener('click', function () { cells(addRow(r))[0].focus(); });
+        add.addEventListener('click', function () { rowInputs(addRow(r))[0].focus(); });
     }
 
     // a form opened later (the shared form dialog) gets its rows too
-    window.PemsItemRows = { init: Dom.mount('textarea[data-pems-item-rows]', attach) };
+    window.PemsItemRows = { init: Dom.mount('textarea[data-pems-item-rows]', attachRows) };
 })();

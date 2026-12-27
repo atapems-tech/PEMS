@@ -7,7 +7,7 @@
     var Grid = window.PemsGridParts = window.PemsGridParts || {};
 
     /** True when a condition over the row holds; one that cannot be read hides nothing. */
-    function holds(condition, item) {
+    function conditionHolds(condition, item) {
         if (!condition || !window.PemsExpr) return true;
         try { return window.PemsExpr.compile(condition, ['row']).condition({ row: item }); } catch (e) { return true; }
     }
@@ -19,12 +19,12 @@
 
     /** Text with {raw.field} replaced by plain values of the row; an object or a missing value is empty. */
     function fillRaw(text, value) { return text.replace(/\{raw\.([A-Za-z_][A-Za-z0-9_]*)\}/g, function (m, field, at) { return value(field, at); }); }
-    function plain(v) { return v !== null && typeof v === 'object' ? '' : Dom.text(v); }
+    function scalarText(v) { return v !== null && typeof v === 'object' ? '' : Dom.text(v); }
 
     /** The address of an action. {raw.field} as the whole address must be a path of this site; inside it, it is an encoded value. */
     function actionUrl(g, a, item) {
         return fillRaw(a.url.split('{id}').join(encodeURIComponent(Grid.idOf(g, item))), function (field, at) {
-            if (at) return encodeURIComponent(plain(item[field]));
+            if (at) return encodeURIComponent(scalarText(item[field]));
             return Dom.isLocal(item[field]) ? item[field] : '';
         });
     }
@@ -34,7 +34,7 @@
         var id = Grid.idOf(g, item), values = a.values || {};
         var fields = 'id' in values ? [] : ['id=' + encodeURIComponent(id)];
         return fields.concat(Object.keys(values).map(function (name) {
-            var value = fillRaw(String(values[name]).split('{id}').join(id), function (field) { return plain(item[field]); });
+            var value = fillRaw(String(values[name]).split('{id}').join(id), function (field) { return scalarText(item[field]); });
             return encodeURIComponent(name) + '=' + encodeURIComponent(value);
         })).join('&');
     }
@@ -47,19 +47,19 @@
     }
 
     function runRowAction(g, a, item) {
-        function say(text) { g.el.status.textContent = text; }
+        function sayGrid(text) { g.el.status.textContent = text; }
         asked(g, a, function () {
             Grid.post(actionUrl(g, a, item), posted(g, a, item))
                 .then(function (r) {
                     return r.json().catch(function () { return {}; }).then(function (body) {
                         body = body || {};
-                        if (!r.ok) { say(body.error || g.T.error); return; }
+                        if (!r.ok) { sayGrid(body.error || g.T.error); return; }
                         if (body.redirect) { window.location.assign(body.redirect); return; }
                         Grid.reload(g);
-                        if (body.message) say(body.message);
+                        if (body.message) sayGrid(body.message);
                     });
                 })
-                .catch(function () { say(g.T.error); });
+                .catch(function () { sayGrid(g.T.error); });
         });
     }
 
@@ -67,14 +67,14 @@
 
     /** The page a row opens: the first shown link that says it opens the row. */
     function rowTarget(g, item) {
-        var found = item && allActions(g).filter(function (a) { return a.opensRow && a.method !== 'post' && holds(a.showWhen, item); })[0];
+        var found = item && allActions(g).filter(function (a) { return a.opensRow && a.method !== 'post' && conditionHolds(a.showWhen, item); })[0];
         return found ? actionUrl(g, found, item) : null;
     }
 
     /** Opening a row runs the user's "mark as read" quietly; the row loses its emphasis. */
     function markRead(g, item) {
         var a = g.S && g.S.markReadAction && g.prefs.markRead ? rowAction(g, g.S.markReadAction) : null, emphasis = g.cfg.emphasisField;
-        if (!a || a.method !== 'post' || (emphasis && !item[emphasis]) || !holds(a.showWhen, item)) return;
+        if (!a || a.method !== 'post' || (emphasis && !item[emphasis]) || !conditionHolds(a.showWhen, item)) return;
         Grid.post(actionUrl(g, a, item), posted(g, a, item), { keepalive: true })   // the page may already be leaving
             .then(function (r) { if (r.ok && emphasis) { item[emphasis] = false; Grid.draw(g); } })
             .catch(function () { /* the row stays as it was */ });
@@ -114,7 +114,7 @@
     // an action that does not say inDialog: the preview of a file opens in one
     function isPreview(a, url) { return a.key === 'preview' && url.indexOf('/Files/Preview/') === 0; }
 
-    function wire(g, node, a, item) {
+    function wireAction(g, node, a, item) {
         if (a.method === 'post') { node.addEventListener('click', function () { runRowAction(g, a, item); }); return; }
         var url = actionUrl(g, a, item);
         node.setAttribute('href', url);
@@ -128,7 +128,7 @@
     function append(g, box, a, item, place) {
         var post = a.method === 'post', el = tpl(post ? 'dg-row-button' : 'dg-row-link'), node = slot(el, post ? 'button' : 'link');
         dress(node, a, LOOKS[place](a));
-        wire(g, node, a, item);
+        wireAction(g, node, a, item);
         box.appendChild(el);
         return el;
     }
@@ -189,13 +189,13 @@
     function actionsCell(g, c, item) {
         var cell = tpl('dg-cell-actions');
         if (!item) return cell;
-        var box = slot(cell, 'actions'), actions = c.actions.filter(function (a) { return holds(a.showWhen, item); });
+        var box = slot(cell, 'actions'), actions = c.actions.filter(function (a) { return conditionHolds(a.showWhen, item); });
         if (g.singleRow) stripActions(g, box, actions, item); else rowActions(g, box, c, actions, item);
         return cell;
     }
 
     Object.assign(Grid, {
-        holds: holds, rowAction: rowAction, actionUrl: actionUrl, asked: asked, runRowAction: runRowAction, rowTarget: rowTarget,
+        holds: conditionHolds, rowAction: rowAction, actionUrl: actionUrl, asked: asked, runRowAction: runRowAction, rowTarget: rowTarget,
         markRead: markRead, openRow: openRow, actionsCell: actionsCell, name: name
     });
 })();

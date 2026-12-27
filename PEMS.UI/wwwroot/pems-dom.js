@@ -70,6 +70,11 @@
             .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });
     }
 
+    /** The rows of a data source ({ items: [...] }); none when the answer has no list. */
+    function getItems(url) {
+        return getJson(url).then(function (data) { return data && Array.isArray(data.items) ? data.items : []; });
+    }
+
     /** POST of a JSON body; gives the response, any refusal is a rejection. */
     function postJson(url, body) {
         return fetch(url, {
@@ -78,6 +83,14 @@
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'RequestVerificationToken': token() },
             body: JSON.stringify(body)
         }).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r; });
+    }
+
+    // ---- forms
+
+    /** A named control of a form (a radio group or a list of check boxes is not a single value and is left out). */
+    function control(form, name) {
+        var c = form && form.elements && name ? form.elements.namedItem(name) : null;
+        return c && c.tagName ? c : null;
     }
 
     // ---- start-up
@@ -120,6 +133,7 @@
 
     window.PemsDom = {
         tpl: tpl, slot: slot, text: text, fmt: fmt, normalize: normalize, linkLabel: linkLabel, isFa: isFa, isRtl: isRtl,
-        valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, postJson: postJson, ready: ready, mount: mount
+        valueOf: valueOf, isLocal: isLocal, withQuery: withQuery, token: token, getJson: getJson, getItems: getItems,
+        postJson: postJson, control: control, ready: ready, mount: mount
     };
 })();

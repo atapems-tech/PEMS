@@ -33,34 +33,28 @@
 
     function isValid(slug) { return typeof slug === 'string' && slug.length > 0 && slug.length <= MAX && FORMAT.test(slug); }
 
-    // a named control of the form (a radio group or a list of check boxes is not a single value and is left out)
-    function control(form, name) {
-        var c = form && form.elements && name ? form.elements.namedItem(name) : null;
-        return c && c.tagName ? c : null;
-    }
-
-    function filter(name, value) { return 'f.' + encodeURIComponent(name) + '=eq:' + encodeURIComponent(value); }
+    function equalsFilter(name, value) { return 'f.' + encodeURIComponent(name) + '=eq:' + encodeURIComponent(value); }
 
     // the data-source filters of the check: the slug, the item's own slug and the scope fields (an empty value is "not given")
-    function address(check, form, slug, own) {
-        var parts = [filter('slug', slug)];
-        if (own) parts.push(filter('self', own));
+    function checkAddress(check, form, slug, own) {
+        var parts = [equalsFilter('slug', slug)];
+        if (own) parts.push(equalsFilter('self', own));
         Object.keys(check.scope || {}).forEach(function (argument) {
-            var c = control(form, check.scope[argument]);
+            var c = Dom.control(form, check.scope[argument]);
             var value = c ? Dom.text(c.value).trim() : '';
-            if (value) parts.push(filter(argument, value));
+            if (value) parts.push(equalsFilter(argument, value));
         });
         return check.url + (check.url.indexOf('?') < 0 ? '?' : '&') + parts.join('&');
     }
 
     function scopeFields(check) { var s = check.scope || {}; return Object.keys(s).map(function (k) { return s[k]; }); }
 
-    function attach(input) {
+    function attachSlug(input) {
         if (input.pemsSlug) return;
         var cfg;
         try { cfg = JSON.parse(input.getAttribute('data-pems-slug') || '{}'); } catch (e) { return; }
         var form = input.form;
-        var source = control(form, cfg.from);
+        var source = Dom.control(form, cfg.from);
         if (source === input) source = null;
         var check = cfg.check && Dom.isLocal(cfg.check.url) ? cfg.check : null;
         if (!source && !check) return;
@@ -73,13 +67,13 @@
             input.parentNode.insertBefore(note, input.nextSibling);
         }
 
-        function show(message) {
+        function showNote(message) {
             if (!note) return;
             window.PemsTemplate.fill(note, { text: message });
             note.hidden = !message;
         }
 
-        function set(value) {
+        function setSlug(value) {
             if (input.value === value) return false;
             input.value = value;
             input.dispatchEvent(new Event('input', { bubbles: true }));
@@ -87,47 +81,47 @@
             return true;
         }
 
-        function run() {
+        function runCheck() {
             var mine = ++seq;
             var slug = Dom.text(input.value);
-            if (!slug) { show(''); return; }
-            Dom.getJson(address(check, form, slug, own))
+            if (!slug) { showNote(''); return; }
+            Dom.getJson(checkAddress(check, form, slug, own))
                 .then(function (d) {
                     if (mine !== seq) return;   // the name changed meanwhile: this answer is old
                     var answer = d && Array.isArray(d.items) ? d.items[0] : null;
-                    if (!answer || answer.available !== false) { show(''); return; }
+                    if (!answer || answer.available !== false) { showNote(''); return; }
                     var free = isValid(answer.suggestion) && answer.suggestion !== slug ? answer.suggestion : '';
                     var reason = answer.problem && answer.problem !== 'taken' ? Dom.text(answer.message) : '';
-                    show(reason || (free ? Dom.fmt(check.taken, slug, free) : Dom.text(answer.message)));
-                    if (free) set(free);
+                    showNote(reason || (free ? Dom.fmt(check.taken, slug, free) : Dom.text(answer.message)));
+                    if (free) setSlug(free);
                 })
-                .catch(function () { if (mine === seq) show(''); });   // no answer: the server checks again on save
+                .catch(function () { if (mine === seq) showNote(''); });   // no answer: the server checks again on save
         }
 
-        function schedule() { if (!check) return; clearTimeout(timer); timer = setTimeout(run, DELAY_MS); }
+        function scheduleCheck() { if (!check) return; clearTimeout(timer); timer = setTimeout(runCheck, DELAY_MS); }
 
-        function follow() {
-            if (!set(make(source.value))) return;
+        function followSource() {
+            if (!setSlug(make(source.value))) return;
             ++seq;          // an answer for the slug before this one is old now
-            show('');
-            schedule();
+            showNote('');
+            scheduleCheck();
         }
 
         if (source) {
-            source.addEventListener('input', follow);
-            source.addEventListener('change', follow);
-            if (!Dom.text(input.value) && Dom.text(source.value)) follow();   // a new form opened with a name already in it
+            source.addEventListener('input', followSource);
+            source.addEventListener('change', followSource);
+            if (!Dom.text(input.value) && Dom.text(source.value)) followSource();   // a new form opened with a name already in it
         }
         if (check) {
             scopeFields(check).forEach(function (name) {
-                var c = control(form, name);
-                if (c && c !== input) c.addEventListener('change', schedule);   // another parent: the same slug may be free or taken there
+                var c = Dom.control(form, name);
+                if (c && c !== input) c.addEventListener('change', scheduleCheck);   // another parent: the same slug may be free or taken there
             });
         }
     }
 
     return {
         make: make, isValid: isValid, max: MAX, lead: LEAD,
-        init: Dom && Dom.mount('[data-pems-slug]', attach)   // a form opened later (the shared form dialog) gets its slug fields too
+        init: Dom && Dom.mount('[data-pems-slug]', attachSlug)   // a form opened later (the shared form dialog) gets its slug fields too
     };
 });
