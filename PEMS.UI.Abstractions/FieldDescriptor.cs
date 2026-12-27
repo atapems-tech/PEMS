@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PEMS.UI.Abstractions;
 
 /// <summary>The input kinds a form field can take. A kind maps to exactly one component.</summary>
@@ -101,6 +103,7 @@ public sealed record FieldDescriptor
 
     /// <summary>SCRUM-835: the value a new form starts with when nothing else fills the field (a link value or a loaded record wins): the text of the value
     /// (<c>Normal</c>, <c>true</c> for a checkbox, <c>5</c>).</summary>
+    [JsonConverter(typeof(ValueAsText))]
     public string? Default { get; init; }
     /// <summary>SCRUM-835: the step of a number field (<c>0.5</c>, <c>0.01</c>, <c>any</c>); without it the browser accepts whole numbers only.</summary>
     public string? Step { get; init; }

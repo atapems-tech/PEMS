@@ -73,7 +73,9 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         var ordered = order.Where(o => !distinct || columns.Contains(o.Column, StringComparer.Ordinal))
             .Concat(labelColumns.Concat(distinct ? columns : [RecordSql.Sys(type, "id")]).Select(c => (Column: c, Descending: false)))
             .Where(o => o.Column != "NULL").DistinctBy(o => o.Column, StringComparer.Ordinal).Select(o => o.Column + (o.Descending ? " DESC" : ""));
-        return $"SELECT {(distinct ? "DISTINCT " : "")}TOP ({limit}) {string.Join(", ", columns)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
+        // a column read twice (the value is also the label) gets another name: an order by a name that stands twice is refused
+        var read = columns.Select((c, i) => columns.Take(i).Contains(c, StringComparer.Ordinal) ? $"{c} AS [{i}]" : c);
+        return $"SELECT {(distinct ? "DISTINCT " : "")}TOP ({limit}) {string.Join(", ", read)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
             + $"{string.Join(", ", ordered)};";
     }
 

@@ -100,6 +100,9 @@ public sealed class OptionInputsTests
         // a label field hidden from the reader is read empty and is no order
         Assert.Equal("SELECT DISTINCT TOP (2000) [name], NULL FROM [wq].[sprint] ORDER BY [name];",
             RecordOptionsProvider.OptionsSql(type, ["[name]", "NULL"], "", [], [], distinct: true));
+        // the value is also the label: the second one gets another name, so the order names one column
+        Assert.Equal("SELECT TOP (2000) [name], [name] AS [1] FROM [wq].[sprint] ORDER BY [name], [id];",
+            RecordOptionsProvider.OptionsSql(type, ["[name]", "[name]"], "", [], ["[name]"], distinct: false));
         // SCRUM-1385: a list of order fields, the next one deciding between equal values; a column stands once in the order, as the database asks
         Assert.Equal("SELECT TOP (2000) [code], [name] FROM [wq].[sprint] ORDER BY [start-date] DESC, [name], [code], [id];",
             RecordOptionsProvider.OptionsSql(type, ["[code]", "[name]"], "", [("[start-date]", true), ("[name]", false)], ["[code]", "[name]"], distinct: false));
