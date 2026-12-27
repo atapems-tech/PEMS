@@ -1,7 +1,7 @@
 # 14. Four kinds, sectioned (module, model, flow, screen)
 
 Owner decision 2026-12-14 (SCRUM-1313). Every definition is one of four kinds: **module**, **model**, **flow**, **screen**. The step that made
-them was a mechanical move only: no payload, address, permission name or text changed. The converter is `tools/unify/convert.py`; this
+them was a mechanical move only: no payload, address, permission name or text changed. This
 chapter is its spec, and every later agent reads and writes definitions by it.
 
 ## 0. Only four kinds (owner 2026-12-18)
@@ -259,7 +259,7 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 A record workflow keeps its old shape inside the sections (stages with `key`, `name`, `nameFa`, `stageType`; transitions with `from`, `to`,
 `action`), so the record workflow engine reads it as before; its `legacy` block maps each stage key to the same slug. A model flow keeps
 R1's slug shape (`SlugWorkflowShape`). An old workflow that a model flow replaced (R1 kept it for the C2 cut-over until R17) has its own
-container; its default key is taken by the model flow, so its key is `<module>.<old key>` (listed in `tools/unify/exceptions.md`).
+container; its default key is taken by the model flow, so its key is `<module>.<old key>`.
 
 ## 4. Screen, `screen/<appKey>/<module>.<slug>.json` (old screen, and custom pages owned by no model)
 
@@ -380,34 +380,13 @@ the platform permission sets.
    posts to an action that redirects back to the form) the referrers already placed decide.
 4. Otherwise it belongs to the module that its key prefix, permission names (a permission set: its `module`) or `appKey` (`core`) name, in
    the module's shared sections. Reference data goes to the seed of its one target model, else of that module.
-5. Otherwise it goes on the exceptions list (`tools/unify/exceptions.md`), and an agent places it by hand in `tools/unify/placements.json`
-   (`"<old kind>/<old key>": { "container": "<kind>/<key>", "reason": "..." }`); the next run honours it.
+5. Otherwise it stands in the shared sections of the module its users belong to; a screen without a page (`core.shared-<area>`) or a module
+   without a head (`{ "module": { "slug": "<key>" } }`) may hold members no other container owns.
 
-**Areas of the module `core` (SCRUM-1316).** After rule 4, a form, data source or action that rule 4 put in the module `core` goes to the
-screen of its area instead, by its key prefix (the key itself, or the prefix followed by `-` or `.`), as `tools/unify/areas.json` lists them
-(`"screen/core.shared-<area>": { "title": { "en", "fa" }, "prefixes": [...] }`). An area screen has no head: its `screen` section is
-`{ "module": "core", "slug": "shared-<area>" }`, and it holds the members unchanged under their old keys. A key no area names stays in the
-module `core`, which keeps its `permissions`, `routes` and `seed`. Ten areas on 2026-12-14: letters, maintenance, part-catalogue, supply,
-engineering, quality, production, people, tasks, platform (the module `core` went from 769171 to 155986 bytes).
-
-**Area modules (SCRUM-1318, W0-2 of the fast waves).** An area may also be a module, `"module/<key>": { "title", "prefixes" }`, and the longest
-matching prefix wins (`vdr-import` before `vdr`; one prefix in two areas is refused). A module with a module file (`supply`) takes the members in
-its shared sections (`forms`, `sources`, `actions`) and keeps its head; any other is made without a head, `{ "module": { "slug": "<key>" } }`
-with the area's title (no module switch is added, so it is on and nothing new is served). A module area with no prefix is made empty, as the
-home of a later wave. On 2026-12-14 the members of eight area screens moved, unchanged and under their old keys, into the module containers of
-the fast waves: assets, maintenance, reliability, work, permits, moc, organization, production, correspondence, documents, vdr, imports, tasks,
-help, ai, workspace, part-catalogue, warehouse, barcode, quality, and supply. What no module takes stays in `core.shared-platform` and
-`core.shared-people`; the emptied area screens were deleted (a stored row of one that is left in a database gives its members after the
-modules, which the section index orders first).
-
-Placed by hand on 2026-12-14: the ten platform help articles (`help-*`, `procurement-help`) went to the screen `core.help` (the help
-centre, `/p/help`), because the module `core` would have been over the 1 MiB store limit.
-
-## 8. The converter
+## 8. The tools
 
 ```
 python tools/unify/convert.py --check                                    # the checks that hold forever, on the containers on disk
-python tools/unify/convert.py --source-ref $(cat tools/unify/source-ref.txt)   # the one-shot conversion (history), writes the containers
 python tools/unify/test_convert.py                                       # the self-test
 python tools/unify/slugs.py --left                                       # SCRUM-1420: the models whose fields are still written by `name`, per module
 python tools/unify/slugs.py --convert <model key> ...                    # gives them slugs, with the seeds of their rows
