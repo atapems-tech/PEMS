@@ -163,7 +163,8 @@
     transform: translateX(50%);
 }
 .pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__toolbar,
-.pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__footer { display: none; }
+.pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__footer,
+.pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__cell:not(:has(.pems-grid__actions)) { display: none; }
 .pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__scroller { block-size: auto !important; max-block-size: none !important;
     min-block-size: 0; }
 .pems-grid--action-bar[data-pems-variant="floating-dock"] .pems-grid__rows { position: static; inline-size: auto !important; max-inline-size: 100%; }

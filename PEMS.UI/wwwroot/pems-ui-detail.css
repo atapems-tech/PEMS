@@ -308,7 +308,8 @@
 .pems-upload__preview-fallback .bi { font-size: 2.5rem; color: var(--pems-primary); }
 
 /* SCRUM-1249: floating pill back/nav button (anchored to outer bottom corner, never behind sidebar) */
-.pems-btn--floating {
+.pems-btn--floating,
+.btn[data-pems-variant="floating"] {
     position: fixed;
     inset-block-end: 1.1rem;
     inset-inline-end: 1.25rem;
@@ -324,7 +325,8 @@
     text-decoration: none;
     transition: border-color 140ms ease, color 140ms ease, transform 140ms ease;
 }
-.pems-btn--floating:hover {
+.pems-btn--floating:hover,
+.btn[data-pems-variant="floating"]:hover {
     border-color: var(--pems-primary);
     color: var(--pems-primary);
     transform: translateY(-1px);
