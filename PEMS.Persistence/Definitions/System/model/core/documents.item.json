@@ -966,7 +966,7 @@
               "blocks": [
                 { "href": "/p/report-correspondence", "text": { "en": "Correspondence", "fa": "مکاتبات" } },
                 { "href": "/p/report-engineering", "text": { "en": "Engineering Documents", "fa": "مدارک مهندسی" } },
-                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "VDR" } },
+                { "href": "/p/report-vdr", "text": { "en": "VDR", "fa": "رجیستر مدارک فروشنده (VDR)" } },
                 { "href": "/p/report-procurement", "text": { "en": "Procurement", "fa": "تدارکات" } },
                 { "href": "/p/report-cmms", "text": { "en": "CMMS", "fa": "CMMS" } },
                 { "href": "/p/report-operations", "text": { "en": "Operations", "fa": "عملیات" } },
@@ -4371,6 +4371,7 @@
     "views": {
       "engineering-dashboard": {
         "title": { "en": "Engineering Dashboard", "fa": "داشبورد مهندسی" },
+        "layout": "detail-page",
         "description": {
           "en": "Engineering documents: summary, quality, revision pressure and risk (page definition)",
           "fa": "مدارک مهندسی: خلاصه، کیفیت، فشار بازنگری و ریسک (تعریف صفحه)"

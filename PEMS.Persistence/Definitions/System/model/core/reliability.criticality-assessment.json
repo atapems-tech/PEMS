@@ -58,11 +58,11 @@
         "type": "number",
         "title": { "en": "Safety score", "fa": "امتیاز ایمنی" },
         "choices": [
-          { "slug": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
-          { "slug": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
-          { "slug": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
-          { "slug": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
-          { "slug": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
+          { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
+          { "slug": "minor", "value": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
+          { "slug": "moderate", "value": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
+          { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
+          { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
         ]
       },
       {
@@ -70,11 +70,11 @@
         "type": "number",
         "title": { "en": "Production score", "fa": "امتیاز تولید" },
         "choices": [
-          { "slug": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
-          { "slug": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
-          { "slug": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
-          { "slug": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
-          { "slug": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
+          { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
+          { "slug": "minor", "value": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
+          { "slug": "moderate", "value": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
+          { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
+          { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
         ]
       },
       {
@@ -82,11 +82,11 @@
         "type": "number",
         "title": { "en": "Environment score", "fa": "امتیاز محیط‌زیست" },
         "choices": [
-          { "slug": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
-          { "slug": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
-          { "slug": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
-          { "slug": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
-          { "slug": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
+          { "slug": "negligible", "value": "1", "title": { "fa": "۱ - ناچیز", "en": "1 - Negligible" } },
+          { "slug": "minor", "value": "2", "title": { "fa": "۲ - جزئی", "en": "2 - Minor" } },
+          { "slug": "moderate", "value": "3", "title": { "fa": "۳ - متوسط", "en": "3 - Moderate" } },
+          { "slug": "major", "value": "4", "title": { "fa": "۴ - عمده", "en": "4 - Major" } },
+          { "slug": "severe", "value": "5", "title": { "fa": "۵ - شدید", "en": "5 - Severe" } }
         ]
       },
       { "slug": "rationale", "title": { "en": "Rationale", "fa": "توجیه" }, "multiline": true, "maxLength": 4000 },

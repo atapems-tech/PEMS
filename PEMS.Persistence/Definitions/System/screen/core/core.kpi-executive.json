@@ -59,7 +59,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Cost", "fa": "Cost" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Cost", "fa": "هزینه" } }]
             },
             {
               "id": "tiles-cost",
@@ -107,7 +107,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Reliability", "fa": "Reliability" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Reliability", "fa": "قابلیت اطمینان" } }]
             },
             {
               "id": "tiles-reliability",
@@ -131,7 +131,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "Equipment" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Equipment", "fa": "تجهیزات" } }]
             },
             {
               "id": "tiles-equipment",
@@ -155,7 +155,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Inventory", "fa": "Inventory" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Inventory", "fa": "موجودی انبار" } }]
             },
             {
               "id": "tiles-inventory",
@@ -203,7 +203,7 @@
                   "map": { "blocks.0.text": "section" }
                 }
               },
-              "blocks": [{ "level": 6, "text": { "en": "Documents", "fa": "Documents" } }]
+              "blocks": [{ "level": 6, "text": { "en": "Documents", "fa": "مدارک" } }]
             },
             {
               "id": "tiles-documents",
