@@ -13,6 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "MaterialStock",
+        "table": { "name": "MaterialStocks", "key": "MaterialStockId" },
         "same": [
           "material-item",
           "warehouse",

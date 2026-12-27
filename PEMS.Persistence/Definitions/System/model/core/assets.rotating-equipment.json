@@ -13,6 +13,7 @@
     "storage": {
       "adopt": {
         "entity": "RotatingEquipment",
+        "table": { "name": "RotatingEquipments", "key": "RotatingEquipmentId" },
         "same": ["mechanical-equipment", "equipment-type", "flow-rate", "head", "driver-type", "bearing-type", "lubrication-type", "description"],
         "columns": { "speed-rpm": "SpeedRPM", "power-kw": "PowerKW" },
         "write": true,

@@ -32,6 +32,7 @@
     "storage": {
       "adopt": {
         "entity": "Instrument",
+        "table": { "name": "Instruments", "key": "InstrumentId" },
         "same": [
           "equipment",
           "instrument-type",

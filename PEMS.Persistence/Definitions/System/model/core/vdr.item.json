@@ -120,7 +120,7 @@
           "on-hold": "IsOnHold",
           "frozen": "IsFrozen",
           "ai-stage": "AIWorkflowStage",
-          "review-disciplines": { "links": "DocumentIdcReferral", "key": "DocumentId", "value": "DisciplineId" },
+          "review-disciplines": { "links": "DocumentIdcReferral", "table": "DocumentIdcReferrals", "key": "DocumentId", "value": "DisciplineId" },
           "ftp-folder": "FolderNoOnFtp"
         },
         "write": true,

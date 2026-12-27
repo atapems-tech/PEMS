@@ -22,6 +22,7 @@
     "storage": {
       "adopt": {
         "entity": "MOC",
+        "table": { "name": "MOCs", "key": "MOCId" },
         "same": [
           "title",
           "description",
