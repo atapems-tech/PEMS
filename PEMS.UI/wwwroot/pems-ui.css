@@ -325,20 +325,20 @@
 
 /* SCRUM-862: prevent standalone .kpi-card in non-grid regions from stretching to 100% container height. */
 .vs-page main > .kpi-card { height: auto !important; block-size: auto !important; margin-block-end: .75rem; }
-/* SCRUM-1249: arrange multiple KPI tiles in any section or main region as a responsive modern minimal horizontal grid, while keeping non-KPI siblings (grids, headings, alerts) full-width. */
-:is(section, main):has(> .kpi-card + .kpi-card) {
+/* SCRUM-1249: arrange multiple KPI tiles in any section, main, or div region as a responsive modern minimal horizontal grid, while keeping non-KPI siblings (grids, headings, alerts) full-width. */
+:is(section, main, div):has(> .kpi-card + .kpi-card) {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
     gap: .75rem;
     align-items: start;
 }
-:is(section, main):has(> .kpi-card + .kpi-card) > .kpi-card {
+:is(section, main, div):has(> .kpi-card + .kpi-card) > .kpi-card {
     margin: 0;
     min-inline-size: 0;
     height: auto !important;
     block-size: auto !important;
 }
-:is(section, main):has(> .kpi-card + .kpi-card) > :not(.kpi-card) {
+:is(section, main, div):has(> .kpi-card + .kpi-card) > :not(.kpi-card) {
     grid-column: 1 / -1;
     min-inline-size: 0;
 }
