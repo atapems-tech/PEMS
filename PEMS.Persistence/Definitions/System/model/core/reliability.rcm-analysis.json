@@ -38,7 +38,17 @@
       { "slug": "approved-by", "title": { "en": "Approved by", "fa": "تاییدکننده" }, "maxLength": 200 },
       { "slug": "approved-at", "type": "datetime", "title": { "en": "Approved on", "fa": "زمان تایید" } }
     ],
-    "access": { "of": "reliability.fmea-analysis" },
+    "access": {
+      "everyone": ["read", "create", "edit"],
+      "derived": "read",
+      "rowAccess": { "default": "none", "rules": [{ "permission": "RCMFMEA.View" }] },
+      "gates": {
+        "create": { "permission": "RCMFMEA.Edit" },
+        "submit": { "permission": "RCMFMEA.Edit" },
+        "approve": { "permission": "RCMFMEA.Approve" },
+        "reject": { "permission": "RCMFMEA.Approve" }
+      }
+    },
     "form": {
       "rcm-create-draft": {
         "title": { "en": "New RCM draft", "fa": "پیش‌نویس RCM جدید" },
