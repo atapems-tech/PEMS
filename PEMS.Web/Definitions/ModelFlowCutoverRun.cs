@@ -221,7 +221,8 @@ public sealed class SqlCutoverTarget(IServiceProvider services, PEMSDbContext db
     {
         var names = RecordFields.All(type);
         return await RecordDb.RowsAsync(db,
-            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Column(type, "id")};",
+            $"SELECT {string.Join(", ", names.Select(n => RecordSql.Column(type, n)))} "
+            + $"FROM {RecordSql.Quoted(type.Key)} ORDER BY {RecordSql.Column(type, "id")};",
             [], names, ct);
     }
 

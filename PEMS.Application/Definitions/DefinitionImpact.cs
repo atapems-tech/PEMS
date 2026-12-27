@@ -109,6 +109,8 @@ public static class DefinitionCompatibility
         return items;
     }
 
+    private static ImpactItem Warning(string path, (string En, string Fa) text) => new("warning", path, text.En, text.Fa);
+
     /// <summary>The fields of a model whose type changed (<c>changed</c>, or without it: the column stays as it was), and new fields of a table the model only
     /// reads.</summary>
     private static IEnumerable<ImpactItem> OfFields(JsonObject from, JsonObject to)
@@ -121,27 +123,21 @@ public static class DefinitionCompatibility
             if (!before.TryGetValue(slug, out var old))
             {
                 if (adopt is not null && !mapped && !On(adopt["write"]))
-                    yield return new("warning", $"/fields/{slug}", $"'{slug}' gets a column of its own in a table this model only reads, "
-                        + "so nothing fills it.", $"«{slug}» ستونی از خودش در جدولی می‌گیرد که این مدل فقط آن را می‌خواند، پس چیزی آن را پر نمی‌کند.");
+                    yield return Warning($"/fields/{slug}", InBoth("impact.columnNothingFills", slug));
                 continue;
             }
             var (was, type) = (old["type"]?.ToString() ?? "", now["type"]?.ToString() ?? "");
             var change = (to["changed"] as JsonObject)?[slug] as JsonObject;
             var isNew = change is not null && !JsonNode.DeepEquals(change, (from["changed"] as JsonObject)?[slug]);
             if (mapped || (was == type && !isNew)) continue;
-            var (en, fa) = was == type ? ($"The size of '{slug}' changes.", $"اندازه «{slug}» تغییر می‌کند.")
-                : ($"The type of '{slug}' changes from {was} to {type}.", $"نوع «{slug}» از {was} به {type} تغییر می‌کند.");
-            var (then, thenFa) = change?["values"]?.ToString() switch
+            var (en, fa) = was == type ? InBoth("impact.sizeChanges", slug) : InBoth("impact.typeChanges", slug, was, type);
+            var (then, thenFa) = InBoth(change?["values"]?.ToString() switch
             {
-                "convert" => ("Every value that fits is taken over. A value that does not fit leaves the field empty; it stays in the old column "
-                    + "and comes back when "
-                    + "the change is undone.", "مقداری که جا شود منتقل می‌شود. وگرنه فیلد خالی می‌شود؛ مقدار در ستون پیشین می‌ماند و با برگرداندن بازمی‌گردد."),
-                "empty" => ("The field starts empty in every record; "
-                    + "the old values stay in the old column.", "فیلد در همه رکوردها خالی شروع می‌کند؛ مقدارهای پیشین در ستون پیشین می‌مانند."),
-                _ => ("The database keeps the old column until the model says what "
-                    + "becomes of the values (convert or empty).", "پایگاه داده ستون پیشین را نگه می‌دارد تا مدل بگوید با مقدارها چه شود (convert یا empty)."),
-            };
-            yield return new("warning", $"/fields/{slug}/type", $"{en} {then}", $"{fa} {thenFa}");
+                "convert" => "impact.valuesConverted",
+                "empty" => "impact.valuesEmpty",
+                _ => "impact.valuesUndecided",
+            });
+            yield return Warning($"/fields/{slug}/type", ($"{en} {then}", $"{fa} {thenFa}"));
         }
     }
 

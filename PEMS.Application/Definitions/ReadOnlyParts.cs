@@ -11,7 +11,10 @@ public sealed record ReadOnlyPart(string Kind, string At, bool Platform, string 
 {
     /// <summary>What a change of the part is refused with, and what the editor shows beside it.</summary>
     public string Reason(bool? persian = null)
-        => persian ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? $"این بخش تغییر نمی‌کند: {Fa}" : $"This part cannot be changed: {En}";
+    {
+        var fa = persian ?? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
+        return Say(fa, "definition.readOnly", fa ? Fa : En);
+    }
 }
 
 /// <summary>

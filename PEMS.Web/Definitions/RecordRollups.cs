@@ -183,7 +183,8 @@ public static class RecordRollups
         var problems = new List<string>();
         var db = services.GetRequiredService<PEMSDbContext>();
         if (!db.Database.IsSqlServer()) return problems;
-        var types = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct)).ToDictionary(t => t.Key, StringComparer.Ordinal);
+        var types = (await new RecordTypeRegistry(services.GetRequiredService<IDefinitionStore>()).ModelsAsync(ct))
+            .ToDictionary(t => t.Key, StringComparer.Ordinal);
         foreach (var type in types.Values)
             foreach (var field in type.Fields.Where(f => f.Rollup is not null && !ModelAdoptions.Waits(type, f.Name)))
             {

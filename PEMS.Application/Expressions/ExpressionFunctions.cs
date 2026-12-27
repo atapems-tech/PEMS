@@ -317,13 +317,11 @@ public static partial class ExpressionCompiler
         private static string Normalize(string s)
         {
             var sb = new StringBuilder(s.Length);
-            foreach (var ch in s)
+            foreach (var ch in s.Select(Validation.FieldValidator.Digit))
             {
                 if (ch == 'ي' || ch == 'ى') sb.Append('ی');
                 else if (ch == 'ك') sb.Append('ک');
                 else if (ch is 'ـ' or '‌' or '​' or '‍') continue;
-                else if (ch is >= '۰' and <= '۹') sb.Append((char)('0' + (ch - '۰')));
-                else if (ch is >= '٠' and <= '٩') sb.Append((char)('0' + (ch - '٠')));
                 else sb.Append(ch);
             }
             var t = Regex.Replace(sb.ToString(), @"\s+", " ").Trim();

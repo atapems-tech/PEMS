@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PEMS.Domain\PEMS.Domain.csproj" />
+    <ProjectReference Include="..\PEMS.UI.Abstractions\PEMS.UI.Abstractions.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -15,7 +16,6 @@
     <EmbeddedResource Include="Definitions\definition-catalog.json" LogicalName="PEMS.Definitions.definition-catalog.json" />
     <EmbeddedResource Include="Definitions\old-targets.json" LogicalName="PEMS.Definitions.old-targets.json" />
     <EmbeddedResource Include="Definitions\Registered\**\*.json" LogicalName="PEMS.Registered.%(RecursiveDir)%(Filename).json" />
-    <EmbeddedResource Include="..\PEMS.UI.Abstractions\default-texts.json" LogicalName="PEMS.Definitions.default-texts.json" />
   </ItemGroup>
 
   <ItemGroup>

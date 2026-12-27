@@ -33,20 +33,17 @@ public sealed class ModelFieldLines
     /// <summary>The input a form gives a field of this type.</summary>
     public static string InputType(string? type) => InputOf.GetValueOrDefault(type ?? "", "text");
 
-    /// <summary>What a list asks before it switches a row on or off.</summary>
-    public static JsonObject ToggleQuestion() => Text("وضعیت تغییر کند؟", "Change the status?");
-
-    /// <summary>The words of the way back from a record.</summary>
-    public static JsonObject BackToList() => Text("بازگشت به فهرست", "Back to the list");
-
     /// <summary>The columns every table has that a page may show, by the name of a record type and of a model.</summary>
     public static readonly IReadOnlyDictionary<string, (string Fa, string En, string Type)> SystemColumns =
         new Dictionary<string, (string, string, string)>(StringComparer.Ordinal)
     {
-        ["isActive"] = ("فعال", "Active", "bool"), ["is-active"] = ("فعال", "Active", "bool"),
-        ["createdAt"] = ("تاریخ ثبت", "Created on", "datetime"), ["created-at"] = ("تاریخ ثبت", "Created on", "datetime"),
-        ["updatedAt"] = ("تاریخ ویرایش", "Updated on", "datetime"), ["updated-at"] = ("تاریخ ویرایش", "Updated on", "datetime"),
+        ["isActive"] = OfTable("isActive", "bool"), ["is-active"] = OfTable("isActive", "bool"),
+        ["createdAt"] = OfTable("createdAt", "datetime"), ["created-at"] = OfTable("createdAt", "datetime"),
+        ["updatedAt"] = OfTable("updatedAt", "datetime"), ["updated-at"] = OfTable("updatedAt", "datetime"),
     };
+
+    private static (string Fa, string En, string Type) OfTable(string name, string type)
+        => Shipped("page." + name) is var text ? (Str(text["fa"])!, Str(text["en"])!, type) : default;
 
     private readonly Dictionary<string, JsonObject> _fields = new(StringComparer.Ordinal);
     private readonly string _record;
@@ -119,7 +116,7 @@ public sealed class ModelFieldLines
 
     /// <summary>The line <c>id</c> alone: the record the form works on. It comes with the address of the form, so nobody sees it or fills it in.</summary>
     public static JsonObject RecordLine(string name)
-        => new() { ["name"] = name, ["label"] = new JsonObject { ["en"] = "Record", ["fa"] = "رکورد" }, ["kind"] = "number", ["required"] = true,
+        => new() { ["name"] = name, ["label"] = Shipped("page.record"), ["kind"] = "number", ["required"] = true,
         ["hidden"] = true };
 
     /// <summary>The name of the form field that fills a field of the model: <c>issueDate</c> of <c>issue-date</c>; a lookup is filled by an id
@@ -305,7 +302,7 @@ public sealed class ModelFieldLines
     {
         "open" => new() { ["key"] = name, ["url"] = $"/p/{list}{DetailsSuffix}?id={{id}}", ["method"] = "get" },
         "edit" => new() { ["key"] = name, ["url"] = $"/f/{list}/{{id}}", ["method"] = "get" },
-        "toggle" => new() { ["key"] = name, ["url"] = $"/a/{list}-toggle", ["method"] = "post", ["confirm"] = ToggleQuestion() },
+        "toggle" => new() { ["key"] = name, ["url"] = $"/a/{list}-toggle", ["method"] = "post", ["confirm"] = Shipped("page.toggleQuestion") },
         "delete" => new() { ["key"] = name, ["url"] = $"/a/{list}-delete", ["method"] = "post", ["tone"] = "danger" },
         _ => new() { ["key"] = name, ["method"] = "get" },
     };

@@ -127,11 +127,8 @@ public sealed class AiAskAction(IServiceScopeFactory scopes) : DefinitionHandler
         var fa = culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         if (result.Answer is { } answer) return answer;
         return result.Unreachable
-            ? (Text(p["failure"], culture)
-                ?? (fa ? "در حال حاضر امکان ارتباط با موتور هوش مصنوعی وجود ندارد. جزئیات فنی: {detail}" : "The AI engine is "
-                    + "currently unreachable. Technical detail: {detail}")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
-            : Text(p["noAnswer"], culture)
-                ?? (fa ? "پاسخی از موتور هوش مصنوعی دریافت نشد. لطفاً دوباره تلاش کنید." : "No response was received from the AI engine. Please try again.");
+            ? (Text(p["failure"], culture) ?? Say(fa, "ai.unreachable")).Replace("{detail}", result.FailureDetail, StringComparison.Ordinal)
+            : Text(p["noAnswer"], culture) ?? Say(fa, "ai.noAnswer");
     }
 
     public async Task<ActionOutcome> ExecuteAsync(ActionInvocation invocation, CancellationToken ct)

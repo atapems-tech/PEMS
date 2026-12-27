@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Application.Definitions;
 
@@ -10,21 +11,19 @@ namespace PEMS.Application.Definitions;
 /// </summary>
 public static class StandardTexts
 {
-    private const string Resource = "PEMS.Definitions.default-texts.json", Title = "title";
+    private const string Title = "title";
 
     /// <summary>What a name says beside the field it shows: the text of a status is <c>statusText</c>, the project a row points to <c>projectId</c>.</summary>
     private static readonly string[] Endings = ["Text", "Name", "Id", "Label"];
-
-    private static readonly Dictionary<string, (string Fa, string En)> Columns = Load();
 
     /// <summary>The standard text of a name, however it is spelled (<c>order-no</c>, <c>orderNo</c>, <c>orderNoText</c>); null when there is none.</summary>
     public static JsonObject? Of(string? name)
     {
         if (string.IsNullOrEmpty(name)) return null;
         var key = string.Concat(name.Split('-', '_').Select((word, at) => at == 0 ? word : ModelFieldLines.Capital(word)));
-        if (Columns.TryGetValue(key, out var text)) return ModelFieldLines.Text(text.Fa, text.En);
         var ending = Endings.FirstOrDefault(e => key.Length > e.Length && key.EndsWith(e, StringComparison.Ordinal));
-        return ending is not null && Columns.TryGetValue(key[..^ending.Length], out text) ? ModelFieldLines.Text(text.Fa, text.En) : null;
+        return (DefaultTexts.ColumnHeader(key, null) ?? (ending is null ? null : DefaultTexts.ColumnHeader(key[..^ending.Length], null))) is { } text
+            ? ModelFieldLines.Text(DefaultTexts.In(text, "fa"), DefaultTexts.In(text, "en")) : null;
     }
 
     /// <summary>Gives the fields of a model the titles they leave to their names, the type and size they leave out, and their choices the titles they leave to
@@ -89,12 +88,4 @@ public static class StandardTexts
     private static string? ValueOf(JsonObject choice) => Word(choice["value"]);
 
     private static JsonObject OfValue(string value) => ModelFieldLines.Text(value, value);
-
-    private static Dictionary<string, (string Fa, string En)> Load()
-    {
-        using var stream = typeof(StandardTexts).Assembly.GetManifestResourceStream(Resource)
-            ?? throw new InvalidOperationException($"{Resource} is not embedded (PEMS.Application.csproj).");
-        var texts = JsonNode.Parse(stream)?["columns"] as JsonObject ?? throw new InvalidOperationException($"{Resource} has no columns.");
-        return texts.ToDictionary(t => t.Key, t => (Word(t.Value?["fa"]) ?? t.Key, Word(t.Value?["en"]) ?? t.Key), StringComparer.Ordinal);
-    }
 }

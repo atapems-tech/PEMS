@@ -146,7 +146,8 @@ public static partial class SlugWorkflowShape
     /// <summary>True when the rows of <paramref name="type"/> are rows of <paramref name="other"/> too: its table stands on the table of the other under the
     /// same id, so a lookup to the other may keep it.</summary>
     private static bool StandsOn(RecordType type, RecordType? other)
-        => type.Adopt?.Store?.Base is { } under && other?.Adopt?.Store is { } table && (under.Schema, under.Name, under.Key) == (table.Schema, table.Name, table.Key);
+        => type.Adopt?.Store?.Base is { } under && other?.Adopt?.Store is { } table
+            && (under.Schema, under.Name, under.Key) == (table.Schema, table.Name, table.Key);
 
     /// <summary>
     /// the <c>values</c> of each create-record effect name fields of its target model (<paramref name="targets"/>: the models by key, as they will be

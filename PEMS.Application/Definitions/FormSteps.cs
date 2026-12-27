@@ -31,7 +31,8 @@ public static class FormSteps
     public static JsonObject Whole(JsonObject form, string? model)
     {
         if (form[Step] is not { } written)
-            return form.FirstOrDefault(p => After.Contains(p.Key)).Key is not { } alone ? form : throw new FormatException($"{alone} stands beside step, or in save.");
+            return form.FirstOrDefault(p => After.Contains(p.Key)).Key is not { } alone ? form
+                : throw new FormatException($"{alone} stands beside step, or in save.");
         var whole = Lines.Over([], form.Where(p => p.Key != Step && !After.Contains(p.Key)));
         var save = Lines.Over(Lines.Over([], form.Where(p => After.Contains(p.Key))), whole[Save] as JsonObject ?? []);
         if (!save.ContainsKey(Steps) && !whole.ContainsKey(Button) && whole["title"] is { } title) whole[Button] = title.DeepClone();

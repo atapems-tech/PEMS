@@ -66,7 +66,7 @@ public static partial class ModelAdoptions
             {
                 if (_entity is null)
                     errors.Add(new($"{At}/entity", "unknown-entity", "Def_Err_UnknownEntity",
-                        Both($"entity is one of the catalog: {string.Join(", ", catalog.Names)}.", "entity یکی از موجودیت‌های کاتالوگ است.")));
+                        EngineBoth("model.entityOfCatalog", string.Join(", ", catalog.Names))));
                 return _entity is not null;
             }
             if (!AreIdentifiers(_store?.Name, _store?.Key, _store?.Schema) || _store!.Base is { } parent
@@ -105,7 +105,7 @@ public static partial class ModelAdoptions
             else if (!Named(name, _ => true))
                 errors.Unknown(at, EngineBoth("model.notMappedProperty", name, Label));
             else if (!_tableOnly && Property(name)!.PropertyType is var clr && !Fits(type, clr))
-                errors.WrongType(at, Both($"The field '{slug}' ({type}) does not fit {name} ({clr.Name}).", $"فیلد «{slug}» با نوعِ {name} جور نیست."));
+                errors.WrongType(at, EngineBoth("model.fieldDoesNotFit", slug, type, name, clr.Name));
         }
 
         private static bool IsColumn(JsonNode? node) => RecordSql.IsProperty(Str(node));
@@ -246,15 +246,13 @@ public static partial class ModelAdoptions
                 if (value is null && known) continue;   // the table has no such column; Is-active and created-at too
                 if (slug == VersionSlug ? !IsVersion(Str(value)) : !known || !Named(Str(value), _ => true))
                     errors.Unknown($"{At}/system/{slug}",
-                        Both($"system maps {string.Join(", ", SystemSlugs)} (and {VersionSlug}, a byte[] row version) to "
-                        + "properties of {Label}.", "system ستون‌های سیستمی (و row-version، نسخه‌ی ردیف از نوع byte[]) را به ویژگی‌های موجودیت نگاشت می‌کند."));
+                        EngineBoth("model.systemColumnsOfEntity", string.Join(", ", SystemSlugs), VersionSlug, Label));
             }
             var write = errors.ExpectFlag(adopt["write"], $"{At}/write", "write is true or false.");
             // a writable one names every system column, null for one its table lacks (is-active and created-at are always properties)
-            var hint = write ? " when it is writable (null when its table has no such column)" : "";
             // null says the table has no such column; a name left out is still refused
             foreach (var slug in (write ? SystemSlugs : Required).Where(slug => !system.ContainsKey(slug)))
-                errors.Required($"{At}/system/{slug}", Both($"An adopted model maps '{slug}'{hint}.", $"مدلِ پذیرفته‌شده «{slug}» را نگاشت می‌کند."));
+                errors.Required($"{At}/system/{slug}", EngineBoth(write ? "model.writableMapsColumn" : "model.adoptedMapsColumn", slug));
             if (write && _entity is { } entity
                 && (entity.Writable.Count > 0 || entity.CreatePermission is not null || entity.EditPermission is not null
                 || entity.DeletePermission is not null))

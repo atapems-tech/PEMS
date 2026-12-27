@@ -182,7 +182,8 @@ public sealed class RouteTable(IDefinitionStore store, IConfiguration? settings 
     /// <summary>The last day of the old addresses; a value that is no date stops the start (<see cref="RouteTableExtensions.UseRouteTable"/>).</summary>
     public static DateOnly? LastDay(IConfiguration? settings)
         => settings?[OldAddressesUntil] is not { Length: > 0 } day ? null
-            : DateOnly.TryParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var last)
+            : DateOnly.TryParseExact(day, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var last)
                 ? last : throw new InvalidOperationException($"{OldAddressesUntil} is a date, yyyy-MM-dd.");
 
     private sealed record Entry(string Pattern, TemplateMatcher Matcher, string Target, bool Permanent, string Key, IReadOnlyList<string> FromQuery,

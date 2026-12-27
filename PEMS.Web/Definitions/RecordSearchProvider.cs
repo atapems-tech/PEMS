@@ -27,7 +27,7 @@ public sealed class RecordSearchProvider(IServiceProvider services, ICurrentUser
     private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
     public string EntityType => "Record";
-    public string DisplayName => Language == "fa" ? "رکوردهای ماژول‌ها" : "Module records";
+    public string DisplayName => Say(Language == "fa", "record.ofModules");
     public SearchAccessRule Access => SearchAccessRule.AnyUser(rowScope: "read permission, rowAccess, active rows and the search.where of each record type");
 
     private RecordFinder Finder => new(currentUser.Roles, http?.HttpContext?.User.Identity?.Name);

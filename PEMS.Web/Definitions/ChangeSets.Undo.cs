@@ -67,13 +67,11 @@ public sealed partial class ChangeSetService
         CancellationToken ct)
     {
         if (!ids.TryGetValue((item.Kind, item.Key), out var defId) || await definitions.GetAsync(defId, ct) is not { Success: true } detail)
-            return (null, new($"{item.Reference} no longer exists.", $"{item.Reference} دیگر وجود ندارد."));
+            return (null, ChangeSetText.Of("changeSet.itemGone", item.Reference));
         var summary = detail.Value!.Summary;
         if (summary.PublishedVersion != item.Version)
             return (null, ChangeSetText.Of("changeSet.versionMoved", item.Reference, summary.PublishedVersion?.ToString() ?? "-", item.Version));
-        if (summary.HasDraft)
-            return (null, new($"{item.Reference} has an open draft; "
-                + "publish or discard it first.", $"{item.Reference} پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید."));
+        if (summary.HasDraft) return (null, ChangeSetText.Of("changeSet.itemHasDraft", item.Reference));
         var previous = detail.Value.Versions.Where(v => v.Number < item.Version && v.PublishedAtUtc is not null)
             .OrderByDescending(v => v.PublishedAtUtc).ThenByDescending(v => v.Number).Select(v => (int?)v.Number).FirstOrDefault();
         return (new(item, defId, summary.Revision, previous), null);

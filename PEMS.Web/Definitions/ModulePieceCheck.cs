@@ -33,7 +33,8 @@ public sealed class ModulePieceCheck(PEMSDbContext db, IEnumerable<IDefinitionKi
                 .Distinct().ToList();
             foreach (var name in used.Where(n => module[Kind]?[n] is null))
                 errors.Add(new($"/{Kind}/{name}", "in-use", "Def_Err_Type", $"The {user.Kind} {user.Key} still uses the piece '{name}'."));
-            if ((used.Count > 0 || ModulePieces.AccessOf(payload, pieces) is not null) && errors.Count == 0 && DefinitionMembers.ContainerErrors(user.Kind, user.PayloadJson, byKey, limits, pieces) is [var first, ..])
+            if ((used.Count > 0 || ModulePieces.AccessOf(payload, pieces) is not null) && errors.Count == 0
+                && DefinitionMembers.ContainerErrors(user.Kind, user.PayloadJson, byKey, limits, pieces) is [var first, ..])
                 errors.Add(first with { Pointer = "/" + (used.Count > 0 ? Kind : ModulePieces.Access),
                     Message = $"The {user.Kind} {user.Key}, which uses these pieces or this access, at {first.Pointer}: {first.Message}" });
         }

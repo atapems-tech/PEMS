@@ -48,8 +48,7 @@ public sealed class FtpUploadAction(IUploadGuard guard, IServiceScopeFactory sco
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            var failed = p?["failed"] as JsonObject;
-            return ActionOutcome.Refused(Msg(Str(failed?["en"]) ?? "The upload to the FTP server failed.", Str(failed?["fa"]) ?? "آپلود روی FTP ناموفق بود."));
+            return ActionOutcome.Refused(Worded(p?["failed"], "file.ftpUploadFailed"));
         }
     }
 }

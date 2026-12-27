@@ -50,7 +50,7 @@ public sealed partial class StudioView
     public string Say(TranslatableText text) => DefaultTexts.In(text, Persian ? "fa" : "en");
 
     /// <summary>The words of a list with the comma of the language.</summary>
-    public string Join(IEnumerable<string> words) => string.Join((Persian ? '،' : ',') + " ", words);
+    public string Join(IEnumerable<string> words) => string.Join(EngineWords.Say(Persian, "list.comma"), words);
 
     /// <summary>A text of a definition in the language of the reader; null when it is none.</summary>
     public string? TextOf(JsonNode? node) => PageRenderer.TextOf(node, CultureInfo.GetCultureInfo(Persian ? "fa" : "en"));

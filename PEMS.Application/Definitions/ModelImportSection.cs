@@ -27,16 +27,6 @@ public static class ModelImportSection
 
     private static readonly HashSet<string> Allowed = new(StringComparer.Ordinal) { "label", "stage", "success", "review", "back", "templateName" };
 
-    private static readonly IReadOnlyDictionary<string, (string Fa, string En)> Titles = new Dictionary<string, (string, string)>(StringComparer.Ordinal)
-    {
-        ["stage"] = ("بارگذاری و مرحله‌بندی فایل رجیستر {0}", "Stage the {0} register workbook"),
-        ["commit"] = ("ثبت نهایی ردیف‌های مرحله‌ای {0}", "Commit the staged {0} rows"),
-        ["discard"] = ("دورریختن بسته مرحله‌ای {0}", "Discard the staged {0} batch"),
-        ["reject"] = ("رد بسته مرحله‌ای {0}", "Reject the staged {0} batch"),
-        ["template"] = ("دریافت قالب ایمپورت {0}", "Download the {0} import template"),
-        ["errors"] = ("دریافت گزارش خطای ایمپورت {0}", "Download the {0} import error report"),
-    };
-
     /// <summary>The profile name of an import key (the stage action's key: the profile lives in its parameters).</summary>
     public static string Profile(string importKey) => importKey + "-stage";
 
@@ -93,9 +83,8 @@ public static class ModelImportSection
                 }
                 var action = new JsonObject { ["kind"] = "handler", ["handler"] = handler, ["parameters"] = parameters };
                 if (verb == "stage" && entry["success"] is JsonObject success) action["success"] = success.DeepClone();
-                var (tfa, ten) = Titles[verb];
-                var title = new JsonObject { ["fa"] = string.Format(System.Globalization.CultureInfo.InvariantCulture, tfa, fa),
-                    ["en"] = string.Format(System.Globalization.CultureInfo.InvariantCulture, ten, en) };
+                var words = Shipped("import." + verb);
+                var title = ModelFieldLines.Text(Str(words["fa"])!.Replace("{0}", fa), Str(words["en"])!.Replace("{0}", en));
                 yield return new SectionedDefinition("action", key + "-" + verb, action.ToJsonString(), title.ToJsonString(), title.ToJsonString(), 1, at);
             }
         }

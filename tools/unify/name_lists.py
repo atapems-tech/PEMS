@@ -64,7 +64,8 @@ def short(doc: dict) -> dict:
 
 def written(doc: dict, shared: bool) -> dict:
     m = ms.Model(doc["key"], doc)
-    sources = {id(s.get("parameters", s)) for s in ms.written_sources(doc["payload"]).values() if "use" not in s and ms.provider_of(s) in ("record", "record-aggregate", "rows-pipeline")}
+    sources = {id(s.get("parameters", s)) for s in ms.written_sources(doc["payload"]).values()
+               if "use" not in s and ms.provider_of(s) in ("record", "record-aggregate", "rows-pipeline")}
     if shared:
         sources |= {id(p) for p in (doc["payload"].get("shared") or {}).values() if isinstance(p, dict) and "use" not in p}
 

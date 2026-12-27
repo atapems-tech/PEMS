@@ -366,7 +366,8 @@ public static partial class RecordRowAccess
         string Param(object? v) => RecordDb.Param(parameters, v);
         var condition = Condition(type, roles, userName, Param);
         if (condition is null) return true;
-        var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0 AND {condition}) THEN 1 ELSE 0 "
+        var sql = $"SELECT CASE WHEN EXISTS (SELECT 1 FROM {RecordSql.Quoted(type.Key)} "
+            + $"WHERE {RecordSql.Column(type, "id")} = @p0 AND {condition}) THEN 1 ELSE 0 "
             + "END;";
         return await RecordDb.CountAsync(db, sql, parameters, ct) == 1;
     }

@@ -318,7 +318,7 @@ public sealed partial class OperationInvokeAction(IServiceScopeFactory scopes, O
         {
             if (invocation.Values.GetValueOrDefault(field) is "true" or "on" or "1" or "True") continue;
             return ActionOutcome.Refused(message is JsonObject texts
-                ? Msg(Str(texts["en"]) ?? "Confirm first.", Str(texts["fa"]) ?? "ابتدا تأیید کنید.")
+                ? Worded(texts, "operation.confirmFirst")
                 : TranslatableText.Literal(Str(message) ?? "Confirm first."));
         }
         return null;

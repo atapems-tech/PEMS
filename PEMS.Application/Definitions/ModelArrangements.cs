@@ -160,7 +160,7 @@ public static class ModelArrangements
             "open" or "details" => new() { ["key"] = name, ["url"] = _address + "/{id}", ["method"] = "get" },
             "edit" => new() { ["key"] = name, ["url"] = _address + "/{id}/edit", ["method"] = "get" },
             "toggle" => new() { ["key"] = name, ["url"] = $"/a/{model}.toggle", ["method"] = "post",
-                ["confirm"] = Lines.Text("وضعیت تغییر کند؟", "Change the status?") },
+                ["confirm"] = Shipped("page.toggleQuestion") },
             _ => new() { ["key"] = name, ["url"] = $"/f/{model}.{name}/{{id}}", ["method"] = "get" },
         };
 

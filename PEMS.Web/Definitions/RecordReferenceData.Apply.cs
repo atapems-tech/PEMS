@@ -52,7 +52,7 @@ public static partial class RecordReferenceDataApplier
         return problems;
     }
 
-    /// <summary>The lists in their order, but one whose rows look up rows of another list comes after it; lists that name each other keep their order.</summary>
+    /// <summary>The lists in their order, but one whose rows look up rows of another list comes after it; lists that name each other stay.</summary>
     private static async Task<IReadOnlyList<(PublishedDefinition Definition, string RecordType)>> TargetsFirstAsync(RecordTypeRegistry registry,
         List<(PublishedDefinition Definition, string RecordType)> lists, CancellationToken ct)
     {

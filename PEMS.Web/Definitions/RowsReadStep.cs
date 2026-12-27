@@ -122,8 +122,7 @@ public sealed class RowsReadStep(IServiceScopeFactory scopes) : DefinitionHandle
         try { return (await read(), null); }
         catch (UnauthorizedAccessException) { return ([], ActionOutcome.NotPermitted); }
         catch (GridQueryException ex) { return ([],
-            ActionOutcome.Refused(TranslatableText.Of(("en", ex.Message),
-            ("fa", "ردیف‌های لازم برای این کنش خوانده نشدند؛ شاید درخواست ردیف‌های زیادی می‌خواهد.")))); }
+            ActionOutcome.Refused(Msg(ex.Message, Say(true, "record.rowsNotRead")))); }
     }
 
     internal static string? Show(object? value) => value is null ? null : EntityJson.Show(RecordValues.Shown(value));

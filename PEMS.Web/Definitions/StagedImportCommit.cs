@@ -223,7 +223,7 @@ public static class StagedImportCommit
     public static TranslatableText RowReason(IReadOnlyDictionary<string, object?> stagedRow, TranslatableText reason)
     {
         var n = Convert.ToString(stagedRow.GetValueOrDefault("source-row-number") ?? stagedRow.GetValueOrDefault("row-number"), CultureInfo.InvariantCulture);
-        return Msg($"Row {n}: " + reason.Resolve(CultureInfo.GetCultureInfo("en")), $"ردیف {n}: " + reason.Resolve(CultureInfo.GetCultureInfo("fa")));
+        return EngineText("stagedImport.rowReason", n, reason);
     }
 
     /// <summary>

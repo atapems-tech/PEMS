@@ -12,7 +12,8 @@ from functools import cached_property
 from pathlib import Path
 # noqa: F401
 from section_words import (
-    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, as_value, details_of, inputs, line, names_of,
+    BLOCKS, DETAILS, FILTERED, FILTERS, FORM, INPUTS, LIST, LIST_PAGE, LOOK, PART, STANDARD, TABLE, TILES, TITLED, WORDS, as_value,
+    details_of, inputs, line, names_of,
     norm, over, parts_of, provider_of, same, size, standard, unsaid, whole_field, with_options,
 )
 from section_parts import filter_line, list_args, list_part, shown_parts, whole_parts, with_list

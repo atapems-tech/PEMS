@@ -20,9 +20,8 @@ public sealed class OwnColumnCheck(EntityCatalog catalog, IDefinitionStore store
         {
             if (Own(other) is not { } theirs || !string.Equals(theirs.Table, mine.Table, StringComparison.OrdinalIgnoreCase)) continue;
             foreach (var field in mine.Fields.Where(f => theirs.Fields.Any(t => t.Slug == f.Slug && (t.Type != f.Type || t.SqlType != f.SqlType))))
-                errors.Add(new($"/fields/{Place(mine, field.Slug)}", "taken", "Def_Err_Type",
-                    $"The model {other.Key} has a field '{field.Slug}' of another type in the same table. Use another slug, or retire the "
-                + "field there first.", $"مدل {other.Key} در این جدول فیلد «{field.Slug}» را با نوع دیگری دارد. شناسه دیگری بگذارید یا آن را بازنشسته کنید."));
+                errors.Add(DefinitionFieldError.Told($"/fields/{Place(mine, field.Slug)}", "taken", "Def_Err_Type",
+                    InBoth("model.columnOfAnotherType", other.Key, field.Slug)));
         }
         return errors;
     }

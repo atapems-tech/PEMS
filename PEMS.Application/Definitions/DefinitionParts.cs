@@ -97,7 +97,7 @@ public static partial class DefinitionParts
     public static OperationAnswer? Write(JsonObject root, string pointer, IReadOnlyDictionary<string, string?> posted, string? shortName)
     {
         var shape = posted.GetValueOrDefault(ShapeField);
-        if (shape is not (Whole or Item or Entry or Values)) return Refuse("The form is out of date. Open it again.", "فرم قدیمی است. دوباره آن را باز کنید.");
+        if (shape is not (Whole or Item or Entry or Values)) return Refuse("part.formOutOfDate");
         var current = shape is Whole or Values ? JsonPointer.Resolve(root, pointer) : null;
         var part = current as JsonObject ?? new JsonObject();
         if (current is JsonValue && shortName is not null) part[shortName] = current.DeepClone();
@@ -133,7 +133,7 @@ public static partial class DefinitionParts
         return null;
     }
 
-    private static OperationAnswer Refuse(string en, string fa) => new(false, en, fa);
+    private static OperationAnswer Refuse(string key, params object?[] values) => InBoth(key, values) is var (en, fa) ? new(false, en, fa) : new(false);
 
     private static string Normal(string? text) => (text ?? "").Replace("\r\n", "\n");
 
@@ -144,7 +144,7 @@ public static partial class DefinitionParts
         if (type == DefinitionValueTypes.Number)
         {
             if (!decimal.TryParse(given.Trim(), NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
-                return Refuse($"{property}: '{given}' is not a number (use digits and a dot).", $"{property}: «{given}» عدد نیست (رقم و نقطه به کار ببرید).");
+                return Refuse("part.notNumber", property, given);
             part[property] = number == decimal.Truncate(number) && number >= long.MinValue && number <= long.MaxValue ? JsonValue.Create((long)number)
                 : JsonValue.Create(number);
             return null;
@@ -165,7 +165,7 @@ public static partial class DefinitionParts
         if (Shown(DefinitionValueTypes.Texts, property, part[property]).Select(s => Normal(s.Text).Trim()).SequenceEqual([english, persian])) return null;
         if (english.Length == 0 && persian.Length == 0) { part.Remove(property); return null; }
         if (english.Length == 0 || persian.Length == 0)
-            return Refuse($"{property}: a text needs both English and Persian.", $"{property}: متن باید هم انگلیسی و هم فارسی داشته باشد.");
+            return Refuse("part.textNeedsBoth", property);
         if (part[property] is not JsonObject texts) part[property] = texts = new JsonObject();
         if (TextOf(texts["en"]) != english) texts["en"] = english;
         if (TextOf(texts["fa"]) != persian) texts["fa"] = persian;
@@ -174,17 +174,17 @@ public static partial class DefinitionParts
 
     private static OperationAnswer? Append(JsonObject root, string pointer, JsonNode? item)
     {
-        if (item is null) return Refuse("Give the new part a value.", "برای بخش تازه مقداری بنویسید.");
+        if (item is null) return Refuse("part.valueMissing");
         if (JsonPointer.Resolve(root, pointer) is JsonArray list) { list.Add(item); return null; }
         return Put(root, pointer, new JsonArray(item));
     }
 
     private static OperationAnswer? AddEntry(JsonObject root, string pointer, string name, JsonNode? entry)
     {
-        if (entry is null) return Refuse("Give the new part a value.", "برای بخش تازه مقداری بنویسید.");
-        if (name.Length == 0) return Refuse("Give the new part a name.", "برای بخش تازه نامی بنویسید.");
+        if (entry is null) return Refuse("part.valueMissing");
+        if (name.Length == 0) return Refuse("part.nameMissing");
         if (JsonPointer.Resolve(root, pointer) is JsonObject held && held.ContainsKey(name))
-            return Refuse($"There is already a part named '{name}' here.", $"بخشی با نام «{name}» اینجا هست.");
+            return Refuse("part.nameTaken", name);
         return Put(root, JsonPointer.Append(pointer, name), entry);
     }
 
@@ -192,14 +192,13 @@ public static partial class DefinitionParts
     private static OperationAnswer? Put(JsonObject root, string pointer, JsonNode? value)
     {
         var segments = JsonPointer.Segments(pointer);
-        if (segments.Count == 0) return Refuse("The whole definition is not written here.", "کل تعریف از اینجا نوشته نمی‌شود.");
+        if (segments.Count == 0) return Refuse("part.wholeNotWritten");
         JsonNode node = root;
         for (var i = 0; i < segments.Count - 1; i++)
         {
             var next = JsonPointer.Resolve(node, JsonPointer.Of([segments[i]]));
             if (next is null && node is JsonObject here) here[segments[i]] = next = new JsonObject();
-            if (next is null)
-                return Refuse($"There is nothing at {JsonPointer.Of(segments.Take(i + 1))}.", $"در {JsonPointer.Of(segments.Take(i + 1))} چیزی نیست.");
+            if (next is null) return Refuse("part.nothingAt", JsonPointer.Of(segments.Take(i + 1)));
             node = next;
         }
         switch (node)
@@ -207,7 +206,7 @@ public static partial class DefinitionParts
             case JsonObject o when value is null: o.Remove(segments[^1]); return null;
             case JsonObject o: o[segments[^1]] = value; return null;
             case JsonArray a when int.TryParse(segments[^1], out var at) && at >= 0 && at < a.Count: a[at] = value; return null;
-            default: return Refuse($"There is no place for a value at {pointer}.", $"در {pointer} جایی برای مقدار نیست.");
+            default: return Refuse("part.noPlaceAt", pointer);
         }
     }
 }

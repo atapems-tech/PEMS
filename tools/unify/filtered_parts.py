@@ -5,9 +5,8 @@
     python tools/unify/filtered_parts.py --check [module ...]    # answers 1 when a part could be shorter
 
 `"filtered": true`: every address of rows (/d/key) in the part asks `f.{name}` for each filter of the page, with the value of the page. A list names the
-filters it follows; a filter the
-address asks already stays as it is written. The `exportUrl` of a list and what a table is `asked` (`"asked": "?"`) follow them too, and the `args` of a list page
-say `filtered` as a part does. A part is kept short only when it gives back the same part. Standard library only.
+filters it follows; a filter the address asks already stays as it is written. The `exportUrl` of a list and what a table is `asked` (`"asked": "?"`)
+follow them too, and the `args` of a list page say `filtered` as a part does. A part is kept short only when it gives back the same part. Standard library only.
 """
 from __future__ import annotations
 

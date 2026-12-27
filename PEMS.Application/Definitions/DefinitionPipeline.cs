@@ -70,12 +70,8 @@ public sealed class DefinitionOwnership
         if (isDevelopment) return;
         var kinds = _owners.Where(p => p.Value == DefinitionOwner.Files).Select(p => p.Key).OrderBy(k => k, StringComparer.Ordinal).ToList();
         if (kinds.Count == 0) return;
-        var list = string.Join(", ", kinds);
-        throw new InvalidOperationException(
-            $"Definitions:Ownership sets {list} to files: reading definitions from files is for Development only; this environment reads them from the "
-                + $"database. Remove Definitions__Ownership__{{kind}}=files. "
-           
-            + $"| خواندن تعریف‌ها ({list}) از فایل فقط در محیط توسعه مجاز است. تنظیم Definitions__Ownership__{{kind}}=files را حذف کنید.");
+        var (en, fa) = InBoth("definition.filesOnlyInDevelopment", string.Join(", ", kinds));
+        throw new InvalidOperationException($"{en} | {fa}");
     }
 }
 

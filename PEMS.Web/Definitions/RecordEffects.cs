@@ -246,7 +246,7 @@ public static class RecordNotify
                 : actor };
         }
         var title = Text(effect["title"]) is { } t ? Fill(t, id, after) : defaultTitle;
-        var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : fa ? $"رکورد {id} از {type.Key}: {title}" : $"{type.Key} record {id}: {title}";
+        var message = Text(effect["text"]) is { } m ? Fill(m, id, after) : Say(fa, "notification.record", type.Key, id, title);
         RecordSql.IsModelKey(type.Key, out var module, out var model);
         var link = Str(effect["link"]) is { } l ? Fill(l, id, after, escape: true) : type.DetailOf(id)
             ?? $"/{module}/{model}/{id.ToString(CultureInfo.InvariantCulture)}";

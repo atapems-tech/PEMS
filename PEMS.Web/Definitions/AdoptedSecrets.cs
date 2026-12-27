@@ -17,9 +17,7 @@ public static class AdoptedSecrets
     public static void Check(JsonNode? adopt, EntityCatalog catalog, IModel? model, List<DefinitionFieldError> errors)
     {
         if (model is null || ModelAdoption.Parse(adopt) is not { } parsed || Of(parsed, catalog, model) is not { Count: > 0 } found) return;
-        var names = string.Join(", ", found);
-        errors.Add(new("/adopt", "secret-column", "Def_Err_Type",
-            $"A model cannot adopt a secret column: {names}.", $"مدل نمی‌تواند ستونِ محرمانه را بپذیرد: {names}."));
+        errors.Add(DefinitionFieldError.Told("/adopt", "secret-column", "Def_Err_Type", InBoth("model.secretColumnNotAdopted", string.Join(", ", found))));
     }
 
     /// <summary>The secret columns an adoption names, as <c>table.column</c>.</summary>

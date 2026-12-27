@@ -32,7 +32,8 @@ public static class AdoptedColumns
     {
         if (legacy?["recordType"] is null || legacy["columns"] is not (null or JsonObject)) return;
         var columns = legacy["columns"]?.DeepClone() as JsonObject ?? [];
-        var known = columns.Select(c => Word(c.Value)).Concat((legacy["choices"] as JsonArray ?? []).Select(c => Word((c as JsonObject)?["field"]))).ToHashSet();
+        var known = columns.Select(c => Word(c.Value))
+            .Concat((legacy["choices"] as JsonArray ?? []).Select(c => Word((c as JsonObject)?["field"]))).ToHashSet();
         var byName = new ModelFieldLines(new JsonObject { ["fields"] = fields?.DeepClone() });
         foreach (var slug in (fields as JsonArray ?? []).Select(f => Word((f as JsonObject)?["slug"])).OfType<string>())
             if (byName.Filled(slug) is var old && old != slug && !known.Contains(slug)) columns[old] ??= slug;

@@ -76,10 +76,14 @@ public static class StagedImportRelations
             {
                 var row = rows[i];
                 if (row.Level == StagedImportClassifier.Levels.Error) continue;
-                void Add(string en, string fa) => errors.Add(new ImportStepError(i + 1, row.SourceRowNumber, field, en, fa));
+                void Add(string key, string? value)
+                {
+                    var (en, fa) = InBoth(key, value);
+                    errors.Add(new ImportStepError(i + 1, row.SourceRowNumber, field, en, fa));
+                }
                 if (row.Creates?.GetValueOrDefault(field) is { } named && !lines.Contains(Key(named)))
                 {
-                    Add($"'{named}' was not found, neither saved nor in the file.", $"«{named}» پیدا نشد؛ نه در داده‌های ثبت‌شده و نه در فایل.");
+                    Add("stagedImport.neitherSavedNorInFile", named);
                     continue;
                 }
                 var own = Key(row.Values.GetValueOrDefault(code));
@@ -88,8 +92,7 @@ public static class StagedImportRelations
                 for (var at = next.GetValueOrDefault(own); at is not null; at = next.GetValueOrDefault(at))
                     if (!seen.Add(at))
                         {
-                        var start = EntityJson.Show(row.Values.GetValueOrDefault(code));
-                        Add($"The chain of '{start}' contains a cycle.", $"زنجیره‌ی «{start}» دور دارد.");
+                        Add("stagedImport.chainHasCycle", EntityJson.Show(row.Values.GetValueOrDefault(code)));
                         break;
                     }
             }

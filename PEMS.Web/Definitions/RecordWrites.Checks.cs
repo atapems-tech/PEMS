@@ -181,7 +181,8 @@ public static partial class RecordWrites
         var actionRules = (parameters?["unique"] as JsonArray ?? []).OfType<JsonObject>();
         // the record type's rules, those of a set only when the write names it, then the action's
         var set = Str(parameters?[RecordRules.SetParameter]);
-        rules.AddRange((type.UniqueRules ?? []).Where(u => u[RecordRules.SetProperty] is not { } of || Str(of) == set).Concat(actionRules).Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
+        rules.AddRange((type.UniqueRules ?? []).Where(u => u[RecordRules.SetProperty] is not { } of || Str(of) == set).Concat(actionRules)
+            .Select(u => (EntityJson.Names(u["fields"]), (JsonObject?)u)));
         var taken = new List<(string? Field, TranslatableText Text)>();   // every one of them
         foreach (var (fields, rule) in rules)
         {

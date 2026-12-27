@@ -20,7 +20,7 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
         => request.Parameters.GetValueOrDefault("missingUrl") is not { Length: > 0 } template ? [] : [new JsonObject
         {
             ["start"] = Start(StudioView.Fill(template, WorkbenchRows.FilterValue(request, "ref"), Uri.EscapeDataString),
-                DefinitionChanges.IsPersian(request.Culture) ? "ساخت گردش‌کار این مدل" : "Make the workflow of this model"),
+                Say(DefinitionChanges.IsPersian(request.Culture), "flow.makeWorkflow")),
         }];
 
     private static JsonObject Start(string url, string label) => new() { ["url"] = url, ["label"] = label, ["icon"] = "bi-plus-lg" };

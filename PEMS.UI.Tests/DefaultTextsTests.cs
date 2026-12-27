@@ -94,9 +94,9 @@ public sealed class DefaultTextsTests
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "PEMS.Web", "Views"))) dir = dir.Parent;
         Assert.NotNull(dir);
-        var call = new Regex(@"(?:DefaultTexts\.(?:Text|Format)|ChangeSetText\.Of|\bStd|\bEngine(?:Text|Json|Both))\(""([A-Za-z0-9.]+)""");
+        var call = new Regex(@"(?:DefaultTexts\.(?:Text|Format)|ChangeSetText\.Of|\bStd|\bEngine(?:Text|Json|Both)|\b(?:InBoth|Shipped)|\bSay\((?:_fa|fa|persian|true|false),|\bWorded\([^""\n]+)\(?\s*""([A-Za-z0-9.-]+)""");
         var asked = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var project in new[] { "PEMS.Web", "PEMS.UI", "PEMS.UI.Abstractions" })
+        foreach (var project in new[] { "PEMS.Web", "PEMS.Application", "PEMS.UI", "PEMS.UI.Abstractions" })
             foreach (var file in Directory.EnumerateFiles(Path.Combine(dir!.FullName, project), "*.cs", SearchOption.AllDirectories))
                 foreach (Match m in call.Matches(File.ReadAllText(file))) asked.Add(m.Groups[1].Value);
         Assert.Contains("changeSet.published", asked);

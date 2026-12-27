@@ -73,19 +73,12 @@ public static class FieldValidator
 {
     private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>The ASCII digit of a Persian or Arabic-Indic one; any other character as it is.</summary>
+    public static char Digit(char c) => c is >= '۰' and <= '۹' ? (char)('0' + (c - '۰')) : c is >= '٠' and <= '٩' ? (char)('0' + (c - '٠')) : c;
+
     /// <summary>Persian and Arabic-Indic digits become ASCII digits, so a number typed either way is the same number.</summary>
     public static string NormalizeDigits(string s)
-    {
-        var chars = s.ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
-        {
-            var c = chars[i];
-            if (c is >= '۰' and <= '۹') chars[i] = (char)('0' + (c - '۰'));
-            else if (c is >= '٠' and <= '٩') chars[i] = (char)('0' + (c - '٠'));
-            else if (c == '٫') chars[i] = '.';
-        }
-        return new string(chars);
-    }
+        => string.Concat(s.Select(c => c == '٫' ? '.' : Digit(c)));
 
     public static bool TryNumber(string? raw, out decimal number)
     {

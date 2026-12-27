@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using PEMS.Application.Imports;
 using PEMS.Persistence.Context;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -74,21 +75,23 @@ public static class StagedImportChildren
                 .SelectMany(x => (x.Row.Groups?.GetValueOrDefault(name) ?? []).Select(child => (x.Row, x.At, Values: Written(known.Type, child))));
             foreach (var (row, at, values) in lines)
             {
-                void Refuse(JsonNode? message, string en, string fa)
-                    => errors.Add(new ImportStepError(at + 1, row.SourceRowNumber, name, Str((message as JsonObject)?["en"])
-                        ?? en, Str((message as JsonObject)?["fa"]) ?? fa));
+                void Refuse(JsonNode? message, string key)
+                {
+                    var text = Worded(message, key);
+                    errors.Add(new ImportStepError(at + 1, row.SourceRowNumber, name, DefaultTexts.In(text, "en"), DefaultTexts.In(text, "fa")));
+                }
                 var held = row.TargetRecordId is { } id ? known.ByRecord.GetValueOrDefault(id) ?? [] : [];
                 var changes = held.Count == 1 ? StagedImportRelations.ChildChanges(existing, held[0], values) : null;
                 if (held.Count > 0 && changes is null)
                 {
-                    Refuse(existing["message"], "The record already has another row.", "این رکورد ردیف دیگری دارد.");
+                    Refuse(existing["message"], "stagedImport.anotherRow");
                     continue;
                 }
                 var effect = effects[(at, name)] = changes is null ? New : changes.Count > 0 ? Changed : Same;
                 if (effect == Same) continue;
                 for (var r = 0; r < rules.Count; r++)
                     if (Repeats(rules[r], values, held.FirstOrDefault(), known.Type, known.ByRule[r], inFile[r]))
-                        Refuse(rules[r]["message"], "Another row already has these values.", "ردیف دیگری همین مقادیر را دارد.");
+                        Refuse(rules[r]["message"], "stagedImport.sameValues");
             }
         }
         return new Result(errors, effects);

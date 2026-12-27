@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PEMS.Application.Definitions;
 using PEMS.Application.Grids;
+using PEMS.Application.Validation;
 
 namespace PEMS.Web.Definitions;
 
@@ -92,10 +93,8 @@ public sealed class TextRowMatcher
         var sb = new StringBuilder(s.Length);
         foreach (var raw in s)
         {
-            var ch = raw;
-            if (ch >= '۰' && ch <= '۹') ch = (char)('0' + (ch - '۰'));
-            else if (ch >= '٠' && ch <= '٩') ch = (char)('0' + (ch - '٠'));
-            else if (ch == '،' || ch == '，') ch = ',';
+            var ch = FieldValidator.Digit(raw);
+            if (ch == '،' || ch == '，') ch = ',';
             else if (ch is '‌' or '‍' or '‎' or '‏' or '­') continue;
             else if (ch == 'ي') ch = 'ی';
             else if (ch == 'ك') ch = 'ک';

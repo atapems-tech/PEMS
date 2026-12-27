@@ -73,8 +73,7 @@ public sealed partial record RecordPhaseAccess(string Status, IReadOnlyList<Reco
     /// reason, no such record, no record named.</summary>
     public static IReadOnlyCollection<string> Cases => PhaseInputs.Messages;
 
-    public static readonly PhaseText NotSetUp = new(
-        "The phase access of this record is not set up; the change is not allowed.", "دسترسی مرحله‌ای این رکورد تنظیم نشده است؛ تغییر مجاز نیست.");
+    public static readonly PhaseText NotSetUp = PhaseText.Of(InBoth("record.phaseAccessNotSetUp"));
 
     // the values a log property may take, with their type
     private static readonly IReadOnlyDictionary<string, Type> LogValues = new Dictionary<string, Type>(StringComparer.Ordinal)

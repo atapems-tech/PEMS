@@ -40,7 +40,8 @@ public sealed class CutoverWriter(PEMSDbContext db, RecordType type, string mode
     public Task SetStatusAsync(int id, string status, CancellationToken ct)
     {
         var (column, stored) = ModelAdoptions.WriteColumn(type, ModelFlow.StatusField(type)!.Name, status);   // as the table stores it
-        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Column(type, "id")} = @p1;", [stored, id], ct);
+        return RecordDb.ExecuteAsync(db, $"UPDATE {RecordSql.Quoted(type.Key)} SET {column} = @p0 WHERE {RecordSql.Column(type, "id")} = @p1;",
+            [stored, id], ct);
     }
 
     public Task AddHistoryAsync(EntityHistoryInsert h, CancellationToken ct)

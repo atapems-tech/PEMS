@@ -80,7 +80,7 @@ public static partial class ModelDefaults
             rowActions.Add(new JsonObject
             {
                 ["key"] = ToggleSuffix, ["url"] = "/a/" + model.Key + "." + ToggleSuffix, ["method"] = "post",
-                ["confirm"] = Lines.ToggleQuestion(), ["permission"] = model.EditPermission,
+                ["confirm"] = Shipped("page.toggleQuestion"), ["permission"] = model.EditPermission,
             });
         if (arrangement.Offers("delete") && !model.System)   // a system model is read-only
             rowActions.Add(new JsonObject

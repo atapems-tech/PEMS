@@ -16,6 +16,10 @@ public sealed record DefinitionFieldError(string Pointer, string Code, string Me
 {
     /// <summary>A property nobody reads stands at <paramref name="pointer"/>.</summary>
     public static DefinitionFieldError Unknown(string pointer, string message) => new(pointer, "unknown-property", "Def_Err_UnknownProperty", message);
+
+    /// <summary>A problem told by an engine text in both languages.</summary>
+    public static DefinitionFieldError Told(string pointer, string code, string messageKey, (string En, string Fa) text)
+        => new(pointer, code, messageKey, text.En, text.Fa);
 }
 
 /// <summary>What a registered kind knows about its payload. A kind that is not registered cannot be stored.</summary>

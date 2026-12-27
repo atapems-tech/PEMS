@@ -81,7 +81,7 @@ public static class ModelFlowTimers
         var users = (await RecordNotify.InRolesAsync(db, timer.Roles, ct)).Select(u => u.Id).ToList();
         var prefix = RelatedPrefix(type, index);
         var fa = culture.TwoLetterISOLanguageName == "fa";
-        var title = fa ? $"زمان مرحله‌ی «{timer.Status}» گذشته است" : $"The time of the step '{timer.Status}' has passed";
+        var title = Say(fa, "flow.timePassed", timer.Status);
         var text = timer.Text is { } own ? Str(own[fa ? "fa" : "en"]) ?? Str(own[fa ? "en" : "fa"]) : null;
         var notifications = services.GetRequiredService<INotificationService>();
         var sent = 0;

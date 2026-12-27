@@ -70,12 +70,12 @@ public static partial class StagedImportClassifier
             if (hits.Count == 1) Values[spec.Field] = hits[0].Id;
             else if (hits.Count > 1)
                 Fail(Outcomes.Ambiguous, spec, "ambiguous",
-                    $"{shown.En}: '{text}' matches more than one row.", $"{shown.Fa}: «{text}» با بیش از یک ردیف جور است.");
+                    EngineText("stagedImport.moreThanOneRow", Msg(shown.En, shown.Fa), text));
             else if (TakeFirst(spec, rows) || spec.Ignore) return;   // missing: ignore, the field stays empty without a word (the old matchers answered null)
             else if (spec.Create) Creates[spec.Field] = MultiSpace.Replace(text.Trim(), " ");
             else if (spec.Soft)
                 messages.Say(spec.Field, "not-found", Levels.Warning, EngineText("stagedImport.notFoundFieldLeftEmpty", Msg(shown.En, shown.Fa), text));
-            else Fail(Outcomes.Unresolved, spec, "not-found", $"{shown.En}: '{text}' was not found.", $"{shown.Fa}: «{text}» پیدا نشد.");
+            else Fail(Outcomes.Unresolved, spec, "not-found", EngineText("stagedImport.valueNotFound", Msg(shown.En, shown.Fa), text));
         }
 
         /// <summary>The rows the text finds by the first way that finds any; null when the parent the lookup depends on is not known (it is reported for the
@@ -106,9 +106,9 @@ public static partial class StagedImportClassifier
             return true;
         }
 
-        private void Fail(string outcome, LookupSpec spec, string code, string en, string fa)
+        private void Fail(string outcome, LookupSpec spec, string code, TranslatableText text)
         {
-            messages.Say(spec.Field, code, Levels.Error, Msg(en, fa));
+            messages.Say(spec.Field, code, Levels.Error, text);
             Failure ??= (outcome, spec.Field);
         }
     }

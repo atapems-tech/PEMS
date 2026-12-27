@@ -125,18 +125,17 @@ public static class ModelFlowAuthority
         return (!roles.Contains(role, StringComparer.OrdinalIgnoreCase), role, false);
     }
 
-    private static TranslatableText Message(JsonObject? text, string? role, string en, string fa)
+    private static TranslatableText Message(JsonObject? text, string? role, string key)
     {
-        if (text is null) return Msg(en.Replace("{role}", role ?? ""), fa.Replace("{role}", role ?? ""));
+        if (text is null) return EngineText(key, role ?? "");
         var filled = new JsonObject();
         foreach (var (language, value) in text) filled[language] = (Str(value) ?? "").Replace("{role}", role ?? "", StringComparison.Ordinal);
-        return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? Msg(en, fa);
+        return filled.Deserialize<TranslatableText>(PemsJson.Options) ?? EngineText(key, role ?? "");
     }
 
     /// <summary>The refusal when no rule row fits; with more rows than are asked it names the limit.</summary>
     public static TranslatableText NoMatch(FlowAuthority authority, int found) => found <= MaxRules
-        ? Message(authority.NoMatch, null, "No approval rule fits this record; "
-            + "the step is blocked until one is set up.", "هیچ قاعده‌ی تأییدی با این رکورد جور نیست؛ تا تنظیم آن این گام بسته است.")
+        ? Message(authority.NoMatch, null, "flow.noRuleFits")
         : EngineText("model.noneFirstApprovalRulesFits", MaxRules);
 
     /// <summary>The refusal of the transition's authority for this record and these roles, or null when the step may go on. A rule model or field that cannot
@@ -161,6 +160,6 @@ public static class ModelFlowAuthority
         if (!refused) return null;
         return noMatch
             ? new(false, true, NoMatch(authority, rules.Count))
-            : new(false, true, Message(authority.NotHolder, role, "This step needs the role {role}.", "این گام به نقش «{role}» نیاز دارد."));
+            : new(false, true, Message(authority.NotHolder, role, "flow.needsRole"));
     }
 }

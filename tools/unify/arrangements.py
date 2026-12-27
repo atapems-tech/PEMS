@@ -25,10 +25,9 @@ OWN = {"title", "description", "version", "actions", "save", "fields", "new"}   
 OF_SCREEN = {"purpose", "afterSave", "modes"}   # what the screen says beside its own form
 DOCUMENT = ("module", "slug", "origin")   # what a file says and the screen itself does not
 LIST = {"variant": "minimal", "fit": "viewport", "density": "compact"}
-TOGGLE = {"fa": "وضعیت تغییر کند؟", "en": "Change the status?"}
 # a description that says nothing the title does not
 FILLER = re.compile(r"^List of .+ \(page definition\)\.?$|\(one form, create and edit modes\)\.?$|^Details of an? ")
-HEADERS = json.loads((cv.ROOT / "PEMS.UI.Abstractions/default-texts.json").read_text(encoding="utf-8-sig"))["columns"]
+HEADERS = ms.STANDARD
 
 
 def key_of(payload: dict) -> str | None:
@@ -67,7 +66,7 @@ class Lines:
 
     def button(self, name) -> dict:
         given = {"open": {"url": self.address + "/{id}", "method": "get"}, "edit": {"url": self.address + "/{id}/edit", "method": "get"},
-                 "toggle": {"url": f"/a/{self.model}.toggle", "method": "post", "confirm": TOGGLE}}
+                 "toggle": {"url": f"/a/{self.model}.toggle", "method": "post", "confirm": ms.WORDS["page.toggleQuestion"]}}
         given["details"] = given["open"]
         return {"key": name, **given.get(name, {"url": f"/f/{self.model}.{name}/{{id}}", "method": "get"})}
 

@@ -71,9 +71,7 @@ public sealed class DefinitionImportAction(IServiceScopeFactory scopes) : Defini
         var read = packages.Read(bytes);
         if (!read.Ok) return ActionOutcome.Refused("package", DefinitionPackages.Text(read.Problem!));
         if (read.Manifest is { Kind: not PackageKind.Definitions } other)
-            return ActionOutcome.Refused("package",
-                Msg($"This migrator package ({other.Kind.ToString().ToLowerInvariant()}) runs in the migrator center, "
-                + "not here.", "این بستهٔ نصب، به‌روزرسانی یا تغذیهٔ مهاجرت است: آن را در مرکز مهاجرت اجرا کنید."));
+            return ActionOutcome.Refused("package", EngineText("package.runsInMigrator", other.Kind.ToString().ToLowerInvariant()));
         var imported = await packages.ImportAsync(read, invocation.UserName ?? "unknown", ct);
         return imported.Ok
             ? ActionOutcome.Done(DefinitionPackages.Text(imported.Message), imported.ChangeSet is { } set ? $"/p/change-set?id={set}" : null)

@@ -247,8 +247,8 @@ public sealed class RecordImportAction(IServiceScopeFactory scopes, IUploadGuard
             return ActionOutcome.Refused(posted,
                 EngineText("record.noRowCouldImportedRows", shown));
         string Count(int n) => n.ToString(CultureInfo.InvariantCulture);
-        var (problems, problemsFa) = errors.Count == 0 ? ("", "") : ($" Rows with a problem: {shown}", $" ردیف‌های دارای اشکال: {shown}");
-        return ActionOutcome.Done(EngineText("record.importFinishedAddedUpdatedUnchanged", added, updated, unchanged, skipped, Msg(problems, problemsFa)),
+        var problems = errors.Count == 0 ? TranslatableText.Empty : EngineText("record.rowsWithProblem", shown);
+        return ActionOutcome.Done(EngineText("record.importFinishedAddedUpdatedUnchanged", added, updated, unchanged, skipped, problems),
             null,
             new Dictionary<string, string?> { ["added"] = Count(added), ["updated"] = Count(updated), ["unchanged"] = Count(unchanged),
                 ["skipped"] = Count(skipped) });

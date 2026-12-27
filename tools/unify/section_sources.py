@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from functools import cached_property
 
-from section_words import DETAILS, FORM, TABLE, details_of, inputs, line, names_of, over, own_choices, provider_of, standard, whole_field, with_options
+from section_words import DETAILS, FORM, TABLE, WORDS, details_of, inputs, line, names_of, over, own_choices, provider_of, standard, whole_field, with_options
 
 PAGES = {"list": "list-page", "detail": "detail-page", "views": "dashboard-page"}   # section -> the layout an entry has when it names none
 SECTIONS = [*PAGES, FORM]
@@ -15,13 +15,13 @@ INPUT = {"text": "text", "number": "number", "decimal": "number", "date": "date"
          "user": "select"}
 
 
-TEXTS = {"edit": {"fa": "ویرایش", "en": "Edit"}, "back": {"fa": "بازگشت به فهرست", "en": "Back to the list"},
-    "toggle": {"fa": "وضعیت تغییر کند؟", "en": "Change the status?"}}
+TEXTS = {n: WORDS["page." + k] for n, k in (("edit", "edit"), ("back", "backToList"), ("toggle", "toggleQuestion"))}
 
 
-SYSTEM = {n: {"title": t, "type": k} for names, t, k in (
-    (("isActive", "is-active"), {"fa": "فعال", "en": "Active"}, "bool"), (("createdAt", "created-at"), {"fa": "تاریخ ثبت", "en": "Created on"}, "datetime"),
-    (("updatedAt", "updated-at"), {"fa": "تاریخ ویرایش", "en": "Updated on"}, "datetime")) for n in names}   # the columns every table has
+# the columns every table has
+SYSTEM = {n: {"title": WORDS["page." + names[0]], "type": k} for names, k in (
+    (("isActive", "is-active"), "bool"), (("createdAt", "created-at"), "datetime"),
+    (("updatedAt", "updated-at"), "datetime")) for n in names}
 
 
 ON_ROWS = {"record.create", "record.read", "record.update", "record.delete"}   # the handlers a step names no model for when they work on the rows of its own
@@ -31,7 +31,7 @@ FIELD = "field"   # a column of a part, or a line of a form, that takes what the
 SOURCE_OWN, ACTION_OWN = inputs("model.rows"), inputs("model.action")   # what an entry says itself
 
 
-RECORD, RECORD_LINE = "id", {"name": "id", "label": {"fa": "رکورد", "en": "Record"}, "kind": "number", "required": True, "hidden": True}
+RECORD, RECORD_LINE = "id", {"name": "id", "label": WORDS["page.record"], "kind": "number", "required": True, "hidden": True}
 
 
 SOURCE, ACTION = inputs("source") - {"parameters"}, inputs("action") - {"handler", "parameters"}   # the properties of the document itself
@@ -137,8 +137,8 @@ class Model:
         return re.sub("-(.)", lambda c: c[1].upper(), slug) + ("Id" if (self.fields.get(slug) or {}).get("type") == "lookup" else "")
 
     def slug_of(self, name: str, record: str | None) -> str:
-        """The field of a record a name in camel case stands for: `issueDate` is `issue-date`, and `supplierId` is the lookup `supplier` of this model (`filled` the
-        other way round). An old record key keeps its names."""
+        """The field of a record a name in camel case stands for: `issueDate` is `issue-date`, and `supplierId` is the lookup `supplier` of this model
+        (`filled` the other way round). An old record key keeps its names."""
         own = record == self.record
         if name == name.lower() or "." not in (record or ""):
             return name

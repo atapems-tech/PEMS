@@ -179,9 +179,9 @@ public static class RefusalTexts
             .Select(flow.Status).OfType<FlowStatus>().Where(s => !s.Retired).ToList();
         if (from.Count == 0 || ModelFlow.StatusField(type) is not { } field || (await HiddenAsync(services, type, ct)).Contains(field.Name))
             return NotAvailable;
-        string Titles(string culture, string comma) => string.Join(comma, from.Select(s => $"«{s.Title(culture)}»"));
+        string Titles(string culture) => string.Join(Say(culture == "fa", "list.comma"), from.Select(s => $"«{s.Title(culture)}»"));
         string Now(string culture) => flow.Status(current)?.Title(culture) ?? current ?? "";
-        return EngineText("refusal.stepNotAvailableAtStatus", Msg(Now("en"), Now("fa")), Msg(Titles("en", ", "), Titles("fa", "، ")));
+        return EngineText("refusal.stepNotAvailableAtStatus", Msg(Now("en"), Now("fa")), Msg(Titles("en"), Titles("fa")));
     }
 
     /// <summary>Several refusals as one text, each once, in their order (a joined one counts by its parts); null for none.</summary>

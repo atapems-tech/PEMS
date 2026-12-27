@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PEMS.Application.Definitions;
+using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
@@ -41,11 +42,9 @@ public static class ModelRecords
     {
         string Title(string slug, string language) => (titles.GetValueOrDefault(slug) is JsonObject t ? Str(t[language]) : null) ?? slug;
         var when = string.Join(" or ", field.Filter!.Select(e => $"lookups.{FilterLookup}['{e.Key}'] != values['{e.Value}']"));
-        var message = new JsonObject
-        {
-            ["en"] = $"This {Title(field.Name, "en")} does not belong to the chosen {string.Join(", ", field.Filter!.Values.Select(v => Title(v, "en")))}.",
-            ["fa"] = $"این {Title(field.Name, "fa")} به {string.Join("، ", field.Filter!.Values.Select(v => Title(v, "fa")))} انتخاب‌شده تعلق ندارد.",
-        };
+        TranslatableText In(Func<string, string> words) => Msg(words("en"), words("fa"));
+        var message = EngineJson("record.notOfChosen", In(l => Title(field.Name, l)),
+            In(l => string.Join(Say(l == "fa", "list.comma"), field.Filter!.Values.Select(v => Title(v, l)))));
         return new RecordRule(when, message, field.Name, null,
             []) { Lookups = new Dictionary<string, string>(StringComparer.Ordinal) { [FilterLookup] = field.Name } };
     }
@@ -140,7 +139,8 @@ public static class ModelRecords
         var numbering = text ? Str(f["numbering"]) : null;
         var bySequence = numbering is not null && RecordNumbering.ModelPattern.IsMatch(numbering);
         return new RecordField(slug, type, WholeNumber(f["maxLength"]), On(f["multiline"]), WholeNumber(f["precision"]) ?? 18, WholeNumber(f["scale"]) ?? 2,
-            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null, f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
+            On(f["required"]), On(f["unique"]), lookup ? Str(f["target"]) : null, type == "choice" ? Str(f["list"]) : null,
+            f["default"]?.DeepClone(), Number(f["min"]), Number(f["max"]))
         {
             Title = ModelFieldLines.TitleOf(slug, f),
             Choices = (f["choices"] as JsonArray)?.OfType<JsonObject>().Where(c => IsSlug(c["slug"]))

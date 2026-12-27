@@ -17,6 +17,7 @@ public enum PhaseLevel { Hidden, Read, Edit, Correct }
 public sealed record PhaseText(string En, string Fa)
 {
     internal static PhaseText Parse(JsonNode? node) => new(Str((node as JsonObject)?["en"]) ?? "", Str((node as JsonObject)?["fa"]) ?? "");
+    internal static PhaseText Of((string En, string Fa) text) => new(text.En, text.Fa);
     public string In(bool persian) => persian ? Fa : En;
 }
 

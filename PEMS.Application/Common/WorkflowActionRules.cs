@@ -1,3 +1,5 @@
+using PEMS.Application.Definitions;
+
 namespace PEMS.Application.Common;
 
 /// <summary>
@@ -12,23 +14,10 @@ public static class WorkflowActionRules
     /// <summary>اقدام گردش‌کار (Reject/Cancel/Hold/Return) دلیل الزامی دارد.</summary>
     public static bool ActionRequiresReason(string? actionType) => actionType != null && ReasonActions.Contains(actionType);
 
-    private static bool Persian => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa";
-
     /// <summary>null = معتبر. در غیر این صورت پیام مشخص بومی‌شده.</summary>
     public static string? ValidateAction(string? actionType, string? reason)
-        => ActionRequiresReason(actionType) && string.IsNullOrWhiteSpace(reason) ? Message(actionType!) : null;
-
-    private static string Message(string what)
-    {
-        var (fa, en) = what switch
-        {
-            "Reject" => ("رد", "rejecting"),
-            "Cancel" => ("لغو", "cancelling"),
-            "Hold" => ("توقف", "putting on hold"),
-            _ => ("بازگشت برای اصلاح", "returning for rework")
-        };
-        return Persian ? $"ثبت دلیل برای «{fa}» الزامی است." : $"A reason is required when {en}.";
-    }
+        => ActionRequiresReason(actionType) && string.IsNullOrWhiteSpace(reason)
+            ? EngineWords.Say(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa", "workflowReason." + actionType) : null;
 
     /// <summary>دلیل تمیزشده برای ذخیره (Trim؛ تهی → null).</summary>
     public static string? Normalize(string? reason) => string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();

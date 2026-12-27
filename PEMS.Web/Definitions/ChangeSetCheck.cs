@@ -96,8 +96,8 @@ public sealed partial class ChangeSetService
                     : new(ChangeSetSections.Sql, change.Target, ChangeSetSeverities.Info, SqlNote(change.Change), Sql: change.Sql));
             foreach (var problem in plan.Problems.Select(Told))
                 findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Warning,
-                    new($"Not done live: {problem.En}", $"به‌صورت زنده انجام نمی‌شود: {problem.Fa}")));
-            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, new("No schema change.", "تغییری در شِما نیست.")));
+                    ChangeSetText.Of("changeSet.notDoneLive", problem.Text)));
+            if (plan.Planned.Count == 0) findings.Add(new(ChangeSetSections.Sql, "", ChangeSetSeverities.Ok, ChangeSetText.Of("changeSet.noSchemaChange")));
         }
         return new ChangeSetCheck(set, items, findings) { Modules = found.Modules };
     }
@@ -130,11 +130,11 @@ public sealed partial class ChangeSetService
 
             // 3. preview: the draft rendered with every draft of the set, and its address once published
             draft.Tell(ChangeSetSections.Preview, ChangeSetSeverities.Info,
-                new("See the draft as it will look, with sample rows.", "پیش‌نویس را همان‌گونه که خواهد شد، با ردیف‌های نمونه ببینید."),
+                ChangeSetText.Of("changeSet.seeDraft"),
                 DefinitionEditorLinks.Preview(d.Reference, set));
             foreach (var address in Addresses(d, flat is not null, changed).Take(Listed))
                 draft.Tell(ChangeSetSections.Preview, ChangeSetSeverities.Info,
-                    new($"Its address once published: {address}", $"نشانی آن پس از انتشار: {address}"), address);
+                    ChangeSetText.Of("changeSet.addressOncePublished", address), address);
 
             // the schema reads a module or a model as its own old document: a container that has none (headed by a record type or a page, or a module without
             // settings) plans nothing, as its rows did
@@ -180,7 +180,7 @@ public sealed partial class ChangeSetService
             if (!(await cache.SectionsAsync(ct)).IsContainer(kind, key))
                 draft.Tell(ChangeSetSections.Validation, ChangeSetSeverities.Blocked, ChangeSetText.Of("changeSet.parentMissing", kind, key));
         }
-        if (errors.Count == 0) draft.Tell(ChangeSetSections.Validation, ChangeSetSeverities.Ok, new("The draft is valid.", "پیش‌نویس معتبر است."));
+        if (errors.Count == 0) draft.Tell(ChangeSetSections.Validation, ChangeSetSeverities.Ok, ChangeSetText.Of("changeSet.draftValid"));
     }
 
     /// <summary>An error of a draft as a finding: with its place, in Persian too when the error has a Persian message.</summary>
@@ -216,10 +216,10 @@ public sealed partial class ChangeSetService
         users = users.Distinct().ToList();
         foreach (var user in users.Take(Listed))
             draft.Tell(ChangeSetSections.Impact, ChangeSetSeverities.Info,
-                new($"Used by {user.Kind} {user.Key} ({user.Role}).", $"به کار رفته در {user.Kind} {user.Key} ({user.Role})."));
+                ChangeSetText.Of("changeSet.usedBy", user.Kind, user.Key, user.Role));
         if (users.Count > Listed)
             draft.Tell(ChangeSetSections.Impact, ChangeSetSeverities.Info,
-                new($"And {users.Count - Listed} more users.", $"و {users.Count - Listed} مورد دیگر."));
+                ChangeSetText.Of("changeSet.moreUsers", users.Count - Listed));
     }
 
     /// <summary>The definitions the draft changes, adds or removes, by old kind and key, against the published version of its row.</summary>

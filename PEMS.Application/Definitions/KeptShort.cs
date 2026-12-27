@@ -48,7 +48,8 @@ public static class KeptShort
     {
         if (written.Count != before.Count || written.Zip(before).Any(p => NameOf(p.First) is { } name && name != NameOf(p.Second))) return null;
         var taken = new HashSet<int>();
-        return new JsonArray(after.Select((line, i) => Place(line, i) is { } at && taken.Add(at) ? Of(written[at], before[at], line) : line?.DeepClone()).ToArray());
+        return new JsonArray(after.Select((line, i) => Place(line, i) is { } at && taken.Add(at)
+            ? Of(written[at], before[at], line) : line?.DeepClone()).ToArray());
 
         int? Place(JsonNode? line, int i)
         {

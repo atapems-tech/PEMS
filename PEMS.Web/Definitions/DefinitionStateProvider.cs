@@ -34,9 +34,9 @@ public sealed class DefinitionStateProvider(IServiceScopeFactory scopes) : Studi
             ? (view.Say(EngineText("definition.notPublishedYet")), "neutral") : (view.Say(EngineText("changeSet.status.published")), "success");
         marks.Add(StudioView.Mark(state, tone));
         if (view.Changes.Count is > 0 and var changes)
-            marks.Add(StudioView.Mark(view.Say(changes == 1 ? "Draft: 1 change" : $"Draft: {changes} changes", $"پیش‌نویس: {changes} تغییر"), "warning"));
+            marks.Add(StudioView.Mark(view.Say(EngineText(changes == 1 ? "studio.draftOneChange" : "studio.draftChanges", changes)), "warning"));
         if (view.Problems > 0)
-            marks.Add(StudioView.Mark(view.Say(view.Problems == 1 ? "1 problem" : $"{view.Problems} problems", $"{view.Problems} اشکال"), "danger",
+            marks.Add(StudioView.Mark(view.Say(EngineText(view.Problems == 1 ? "studio.oneProblem" : "studio.problems", view.Problems)), "danger",
                 view.Fill(request.Parameters.GetValueOrDefault("problemsUrl") ?? "", Uri.EscapeDataString)));
         return marks;
     }

@@ -7,7 +7,8 @@ namespace PEMS.Application.Definitions;
 /// The pieces a module writes once for all its models, flows and screens (the section <c>shared</c> of the module): any container says
 /// <c>{ "use": "module.name" }</c>. Inside such a piece another piece is named with its module too. A reader that has the modules at hand gives them; else the
 /// published ones count, and a piece no published module has is the one the program ships, so an update may bring a piece and its first use together.
-/// <para>The section <c>access</c> of a module says who may use its models: <c>{ "settings": { "models": ["shop.unit", "shop.kind"], "permissions": {...} } }</c>.
+/// <para>The section <c>access</c> of a module says who may use its models:
+/// <c>{ "settings": { "models": ["shop.unit", "shop.kind"], "permissions": {...} } }</c>.
 /// A model named there that writes no <c>access</c> has that one. A model no group names keeps what it has without an access, so nothing is opened by a word
 /// that is missing.</para>
 /// </summary>

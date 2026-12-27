@@ -82,7 +82,8 @@ public sealed record EntityUnstarted(string? Initiator, string Otherwise, IReadO
         filter.Add($"{RecordSql.Column(type, step.Match)} = {filter.Param(id)}");
         filter.Fixed(step.Where, null);
         var found = await RecordDb.ScalarAsync(db,
-            $"SELECT TOP (1) {RecordSql.Column(type, step.Employee)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {RecordSql.Column(type, "id")} DESC;",
+            $"SELECT TOP (1) {RecordSql.Column(type, step.Employee)} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} "
+            + $"ORDER BY {RecordSql.Column(type, "id")} DESC;",
             parameters, ct);
         return ModelFlowActors.Employee(found) is { } employee && await db.Employees.AnyAsync(e => e.EmployeeId == employee && e.IsActive, ct) ? employee
             : null;

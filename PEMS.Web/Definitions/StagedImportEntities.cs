@@ -37,7 +37,8 @@ internal sealed class StagedImportEntities(PEMSDbContext db, EntityCatalog catal
     /// when it has one.</summary>
     public static RecordField? FieldOf(RecordType type, string name, JsonObject? spec)
         => type.Field(name) ?? (Str(spec?["entity"]) is { Length: > 0 } entity
-            ? new RecordField(name, "lookup", Target: OldTargets.Model(ModelTargets.Platform + entity)) { TargetLabel = (Str(spec?["label"]) ?? Str(spec?["name"])) is { } label ? OldTargets.Label(entity, label) : null }
+            ? new RecordField(name, "lookup", Target: OldTargets.Model(ModelTargets.Platform + entity))
+                { TargetLabel = (Str(spec?["label"]) ?? Str(spec?["name"])) is { } label ? OldTargets.Label(entity, label) : null }
             : null);
 
     /// <summary>True when the rows of the lookup are read from their table by the columns the profile names; a profile that names fields of the model reads the

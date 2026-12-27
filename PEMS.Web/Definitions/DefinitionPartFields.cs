@@ -69,7 +69,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         foreach (var ((name, text), i) in DefinitionParts.Shown(input.Type, input.Name, input.Value).Select((s, i) => (s, i)))
         {
             var label = input.Name.Length == 0 ? OwnValue : input.Type == DefinitionValueTypes.Texts
-                ? Msg($"{input.Name} ({(i == 0 ? "English" : "Persian")})", $"{input.Name} ({(i == 0 ? "انگلیسی" : "فارسی")})")
+                ? EngineText(i == 0 ? "part.inEnglish" : "part.inPersian", input.Name)
                 : TranslatableText.Literal(input.Name);
             var field = new FieldDescriptor { Name = name, Label = label, HelpText = i == 0 ? help
                 : null, Required = false, Default = text, Kind = KindOf(input, text), Dir = DirOf(input.Type, i) };
@@ -106,7 +106,7 @@ public sealed class DefinitionPartFields(IServiceScopeFactory scopes, ComponentM
         var parts = new List<string>();
         if (input.Property.Description is { Length: > 0 } described) parts.Add(described);
         if (input.Type == DefinitionParts.Lines)
-            return Msg(string.Join(" ", parts.Append("One in each line.")), string.Join(" ", parts.Append("هر کدام در یک خط.")));
+            return parts.Count == 0 ? EngineText("part.onePerLine") : EngineText("part.describedOnePerLine", parts[0]);
         if (parts.Count == 0 && input.Property.Examples.Count > 0)
             return EngineText("definition.example", string.Join(" | ", input.Property.Examples));
         return parts.Count == 0 ? null : TranslatableText.Literal(parts[0]);

@@ -172,7 +172,7 @@ public static partial class ModelDefaults
             ["idField"] = "id",
             ["fields"] = fields,
             ["backUrl"] = model.Address,
-            ["backLabel"] = Lines.BackToList(),
+            ["backLabel"] = Shipped("page.backToList"),
         };
         if (editable)
         {

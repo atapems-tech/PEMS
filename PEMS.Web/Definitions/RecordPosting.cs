@@ -230,9 +230,8 @@ public static partial class RecordPosting
         IReadOnlyDictionary<string, IReadOnlySet<string>>? hidden = null)
     {
         var o = message as JsonObject;
-        var en = Str(o?["en"]) ?? Str(o?["fa"]) ?? "The posting was refused.";
-        var fa = Str(o?["fa"]) ?? Str(o?["en"]) ?? "ثبت مقدار پذیرفته نشد.";
-        return RefusalTexts.Fill(Msg(en, fa), roots, "record", hidden);
+        var (en, fa) = (Str(o?["en"]), Str(o?["fa"]));
+        return RefusalTexts.Fill(en is null && fa is null ? EngineText("record.postingRefused") : Msg(en ?? fa, fa ?? en), roots, "record", hidden);
     }
 
     /// <summary>The read of the balance row of a key, with the update lock that holds the key range until the commit: at most <see cref="MaxCandidates"/> ids,

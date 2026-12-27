@@ -303,7 +303,8 @@ public static class ModelViews
         var (transition, refusal) = Pick(flow, row.GetValueOrDefault(field.Name), values.GetValueOrDefault("to")?.Trim());
         if (transition is null) return ActionOutcome.Refused(refusal ?? NotAllowed);
         var current = VersionColumnOf(type) is { } versionColumn   // an adopted table without a mapped version has none; a posted version is then stale
-            ? Version(await RecordDb.ScalarAsync(db, $"SELECT {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0;", [id],
+            ? Version(await RecordDb.ScalarAsync(db,
+                $"SELECT {versionColumn} FROM {RecordSql.Quoted(type.Key)} WHERE {RecordSql.Column(type, "id")} = @p0;", [id],
                 ct))
             : null;
         if (IsStale(values.GetValueOrDefault("version"), current)) return ActionOutcome.Refused(Stale);

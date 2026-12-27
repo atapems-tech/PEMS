@@ -1,3 +1,4 @@
+global using static PEMS.Application.Definitions.EngineWords;
 global using static PEMS.Application.Definitions.JsonText;
 global using static PEMS.Web.Definitions.DefinitionChecks;
 global using Clock = PEMS.Application.Common.Clock;
@@ -20,6 +21,10 @@ internal static class DefinitionChecks
     /// values, written as the reader's culture writes them.</summary>
     public static TranslatableText EngineText(string key, params object?[] values)
         => values.Length == 0 ? DefaultTexts.Text(key) : DefaultTexts.Format(CultureInfo.CurrentCulture, key, values);
+
+    /// <summary>The text a definition writes; a language it leaves out has the engine text of <paramref name="key"/>.</summary>
+    public static TranslatableText Worded(JsonNode? text, string key)
+        => InBoth(key) is var (en, fa) ? Msg(Str((text as JsonObject)?["en"]) ?? en, Str((text as JsonObject)?["fa"]) ?? fa) : "";
 
     /// <summary><see cref="EngineText"/> as the JSON map a definition writes.</summary>
     public static JsonObject EngineJson(string key, params object?[] values) => DefaultTexts.Json(EngineText(key, values));

@@ -77,8 +77,8 @@ public static class FlowPlace
 
     /// <summary>Holds the record for the caller's transaction, so of two starts of one flow at the same moment the second waits and finds it running.</summary>
     public static Task HoldAsync(PEMSDbContext db, RecordType type, int id, CancellationToken ct)
-        => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) WHERE {RecordSql.Column(type, "id")} = "
-            + "@p0;", [id], ct);
+        => RecordDb.ScalarAsync(db, $"SELECT {RecordSql.Column(type, "id")} FROM {RecordSql.Quoted(type.Key)} WITH (UPDLOCK) "
+            + $"WHERE {RecordSql.Column(type, "id")} = @p0;", [id], ct);
 
     /// <summary>
     /// Moves the record from <paramref name="stored"/>, the place that was read (null: none yet), to <paramref name="to"/>; false when it left that place
@@ -98,7 +98,8 @@ public static class FlowPlace
         var still = stored is null ? $"{RecordSql.Column(type, field.Name)} IS NULL" : $"{RecordSql.Column(type, field.Name)} = @p3";
         if (stored is not null) parameters.Add(stored);
         // with its audit row
-        return await RecordAudit.UpdateAsync(db, type, $"{column} = @p0{ModelAdoptions.Stamp(type, "@p1")}", $"{RecordSql.Column(type, "id")} = @p2 AND {still}",
+        return await RecordAudit.UpdateAsync(db, type, $"{column} = @p0{ModelAdoptions.Stamp(type, "@p1")}",
+            $"{RecordSql.Column(type, "id")} = @p2 AND {still}",
             parameters,
             new Dictionary<string, object?>(StringComparer.Ordinal) { [field.Name] = to }, userName, ct) > 0;
     }

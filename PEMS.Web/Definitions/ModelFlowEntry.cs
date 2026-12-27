@@ -96,7 +96,8 @@ public static partial class ModelFlows
             if (type.Beside is null)
             {
                 var (skipColumn, skipStored) = ModelAdoptions.WriteColumn(type, statusField.Name, skip.To);   // as the table stores it
-                await RecordAudit.UpdateAsync(db, type, $"{skipColumn} = @p0", $"{RecordSql.Column(type, "id")} = @p1", [skipStored, Id],   // with its audit row
+                await RecordAudit.UpdateAsync(db, type, $"{skipColumn} = @p0", $"{RecordSql.Column(type, "id")} = @p1",
+                    [skipStored, Id],   // with its audit row
                     new Dictionary<string, object?>(StringComparer.Ordinal) { [statusField.Name] = skip.To }, invocation.UserName, ct);
             }
             row[statusField.Name] = skip.To;

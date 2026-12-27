@@ -38,17 +38,7 @@ public sealed record SlugCheck(string Slug, bool Available, string? Suggestion, 
     };
 
     /// <summary>The reason in fa and en; empty when available.</summary>
-    public (string Fa, string En) Message => Problem switch
-    {
-        SlugProblem.Empty => ("نام انگلیسی را بنویسید؛ شناسه از آن ساخته می‌شود.", "Type the English name; the slug is made from it."),
-        SlugProblem.Format => ("شناسه فقط حرف کوچک انگلیسی، رقم و خط تیره دارد، با حرف شروع می‌شود و حداکثر ۶۰ نویسه است.", "A slug has only "
-            + "lowercase letters, digits and dashes, starts with a letter and has at most 60 characters."),
-        SlugProblem.Reserved => ("این شناسه رزرو شده است.", "This slug is reserved."),
-        SlugProblem.Taken => ("این شناسه را مورد دیگری در همین سطح دارد.", "Another item at the same level has this slug."),
-        SlugProblem.OnePerModel => ("این مدل گردش‌کار دارد؛ هر مدل فقط یک گردش‌کار دارد.", "This model already has a workflow; a model has one workflow."),
-        SlugProblem.NoParent => ("ماژول، مدل یا فیلدی که این مورد به آن تعلق دارد را مشخص کنید.", "Name the module, model or field this item belongs to."),
-        _ => ("", ""),
-    };
+    public (string Fa, string En) Message => ProblemCode is { } code && InBoth("slug." + code) is var (en, fa) ? (fa, en) : ("", "");
 }
 
 /// <summary>The slug rule (design §3.4d, owner 2026-12-11).</summary>

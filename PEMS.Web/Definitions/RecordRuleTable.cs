@@ -87,9 +87,8 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
     /// <summary>What was compared, in words: each field by its title, with its text (or the start the rule asks for). Pure.</summary>
     public static string Input(RuleTableTier tier, RuleTableRule rule, IReadOnlyDictionary<string, object?> row, Func<string, string> title, bool persian)
     {
-        var (comma, starts) = persian ? ("، ", "با این متن شروع می‌شود:") : (", ", "starts with");
-        return string.Join(comma, tier.Match.Select((m, i) => m.Starts
-            ? $"{title(m.Field)} {starts} \"{rule.When[i]}\"" : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
+        return string.Join(Say(persian, "list.comma"), tier.Match.Select((m, i) => m.Starts
+            ? Say(persian, "record.startsWith", title(m.Field), rule.When[i]) : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
     }
 
     /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, code or literal:text. Pure.</summary>

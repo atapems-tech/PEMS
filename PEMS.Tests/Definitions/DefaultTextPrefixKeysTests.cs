@@ -50,6 +50,17 @@ public sealed class DefaultTextPrefixKeysTests
         => AllIn("allocation.", ["short", "ambiguous", "noBalance", "insufficient", "negative", "notLine", "nothing", "orphan"]);
 
     [Fact]
+    public void Every_problem_of_a_slug_and_every_action_with_a_reason_has_a_text()
+    {
+        AllIn("slug.", Enum.GetValues<SlugProblem>().Select(p => new SlugCheck("a", false, null, p).ProblemCode).OfType<string>());
+        AllIn("workflowReason.", ["Reject", "Cancel", "Hold", "Return"]);
+    }
+
+    [Fact]
+    public void Every_effect_a_diagram_tells_has_a_text()
+        => AllIn("effect.", ["set-field", "create-record", "update-records", "clone-record", "notify", "resolve-notifications", "other", "conditional"]);
+
+    [Fact]
     public void Every_constraint_code_has_a_text()
         => AllIn(ValidationMessages.Prefix, typeof(PEMS.Application.Validation.ConstraintCodes).GetFields().Where(f => f.IsLiteral)
             .Select(f => (string)f.GetRawConstantValue()!));

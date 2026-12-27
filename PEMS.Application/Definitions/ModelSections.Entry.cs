@@ -184,8 +184,8 @@ public static partial class ModelSections
                 {
                     ["id"] = "actions", ["component"] = "content-blocks",
                     ["inputs"] = new JsonObject { ["id"] = "actions",
-                        ["blocks"] = new JsonArray(Link($"/f/{_own}/{{{{params.id}}}}", Lines.Text("ویرایش", "Edit")),
-                        Link("/p/" + _own, Lines.BackToList())) },
+                        ["blocks"] = new JsonArray(Link($"/f/{_own}/{{{{params.id}}}}", Shipped("page.edit")),
+                        Link("/p/" + _own, Shipped("page.backToList"))) },
                 }),
         };
 

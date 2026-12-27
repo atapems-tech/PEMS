@@ -74,7 +74,8 @@ public static class RecordThreads
     private static Task<Dictionary<int, IReadOnlySet<int>>> ReadAsync(PEMSDbContext db, RecordType type, string parent, IReadOnlyCollection<int> ids,
         CancellationToken ct, bool upOnly = false)
     {
-        var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Column(type, "id"), RecordSql.Column(type, parent), RecordSql.Column(type, "is-active"));
+        var (table, id, up, active) = (RecordSql.Quoted(type.Key), RecordSql.Column(type, "id"), RecordSql.Column(type, parent),
+            RecordSql.Column(type, "is-active"));
         async Task<List<Dictionary<string, object?>>> Rows(string column, IReadOnlyCollection<int> of)
         {
             var parameters = of.Select(o => (object?)o).ToList();

@@ -162,8 +162,8 @@ public static class ModelFlowRouting
     /// <summary>The refusal that names every status no one can take, with the resolver's state when <paramref name="explain"/>.</summary>
     public static TranslatableText Refusal(IReadOnlyList<(FlowStatus Status, string State)> failed, bool explain)
     {
-        string Names(string culture) => string.Join(culture == "fa" ? "، "
-            : ", ", failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
+        string Names(string culture)
+            => string.Join(Say(culture == "fa", "list.comma"), failed.Select(f => f.Status.Title(culture) + (explain ? $" ({f.State})" : "")));
         return EngineText("model.noOneCanTakeThese", Msg(Names("en"), Names("fa")));
     }
 

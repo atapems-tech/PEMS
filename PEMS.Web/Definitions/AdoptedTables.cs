@@ -23,9 +23,7 @@ public static class AdoptedTables
     {
         AdoptedSecrets.Check(adopt, catalog, model, errors);
         if (ModelAdoption.Parse(adopt) is not { } parsed || Outside(parsed, catalog, model) is not { Count: > 0 } found) return;
-        var names = string.Join(", ", found);
-        errors.Add(new("/adopt", "foreign-schema", "Def_Err_Type",
-            $"A model adopts only a table of the product: {names}.", $"مدل فقط جدولِ خودِ محصول را می‌پذیرد: {names}."));
+        errors.Add(DefinitionFieldError.Told("/adopt", "foreign-schema", "Def_Err_Type", InBoth("model.onlyTablesOfProduct", string.Join(", ", found))));
     }
 
     /// <summary>The adopted tables in a schema where the product has no table, as <c>schema.table</c>.</summary>
