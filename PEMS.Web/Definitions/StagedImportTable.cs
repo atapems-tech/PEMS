@@ -7,7 +7,7 @@ namespace PEMS.Web.Definitions;
 /// One of the two tables of the staged import (the batches, their rows). The import names their fields by slug; a customer's own definition that still has
 /// the old names (<c>rowNumber</c> for <c>row-number</c>, <c>batchId</c> for <c>batch</c>) is read and written under those.
 /// </summary>
-internal sealed class StagedImportTable(RecordType type)
+public sealed class StagedImportTable(RecordType type)
 {
     public RecordType Type => type;
 
