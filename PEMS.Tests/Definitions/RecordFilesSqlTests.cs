@@ -81,7 +81,7 @@ public sealed class RecordFilesSqlTests
         }
 
         var own = Route(mine);
-        var shown = Assert.IsAssignableFrom<FileResult>(await own.Show("desk.ticket.file", default));
+        var shown = Assert.IsType<FileStreamResult>(await own.Show("desk.ticket.file", default));
         Assert.Equal("application/pdf", shown.ContentType);
         Assert.StartsWith("inline", own.Response.Headers.ContentDisposition.ToString(), StringComparison.Ordinal);
         Assert.Equal(SafeFileHeadersPdfPolicy, own.Response.Headers.ContentSecurityPolicy.ToString());
