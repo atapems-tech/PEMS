@@ -125,7 +125,7 @@ The order is the module order of the plan. A module is not "partly fixed": all i
 
 | Section | Contains |
 |---|---|
-| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move; the grants stored for the old record type and its choice lists count for the model too, a deny first), `origin` |
+| `model` | `module`, `slug`, `titleField`, `icon`, flags (`singleton`, `system`), `workflow` (the slug of its flow), `legacy` (old `recordType` or entity key; a converted model's table move; a deny stored for the old record type or its choice lists still closes the model), `origin` |
 | `storage` | own table, or `adopt` (entity + column map); `changed` (what a changed type does with the values, chapter 15); `indexes`; `system` columns; `attachments` (the files of a record, section 12); `follows` (a row for every row of a platform table) |
 | `fields` | list: slug, title, type, component, required, unique, default, choices (`slug`, `title`, and `value` when an old table keeps another word), lookup, formula, rollup, file profile, view/edit (roles + statuses), help |
 | `rules` | `validation` (old `rules`), `unique` combinations, deny, compute |

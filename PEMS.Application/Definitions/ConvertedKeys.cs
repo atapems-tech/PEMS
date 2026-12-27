@@ -43,7 +43,7 @@ public static class ConvertedKeys
     }
 
     /// <summary>The old key of the options <paramref name="key"/> of a model or of one of its fields, the reverse of <see cref="OptionsNowAsync"/>; null when
-    /// they had none. The grants stored for it still count.</summary>
+    /// they had none. A deny stored for it still counts.</summary>
     public static async Task<string?> OptionsBeforeAsync(IDefinitionStore store, string key, CancellationToken ct = default)
     {
         const string suffix = ".options";
