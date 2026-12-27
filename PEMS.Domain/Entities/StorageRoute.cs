@@ -2,7 +2,8 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>Which module and document type is stored at which StorageProvider. The order (IStorageRouteResolver): an active route of the module and document type; the active default route of the module
+/// <summary>Which module and document type is stored at which StorageProvider. The order (IStorageRouteResolver): an active route of the module and
+/// document type; the active default route of the module
 /// (DocumentType = null, IsDefault); the enabled default provider. With none of them the error StorageConfigurationInvalid is raised, never a guess.</summary>
 public class StorageRoute : BaseEntity
 {

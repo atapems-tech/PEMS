@@ -4,7 +4,8 @@ using PEMS.Domain.Entities;
 namespace PEMS.Persistence.Configurations;
 
 /// <summary>
-/// The rows the database model itself ships (EF seed data: a change here is a new migration). The code lists follow the "VENDOR DOCUMENTATION MANAGEMENT PROCEDURE", Appendix 1 to 3.
+/// The rows the database model itself ships (EF seed data: a change here is a new migration). The code lists follow the "VENDOR DOCUMENTATION MANAGEMENT
+/// PROCEDURE", Appendix 1 to 3.
 /// </summary>
 internal static class ModelSeed
 {
@@ -15,8 +16,8 @@ internal static class ModelSeed
 
     private static readonly DateTime Created = new(2026, 1, 1);
 
-    // Appendix 1: ids stay as they were (foreign keys point at them); the old internal code of a discipline is among its import aliases. The transmittal letter (X of TV-X-UU-AAAA-NNNN)
-    // follows the mapping the user approved; null: the procedure gives the discipline none.
+    // Appendix 1: ids stay as they were (foreign keys point at them); the old internal code of a discipline is among its import aliases. The transmittal
+    // letter (X of TV-X-UU-AAAA-NNNN) follows the mapping the user approved; null: the procedure gives the discipline none.
     private static readonly DisciplineRow[] Disciplines =
     [
         new(1, "PR", "Process", "Process Engineering", "PROC,PRO,PROCESS,PROCS", "J"),
@@ -221,7 +222,8 @@ internal static class ModelSeed
     {
         model.Entity<Discipline>().HasData(Disciplines.Select(r => new Discipline
         {
-            DisciplineId = r.Id, Code = r.Code, Name = r.Name, Description = r.Description, ImportAliases = r.Aliases, TransmittalCode = r.Transmittal, IsActive = true, CreatedDate = Created,
+            DisciplineId = r.Id, Code = r.Code, Name = r.Name, Description = r.Description, ImportAliases = r.Aliases, TransmittalCode = r.Transmittal,
+                IsActive = true, CreatedDate = Created,
         }));
         model.Entity<DocumentTypeCode>().HasData(DocumentTypes.Select(r => new DocumentTypeCode
         {
@@ -233,7 +235,8 @@ internal static class ModelSeed
         }));
         model.Entity<Project>().HasData(new Project
         {
-            ProjectId = 1, ProjectCode = "PEMS-001", ProjectName = "Polymer Plant Development", ClientName = "Petrochemical", Location = "Assaluyeh", Status = "Active", IsActive = true, CreatedDate = Created,
+            ProjectId = 1, ProjectCode = "PEMS-001", ProjectName = "Polymer Plant Development", ClientName = "Petrochemical", Location = "Assaluyeh",
+                Status = "Active", IsActive = true, CreatedDate = Created,
         });
     }
 }

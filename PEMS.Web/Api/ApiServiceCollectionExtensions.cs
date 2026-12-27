@@ -39,10 +39,11 @@ public static class ApiServiceCollectionExtensions
             o.AddOperationTransformer(ApiOpenApi.DescribeStandardParts);
             o.AddDocumentTransformer((doc, _, _) =>
             {
-                doc.Servers = new List<Microsoft.OpenApi.OpenApiServer>();      // paths are absolute (/api/v1/...); the host is wherever the document is served from
+                // paths are absolute (/api/v1/...); the host is wherever the document is served from
+                doc.Servers = new List<Microsoft.OpenApi.OpenApiServer>();
                 doc.Info = new() { Title = "PEMS API", Version = "v1", Description = "Resource-oriented REST API (ADR-0009, guideline chapter 08)." };
-                // Browser and integration calls today use the sign-in cookie (name: setting Authentication:Cookie:Name) plus the antiforgery header on unsafe verbs;
-                // a bearer token for integrations is planned with #195 and is not declared until it exists.
+                // Browser and integration calls today use the sign-in cookie (name: setting Authentication:Cookie:Name) plus the antiforgery header on
+                // unsafe verbs; a bearer token for integrations is planned with #195 and is not declared until it exists.
                 doc.Components ??= new Microsoft.OpenApi.OpenApiComponents();
                 doc.Components.SecuritySchemes ??= new Dictionary<string, Microsoft.OpenApi.IOpenApiSecurityScheme>();
                 doc.Components.SecuritySchemes["cookieAuth"] = new Microsoft.OpenApi.OpenApiSecurityScheme

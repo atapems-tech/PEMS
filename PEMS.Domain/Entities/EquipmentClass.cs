@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The class of an equipment (for example "Centrifugal Pump"), the stable base for recommending maintenance: equipment, class, maintenance group, activity.
-/// Equipment.EquipmentType stays a free text beside it (the equipment import and older code use it); Equipment.EquipmentClassId is optional.</summary>
+/// <summary>The class of an equipment (for example "Centrifugal Pump"), the stable base for recommending maintenance: equipment, class, maintenance group,
+/// activity. Equipment.EquipmentType stays a free text beside it (the equipment import and older code use it); Equipment.EquipmentClassId is
+/// optional.</summary>
 public class EquipmentClass : BaseEntity
 {
     public int EquipmentClassId { get; set; }

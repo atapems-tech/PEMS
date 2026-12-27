@@ -1,8 +1,9 @@
 namespace PEMS.Domain.Entities;
 
-/// <summary>SCRUM-357: a security event of the recovery of an administrator account. Every attempt, successful or not, over any of the three ways (reset by a second administrator, one-time recovery code,
-/// break-glass on the server) adds a row. Rows are never edited or deleted, except ForwardedToSiemAt, set after the delivery to the SIEM (SCRUM-212; null = not sent yet).
-/// AuditLog does not replace it: it has no address and no result, and misses failed attempts and ways without a signed-in user. No password, code, token or hash is ever written here.</summary>
+/// <summary>SCRUM-357: a security event of the recovery of an administrator account. Every attempt, successful or not, over any of the three ways (reset by
+/// a second administrator, one-time recovery code, break-glass on the server) adds a row. Rows are never edited or deleted, except ForwardedToSiemAt, set
+/// after the delivery to the SIEM (SCRUM-212; null = not sent yet). AuditLog does not replace it: it has no address and no result, and misses failed
+/// attempts and ways without a signed-in user. No password, code, token or hash is ever written here.</summary>
 public class SecurityEvent
 {
     public int SecurityEventId { get; set; }

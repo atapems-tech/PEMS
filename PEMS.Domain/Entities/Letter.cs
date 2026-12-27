@@ -78,7 +78,8 @@ public class Letter : BaseEntity
     public DateTime? SignedDate { get; set; }
 
     // Returned for revision is a state of its own, not a rejection: the author (RegisteredById) edits the letter and sends it again.
-    // These three fields hold only the last return; the whole history is in LetterReview. The user id is that of an ApplicationUser, without a navigation, as RegisteredById and ApprovedById.
+    // These three fields hold only the last return; the whole history is in LetterReview. The user id is that of an ApplicationUser, without a navigation,
+    // as RegisteredById and ApprovedById.
     public int? ReturnedByUserId { get; set; }
     public DateTime? ReturnedDate { get; set; }
     public string? ReturnReason { get; set; }

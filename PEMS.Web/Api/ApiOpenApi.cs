@@ -27,7 +27,8 @@ public static class ApiOpenApi
             AddProblem(operation, "412", "The resource changed since it was read.");
             AddProblem(operation, "428", "If-Match is required.");
         }
-        if (method == "POST") AddHeader(operation, "Idempotency-Key", "Optional; a replay with the same key and body returns the first response.", required: false);
+        if (method == "POST")
+            AddHeader(operation, "Idempotency-Key", "Optional; a replay with the same key and body returns the first response.", required: false);
         return Task.CompletedTask;
     }
 

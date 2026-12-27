@@ -38,7 +38,8 @@ public static class InstallKeyVerifier
         => Base64Url.Encode(SHA256.HashData(Base64Url.Decode(publicKeySpkiBase64Url)));
 }
 
-/// <summary>Software key kept in a file of the seal directory (mode 0600 on Unix). Casual-copy protection only; used on Linux and Docker without a TPM.</summary>
+/// <summary>Software key kept in a file of the seal directory (mode 0600 on Unix). Casual-copy protection only; used on Linux and Docker without a
+/// TPM.</summary>
 public sealed class FileInstallKeyStore : IInstallKeyStore
 {
     private readonly string _path;
@@ -64,7 +65,8 @@ public sealed class FileInstallKeyStore : IInstallKeyStore
     }
 }
 
-/// <summary>Windows machine-scope CNG key with the non-exportable flag. It stops ordinary export tools; it does not bind to hardware without a TPM (design 4.3).</summary>
+/// <summary>Windows machine-scope CNG key with the non-exportable flag. It stops ordinary export tools; it does not bind to hardware without a TPM (design
+/// 4.3).</summary>
 public sealed class CngInstallKeyStore : IInstallKeyStore
 {
     private const string KeyName = "PEMS-Install-Key";
@@ -73,7 +75,8 @@ public sealed class CngInstallKeyStore : IInstallKeyStore
     {
         if (!OperatingSystem.IsWindows() || !CngKey.Exists(KeyName, CngProvider.MicrosoftSoftwareKeyStorageProvider, CngKeyOpenOptions.MachineKey))
             return null;
-        return new EcdsaSigner(new ECDsaCng(CngKey.Open(KeyName, CngProvider.MicrosoftSoftwareKeyStorageProvider, CngKeyOpenOptions.MachineKey)), "cng-machine");
+        return new EcdsaSigner(new ECDsaCng(CngKey.Open(KeyName, CngProvider.MicrosoftSoftwareKeyStorageProvider, CngKeyOpenOptions.MachineKey)),
+            "cng-machine");
     }
 
     public IInstallSigner Create()

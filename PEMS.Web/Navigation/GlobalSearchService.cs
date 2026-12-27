@@ -6,8 +6,8 @@ using PEMS.Application.Interfaces;
 namespace PEMS.Web.Navigation;
 
 /// <summary>
-/// The search of the command palette, the search page and the form pickers. It knows no record type: the models declare the types (<see cref="ITypedSearch"/>, SCRUM-1087), and a registered
-/// <see cref="ISearchableEntityProvider"/> may add a group with an access rule of its own.
+/// The search of the command palette, the search page and the form pickers. It knows no record type: the models declare the types
+/// (<see cref="ITypedSearch"/>, SCRUM-1087), and a registered <see cref="ISearchableEntityProvider"/> may add a group with an access rule of its own.
 /// </summary>
 public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> providers, IPermissionService permissions, ICurrentUserContext currentUser, ILogger<GlobalSearchService>? logger = null,
     ITypedSearch? typed = null) : IGlobalSearchService
@@ -41,7 +41,8 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
             {
                 var (items, total) = await find();
                 var linked = items.Where(i => !string.IsNullOrWhiteSpace(i.Url) && IsLocalUrl(i.Url!)).ToList();
-                if (linked.Count > 0) groups.Add(new GlobalSearchGroupDto { EntityType = type, Title = title, Icon = icon, TotalCount = total, Items = linked });
+                if (linked.Count > 0)
+                    groups.Add(new GlobalSearchGroupDto { EntityType = type, Title = title, Icon = icon, TotalCount = total, Items = linked });
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -50,7 +51,8 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
         }
 
         foreach (var type in typed is null ? [] : await typed.TypesAsync(ct))
-            if (type.Palette) await AddAsync(type.Type, type.Title, type.Icon, () => typed!.SearchTypeAsync(type.Type, term, 1, perType, null, pick: false, ct));
+            if (type.Palette) await AddAsync(type.Type, type.Title, type.Icon,
+                () => typed!.SearchTypeAsync(type.Type, term, 1, perType, null, pick: false, ct));
         foreach (var provider in providers)
             if (await IsAllowedAsync(provider.Access)) await AddAsync(provider.EntityType, null, null, () => provider.SearchAsync(term, 1, perType, null));
 
@@ -58,7 +60,8 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
     }
 
     // Results only open pages of this application (a notification link is stored data).
-    private static bool IsLocalUrl(string url) => url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal) && !url.StartsWith("/\\", StringComparison.Ordinal);
+    private static bool IsLocalUrl(string url) => url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal)
+        && !url.StartsWith("/\\", StringComparison.Ordinal);
 
     public async Task<GlobalSearchResponseDto> SearchAsync(string entityType, string query, int page = 1, int pageSize = 20, int? projectId = null)
     {
@@ -77,7 +80,8 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
             // no silent failure: an unknown type is named, not answered as "nothing found"
             var known = string.Join(", ", types.Select(t => t.Type).Concat(providers.Select(p => p.EntityType)));
             throw new InvalidOperationException(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa"
-                ? $"نوع «{entityType}» در جستجو تعریف نشده است. نوع‌های موجود: {known}" : $"The type \"{entityType}\" is not searchable. The types are: {known}");
+                ? $"نوع «{entityType}» در جستجو تعریف نشده است. نوع‌های موجود: {known}"
+                    : $"The type \"{entityType}\" is not searchable. The types are: {known}");
         }
         response.HasMore = page * pageSize < response.TotalCount;
         return response;
@@ -87,5 +91,6 @@ public sealed class GlobalSearchService(IEnumerable<ISearchableEntityProvider> p
 
     public async Task<IReadOnlyList<SearchEntityTypeDto>> TypesAsync(CancellationToken ct = default)
         => (typed is null ? [] : await typed.TypesAsync(ct)).Select(t => new SearchEntityTypeDto { EntityType = t.Type, DisplayName = t.Title })
-            .Concat(providers.Select(p => new SearchEntityTypeDto { EntityType = p.EntityType, DisplayName = p.DisplayName })).OrderBy(t => t.DisplayName).ToList();
+            .Concat(providers.Select(p => new SearchEntityTypeDto { EntityType = p.EntityType, DisplayName = p.DisplayName }))
+                .OrderBy(t => t.DisplayName).ToList();
 }

@@ -4,8 +4,9 @@ using PEMS.Application.Definitions;
 namespace PEMS.Persistence.Services;
 
 /// <summary>
-/// SCRUM-1419: the last saves of every open draft, so the last one can be undone. The store keeps one draft row, so the payloads are kept in memory: up to <see cref="Most"/> of each draft for a working
-/// day; after a restart there is nothing to undo, and the draft itself is as it was. Every save goes through here (<see cref="IDefinitionDrafted"/>), whichever editor made it.
+/// SCRUM-1419: the last saves of every open draft, so the last one can be undone. The store keeps one draft row, so the payloads are kept in memory: up to
+/// <see cref="Most"/> of each draft for a working day; after a restart there is nothing to undo, and the draft itself is as it was. Every save goes through
+/// here (<see cref="IDefinitionDrafted"/>), whichever editor made it.
 /// </summary>
 public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
 {
@@ -29,12 +30,14 @@ public sealed class DraftSteps(IMemoryCache cache) : IDefinitionDrafted
         return Task.CompletedTask;
     }
 
-    /// <summary>The payload before the last save of this draft, which is forgotten; null when the draft is not the one kept here, or nothing was saved before it.</summary>
+    /// <summary>The payload before the last save of this draft, which is forgotten; null when the draft is not the one kept here, or nothing was saved
+    /// before it.</summary>
     public string? Back(DefinitionSummary row, int version, string payload)
     {
         lock (_gate)
         {
-            if (cache.Get<Steps>(KeyOf(row.AppKey, row.Kind, row.Key)) is not { } steps || steps.Version != version || steps.Payloads.Count < 2 || steps.Payloads[^1] != payload) return null;
+            if (cache.Get<Steps>(KeyOf(row.AppKey, row.Kind, row.Key)) is not { } steps || steps.Version != version || steps.Payloads.Count < 2
+                || steps.Payloads[^1] != payload) return null;
             steps.Payloads.RemoveAt(steps.Payloads.Count - 1);
             return steps.Payloads[^1];
         }

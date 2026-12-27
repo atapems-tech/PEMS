@@ -7,8 +7,8 @@ using PEMS.Web.Definitions;
 namespace PEMS.Web.Diagnostics;
 
 /// <summary>
-/// SCRUM-1417: the page of a 4xx or 5xx answer. It is an accepted page (<c>AcceptedPages/status.json</c>, in the frame of the sign-in page) and the request ends here, before the sign-in, the licence and
-/// the routes, so it reads nothing from the database and shows also when the database is the failure.
+/// SCRUM-1417: the page of a 4xx or 5xx answer. It is an accepted page (<c>AcceptedPages/status.json</c>, in the frame of the sign-in page) and the request
+/// ends here, before the sign-in, the licence and the routes, so it reads nothing from the database and shows also when the database is the failure.
 /// </summary>
 public static class StatusPage
 {
@@ -18,7 +18,8 @@ public static class StatusPage
     private sealed class Host : Controller { }
 
     /// <summary>Before the sign-in and the routing, after the language of the request is known.</summary>
-    public static IApplicationBuilder UseStatusPage(this IApplicationBuilder app) => app.MapWhen(http => http.Request.Path == Address || http.Request.Path == OldAddress, page => page.Run(WriteAsync));
+    public static IApplicationBuilder UseStatusPage(this IApplicationBuilder app)
+        => app.MapWhen(http => http.Request.Path == Address || http.Request.Path == OldAddress, page => page.Run(WriteAsync));
 
     /// <summary>The answer keeps the status of the failure and never shows the failure itself.</summary>
     public static async Task WriteAsync(HttpContext http)

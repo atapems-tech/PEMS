@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The reference taxonomy of failures after ISO 14224: mode, cause, mechanism, effect, consequence. The free texts of FailureRecord and the codes of WorkOrder stay as they are; old records remain valid.
-/// Mode to cause and cause to mechanism are many-to-many (the join tables below); mode to effect and mode to consequence are single for simplicity.</summary>
+/// <summary>The reference taxonomy of failures after ISO 14224: mode, cause, mechanism, effect, consequence. The free texts of FailureRecord and the codes
+/// of WorkOrder stay as they are; old records remain valid. Mode to cause and cause to mechanism are many-to-many (the join tables below); mode to effect
+/// and mode to consequence are single for simplicity.</summary>
 public class FailureMode : BaseEntity
 {
     public int FailureModeId { get; set; }

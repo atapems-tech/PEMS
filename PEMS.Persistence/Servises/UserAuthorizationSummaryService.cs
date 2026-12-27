@@ -58,7 +58,8 @@ public class UserAuthorizationSummaryService : IUserAuthorizationSummaryService
 
         // فقط دو طرف سیاست‌های فعال بررسی می‌شود، نه کل کاتالوگ
         var sides = activePolicies.SelectMany(p => new[] { p.PermissionA!, p.PermissionB! }).DistinctBy(p => p.PermissionId).ToList();
-        var held = sides.Zip(await _accessControlService.AuthorizeForRolesAsync(roleList, sides)).Where(x => x.Second.Allowed).Select(x => x.First.PermissionId).ToHashSet();
+        var held = sides.Zip(await _accessControlService.AuthorizeForRolesAsync(roleList, sides)).Where(x => x.Second.Allowed)
+            .Select(x => x.First.PermissionId).ToHashSet();
 
         return activePolicies.Select(policy => new SoDExposureDto
         {
