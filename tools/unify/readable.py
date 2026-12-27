@@ -11,10 +11,15 @@ An entry is kept only when it gives back the same document; else the member stay
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import pickle
 import subprocess
 import sys
+import tarfile
+import tempfile
 from collections import Counter
+from pathlib import Path
 
 import convert as cv
 import borrowed_parts
@@ -343,11 +348,24 @@ def given(containers: dict[str, dict]) -> dict[tuple[str, str], object]:
     return out
 
 
+def served_at(ref: str) -> dict[tuple[str, str], object]:
+    """What the containers of a revision serve, read by the tools and the defaults of that revision: a default that changed since then is a difference."""
+    needed = ["tools/unify", cv.DEFS, "PEMS.Application/Definitions", "PEMS.UI.Abstractions", "PEMS.UI/Components"]
+    with tempfile.TemporaryDirectory() as folder:
+        tree = subprocess.run(["git", "archive", ref, *needed], cwd=cv.ROOT, capture_output=True, check=True).stdout
+        with tarfile.open(fileobj=io.BytesIO(tree)) as files_then:
+            files_then.extractall(folder, filter="data")
+        script = "import pickle, readable as rd; from spare import lean; pickle.dump(lean(rd.given(rd.load())), open('served', 'wb'))"
+        at = Path(folder, "tools/unify")
+        subprocess.run([sys.executable, "-X", "utf8", "-c", script], cwd=at, check=True)
+        return pickle.loads((at / "served").read_bytes())
+
+
 def compare(ref: str) -> int:
     """Prints what differs from the revision; a moved screen and its line in the module are what this conversion is for, so they are counted and not told as a
     difference."""
     from spare import lean   # it reads this module
-    before, now = lean(given(load(ref))), lean(given(load()))
+    before, now = served_at(ref), lean(given(load()))
     moved = {key for kind, key in before if kind == "container" and key.startswith("screen/") and (kind, key) not in now
         and ("page", cv.origin_of(before[(kind, key)]).get("key")) in now}
     names = {key.split("/")[-1][:-5] for key in moved}
