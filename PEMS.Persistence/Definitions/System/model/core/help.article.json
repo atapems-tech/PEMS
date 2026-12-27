@@ -10,6 +10,121 @@
   },
   "payload": {
     "model": { "module": "help", "slug": "article", "titleField": "code" },
+    "shared": {
+      "article-checks": [
+        { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
+        {
+          "when": "isEmpty(values.titleEn) or isEmpty(values.summaryEn) or isEmpty(values.contentEn)",
+          "message": {
+            "fa": "نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.",
+            "en": "The English version (title/summary/content) is required - this help system is bilingual, not English with a later translation."
+          }
+        },
+        {
+          "when": "isEmpty(values.titleFa) or isEmpty(values.summaryFa) or isEmpty(values.contentFa)",
+          "message": {
+            "fa": "نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.",
+            "en": "The Persian version (title/summary/content) is required - this help system is bilingual, not Persian with a later translation."
+          }
+        }
+      ],
+      "article-values": {
+        "code": "code",
+        "helpCategoryId": "category",
+        "articleType": "article-type",
+        "helpKey": "help-key",
+        "relevantRoles": "relevant-roles",
+        "displayOrder": "display-order",
+        "isPublished": "is-published",
+        "titleEn": "title",
+        "summaryEn": "summary",
+        "contentEn": "content",
+        "searchKeywordsEn": "keywords",
+        "titleFa": "title-fa",
+        "summaryFa": "summary-fa",
+        "contentFa": "content-fa",
+        "searchKeywordsFa": "keywords-fa",
+        "relatedArticleIds": "related"
+      },
+      "standard-checks": [
+        { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد (Identifier) الزامی است.", "en": "The standard identifier is required." } },
+        {
+          "when": "isEmpty(values.issuingOrganization)",
+          "message": { "fa": "سازمان صادرکننده (Issuing Organization) الزامی است.", "en": "The issuing organization is required." }
+        },
+        {
+          "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
+          "message": { "fa": "ApplicabilityStatus نامعتبر است.", "en": "Invalid ApplicabilityStatus." }
+        },
+        {
+          "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'",
+          "message": { "fa": "VerificationStatus نامعتبر است.", "en": "Invalid VerificationStatus." }
+        },
+        {
+          "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'",
+          "message": { "fa": "PEMSImplementationStatus نامعتبر است.", "en": "Invalid PEMSImplementationStatus." }
+        },
+        {
+          "when": "values.pEMSImplementationStatus == 'ComplianceEvidenceAvailable' and isEmpty(values.evidencePath)",
+          "message": {
+            "fa": "برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است.",
+            "en": "PEMSImplementationStatus=ComplianceEvidenceAvailable needs an EvidencePath (a real path in the repository)."
+          }
+        },
+        {
+          "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
+          "message": {
+            "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد.",
+            "en": "The official reference URL must be a valid absolute http or https URL."
+          }
+        },
+        { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
+        {
+          "when": "isEmpty(values.titleEn) or isEmpty(values.summaryEn) or isEmpty(values.contentEn)",
+          "message": {
+            "fa": "نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.",
+            "en": "The English version (title/summary/content) is required - this help system is bilingual, not English with a later translation."
+          }
+        },
+        {
+          "when": "isEmpty(values.titleFa) or isEmpty(values.summaryFa) or isEmpty(values.contentFa)",
+          "message": {
+            "fa": "نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.",
+            "en": "The Persian version (title/summary/content) is required - this help system is bilingual, not Persian with a later translation."
+          }
+        }
+      ],
+      "standard-values": {
+        "identifier": "std-identifier",
+        "issuingOrganization": "std-issuer",
+        "editionOrYear": "std-edition",
+        "officialReferenceUrl": "std-url",
+        "relatedModule": "std-module",
+        "applicabilityStatus": "std-applicability",
+        "verificationStatus": "std-verification",
+        "pEMSImplementationStatus": "std-implementation",
+        "evidencePath": "std-evidence",
+        "notes": "std-notes",
+        "code": "code",
+        "helpCategoryId": "category",
+        "displayOrder": "display-order",
+        "isPublished": "is-published",
+        "titleEn": "title",
+        "summaryEn": "summary",
+        "contentEn": "content",
+        "titleFa": "title-fa",
+        "summaryFa": "summary-fa",
+        "contentFa": "content-fa",
+        "relatedArticleIds": "related"
+      },
+      "category-line": {
+        "field": "category",
+        "name": "helpCategoryId",
+        "required": true,
+        "optionsSource": { "kind": "provider", "provider": "record-options", "parameters": { "recordType": "help.category", "value": "id", "label": "name", "order": "display-order" } },
+        "optionsFrom": null
+      }
+    },
     "menu": {
       "in": "admin.sub.access",
       "order": 40,
@@ -185,7 +300,25 @@
     "fields": [
       { "slug": "code", "maxLength": 150, "normalize": ["trim"], "unique": true },
       { "slug": "category", "type": "lookup", "target": "help.category" },
-      { "slug": "article-type", "title": { "fa": "نوع مقاله", "en": "Article type" }, "maxLength": 30 },
+      {
+        "slug": "article-type",
+        "title": { "fa": "نوع مقاله", "en": "Article type" },
+        "maxLength": 30,
+        "choices": [
+          { "slug": "module", "value": "Module" },
+          { "slug": "page", "value": "Page" },
+          { "slug": "field", "value": "Field" },
+          { "slug": "action", "value": "Action" },
+          { "slug": "workflow", "value": "Workflow" },
+          { "slug": "faq", "value": "Faq" },
+          { "slug": "glossary", "value": "Glossary" },
+          { "slug": "troubleshooting", "value": "Troubleshooting" },
+          { "slug": "role-guide", "value": "RoleGuide" },
+          { "slug": "concept", "value": "Concept" },
+          { "slug": "discipline-guide", "value": "DisciplineGuide" },
+          { "slug": "standard-reference", "value": "StandardReference" }
+        ]
+      },
       { "slug": "help-key", "title": { "fa": "کلید راهنمای زمینه", "en": "Context help key" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "relevant-roles", "title": { "fa": "نقش‌های مرتبط", "en": "Relevant roles" }, "maxLength": 500 },
       { "slug": "display-order", "type": "number", "title": { "fa": "ترتیب نمایش", "en": "Display order" }, "default": 0 },
@@ -482,41 +615,8 @@
             "success": { "en": "Help article created.", "fa": "مقاله‌ی راهنما ایجاد شد." },
             "redirect": "/p/help-admin",
             "handler": "record.create",
-            "map": {
-              "code": "code",
-              "helpCategoryId": "category",
-              "articleType": "article-type",
-              "helpKey": "help-key",
-              "relevantRoles": "relevant-roles",
-              "displayOrder": "display-order",
-              "isPublished": "is-published",
-              "titleEn": "title",
-              "summaryEn": "summary",
-              "contentEn": "content",
-              "searchKeywordsEn": "keywords",
-              "titleFa": "title-fa",
-              "summaryFa": "summary-fa",
-              "contentFa": "content-fa",
-              "searchKeywordsFa": "keywords-fa",
-              "relatedArticleIds": "related"
-            },
-            "deny": [
-              { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
-              {
-                "when": "isEmpty(values.titleEn) or isEmpty(values.summaryEn) or isEmpty(values.contentEn)",
-                "message": {
-                  "fa": "نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.",
-                  "en": "The English version (title/summary/content) is required - this help system is bilingual, not English with a later translation."
-                }
-              },
-              {
-                "when": "isEmpty(values.titleFa) or isEmpty(values.summaryFa) or isEmpty(values.contentFa)",
-                "message": {
-                  "fa": "نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.",
-                  "en": "The Persian version (title/summary/content) is required - this help system is bilingual, not Persian with a later translation."
-                }
-              }
-            ],
+            "map": { "use": "article-values" },
+            "deny": { "use": "article-checks" },
             "unique": [{ "fields": ["code"], "message": { "fa": "کد مقاله «{code}» قبلاً استفاده شده است.", "en": "The article code «{code}» is already in use." } }]
           }
         },
@@ -527,41 +627,8 @@
             "success": { "en": "Help article updated.", "fa": "مقاله‌ی راهنما به‌روز شد." },
             "redirect": "/p/help-admin",
             "handler": "record.update",
-            "map": {
-              "code": "code",
-              "helpCategoryId": "category",
-              "articleType": "article-type",
-              "helpKey": "help-key",
-              "relevantRoles": "relevant-roles",
-              "displayOrder": "display-order",
-              "isPublished": "is-published",
-              "titleEn": "title",
-              "summaryEn": "summary",
-              "contentEn": "content",
-              "searchKeywordsEn": "keywords",
-              "titleFa": "title-fa",
-              "summaryFa": "summary-fa",
-              "contentFa": "content-fa",
-              "searchKeywordsFa": "keywords-fa",
-              "relatedArticleIds": "related"
-            },
-            "deny": [
-              { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
-              {
-                "when": "isEmpty(values.titleEn) or isEmpty(values.summaryEn) or isEmpty(values.contentEn)",
-                "message": {
-                  "fa": "نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.",
-                  "en": "The English version (title/summary/content) is required - this help system is bilingual, not English with a later translation."
-                }
-              },
-              {
-                "when": "isEmpty(values.titleFa) or isEmpty(values.summaryFa) or isEmpty(values.contentFa)",
-                "message": {
-                  "fa": "نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.",
-                  "en": "The Persian version (title/summary/content) is required - this help system is bilingual, not Persian with a later translation."
-                }
-              }
-            ],
+            "map": { "use": "article-values" },
+            "deny": { "use": "article-checks" },
             "unique": [
               {
                 "fields": ["code"],
@@ -572,17 +639,7 @@
         },
         "fields": [
           { "field": "code", "maxLength": 100, "required": true, "kind": null },
-          {
-            "field": "category",
-            "name": "helpCategoryId",
-            "required": true,
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "parameters": { "recordType": "help.category", "value": "id", "label": "name", "order": "display-order" }
-            },
-            "optionsFrom": null
-          },
+          { "use": "category-line" },
           {
             "field": "article-type",
             "kind": "select",
@@ -600,7 +657,8 @@
               { "value": "Concept" },
               { "value": "DisciplineGuide" }
             ],
-            "maxLength": null
+            "maxLength": null,
+            "optionsFrom": null
           },
           { "field": "help-key", "label": { "en": "Context help key (optional)", "fa": "کلید راهنمای زمینه" }, "kind": null },
           { "field": "relevant-roles", "label": { "en": "Relevant roles (comma separated, optional)", "fa": "نقش‌های مرتبط" }, "kind": null },
@@ -660,78 +718,9 @@
             "success": { "en": "Standard reference created.", "fa": "مرجع استاندارد ایجاد شد." },
             "redirect": "/p/help-standards",
             "handler": "record.create",
-            "map": {
-              "identifier": "std-identifier",
-              "issuingOrganization": "std-issuer",
-              "editionOrYear": "std-edition",
-              "officialReferenceUrl": "std-url",
-              "relatedModule": "std-module",
-              "applicabilityStatus": "std-applicability",
-              "verificationStatus": "std-verification",
-              "pEMSImplementationStatus": "std-implementation",
-              "evidencePath": "std-evidence",
-              "notes": "std-notes",
-              "code": "code",
-              "helpCategoryId": "category",
-              "displayOrder": "display-order",
-              "isPublished": "is-published",
-              "titleEn": "title",
-              "summaryEn": "summary",
-              "contentEn": "content",
-              "titleFa": "title-fa",
-              "summaryFa": "summary-fa",
-              "contentFa": "content-fa",
-              "relatedArticleIds": "related"
-            },
+            "map": { "use": "standard-values" },
             "defaults": { "article-type": "StandardReference" },
-            "deny": [
-              { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد (Identifier) الزامی است.", "en": "The standard identifier is required." } },
-              {
-                "when": "isEmpty(values.issuingOrganization)",
-                "message": { "fa": "سازمان صادرکننده (Issuing Organization) الزامی است.", "en": "The issuing organization is required." }
-              },
-              {
-                "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
-                "message": { "fa": "ApplicabilityStatus نامعتبر است.", "en": "Invalid ApplicabilityStatus." }
-              },
-              {
-                "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'",
-                "message": { "fa": "VerificationStatus نامعتبر است.", "en": "Invalid VerificationStatus." }
-              },
-              {
-                "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'",
-                "message": { "fa": "PEMSImplementationStatus نامعتبر است.", "en": "Invalid PEMSImplementationStatus." }
-              },
-              {
-                "when": "values.pEMSImplementationStatus == 'ComplianceEvidenceAvailable' and isEmpty(values.evidencePath)",
-                "message": {
-                  "fa": "برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است.",
-                  "en": "PEMSImplementationStatus=ComplianceEvidenceAvailable needs an EvidencePath (a real path in the repository)."
-                }
-              },
-              {
-                "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
-                "message": {
-                  "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد.",
-                  "en": "The official reference URL must be a valid absolute http or https URL."
-                }
-              },
-              { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
-              {
-                "when": "isEmpty(values.titleEn) or isEmpty(values.summaryEn) or isEmpty(values.contentEn)",
-                "message": {
-                  "fa": "نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.",
-                  "en": "The English version (title/summary/content) is required - this help system is bilingual, not English with a later translation."
-                }
-              },
-              {
-                "when": "isEmpty(values.titleFa) or isEmpty(values.summaryFa) or isEmpty(values.contentFa)",
-                "message": {
-                  "fa": "نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.",
-                  "en": "The Persian version (title/summary/content) is required - this help system is bilingual, not Persian with a later translation."
-                }
-              }
-            ],
+            "deny": { "use": "standard-checks" },
             "unique": [{ "fields": ["code"], "message": { "fa": "کد مقاله «{code}» قبلاً استفاده شده است.", "en": "The article code «{code}» is already in use." } }]
           }
         },
@@ -742,77 +731,8 @@
             "success": { "en": "Standard reference updated.", "fa": "مرجع استاندارد به‌روز شد." },
             "redirect": "/p/help-standards",
             "handler": "record.update",
-            "map": {
-              "identifier": "std-identifier",
-              "issuingOrganization": "std-issuer",
-              "editionOrYear": "std-edition",
-              "officialReferenceUrl": "std-url",
-              "relatedModule": "std-module",
-              "applicabilityStatus": "std-applicability",
-              "verificationStatus": "std-verification",
-              "pEMSImplementationStatus": "std-implementation",
-              "evidencePath": "std-evidence",
-              "notes": "std-notes",
-              "code": "code",
-              "helpCategoryId": "category",
-              "displayOrder": "display-order",
-              "isPublished": "is-published",
-              "titleEn": "title",
-              "summaryEn": "summary",
-              "contentEn": "content",
-              "titleFa": "title-fa",
-              "summaryFa": "summary-fa",
-              "contentFa": "content-fa",
-              "relatedArticleIds": "related"
-            },
-            "deny": [
-              { "when": "isEmpty(values.identifier)", "message": { "fa": "شناسه‌ی استاندارد (Identifier) الزامی است.", "en": "The standard identifier is required." } },
-              {
-                "when": "isEmpty(values.issuingOrganization)",
-                "message": { "fa": "سازمان صادرکننده (Issuing Organization) الزامی است.", "en": "The issuing organization is required." }
-              },
-              {
-                "when": "values.applicabilityStatus != 'Applicable' and values.applicabilityStatus != 'PotentiallyApplicable' and values.applicabilityStatus != 'ContextDependent' and values.applicabilityStatus != 'ReferenceOnly' and values.applicabilityStatus != 'NotVerified' and values.applicabilityStatus != 'NotApplicable'",
-                "message": { "fa": "ApplicabilityStatus نامعتبر است.", "en": "Invalid ApplicabilityStatus." }
-              },
-              {
-                "when": "values.verificationStatus != 'OfficialSourceVerified' and values.verificationStatus != 'PublisherMetadataVerified' and values.verificationStatus != 'RepositoryMappingVerified' and values.verificationStatus != 'ExpertReviewRequired' and values.verificationStatus != 'NotVerified'",
-                "message": { "fa": "VerificationStatus نامعتبر است.", "en": "Invalid VerificationStatus." }
-              },
-              {
-                "when": "values.pEMSImplementationStatus != 'NotImplemented' and values.pEMSImplementationStatus != 'PartiallyRelated' and values.pEMSImplementationStatus != 'ConceptuallyMapped' and values.pEMSImplementationStatus != 'ImplementedButNotComplianceVerified' and values.pEMSImplementationStatus != 'ComplianceEvidenceAvailable' and values.pEMSImplementationStatus != 'NotApplicable' and values.pEMSImplementationStatus != 'NotVerified'",
-                "message": { "fa": "PEMSImplementationStatus نامعتبر است.", "en": "Invalid PEMSImplementationStatus." }
-              },
-              {
-                "when": "values.pEMSImplementationStatus == 'ComplianceEvidenceAvailable' and isEmpty(values.evidencePath)",
-                "message": {
-                  "fa": "برای PEMSImplementationStatus=ComplianceEvidenceAvailable، ثبت EvidencePath (مسیر واقعی در مخزن) الزامی است.",
-                  "en": "PEMSImplementationStatus=ComplianceEvidenceAvailable needs an EvidencePath (a real path in the repository)."
-                }
-              },
-              {
-                "when": "not isEmpty(values.officialReferenceUrl) and not isUrl(trim(values.officialReferenceUrl))",
-                "message": {
-                  "fa": "آدرس مرجع رسمی (Official Reference URL) باید یک URL مطلقِ http یا https معتبر باشد.",
-                  "en": "The official reference URL must be a valid absolute http or https URL."
-                }
-              },
-              { "when": "isEmpty(values.code)", "message": { "fa": "کد مقاله الزامی است.", "en": "The article code is required." } },
-              {
-                "when": "isEmpty(values.titleEn) or isEmpty(values.summaryEn) or isEmpty(values.contentEn)",
-                "message": {
-                  "fa": "نسخه‌ی انگلیسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه انگلیسی با ترجمه‌ی بعدی.",
-                  "en": "The English version (title/summary/content) is required - this help system is bilingual, not English with a later translation."
-                }
-              },
-              {
-                "when": "isEmpty(values.titleFa) or isEmpty(values.summaryFa) or isEmpty(values.contentFa)",
-                "message": {
-                  "fa": "نسخه‌ی فارسی (عنوان/خلاصه/متن) الزامی است - این سیستم راهنما دوزبانه است، نه فارسی با ترجمه‌ی بعدی.",
-                  "en": "The Persian version (title/summary/content) is required - this help system is bilingual, not Persian with a later translation."
-                }
-              }
-            ],
+            "map": { "use": "standard-values" },
+            "deny": { "use": "standard-checks" },
             "unique": [
               {
                 "fields": ["code"],
@@ -872,17 +792,7 @@
           { "field": "std-evidence", "name": "evidencePath", "maxLength": 500, "kind": null },
           { "field": "std-notes", "name": "notes", "kind": "textArea", "maxLength": 2000 },
           { "field": "code", "label": { "en": "Article code", "fa": "کد مقاله" }, "maxLength": 100, "required": true, "kind": null },
-          {
-            "field": "category",
-            "name": "helpCategoryId",
-            "required": true,
-            "optionsSource": {
-              "kind": "provider",
-              "provider": "record-options",
-              "parameters": { "recordType": "help.category", "value": "id", "label": "name", "order": "display-order" }
-            },
-            "optionsFrom": null
-          },
+          { "use": "category-line" },
           { "field": "display-order", "label": { "en": "Display order", "fa": "ترتیب" }, "min": 0 },
           { "field": "is-published", "kind": "switch" },
           { "field": "title", "name": "titleEn", "required": true, "kind": null },

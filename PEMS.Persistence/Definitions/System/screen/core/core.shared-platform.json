@@ -7,6 +7,27 @@
   "description": { "en": "Shared definitions of the platform (platform administration), by their old keys.", "fa": "تعریف‌های مشترک سامانه (مدیریت سامانه)، با کلیدهای قدیمی‌شان." },
   "payload": {
     "screen": { "module": "core", "slug": "shared-platform" },
+    "shared": {
+      "feed-fields": [
+        { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
+        { "name": "entity", "required": true, "maxLength": 100 },
+        { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
+        {
+          "name": "keyFields",
+          "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
+          "maxLength": 200
+        },
+        {
+          "name": "rows",
+          "kind": "textArea",
+          "label": { "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)", "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)" },
+          "required": true,
+          "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
+          "maxLength": 2000000,
+          "span": 2
+        }
+      ]
+    },
     "menu": {
       "in": "definition-studio",
       "order": 60,
@@ -277,28 +298,7 @@
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-          { "name": "entity", "required": true, "maxLength": 100 },
-          { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
-          {
-            "name": "keyFields",
-            "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
-            "maxLength": 200
-          },
-          {
-            "name": "rows",
-            "kind": "textArea",
-            "label": {
-              "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
-              "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
-            },
-            "required": true,
-            "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
-            "maxLength": 2000000,
-            "span": 2
-          }
-        ]
+        "fields": { "use": "feed-fields" }
       },
       "packager-feed-preview": {
         "title": { "en": "Preview what the feed package would contain (nothing is signed)", "fa": "پیش‌نمایش محتوای بسته (چیزی امضا نمی‌شود)" },
@@ -317,28 +317,7 @@
           "args": { "toVersion": "field:toVersion", "entity": "field:entity", "mode": "field:mode", "rowsJson": "field:rows", "keyFields": "field:keyFields" }
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
-        "fields": [
-          { "name": "toVersion", "label": { "en": "Product version", "fa": "نسخه محصول" }, "required": true, "maxLength": 30 },
-          { "name": "entity", "required": true, "maxLength": 100 },
-          { "name": "mode", "label": { "en": "Mode (append, overwrite or merge)", "fa": "حالت (append، overwrite یا merge)" }, "required": true, "maxLength": 20 },
-          {
-            "name": "keyFields",
-            "label": { "en": "Key fields (comma separated; default Code, else Name)", "fa": "فیلدهای کلید (با ویرگول؛ پیش‌فرض Code سپس Name)" },
-            "maxLength": 200
-          },
-          {
-            "name": "rows",
-            "kind": "textArea",
-            "label": {
-              "en": "Rows (a JSON array of objects, or CSV with the field names in the first line)",
-              "fa": "ردیف‌ها (آرایه JSON از اشیا، یا CSV با نام فیلدها در خط اول)"
-            },
-            "required": true,
-            "messages": { "required": { "en": "Rows (JSON array of objects) is required.", "fa": "ردیف‌ها (آرایه JSON) الزامی است." } },
-            "maxLength": 2000000,
-            "span": 2
-          }
-        ]
+        "fields": { "use": "feed-fields" }
       },
       "packager-install": {
         "title": { "en": "Vendor: build an install package", "fa": "فروشنده: ساخت بسته نصب" },
@@ -396,13 +375,13 @@
       "change-sets-grid": {
         "version": 1,
         "title": { "en": "Change sets", "fa": "بسته‌های تغییر" },
-        "description": { "en": "Change sets", "fa": "بسته‌های تغییر" },
+        "description": { "en": "One row per change set, with its owner, state and number of definitions", "fa": "یک ردیف برای هر بسته‌ی تغییر، با صاحب، وضعیت و شمار تعریف‌ها" },
         "payload": { "kind": "grid", "provider": "change-sets", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-payload-grid": {
         "version": 1,
         "title": { "en": "Parts of a definition", "fa": "اجزای تعریف" },
-        "description": { "en": "Parts of a definition", "fa": "اجزای تعریف" },
+        "description": { "en": "One row per part of the content of a definition", "fa": "یک ردیف برای هر جزء از محتوای یک تعریف" },
         "payload": { "kind": "grid", "provider": "definition-payload", "permission": "Definitions.View", "parameters": {} }
       },
       "definition-problems-grid": {
@@ -417,7 +396,7 @@
       "definitions-grid": {
         "version": 1,
         "title": { "en": "Definitions", "fa": "تعریف‌ها" },
-        "description": { "en": "Definitions", "fa": "تعریف‌ها" },
+        "description": { "en": "One row per definition of any kind, with its state", "fa": "یک ردیف برای هر تعریف از هر نوع، با وضعیت آن" },
         "payload": { "kind": "grid", "provider": "definitions", "permission": "Definitions.View", "parameters": {} }
       },
       "designer-model-options": {

@@ -166,13 +166,16 @@
       "change-set-check-grid": {
         "version": 1,
         "title": { "en": "Check of a change set", "fa": "بررسی یک بستهٔ تغییر" },
-        "description": { "en": "Check of a change set", "fa": "بررسی یک بستهٔ تغییر" },
+        "description": {
+          "en": "What the check of the set found: errors, warnings and the planned changes of the database",
+          "fa": "یافته‌های بررسی بسته: خطاها، هشدارها و تغییرهای برنامه‌ریزی‌شده‌ی پایگاه داده"
+        },
         "payload": { "kind": "grid", "provider": "change-set-check", "permission": "Definitions.View", "parameters": {} }
       },
       "change-set-items-grid": {
         "version": 1,
         "title": { "en": "Definitions of a change set", "fa": "تعریف‌های یک بستهٔ تغییر" },
-        "description": { "en": "Definitions of a change set", "fa": "تعریف‌های یک بستهٔ تغییر" },
+        "description": { "en": "One row per definition the set changes", "fa": "یک ردیف برای هر تعریفی که بسته تغییر می‌دهد" },
         "payload": { "kind": "grid", "provider": "change-set-items", "permission": "Definitions.View", "parameters": {} }
       }
     }

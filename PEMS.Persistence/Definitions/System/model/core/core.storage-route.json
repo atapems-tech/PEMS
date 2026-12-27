@@ -10,6 +10,17 @@
   },
   "payload": {
     "model": { "module": "core", "slug": "storage-route", "titleField": "module" },
+    "shared": {
+      "route-values": {
+        "Module": "field:module",
+        "DocumentType": "field:documentType",
+        "StorageProviderId": "field:storageProviderId",
+        "RelativeRootPath": "field:relativeRootPath",
+        "IsEnabled": "field:isEnabled",
+        "IsDefault": "field:isDefault",
+        "Priority": "field:priority"
+      }
+    },
     "storage": {
       "adopt": {
         "table": { "name": "StorageRoutes", "key": "StorageRouteId" },
@@ -123,18 +134,7 @@
             "handler": "operation.invoke",
             "model": "StorageRoute",
             "action": "Create",
-            "args": {
-              "request": {
-                "Module": "field:module",
-                "DocumentType": "field:documentType",
-                "StorageProviderId": "field:storageProviderId",
-                "RelativeRootPath": "field:relativeRootPath",
-                "IsEnabled": "field:isEnabled",
-                "IsDefault": "field:isDefault",
-                "Priority": "field:priority"
-              },
-              "createdBy": "context:userName"
-            }
+            "args": { "request": { "use": "route-values" }, "createdBy": "context:userName" }
           }
         },
         "edit": {
@@ -146,19 +146,7 @@
             "handler": "operation.invoke",
             "model": "StorageRoute",
             "action": "Update",
-            "args": {
-              "id": "field:id",
-              "request": {
-                "Module": "field:module",
-                "DocumentType": "field:documentType",
-                "StorageProviderId": "field:storageProviderId",
-                "RelativeRootPath": "field:relativeRootPath",
-                "IsEnabled": "field:isEnabled",
-                "IsDefault": "field:isDefault",
-                "Priority": "field:priority"
-              },
-              "modifiedBy": "context:userName"
-            },
+            "args": { "id": "field:id", "request": { "use": "route-values" }, "modifiedBy": "context:userName" },
             "load": {
               "recordType": "core.storage-route",
               "map": {

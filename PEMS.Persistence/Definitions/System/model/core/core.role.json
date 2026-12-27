@@ -7,6 +7,19 @@
   "description": { "en": "The roles of the system, on the AspNetRoles table; its access is fixed.", "fa": "نقش‌های سامانه، روی جدول AspNetRoles؛ دسترسی آن ثابت است." },
   "payload": {
     "model": { "module": "core", "slug": "role", "titleField": "name" },
+    "shared": {
+      "navigation-links": [
+        {
+          "text": {
+            "en": "Choose which sidebar sections a Role sees. This never changes what a Role is allowed to do - only what it sees by default.",
+            "fa": "انتخاب کنید کدام بخش‌های سایدبار برای یک نقش نمایان باشد. این هرگز کاری که نقش مجاز به انجام آن است را تغییر نمی‌دهد - فقط چیزی که به‌طور پیش‌فرض می‌بیند."
+          }
+        },
+        { "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
+        { "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
+        { "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
+      ]
+    },
     "menu": { "in": "admin.sub.access", "order": 20, "key": "admin.roles", "icon": "bi-shield-check", "page": "roles" },
     "storage": {
       "adopt": {
@@ -122,7 +135,10 @@
             "entity": "ApplicationRole",
             "deny": [
               {
-                "when": "row.IsSystemRole or row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']",
+                "let": {
+                  "isBaseRole": "row.Name in ['ContractManager', 'DisciplineEngineer', 'DocumentController', 'EngineeringManager', 'EngineeringSupervisor', 'Finance', 'HSE', 'Legal', 'MaintenanceEngineer', 'QAManager', 'SystemAdmin', 'Viewer']"
+                },
+                "when": "row.IsSystemRole or let.isBaseRole",
                 "message": { "en": "System roles cannot be deleted.", "fa": "نقش‌های سیستمی حذف نمی‌شوند." }
               }
             ]
@@ -203,24 +219,7 @@
         "args": { "id": "navigation-visibility-role", "url": "/d/navigation-visibility-role-rows?f.roleName=eq:{{params.roleName|url}}", "idField": "node", "viewsKey": null },
         "parts": {
           "content": [
-            {
-              "id": "intro",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "navvis-role-intro",
-                "blocks": [
-                  {
-                    "text": {
-                      "en": "Choose which sidebar sections a Role sees. This never changes what a Role is allowed to do - only what it sees by default.",
-                      "fa": "انتخاب کنید کدام بخش‌های سایدبار برای یک نقش نمایان باشد. این هرگز کاری که نقش مجاز به انجام آن است را تغییر نمی‌دهد - فقط چیزی که به‌طور پیش‌فرض می‌بیند."
-                    }
-                  },
-                  { "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
-                  { "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
-                  { "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
-                ]
-              }
-            },
+            { "id": "intro", "component": "content-blocks", "inputs": { "id": "navvis-role-intro", "blocks": { "use": "navigation-links" } } },
             {
               "id": "filters",
               "filters": [{ "name": "roleName", "kind": "select", "valueField": "name", "source": "/d/navigation-visibility-roles", "labelField": "displayName" }],
@@ -409,24 +408,7 @@
         "description": { "en": "Roles whose navigation can be overridden (page definition)", "fa": "نقش‌هایی که ناوبری‌شان قابل استثنا است (تعریف صفحه)" },
         "parts": {
           "content": [
-            {
-              "id": "intro",
-              "component": "content-blocks",
-              "inputs": {
-                "id": "navvis-intro",
-                "blocks": [
-                  {
-                    "text": {
-                      "en": "Choose which sidebar sections a Role sees. This never changes what a Role is allowed to do - only what it sees by default.",
-                      "fa": "انتخاب کنید کدام بخش‌های سایدبار برای یک نقش نمایان باشد. این هرگز کاری که نقش مجاز به انجام آن است را تغییر نمی‌دهد - فقط چیزی که به‌طور پیش‌فرض می‌بیند."
-                    }
-                  },
-                  { "href": "/p/navigation-visibility", "text": { "en": "By Role", "fa": "بر اساس نقش" } },
-                  { "href": "/p/navigation-visibility-role", "text": { "en": "Sidebar of a role", "fa": "سایدبار یک نقش" } },
-                  { "href": "/p/navigation-visibility-user", "text": { "en": "By User", "fa": "بر اساس کاربر" } }
-                ]
-              }
-            },
+            { "id": "intro", "component": "content-blocks", "inputs": { "id": "navvis-intro", "blocks": { "use": "navigation-links" } } },
             { "id": "list", "component": "def:navigation-visibility-roles" }
           ]
         },
