@@ -427,7 +427,7 @@ public class ThemeContrastTests
         Assert.DoesNotContain("color: #fff", cta.Groups["body"].Value);
 
         var auth = Rules("auth.css").First(r => r.Selector == ".btn-pems");
-        Assert.Contains("color: #1a1305", auth.Body);
+        Assert.Contains("color: var(--pems-on-accent)", auth.Body);
         Assert.DoesNotContain("color: #fff", auth.Body);
     }
 
