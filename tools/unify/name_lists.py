@@ -83,7 +83,7 @@ def written(doc: dict, shared: bool) -> dict:
             names = short_names(write["map"], lambda n: m.slug_of(n, write.get("recordType", m.record)))
             out = {**out, "parameters": {**out["parameters"], "map": names}} if write is not node else {**out, "map": names}
         return out
-    return {**doc, "payload": short_legacy(go(doc["payload"], ""))}
+    return {**doc, "payload": short_legacy(go(doc["payload"], ""), doc["key"])}
 
 
 if __name__ == "__main__":

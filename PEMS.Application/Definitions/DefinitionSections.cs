@@ -199,10 +199,11 @@ public static partial class DefinitionSections
             else if (!used.Add(row)) return true;
             else if (row.Property is not null && payload[row.Section] is not (null or JsonObject)) return NoObject(problems, row, prop);
             else value = row.Property is null ? payload[row.Section] : (payload[row.Section] as JsonObject)?[row.Property];
-            if (value is not null) flat[prop] = value.DeepClone();
+            value = value?.DeepClone();
+            if (prop == "legacy") value = kind == Model ? LegacyShapes.OfModel(value, payload["fields"], key) : LegacyShapes.OfFlow(value, key);
+            if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
             if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"]);
-            if (prop == "legacy" && kind == Model) AdoptedColumns.WriteOldNames(flat[prop] as JsonObject, payload["fields"]);
             return true;
         }
         foreach (var prop in props ?? new List<string>())

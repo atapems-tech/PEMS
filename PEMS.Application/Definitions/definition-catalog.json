@@ -134,7 +134,7 @@
             "titleField": { "type": "string", "description": { "en": "The field whose value names a record.", "fa": "فیلدی که مقدارش نام رکورد است." } },
             "workflow": { "type": "string", "description": { "en": "The slug of the flow of this model.", "fa": "نامک گردش‌کار این مدل." } },
             "system": { "type": "boolean", "description": { "en": "A platform model: not offered as a business record.", "fa": "مدل سکویی: به‌عنوان رکورد کسب‌وکاری عرضه نمی‌شود." } },
-            "legacy": { "description": { "en": "The old record type or entity key the model came from.", "fa": "کلید نوع رکورد یا موجودیت قدیمی که مدل از آن آمده است." } },
+            "legacy": { "description": { "en": "The old record type or entity key the model came from; true when only the name changed (shop-order for shop.order).", "fa": "کلید نوع رکورد یا موجودیت قدیمی که مدل از آن آمده است؛ true وقتی فقط نام عوض شده است (shop-order برای shop.order)." } },
             "origin": { "type": "object", "description": { "en": "Written by the converter: the old kind, key and property names of the head.", "fa": "نوشته مبدل: نوع، کلید و نام ویژگی‌های قدیمیِ سر." } }
           }
         },
@@ -244,7 +244,7 @@
         "actors": { "description": { "en": "Reserved: responsible people, chains and votes.", "fa": "رزرو: مسئولان، زنجیره‌ها و رأی‌ها." } },
         "timers": { "description": { "en": "The timers of the flow.", "fa": "زمان‌سنج‌های گردش‌کار." } },
         "effects": { "description": { "en": "Reserved: effects are written on their transition.", "fa": "رزرو: اثرها روی جابه‌جایی خودشان نوشته می‌شوند." } },
-        "legacy": { "type": "object", "description": { "en": "The old workflow (key, module, context), the map from its stages and ends to status slugs, the permissions its steps give to their roles alone, and keepsStatus (true: the record had this approval in its own status already, so only the history moves), and follows (the record and its review rows say where the approval stands).", "fa": "گردش‌کار قدیمی (کلید، ماژول، زمینه)، نگاشت مرحله‌ها و پایان‌های آن به نامک وضعیت‌ها، مجوزهایی که گام‌هایش فقط به نقش‌های خود می‌دهند، و keepsStatus (true: رکورد این تأیید را از پیش در وضعیت خودش داشت، پس فقط تاریخچه منتقل می‌شود) و follows (رکورد و ردیف‌های بازبینی آن می‌گویند تأیید کجاست)." } },
+        "legacy": { "type": "object", "description": { "en": "The old workflow (key, module, context), the map from its stages and ends to status slugs (a list of the stages that were called like their status), the permissions its steps give to their roles alone, and keepsStatus (true: the record had this approval in its own status already, so only the history moves), and follows (the record and its review rows say where the approval stands).", "fa": "گردش‌کار قدیمی (کلید، ماژول، زمینه)، نگاشت مرحله‌ها و پایان‌های آن به نامک وضعیت‌ها (یا فهرست مرحله‌هایی که هم‌نام وضعیتشان بودند)، مجوزهایی که گام‌هایش فقط به نقش‌های خود می‌دهند، و keepsStatus (true: رکورد این تأیید را از پیش در وضعیت خودش داشت، پس فقط تاریخچه منتقل می‌شود) و follows (رکورد و ردیف‌های بازبینی آن می‌گویند تأیید کجاست)." } },
         "rows": { "$ref": "#/inputs/flow.rows", "description": { "en": "A flow whose statuses and transitions are rows of two models, one workflow per scope.", "fa": "گردش‌کاری که وضعیت‌ها و جابه‌جایی‌هایش ردیف‌های دو مدل‌اند، یک گردش‌کار برای هر دامنه." } },
         "facts": { "type": "object", "description": { "en": "The values the flow reads besides the record's own fields, by name.", "fa": "مقدارهایی که گردش‌کار جز فیلدهای خود رکورد می‌خواند، به تفکیک نام." } }
       }
@@ -1242,7 +1242,7 @@
       "recordType": { "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
       "columns": { "description": { "en": "The old names: old field name to field. Only those that are not the camel case of the field (issueDate of issue-date, supplierId of the lookup supplier).", "fa": "نام‌های قدیمی: نام فیلد قدیمی به فیلد. فقط آن‌ها که شکل camel نام فیلد نیستند (issueDate برای issue-date، supplierId برای ارجاع supplier)." } },
       "choices": { "description": { "en": "The choices offered: of a choice field, or of a vote.", "fa": "گزینه‌های ارائه‌شده: گزینه‌های فیلد انتخابی یا رأی‌گیری." } },
-      "views": { "type": "array", "items": { "$ref": "#/inputs/model.legacy.view" }, "description": { "en": "The old named views and their columns.", "fa": "نماهای نام‌دار قدیمی و ستون‌هایشان." } }
+      "views": { "type": "array", "items": { "$ref": "#/inputs/model.legacy.view" }, "description": { "en": "The old named views and their columns; one whose columns kept their names is its key alone.", "fa": "نماهای نام‌دار قدیمی و ستون‌هایشان؛ نمایی که نام ستون‌هایش عوض نشده فقط کلیدش می‌آید." } }
     } },
     "model.legacy.view": { "type": "object", "description": { "en": "The inputs of model.legacy.view.", "fa": "ورودی‌های model.legacy.view." }, "properties": {
       "key": { "description": { "en": "The key: the column, field or name that identifies the row or entry.", "fa": "کلید: ستون، فیلد یا نامی که ردیف یا مدخل را مشخص می‌کند." } },

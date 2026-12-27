@@ -243,7 +243,7 @@ def bring_members(docs: dict[str, dict], records: dict[str, str], chosen: set[st
 def lengthened(doc: dict) -> dict:
     """The container with its short members (shorten.py) written out as members."""
     doc = ms.titled(doc)
-    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"]).items()}
+    payload = {s: {k: e for k, e in v.items() if "payload" in e} if s in ms.HELD else v for s, v in ms.whole(doc["payload"], doc["key"]).items()}
     for section, key, member, _ in ms.held(ms.Model(doc["key"], doc), doc):
         payload.setdefault(section, {})[key] = member
     return {**doc,
