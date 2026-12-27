@@ -152,7 +152,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             context, options, title, request);
     }
 
-    private async Task<IActionResult> Show(string key, Loaded loaded, IReadOnlyDictionary<string, string?> values, IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)
+    private async Task<IActionResult> Show(string key, Loaded loaded, IReadOnlyDictionary<string, string?> values,
+        IReadOnlyDictionary<string, TranslatableText> errors, IReadOnlyList<TranslatableText> formErrors, bool stepUp = false)
     {
         var conditions = FormEngine.Evaluate(loaded.Form!, values, loaded.Context);
         // SCRUM-845: links get the current values
@@ -173,7 +174,8 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
             ["RequestToken"] = tokens.RequestToken, ["RequestTokenName"] = tokens.FormFieldName
             ?? "__RequestVerificationToken", ["RulesJson"] = rules }, CultureInfo.CurrentUICulture);
         ViewData["Title"] = loaded.Title ?? key;
-        if (stepUp) html += "<div id=\"pems-stepup-marker\" hidden></div><script src=\"/js/webauthn.js\"></script><script src=\"/js/pems-form-stepup.js\"></script>";
+        if (stepUp) html += "<div id=\"pems-stepup-marker\" hidden></div>"
+            + "<script src=\"/js/webauthn.js\"></script><script src=\"/js/pems-form-stepup.js\"></script>";
         return View("~/Views/PageHost/Index.cshtml", new RenderedPage(html, loaded.Title, []));
     }
 }

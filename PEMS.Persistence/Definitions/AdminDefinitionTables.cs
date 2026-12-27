@@ -92,7 +92,8 @@ public static class AdminDefinitionTables
     private static bool HasModel(string kind) => kind is SlugKinds.Screen or SlugKinds.Workflow;
 
     private static string Select(string kind) =>
-        $"SELECT [module], {(HasModel(kind) ? "[model]" : "CAST(NULL AS nvarchar(60))")}, [slug], [payload], [version], [title], COALESCE([updated-at], [created-at]) FROM {Table(kind)}";
+        $"SELECT [module], {(HasModel(kind) ? "[model]" : "CAST(NULL AS nvarchar(60))")}, [slug], [payload], [version], [title], "
+            + $"COALESCE([updated-at], [created-at]) FROM {Table(kind)}";
 
     /// <summary>The condition that finds the row of one item: a module by its slug, a model by module and slug, a screen by module, model (none for a
     /// module screen) and slug, a workflow by module and model.</summary>
@@ -192,14 +193,19 @@ public static class AdminDefinitionTables
         var kindParam = P(d.Kind);
         var version = P(d.Version);
         var sameItem = "[kind] = " + kindParam + " AND [module] = @p0 AND (([model] IS NULL AND @p1 IS NULL) OR [model] = @p1) AND [slug] = @p2";
-        sb.Append($"UPDATE [admin].[definition-version] SET [status] = N'retired', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} WHERE {sameItem} AND [status] = N'published' AND [version] <> {version}; ");
+        sb.Append($"UPDATE [admin].[definition-version] SET [status] = N'retired', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} "
+            + $"WHERE {sameItem} AND [status] = N'published' AND [version] <> {version}; ");
         sb.Append($"IF NOT EXISTS (SELECT 1 FROM [admin].[definition-version] WHERE {sameItem} AND [version] = {version}) ")
-          .Append($"INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [summary], [published-at], [published-by], [created-by]) ")
-          .Append($"VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(d.PayloadJson)}, {P(d.ContentHash)}, N'published', {P(Cut(d.Summary, 500))}, {P(d.PublishedAtUtc ?? DateTime.UtcNow)}, {actor}, {actor}); ");
-        sb.Append($"ELSE UPDATE [admin].[definition-version] SET [status] = N'published', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} WHERE {sameItem} AND [version] = {version}; ");
+          .Append($"INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [summary], "
+              + "[published-at], [published-by], [created-by]) ")
+          .Append($"VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(d.PayloadJson)}, {P(d.ContentHash)}, N'published', {P(Cut(d.Summary, 500))}, "
+              + $"{P(d.PublishedAtUtc ?? DateTime.UtcNow)}, {actor}, {actor}); ");
+        sb.Append($"ELSE UPDATE [admin].[definition-version] SET [status] = N'published', [updated-at] = SYSUTCDATETIME(), [updated-by] = {actor} "
+            + $"WHERE {sameItem} AND [version] = {version}; ");
         sb.Append($"DELETE FROM [admin].[definition-reference] WHERE {sameItem}; ");
         foreach (var r in d.References.Distinct().Take(500))
-            sb.Append($"INSERT INTO [admin].[definition-reference] ([kind], [module], [model], [slug], [version], [to-kind], [to-key], [role], [created-by]) VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(Cut(r.ToKind, 40))}, {P(Cut(r.ToKey, 200))}, {P(Cut(r.Role, 40))}, {actor}); ");
+            sb.Append($"INSERT INTO [admin].[definition-reference] ([kind], [module], [model], [slug], [version], [to-kind], [to-key], [role], [created-by]) "
+                + $"VALUES ({kindParam}, @p0, @p1, @p2, {version}, {P(Cut(r.ToKind, 40))}, {P(Cut(r.ToKey, 200))}, {P(Cut(r.Role, 40))}, {actor}); ");
         sb.Append("COMMIT TRANSACTION; END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;");
         return (sb.ToString(), p);
     }
@@ -272,7 +278,8 @@ public static class AdminDefinitionTables
     public static async Task BumpStampAsync(PEMSDbContext db, DefinitionStore store, string kind, CancellationToken ct)
     {
         await AdminDb.ExecuteAsync(db,
-            "UPDATE [DefinitionStamps] SET [Value] = [Value] + 1 WHERE [Kind] = @p0; IF @@ROWCOUNT = 0 INSERT INTO [DefinitionStamps] ([Kind], [Value]) VALUES (@p0, 1);", [kind], ct);
+            "UPDATE [DefinitionStamps] SET [Value] = [Value] + 1 WHERE [Kind] = @p0; "
+                + "IF @@ROWCOUNT = 0 INSERT INTO [DefinitionStamps] ([Kind], [Value]) VALUES (@p0, 1);", [kind], ct);
         // a stamp this context tracks is now older than the row: forget it, so the next publish in the same scope reads the row again
         foreach (var entry in db.ChangeTracker.Entries<DefinitionStamp>().Where(e => e.Entity.Kind == kind).ToList()) entry.State = EntityState.Detached;
         store.Evict(kind);
@@ -376,7 +383,8 @@ public static class AdminDefinitionSync
 
     /// <summary>What the admin table of a kind lists: every old definition with its published content, from its container or its own row; null for one that
     /// is not published.</summary>
-    private static async Task<Dictionary<string, AdminDefinitionTables.Published?>> PublishedAsync(PEMSDbContext db, string kind, DefinitionSectionIndex index, Dictionary<(string Kind, string Key), Definition> containers, CancellationToken ct)
+    private static async Task<Dictionary<string, AdminDefinitionTables.Published?>> PublishedAsync(PEMSDbContext db, string kind,
+        DefinitionSectionIndex index, Dictionary<(string Kind, string Key), Definition> containers, CancellationToken ct)
     {
         var defs = await db.Definitions.AsNoTracking().Include(d => d.PublishedVersion).ThenInclude(v => v!.References)
             .Where(d => d.AppKey == "core" && d.Kind == kind).ToListAsync(ct);

@@ -29,7 +29,8 @@ public static class SystemDefinitionSeeder
         var containers = LoadContainers(root);
         var result = await services.GetRequiredService<IDefinitionShipper>().ShipAsync(containers, "system", ct);
         var log = services.GetService<ILoggerFactory>()?.CreateLogger("SystemDefinitionSeeder");
-        log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, {Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
+        log?.LogInformation("System definitions: {Created} created, {Upgraded} upgraded, {Unchanged} unchanged, {Kept} kept as customized, "
+            + "{Customer} owned by customers.", result.Created, result.Upgraded, result.Unchanged, result.KeptCustomized, result.CustomerOwned);
         foreach (var problem in result.Problems) log?.LogError("System definition not shipped: {Problem}", problem);
         // SCRUM-1316: a customized container is upgraded member by member; the members the customer changed stay theirs
         foreach (var member in result.KeptMembers ?? []) log?.LogWarning("Customized member kept, the rest of its container upgraded: {Member}.", member);
@@ -100,7 +101,8 @@ public static class SystemDefinitionSeeder
     /// <summary>SCRUM-1359: what a run shipped, in a few words, for the start report (<see cref="PEMS.Persistence.Initialization.StartReport"/>).
     /// Pure.</summary>
     public static string Describe(DefinitionShipResult result)
-        => $"{result.Created} created, {result.Upgraded} upgraded, {result.Unchanged} unchanged, {result.KeptCustomized} kept as customized, {result.CustomerOwned} owned by customers";
+        => $"{result.Created} created, {result.Upgraded} upgraded, {result.Unchanged} unchanged, {result.KeptCustomized} kept as customized, "
+            + $"{result.CustomerOwned} owned by customers";
 
     /// <summary>
     /// SCRUM-1250 (N5, X2): the published rows of a kind no longer registered (nothing reads them; they are kept), and in every container an administrator

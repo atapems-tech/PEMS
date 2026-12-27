@@ -23,7 +23,8 @@ public static class ReferenceDataCatalog
 
     /// <summary>The lists that name their table, with it.</summary>
     private static List<KeyValuePair<string, ReferenceTable>> Tables(IEnumerable<(string Key, string PayloadJson)> lists)
-        => lists.Select(l => (l.Key, Table: ReferenceTable.Of(l.PayloadJson))).Where(l => l.Table is not null).Select(l => KeyValuePair.Create(l.Key, l.Table!)).ToList();
+        => lists.Select(l => (l.Key, Table: ReferenceTable.Of(l.PayloadJson))).Where(l => l.Table is not null)
+            .Select(l => KeyValuePair.Create(l.Key, l.Table!)).ToList();
 
     private static List<string> Ordered(Dictionary<string, ReferenceTable> lists)
     {
@@ -64,7 +65,8 @@ public static class ReferenceDataCatalog
     /// copy (the shipper does not retire a definition whose file is gone): an untouched system copy is skipped, a customized or customer copy wins over the
     /// bundle's list, as any customized definition does, and is reported.
     /// </summary>
-    public static async Task<IReadOnlyList<PublishedDefinition>> EffectiveAsync(PEMSDbContext db, IReadOnlyList<PublishedDefinition> published, List<string> problems, CancellationToken ct = default)
+    public static async Task<IReadOnlyList<PublishedDefinition>> EffectiveAsync(PEMSDbContext db, IReadOnlyList<PublishedDefinition> published,
+        List<string> problems, CancellationToken ct = default)
     {
         var bundled = published.Where(d => ReferenceDataKind.IsBundle(d.PayloadJson))
             .SelectMany(d => ReferenceDataKind.Lists(d.Key, d.PayloadJson)
@@ -77,7 +79,8 @@ public static class ReferenceDataCatalog
             .Where(d => d.Kind == Folder && overlap.Contains(d.Key) && (d.Origin != PEMS.Domain.Entities.Definitions.DefinitionOrigin.System || d.IsCustomized))
                 .Select(d => d.Key).ToListAsync(ct)).ToHashSet(StringComparer.Ordinal);
         foreach (var key in kept)
-            problems.Add(InstallNote.Kept($"reference-data {key}: the stored list was customized and is applied instead of the shipped list of the same key in a bundle."));
+            problems.Add(InstallNote.Kept($"reference-data {key}: the stored list was customized and is applied instead of the shipped list of the same "
+                + "key in a bundle."));
         return singles.Where(d => !bundledKeys.Contains(d.Key) || kept.Contains(d.Key)).Concat(bundled.Where(l => !kept.Contains(l.Key))).ToList();
     }
 
@@ -104,13 +107,15 @@ public static class ReferenceDataCatalog
         }
     }
 
-    /// <summary>SCRUM-1250 (N9): every list that names a table, at the start and after a publish or an undo of reference data: the shipped ones and (SCRUM-1455) the ones an administrator added.</summary>
+    /// <summary>SCRUM-1250 (N9): every list that names a table, at the start and after a publish or an undo of reference data: the shipped ones and
+    /// (SCRUM-1455) the ones an administrator added.</summary>
     public static async Task<IReadOnlyList<string>> ApplyStoredAsync(IServiceProvider services, CancellationToken ct = default)
     {
         var problems = new List<string>();
         var tables = new Dictionary<string, ReferenceTable>(Shipped.Value);
         if (services.GetService<IDefinitionStore>() is { } store)
-            foreach (var (list, table) in Tables((await EffectiveAsync(services.GetRequiredService<PEMSDbContext>(), await store.ListPublishedAsync(Folder, "core", ct), [], ct)).Select(l => (l.Key, l.PayloadJson)))) tables[list] = table;
+            foreach (var (list, table) in Tables((await EffectiveAsync(services.GetRequiredService<PEMSDbContext>(),
+                await store.ListPublishedAsync(Folder, "core", ct), [], ct)).Select(l => (l.Key, l.PayloadJson)))) tables[list] = table;
         var lists = ListKeys;
         try { lists = Ordered(tables); } catch (InvalidOperationException ex) { problems.Add(ex.Message); }
         foreach (var list in lists) problems.AddRange(await ApplyStoredAsync(services, list, ct));

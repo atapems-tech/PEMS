@@ -59,8 +59,10 @@ public static class ChangeSetTables
     public const string OpenSetSql = """
         BEGIN TRY BEGIN TRANSACTION;
         DECLARE @id int;
-        SELECT TOP (1) @id = [id] FROM [admin].[change-set] WITH (UPDLOCK, HOLDLOCK) WHERE [owner] = @p0 AND [status] = N'open' AND [is-active] = 1 ORDER BY [id] DESC;
-        IF @id IS NULL BEGIN INSERT INTO [admin].[change-set] ([name], [owner], [status], [created-by]) VALUES (@p1, @p0, N'open', @p0); SET @id = CAST(SCOPE_IDENTITY() AS int); END
+        SELECT TOP (1) @id = [id] FROM [admin].[change-set] WITH (UPDLOCK, HOLDLOCK)
+          WHERE [owner] = @p0 AND [status] = N'open' AND [is-active] = 1 ORDER BY [id] DESC;
+        IF @id IS NULL BEGIN INSERT INTO [admin].[change-set] ([name], [owner], [status], [created-by]) VALUES (@p1, @p0, N'open', @p0);
+          SET @id = CAST(SCOPE_IDENTITY() AS int); END
         COMMIT TRANSACTION;
         SELECT @id;
         END TRY BEGIN CATCH IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION; THROW; END CATCH;
@@ -80,10 +82,14 @@ public static class ChangeSetTables
     /// and a set that was ready to publish is open again (its content changed, so it is checked again).
     /// </summary>
     public const string TrackSql = """
-        UPDATE [admin].[definition-version] SET [payload] = @p5, [hash] = @p6, [summary] = @p7, [change-set] = @p8, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p9
-          WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3 AND [version] = @p4 AND [status] = @p10;
-        IF @@ROWCOUNT = 0 AND NOT EXISTS (SELECT 1 FROM [admin].[definition-version] WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3 AND [version] = @p4)
-          INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [change-set], [summary], [created-by])
+        UPDATE [admin].[definition-version] SET [payload] = @p5, [hash] = @p6, [summary] = @p7, [change-set] = @p8, [updated-at] = SYSUTCDATETIME(),
+          [updated-by] = @p9
+          WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3
+            AND [version] = @p4 AND [status] = @p10;
+        IF @@ROWCOUNT = 0 AND NOT EXISTS (SELECT 1 FROM [admin].[definition-version]
+          WHERE [kind] = @p0 AND [module] = @p1 AND (([model] IS NULL AND @p2 IS NULL) OR [model] = @p2) AND [slug] = @p3 AND [version] = @p4)
+          INSERT INTO [admin].[definition-version] ([kind], [module], [model], [slug], [version], [payload], [hash], [status], [change-set], [summary],
+            [created-by])
           VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p10, @p8, @p7, @p9);
         UPDATE [admin].[change-set] SET [status] = N'open', [updated-at] = SYSUTCDATETIME(), [updated-by] = @p9 WHERE [id] = @p8 AND [status] = N'ready';
         """;
@@ -157,7 +163,8 @@ public static class ChangeSetTables
     public static async Task<IReadOnlyList<ChangeSetRow>> ListAsync(PEMSDbContext db, string? status, string? owner, CancellationToken ct)
     {
         if (!await ReadyAsync(db, ct)) return [];
-        var sql = $"SELECT {SetColumns} FROM {SetTable} s WHERE s.[is-active] = 1 AND (@p0 IS NULL OR s.[status] = @p0) AND (@p1 IS NULL OR s.[owner] = @p1) ORDER BY s.[id] DESC;";
+        var sql = $"SELECT {SetColumns} FROM {SetTable} s WHERE s.[is-active] = 1 AND (@p0 IS NULL OR s.[status] = @p0) AND (@p1 IS NULL OR s.[owner] = @p1) "
+            + "ORDER BY s.[id] DESC;";
         return (await AdminDb.RowsAsync(db, sql, [Blank(status), Blank(owner)], ct)).Select(SetRow).ToList();
     }
 
@@ -172,8 +179,11 @@ public static class ChangeSetTables
     public static async Task<IReadOnlyList<ChangeSetItem>> ItemsAsync(PEMSDbContext db, int id, CancellationToken ct)
     {
         if (!await ReadyAsync(db, ct)) return [];
-        var sql = $"SELECT [id], [kind], [module], [model], [slug], [version], [status], [payload], [hash], [summary], [created-by], [created-at], [published-by], [published-at] FROM {VersionTable} " +
-                  "WHERE [change-set] = @p0 AND [is-active] = 1 ORDER BY CASE [kind] WHEN N'module' THEN 0 WHEN N'model' THEN 1 WHEN N'workflow' THEN 2 ELSE 3 END, [module], [model], [slug], [version];";
+        var sql = $"SELECT [id], [kind], [module], [model], [slug], [version], [status], [payload], [hash], [summary], [created-by], [created-at], "
+            + $"[published-by], [published-at] FROM {VersionTable} " +
+                  "WHERE [change-set] = @p0 AND [is-active] = 1 "
+                      + "ORDER BY CASE [kind] WHEN N'module' THEN 0 WHEN N'model' THEN 1 WHEN N'workflow' THEN 2 ELSE 3 END, "
+                      + "[module], [model], [slug], [version];";
         return (await AdminDb.RowsAsync(db, sql, [id], ct))
             .Select(r => new ChangeSetItem(Convert.ToInt32(r[0], CultureInfo.InvariantCulture), r[1] as string ?? "", r[2] as string ?? "", r[3] as string,
             r[4] as string ?? "", Convert.ToInt32(r[5], CultureInfo.InvariantCulture), r[6] as string ?? "", r[7] as string ?? "{}", r[8] as string
@@ -242,7 +252,8 @@ public static class ChangeSetTables
     /// <summary>A new name and description of an open or ready set.</summary>
     public static async Task<bool> RenameAsync(PEMSDbContext db, int id, string name, string? description, string actor, CancellationToken ct)
         => await AdminDb.ExecuteAsync(db,
-            $"UPDATE {SetTable} SET [name] = @p1, [description] = @p2, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3 WHERE [id] = @p0 AND [is-active] = 1 AND [status] IN (N'open', N'ready');",
+            $"UPDATE {SetTable} SET [name] = @p1, [description] = @p2, [updated-at] = SYSUTCDATETIME(), [updated-by] = @p3 "
+                + "WHERE [id] = @p0 AND [is-active] = 1 AND [status] IN (N'open', N'ready');",
             [id, Cut(name.Trim(), 200), Cut(Blank(description), 2000), actor], ct) == 1;
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

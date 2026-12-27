@@ -122,7 +122,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>Carries the plan out on the tracked rows; the caller saves.</summary>
-    private ReferenceDataApplyResult CarryOut<T>(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped, Dictionary<string, T> entities, ListTable<T> table,
+    private ReferenceDataApplyResult CarryOut<T>(IEnumerable<RowPlan> plan, Dictionary<string, ShippedRow> shipped, Dictionary<string, T> entities,
+        ListTable<T> table,
         Dictionary<string, ReferenceDataRowState> states) where T : class, new()
     {
         int inserted = 0, updated = 0, adopted = 0, retired = 0, unchanged = 0;
@@ -163,7 +164,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>The rows of the table as the plan compares them: each value as text, with the owner and the hash the last run kept.</summary>
-    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, ListTable<T> table, Dictionary<string, ReferenceDataRowState> states) where T : class, new()
+    private static List<StoredRow> Stored<T>(Dictionary<string, T> entities, List<string> names, ListTable<T> table,
+        Dictionary<string, ReferenceDataRowState> states) where T : class, new()
     {
         return entities.Select(kv =>
         {
@@ -262,7 +264,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
     }
 
     /// <summary>The table of a list: how a row is made, and by what a stored row is recognized.</summary>
-    private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp, IReadOnlyList<string> matchBy) where T : class, new()
+    private sealed class ListTable<T>(ReferenceListBinding<T> binding, Dictionary<string, PropertyInfo> props, PropertyInfo? keyProp,
+        IReadOnlyList<string> matchBy) where T : class, new()
     {
         private readonly PropertyInfo? _whenNone = binding.WhenNone is null ? null : PropertyOf<T>(binding.WhenNone);
         private readonly PropertyInfo? _name = binding.Name is null ? null : PropertyOf<T>(binding.Name);
@@ -278,7 +281,8 @@ public sealed class ReferenceDataApplier(PEMSDbContext db)
         {
             var natural = binding.MatchBy is { Count: > 0 };
             if (natural == binding.KeyProperty is not null)
-                throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, not both or neither.");
+                throw new InvalidOperationException($"The list '{binding.ListKey}' has either a key property or the values it is matched by, "
+                    + "not both or neither.");
             var matchBy = (binding.MatchBy ?? []).Select(m => names.FirstOrDefault(n => string.Equals(n, m, StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidOperationException($"'{m}' is not a value of the list '{binding.ListKey}' (MatchBy).")).ToList();
             return new(binding, names.ToDictionary(n => n, n => PropertyOf<T>(n), StringComparer.Ordinal),

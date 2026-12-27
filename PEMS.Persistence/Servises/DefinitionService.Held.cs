@@ -121,7 +121,8 @@ public sealed partial class DefinitionService
 
     private static DefinitionFieldError HolderHasDraft(Definition container)
         => Err("", "draft-exists", "Def_Err_DraftExists",
-            $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.", $"{container.Kind} {container.Key} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید.");
+            $"The {container.Kind} {container.Key} that holds this definition has an open draft; publish or discard it first.",
+            $"{container.Kind} {container.Key} که این تعریف در آن است پیش‌نویس باز دارد؛ نخست آن را منتشر کنید یا کنار بگذارید.");
 
     // ------------------------------------------------------------------ one owner per definition
 

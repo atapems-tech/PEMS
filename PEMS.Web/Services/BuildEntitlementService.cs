@@ -12,6 +12,7 @@ public sealed class BuildEntitlementService(LicenseManager licence) : IBuildEnti
             ct);
         return entitled ? (true, null)
             : (false,
-                T("این نسخه در دوره‌ی پشتیبانی مجوز نیست یا مجوز فعال نیست. صفحه‌ی مجوز را باز کنید.", "This build is not covered by the licence maintenance period or the licence is not active. Open the Licence page."));
+                T("این نسخه در دوره‌ی پشتیبانی مجوز نیست یا مجوز فعال نیست. صفحه‌ی مجوز را باز کنید.",
+                    "This build is not covered by the licence maintenance period or the licence is not active. Open the Licence page."));
     }
 }

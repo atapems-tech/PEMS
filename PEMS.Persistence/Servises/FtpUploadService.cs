@@ -35,7 +35,8 @@ public class FtpUploadService : IFtpUploadService
     {
         if (!IsConfigured)
             throw new InvalidOperationException(
-                T("نشانی و نام کاربری سرور FTP تنظیم نشده است؛ ابتدا آن‌ها را در تنظیمات (Ftp:Host و Ftp:Username) پر کنید.", "The address and user name of the FTP server are not set; fill in the settings Ftp:Host and Ftp:Username first."));
+                T("نشانی و نام کاربری سرور FTP تنظیم نشده است؛ ابتدا آن‌ها را در تنظیمات (Ftp:Host و Ftp:Username) پر کنید.",
+                    "The address and user name of the FTP server are not set; fill in the settings Ftp:Host and Ftp:Username first."));
 
         using var client = new AsyncFtpClient(_host, _username, _password, _port);
 

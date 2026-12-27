@@ -116,7 +116,8 @@ public class AccountController(
         return posted["ReturnUrl"] is { } returnUrl && Url.IsLocalUrl(returnUrl) ? Redirect(returnUrl) : RedirectToAction("Index", "Home");
     }
 
-    private async Task<ViewResult> RefusedSignIn(Microsoft.AspNetCore.Identity.SignInResult result, ApplicationUser user, IReadOnlyDictionary<string, string?> posted)
+    private async Task<ViewResult> RefusedSignIn(Microsoft.AspNetCore.Identity.SignInResult result, ApplicationUser user,
+        IReadOnlyDictionary<string, string?> posted)
     {
         if (!result.IsLockedOut)
         {
