@@ -17,7 +17,7 @@ namespace PEMS.Persistence.Services;
 /// <summary>پیاده‌سازی <see cref="IRecoveryEventService"/>: ممیزی + ابطال نشست + اعلان مشترک برای هر سه مسیر بازیابی حساب مدیر.</summary>
 public class RecoveryEventService : IRecoveryEventService
 {
-    public const string SecurityEventsUrl = "/Admin/SecurityEvents";
+    public const string SecurityEventsUrl = "/p/security-events";
     public const string UsersUrl = "/p/users";
     public const string NotificationRelatedType = "SecurityEvent";
 
