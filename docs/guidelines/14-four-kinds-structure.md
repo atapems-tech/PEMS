@@ -204,6 +204,8 @@ An entry is one page or form under its address: `/p/<key>` or `/f/<key>`. It say
 - **Short steps (SCRUM-1444, `StepShapes.cs`, `tools/unify/step_shapes.py`).** A parameter of the handler stands on the step itself, without `parameters` (its parameter `values` is written `compute` there, because `values` are what
   the step is given). A step on the rows of the model it stands in names no `recordType`. `id` is the value `id`, and a step that works on one record and says none takes the posted one.
 - **A form that takes a step of the flow** (`FormSteps.cs`, `tools/unify/form_steps.py`) says `"step": "reject"`, or a list of which the first step that is offered is taken. The step runs after those written in `save`, on the posted record;
+- **An action that takes a step of the flow** says it the same way: `"letter-issue": { "title": …, "step": "issue" }`. The step runs after its own `steps`; the posted field with the reason is named in `comment`. It does not stand beside a `handler`.
+- **A form field that starts with a setting** names it as an expression does: `"default": "settings['documents.settings']['answer-days']"`. The whole text is one setting; without a value the field starts empty.
   the field `comment` of the form is its reason. An object says what differs: `{ "take": "reject", "comment": "reason" }`.
 - **A form line `"id"`** is the hidden, required number of the record, when the model has no field of that name.
 - **A part that follows the filters of its page** (`FilteredParts.cs`, `tools/unify/filtered_parts.py`) says `"filtered": true`, or names the filters it follows; each address of rows (`/d/...`) in it then asks `f.<name>` with the value of the page.

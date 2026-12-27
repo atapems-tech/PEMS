@@ -241,8 +241,9 @@ public static partial class ModelSections
                 ? new() { ["name"] = name, ["field"] = path[..dot], ["label"] = path[(dot + 1)..] }
                 : throw new FormatException($"The lookup '{name}' is \"field.label\".");
 
-        private JsonObject Action(JsonObject written, IReadOnlyDictionary<string, string>? filled = null)
+        private JsonObject Action(JsonObject said, IReadOnlyDictionary<string, string>? filled = null)
         {
+            var written = FormSteps.WholeAction(said, Word(fields.Named()["recordType"]));
             var parameters = Parameters(written, ActionOwn);
             var handler = Word(written["handler"]) ?? (parameters.ContainsKey("steps") ? "action.steps" : null);
             var action = Lines.Over(new() { ["kind"] = handler is null ? "convention" : "handler", ["handler"] = handler },

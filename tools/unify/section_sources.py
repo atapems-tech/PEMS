@@ -197,6 +197,7 @@ def step(m: Model, s, filled: dict):
 
 
 def action(m: Model, entry: dict, names: dict | None = None, filled: dict | None = None) -> dict:
+    entry = form_steps.whole_action(entry, m.record)
     parameters = dict(entry["parameters"]) if "parameters" in entry else {k: v for k, v in entry.items() if k not in ACTION_OWN}
     payload = {k: v for k, v in entry.items() if k in ACTION}
     handler = entry.get("handler") or ("action.steps" if "steps" in parameters else None)
@@ -220,3 +221,6 @@ def action(m: Model, entry: dict, names: dict | None = None, filled: dict | None
 def rows_key(key: str, entry: dict) -> str:
     """The key of the source of the rows: its own, else that of the table, or of the page with -grid."""
     return (entry.get("rows") or {}).get("key") or (key if TABLE in entry else details_of(key) + "-grid")
+
+
+import form_steps  # noqa: E402

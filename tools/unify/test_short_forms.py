@@ -34,6 +34,20 @@ class ShortForms(unittest.TestCase):
         self.assertEqual({"redirect": "/p/orders", "steps": [first, move(id="field:id", transition="literal:close")]}, whole["save"])
         self.assertEqual(form, fs.short_form(whole, OWN))
 
+    def test_an_action_that_names_a_step_takes_it_after_its_steps_and_back(self):
+        first = {"as": "a", "handler": "record.update"}
+        for action, steps in [
+            ({"title": "Issue", "step": "issue"}, [move(id="field:id", transition="literal:issue")]),
+            ({"title": "Check", "steps": [first], "step": {"take": ["check", "final"], "comment": "reason"}},
+             [first, move(id="field:id", transition="literal:check,final", comment="field:reason")]),
+        ]:
+            with self.subTest(action=action):
+                whole = fs.whole_action(action, OWN)
+                self.assertEqual({"title": action["title"], "steps": steps}, whole)
+                self.assertEqual(action, fs.short_action(whole, OWN))
+        with self.assertRaises(ValueError):
+            fs.whole_action({"handler": "record.update", "step": "issue"}, OWN)
+
     def test_a_step_of_another_shape_stays(self):
         for step in (move(id="field:id", transition="step:chosen.transition"), move(recordId="field:id", actionType="literal:Approve"),
                 {"as": "a", "handler": "record.update"}):
