@@ -3,8 +3,9 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1415: what the product adds to a part the customer changed reaches the customer: a property, or an entry of a list told by its <c>slug</c> or <c>name</c>, that the version shipped
-/// before had not and the customer has not. All else stays the customer's: what they changed, what they removed, and whole every object the customer changed a plain value of or the product took something out of. An <c>access</c> the customer changed anywhere stays whole: an addition would open
+/// what the product adds to a part the customer changed reaches the customer: a property, or an entry of a list told by its <c>slug</c> or <c>name</c>, that
+/// the version shipped before had not and the customer has not. All else stays the customer's: what they changed, what they removed, and whole every object the
+/// customer changed a plain value of or the product took something out of. An <c>access</c> the customer changed anywhere stays whole: an addition would open
 /// something they closed.
 /// </summary>
 public static class DefinitionAdditions

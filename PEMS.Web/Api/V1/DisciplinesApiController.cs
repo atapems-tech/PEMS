@@ -94,7 +94,8 @@ public sealed class DisciplinesApiController : ApiControllerBase
         if (key.Length > 0 && _idempotency.TryGet(user, key, out var stored) && stored != null)
         {
             if (stored.Fingerprint != fingerprint)
-                return ApiProblem.Validation(new[] { new ApiFieldError("", "idempotency-key-reuse", "Api_Err_IdempotencyReuse", "This Idempotency-Key was already used with a different body.") });
+                return ApiProblem.Validation(new[] { new ApiFieldError("", "idempotency-key-reuse", "Api_Err_IdempotencyReuse",
+                    "This Idempotency-Key was already used with a different body.") });
             Response.Headers.ETag = stored.ETag;
             Response.Headers.Location = stored.Location;
             return StatusCode(stored.Status, stored.Body);

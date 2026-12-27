@@ -53,8 +53,8 @@ public static class DatabaseInitializer
 
     /// <summary>
     /// Installs (first run) or updates (pending migrations) the schema before the seeders run.
-    /// Throws when an install/update was attempted and failed, or when the database is mixed (<see cref="DatabaseUpdateStatusDto.IsMixed"/>); logs and continues when
-    /// the database is in another state the migrator deliberately does not touch (unmanaged schema, database newer than the app).
+    /// Throws when an install/update was attempted and failed, or when the database is mixed (<see cref="DatabaseUpdateStatusDto.IsMixed"/>); logs and
+    /// continues when the database is in another state the migrator deliberately does not touch (unmanaged schema, database newer than the app).
     /// SCRUM-1359: returns what it did, in the words of the update service, for the start report.
     /// </summary>
     public static async Task<string?> MigrateAsync(
@@ -86,6 +86,7 @@ public static class DatabaseInitializer
             throw new InvalidOperationException(mixed.Summary);
 
         logger.LogWarning("Database was not changed ({State}): {Message}", result.StateBefore, result.Message);
-        return $"not changed ({result.StateBefore}). " + await install.RunAsync(null, ct);   // the schema stays; the definitions of the running version are installed, as before
+        // the schema stays; the definitions of the running version are installed, as before
+        return $"not changed ({result.StateBefore}). " + await install.RunAsync(null, ct);
     }
 }

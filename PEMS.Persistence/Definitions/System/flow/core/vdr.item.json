@@ -28,7 +28,7 @@
         "kind": "create-record",
         "model": "correspondence.letter",
         "field": "related-document",
-        "lookups": [{ "name": "vendorName", "field": "vendor", "label": "Name" }],
+        "lookups": [{ "name": "vendorName", "field": "vendor", "label": "name" }],
         "texts": {
           "subject": { "fa": "نتیجه‌ی بازبینی: {{number}} رویژن {{revision}} - {{result}}", "en": "Review Result: {{number}} Rev.{{revision}} - {{result}}" },
           "body": {

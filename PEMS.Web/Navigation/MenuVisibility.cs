@@ -11,12 +11,15 @@ using PEMS.Web.Definitions;
 namespace PEMS.Web.Navigation;
 
 /// <summary>
-/// SCRUM-1387: which entries of the side menu a set of roles sees. It is worked out, never written: a link shows when the check that guards its address lets the roles in
-/// (<see cref="DefinitionPipeline.MayOpenAsync"/>) and, for a page that is open to everyone, when they may read one of the sources it shows; a submenu shows when it has a link to show. The own
-/// condition of an entry comes on top, for what the page cannot know. What an administrator set per role is asked last: Hide takes the entry (and all under it) from that role, Show lifts the own
-/// condition of an entry, never the check of its page. Hidden is not refused: nothing here decides about a request. The rights are read once.
+/// SCRUM-1387: which entries of the side menu a set of roles sees. It is worked out, never written: a link shows when the check that guards its address
+/// lets the roles in
+/// (<see cref="DefinitionPipeline.MayOpenAsync"/>) and, for a page that is open to everyone, when they may read one of the sources it shows; a submenu
+/// shows when it has a link to show. The own condition of an entry comes on top, for what the page cannot know. What an administrator set per role is asked
+/// last: Hide takes the entry (and all under it) from that role, Show lifts the own condition of an entry, never the check of its page. Hidden is not
+/// refused: nothing here decides about a request. The rights are read once.
 /// </summary>
-public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecutor sources, IDefinitionStore store, IDefinitionAccess access, INavigationVisibilityOverrideService overrides,
+public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecutor sources, IDefinitionStore store, IDefinitionAccess access,
+    INavigationVisibilityOverrideService overrides,
     PEMSDbContext db, IServiceProvider services)
 {
     /// <summary>The levels of the menu below the top (submenu, subheading, link); a wrong parent chain ends there.</summary>
@@ -26,9 +29,11 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
 
     /// <summary>The keys of the entries <paramref name="roles"/> see.</summary>
     /// <param name="withOverrides">False: as if no administrator had set anything for a role (the default the visibility page shows).</param>
-    public async Task<HashSet<string>> KeysAsync(IReadOnlyList<NavigationMenuItemDto> items, IReadOnlyCollection<string> roles, bool withOverrides = true, CancellationToken ct = default)
+    public async Task<HashSet<string>> KeysAsync(IReadOnlyList<NavigationMenuItemDto> items, IReadOnlyCollection<string> roles, bool withOverrides = true,
+        CancellationToken ct = default)
     {
-        var set = (withOverrides ? await overrides.GetOverridesForRoleNamesAsync(roles) : []).Where(o => o.ItemKey is null).ToLookup(o => o.ModuleKey, StringComparer.Ordinal);
+        var set = (withOverrides ? await overrides.GetOverridesForRoleNamesAsync(roles) : []).Where(o => o.ItemKey is null)
+            .ToLookup(o => o.ModuleKey, StringComparer.Ordinal);
         var byParent = items.ToLookup(i => i.ParentKey ?? "");
         var keys = new HashSet<string>(StringComparer.Ordinal);
         using var _ = (await RoleRights.ReadAsync(db, roles, ct)).Use();
@@ -65,19 +70,21 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
     }
 
     /// <summary>
-    /// For a page everyone may open: whether these roles find something on it. They do when they may read a source that not everyone reads; else no source may be guarded, and a list whose model gives
-    /// its rows to some roles only is no reason to come when nothing beside it is open.
+    /// For a page everyone may open: whether these roles find something on it. They do when they may read a source that not everyone reads; else no source
+    /// may be guarded, and a list whose model gives its rows to some roles only is no reason to come when nothing beside it is open.
     /// </summary>
     private async Task<bool> ReadsAsync(PipelineRequest page, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
-        if (await store.GetPublishedAsync(page.Kind, page.Key, page.AppKey, ct) is not { } published || JsonNode.Parse(published.PayloadJson) is not JsonObject payload) return false;
+        if (await store.GetPublishedAsync(page.Kind, page.Key, page.AppKey, ct) is not { } published
+            || JsonNode.Parse(published.PayloadJson) is not JsonObject payload) return false;
         payload.Remove(PageDetails.Property);   // the page of one record is another address
         var (guarded, open, empty) = (false, false, false);
         foreach (var source in await SourcesAsync(payload, page.AppKey, ct))
         {
             var forbidden = await sources.AccessAsync(source, page.Culture, Nobody, null, page.AppKey, ct) == DataStatus.Forbidden;
             if (!forbidden && await HasRowsForAsync(source, page.AppKey, Nobody, ct)) { open = true; continue; }
-            if (await sources.AccessAsync(source, page.Culture, roles, null, page.AppKey, ct) == DataStatus.Ok && await HasRowsForAsync(source, page.AppKey, roles, ct)) return true;
+            if (await sources.AccessAsync(source, page.Culture, roles, null, page.AppKey, ct) == DataStatus.Ok
+                && await HasRowsForAsync(source, page.AppKey, roles, ct)) return true;
             guarded |= forbidden;
             empty = true;
         }
@@ -93,7 +100,8 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
             || (await RecordFieldGrants.GateAsync(services, parameters, roles, ct)).Type is not { } type || RecordRowAccess.Opens(type, roles);
     }
 
-    /// <summary>The sources a page shows: those of its parts, and those of the tables of the models that stand in it (<c>def:&lt;key&gt;</c>, SCRUM-1428).</summary>
+    /// <summary>The sources a page shows: those of its parts, and those of the tables of the models that stand in it (<c>def:&lt;key&gt;</c>,
+    /// SCRUM-1428).</summary>
     private async Task<IEnumerable<string>> SourcesAsync(JsonObject page, string app, CancellationToken ct)
     {
         var (seen, left) = (new HashSet<DefinitionRef>(), new Queue<DefinitionRef>(PageDefinitionKind.ReferencesOf(page.ToJsonString())));
@@ -111,10 +119,12 @@ public sealed class MenuVisibility(DefinitionPipeline pipeline, DataSourceExecut
         if (parts is not ["p" or "f", _, ..]) return null;
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         if (parts.Length > 2) values["id"] = parts[2];
-        return new PipelineRequest(parts[0] == "p" ? "page" : "form", parts[1], "core", CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Nobody, null, values);
+        return new PipelineRequest(parts[0] == "p" ? "page" : "form", parts[1], "core",
+            CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, Nobody, null, values);
     }
 
-    /// <summary>The own condition of an entry (<see cref="MenuDefinitions.Condition"/>): <c>|</c> = any of them, <c>&amp;</c> = all of them; a term nobody knows is false.</summary>
+    /// <summary>The own condition of an entry (<see cref="MenuDefinitions.Condition"/>): <c>|</c> = any of them, <c>&amp;</c> = all of them; a term nobody
+    /// knows is false.</summary>
     private async Task<bool> ConditionAsync(string rule, IReadOnlyCollection<string> roles, CancellationToken ct)
     {
         async Task<bool> HoldsAsync(string term) => term.Split(':', 2) switch

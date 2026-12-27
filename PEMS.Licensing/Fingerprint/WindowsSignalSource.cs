@@ -40,7 +40,8 @@ public sealed class WindowsSignalSource : ISignalSource
         };
         if (Virtualization != "none")
             list.Add(new RawSignal(SignalCatalog.HypervisorId,
-                Wmi("SELECT Manufacturer, Model FROM Win32_ComputerSystem", "Manufacturer") + "|" + Wmi("SELECT Manufacturer, Model FROM Win32_ComputerSystem", "Model")
+                Wmi("SELECT Manufacturer, Model FROM Win32_ComputerSystem", "Manufacturer") + "|"
+                    + Wmi("SELECT Manufacturer, Model FROM Win32_ComputerSystem", "Model")
                 + "|" + Wmi("SELECT UUID FROM Win32_ComputerSystemProduct", "UUID")));
         var i = 1;
         foreach (var mac in PhysicalMacs().Take(SignalCatalog.MaxNics))

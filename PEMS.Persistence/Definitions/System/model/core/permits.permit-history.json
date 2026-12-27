@@ -25,8 +25,8 @@
         "slug": "changed-by",
         "type": "lookup",
         "title": { "fa": "اقدام‌کننده", "en": "Changed by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "changed-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" } },
@@ -51,7 +51,7 @@
           "fields": ["id", "permit", "from-status", "to-status", "changed-date", "reason", { "name": "changed-by", "hidden": true }],
           "where": { "permit": "param:permitId" },
           "sort": ["-changed-date", "-id"],
-          "lookups": [{ "name": "changedByName", "field": "changed-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+          "lookups": [{ "name": "changedByName", "field": "changed-by", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
           "as": {
             "permitStatusHistoryId": "id",
             "permitId": "permit",

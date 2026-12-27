@@ -54,7 +54,8 @@ public static class LicenseVerifier
         return LicenseResult<VerifiedLicence>.Success(new VerifiedLicence(payload, match, Hash(file.PayloadBytes)));
     }
 
-    /// <summary>Everything of <see cref="VerifyBinding"/> plus: answers a request we made, is newer than the current licence, fingerprint is not invalid.</summary>
+    /// <summary>Everything of <see cref="VerifyBinding"/> plus: answers a request we made, is newer than the current licence, fingerprint is not
+    /// invalid.</summary>
     public static LicenseResult<VerifiedLicence> VerifyForUpload(
         string? text, VerificationContext ctx, IReadOnlyList<PendingRequest> pending, LicensePayload? current, DateTimeOffset effectiveNow)
     {

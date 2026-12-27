@@ -53,14 +53,14 @@ public static class StagedImportParser
     }
 
     /// <summary>
-    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, compact, trim-end:{characters}, date, number, capture:{regex} (or comma-separated combination; a capture pattern is the last step,
-    /// so it may hold commas).
+    /// Applies a named normalizer: trim, upper, lower, collapse-spaces, compact, trim-end:{characters}, date, number, capture:{regex} (or comma-separated
+    /// combination; a capture pattern is the last step, so it may hold commas).
     /// </summary>
     public static string Normalize(string value, string? spec)
     {
         if (string.IsNullOrEmpty(spec)) return value.Trim();
         var result = value;
-        // SCRUM-1250 (ERP round 1): capture:<regex> takes the rest of the spec, the steps before it run first
+        // capture:<regex> takes the rest of the spec, the steps before it run first
         var captureAt = spec.IndexOf(StagedImportUse.CapturePrefix, StringComparison.OrdinalIgnoreCase);
         var capture = captureAt >= 0 ? spec[(captureAt + StagedImportUse.CapturePrefix.Length)..] : null;
         if (captureAt >= 0) spec = spec[..captureAt];
@@ -68,14 +68,16 @@ public static class StagedImportParser
         {
             result = step.ToLowerInvariant() switch
             {
-                "date" => StagedImportUse.DateText(result),   // SCRUM-1250 (ERP round 1): a date text as ISO (a Jalali year/month/day too)
+                "date" => StagedImportUse.DateText(result),   // a date text as ISO (a Jalali year/month/day too)
                 "number" => StagedImportUse.NumberText(result),   // a number text without group marks
                 "trim" => result.Trim(),
                 "upper" => result.ToUpperInvariant(),
                 "lower" => result.ToLowerInvariant(),
                 "collapse-spaces" => MultiSpace.Replace(result.Trim(), " "),
-                "compact" => string.Concat(result.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '_' or '\u200c'))),   // SCRUM-1350: a word written with or without spaces, dashes or half spaces
-                _ when step.StartsWith("trim-end:", StringComparison.OrdinalIgnoreCase) => result.TrimEnd(step["trim-end:".Length..].ToCharArray()),   // SCRUM-1250 (wave 2, E1-a): "trim-end:*" drops a trailing mark
+                // a word written with or without spaces, dashes or half spaces
+                "compact" => string.Concat(result.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '_' or '\u200c'))),
+                // "trim-end:*" drops a trailing mark
+                _ when step.StartsWith("trim-end:", StringComparison.OrdinalIgnoreCase) => result.TrimEnd(step["trim-end:".Length..].ToCharArray()),
                 _ => result,
             };
         }

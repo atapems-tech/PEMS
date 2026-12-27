@@ -11,18 +11,21 @@ using PEMS.Web.Helpers;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1067, SCRUM-1069: files made from the rows of grid data sources, served by GET /x/{key} like the PDF layouts.
+// files made from the rows of grid data sources, served by GET /x/{key} like the PDF layouts.
 //   a dataset of a file:  "datasets": { "order": { "source": "shop-order-print", "args": { "id": "param:id" }, "required": true } }
-//       the rows of a grid data source, read as the signed-in user with its own permission, gate and row access; args hands its filters over (param:x from the address, param:x? optional, literal:x);
+//       the rows of a grid data source, read as the signed-in user with its own permission, gate and row access; args hands its filters over (param:x from the
+//       address, param:x? optional, literal:x);
 //       required: no row = no file (not found). The provider pdf takes the same dataset.
 //   the provider workbook, an Excel file of several sheets, or a shipped form filled in:
 //     { "kind": "provider", "provider": "workbook", "parameters": { "fileName": "orders", "datasets": { ... }, "sheetParam": "sheet",
-//         "sheets": [ { "key": "lines", "name": { "fa": "...", "en": "Lines" }, "dataset": "lines", "columns": [ { "field": "no", "header": { "fa": "...", "en": "No." } } ] } ] } }
+//         "sheets": [ { "key": "lines", "name": { "fa": "...", "en": "Lines" }, "dataset": "lines", "columns": [ { "field": "no", "header": { "fa": "...",
+//         "en": "No." } } ] } ] } }
 //     { "kind": "provider", "provider": "workbook", "parameters": { "fileName": "order-{{order.no}}", "datasets": { ... }, "template": "shop.order-form.xlsx",
 //         "clear": [ "D10:F35" ], "cells": { "B7": "{{order.customer}}", "D9": "Date: {{order.date}}" } } }
 //       fileName may also read {{file.sheet}} (the key of the one sheet asked for, else all) and {{file.date}} (yyyyMMdd).
-//       sheetParam: a request parameter that names one sheet by its key; none, or a name no sheet has, gives every sheet. template: a file of PEMS.Persistence/Definitions/Data; only the named
-//       cells of its first sheet are written, its looks stay. A date column is a date cell, a number a number, everything else text (nothing in a cell is evaluated).
+//       sheetParam: a request parameter that names one sheet by its key; none, or a name no sheet has, gives every sheet. template: a file of
+//       PEMS.Persistence/Definitions/Data; only the named cells of its first sheet are written, its looks stay. A date column is a date cell, a number a
+//       number, everything else text (nothing in a cell is evaluated).
 
 /// <summary>The datasets of a file that are grid data sources.</summary>
 public static class FileDatasets
@@ -31,7 +34,8 @@ public static class FileDatasets
     private static readonly JsonSerializerOptions Web = new(JsonSerializerDefaults.Web);
     private static readonly CatalogInputs Properties = CatalogInputs.Of("source:file.dataset");
 
-    /// <summary>SCRUM-1082: the dataset every PDF has without naming it: the organisation that runs the installation, from the letterhead settings of the server (name, address, phone, website, and
+    /// <summary>The dataset every PDF has without naming it: the organisation that runs the installation, from the letterhead settings of the server (name,
+    /// address, phone, website, and
     /// contact: phone and website together), so a layout may print <c>{{site.name}}</c>.</summary>
     public const string Site = "site";
 
@@ -48,22 +52,28 @@ public static class FileDatasets
     {
         errors.ExpectOnly(spec, Properties, at, "a setting of a source dataset");
         if (!IsSlug(spec["source"])) errors.Required($"{at}/source", "source is the key of a grid data source.");
-        errors.Expect(spec["args"], args => IsSourceArgs(args) && args.AsObject().All(a => RecordSql.IsName(a.Key)), $"{at}/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
+        errors.Expect(spec["args"], args => IsSourceArgs(args)
+            && args.AsObject().All(a => RecordSql.IsName(a.Key)), $"{at}/args", "args maps a filter of the source to param:name, param:name? or literal:text.");
         errors.Expect(spec["required"], IsYesNo, $"{at}/required", "required is true or false.");
     }
 
-    /// <summary>The rows of the dataset as JSON; another status than ok when the user may not read it, a needed argument is missing, or a required dataset has no row.</summary>
-    public static async Task<(DataStatus Status, JsonArray Rows)> ReadAsync(DataSourceExecutor executor, JsonObject spec, IReadOnlyDictionary<string, string?> query, string culture, IReadOnlyCollection<string> roles,
+    /// <summary>The rows of the dataset as JSON; another status than ok when the user may not read it, a needed argument is missing, or a required dataset has
+    /// no row.</summary>
+    public static async Task<(DataStatus Status, JsonArray Rows)> ReadAsync(DataSourceExecutor executor, JsonObject spec,
+        IReadOnlyDictionary<string, string?> query, string culture, IReadOnlyCollection<string> roles,
         string? userName, CancellationToken ct)
     {
         var rows = new JsonArray();
-        if (Str(spec["source"]) is not { } source || RowsPipelineProvider.Filters(spec["args"] as JsonObject, query) is not { } filters) return (DataStatus.NotFound, rows);
+        if (Str(spec["source"]) is not { } source || RowsPipelineProvider.Filters(spec["args"] as JsonObject, query) is not { } filters)
+            return (DataStatus.NotFound, rows);
         for (var page = 1; ; page++)
         {
-            var asked = filters.Append(new("pageSize", PEMS.Application.Grids.GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture))).Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
+            var asked = filters.Append(new("pageSize", PEMS.Application.Grids.GridRequest.MaxPageSize.ToString(CultureInfo.InvariantCulture)))
+                .Append(new("page", page.ToString(CultureInfo.InvariantCulture)));
             var result = await executor.QueryAsync(source, asked, culture, roles, userName, ct: ct);
-            if (result.Status != DataStatus.Ok || result.Items is not { } items) return (result.Status == DataStatus.Ok ? DataStatus.Invalid : result.Status, []);
-            if (result.Total > MaxRows) return (DataStatus.Invalid, []);   // SCRUM-1384: the rows of a sheet or a layout are held, so more is refused, never cut
+            if (result.Status != DataStatus.Ok || result.Items is not { } items)
+                return (result.Status == DataStatus.Ok ? DataStatus.Invalid : result.Status, []);
+            if (result.Total > MaxRows) return (DataStatus.Invalid, []);   // the rows of a sheet or a layout are held, so more is refused, never cut
             foreach (var item in items) rows.Add(JsonSerializer.SerializeToNode(item, Web));
             if (items.Count == 0 || rows.Count >= result.Total) break;
         }
@@ -78,8 +88,10 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
     public const string ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public const int MaxSheets = 20, MaxColumns = 60, MaxCells = 200;
     private static readonly Assembly Shipped = typeof(PEMSDbContext).Assembly;
-    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:workbook"), SheetProperties = CatalogInputs.Of("source:workbook.sheet"), ColumnProperties = CatalogInputs.Of("source:workbook.column");
-    private static readonly Regex CellName = new("^[A-Z]{1,3}[1-9][0-9]{0,5}$", RegexOptions.Compiled), RangeName = new("^[A-Z]{1,3}[1-9][0-9]{0,5}:[A-Z]{1,3}[1-9][0-9]{0,5}$", RegexOptions.Compiled);
+    private static readonly CatalogInputs Properties = CatalogInputs.Of("source:workbook"), SheetProperties = CatalogInputs.Of("source:workbook.sheet"),
+        ColumnProperties = CatalogInputs.Of("source:workbook.column");
+    private static readonly Regex CellName = new("^[A-Z]{1,3}[1-9][0-9]{0,5}$", RegexOptions.Compiled),
+        RangeName = new("^[A-Z]{1,3}[1-9][0-9]{0,5}:[A-Z]{1,3}[1-9][0-9]{0,5}$", RegexOptions.Compiled);
     private static readonly Regex IsoDate = new(@"^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,7})?)?)?$", RegexOptions.Compiled);
 
     /// <summary>A file has no choices; it is read through <c>GET /x/{key}</c>.</summary>
@@ -98,23 +110,32 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
         if (parameters["template"] is null == parameters["sheets"] is null) errors.Required("/sheets", "A workbook has sheets, or a template with cells.");
         if (parameters["template"] is { } template)
         {
-            if (Str(template) is not { } file || !SeedFiles.Names().Contains(file, StringComparer.Ordinal)) errors.Add(new("/template", "unknown-file", "Def_Err_Type", "template is a file shipped in Definitions/Data."));
-            if (parameters["cells"] is not JsonObject cells || cells.Count is 0 or > MaxCells || cells.Any(c => !CellName.IsMatch(c.Key) || Str(c.Value) is null))
+            if (Str(template) is not { } file || !SeedFiles.Names().Contains(file, StringComparer.Ordinal))
+                errors.Add(new("/template", "unknown-file", "Def_Err_Type", "template is a file shipped in Definitions/Data."));
+            if (parameters["cells"] is not JsonObject cells || cells.Count is 0 or > MaxCells
+                || cells.Any(c => !CellName.IsMatch(c.Key) || Str(c.Value) is null))
                 errors.WrongType("/cells", $"cells maps 1 to {MaxCells} cells (B7) to a text with {{{{dataset.field}}}}.");
-            if (parameters["clear"] is { } clear && (clear is not JsonArray ranges || ranges.Any(r => Str(r) is not { } range || !RangeName.IsMatch(range)))) errors.WrongType("/clear", "clear is a list of ranges (D10:F35).");
+            if (parameters["clear"] is { } clear && (clear is not JsonArray ranges || ranges.Any(r => Str(r) is not { } range || !RangeName.IsMatch(range))))
+                errors.WrongType("/clear", "clear is a list of ranges (D10:F35).");
         }
         if (parameters["sheets"] is { } sheetsNode)
         {
-            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets) { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return; }
+            if (sheetsNode is not JsonArray { Count: > 0 and <= MaxSheets } sheets)
+                { errors.WrongType("/sheets", $"sheets is a list of 1 to {MaxSheets} sheets."); return; }
             foreach (var (sheet, at) in errors.EachObject(sheets, "/sheets", "A sheet is { key, name, dataset, columns }."))
             {
                 Known(sheet, SheetProperties, at);
-                if (sheet["name"] is null) errors.Required(at + "/name", "A sheet has a name in fa and en."); else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
-                if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset)) errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
-                if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns) { errors.Required(at + "/columns", $"columns is a list of 1 to {MaxColumns} columns."); continue; }
+                if (sheet["name"] is null)
+                    errors.Required(at + "/name", "A sheet has a name in fa and en.");
+                        else DataSourceDefinitionKind.CheckLabel(sheet["name"], at + "/name", errors);
+                if (Str(sheet["dataset"]) is not { } dataset || !datasets.ContainsKey(dataset))
+                    errors.Add(new(at + "/dataset", "unknown-dataset", "Def_Err_UnknownField", "A sheet names one of the datasets."));
+                if (sheet["columns"] is not JsonArray { Count: > 0 and <= MaxColumns } columns)
+                    { errors.Required(at + "/columns", $"columns is a list of 1 to {MaxColumns} columns."); continue; }
                 for (var c = 0; c < columns.Count; c++)
                 {
-                    if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"]))) { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
+                    if (columns[c] is not JsonObject column || !RecordSql.IsName(Str(column["field"])))
+                        { errors.Required($"{at}/columns/{c}/field", "A column names its field."); continue; }
                     Known(column, ColumnProperties, $"{at}/columns/{c}");
                     DataSourceDefinitionKind.CheckLabel(column["header"], $"{at}/columns/{c}/header", errors);
                 }
@@ -131,10 +152,12 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
     }
 
     /// <summary>The file of the parameters for one request; another status than ok when a dataset cannot be read.</summary>
-    public static async Task<(DataStatus Status, byte[] Bytes, string FileName)> RunAsync(DataSourceExecutor executor, JsonObject parameters, IReadOnlyDictionary<string, string?> query, CultureInfo culture,
+    public static async Task<(DataStatus Status, byte[] Bytes, string FileName)> RunAsync(DataSourceExecutor executor, JsonObject parameters,
+        IReadOnlyDictionary<string, string?> query, CultureInfo culture,
         IReadOnlyCollection<string> roles, string? userName, CancellationToken ct)
     {
-        var sheets = parameters["sheets"] is JsonArray list ? Chosen(list, Str(parameters["sheetParam"]) is { } name ? query.GetValueOrDefault(name) : null) : null;
+        var sheets = parameters["sheets"] is JsonArray list ? Chosen(list, Str(parameters["sheetParam"]) is { } name ? query.GetValueOrDefault(name) : null)
+            : null;
         var needed = sheets?.Select(s => Str(s["dataset"])).ToHashSet(StringComparer.Ordinal);
         var data = new Dictionary<string, JsonArray>(StringComparer.Ordinal);
         foreach (var (key, spec) in parameters["datasets"] as JsonObject ?? [])
@@ -145,15 +168,17 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
             data[key] = rows;
         }
         var bytes = sheets is not null ? Sheets(sheets, data, culture) : Filled(parameters, data, culture);
-        var file = Regex.Replace(PdfLayoutRenderer.FillText(Str(parameters["fileName"]) ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, Clock.Now), culture), @"[^\w.\- ]", "_");
+        var file = Regex.Replace(PdfLayoutRenderer.FillText(Str(parameters["fileName"])
+            ?? "", Named(data, parameters["sheets"] as JsonArray, sheets, Clock.Now), culture), @"[^\w.\- ]", "_");
         return (DataStatus.Ok, bytes, (string.IsNullOrWhiteSpace(file) ? "workbook" : file) + ".xlsx");
     }
 
     /// <summary>
-    /// SCRUM-1070: the datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else <c>all</c>) and <c>date</c> (the day as
-    /// yyyyMMdd), unless the workbook has a dataset of that name.
+    /// the datasets a file name may read: those of the workbook, and <c>file</c> with <c>sheet</c> (the key of the one sheet asked for, else <c>all</c>) and
+    /// <c>date</c> (the day as yyyyMMdd), unless the workbook has a dataset of that name.
     /// </summary>
-    public static IReadOnlyDictionary<string, JsonArray> Named(IReadOnlyDictionary<string, JsonArray> data, JsonArray? all, IReadOnlyList<JsonObject>? chosen, DateTime now)
+    public static IReadOnlyDictionary<string, JsonArray> Named(IReadOnlyDictionary<string, JsonArray> data, JsonArray? all, IReadOnlyList<JsonObject>? chosen,
+        DateTime now)
     {
         if (data.ContainsKey("file")) return data;
         var one = chosen is { Count: 1 } && all is { Count: > 1 } ? Str(chosen[0]["key"]) : null;
@@ -185,11 +210,13 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
     /// <summary>The shipped template with the named cells written.</summary>
     public static byte[] Filled(JsonObject parameters, IReadOnlyDictionary<string, JsonArray> data, CultureInfo culture)
     {
-        using var stream = Shipped.GetManifestResourceStream(SeedFiles.Prefix + Str(parameters["template"])) ?? throw new InvalidOperationException("The template of the workbook is not shipped.");
+        using var stream = Shipped.GetManifestResourceStream(SeedFiles.Prefix + Str(parameters["template"]))
+            ?? throw new InvalidOperationException("The template of the workbook is not shipped.");
         using var workbook = new XLWorkbook(stream);
         var sheet = workbook.Worksheets.First();
         foreach (var range in EntityJson.Names(parameters["clear"])) foreach (var cell in sheet.Range(range).Cells()) cell.Clear(XLClearOptions.Contents);
-        foreach (var (cell, text) in parameters["cells"] as JsonObject ?? []) sheet.Cell(cell).SetValue(PdfLayoutRenderer.FillText(Str(text) ?? "", data, culture));
+        foreach (var (cell, text) in parameters["cells"] as JsonObject ?? [])
+            sheet.Cell(cell).SetValue(PdfLayoutRenderer.FillText(Str(text) ?? "", data, culture));
         return Saved(workbook);
     }
 
@@ -200,14 +227,16 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
         return stream.ToArray();
     }
 
-    private static string Text(JsonNode? node, CultureInfo culture) => node is JsonObject o ? o.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? "" : Str(node) ?? "";
+    private static string Text(JsonNode? node, CultureInfo culture) => node is JsonObject o
+        ? o.Deserialize<TranslatableText>(PemsJson.Options)?.Resolve(culture) ?? "" : Str(node) ?? "";
 
     /// <summary>A sheet name Excel takes: at most 31 characters, none of []:*?/\, once in the file.</summary>
     private static string SheetName(string text, XLWorkbook workbook)
     {
         var clean = new string(text.Where(c => !"[]:*?/\\".Contains(c)).ToArray()).Trim();
         if (clean.Length > 31) clean = clean[..31];
-        return clean.Length > 0 && !workbook.Worksheets.Contains(clean) ? clean : "Sheet " + (workbook.Worksheets.Count + 1).ToString(CultureInfo.InvariantCulture);
+        return clean.Length > 0 && !workbook.Worksheets.Contains(clean) ? clean
+            : "Sheet " + (workbook.Worksheets.Count + 1).ToString(CultureInfo.InvariantCulture);
     }
 
     private static void Write(IXLCell cell, JsonNode? node)
@@ -215,7 +244,8 @@ public sealed class WorkbookProvider() : DefinitionHandler(ProviderKey), IDataSo
         if (node is not JsonValue value) return;
         if (value.TryGetValue<bool>(out var flag)) cell.SetValue(flag ? "✓" : "");
         else if (value.GetValueKind() == JsonValueKind.Number) cell.SetValue(double.Parse(value.ToJsonString(), CultureInfo.InvariantCulture));
-        else if (value.TryGetValue<DateTime>(out var date) && IsoDate.IsMatch(value.ToString()) || value.TryGetValue<string>(out var text) && IsoDate.IsMatch(text) && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
+        else if (value.TryGetValue<DateTime>(out var date) && IsoDate.IsMatch(value.ToString()) || value.TryGetValue<string>(out var text)
+            && IsoDate.IsMatch(text) && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out date))
         {
             cell.SetValue(date);
             cell.Style.DateFormat.Format = "yyyy-mm-dd";

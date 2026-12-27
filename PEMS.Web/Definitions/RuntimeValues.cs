@@ -6,8 +6,9 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The values of the request that a stored page may put into its options (SCRUM-600): <c>{{params.id}}</c> (the id of the route or query string), <c>{{params.id|url}}</c> (the same, escaped for a url).
-/// Replaced at render time in every text of an instance's options; an unknown name becomes empty. Never evaluated as an expression.
+/// The values of the request that a stored page may put into its options: <c>{{params.id}}</c> (the id of the route or query string), <c>{{params.id|url}}</c>
+/// (the same, escaped for a url). Replaced at render time in every text of an instance's options; an unknown name becomes empty. Never evaluated as an
+/// expression.
 /// </summary>
 public static class RuntimeValues
 {
@@ -22,7 +23,8 @@ public static class RuntimeValues
                 return null;
             case JsonValue v when v.GetValueKind() == JsonValueKind.String:
                 var text = (string)v!;
-                return text.Contains("{{", StringComparison.Ordinal) ? JsonValue.Create(Placeholder.Replace(text, m => Lookup(request, m.Groups[1].Value, m.Groups[2].Success))) : JsonValue.Create(text);
+                return text.Contains("{{", StringComparison.Ordinal)
+                    ? JsonValue.Create(Placeholder.Replace(text, m => Lookup(request, m.Groups[1].Value, m.Groups[2].Success))) : JsonValue.Create(text);
             case JsonObject o:
                 var copy = new JsonObject();
                 foreach (var (key, child) in o) copy[key] = Substitute(child, request);

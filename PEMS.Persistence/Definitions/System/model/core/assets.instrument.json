@@ -65,7 +65,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       { "slug": "instrument-type", "title": { "fa": "نوع ابزار", "en": "Instrument type" }, "required": true },
       { "slug": "unit" },
       { "slug": "signal-type", "title": { "fa": "نوع سیگنال", "en": "Signal type" } },
@@ -186,8 +186,8 @@
           "title": { "en": "Instrument list", "fa": "ابزار List" },
           "fields": ["id", "equipment", "instrument-type", "loop-number", "system", "last-calibration-date", "next-calibration-due"],
           "where": { "is-active": true },
-          "sort": ["equipment.TagNumber"],
-          "lookups": { "equipmentTag": "equipment.TagNumber", "manufacturer": "equipment.Manufacturer", "model": "equipment.Model" },
+          "sort": ["equipment.tag-number"],
+          "lookups": { "equipmentTag": "equipment.tag-number", "manufacturer": "equipment.manufacturer", "model": "equipment.model" },
           "computed": [
             {
               "name": "calibrationStatus",
@@ -653,11 +653,11 @@
             ],
             "where": { "id": "param:id" },
             "lookups": {
-              "equipmentTag": "equipment.TagNumber",
-              "equipmentName": "equipment.Name",
-              "manufacturer": "equipment.Manufacturer",
-              "model": "equipment.Model",
-              "description": "equipment.Description"
+              "equipmentTag": "equipment.tag-number",
+              "equipmentName": "equipment.name",
+              "manufacturer": "equipment.manufacturer",
+              "model": "equipment.model",
+              "description": "equipment.description"
             },
             "counts": [
               {

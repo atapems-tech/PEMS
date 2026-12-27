@@ -49,7 +49,8 @@ public class AccountRecoveryController : Controller
                 Response.Headers.CacheControl = "no-store";
                 return await _pages.ShowAsync(this, "account-recovered", new CodePageData
                 {
-                    Values = new Dictionary<string, string?> { ["left"] = result.RemainingCodes.ToString(CultureInfo.InvariantCulture), ["few"] = result.RemainingCodes <= 3 ? "yes" : "no" }
+                    Values = new Dictionary<string, string?> { ["left"] = result.RemainingCodes.ToString(CultureInfo.InvariantCulture),
+                        ["few"] = result.RemainingCodes <= 3 ? "yes" : "no" }
                 });
             case RecoveryCodeRedeemStatus.PasswordRejected:
                 foreach (var error in result.PasswordErrors) ModelState.AddModelError("NewPassword", error);
@@ -65,5 +66,6 @@ public class AccountRecoveryController : Controller
     }
 
     // کد و رمز هرگز به فرم برنمی‌گردند
-    private Task<ViewResult> Page(string? userName) => _pages.ShowAsync(this, "account-recovery", new CodePageData { Fields = new Dictionary<string, string?> { ["UserName"] = userName } });
+    private Task<ViewResult> Page(string? userName) => _pages.ShowAsync(this, "account-recovery",
+        new CodePageData { Fields = new Dictionary<string, string?> { ["UserName"] = userName } });
 }

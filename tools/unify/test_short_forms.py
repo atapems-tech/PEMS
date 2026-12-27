@@ -16,7 +16,8 @@ def move(**values) -> dict:
 class ShortForms(unittest.TestCase):
     def test_a_form_that_names_a_step_saves_with_it_and_back(self):
         for form, step in [
-            ({"step": "reject", "fields": ["id", {"name": "comment", "required": True}]}, move(id="field:id", transition="literal:reject", comment="field:comment")),
+            ({"step": "reject", "fields": ["id", {"name": "comment", "required": True}]},
+            move(id="field:id", transition="literal:reject", comment="field:comment")),
             ({"step": {"take": ["check", "final"], "id": "orderId", "comment": "reason"}, "fields": ["orderId", "reason"]},
              move(id="field:orderId", transition="literal:check,final", comment="field:reason")),
             ({"step": "close", "fields": ["id"]}, move(id="field:id", transition="literal:close")),
@@ -34,7 +35,8 @@ class ShortForms(unittest.TestCase):
         self.assertEqual(form, fs.short_form(whole, OWN))
 
     def test_a_step_of_another_shape_stays(self):
-        for step in (move(id="field:id", transition="step:chosen.transition"), move(recordId="field:id", actionType="literal:Approve"), {"as": "a", "handler": "record.update"}):
+        for step in (move(id="field:id", transition="step:chosen.transition"), move(recordId="field:id", actionType="literal:Approve"),
+                {"as": "a", "handler": "record.update"}):
             form = {"fields": ["id"], "save": {"steps": [step]}}
             self.assertIs(form, fs.short_form(form, OWN))
 

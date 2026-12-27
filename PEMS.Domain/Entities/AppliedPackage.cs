@@ -3,8 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace PEMS.Domain.Entities;
 
 /// <summary>
-/// SCRUM-807, 814: a signed package (feed, install or update) that was run on this installation, with its hash. A feed whose hash is already recorded as succeeded is not applied again (a refeed changes nothing); the rows are
-/// also the history of the migrator center. Every change is in the audit log through the context's SaveChanges.
+/// SCRUM-807, 814: a signed package (feed, install or update) that was run on this installation, with its hash. A feed whose hash is already recorded as
+/// succeeded is not applied again (a refeed changes nothing); the rows are also the history of the migrator center. Every change is in the audit log
+/// through the context's SaveChanges.
 /// </summary>
 public class AppliedPackage
 {
@@ -14,7 +15,8 @@ public class AppliedPackage
     [MaxLength(64)]
     public string PackageHash { get; set; } = string.Empty;
 
-    /// <summary>feed, install or update; SCRUM-1397: product, the content of the application itself, installed at start, by the update page or by a package.</summary>
+    /// <summary>feed, install or update; SCRUM-1397: product, the content of the application itself, installed at start, by the update page or by a
+    /// package.</summary>
     [MaxLength(20)]
     public string Kind { get; set; } = string.Empty;
 

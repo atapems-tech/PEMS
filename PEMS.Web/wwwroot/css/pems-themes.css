@@ -11,16 +11,16 @@
    ========================================================================================= */
 
 /* --- اقدام اصلی: کهربایی با متن تیره (۶.۷ تا ۹.۹:۱)، یک ظاهر برای همه‌ی خانواده‌های «دکمه‌ی اصلی» پروژه --- */
-:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .vs-btn--primary, .btn-pems,
-        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid) {
+:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems,
+        .admin-page-shell .btn-pems-solid) {
     background: linear-gradient(135deg, var(--pems-cta-start), var(--pems-cta-end));
     border: 1px solid rgba(0, 0, 0, .10);
     color: var(--pems-on-accent);
     font-weight: 700;
 }
 
-:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .vs-btn--primary, .btn-pems,
-        .admin-page .btn-primary, .admin-page-shell .btn-pems-solid):is(:hover, :focus) {
+:is([data-theme="light"], [data-theme="dark"]) :is(.btn-pems-solid, .vs-page .btn-pems-solid, .btn-pems,
+        .admin-page-shell .btn-pems-solid):is(:hover, :focus) {
     background: linear-gradient(135deg, var(--pems-color-ffcb78), var(--pems-cta-start));
     color: var(--pems-on-accent);
     opacity: 1;
@@ -57,19 +57,24 @@
 
 :is([data-theme="light"], [data-theme="dark"]) .form-check-input { border-color: var(--pems-border-strong); background-color: var(--pems-input-bg); }
 :is([data-theme="light"], [data-theme="dark"]) .form-check-input:checked { background-color: var(--pems-color-1d4ed8); border-color: var(--pems-color-1d4ed8); }
-:is([data-theme="light"], [data-theme="dark"]) .form-check-input:focus { border-color: var(--pems-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pems-focus) 28%, transparent); }
+:is([data-theme="light"], [data-theme="dark"]) .form-check-input:focus { border-color: var(--pems-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pems-focus) 28%, transparent); }
 
 /* --- «حالت فعال» کامپوننت‌ها: آبی برند با متن سفید (۶.۷:۱) به‌جای #0d6efd پیش‌فرض (۵.۲:۱ ولی رنگ خارج از پالت) --- */
 :is([data-theme="light"], [data-theme="dark"]) .list-group {
-    --bs-list-group-active-bg: var(--pems-color-1d4ed8); --bs-list-group-active-border-color: var(--pems-color-1d4ed8); --bs-list-group-active-color: var(--pems-color-fff);
+    --bs-list-group-active-bg: var(--pems-color-1d4ed8); --bs-list-group-active-border-color: var(--pems-color-1d4ed8);
+    --bs-list-group-active-color: var(--pems-color-fff);
 }
 :is([data-theme="light"], [data-theme="dark"]) .pagination {
-    --bs-pagination-active-bg: var(--pems-color-1d4ed8); --bs-pagination-active-border-color: var(--pems-color-1d4ed8); --bs-pagination-active-color: var(--pems-color-fff);
+    --bs-pagination-active-bg: var(--pems-color-1d4ed8); --bs-pagination-active-border-color: var(--pems-color-1d4ed8);
+    --bs-pagination-active-color: var(--pems-color-fff);
     --bs-pagination-color: var(--pems-link); --bs-pagination-hover-color: var(--pems-link-hover);
 }
 :is([data-theme="light"], [data-theme="dark"]) .progress { --bs-progress-bar-bg: var(--pems-color-2563eb); }
-:is([data-theme="light"], [data-theme="dark"]) .nav-pills { --bs-nav-pills-link-active-bg: var(--pems-color-1d4ed8); --bs-nav-pills-link-active-color: var(--pems-color-fff); }
-:is([data-theme="light"], [data-theme="dark"]) .dropdown-menu { --bs-dropdown-link-active-bg: var(--pems-color-1d4ed8); --bs-dropdown-link-active-color: var(--pems-color-fff); }
+:is([data-theme="light"], [data-theme="dark"]) .nav-pills { --bs-nav-pills-link-active-bg: var(--pems-color-1d4ed8);
+    --bs-nav-pills-link-active-color: var(--pems-color-fff); }
+:is([data-theme="light"], [data-theme="dark"]) .dropdown-menu { --bs-dropdown-link-active-bg: var(--pems-color-1d4ed8);
+    --bs-dropdown-link-active-color: var(--pems-color-fff); }
 
 /* =========================================================================================
    فقط Dark
@@ -98,7 +103,7 @@
 }
 
 /* آیکون‌های KPI و پیوند «فعال» منو روی تیره */
-[data-theme="dark"] .kpi-label, [data-theme="dark"] .section-subtitle, [data-theme="dark"] .pems-breadcrumb,
+[data-theme="dark"] .kpi-label, [data-theme="dark"] .pems-breadcrumb,
 [data-theme="dark"] .pems-breadcrumb a { color: var(--pems-text-muted); }
 [data-theme="dark"] .pems-search input::placeholder { color: var(--pems-text-faint); }
 
@@ -106,4 +111,5 @@
    فقط Light
    ========================================================================================= */
 /* chip خطر در Light همان #ba1a1a (۶.۳:۱) می‌ماند؛ فقط دکمه‌ی خطر روی سفید ۴.۵:۱ مرزی بود → کمی تیره‌تر */
-[data-theme="light"] .btn-outline-danger { --bs-btn-color: var(--pems-color-b42318); --bs-btn-border-color: var(--pems-color-b42318); --bs-btn-hover-bg: var(--pems-color-b42318); --bs-btn-hover-color: var(--pems-color-fff); }
+[data-theme="light"] .btn-outline-danger { --bs-btn-color: var(--pems-color-b42318); --bs-btn-border-color: var(--pems-color-b42318);
+    --bs-btn-hover-bg: var(--pems-color-b42318); --bs-btn-hover-color: var(--pems-color-fff); }

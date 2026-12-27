@@ -9,7 +9,7 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): a record that names a role in a text field (a rule table that says which role decides).
+// a record that names a role in a text field (a rule table that says which role decides).
 //
 // 1. The choices of that field: the role names, or only the roles that hold a permission.
 //      { "kind": "provider", "provider": "role-options", "parameters": { "permission": "Shop.Approve" } }
@@ -18,7 +18,8 @@ namespace PEMS.Web.Definitions;
 //        "when": "not holds.known or (values['is-active'] and not holds.approver)", "message": { ... } }
 //    holds.{name} is true when the field holds the name of an existing role and, with a permission, that role holds it. An empty field gives false.
 
-/// <summary>The role names as the options of a field (value and label the role name), optionally only the roles that hold <c>permission</c> ("Module.Action").</summary>
+/// <summary>The role names as the options of a field (value and label the role name), optionally only the roles that hold <c>permission</c>
+/// ("Module.Action").</summary>
 public sealed class RoleOptionsProvider(IServiceScopeFactory scopes) : DefinitionHandler("role-options"), IDataSourceProvider
 {
     public const int MaxOptions = 1000;
@@ -46,7 +47,8 @@ public sealed class RoleOptionsProvider(IServiceScopeFactory scopes) : Definitio
     }
 }
 
-/// <summary>One named test of a rule's <c>holds</c>: the role the field <see cref="RoleField"/> of the record names exists and holds <see cref="Permission"/> (null: it only exists).</summary>
+/// <summary>One named test of a rule's <c>holds</c>: the role the field <see cref="RoleField"/> of the record names exists and holds <see cref="Permission"/>
+/// (null: it only exists).</summary>
 public sealed record RecordRuleHold(string Name, string RoleField, string? Permission);
 
 public static class RecordRuleHolds
@@ -65,7 +67,8 @@ public static class RecordRuleHolds
 
     public static IReadOnlyList<RecordRuleHold> Parse(JsonNode? node)
         => node is JsonObject holds
-            ? holds.Where(h => h.Value is JsonObject o && Str(o["role"]) is not null).Select(h => new RecordRuleHold(h.Key, Str(h.Value!["role"])!, Str(h.Value!["permission"]))).ToList()
+            ? holds.Where(h => h.Value is JsonObject o && Str(o["role"]) is not null)
+                .Select(h => new RecordRuleHold(h.Key, Str(h.Value!["role"])!, Str(h.Value!["permission"]))).ToList()
             : [];
 
     /// <summary>The definition check of a rule's <c>holds</c>; a rule that reads <c>holds.</c> declares it.</summary>
@@ -77,7 +80,9 @@ public static class RecordRuleHolds
                 errors.Required($"{at}/{Root}", "The rule reads holds, so it declares them.");
             return;
         }
-        if (node is not JsonObject holds || holds.Count == 0 || holds.Count > Max) { errors.WrongType($"{at}/{Root}", $"holds is an object of 1 to {Max} names, each {{ role (a text field of the record), permission (\"Module.Action\", optional) }}."); return; }
+        if (node is not JsonObject holds || holds.Count == 0 || holds.Count > Max)
+            { errors.WrongType($"{at}/{Root}",
+                $"holds is an object of 1 to {Max} names, each {{ role (a text field of the record), permission (\"Module.Action\", optional) }}."); return; }
         foreach (var (name, value) in holds)
         {
             var hat = $"{at}/{Root}/{name}";
@@ -92,7 +97,8 @@ public static class RecordRuleHolds
     }
 
     /// <summary>The answers of <paramref name="holds"/> for <paramref name="row"/>, by name.</summary>
-    public static async Task<IReadOnlyDictionary<string, object?>> ReadAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<RecordRuleHold> holds, IReadOnlyDictionary<string, object?> row, CancellationToken ct)
+    public static async Task<IReadOnlyDictionary<string, object?>> ReadAsync(IServiceProvider services, PEMSDbContext db, IReadOnlyList<RecordRuleHold> holds,
+        IReadOnlyDictionary<string, object?> row, CancellationToken ct)
     {
         var answers = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var h in holds)

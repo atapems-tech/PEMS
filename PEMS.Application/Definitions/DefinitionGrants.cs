@@ -1,6 +1,6 @@
 namespace PEMS.Application.Definitions;
 
-/// <summary>SCRUM-591: one grant of a role to a definition.</summary>
+/// <summary>One grant of a role to a definition.</summary>
 public sealed record DefinitionGrantRecord(string Kind, string Key, string RoleName, string Effect);
 
 /// <summary>Reads the grants of a definition (stage 2 of the pipeline asks for them).</summary>
@@ -10,8 +10,9 @@ public interface IDefinitionGrantStore
 }
 
 /// <summary>
-/// The decision of stage 2 with grants. The code permission of the definition stays the floor: a role that holds it opens the definition unless a <c>deny</c> grant names one of the user's roles
-/// (a deny always wins); a role that does not hold it opens the definition only through an <c>allow</c> grant. With no grants the decision is the permission's, as before.
+/// The decision of stage 2 with grants. The code permission of the definition stays the floor: a role that holds it opens the definition unless a <c>deny</c>
+/// grant names one of the user's roles (a deny always wins); a role that does not hold it opens the definition only through an <c>allow</c> grant. With no
+/// grants the decision is the permission's, as before.
 /// </summary>
 public static class DefinitionGrantRules
 {

@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>A reusable preventive maintenance template on an equipment class: the source new plans are proposed or made from, never a plan itself (MaintenancePlan belongs to one equipment).
-/// Its frequency fields have the shape of those of MaintenancePlan, so making a plan copies field by field.</summary>
+/// <summary>A reusable preventive maintenance template on an equipment class: the source new plans are proposed or made from, never a plan itself
+/// (MaintenancePlan belongs to one equipment). Its frequency fields have the shape of those of MaintenancePlan, so making a plan copies field by
+/// field.</summary>
 public class PMTemplate : BaseEntity
 {
     public int PMTemplateId { get; set; }

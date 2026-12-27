@@ -8,12 +8,14 @@ using PEMS.Persistence.Context;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// The default access rows of the permission sets, for modules whose rights are the module matrix (RolePermissions) or named actions (RoleModuleActions). Every rule only adds:
+/// The default access rows of the permission sets, for modules whose rights are the module matrix (RolePermissions) or named actions (RoleModuleActions). Every
+/// rule only adds:
 /// <list type="bullet">
-/// <item><c>matrix</c> (SCRUM-1250): what a role may do in a module, where the role has no row of that module; <c>only</c> (SCRUM-1348) narrows it: <c>new-module</c> (no role had a row of the module
-/// before this install) or <c>new-role</c> (the role did not exist before this install).</item>
-/// <item><c>actions</c> (SCRUM-1348): the named actions of a module, while it has none: for the named <c>roles</c>, or for every role whose matrix row of the module has <c>flag</c>.</item>
-/// <item><c>viewWithAny</c> (SCRUM-1348): modules where a role that may do anything may also view.</item>
+/// <item><c>matrix</c>: what a role may do in a module, where the role has no row of that module; <c>only</c> narrows it: <c>new-module</c> (no role had a row
+/// of the module before this install) or <c>new-role</c> (the role did not exist before this install).</item>
+/// <item><c>actions</c>: the named actions of a module, while it has none: for the named <c>roles</c>, or for every role whose matrix row of the module has
+/// <c>flag</c>.</item>
+/// <item><c>viewWithAny</c>: modules where a role that may do anything may also view.</item>
 /// </list>
 /// </summary>
 public static class PermissionDefaults
@@ -21,7 +23,8 @@ public static class PermissionDefaults
     private const string NewModule = "new-module", NewRole = "new-role";
 
     /// <summary>The flags of a matrix row by the word the definition uses: <c>view</c> is <c>CanView</c>.</summary>
-    public static readonly IReadOnlyDictionary<string, PropertyInfo> Flags = typeof(RolePermission).GetProperties().Where(p => p.PropertyType == typeof(bool) && p.Name.StartsWith("Can", StringComparison.Ordinal))
+    public static readonly IReadOnlyDictionary<string, PropertyInfo> Flags = typeof(RolePermission).GetProperties()
+        .Where(p => p.PropertyType == typeof(bool) && p.Name.StartsWith("Can", StringComparison.Ordinal))
         .ToDictionary(p => char.ToLowerInvariant(p.Name[3]) + p.Name[4..], StringComparer.Ordinal);
 
     public static void Check(JsonObject root, List<DefinitionFieldError> errors)
@@ -43,7 +46,7 @@ public static class PermissionDefaults
             var byFlag = Flags.ContainsKey(Str(row["flag"]) ?? "");
             if (byRoles == byFlag) errors.Required($"{at}/roles", "An actions row names its roles or a flag of the matrix, not both.");
         }
-        // SCRUM-1417: a default row is the whole word on its flags, so a grant of a flag its row leaves out would be switched off at the next start
+        // a default row is the whole word on its flags, so a grant of a flag its row leaves out would be switched off at the next start
         var grants = root["grants"] as JsonArray ?? [];
         for (var i = 0; i < grants.Count; i++)
         {
@@ -52,9 +55,11 @@ public static class PermissionDefaults
             if (flag == "view" || !Flags.ContainsKey(flag)) continue;
             var roles = EntityJson.Names(grant["roles"]);
             foreach (var row in Objects(root["matrix"]).Where(r => Str(r["module"]) == module && roles.Contains(Str(r["role"]) ?? "") && !On(r[flag])))
-                errors.Add(new($"/grants/{i}/roles", "not-in-row", "Def_Err_Required", $"The default row of {Str(row["role"])} in {module} needs {flag}: true, else the grant is switched off."));
+                errors.Add(new($"/grants/{i}/roles", "not-in-row", "Def_Err_Required",
+                    $"The default row of {Str(row["role"])} in {module} needs {flag}: true, else the grant is switched off."));
         }
-        errors.Expect(root["viewWithAny"], view => EntityJson.Names(view) is { Count: > 0 } modules && modules.All(PermissionSetKind.ModuleName.IsMatch), "/viewWithAny", "viewWithAny lists modules in PascalCase.");
+        errors.Expect(root["viewWithAny"], view => EntityJson.Names(view) is { Count: > 0 } modules
+            && modules.All(PermissionSetKind.ModuleName.IsMatch), "/viewWithAny", "viewWithAny lists modules in PascalCase.");
     }
 
     private static IEnumerable<(JsonObject Row, string At)> Rows(JsonObject root, string section, List<DefinitionFieldError> errors)
@@ -63,15 +68,18 @@ public static class PermissionDefaults
         if (node is not JsonArray rows) { errors.WrongType("/" + section, section + " is a list."); yield break; }
         foreach (var (row, at) in errors.EachObject(rows, $"/{section}", "A row is an object."))
         {
-            if (Str(row["module"]) is not { } module || !PermissionSetKind.ModuleName.IsMatch(module)) errors.Required($"{at}/module", "A row names its module in PascalCase.");
+            if (Str(row["module"]) is not { } module || !PermissionSetKind.ModuleName.IsMatch(module))
+                errors.Required($"{at}/module", "A row names its module in PascalCase.");
             yield return (row, at);
         }
     }
 
-    /// <summary>Adds the default rows of <paramref name="sets"/>. Called before the roles of the sets are made, so a role that is stored is an old one (<c>new-role</c>). Returns the number of rows added or given view.</summary>
+    /// <summary>Adds the default rows of <paramref name="sets"/>. Called before the roles of the sets are made, so a role that is stored is an old one
+    /// (<c>new-role</c>). Returns the number of rows added or given view.</summary>
     public static async Task<int> ApplyAsync(PEMSDbContext db, IReadOnlyList<JsonObject> sets, CancellationToken ct = default)
     {
-        var oldRoles = (await db.Roles.AsNoTracking().Where(r => r.Name != null).Select(r => r.Name!).ToListAsync(ct)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var oldRoles = (await db.Roles.AsNoTracking().Where(r => r.Name != null).Select(r => r.Name!).ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var matrix = await db.RolePermissions.ToListAsync(ct);
         var actions = await db.RoleModuleActions.ToListAsync(ct);
         var changed = AddMatrix(db, sets, matrix, oldRoles) + AddActions(db, sets, matrix, actions) + AddView(db, sets, matrix, actions);
@@ -105,7 +113,8 @@ public static class PermissionDefaults
         foreach (var row in Section(sets, "actions"))
         {
             if (Str(row["module"]) is not { } module || oldModules.Contains(module)) continue;
-            var roles = Str(row["flag"]) is { } flag ? matrix.Where(r => Same(r.ModuleName, module) && Flags[flag].GetValue(r) is true).Select(r => r.RoleName) : EntityJson.Names(row["roles"]);
+            var roles = Str(row["flag"]) is { } flag ? matrix.Where(r => Same(r.ModuleName, module) && Flags[flag].GetValue(r) is true).Select(r => r.RoleName)
+                : EntityJson.Names(row["roles"]);
             foreach (var role in roles.ToList())
                 foreach (var action in EntityJson.Names(row["actions"]))
                     if (known.Add(Key(role, module, action))) Add(db, actions, role, module, action);
@@ -118,7 +127,8 @@ public static class PermissionDefaults
         var modules = sets.SelectMany(s => EntityJson.Names(s["viewWithAny"])).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var blind = matrix.Where(r => modules.Contains(r.ModuleName) && !r.CanView && (r.CanCreate || r.CanEdit || r.CanApprove || r.CanDelete)).ToList();
         foreach (var row in blind) row.CanView = true;
-        var viewers = matrix.Where(r => r.CanView).Select(r => Key(r.RoleName, r.ModuleName)).Concat(actions.Where(a => a.Action == "View").Select(a => Key(a.RoleName, a.Module))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var viewers = matrix.Where(r => r.CanView).Select(r => Key(r.RoleName, r.ModuleName))
+            .Concat(actions.Where(a => a.Action == "View").Select(a => Key(a.RoleName, a.Module))).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var added = actions.Where(a => modules.Contains(a.Module) && viewers.Add(Key(a.RoleName, a.Module))).ToList();
         foreach (var a in added) Add(db, actions, a.RoleName, a.Module, "View");
         return blind.Count + added.Count;

@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The official receipt note of materials, not the MrsImportBatch of the Excel import. It opens the chain receiving, receipt note, quality control, stock, and goes only as far as Submitted:
-/// when stock becomes available is decided later. Saving it creates and changes no InventoryTransaction and no MaterialStock.</summary>
+/// <summary>The official receipt note of materials, not the MrsImportBatch of the Excel import. It opens the chain receiving, receipt note, quality
+/// control, stock, and goes only as far as Submitted: when stock becomes available is decided later. Saving it creates and changes no InventoryTransaction
+/// and no MaterialStock.</summary>
 public class IrnReceipt : BaseEntity
 {
     public int IrnReceiptId { get; set; }

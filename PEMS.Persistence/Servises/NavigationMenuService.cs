@@ -19,18 +19,22 @@ public class NavigationMenuService : INavigationMenuService
 
     // آیکون Bootstrap Icons: فقط حروف کوچک/رقم/خط تیره (از تزریق کلاس/HTML جلوگیری می‌کند)
     private static readonly Regex IconPattern = new(@"^bi-[a-z0-9-]{1,50}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
-    private static readonly Regex PermissionPattern = new(@"^[A-Za-z][A-Za-z0-9]{0,79}\.[A-Za-z][A-Za-z0-9]{0,39}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    private static readonly Regex PermissionPattern = new(@"^[A-Za-z][A-Za-z0-9]{0,79}\.[A-Za-z][A-Za-z0-9]{0,39}$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Regex RoutePart = new(@"^[A-Za-z][A-Za-z0-9]{0,99}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private readonly PEMSDbContext _ctx;
     private readonly IMemoryCache _cache;
     private readonly PEMS.Application.Definitions.HydrationCache? _hydration;
+    private readonly TimeProvider _clock;
 
-    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null)
+    public NavigationMenuService(PEMSDbContext ctx, IMemoryCache cache, PEMS.Application.Definitions.HydrationCache? hydration = null,
+        TimeProvider? clock = null)
     {
         _ctx = ctx;
         _cache = cache;
         _hydration = hydration;   // SCRUM-575: the visible-menu results of every permission set are dropped when the menu changes
+        _clock = clock ?? TimeProvider.System;
     }
 
     public static bool IsValidIcon(string? icon) => string.IsNullOrEmpty(icon) || IconPattern.IsMatch(icon);
@@ -54,70 +58,89 @@ public class NavigationMenuService : INavigationMenuService
                 .ToListAsync(ct))
             .Select(Map).ToList();
 
-    public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false)
+    public async Task<int> SyncDefaultsAsync(IReadOnlyList<NavigationMenuItemDefinition> definitions, CancellationToken ct = default, bool whole = false,
+        IReadOnlyList<NavigationMenuItemDefinition>? before = null)
     {
         var existing = await _ctx.NavigationMenuItems.ToDictionaryAsync(x => x.Key, StringComparer.OrdinalIgnoreCase, ct);
         var changed = 0;
-        // SCRUM-767: ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its siblings too.
+        // SCRUM-767: ModifiedDate is the administrator's mark. The order is one thing for all children of a parent, so one moved row keeps the order of its
+        // siblings too.
+        var earlier = (before ?? []).ToDictionary(x => x.Key, StringComparer.OrdinalIgnoreCase);
         var ordered = existing.Values.Where(x => x.ModifiedDate is not null).Select(x => x.ParentKey ?? "").ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         foreach (var d in definitions)
         {
             if (!existing.TryGetValue(d.Key, out var row))
             {
-                _ctx.NavigationMenuItems.Add(new NavigationMenuItem
-                {
-                    Key = d.Key, ParentKey = d.ParentKey, Kind = d.Kind, SortOrder = d.SortOrder, TitleKey = d.TitleKey, Icon = d.Icon,
-                    VisibilityRule = d.VisibilityRule, Area = d.Area, Controller = d.Controller, Action = d.Action, ExternalPath = d.ExternalPath,
-                    OpenInNewTab = d.OpenInNewTab, IsDefaultForController = d.IsDefaultForController,
-                    ExtraActiveControllers = d.ExtraActiveControllers, ActiveArea = d.ActiveArea, BadgeKey = d.BadgeKey,
-                    TitleEn = d.TitleEn, TitleFa = d.TitleFa,   // SCRUM-590: the titles a menu definition ships; an administrator's later change is never overwritten
-                    IsActive = !d.HiddenByDefault, IsSystem = true, CreatedDate = DateTime.Now
-                });
+                _ctx.NavigationMenuItems.Add(NewItem(d));
                 changed++;
                 continue;
             }
 
             if (!row.IsSystem) continue;   // کلید سفارشی هم‌نام هرگز تصاحب نمی‌شود
 
-            // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
-            // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the sidebar of a new one; never IsActive
-            var dirty = false;
-            void Set<T>(T current, T value, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(current, value)) { apply(value); dirty = true; } }
-            Set(row.Kind, d.Kind, v => row.Kind = v);
-            Set(row.TitleKey, d.TitleKey, v => row.TitleKey = v);
-            Set(row.VisibilityRule, d.VisibilityRule, v => row.VisibilityRule = v);
-            Set(row.Area, d.Area, v => row.Area = v);
-            Set(row.Controller, d.Controller, v => row.Controller = v);
-            Set(row.Action, d.Action, v => row.Action = v);
-            Set(row.ExternalPath, d.ExternalPath, v => row.ExternalPath = v);
-            Set(row.OpenInNewTab, d.OpenInNewTab, v => row.OpenInNewTab = v);
-            Set(row.IsDefaultForController, d.IsDefaultForController, v => row.IsDefaultForController = v);
-            Set(row.ExtraActiveControllers, d.ExtraActiveControllers, v => row.ExtraActiveControllers = v);
-            Set(row.ActiveArea, d.ActiveArea, v => row.ActiveArea = v);
-            if (row.ModifiedDate is null)
-            {
-                if (!ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")) Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
-                Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
-                Set(row.Icon, d.Icon, v => row.Icon = v);
-            }
-            // SCRUM-1387: a title an administrator left empty is the definition's
-            if (row.ModifiedDate is null || row.TitleEn is null) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
-            if (row.ModifiedDate is null || row.TitleFa is null) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
-            if (dirty) changed++;   // no ModifiedDate: the sync is not an administrator
+            if (TakeShipped(row, d, earlier.GetValueOrDefault(d.Key), ordered)) changed++;   // no ModifiedDate: the sync is not an administrator
         }
 
         // SCRUM-1387: a system row no definition names any more has no rule, so nobody sees it; the row and what an administrator changed on it stay
         var named = definitions.Select(d => d.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        foreach (var old in existing.Values.Where(x => whole && x.IsSystem && x.VisibilityRule.Length > 0 && !named.Contains(x.Key))) { old.VisibilityRule = ""; changed++; }
+        foreach (var old in existing.Values.Where(x => whole && x.IsSystem && x.VisibilityRule.Length > 0 && !named.Contains(x.Key)))
+        {
+            old.VisibilityRule = "";
+            changed++;
+        }
 
         if (changed > 0)
         {
             await _ctx.SaveChangesAsync(ct);
             _cache.Remove(CacheKey);
-        _hydration?.Clear();
+            _hydration?.Clear();
         }
         return changed;
+    }
+
+    private static NavigationMenuItem NewItem(NavigationMenuItemDefinition d) => new()
+    {
+        Key = d.Key, ParentKey = d.ParentKey, Kind = d.Kind, SortOrder = d.SortOrder, TitleKey = d.TitleKey, Icon = d.Icon,
+        VisibilityRule = d.VisibilityRule, Area = d.Area, Controller = d.Controller, Action = d.Action, ExternalPath = d.ExternalPath,
+        OpenInNewTab = d.OpenInNewTab, IsDefaultForController = d.IsDefaultForController,
+        ExtraActiveControllers = d.ExtraActiveControllers, ActiveArea = d.ActiveArea, BadgeKey = d.BadgeKey,
+        TitleEn = d.TitleEn, TitleFa = d.TitleFa,   // the titles a menu definition ships; an administrator's later change is never overwritten
+        IsActive = !d.HiddenByDefault, IsSystem = true
+    };
+
+    /// <summary>Gives a system row what the product ships for it and answers whether anything changed; <paramref name="ordered"/> names the parents whose
+    /// order an administrator chose.</summary>
+    private static bool TakeShipped(NavigationMenuItem row, NavigationMenuItemDefinition d, NavigationMenuItemDefinition? was, HashSet<string> ordered)
+    {
+        // فقط فیلدهای مالکیت کد؛ ترتیب/والد/آیکون/عنوان/نمایان‌بودن/شمارنده‌ی مدیر دست نمی‌خورد
+        // SCRUM-767: a row no administrator changed (no ModifiedDate) also takes the shipped parent, order, icon and titles, so an old database shows the
+        // sidebar of a new one. What a publish changed (was: the item before it) is taken by every row, also IsActive and the badge
+        var dirty = false;
+        var free = row.ModifiedDate is null;
+        bool Edited<T>(Func<NavigationMenuItemDefinition, T> field) => was is not null && !EqualityComparer<T>.Default.Equals(field(was), field(d));
+        void Set<T>(T current, T value, Action<T> apply) { if (!EqualityComparer<T>.Default.Equals(current, value)) { apply(value); dirty = true; } }
+        Set(row.Kind, d.Kind, v => row.Kind = v);
+        Set(row.TitleKey, d.TitleKey, v => row.TitleKey = v);
+        Set(row.VisibilityRule, d.VisibilityRule, v => row.VisibilityRule = v);
+        Set(row.Area, d.Area, v => row.Area = v);
+        Set(row.Controller, d.Controller, v => row.Controller = v);
+        Set(row.Action, d.Action, v => row.Action = v);
+        Set(row.ExternalPath, d.ExternalPath, v => row.ExternalPath = v);
+        Set(row.OpenInNewTab, d.OpenInNewTab, v => row.OpenInNewTab = v);
+        Set(row.IsDefaultForController, d.IsDefaultForController, v => row.IsDefaultForController = v);
+        Set(row.ExtraActiveControllers, d.ExtraActiveControllers, v => row.ExtraActiveControllers = v);
+        Set(row.ActiveArea, d.ActiveArea, v => row.ActiveArea = v);
+        if (Edited(x => x.SortOrder) || (free && !ordered.Contains(d.ParentKey ?? "") && !ordered.Contains(row.ParentKey ?? "")))
+            Set(row.SortOrder, d.SortOrder, v => row.SortOrder = v);
+        if (free || Edited(x => x.ParentKey)) Set(row.ParentKey, d.ParentKey, v => row.ParentKey = v);
+        if (free || Edited(x => x.Icon)) Set(row.Icon, d.Icon, v => row.Icon = v);
+        if (Edited(x => x.BadgeKey)) Set(row.BadgeKey, d.BadgeKey, v => row.BadgeKey = v);
+        if (Edited(x => x.HiddenByDefault)) Set(row.IsActive, !d.HiddenByDefault, v => row.IsActive = v);
+        // SCRUM-1387: a title an administrator left empty is the definition's
+        if (free || row.TitleEn is null || Edited(x => x.TitleEn)) Set(row.TitleEn, d.TitleEn, v => row.TitleEn = v);
+        if (free || row.TitleFa is null || Edited(x => x.TitleFa)) Set(row.TitleFa, d.TitleFa, v => row.TitleFa = v);
+        return dirty;
     }
 
     public async Task<NavigationMenuResult> UpdateAsync(NavigationMenuItemEditInput input, CancellationToken ct = default)
@@ -143,7 +166,7 @@ public class NavigationMenuService : INavigationMenuService
         row.Icon = Trim(input.Icon);
         row.BadgeKey = Trim(input.BadgeKey);
         row.IsActive = input.IsActive;
-        row.ModifiedDate = DateTime.Now;
+        row.ModifiedDate = _clock.GetLocalNow().LocalDateTime;
 
         return await SaveAsync(ct);
     }
@@ -164,7 +187,7 @@ public class NavigationMenuService : INavigationMenuService
         for (var i = 0; i < siblings.Count; i++)
         {
             var order = (i + 1) * 10;
-            if (siblings[i].SortOrder != order) { siblings[i].SortOrder = order; siblings[i].ModifiedDate = DateTime.Now; }
+            if (siblings[i].SortOrder != order) { siblings[i].SortOrder = order; siblings[i].ModifiedDate = _clock.GetLocalNow().LocalDateTime; }
         }
         return await SaveAsync(ct);
     }
@@ -211,8 +234,7 @@ public class NavigationMenuService : INavigationMenuService
             Action = action,
             VisibilityRule = rule,
             IsActive = true,
-            IsSystem = false,
-            CreatedDate = DateTime.Now
+            IsSystem = false
         });
         return await SaveAsync(ct);
     }

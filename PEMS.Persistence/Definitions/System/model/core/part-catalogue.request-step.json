@@ -30,8 +30,8 @@
         "slug": "assigned-employee",
         "type": "lookup",
         "title": { "fa": "مسئول", "en": "Assigned to" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}"
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}"
       },
       { "slug": "activated-date", "type": "datetime", "title": { "fa": "فعال شدن", "en": "Activated" } },
       { "slug": "decided-date", "type": "datetime", "title": { "fa": "تصمیم", "en": "Decided" } }

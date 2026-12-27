@@ -196,7 +196,9 @@ public sealed class RecordReadPermissionTests
             if (of is null || !File.Exists(Path.Combine(folder, of + ".json"))) return;
             var fields = Payload(of)["fields"]!.AsArray();
             foreach (var l in (lookups as JsonArray ?? []).OfType<JsonObject>())
-                if ((string?)fields.FirstOrDefault(f => (string?)f!["slug"] == (string?)l["field"])?["target"] is { } target) await Check(l, permission, $"{where}, lookup {l["name"]}", target);
+                if ((string?)fields.FirstOrDefault(f => (string?)f!["slug"] == (string?)l["field"])?["target"] is { } target
+                    && !ModelLabelWith.Covers(Type(of).Field((string)l["field"]!), Type(target), RecordFieldGrants.LookupNames(l, Type(target)).ToList()))   // the model gives this label with its own right
+                    await Check(l, permission, $"{where}, lookup {l["name"]}", target);
         }
         foreach (var (key, action) in payload["actions"]?.AsObject() ?? [])
         {

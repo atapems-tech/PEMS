@@ -27,8 +27,8 @@
         "slug": "staged-by",
         "type": "lookup",
         "title": { "en": "Staged by", "fa": "ثبت‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "default": "$employee"
       }
@@ -331,7 +331,7 @@
           "permission": "TableExtraction.View",
           "search": ["tag-number", "description", "junction-box", "cable-no", "dcs-tag-no"],
           "where": { "batch": "param:batchId" },
-          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }],
+          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
           "orderBy": [{ "expression": "row['match-status'] == 'Confirmed' or row['match-status'] == 'Rejected'" }],
           "sort": ["tag-number"],
           "computed": [

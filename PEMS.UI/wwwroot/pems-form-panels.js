@@ -9,20 +9,10 @@
 (function () {
     'use strict';
 
+    var Dom = window.PemsDom, tpl = Dom.tpl, text = Dom.text, valueOf = Dom.valueOf, isLocal = Dom.isLocal;
+
     var urls = new WeakMap();   // pane -> object URLs it made (revoked when the files change)
     var seq = new WeakMap();    // pane -> number of the last read (an older answer is dropped)
-
-    function isLocal(href) { return typeof href === 'string' && href.charAt(0) === '/' && href.charAt(1) !== '/' && href.charAt(1) !== '\\'; }
-
-    function valueOf(item, name) {
-        if (!item || !name) return '';
-        if (Object.prototype.hasOwnProperty.call(item, name)) return item[name];
-        var lower = name.toLowerCase();
-        for (var k in item) if (Object.prototype.hasOwnProperty.call(item, k) && k.toLowerCase() === lower) return item[k];
-        return '';
-    }
-
-    function text(v) { return v === null || v === undefined ? '' : String(v); }
 
     function size(n) {
         if (n < 1024) return n + ' B';
@@ -45,8 +35,6 @@
         nodes.forEach(function (n) { list.appendChild(n); });
         if (empty) empty.hidden = nodes.length > 0;
     }
-
-    function tpl(name, values) { return window.PemsTemplate.fill(window.PemsTemplate.clone(name), values || {}); }
 
     function fieldOf(form, name) {
         return form.querySelector('[name="' + (window.CSS && CSS.escape ? CSS.escape(name) : name) + '"]');
@@ -83,8 +71,7 @@
         if (!value || !isLocal(source)) { show(pane, []); return; }
         var url = source.split('{value}').join(encodeURIComponent(value));
         pane.setAttribute('aria-busy', 'true');
-        fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-            .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+        Dom.getJson(url)
             .then(function (data) {
                 if (seq.get(pane) !== mine) return;
                 var labelName = pane.getAttribute('data-pems-panel-label');
@@ -93,7 +80,9 @@
                 var items = data && Array.isArray(data.items) ? data.items : [];
                 var nodes = items.map(function (item) {
                     var label = text(valueOf(item, labelName));
-                    var href = hrefTemplate ? hrefTemplate.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, function (_, name) { return encodeURIComponent(text(valueOf(item, name))); }) : '';
+                    var href = (hrefTemplate || '').replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, function (_, name) {
+                        return encodeURIComponent(text(valueOf(item, name)));
+                    });
                     var sub = subName ? text(valueOf(item, subName)) : '';
                     var row = tpl('panel-row', { label: label, sub: sub || null });
                     if (isLocal(href)) {
@@ -136,7 +125,11 @@
         init();
         // a form opened later (the shared form dialog) fills its panes too (SCRUM-996)
         new MutationObserver(function (mutations) {
-            mutations.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && (n.matches('form') || n.querySelector('[data-pems-form-panels]'))) init(n.closest('form') || n); }); });
+            mutations.forEach(function (m) {
+                m.addedNodes.forEach(function (n) {
+                    if (n.nodeType === 1 && (n.matches('form') || n.querySelector('[data-pems-form-panels]'))) init(n.closest('form') || n);
+                });
+            });
         }).observe(document.body, { childList: true, subtree: true });
     }
 
@@ -148,5 +141,5 @@
     });
 
     window.PemsFormPanels = { init: init };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    Dom.ready(start);
 })();

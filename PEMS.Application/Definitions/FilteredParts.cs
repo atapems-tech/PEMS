@@ -3,8 +3,9 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// A part that says <c>"filtered": true</c> shows what the filters of its page ask: every address of rows (<c>/d/key</c>) in it asks <c>f.{name}</c> for each filter, with the value of the page.
-/// A list names the filters it follows; a filter the address asks already stays as it is written. tools/unify/filtered_parts.py holds the same rule.
+/// A part that says <c>"filtered": true</c> shows what the filters of its page ask: every address of rows (<c>/d/key</c>) in it asks <c>f.{name}</c> for each
+/// filter, with the value of the page. A list names the filters it follows; a filter the address asks already stays as it is written.
+/// tools/unify/filtered_parts.py holds the same rule.
 /// </summary>
 public static class FilteredParts
 {
@@ -53,7 +54,8 @@ public static class FilteredParts
 
     private static string With(string address, List<string> names)
     {
-        foreach (var name in names.Where(n => !address.Contains($"?f.{n}=", StringComparison.Ordinal) && !address.Contains($"&f.{n}=", StringComparison.Ordinal)))
+        foreach (var name in names.Where(n => !address.Contains($"?f.{n}=", StringComparison.Ordinal)
+            && !address.Contains($"&f.{n}=", StringComparison.Ordinal)))
             address += $"{(address.Contains('?', StringComparison.Ordinal) ? '&' : '?')}f.{name}={{{{params.{name}|url}}}}";
         return address;
     }

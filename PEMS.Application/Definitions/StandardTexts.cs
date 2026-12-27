@@ -3,9 +3,10 @@ using System.Text.Json.Nodes;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1443: a definition writes a label only where it says something else than its name does. The standard text of a name is the one a grid heads such a column with (<c>columns</c> of
-/// <c>default-texts.json</c>): <c>status</c> is "Status", also for a field of a model without a <c>title</c>, a field of a form and a filter without a <c>label</c>. A choice without a text shows
-/// the value it holds. A field of a model that names no type is a text, and a decimal without a size has the size of its column. The engines are served all of it. Pure; tools/unify/model_sections.py holds the same rules.
+/// a definition writes a label only where it says something else than its name does. The standard text of a name is the one a grid heads such a column with
+/// (<c>columns</c> of <c>default-texts.json</c>): <c>status</c> is "Status", also for a field of a model without a <c>title</c>, a field of a form and a filter
+/// without a <c>label</c>. A choice without a text shows the value it holds. A field of a model that names no type is a text, and a decimal without a size has
+/// the size of its column. The engines are served all of it. Pure; tools/unify/model_sections.py holds the same rules.
 /// </summary>
 public static class StandardTexts
 {
@@ -26,7 +27,8 @@ public static class StandardTexts
         return ending is not null && Columns.TryGetValue(key[..^ending.Length], out text) ? ModelFieldLines.Text(text.Fa, text.En) : null;
     }
 
-    /// <summary>Gives the fields of a model the titles they leave to their names, the type and size they leave out, and their choices the titles they leave to their values.</summary>
+    /// <summary>Gives the fields of a model the titles they leave to their names, the type and size they leave out, and their choices the titles they leave to
+    /// their values.</summary>
     public static void WriteOut(JsonNode? fields)
     {
         foreach (var field in Objects(fields))
@@ -45,7 +47,8 @@ public static class StandardTexts
             if (!choice.ContainsKey(label) && ValueOf(choice) is { } value) choice[label] = OfValue(value);
     }
 
-    /// <summary>The reverse of <see cref="WriteOut"/> for fields that go back to where <paramref name="before"/> stands: what was left out there and is still the default is left out again.</summary>
+    /// <summary>The reverse of <see cref="WriteOut"/> for fields that go back to where <paramref name="before"/> stands: what was left out there and is still
+    /// the default is left out again.</summary>
     public static void TakeOut(JsonNode? fields, JsonNode? before)
     {
         TakeOut(fields, before, NameOf, Of);
@@ -66,7 +69,8 @@ public static class StandardTexts
             if (nameOf(one) is { } name && without.Contains(name) && JsonNode.DeepEquals(one[Title], textOf(name))) one.Remove(Title);
     }
 
-    /// <summary>What a field of a model is when it does not say it (a field of an older model, with a <c>name</c>, always does): a text, and a decimal as its column is made (<c>RecordField</c>).</summary>
+    /// <summary>What a field of a model is when it does not say it (a field of an older model, with a <c>name</c>, always does): a text, and a decimal as its
+    /// column is made (<c>RecordField</c>).</summary>
     private static (string Name, JsonNode? Value)[] Unsaid(JsonObject field)
     {
         if (field["slug"] is null) return [];
@@ -88,7 +92,8 @@ public static class StandardTexts
 
     private static Dictionary<string, (string Fa, string En)> Load()
     {
-        using var stream = typeof(StandardTexts).Assembly.GetManifestResourceStream(Resource) ?? throw new InvalidOperationException($"{Resource} is not embedded (PEMS.Application.csproj).");
+        using var stream = typeof(StandardTexts).Assembly.GetManifestResourceStream(Resource)
+            ?? throw new InvalidOperationException($"{Resource} is not embedded (PEMS.Application.csproj).");
         var texts = JsonNode.Parse(stream)?["columns"] as JsonObject ?? throw new InvalidOperationException($"{Resource} has no columns.");
         return texts.ToDictionary(t => t.Key, t => (Word(t.Value?["fa"]) ?? t.Key, Word(t.Value?["en"]) ?? t.Key), StringComparer.Ordinal);
     }

@@ -14,8 +14,10 @@ public class OllamaService : IOllamaService
     public OllamaService(HttpClient httpClient, IConfiguration configuration)
     {
         _httpClient = httpClient;
-        _defaultModel = configuration["Ollama:Model"] ?? throw new InvalidOperationException("Missing required setting 'Ollama:Model' (Ollama__Model in env/<name>.env).");
-        _embeddingModel = configuration["Ollama:EmbeddingModel"] ?? throw new InvalidOperationException("Missing required setting 'Ollama:EmbeddingModel' (Ollama__EmbeddingModel in env/<name>.env).");
+        _defaultModel = configuration["Ollama:Model"]
+            ?? throw new InvalidOperationException("Missing required setting 'Ollama:Model' (Ollama__Model in env/<name>.env).");
+        _embeddingModel = configuration["Ollama:EmbeddingModel"]
+            ?? throw new InvalidOperationException("Missing required setting 'Ollama:EmbeddingModel' (Ollama__EmbeddingModel in env/<name>.env).");
     }
 
     public string? ModelName => _defaultModel;

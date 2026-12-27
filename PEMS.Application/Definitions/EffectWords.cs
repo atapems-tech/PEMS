@@ -2,11 +2,13 @@ using System.Text.Json.Nodes;
 
 namespace PEMS.Application.Definitions;
 
-/// <summary>SCRUM-1419: what an effect of a step does, as a sentence, with the names of the fields of the model. A kind without a sentence is named as it is written.</summary>
+/// <summary>What an effect of a step does, as a sentence, with the names of the fields of the model. A kind without a sentence is named as it is
+/// written.</summary>
 public sealed class EffectWords(JsonObject? model, string? culture)
 {
     private readonly bool _fa = DefinitionChanges.IsPersian(culture);
-    private readonly Dictionary<string, string> _fields = (model?["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => Word(f["slug"]) is not null).DistinctBy(f => Word(f["slug"]))
+    private readonly Dictionary<string, string> _fields = (model?["fields"] as JsonArray ?? []).OfType<JsonObject>().Where(f => Word(f["slug"]) is not null)
+        .DistinctBy(f => Word(f["slug"]))
         .ToDictionary(f => Word(f["slug"])!, f => DefinitionChanges.TitleOf(f, DefinitionChanges.IsPersian(culture)), StringComparer.Ordinal);
 
     public string Of(JsonObject effect)
@@ -37,5 +39,6 @@ public sealed class EffectWords(JsonObject? model, string? culture)
     };
 
     private string Told(JsonObject effect)
-        => effect["roles"] is JsonArray { Count: > 0 } roles ? string.Join(Say(", ", "، "), roles.Select(Word).OfType<string>()) : Say("the people it names", "کسانی که نام برده است");
+        => effect["roles"] is JsonArray { Count: > 0 } roles
+            ? string.Join(Say(", ", "، "), roles.Select(Word).OfType<string>()) : Say("the people it names", "کسانی که نام برده است");
 }

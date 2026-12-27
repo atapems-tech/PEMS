@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "user", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "FullName", "labelWith": "model", "required": true },
+      { "slug": "user", "type": "lookup", "target": "core.user", "targetLabel": "full-name", "labelWith": "model", "required": true },
       { "slug": "trashed", "type": "bool", "title": { "fa": "در سطل", "en": "In the trash" }, "default": false },
       { "slug": "trashed-date", "type": "datetime", "title": { "fa": "تاریخ سطل", "en": "Trashed on" } },
       { "slug": "purged", "type": "bool", "title": { "fa": "پاک‌شده از سطل", "en": "Removed from the trash" }, "default": false },

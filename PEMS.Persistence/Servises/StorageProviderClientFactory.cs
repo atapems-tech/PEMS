@@ -2,6 +2,7 @@ using PEMS.Application.Exceptions;
 using PEMS.Application.Interfaces;
 using PEMS.Domain.Entities;
 using PEMS.Infrastructure.FileStorage;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -13,8 +14,6 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class StorageProviderClientFactory : IStorageProviderClientFactory
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly ICredentialProtector _credentialProtector;
 
     public StorageProviderClientFactory(ICredentialProtector credentialProtector)
@@ -44,7 +43,7 @@ public class StorageProviderClientFactory : IStorageProviderClientFactory
                     password, provider.RootPath),
 
             _ => throw new StorageException(StorageErrorCodes.StorageConfigurationInvalid,
-                T($"نوع Provider «{provider.ProviderType}» پشتیبانی نمی‌شود.", $"The provider type «{provider.ProviderType}» is not supported."))
+                T($"نوع ارائه‌دهنده «{provider.ProviderType}» پشتیبانی نمی‌شود.", $"The provider type «{provider.ProviderType}» is not supported."))
         };
     }
 }

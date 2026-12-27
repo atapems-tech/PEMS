@@ -106,9 +106,8 @@ public class PersianMessagesAndTitlesTests
     [Fact]
     public void ProgramWires_TheDescriberAndTheValidationKeys()
     {
-        var program = Read("PEMS.Web", "Program.cs");
-        Assert.Contains(".AddErrorDescriber<PEMS.Web.Security.LocalizedIdentityErrorDescriber>()", program);
-        Assert.Contains("options.ModelMetadataDetailsProviders.Add(new PEMS.Web.Configuration.ValidationMessageKeys())", program);
+        Assert.Contains(".AddErrorDescriber<LocalizedIdentityErrorDescriber>()", Read("PEMS.Web", "Configuration", "StartSignIn.cs"));
+        Assert.Contains("options.ModelMetadataDetailsProviders.Add(new ValidationMessageKeys())", Read("PEMS.Web", "Configuration", "StartMvc.cs"));
     }
 
     [Fact]

@@ -6,22 +6,23 @@ using PEMS.UI.Abstractions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (wave 2e): record.measure (a step): counts rows of record types and returns each count under its name, so a later step reads step:{as}.{name} (a value for a compute expression, a
-// text of a redirect). It reads nothing else and writes nothing.
+// record.measure (a step): counts rows of record types and returns each count under its name, so a later step reads step:{as}.{name} (a value for a compute
+// expression, a text of a redirect). It reads nothing else and writes nothing.
 //   { "handler": "record.measure", "as": "m", "values": { "ownerId": "field:id" },
 //     "parameters": { "measures": [
 //       { "name": "items", "recordType": "shop.order", "where": { "owner": "param:ownerId", "is-active": true } },
 //       { "name": "closed", "recordType": "shop.order", "where": { "owner": "param:ownerId", "is-active": true, "status": "closed" } } ] } }
-// The where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post. A required parameter that is missing
-// counts no row (0), never every row. The count is of the rows the where keeps, whoever the reader is: the rights are those of the write step the action also runs (an action with a measure
-// and no write step of its own is the definition's decision).
+// The where is the record where (P8: operators, $now, $today, exists / notExists, paths); "param:name" is a value the step was given (values) or the post. A
+// required parameter that is missing counts no row (0), never every row. The count is of the rows the where keeps, whoever the reader is: the rights are those
+// of the write step the action also runs (an action with a measure and no write step of its own is the definition's decision).
 
 public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : DefinitionHandler(HandlerKey), IActionHandler, IStepResultKeys
 {
     public const string HandlerKey = "record.measure";
     public const int MaxMeasures = 12;
 
-    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters) => Measures(parameters).Select(m => Str(m["name"]) ?? "").Where(n => n.Length > 0).ToList();
+    public IReadOnlyCollection<string>? ReturnedKeys(JsonObject? parameters)
+        => Measures(parameters).Select(m => Str(m["name"]) ?? "").Where(n => n.Length > 0).ToList();
 
     private static List<JsonObject> Measures(JsonObject? parameters) => (parameters?["measures"] as JsonArray ?? []).OfType<JsonObject>().ToList();
 
@@ -42,13 +43,14 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
                 errors.Required($"/measures/{i}/recordType", "A measure names the record type it counts.");
             if (m["where"] is { } where && (where is not JsonObject || !RecordFilter.IsWhere(where)))
                 errors.WrongType($"/measures/{i}/where", RecordFilter.WhereShape);
-            // SCRUM-1250 (ERP round 1): "measure": "sum" with "expr", an expression over row that has a database form (the $expr subset): the sum over the rows the where keeps (0 when none)
+            // "measure": "sum" with "expr", an expression over row that has a database form (the $expr subset): the sum over the rows the where keeps (0 when
+            // none)
             if (m["measure"] is { } kind && Str(kind) is not ("count" or Sum))
                 errors.WrongType($"/measures/{i}/measure", "measure is count (the default) or sum.");
             if ((Str(m["measure"]) == Sum) != (m["expr"] is not null) || (m["expr"] is { } expr && SumNames(Str(expr)) is null))
-                errors.WrongType($"/measures/{i}/expr", "A sum has expr, a number expression over row that the database can work out (row.quantity * row['unit-price']); a count has none.");
-            foreach (var extra in m.Select(x => x.Key).Where(k => k is not ("name" or "recordType" or "where" or "measure" or "expr")))
-                errors.Unknown($"/measures/{i}/{extra}", $"'{extra}' is not a property of a measure.");
+                errors.WrongType($"/measures/{i}/expr",
+                    "A sum has expr, a number expression over row that the database can work out (row.quantity * row['unit-price']); a count has none.");
+            errors.ExpectOnly(m, CatalogInputs.Of("action:record.measure.line"), $"/measures/{i}", "a property of a measure");
         }
     }
 
@@ -57,25 +59,29 @@ public sealed class RecordMeasureAction(IServiceScopeFactory scopes) : Definitio
     /// <summary>The fields a sum expression reads, or null when it does not compile over row, has no database form or is a condition. Pure.</summary>
     public static IReadOnlyList<string>? SumNames(string? source)
     {
-        if (source is null || source.Length is 0 or > 600 || !PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out var compiled, out _, ["row"]))
+        if (source is null || source.Length is 0 or > 600
+            || !PEMS.Application.Expressions.ExpressionCompiler.TryCompile(source, out var compiled, out _, ["row"]))
             return null;
         var names = new List<string>();
         try { var (_, condition) = compiled!.ToSql(n => { names.Add(n); return ("[x]", false); }, Clock.Now); return condition ? null : names; }
         catch (PEMS.Application.Expressions.ExpressionException) { return null; }
     }
 
-    /// <summary>The SELECT list of a measure: COUNT(*), or the sum of its expression over the columns of <paramref name="type"/>; null when a name is not a field of it. Pure.</summary>
+    /// <summary>The SELECT list of a measure: COUNT(*), or the sum of its expression over the columns of <paramref name="type"/>; null when a name is not a
+    /// field of it. Pure.</summary>
     public static string? Select(RecordType type, JsonObject measure)
     {
         if (Str(measure["measure"]) != Sum) return "COUNT(*)";
         return SumSql(type, Str(measure["expr"])) is { } sql ? $"COALESCE(SUM({sql}), 0)" : null;
     }
 
-    /// <summary>The database form of a sum expression over the columns of <paramref name="type"/>, as a decimal; null when it has none or names a field the type does not have. Pure.</summary>
+    /// <summary>The database form of a sum expression over the columns of <paramref name="type"/>, as a decimal; null when it has none or names a field the
+    /// type does not have. Pure.</summary>
     public static string? SumSql(RecordType type, string? expr)
     {
         if (SumNames(expr) is not { } names || names.Any(n => RecordFields.Of(type, n) is null)) return null;
-        var (sql, _) = PEMS.Application.Expressions.ExpressionCompiler.Compile(expr!, ["row"]).ToSql(n => (RecordSql.Column(type, n), RecordFields.Of(type, n)!.Type == "bool"), Clock.Now);
+        var (sql, _) = PEMS.Application.Expressions.ExpressionCompiler.Compile(expr!, ["row"])
+            .ToSql(n => (RecordSql.Column(type, n), RecordFields.Of(type, n)!.Type == "bool"), Clock.Now);
         return $"CAST({sql} AS decimal(38, 6))";
     }
 

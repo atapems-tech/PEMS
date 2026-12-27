@@ -27,7 +27,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "equipment-class", "type": "lookup", "target": "assets.equipment-class" },
       {
         "slug": "type",
@@ -50,7 +50,7 @@
           { "slug": "rejected", "value": "Rejected", "title": { "fa": "ردشده", "en": "Rejected" } }
         ]
       },
-      { "slug": "reviewer", "type": "lookup", "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      { "slug": "reviewer", "type": "lookup", "target": "organization.employee", "targetLabel": "last-name", "labelWith": "model" },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "تاریخ بازبینی" } },
       { "slug": "review-comment", "title": { "en": "Review comment", "fa": "نظر بازبین" }, "multiline": true, "maxLength": 4000 },
       { "slug": "generated-date", "type": "datetime", "title": { "en": "Generated", "fa": "تاریخ تولید" } }
@@ -152,9 +152,9 @@
           "where": { "is-active": true },
           "sort": ["-generated-date"],
           "lookups": [
-            { "name": "equipmentTagNumber", "field": "equipment", "label": "TagNumber" },
+            { "name": "equipmentTagNumber", "field": "equipment", "label": "tag-number" },
             { "name": "equipmentClassName", "field": "equipment-class", "label": "name", "permission": "Reliability.View" },
-            { "name": "reviewerFirstName", "field": "reviewer", "label": "FirstName", "columns": { "reviewerLastName": "LastName" } }
+            { "name": "reviewerFirstName", "field": "reviewer", "label": "first-name", "columns": { "reviewerLastName": "last-name" } }
           ],
           "labels": [{ "name": "reviewedByName", "template": "{reviewerFirstName} {reviewerLastName}" }],
           "computed": [

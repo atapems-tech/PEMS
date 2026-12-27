@@ -22,8 +22,8 @@
         "slug": "skill",
         "type": "lookup",
         "title": { "en": "Skill", "fa": "مهارت" },
-        "target": "entity:Skill",
-        "targetLabel": "Name",
+        "target": "maintenance.skill",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
@@ -72,7 +72,7 @@
             "plannedHours": "planned-hours",
             "jobPlanRequiredSkillId": "id"
           },
-          "lookups": { "skillText": "skill.Name" }
+          "lookups": { "skillText": "skill.name" }
         },
         "actions": {
           "job-plan-remove-skill": {

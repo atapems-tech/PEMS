@@ -3,16 +3,17 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): "searchWords": true on a record grid: the search text is read as words (split on space, dash, underscore, slash, dot, comma and the zero-width non-joiner);
-// a row is kept when every word is found in one of the searched columns, and the same separators are ignored in the column, so "pump no flow" finds the code PUMP_NO_FLOW.
-// A text without a letter or digit searches nothing (every row stays). Without the input the search is the plain "contains" of before.
+// "searchWords": true on a record grid: the search text is read as words (split on space, dash, underscore, slash, dot, comma and the zero-width non-joiner);
+// a row is kept when every word is found in one of the searched columns, and the same separators are ignored in the column, so "pump no flow" finds the code
+// PUMP_NO_FLOW. A text without a letter or digit searches nothing (every row stays). Without the input the search is the plain "contains" of before.
 public static class RecordSearchWords
 {
     public const string Key = "searchWords";
     public const int MaxWords = 8;
     private static readonly char[] Separators = [' ', '-', '_', '/', '.', ',', '‌'];
 
-    /// <summary>The words of a search text: split on the separators, each reduced to its letters and digits in lower case, the empty ones left out, at most <see cref="MaxWords"/>.</summary>
+    /// <summary>The words of a search text: split on the separators, each reduced to its letters and digits in lower case, the empty ones left out, at most
+    /// <see cref="MaxWords"/>.</summary>
     public static IReadOnlyList<string> Split(string? text)
         => (text ?? "").Split(Separators, StringSplitOptions.RemoveEmptyEntries)
             .Select(word => new string(word.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant())
@@ -30,6 +31,7 @@ public static class RecordSearchWords
 
     public static void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
-        errors.Expect(parameters?[Key], IsYesNo, "/" + Key, "searchWords is true or false: every word of the search text is found in one of the searched columns, separators ignored.");
+        errors.Expect(parameters?[Key], IsYesNo, "/" + Key,
+            "searchWords is true or false: every word of the search text is found in one of the searched columns, separators ignored.");
     }
 }

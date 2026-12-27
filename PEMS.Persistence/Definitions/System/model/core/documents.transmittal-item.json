@@ -22,7 +22,7 @@
     },
     "fields": [
       { "slug": "transmittal", "type": "lookup", "title": { "fa": "ترنسمیتال", "en": "Transmittal" }, "target": "documents.transmittal", "required": true },
-      { "slug": "document", "type": "lookup", "target": "entity:Document", "targetLabel": "DocumentNo", "labelWith": "model", "required": true },
+      { "slug": "document", "type": "lookup", "target": "documents.document", "targetLabel": "document-no", "labelWith": "model", "required": true },
       { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "required": true, "maxLength": 50, "default": "00" },
       { "slug": "remarks", "multiline": true },
       { "slug": "revision-id", "type": "number", "title": { "fa": "رکورد ویرایش", "en": "Revision record" } },
@@ -89,7 +89,7 @@
           "fields": ["id", "revision-no", "remarks", "snapshot-file-name", "snapshot-file-hash", { "name": "document", "hidden": true }],
           "where": { "transmittal": "param:id" },
           "sort": ["id"],
-          "lookups": { "documentNo": "document.DocumentNo", "title": "document.Title" },
+          "lookups": { "documentNo": "document.document-no", "title": "document.title" },
           "computed": [
             {
               "name": "file",

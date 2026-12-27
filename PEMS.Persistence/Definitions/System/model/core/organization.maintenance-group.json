@@ -24,7 +24,7 @@
     "fields": [
       { "slug": "code", "required": true, "maxLength": 30 },
       { "slug": "name", "required": true, "maxLength": 150 },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "parent-group", "type": "lookup", "title": { "en": "Parent group", "fa": "گروه بالادست" }, "target": "organization.maintenance-group", "tree": true },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true },
       { "slug": "is-system-default", "type": "bool", "title": { "en": "Shipped", "fa": "همراه سامانه" }, "default": false }
@@ -64,7 +64,7 @@
             "fields": ["code", "name", "description", "is-active", "discipline"],
             "as": { "discipline": "disciplineText", "isActive": "is-active", "disciplineId": "discipline", "maintenanceGroupId": "id" },
             "search": ["code", "name", "description"],
-            "lookups": { "disciplineText": "discipline.Name" },
+            "lookups": { "disciplineText": "discipline.name" },
             "permission": "MaintenanceMasterData.View"
           }
         },
@@ -106,7 +106,7 @@
             "search": ["code", "name"],
             "sort": ["name"],
             "where": { "is-active": true },
-            "lookups": { "detail": "discipline.Name" },
+            "lookups": { "detail": "discipline.name" },
             "permission": "MaintenanceMasterData.View"
           }
         }
@@ -296,16 +296,16 @@
         "where": { "discipline": "param:disciplineId?" },
         "sort": ["name"],
         "as": { "maintenanceGroupId": "id", "parentGroupId": "parent-group", "disciplineId": "discipline", "isActive": "is-active" },
-        "lookups": { "disciplineName": "discipline.Name" }
+        "lookups": { "disciplineName": "discipline.name" }
       },
       "team-chart-discipline-rows": {
         "title": { "en": "Chart: disciplines of the groups", "fa": "نمودار: دیسیپلین گروه‌ها" },
         "permission": "Team.View",
         "fields": ["discipline"],
-        "where": { "exists": { "entity": "Discipline", "match": { "DisciplineId": "discipline" }, "where": { "IsActive": true } } },
+        "where": { "exists": { "model": "organization.discipline", "match": { "id": "discipline" }, "where": { "is-active": true } } },
         "sort": ["id"],
         "as": { "value": "discipline" },
-        "lookups": { "label": "discipline.Name" }
+        "lookups": { "label": "discipline.name" }
       },
       "team-chart-discipline-list": {
         "title": { "en": "Chart: disciplines", "fa": "نمودار: دیسیپلین‌ها" },

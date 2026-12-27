@@ -33,7 +33,8 @@ public sealed class ValidationMessageKeys : IValidationMetadataProvider
     {
         foreach (var attribute in context.ValidationMetadata.ValidatorMetadata.OfType<ValidationAttribute>())
         {
-            if (!string.IsNullOrEmpty(attribute.ErrorMessage) || !string.IsNullOrEmpty(attribute.ErrorMessageResourceName) || attribute.ErrorMessageResourceType != null)
+            if (!string.IsNullOrEmpty(attribute.ErrorMessage) || !string.IsNullOrEmpty(attribute.ErrorMessageResourceName)
+                || attribute.ErrorMessageResourceType != null)
                 continue;
             if (KeyFor(attribute) is { } key) attribute.ErrorMessage = key;
         }

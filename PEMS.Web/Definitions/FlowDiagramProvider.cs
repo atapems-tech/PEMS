@@ -5,9 +5,10 @@ using PEMS.Application.Expressions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1419, <c>flow-diagram</c>: a flow as the inputs of the step diagram, ONE row for <c>bindings.fill</c>: <c>boxes</c> (its statuses), <c>steps</c> (its transitions) and <c>joinUrl</c>, with what is
-/// wrong at each. Filter <c>ref</c>. Parameters are the templates of the addresses: <c>boxUrl</c>, <c>stepUrl</c>, <c>addUrl</c> (each with <c>{slug}</c>), <c>joinUrl</c> (with <c>{from}</c> and
-/// <c>{to}</c>), and for an empty picture <c>firstUrl</c> (the first status) and <c>missingUrl</c> (the flow itself).
+/// <c>flow-diagram</c>: a flow as the inputs of the step diagram, ONE row for <c>bindings.fill</c>: <c>boxes</c> (its statuses), <c>steps</c> (its transitions)
+/// and <c>joinUrl</c>, with what is wrong at each. Filter <c>ref</c>. Parameters are the templates of the addresses: <c>boxUrl</c>, <c>stepUrl</c>,
+/// <c>addUrl</c> (each with <c>{slug}</c>), <c>joinUrl</c> (with <c>{from}</c> and <c>{to}</c>), and for an empty picture <c>firstUrl</c> (the first status)
+/// and <c>missingUrl</c> (the flow itself).
 /// </summary>
 public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioProvider(scopes, "flow-diagram")
 {
@@ -18,7 +19,8 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
     protected override IReadOnlyList<JsonObject> Missing(GridDataRequest request)
         => request.Parameters.GetValueOrDefault("missingUrl") is not { Length: > 0 } template ? [] : [new JsonObject
         {
-            ["start"] = Start(StudioView.Fill(template, WorkbenchRows.FilterValue(request, "ref"), Uri.EscapeDataString), DefinitionChanges.IsPersian(request.Culture) ? "ساخت گردش‌کار این مدل" : "Make the workflow of this model"),
+            ["start"] = Start(StudioView.Fill(template, WorkbenchRows.FilterValue(request, "ref"), Uri.EscapeDataString),
+                DefinitionChanges.IsPersian(request.Culture) ? "ساخت گردش‌کار این مدل" : "Make the workflow of this model"),
         }];
 
     private static JsonObject Start(string url, string label) => new() { ["url"] = url, ["label"] = label, ["icon"] = "bi-plus-lg" };
@@ -32,12 +34,14 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
             ["boxes"] = new JsonArray(statuses.Select(s => (JsonNode?)Box(view, s.Item, s.At, first, addresses)).ToArray()),
             ["steps"] = new JsonArray(Items(view, "transitions").Select(t => (JsonNode?)Step(view, t.Item, t.At, addresses)).ToArray()),
             ["joinUrl"] = view.Address(addresses.GetValueOrDefault("joinUrl")),
-            ["start"] = view.Address(addresses.GetValueOrDefault("firstUrl")) is { } url ? Start(url, view.Say("Add the first status", "افزودن نخستین وضعیت")) : null,
+            ["start"] = view.Address(addresses.GetValueOrDefault("firstUrl")) is { } url ? Start(url, view.Say("Add the first status", "افزودن نخستین وضعیت"))
+                : null,
         };
     }
 
     private static List<(JsonObject Item, int At)> Items(StudioView view, string list)
-        => (view.Current[list] as JsonArray ?? []).Select((item, at) => (Item: item as JsonObject, At: at)).Where(x => Str(x.Item?["slug"]) is not null).Select(x => (x.Item!, x.At)).ToList();
+        => (view.Current[list] as JsonArray ?? []).Select((item, at) => (Item: item as JsonObject, At: at)).Where(x => Str(x.Item?["slug"]) is not null)
+            .Select(x => (x.Item!, x.At)).ToList();
 
     private static JsonObject Box(StudioView view, JsonObject status, int at, string? first, IReadOnlyDictionary<string, string?> addresses)
     {
@@ -45,9 +49,12 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
         var (begins, ends, retired) = (slug == first, DefinitionChecks.On(status["final"]), DefinitionChecks.On(status["retired"]));
         return new JsonObject
         {
-            ["key"] = slug, ["label"] = view.TextOf(status["title"]) ?? slug, ["tone"] = FlowPicture.ToneOf(status, begins), ["first"] = begins, ["final"] = ends, ["muted"] = retired,
-            ["note"] = retired ? view.Say("no longer used", "دیگر به کار نمی‌رود") : begins ? view.Say("records start here", "رکوردها از اینجا آغاز می‌شوند") : ends ? view.Say("end", "پایان") : null,
-            ["url"] = view.Address(addresses.GetValueOrDefault("boxUrl"), ("slug", slug)), ["addUrl"] = retired ? null : view.Address(addresses.GetValueOrDefault("addUrl"), ("slug", slug)),
+            ["key"] = slug, ["label"] = view.TextOf(status["title"])
+                ?? slug, ["tone"] = FlowPicture.ToneOf(status, begins), ["first"] = begins, ["final"] = ends, ["muted"] = retired,
+            ["note"] = retired ? view.Say("no longer used", "دیگر به کار نمی‌رود") : begins
+                ? view.Say("records start here", "رکوردها از اینجا آغاز می‌شوند") : ends ? view.Say("end", "پایان") : null,
+            ["url"] = view.Address(addresses.GetValueOrDefault("boxUrl"), ("slug", slug)), ["addUrl"] = retired ? null
+                : view.Address(addresses.GetValueOrDefault("addUrl"), ("slug", slug)),
             ["problem"] = view.ProblemAt("/statuses/" + at),
         };
     }
@@ -58,8 +65,10 @@ public sealed class FlowDiagramProvider(IServiceScopeFactory scopes) : StudioPro
         var from = step["from"] is JsonArray many ? many.Select(Str).OfType<string>() : new[] { Str(step["from"]) }.OfType<string>();
         return new JsonObject
         {
-            ["key"] = slug, ["label"] = view.TextOf(step["title"]) ?? slug, ["from"] = new JsonArray(from.Select(f => (JsonNode?)f).ToArray()), ["to"] = Str(step["to"]) ?? "",
-            ["note"] = Note(view, step), ["muted"] = DefinitionChecks.On(step["retired"]), ["url"] = view.Address(addresses.GetValueOrDefault("stepUrl"), ("slug", slug)), ["problem"] = view.ProblemAt("/transitions/" + at),
+            ["key"] = slug, ["label"] = view.TextOf(step["title"])
+                ?? slug, ["from"] = new JsonArray(from.Select(f => (JsonNode?)f).ToArray()), ["to"] = Str(step["to"]) ?? "",
+            ["note"] = Note(view, step), ["muted"] = DefinitionChecks.On(step["retired"]),
+                ["url"] = view.Address(addresses.GetValueOrDefault("stepUrl"), ("slug", slug)), ["problem"] = view.ProblemAt("/transitions/" + at),
         };
     }
 

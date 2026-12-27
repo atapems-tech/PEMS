@@ -29,7 +29,7 @@
     "fields": [
       { "slug": "code", "maxLength": 20, "required": true, "unique": true },
       { "slug": "unit-code", "maxLength": 30 },
-      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "entity:Department", "targetLabel": "Name" },
+      { "slug": "unit", "type": "lookup", "title": { "fa": "واحد سازمانی", "en": "Organisation unit" }, "target": "organization.department", "targetLabel": "name" },
       { "slug": "strategy-type", "type": "lookup", "title": { "fa": "نوع", "en": "Type" }, "target": "corp-strategy.strategy-type", "required": true },
       { "slug": "internal-factor", "type": "lookup", "title": { "fa": "عامل داخلی", "en": "Internal factor" }, "target": "corp-strategy.factor" },
       { "slug": "external-factor", "type": "lookup", "title": { "fa": "عامل خارجی", "en": "External factor" }, "target": "corp-strategy.factor" },
@@ -66,7 +66,7 @@
           "search": ["code", "title", "title-fa", "unit-code"],
           "sort": ["code"],
           "lookups": {
-            "unitName": "unit.Name",
+            "unitName": "unit.name",
             "strategyTypeName": "strategy-type.title",
             "internalFactorName": "internal-factor.title",
             "externalFactorName": "external-factor.title",

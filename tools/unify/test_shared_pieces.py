@@ -15,11 +15,13 @@ class SharedPieces(unittest.TestCase):
 
     def test_a_list_goes_into_the_list_and_words_are_filled(self):
         self.assertEqual({"a": [0, {"n": "/d/letter-rows"}, {"n": 7}, 9]},
-                         whole({"shared": {"two": [{"n": "/d/{key}-rows"}, {"n": "{count}"}]}, "a": [0, {"use": "two", "with": {"key": "letter", "count": 7}}, 9]}))
+                         whole({"shared": {"two": [{"n": "/d/{key}-rows"}, {"n": "{count}"}]},
+                         "a": [0, {"use": "two", "with": {"key": "letter", "count": 7}}, 9]}))
 
     def test_each_stands_once_per_entry(self):
         self.assertEqual({"a": [{"id": "x", "title": {"en": "X", "fa": "ایکس"}}, {"id": "y", "title": None}]},
-                         whole({"a": [{"each": [{"id": "x", "title": {"en": "X", "fa": "ایکس"}}, {"id": "y", "title": None}], "part": {"id": "{id}", "title": "{title}"}}]}))
+                         whole({"a": [{"each": [{"id": "x", "title": {"en": "X", "fa": "ایکس"}}, {"id": "y", "title": None}],
+                         "part": {"id": "{id}", "title": "{title}"}}]}))
 
     def test_let_names_an_expression_and_a_later_name_uses_an_earlier_one(self):
         self.assertEqual({"a": {"when": "((due) < today()) && ok", "in": [{"show": "(due)"}]}},

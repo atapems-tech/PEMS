@@ -231,7 +231,7 @@ public sealed class EntityFlowCutoverSqlTests
         const string step = """
             { "fields": [ { "slug": "order", "type": "lookup", "target": "desk.order", "title": { "fa": "سفارش", "en": "Order" } },
                           { "slug": "state", "type": "text", "maxLength": 20, "title": { "fa": "حالت", "en": "State" } },
-                          { "slug": "assigned-to", "type": "lookup", "target": "entity:Employee", "title": { "fa": "مسئول", "en": "Assigned to" } } ] }
+                          { "slug": "assigned-to", "type": "lookup", "target": "organization.employee", "title": { "fa": "مسئول", "en": "Assigned to" } } ] }
             """;
         const string flow = """
             { "slug": "order", "model": "order",

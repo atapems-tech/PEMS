@@ -10,15 +10,6 @@ public enum ComponentSkin { Bootstrap, Pems }
 
 public enum AlertTone { Info, Success, Warning, Danger, Primary, Secondary, Light, None }
 
-/// <summary>The size setting of a modal (SCRUM-1217): <c>sm</c>, <c>md</c>, <c>lg</c>, <c>xl</c> in JSON and attributes.</summary>
-public enum OverlaySize
-{
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Sm)] Small,
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Md)] Medium,
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Lg)] Large,
-    [System.Text.Json.Serialization.JsonStringEnumMemberName(ComponentSize.Xl)] ExtraLarge
-}
-
 public enum DrawerSide { End, Start }
 
 /// <summary>
@@ -41,17 +32,6 @@ public sealed record AlertOptions
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
 }
 
-/// <summary>Inputs of <see cref="PemsModal"/>: a native dialog opened by any element with <c>data-pems-open="#id"</c>. One modal serves many rows: the opener's <c>data-pems-row-key</c> is copied into the dialog.</summary>
-public sealed record ModalOptions
-{
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
-    public required string Id { get; init; }
-    public required TranslatableText Title { get; init; }
-    public required TranslatableText CloseLabel { get; init; }
-    public TranslatableText? Body { get; init; }
-    public OverlaySize Size { get; init; } = OverlaySize.Medium;
-}
-
 /// <summary>Inputs of <see cref="PemsDrawer"/>: a side panel dialog. Same opening rule as the modal.</summary>
 public sealed record DrawerOptions
 {
@@ -67,27 +47,6 @@ public sealed record DrawerOptions
     public string? Css { get; init; }
     /// <summary>Frame only: the other attributes of the element (tabindex, aria-*, data-*), written after the class.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
-}
-
-/// <summary>
-/// Inputs of <see cref="PemsConfirmDialog"/>: a question with confirm and cancel that posts a form. With a <see cref="ReasonLabel"/> the user
-/// must give a reason (a required text posted as <see cref="ReasonName"/>), as the lifecycle actions of work orders, permits and letters need.
-/// The opener's row key is posted as <c>key</c>.
-/// </summary>
-public sealed record ConfirmDialogOptions
-{
-    public ComponentSkin Skin { get; init; } = ComponentSkin.Bootstrap;
-    public required string Id { get; init; }
-    public required string Action { get; init; }
-    public required TranslatableText Title { get; init; }
-    public required TranslatableText Message { get; init; }
-    public required TranslatableText ConfirmLabel { get; init; }
-    public required TranslatableText CancelLabel { get; init; }
-    public Tone Tone { get; init; } = Tone.Danger;
-    public TranslatableText? ReasonLabel { get; init; }
-    public string ReasonName { get; init; } = "reason";
-    public string? RequestToken { get; init; }
-    public string RequestTokenName { get; init; } = "__RequestVerificationToken";
 }
 
 public sealed record TabItem

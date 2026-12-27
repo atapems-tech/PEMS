@@ -64,7 +64,8 @@ def short_form(form: dict, record: str | None) -> dict:
     said = {TAKE: take.split(",") if "," in take else take}
     said |= {ID: of} if of != ID else {}
     said |= {COMMENT: reason} if reason not in (None, COMMENT) else {}
-    said |= {k: v for k, v in step_shapes.short_step({**last, "values": values | {ID: "field:id"}}, record).items() if MOVE.get(k) != v and k != "values"} | ({"values": values} if values else {})
+    said |= ({k: v for k, v in step_shapes.short_step({**last, "values": values | {ID: "field:id"}}, record).items() if MOVE.get(k) != v and k != "values"}
+        | ({"values": values} if values else {}))
     rest = {k: v for k, v in form["save"].items() if k != "steps"} | ({"steps": steps[:-1]} if len(steps) > 1 else {})
     new = {}
     for name, value in form.items():

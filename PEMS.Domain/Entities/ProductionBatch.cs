@@ -4,7 +4,8 @@ namespace PEMS.Domain.Entities;
 
 /// <summary>The stable identity of a produced batch. Quantity is a kept total that only ProductionRunService changes, with every ProductionOutput it saves.
 /// QualityStatus goes from Produced to AwaitingQC to Released, or to Blocked or Rejected.
-/// The barcode is not kept here, as with Equipment and MaterialItem: the model barcode.identity finds it (target-type = ProductionBatch, target-id = ProductionBatchId).</summary>
+/// The barcode is not kept here, as with Equipment and MaterialItem: the model barcode.identity finds it (target-type = ProductionBatch, target-id =
+/// ProductionBatchId).</summary>
 public class ProductionBatch : BaseEntity
 {
     public int ProductionBatchId { get; set; }

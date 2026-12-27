@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""What the engine derives from a model, in one word: `access.derived` in place of the list `access.derivedOff` (PEMS.Web/Definitions/ModelOpenAccess.cs, ModelDerivedOff).
+"""What the engine derives from a model, in one word: `access.derived` in place of the list `access.derivedOff` (PEMS.Web/Definitions/ModelOpenAccess.cs,
+ModelDerivedOff).
 
     python tools/unify/derived_words.py --write [module ...]    # writes the word (in every module when none is named)
     python tools/unify/derived_words.py --check [module ...]    # answers 1 when a model still lists what is off

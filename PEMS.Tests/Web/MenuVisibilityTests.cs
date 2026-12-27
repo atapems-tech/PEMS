@@ -227,6 +227,13 @@ public sealed class MenuVisibilityTests
         Assert.Contains(orders.Title, new[] { "Mine", "مال من" });
         Assert.DoesNotContain(nodes, n => n.Key == "shop-items");
         Assert.Contains("shop-items", shipped);
+
+        // SCRUM-1455: what a publish changed wins over the older change of the administrator; the rest of the row stays
+        await shop.Menu.SyncDefaultsAsync([again with { TitleEn = "New orders", TitleFa = "سفارش‌های نو" }], before: [again]);
+        var row = shop.Db.NavigationMenuItems.Single(i => i.Key == "shop-orders");
+        Assert.Equal(("New orders", "سفارش‌های نو", "bi-star", "shop-stock", true), (row.TitleEn, row.TitleFa, row.Icon, row.ParentKey, row.IsActive));
+        await shop.Menu.SyncDefaultsAsync([again with { HiddenByDefault = true, Icon = "bi-box" }], before: [again]);
+        Assert.Equal(("New orders", "bi-box", false), (row.TitleEn, row.Icon, row.IsActive));
     }
 
     [Theory]

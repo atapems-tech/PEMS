@@ -34,7 +34,7 @@
           "description": { "fa": "خواندن فهرست برای صفحه.", "en": "List read for the page." },
           "search": ["decisions", "follow-up", "decisions-fa"],
           "sort": ["body"],
-          "lookups": { "bodyName": "body.title", "meetingTitle": "meeting.Title" },
+          "lookups": { "bodyName": "body.title", "meetingTitle": "meeting.title" },
           "as": { "bodyId": "body", "meetingId": "meeting", "decisionsFa": "decisions-fa", "followUp": "follow-up", "isActive": "is-active" }
         }
       },

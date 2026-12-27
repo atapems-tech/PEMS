@@ -64,8 +64,8 @@
         "maxLength": 100,
         "numberingScheme": { "type": "Contract", "project": "project" }
       },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
-      { "slug": "vendor", "type": "lookup", "target": "entity:Vendor", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
+      { "slug": "vendor", "type": "lookup", "target": "core.vendor", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "scope-of-work", "title": { "en": "Scope of work", "fa": "شرح کار" }, "multiline": true },
       { "slug": "contract-value", "type": "decimal", "title": { "en": "Contract value", "fa": "ارزش قرارداد" } },
       { "slug": "current-value", "type": "decimal", "title": { "en": "Current value", "fa": "ارزش جاری" } },
@@ -74,14 +74,14 @@
       { "slug": "end-date", "type": "datetime", "title": { "en": "End", "fa": "پایان" } },
       { "slug": "state", "type": "status", "title": { "en": "Status", "fa": "وضعیت" } },
       { "slug": "approved-date", "type": "datetime", "title": { "en": "Approved", "fa": "تاریخ تأیید" } },
-      { "slug": "approved-by", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "approved-by", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       { "slug": "signed-date", "type": "datetime", "title": { "en": "Signed", "fa": "تاریخ امضا" } },
       {
         "slug": "signed-by",
         "title": { "en": "Signed by", "fa": "امضاکننده" },
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "effective-date", "type": "datetime", "title": { "en": "Effective", "fa": "تاریخ اثربخشی" } },
@@ -187,8 +187,8 @@
           "search": ["contract-no"],
           "sort": ["-created-at"],
           "lookups": [
-            { "name": "projectText", "field": "project", "label": "ProjectName", "labelAccess": "grid" },
-            { "name": "vendorText", "field": "vendor", "label": "Name", "labelAccess": "grid" }
+            { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
+            { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
           ],
           "counts": [{ "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" }],
           "computed": [{ "name": "status", "expression": "row.state", "texts": "supply.contract.state" }]
@@ -831,15 +831,15 @@
               "contractId": "id"
             },
             "lookups": [
-              { "name": "projectText", "field": "project", "label": "ProjectName", "labelAccess": "grid" },
-              { "name": "vendorText", "field": "vendor", "label": "Name", "labelAccess": "grid" }
+              { "name": "projectText", "field": "project", "label": "project-name", "labelAccess": "grid" },
+              { "name": "vendorText", "field": "vendor", "label": "name", "labelAccess": "grid" }
             ],
             "counts": [
               { "name": "purchaseOrdersCount", "recordType": "core.purchase-order", "parent": "contract-id", "on": "id", "permission": "PurchaseOrder.View" },
               { "name": "tenderId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "id" },
               { "name": "tenderNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "tender-number" },
               { "name": "packageId", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "latest", "field": "package" },
-              { "name": "packageNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "list", "text": "{package.package-number}" }
+              { "name": "packageNumber", "recordType": "core.tender", "parent": "contract", "on": "id", "measure": "list", "text": "{package.package-number}", "labelAccess": "grid" }
             ],
             "computed": [
               { "name": "status", "expression": "row.state", "texts": "supply.contract.state" },
@@ -859,10 +859,10 @@
       "type": "Contract",
       "title": { "en": "Contracts", "fa": "قراردادها" },
       "icon": "bi-file-earmark-text",
-      "fields": ["contract-no", "vendor.Name", "scope-of-work"],
+      "fields": ["contract-no", "vendor.name", "scope-of-work"],
       "weights": [1, 0.7, 0.5],
       "label": "contract-no",
-      "subLabel": ["vendor.Name"],
+      "subLabel": ["vendor.name"],
       "url": "/p/contract-details?id={id}",
       "project": "project",
       "pick": true

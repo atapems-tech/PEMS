@@ -79,8 +79,8 @@ public sealed class PasswordHistoryValidator(PEMSDbContext ctx, IOptions<Passwor
 }
 
 /// <summary>
-/// Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later. SCRUM-1417: an account that is switched off gets a new security
-/// stamp with the same save, whoever switches it off, so its open sessions end at the next validation.
+/// Records the hash a password change or reset replaces, so <see cref="PasswordHistoryValidator"/> can compare against it later. SCRUM-1417: an account
+/// that is switched off gets a new security stamp with the same save, whoever switches it off, so its open sessions end at the next validation.
 /// </summary>
 public sealed class PemsUserManager(
     IUserStore<ApplicationUser> store,
@@ -93,9 +93,12 @@ public sealed class PemsUserManager(
     IServiceProvider services,
     ILogger<UserManager<ApplicationUser>> logger,
     PEMSDbContext ctx,
-    IOptions<PasswordHistoryOptions> history)
+    IOptions<PasswordHistoryOptions> history,
+    TimeProvider? clock = null)
     : UserManager<ApplicationUser>(store, optionsAccessor, passwordHasher, userValidators, passwordValidators, keyNormalizer, errors, services, logger)
 {
+    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
+
     public override async Task<IdentityResult> UpdateAsync(ApplicationUser user)
     {
         var row = ctx.Entry(user);
@@ -132,7 +135,7 @@ public sealed class PemsUserManager(
             .Skip(count - 1)
             .ToListAsync();
         ctx.PasswordHistory.RemoveRange(older);
-        ctx.PasswordHistory.Add(new PasswordHistoryEntry { UserId = user.Id, PasswordHash = replacedHash, ReplacedAtUtc = DateTime.UtcNow });
+        ctx.PasswordHistory.Add(new PasswordHistoryEntry { UserId = user.Id, PasswordHash = replacedHash, ReplacedAtUtc = _clock.GetUtcNow().UtcDateTime });
         await ctx.SaveChangesAsync();
     }
 }

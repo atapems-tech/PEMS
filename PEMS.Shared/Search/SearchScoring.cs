@@ -2,7 +2,8 @@
 
 namespace PEMS.Shared.Search;
 
-/// <summary>Ranking and highlighting for the global search, free of any database, so every layer can use it. The tolerance of typing errors is a light one, in memory, over the rows the database already found
+/// <summary>Ranking and highlighting for the global search, free of any database, so every layer can use it. The tolerance of typing errors is a light one,
+/// in memory, over the rows the database already found
 /// (Levenshtein, 1 or 2 letters); it does not replace a real search engine.</summary>
 public static class SearchScoring
 {

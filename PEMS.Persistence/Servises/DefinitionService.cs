@@ -29,15 +29,21 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     private readonly IReadOnlyList<IDefinitionKeyedCheck> _keyedChecks;
     private readonly IReadOnlyList<IDefinitionsChanged> _changed;
     private readonly ILogger<DefinitionService>? _log;
+    private readonly TimeProvider _clock;
 
     /// <param name="published">SCRUM-1252: what follows a publish (the schema of a module or a model); none in the tests that do not need it.</param>
-    /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests that do not need it.</param>
-    /// <param name="keyedChecks">SCRUM-1262: the checks that need the key and other definitions (the fields of a screen against its model), run on validate and publish after the kind's own
-    /// validation, so the REST API, the migrator, the workbench and the change sets refuse the same drafts; none in the tests that do not need them.</param>
-    /// <param name="changed">SCRUM-767: what follows a publish once, with every definition it changed (the module data); none in the tests that do not need it.</param>
-    public DefinitionService(PEMSDbContext db, IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
-        IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null, IEnumerable<IDefinitionsChanged>? changed = null,
-        ILogger<DefinitionService>? log = null)
+    /// <param name="drafted">SCRUM-1257: what follows a saved or discarded draft (the change set of a module, model, screen or workflow); none in the tests
+    /// that do not need it.</param>
+    /// <param name="keyedChecks">SCRUM-1262: the checks that need the key and other definitions (the fields of a screen against its model), run on validate
+    /// and publish after the kind's own validation, so the REST API, the migrator, the workbench and the change sets refuse the same drafts; none in the
+    /// tests that do not need them.</param>
+    /// <param name="changed">SCRUM-767: what follows a publish once, with every definition it changed (the module data); none in the tests that do not need
+    /// it.</param>
+    public DefinitionService(PEMSDbContext db,
+        IEnumerable<IDefinitionKind> kinds, DefinitionLimits limits, DefinitionStore store, IEnumerable<IDefinitionPublished>? published = null,
+        IEnumerable<IDefinitionDrafted>? drafted = null, IEnumerable<IDefinitionKeyedCheck>? keyedChecks = null,
+            IEnumerable<IDefinitionsChanged>? changed = null,
+        ILogger<DefinitionService>? log = null, TimeProvider? clock = null)
     {
         _db = db;
         _kinds = kinds.ToDictionary(k => k.Key, StringComparer.Ordinal);
@@ -48,6 +54,7 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         _keyedChecks = keyedChecks?.ToList() ?? [];
         _changed = changed?.ToList() ?? [];
         _log = log;
+        _clock = clock ?? TimeProvider.System;
     }
 
     // ------------------------------------------------------------------ reads
@@ -78,7 +85,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
     }
 
     public async Task<DefinitionSummary?> FindAsync(string appKey, string kind, string key, CancellationToken ct = default)
-        => (await SummariesAsync(_db.Definitions.AsNoTracking().Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key), ct)).FirstOrDefault(d => d.Key == key);
+        => (await SummariesAsync(_db.Definitions.AsNoTracking().Where(d => d.AppKey == appKey && d.Kind == kind && d.Key == key), ct))
+            .FirstOrDefault(d => d.Key == key);
 
     private static async Task<List<DefinitionSummary>> SummariesAsync(IQueryable<Definition> rows, CancellationToken ct)
     {
@@ -121,8 +129,10 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var kind = (c.Kind ?? "").Trim();
         var key = (c.Key ?? "").Trim();
         if (!Known(kind)) errors.Add(UnknownKind("/kind", kind));
-        if (key.Length is 0 or > 200 || !KeyPattern.IsMatch(key)) errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - (for example work-orders.list)."));
-        if (appKey.Length > 100 || !AppKeyPattern.IsMatch(appKey)) errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "Use lower-case letters, digits and -."));
+        if (key.Length is 0 or > 200 || !KeyPattern.IsMatch(key))
+            errors.Add(Err("/key", "invalid-key", "Def_Err_InvalidKey", "Use lower-case letters, digits and . _ - (for example work-orders.list).", "حروف کوچک انگلیسی، رقم و . _ - به کار ببرید (مانند work-orders.list)."));
+        if (appKey.Length > 100 || !AppKeyPattern.IsMatch(appKey))
+            errors.Add(Err("/appKey", "invalid-app-key", "Def_Err_InvalidAppKey", "Use lower-case letters, digits and -.", "حروف کوچک انگلیسی، رقم و - به کار ببرید."));
         CheckTexts(c.TitleJson, c.DescriptionJson, errors);
         var canonical = Canonicalize(c.PayloadJson, out var payloadError);
         if (payloadError != null) errors.Add(payloadError with { Pointer = "/payload" });
@@ -131,13 +141,15 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (await _db.Definitions.AnyAsync(d => d.AppKey == appKey && d.Kind == kind && d.Key == key, ct))
             return DetailOutcome.Fail(DefinitionFailure.Conflict, "duplicate-key");
 
-        var (def, first) = AddDefinition(new(kind, key, appKey, c.TitleJson, c.DescriptionJson, canonical!), DefinitionOrigin.Customer, c.ChangeSummary, DateTime.UtcNow, actor);
+        var (def, first) = AddDefinition(new(kind, key, appKey, c.TitleJson, c.DescriptionJson, canonical!), DefinitionOrigin.Customer, c.ChangeSummary,
+            _clock.GetUtcNow().UtcDateTime, actor);
         if (!await SaveAsync(ct)) return DetailOutcome.Fail(DefinitionFailure.Conflict, "duplicate-key");
         await DraftedAsync(def, first, actor, ct);
         return DetailOutcome.Ok(Detail(def));
     }
 
-    public async Task<DetailOutcome> UpdateEnvelopeAsync(int id, string titleJson, string? descriptionJson, long expectedRevision, string actor, CancellationToken ct = default)
+    public async Task<DetailOutcome> UpdateEnvelopeAsync(int id, string titleJson, string? descriptionJson, long expectedRevision, string actor,
+        CancellationToken ct = default)
     {
         var def = await LoadAsync(id, tracking: true, ct);
         if (def == null) return DetailOutcome.NotFound();
@@ -149,14 +161,17 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         Touch(def, expectedRevision);
         def.TitleJson = titleJson;
         def.DescriptionJson = descriptionJson;
-        if (OpenDraft(def) is { TitleJson: not null } draft) (draft.TitleJson, draft.DescriptionJson) = (titleJson, descriptionJson);   // SCRUM-1223: the later edit counts, also over an imported draft
+        // SCRUM-1223: the later edit counts, also over an imported draft
+        if (OpenDraft(def) is { TitleJson: not null } draft) (draft.TitleJson, draft.DescriptionJson) = (titleJson, descriptionJson);
         return await SaveDetailAsync(def, ct);
     }
 
     private static void CheckTexts(string titleJson, string? descriptionJson, List<DefinitionFieldError> errors)
     {
-        if (!IsJsonValue(titleJson)) errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map."));
-        if (descriptionJson != null && !IsJsonValue(descriptionJson)) errors.Add(Err("/description", "invalid-json", "Def_Err_InvalidJson", "The description must be a string or a language map."));
+        if (!IsJsonValue(titleJson))
+            errors.Add(Err("/title", "invalid-json", "Def_Err_InvalidJson", "The title must be a string or a language map.", "عنوان باید متن یا فهرستی از متن هر زبان باشد."));
+        if (descriptionJson != null && !IsJsonValue(descriptionJson))
+            errors.Add(Err("/description", "invalid-json", "Def_Err_InvalidJson", "The description must be a string or a language map.", "توضیح باید متن یا فهرستی از متن هر زبان باشد."));
     }
 
     public async Task<VersionOutcome> CreateDraftAsync(int id, int? fromVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default)
@@ -165,21 +180,27 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (def == null) return VersionOutcome.NotFound();
         if (def.Revision != expectedEnvelopeRevision) return VersionOutcome.Stale();
         if (OpenDraft(def) != null) return VersionOutcome.Fail(DefinitionFailure.Conflict, "draft-exists");
-        var source = fromVersion is { } n ? def.Versions.FirstOrDefault(v => v.VersionNumber == n && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired) : def.PublishedVersion;
-        // SCRUM-1315: an archived old row that a stored container holds opens its draft from what the container holds now (its publish goes back into the container)
+        var source = fromVersion is { } n ? def.Versions.FirstOrDefault(v => v.VersionNumber == n
+            && v.Status is DefinitionStatus.Published or DefinitionStatus.Retired) : def.PublishedVersion;
+        // SCRUM-1315: an archived old row that a stored container holds opens its draft from what the container holds now (its publish goes back into the
+        // container)
         var held = source == null && fromVersion == null ? await HeldAsync(def, ct) : null;
-        if (source == null && held == null) return VersionOutcome.Fail(DefinitionFailure.Conflict, fromVersion != null ? "version-not-found" : "no-published-version");
+        if (source == null && held == null)
+            return VersionOutcome.Fail(DefinitionFailure.Conflict, fromVersion != null ? "version-not-found" : "no-published-version");
 
         Touch(def, expectedEnvelopeRevision);
         var draft = source != null
-            ? AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", DateTime.UtcNow, actor, source.DefinitionVersionId)
-            : AddVersion(def, held!.Definition.PayloadJson, $"Draft from the {held.ContainerKind} {held.ContainerKey}", DateTime.UtcNow, actor, null);
+            ? AddVersion(def, source.PayloadJson, $"Draft from version {source.VersionNumber}", _clock.GetUtcNow().UtcDateTime, actor,
+                source.DefinitionVersionId)
+            : AddVersion(def, held!.Definition.PayloadJson, $"Draft from the {held.ContainerKind} {held.ContainerKey}",
+                _clock.GetUtcNow().UtcDateTime, actor, null);
         if (!await SaveAsync(ct)) return VersionOutcome.Stale();
         await DraftedAsync(def, draft, actor, ct);
         return VersionOutcome.Ok(Payload(def, draft));
     }
 
-    public async Task<VersionOutcome> SaveDraftAsync(int id, string payloadJson, string? changeSummary, long expectedDraftRevision, string actor, CancellationToken ct = default)
+    public async Task<VersionOutcome> SaveDraftAsync(int id, string payloadJson, string? changeSummary, long expectedDraftRevision, string actor,
+        CancellationToken ct = default)
     {
         var (def, draft, miss) = await LoadDraftAsync<DefinitionVersionPayload>(id, ct);
         if (miss != null) return miss;
@@ -227,14 +248,18 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         return errors.Count > 0 ? VersionOutcome.Invalid(errors) : VersionOutcome.Ok(Payload(def, draft));
     }
 
-    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), a definition another container holds, then the keyed checks (SCRUM-1262).</summary>
-    private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, DefinitionVersion draft, IReadOnlyCollection<int>? together, CancellationToken ct)
+    /// <summary>SCRUM-767: what validate, publish and the check of a change set refuse a draft for: the kind's rules (a container's member by member), a
+    /// definition another container holds, then the keyed checks (SCRUM-1262).</summary>
+    private async Task<IReadOnlyList<DefinitionFieldError>> DraftErrorsAsync(Definition def, DefinitionVersion draft, IReadOnlyCollection<int>? together,
+        CancellationToken ct)
     {
         var payloadJson = draft.PayloadJson;
         var undoing = DefinitionPublishScope.Current is { Undoing: true };   // what comes back was published before
         if (!undoing && FlatOverContainer(def, payloadJson) is { } flat) return [flat];
         var errors = Check(def.Kind, payloadJson).ToList();
-        if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));   // SCRUM-1250 (N5): only what this draft brings in
+        if (!undoing && def.PublishedVersion is { } served) errors.AddRange(ReadOnlyParts.Changed(def.Kind, def.Key, served.PayloadJson, payloadJson));
+        // SCRUM-1250 (N5): only what this draft brings in
+        if (!undoing) errors.AddRange(UnreadErrors(def.Kind, payloadJson, def.PublishedVersion?.PayloadJson));
         if (!undoing) errors.AddRange(await HeldElsewhereAsync(def, payloadJson, together ?? [], ct));
         return errors.Count > 0 ? errors : await KeyedErrorsAsync(def, payloadJson, ct);
     }
@@ -259,7 +284,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         return await PublishAndTellAsync(def!, draft, fold, actor, ct);
     }
 
-    public async Task<DetailOutcome> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default, string? changeSummary = null)
+    public async Task<DetailOutcome> RollbackAsync(int id, int toVersion, long expectedEnvelopeRevision, string actor, CancellationToken ct = default,
+        string? changeSummary = null)
     {
         var def = await LoadAsync(id, tracking: true, ct);
         if (def == null) return DetailOutcome.NotFound();
@@ -270,7 +296,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (target.DefinitionVersionId == def.PublishedVersionId) return DetailOutcome.Fail(DefinitionFailure.Conflict, "already-published");
         var errors = Check(def.Kind, target.PayloadJson);
         if (errors.Count > 0) return DetailOutcome.Invalid(errors);
-        // SCRUM-767: a version of before the move has no place in a container the product ships without a document of its own; a container of the customer's own goes back to what it was
+        // SCRUM-767: a version of before the move has no place in a container the product ships without a document of its own; a container of the
+        // customer's own goes back to what it was
         if (DefinitionPublishScope.Current is not { Undoing: true } && ShippedOf(def) is { } product
             && DefinitionSections.IsStoredContainer(def.Kind, product.PayloadJson) && FlatOverContainer(def, target.PayloadJson) is { } flat)
             return DetailOutcome.Invalid([flat]);
@@ -278,7 +305,8 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         if (problem != null) return DetailOutcome.Invalid([problem]);
 
         Touch(def, expectedEnvelopeRevision);
-        var copy = AddVersion(def, restored ?? target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}", DateTime.UtcNow, actor, target.DefinitionVersionId);
+        var copy = AddVersion(def, restored ?? target.PayloadJson, changeSummary ?? $"Rollback to version {target.VersionNumber}",
+            _clock.GetUtcNow().UtcDateTime, actor, target.DefinitionVersionId);
         copy.PayloadSchemaVersion = target.PayloadSchemaVersion;
         (copy.TitleJson, copy.DescriptionJson) = (target.TitleJson, target.DescriptionJson);
         return await PublishAndTellAsync(def, copy, fold, actor, ct, envelopeAlreadyTouched: true);
@@ -291,7 +319,9 @@ public sealed partial class DefinitionService : IDefinitionService, IDefinitionS
         var shipped = ShippedOf(def);
         if (def.Origin != DefinitionOrigin.System || shipped == null) return DetailOutcome.Fail(DefinitionFailure.Conflict, "not-shipped");
         if (def.Revision != expectedEnvelopeRevision) return DetailOutcome.Stale();
-        if (shipped.DefinitionVersionId == def.PublishedVersionId || !def.IsCustomized) return DetailOutcome.Fail(DefinitionFailure.Conflict, "already-published");   // the published payload already is the shipped one
+        // the published payload already is the shipped one
+        if (shipped.DefinitionVersionId == def.PublishedVersionId || !def.IsCustomized)
+            return DetailOutcome.Fail(DefinitionFailure.Conflict, "already-published");
         return await RollbackAsync(id, shipped.VersionNumber, expectedEnvelopeRevision, actor, ct);
     }
 

@@ -43,12 +43,12 @@
       {
         "slug": "group",
         "type": "lookup",
-        "target": "entity:MaintenanceGroup",
-        "targetLabel": "Name",
+        "target": "organization.maintenance-group",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true,
         "mustExist": {
-          "where": { "IsActive": true },
+          "where": { "is-active": true },
           "message": { "en": "The selected maintenance group is not valid or not active.", "fa": "گروه تعمیراتی انتخاب‌شده معتبر یا فعال نیست." }
         }
       },
@@ -103,7 +103,7 @@
           "search": ["code", "name"],
           "sort": ["group", "display-order", "name"],
           "where": { "is-active": true },
-          "lookups": { "maintenanceGroup": "group.Name", "maintenanceType": "maintenance-type.name" },
+          "lookups": { "maintenanceGroup": "group.name", "maintenanceType": "maintenance-type.name" },
           "asStored": true
         }
       }

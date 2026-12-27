@@ -5,14 +5,18 @@ using PEMS.Application.Definitions;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1250 (ERP round 1): the rows of several grid data sources as one list (a lookup that finds a thing kept in more than one model).
+// the rows of several grid data sources as one list (a lookup that finds a thing kept in more than one model).
 //
-//   { "kind": "grid", "provider": "rows-union", "parameters": { "sources": ["parts-approved", "parts-stock"], "pass": ["q"], "distinct": "partNumber", "limit": 20 } }
+//   { "kind": "grid", "provider": "rows-union", "parameters": { "sources": ["parts-approved", "parts-stock"], "pass": ["q"], "distinct": "partNumber", "limit":
+//   20 } }
 //
-// Each source is asked as the signed-in user, with its own permission, gate, row access and filters; a source the user may not read, or one that refuses the request, gives no rows.
-// pass: the request parameters handed on to every source (as they came: "q", or the filter "f.q"). The rows come in the order of the sources. distinct: a column; a later row whose
-// value of it (case and outer spaces left out) was already given is left out. limit: the most rows of the answer and of each source (50 when left out).
-// require: request parameters that must hold a text of at least min characters (1 when left out), else the answer has no row (a search box that reads nothing until something is typed).
+// Each source is asked as the signed-in user, with its own permission, gate, row access and filters; a source the user may not read, or one that refuses the
+// request, gives no rows.
+// pass: the request parameters handed on to every source (as they came: "q", or the filter "f.q"). The rows come in the order of the sources. distinct: a
+// column; a later row whose value of it (case and outer spaces left out) was already given is left out. limit: the most rows of the answer and of each source
+// (50 when left out).
+// require: request parameters that must hold a text of at least min characters (1 when left out), else the answer has no row (a search box that reads nothing
+// until something is typed).
 public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const int MaxSources = 16, MaxPass = 10, DefaultLimit = 50, MaxLimit = 500;
@@ -27,14 +31,15 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
             errors.WrongType("/sources", $"sources is a list of 1 to {MaxSources} grid data source keys.");
         if (parameters["pass"] is { } pass && (pass is not JsonArray names || names.Count is < 1 or > MaxPass || names.Any(n => !RecordSql.IsName(Str(n)))))
             errors.WrongType("/pass", $"pass is a list of 1 to {MaxPass} request parameter names handed on to every source.");
-        if (parameters["require"] is { } require && (require is not JsonArray needed || needed.Count is < 1 or > MaxPass || needed.Any(n => !RecordSql.IsName(Str(n)))))
+        if (parameters["require"] is { } require
+            && (require is not JsonArray needed || needed.Count is < 1 or > MaxPass || needed.Any(n => !RecordSql.IsName(Str(n)))))
             errors.WrongType("/require", $"require is a list of 1 to {MaxPass} request parameter names that must hold a text.");
         if (parameters["min"] is { } min && !(min is JsonValue mv && mv.TryGetValue<int>(out var least) && least is >= 1 and <= 20))
             errors.WrongType("/min", "min is the least number of characters of a required parameter, 1 to 20.");
         if (parameters["distinct"] is { } distinct && !RecordSql.IsName(Str(distinct))) errors.InvalidName("/distinct", "distinct is a column of the rows.");
         if (parameters["limit"] is { } limit && WholeNumber(limit) is not (>= 1 and <= MaxLimit))
             errors.WrongType("/limit", $"limit is a whole number from 1 to {MaxLimit} ({DefaultLimit} when left out).");
-        RowsUnionList.Check(parameters, errors);   // SCRUM-1111 (ERP finish B3): "sort": the whole list, sorted and paged as a grid
+        RowsUnionList.Check(parameters, errors);   // "sort": the whole list, sorted and paged as a grid
     }
 
     /// <summary>The names of a list parameter (it arrives as JSON text).</summary>
@@ -56,9 +61,11 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
 
     /// <summary>Whether every required parameter (plain or as the filter <c>f.name</c>) holds a text of at least <paramref name="min"/> characters.</summary>
     public static bool Given(IReadOnlyList<string> require, int min, IReadOnlyDictionary<string, string?>? query)
-        => require.All(name => new[] { name, "f." + name }.Any(key => query is not null && query.TryGetValue(key, out var value) && value?.Trim().Length >= min));
+        => require.All(name => new[] { name, "f." + name }.Any(key => query is not null && query.TryGetValue(key, out var value)
+            && value?.Trim().Length >= min));
 
-    /// <summary>The rows of the sources in their order, without a later row whose <paramref name="distinct"/> value was already given, at most <paramref name="limit"/>.</summary>
+    /// <summary>The rows of the sources in their order, without a later row whose <paramref name="distinct"/> value was already given, at most
+    /// <paramref name="limit"/>.</summary>
     public static List<object> Merge(IEnumerable<IReadOnlyList<object>> parts, string? distinct, int limit)
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -76,11 +83,13 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
-        var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), NumberStyles.None, CultureInfo.InvariantCulture, out var cap) && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
-        var min = int.TryParse(request.Parameters.GetValueOrDefault("min"), NumberStyles.None, CultureInfo.InvariantCulture, out var least) && least >= 1 ? least : 1;
+        var limit = int.TryParse(request.Parameters.GetValueOrDefault("limit"), NumberStyles.None, CultureInfo.InvariantCulture, out var cap)
+            && cap is >= 1 and <= MaxLimit ? cap : DefaultLimit;
+        var min = int.TryParse(request.Parameters.GetValueOrDefault("min"), NumberStyles.None, CultureInfo.InvariantCulture, out var least) && least >= 1
+            ? least : 1;
         if (!Given(Names(request.Parameters.GetValueOrDefault("require")), min, request.Query)) return ([], 0);
         var query = Passed(Names(request.Parameters.GetValueOrDefault("pass")), request.Query);
-        if (Names(request.Parameters.GetValueOrDefault(RowsUnionList.SortProperty)) is { Count: > 0 } sort) return await WholeAsync(request, query, sort, ct);   // SCRUM-1111 (ERP finish B3)
+        if (Names(request.Parameters.GetValueOrDefault(RowsUnionList.SortProperty)) is { Count: > 0 } sort) return await WholeAsync(request, query, sort, ct);
         query.Add(new("pageSize", limit.ToString(CultureInfo.InvariantCulture)));
         using var scope = ActionScope.Open(scopes);
         var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
@@ -94,15 +103,18 @@ public sealed class RowsUnionProvider(IServiceScopeFactory scopes) : DefinitionH
         return (rows, rows.Count);
     }
 
-    /// <summary>SCRUM-1111 (ERP finish B3): the union as a whole list (see <see cref="RowsUnionList"/>).</summary>
-    private async Task<(IReadOnlyList<object> Items, int Total)> WholeAsync(GridDataRequest request, IReadOnlyList<KeyValuePair<string, string?>> passed, IReadOnlyList<string> sort, CancellationToken ct)
+    /// <summary>The union as a whole list (see <see cref="RowsUnionList"/>).</summary>
+    private async Task<(IReadOnlyList<object> Items, int Total)> WholeAsync(GridDataRequest request, IReadOnlyList<KeyValuePair<string, string?>> passed,
+        IReadOnlyList<string> sort, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var executor = scope.ServiceProvider.GetRequiredService<DataSourceExecutor>();
         var parts = new List<IReadOnlyList<object>>();
-        foreach (var source in Names(request.Parameters.GetValueOrDefault("sources")).Take(MaxSources)) parts.Add(await RowsUnionList.AllAsync(executor, source, passed, request.Culture, request.Roles, request.UserName, ct));
+        foreach (var source in Names(request.Parameters.GetValueOrDefault("sources")).Take(MaxSources))
+            parts.Add(await RowsUnionList.AllAsync(executor, source, passed, request.Culture, request.Roles, request.UserName, ct));
         var merged = Merge(parts, request.Parameters.GetValueOrDefault("distinct"), int.MaxValue);
         var rows = RowsUnionList.Where(merged, request.Parameters.GetValueOrDefault(RowsUnionList.WhereProperty), Clock.Now).ToList();
-        return RowsUnionList.Page(rows, RowsUnionList.SortOf(sort), Names(request.Parameters.GetValueOrDefault("pass")).ToHashSet(StringComparer.Ordinal), request.Grid);
+        return RowsUnionList.Page(rows, RowsUnionList.SortOf(sort), Names(request.Parameters.GetValueOrDefault("pass")).ToHashSet(StringComparer.Ordinal),
+            request.Grid);
     }
 }

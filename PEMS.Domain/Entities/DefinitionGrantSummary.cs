@@ -3,7 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace PEMS.Domain.Entities;
 
 /// <summary>
-/// SCRUM-806: a database view (<c>vw_DefinitionGrantSummary</c>) registered as a read-only entity: how many roles are allowed or denied for each definition. It is the first view read through the generic entity data source
+/// SCRUM-806: a database view (<c>vw_DefinitionGrantSummary</c>) registered as a read-only entity: how many roles are allowed or denied for each
+/// definition. It is the first view read through the generic entity data source
 /// (paging, sort, search and the entity's read roles); nothing writes to it.
 /// </summary>
 public class DefinitionGrantSummary

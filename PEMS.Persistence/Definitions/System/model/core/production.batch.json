@@ -36,13 +36,13 @@
         "slug": "material",
         "type": "lookup",
         "title": { "fa": "متریال / محصول", "en": "Material" },
-        "target": "entity:MaterialItem",
-        "targetLabel": "MaterialCode",
+        "target": "supply.material-part",
+        "targetLabel": "material-code",
         "labelWith": "model",
         "required": true
       },
       { "slug": "quantity", "type": "decimal", "rollup": { "recordType": "production.output", "parent": "batch", "measure": "sum", "field": "quantity" } },
-      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "entity:MaterialUOM", "targetLabel": "Code", "labelWith": "model" },
+      { "slug": "uom", "type": "lookup", "title": { "fa": "واحد", "en": "Unit" }, "target": "warehouse.unit", "targetLabel": "code", "labelWith": "model" },
       { "slug": "produced-date", "type": "datetime", "title": { "fa": "تاریخ تولید", "en": "Produced" }, "default": "$now" },
       { "slug": "quality-status", "type": "status", "title": { "fa": "وضعیت کیفیت", "en": "Quality status" } },
       { "slug": "quality-status-reason", "title": { "fa": "دلیل وضعیت کیفیت", "en": "Quality status reason" }, "maxLength": 1000 },
@@ -51,8 +51,8 @@
         "slug": "quality-status-changed-by",
         "type": "lookup",
         "title": { "fa": "تغییردهنده وضعیت کیفیت", "en": "Quality status changed by" },
-        "target": "entity:Employee",
-        "targetLabel": "LastName",
+        "target": "organization.employee",
+        "targetLabel": "last-name",
         "labelWith": "model"
       },
       { "slug": "notes", "maxLength": 1000, "multiline": true }
@@ -117,8 +117,8 @@
             "lookups": [
               { "name": "orderNumber", "field": "order", "label": "order-number", "permission": "Production.View" },
               { "name": "runNumber", "field": "run", "label": "run-number", "permission": "Production.View" },
-              { "name": "materialText", "field": "material", "label": "{MaterialCode} {Description}" },
-              { "name": "uomText", "field": "uom", "label": "Code" }
+              { "name": "materialText", "field": "material", "label": "{material-code} {description}" },
+              { "name": "uomText", "field": "uom", "label": "code" }
             ],
             "computed": [{ "name": "qualityStatus", "expression": "row['quality-status']", "texts": "production.batch.quality-status" }],
             "limit": 10,
@@ -282,10 +282,10 @@
             "lookups": [
               { "name": "orderNumber", "field": "order", "label": "order-number" },
               { "name": "runNumber", "field": "run", "label": "run-number" },
-              { "name": "materialName", "field": "material", "label": "{MaterialCode} {Description}" },
-              { "name": "uomCode", "field": "uom", "label": "Code" },
+              { "name": "materialName", "field": "material", "label": "{material-code} {description}" },
+              { "name": "uomCode", "field": "uom", "label": "code" },
               { "name": "statusName", "field": "quality-status" },
-              { "name": "changedByName", "field": "quality-status-changed-by", "label": "{FirstName} {LastName}" }
+              { "name": "changedByName", "field": "quality-status-changed-by", "label": "{first-name} {last-name}" }
             ],
             "as": {
               "productionBatchId": "id",

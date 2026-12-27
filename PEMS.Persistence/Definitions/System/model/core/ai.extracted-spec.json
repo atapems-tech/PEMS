@@ -41,8 +41,8 @@
         "slug": "reviewed-by",
         "type": "lookup",
         "title": { "en": "Reviewed by", "fa": "بررسی‌کننده" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "reviewed-at", "type": "datetime", "title": { "en": "Reviewed at", "fa": "زمان بررسی" } }

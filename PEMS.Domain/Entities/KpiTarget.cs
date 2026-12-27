@@ -3,7 +3,8 @@ using PEMS.Domain.Common;
 namespace PEMS.Domain.Entities;
 
 /// <summary>
-/// The table of the model reliability.kpi-target: the target set for a KPI. The KPIs themselves (key, unit, direction, default target) are the rows of the data source kpi-catalog.
+/// The table of the model reliability.kpi-target: the target set for a KPI. The KPIs themselves (key, unit, direction, default target) are the rows of the
+/// data source kpi-catalog.
 /// </summary>
 public class KpiTarget : BaseEntity
 {

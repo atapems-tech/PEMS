@@ -69,7 +69,7 @@ public sealed class ChatPanelTests
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
-        Assert.Contains("RequestVerificationToken", js);
+        Assert.Contains("Dom.postJson(", js);
         var razor = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
         foreach (var name in new[] { "chat-root", "chat-msg" })
         {

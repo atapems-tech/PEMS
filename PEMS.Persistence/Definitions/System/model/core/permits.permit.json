@@ -72,26 +72,26 @@
       },
       { "slug": "title", "required": true },
       { "slug": "description", "multiline": true },
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model" },
       { "slug": "functional-location", "type": "lookup", "title": { "fa": "محل عملیاتی", "en": "Functional location" }, "target": "assets.functional-location" },
       { "slug": "work-order", "type": "lookup", "target": "work.work-order" },
       {
         "slug": "requested-by",
         "type": "lookup",
         "title": { "fa": "درخواست‌دهنده", "en": "Requested by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true,
         "default": "$employee"
       },
-      { "slug": "issuer", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model" },
+      { "slug": "issuer", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       {
         "slug": "receiver",
         "type": "lookup",
         "title": { "fa": "گیرنده", "en": "Receiver" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "state", "type": "status", "title": { "fa": "وضعیت", "en": "Status" } },
@@ -458,10 +458,10 @@
               }
             },
             "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
               { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
-              { "name": "issuerName", "field": "issuer", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "receiverName", "field": "receiver", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+              { "name": "issuerName", "field": "issuer", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+              { "name": "receiverName", "field": "receiver", "label": "{first-name} {last-name}", "labelAccess": "grid" }
             ],
             "computed": [
               { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
@@ -583,10 +583,10 @@
               }
             },
             "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
               { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
-              { "name": "issuerName", "field": "issuer", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "receiverName", "field": "receiver", "label": "{FirstName} {LastName}", "labelAccess": "grid" }
+              { "name": "issuerName", "field": "issuer", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+              { "name": "receiverName", "field": "receiver", "label": "{first-name} {last-name}", "labelAccess": "grid" }
             ],
             "computed": [
               { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
@@ -703,7 +703,7 @@
               "fields": ["id", { "name": "first-name", "hidden": true }],
               "where": { "is-active": true },
               "sort": ["first-name", "id"],
-              "lookups": [{ "name": "label", "from": "id", "target": "entity:Employee", "label": "{FirstName} {LastName} ({PersonnelType})", "labelAccess": "grid" }],
+              "lookups": [{ "name": "label", "from": "id", "target": "organization.employee", "label": "{first-name} {last-name} ({personnel-type})", "labelAccess": "grid" }],
               "permission": "Permit.Create"
             }
           }
@@ -1542,19 +1542,19 @@
             ],
             "where": { "id": "param:id" },
             "lookups": [
-              { "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" },
+              { "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" },
               { "name": "locationPath", "field": "functional-location", "label": "code", "labelAccess": "grid", "path": true },
               { "name": "workOrderNumber", "field": "work-order", "label": "work-order-number", "labelAccess": "grid" },
-              { "name": "requestedByName", "field": "requested-by", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
-              { "name": "issuerName", "field": "issuer", "label": "{FirstName} {LastName}", "labelAccess": "grid" },
+              { "name": "requestedByName", "field": "requested-by", "label": "{first-name} {last-name}", "labelAccess": "grid" },
+              { "name": "issuerName", "field": "issuer", "label": "{first-name} {last-name}", "labelAccess": "grid" },
               {
                 "name": "receiverName",
                 "field": "receiver",
-                "label": "{FirstName} {LastName}",
+                "label": "{first-name} {last-name}",
                 "labelAccess": "grid",
-                "columns": { "receiverType": "PersonnelType", "receiverVendorId": "VendorId" }
+                "columns": { "receiverType": "personnel-type", "receiverVendorId": "vendor" }
               },
-              { "name": "receiverVendor", "from": "receiverVendorId", "target": "entity:Vendor", "label": "Name", "labelAccess": "grid" }
+              { "name": "receiverVendor", "from": "receiverVendorId", "target": "core.vendor", "label": "name", "labelAccess": "grid" }
             ],
             "computed": [
               { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
@@ -1609,7 +1609,7 @@
               ]
             },
             "sort": ["id"],
-            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }],
+            "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
             "computed": [
               { "name": "statusWord", "expression": "row.state", "texts": "permits.permit.state.stored" },
               { "name": "statusText", "expression": "row.state", "texts": "permits.permit.state" },
@@ -1733,8 +1733,8 @@
             "recordType": "permits.competency-requirement",
             "where": { "permit-type": "param:record.permit-type", "action": "param:case.action", "is-active": true },
             "lookups": [
-              { "name": "certificationName", "field": "certification", "label": "Name", "labelAccess": "grid" },
-              { "name": "qualificationName", "field": "qualification", "label": "Name", "labelAccess": "grid" }
+              { "name": "certificationName", "field": "certification", "label": "name", "labelAccess": "grid" },
+              { "name": "qualificationName", "field": "qualification", "label": "name", "labelAccess": "grid" }
             ]
           },
           {
@@ -1922,7 +1922,7 @@
         ],
         "where": { "permit": "param:id" },
         "sort": ["-decision-date", "-id"],
-        "lookups": [{ "name": "actorName", "field": "actor", "label": "{FirstName} {LastName}", "labelAccess": "grid" }],
+        "lookups": [{ "name": "actorName", "field": "actor", "label": "{first-name} {last-name}", "labelAccess": "grid" }],
         "computed": [
           { "name": "reasonText", "expression": "coalesce(row['is-override'] == true ? row['override-reason'] : row.reasons, '')" },
           { "name": "fromStatusText", "expression": "row['from-status']", "texts": "permits.permit.state" },
@@ -1950,7 +1950,7 @@
             "exists": { "model": "permits.permit", "match": { "equipment": "equipment" }, "where": { "id": "param:id", "is-active": true } },
             "notExists": { "model": "permits.permit", "match": { "work-order": "id" }, "where": { "is-active": true } }
           },
-          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "TagNumber", "labelAccess": "grid" }],
+          "lookups": [{ "name": "equipmentTag", "field": "equipment", "label": "tag-number", "labelAccess": "grid" }],
           "as": { "workOrderNumber": "work-order-number", "equipment": "equipmentTag", "startDate": "start-date", "completionDate": "completion-date" },
           "permission": "Permit.View"
         }

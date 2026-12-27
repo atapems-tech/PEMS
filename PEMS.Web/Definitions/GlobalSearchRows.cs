@@ -5,27 +5,26 @@ using PEMS.Web.Navigation;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// SCRUM-1087: the grid source <c>global-search</c>: what the command palette finds for the search text of the request (<c>?q=</c>), as rows <c>{ type, label, sub, url }</c>: the group title, the
-/// two lines of the hit and its page. Only what the reader may open, with the checks of <see cref="GlobalSearchService"/>; a text under two characters finds nothing. <c>perType</c> (1 to 20, else 15)
-/// is the most rows of one group.
+/// the grid source <c>global-search</c>: what the command palette finds for the search text of the request (<c>?q=</c>), as rows <c>{ type, label, sub, url
+/// }</c>: the group title, the two lines of the hit and its page. Only what the reader may open, with the checks of <see cref="GlobalSearchService"/>; a text
+/// under two characters finds nothing.
 /// </summary>
 public sealed class GlobalSearchRowsProvider(IServiceScopeFactory scopes) : DefinitionHandler("global-search"), IGridDataProvider
 {
-    private const int PerType = 15, MostPerType = 20;
+    /// <summary>The most rows of one group.</summary>
+    private const int PerType = 15;
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
     {
         KindChecks.UnknownProperties(parameters ?? [], "", CatalogInputs.Of("source:" + Key), errors);
-        if (parameters?["perType"] is { } node && WholeNumber(node) is not (>= 1 and <= MostPerType))
-            errors.WrongType("/perType", $"perType is a whole number from 1 to {MostPerType}.");
     }
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
-        var most = int.TryParse(request.Parameters.GetValueOrDefault("perType"), out var given) ? given : PerType;
-        var groups = await scope.ServiceProvider.GetRequiredService<CommandPaletteService>().SearchAsync(request.Grid.Search, most, ct);
-        var rows = groups.SelectMany(g => g.Items.Select(i => new Dictionary<string, object?> { ["type"] = g.Title, ["label"] = i.Label, ["sub"] = i.Sub ?? "", ["url"] = i.Url })).ToList();
+        var groups = await scope.ServiceProvider.GetRequiredService<CommandPaletteService>().SearchAsync(request.Grid.Search, PerType, ct);
+        var rows = groups.SelectMany(g => g.Items.Select(i => new Dictionary<string, object?> { ["type"] = g.Title, ["label"] = i.Label, ["sub"] = i.Sub
+            ?? "", ["url"] = i.Url })).ToList();
         return GridRows.Page(rows, request.Grid, new HashSet<string>(StringComparer.OrdinalIgnoreCase), search: false);   // the text is asked already
     }
 }

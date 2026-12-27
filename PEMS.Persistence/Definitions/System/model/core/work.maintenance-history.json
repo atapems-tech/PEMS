@@ -20,8 +20,8 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
-      { "slug": "work-order", "type": "lookup", "target": "entity:WorkOrder", "targetLabel": "WorkOrderNumber", "labelWith": "model" },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
+      { "slug": "work-order", "type": "lookup", "target": "work.work-order", "targetLabel": "work-order-number", "labelWith": "model" },
       { "slug": "execution-date", "type": "datetime", "title": { "fa": "تاریخ انجام", "en": "Execution date" }, "required": true },
       { "slug": "finding", "title": { "fa": "یافته", "en": "Finding" }, "multiline": true },
       { "slug": "action-taken", "title": { "fa": "اقدام انجام‌شده", "en": "Action taken" }, "multiline": true },

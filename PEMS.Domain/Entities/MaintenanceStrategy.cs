@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>The maintenance strategy after RCM (SAE JA1011 and JA1012): it belongs to one failure mode (the ISO 14224 code the work order uses too), not to the equipment as a whole;
-/// the class of the consequence (safety, environmental, operational, economic) says whether run to failure is acceptable; Justification says why the strategy was chosen.</summary>
+/// <summary>The maintenance strategy after RCM (SAE JA1011 and JA1012): it belongs to one failure mode (the ISO 14224 code the work order uses too), not to
+/// the equipment as a whole; the class of the consequence (safety, environmental, operational, economic) says whether run to failure is acceptable;
+/// Justification says why the strategy was chosen.</summary>
 public class MaintenanceStrategy : BaseEntity
 {
     public int MaintenanceStrategyId { get; set; }

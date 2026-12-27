@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace PEMS.Web.Api;
 
-/// <summary>Base of every REST controller: problem+json errors, route prefix <see cref="Prefix"/>. No [Produces] here: it would override the problem+json content type of error results.</summary>
+/// <summary>Base of every REST controller: problem+json errors, route prefix <see cref="Prefix"/>. No [Produces] here: it would override the problem+json
+/// content type of error results.</summary>
 [ApiController]
 [AutoValidateAntiforgeryToken]   // chapter 08, rule 14: cookie sign-in needs the antiforgery header on every unsafe verb
 public abstract class ApiControllerBase : ControllerBase

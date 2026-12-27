@@ -6,8 +6,10 @@ namespace PEMS.Application.Definitions;
 /// <summary>
 /// Reads the words of an earlier version in a definition a customer changed, as the words of today:
 /// <list type="bullet">
-/// <item><c>"class": { "inTree": { "entity": "Name", "parent": "ParentId", "of": ... } }</c> is <c>"class": { "tree": { "model": "entity:Name", "of": ... } }</c>;</item>
-/// <item><c>"parent": { "treeOf": { "id": ..., "active": true } }</c> is <c>"id": { "tree": { "of": ..., "side": "all", "parent": "parent", "active": true } }</c>;</item>
+/// <item><c>"class": { "inTree": { "entity": "Name", "parent": "ParentId", "of": ... } }</c> is <c>"class": { "tree": { "model": "module.model", "of": ... }
+/// }</c>;</item>
+/// <item><c>"parent": { "treeOf": { "id": ..., "active": true } }</c> is <c>"id": { "tree": { "of": ..., "side": "all", "parent": "parent", "active": true }
+/// }</c>;</item>
 /// <item><c>"parent": { "endless": true }</c> is <c>"id": { "tree": { "side": "loop", "parent": "parent" } }</c>.</item>
 /// </list>
 /// The definitions of the package use none of them. The payload is changed only where it holds one.
@@ -48,9 +50,11 @@ public static class OldWords
     {
         if (value is not JsonObject { Count: 1 } entry) return null;
         if (entry["inTree"] is JsonObject inTree && Word(inTree["entity"]) is { } entity)
-            return (name, Lines.Over(new() { ["model"] = ModelTargets.Platform + entity }, inTree.Where(p => p.Key is not ("entity" or "parent"))));
+            return (name, Lines.Over(new() { ["model"] = OldTargets.Model(ModelTargets.Platform + entity) },
+                inTree.Where(p => p.Key is not ("entity" or "parent"))));
         if (entry["treeOf"] is JsonObject own)
             return ("id", Lines.Over(new() { ["of"] = own["id"]?.DeepClone(), ["side"] = "all", ["parent"] = name }, own.Where(p => p.Key != "id")));
-        return entry["endless"] is JsonValue on && on.TryGetValue<bool>(out var endless) && endless ? ("id", new() { ["side"] = "loop", ["parent"] = name }) : null;
+        return entry["endless"] is JsonValue on && on.TryGetValue<bool>(out var endless) && endless ? ("id", new() { ["side"] = "loop", ["parent"] = name })
+            : null;
     }
 }

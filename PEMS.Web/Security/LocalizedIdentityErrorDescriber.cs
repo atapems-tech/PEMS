@@ -31,7 +31,8 @@ public sealed class LocalizedIdentityErrorDescriber(IStringLocalizer<SharedResou
     public override IdentityError UserAlreadyInRole(string role) => Error(base.UserAlreadyInRole(role), "Id_UserAlreadyInRole", role);
     public override IdentityError UserNotInRole(string role) => Error(base.UserNotInRole(role), "Id_UserNotInRole", role);
     public override IdentityError PasswordTooShort(int length) => Error(base.PasswordTooShort(length), "Id_PasswordTooShort", length);
-    public override IdentityError PasswordRequiresUniqueChars(int uniqueChars) => Error(base.PasswordRequiresUniqueChars(uniqueChars), "Id_PasswordRequiresUniqueChars", uniqueChars);
+    public override IdentityError PasswordRequiresUniqueChars(int uniqueChars)
+        => Error(base.PasswordRequiresUniqueChars(uniqueChars), "Id_PasswordRequiresUniqueChars", uniqueChars);
     public override IdentityError PasswordRequiresNonAlphanumeric() => Error(base.PasswordRequiresNonAlphanumeric(), "Id_PasswordRequiresNonAlphanumeric");
     public override IdentityError PasswordRequiresDigit() => Error(base.PasswordRequiresDigit(), "Id_PasswordRequiresDigit");
     public override IdentityError PasswordRequiresLower() => Error(base.PasswordRequiresLower(), "Id_PasswordRequiresLower");

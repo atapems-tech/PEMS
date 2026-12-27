@@ -1,6 +1,7 @@
 namespace PEMS.Application.ActorResolution;
 
-/// <summary>وضعیت‌های تشخیصیِ حل بازیگر (جایگزین پیام عمومی «No approver»). A source of persons may add one of its own (<see cref="PersonSource"/>, the word otherState).</summary>
+/// <summary>وضعیت‌های تشخیصیِ حل بازیگر (جایگزین پیام عمومی «No approver»). A source of persons may add one of its own (<see cref="PersonSource"/>, the word
+/// otherState).</summary>
 public static class ActorResolutionStates
 {
     public const string Resolved = "RESOLVED";
@@ -12,7 +13,8 @@ public static class ActorResolutionStates
     public const string WrongOrganizationScope = "WRONG_ORGANIZATION_SCOPE";
     public const string MissingPermission = "MISSING_PERMISSION";
 
-    /// <summary>داده‌ی ساختار سازمانی ناقص/نامعتبر است و مدیر مستقیم قابل‌تعیین نیست (Organization Resolution Required). جزئیات: ActorResolutionResult.OrganizationIssue.</summary>
+    /// <summary>داده‌ی ساختار سازمانی ناقص/نامعتبر است و مدیر مستقیم قابل‌تعیین نیست (Organization Resolution Required). جزئیات:
+    /// ActorResolutionResult.OrganizationIssue.</summary>
     public const string OrganizationResolutionRequired = "ORGANIZATION_RESOLUTION_REQUIRED";
 
     /// <summary>مسئولیت برای این درخواست لازم نیست (مثلاً مدیر مستقیم، مدیرعامل است) و مرحله Skip می‌شود.</summary>
@@ -57,10 +59,12 @@ public sealed class ActorResolutionResult
 
     public bool IsUsable => ActorResolutionStates.IsUsable(State);
 
-    /// <summary>The snapshot an open task keeps of this answer: who was found, who was left out and why, over which path. An open task is never resolved again.</summary>
+    /// <summary>The snapshot an open task keeps of this answer: who was found, who was left out and why, over which path. An open task is never resolved
+    /// again.</summary>
     public string ToJson() => System.Text.Json.JsonSerializer.Serialize(new
     {
-        ResponsibilityKey, State, Strategy, SkipReason, Detail, OrganizationIssue, RequesterPositionId, ResolvedPositionId, ResolutionPath, ResolvedAt = Clock.Now,
+        ResponsibilityKey, State, Strategy, SkipReason, Detail, OrganizationIssue, RequesterPositionId, ResolvedPositionId, ResolutionPath,
+            ResolvedAt = Clock.Now,
         Candidates = Candidates.Select(c => new { c.EmployeeId, c.EmployeeName, c.Reason }),
         Selected = SelectedEmployeeIds,
         Excluded = Excluded.Select(e => new { e.EmployeeId, e.EmployeeName, e.Code, e.Detail }),

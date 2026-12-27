@@ -27,8 +27,8 @@
         "slug": "hold-by",
         "type": "lookup",
         "title": { "fa": "ثبت‌کننده", "en": "Held by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       {
@@ -41,8 +41,8 @@
         "slug": "release-by",
         "type": "lookup",
         "title": { "fa": "رفع‌کننده", "en": "Released by" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
       { "slug": "release-reason", "title": { "fa": "دلیل رفع", "en": "Release reason" }, "maxLength": 1000 },
@@ -50,8 +50,8 @@
         "slug": "responsible-discipline",
         "type": "lookup",
         "title": { "fa": "دیسیپلین مسئول", "en": "Responsible discipline" },
-        "target": "entity:Discipline",
-        "targetLabel": "Name",
+        "target": "organization.discipline",
+        "targetLabel": "name",
         "labelWith": "model"
       }
     ],

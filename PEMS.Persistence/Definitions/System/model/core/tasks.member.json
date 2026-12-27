@@ -23,12 +23,12 @@
       { "slug": "work-space", "type": "lookup", "title": { "fa": "فضا", "en": "Space" }, "target": "tasks.work-space", "required": true },
       {
         "type": "lookup",
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "slug": "employee",
         "required": true,
-        "mustExist": { "where": { "IsActive": true }, "message": { "fa": "کارمند یافت نشد یا غیرفعال است.", "en": "Employee not found or inactive." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "fa": "کارمند یافت نشد یا غیرفعال است.", "en": "Employee not found or inactive." } }
       },
       {
         "slug": "role",
@@ -81,8 +81,8 @@
           "permission": "tasks.work-space.write",
           "fields": ["employee", "role", "is-active"],
           "where": { "work-space": "param:id" },
-          "sort": ["-is-active", "employee.FirstName", "employee.LastName"],
-          "lookups": [{ "name": "name", "field": "employee", "label": "{FirstName} {LastName}", "columns": { "employeeActive": "IsActive" } }],
+          "sort": ["-is-active", "employee.first-name", "employee.last-name"],
+          "lookups": [{ "name": "name", "field": "employee", "label": "{first-name} {last-name}", "columns": { "employeeActive": "is-active" } }],
           "computed": [
             { "name": "active", "expression": "row['is-active'] == true and (row.employeeActive == true or row.employeeActive == 'True')" },
             { "name": "roleLabel", "expression": "row.roleCode", "texts": "tasks.member.role" }

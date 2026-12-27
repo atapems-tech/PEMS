@@ -22,8 +22,8 @@
     },
     "fields": [
       { "slug": "team", "type": "lookup", "target": "organization.team", "required": true },
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
-      { "slug": "role", "type": "lookup", "target": "entity:MaintenanceRole", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
+      { "slug": "role", "type": "lookup", "target": "maintenance.role", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "joined-date", "type": "datetime", "title": { "en": "Joined", "fa": "عضویت" }, "required": true, "default": "$now" },
       { "slug": "left-date", "type": "datetime", "title": { "en": "Left", "fa": "خروج" } }
     ],
@@ -60,8 +60,8 @@
           "permission": "Team.View",
           "fields": ["employee", "role", "joined-date"],
           "where": { "team": "param:teamId", "is-active": true },
-          "sort": ["employee.FirstName"],
-          "lookups": { "employeeName": "employee.{FirstName} {LastName}", "roleName": "role.Name" },
+          "sort": ["employee.first-name"],
+          "lookups": { "employeeName": "employee.{first-name} {last-name}", "roleName": "role.name" },
           "computed": [{ "name": "joined", "expression": "left(text(row['joined-date']), 10)" }]
         },
         "actions": {
@@ -230,8 +230,8 @@
         "as": { "team": "teamName", "role": "roleName" },
         "lookups": [
           { "name": "teamName", "field": "team", "label": "name" },
-          { "name": "roleName", "field": "role", "label": "Name" },
-          { "name": "supervisor", "via": "team", "field": "supervisor", "label": "{FirstName} {LastName}" }
+          { "name": "roleName", "field": "role", "label": "name" },
+          { "name": "supervisor", "via": "team", "field": "supervisor", "label": "{first-name} {last-name}" }
         ],
         "computed": [
           { "name": "joinedDate", "expression": "row['joined-date'] == null ? '' : left(text(row['joined-date']), 10)" },

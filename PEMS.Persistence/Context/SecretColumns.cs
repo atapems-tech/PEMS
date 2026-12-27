@@ -8,8 +8,8 @@ using PEMS.Domain.Common;
 namespace PEMS.Persistence.Context;
 
 /// <summary>
-/// SCRUM-1398: the columns no definition reads or writes. A property is secret by its mark: <see cref="SecretAttribute"/> on a property of ours, <see cref="IsSecret{T}(PropertyBuilder{T})"/> in the
-/// configuration of an entity of the framework, whose class cannot carry the attribute.
+/// SCRUM-1398: the columns no definition reads or writes. A property is secret by its mark: <see cref="SecretAttribute"/> on a property of ours,
+/// <see cref="IsSecret{T}(PropertyBuilder{T})"/> in the configuration of an entity of the framework, whose class cannot carry the attribute.
 /// </summary>
 public static class SecretColumns
 {
@@ -31,7 +31,8 @@ public static class SecretColumns
         foreach (var type in model.GetEntityTypes())
             if (type.GetTableName() is { } table)
                 foreach (var property in type.GetProperties().Where(p => p.IsSecret()))
-                    if (property.GetColumnName(StoreObjectIdentifier.Table(table, type.GetSchema())) is { } column) names.Add(Name(type.GetSchema() ?? "dbo", table, column));
+                    if (property.GetColumnName(StoreObjectIdentifier.Table(table, type.GetSchema())) is { } column)
+                        names.Add(Name(type.GetSchema() ?? "dbo", table, column));
         return names;
     }
 

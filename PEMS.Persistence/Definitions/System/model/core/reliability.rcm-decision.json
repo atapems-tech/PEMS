@@ -50,8 +50,8 @@
         "slug": "pm-template",
         "type": "lookup",
         "title": { "en": "PM template", "fa": "الگوی PM" },
-        "target": "entity:PMTemplate",
-        "targetLabel": "Name",
+        "target": "maintenance.pm-template",
+        "targetLabel": "name",
         "labelWith": "model"
       },
       { "slug": "rationale", "title": { "en": "Rationale", "fa": "دلیل" }, "multiline": true, "maxLength": 4000 },
@@ -507,7 +507,7 @@
         "lookups": [
           { "name": "rcmRevision", "field": "analysis", "label": "revision", "columns": { "rcmState": "state" } },
           { "name": "strategyTypeName", "field": "strategy-type", "label": "name", "permission": "RCMFMEA.View" },
-          { "name": "pmTemplateName", "field": "pm-template", "label": "Name" }
+          { "name": "pmTemplateName", "field": "pm-template", "label": "name" }
         ],
         "as": { "rcmDecisionId": "id", "decisionType": "decision-type", "consequenceCategory": "consequence-category", "fmeaItemId": "item" }
       },

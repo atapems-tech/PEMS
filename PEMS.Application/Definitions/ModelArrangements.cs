@@ -4,16 +4,19 @@ using Lines = PEMS.Application.Definitions.ModelFieldLines;
 namespace PEMS.Application.Definitions;
 
 /// <summary>
-/// SCRUM-1424: the lists, forms and detail pages at the slug addresses of a model (<c>/m/x</c>), written in the model itself (docs/guidelines/14-four-kinds-structure.md, section 2a). An entry of
-/// <c>list</c>, <c>form</c> or <c>detail</c> whose key starts with the key of its own model and a dot (<c>shop.order.list</c>) gives the screen of that key, with the purpose of its section:
+/// the lists, forms and detail pages at the slug addresses of a model (<c>/m/x</c>), written in the model itself (docs/guidelines/14-four-kinds-structure.md,
+/// section 2a). An entry of <c>list</c>, <c>form</c> or <c>detail</c> whose key starts with the key of its own model and a dot (<c>shop.order.list</c>) gives
+/// the screen of that key, with the purpose of its section:
 /// <list type="bullet">
-/// <item>a list: <c>columns</c>, <c>buttons</c>, <c>sort</c> and <c>new</c> arrange the derived list; with <c>page</c> (what the page says besides, <c>{}</c> for nothing) it is a page of its own;</item>
-/// <item>a detail page: <c>parts</c>, its regions;</item>
-/// <item>a form of its own: <c>fields</c>, and <c>create</c> and <c>edit</c>, or <c>actionKey</c> or <c>save</c> for a form of one way; without them the entry arranges the derived form.</item>
+/// <item>A list: <c>columns</c>, <c>buttons</c>, <c>sort</c> and <c>new</c> arrange the derived list; with <c>page</c> (what the page says besides, <c>{}</c>
+/// for nothing) it is a page of its own;</item>
+/// <item>A detail page: <c>parts</c>, its regions;</item>
+/// <item>A form of its own: <c>fields</c>, and <c>create</c> and <c>edit</c>, or <c>actionKey</c> or <c>save</c> for a form of one way; without them the entry
+/// arranges the derived form.</item>
 /// </list>
-/// A line is a name, or an object with what differs from the field, as in the other entries (<see cref="ModelSections"/>). <c>save</c> and <c>actions</c> hold the actions only this entry uses.
-/// The engines get the same screens as from a screen of its own. An edit by the key of the screen writes the entry with the whole document (<c>screen</c>). Pure; tools/unify/arrangements.py is the
-/// same rule and the converter.
+/// A line is a name, or an object with what differs from the field, as in the other entries (<see cref="ModelSections"/>). <c>save</c> and <c>actions</c> hold
+/// the actions only this entry uses. The engines get the same screens as from a screen of its own. An edit by the key of the screen writes the entry with the
+/// whole document (<c>screen</c>). Pure; tools/unify/arrangements.py is the same rule and the converter.
 /// </summary>
 public static class ModelArrangements
 {
@@ -25,14 +28,18 @@ public static class ModelArrangements
     private static readonly HashSet<string> OfScreen = new(StringComparer.Ordinal) { "purpose", "afterSave", "modes" };
 
     /// <summary>True for a place of the model <paramref name="payload"/> at an entry that gives a screen.</summary>
-    public static bool Is(JsonObject payload, string pointer) => DefinitionSections.Parts(pointer) is [var section, var key, ..] && Is(KeyOf(payload), section, key);
+    public static bool Is(JsonObject payload, string pointer) => DefinitionSections.Parts(pointer) is [var section, var key, ..]
+        && Is(KeyOf(payload), section, key);
 
-    private static bool Is(string? model, string section, string key) => model is not null && Purposes.Contains(section) && key.StartsWith(model + ".", StringComparison.Ordinal);
+    private static bool Is(string? model, string section, string key) => model is not null && Purposes.Contains(section)
+        && key.StartsWith(model + ".", StringComparison.Ordinal);
 
     private static string? KeyOf(JsonObject payload)
-        => payload[DefinitionSections.Model] is JsonObject head && Word(head["module"]) is { } module && Word(head["slug"]) is { } slug ? module + "." + slug : null;
+        => payload[DefinitionSections.Model] is JsonObject head && Word(head["module"]) is { } module && Word(head["slug"]) is { } slug ? module + "." + slug
+            : null;
 
-    /// <summary>Everything the sections of a model give: the pages, forms, sources and actions of <see cref="ModelSections.Read"/>, and the screens of the entries under its own key.</summary>
+    /// <summary>Everything the sections of a model give: the pages, forms, sources and actions of <see cref="ModelSections.Read"/>, and the screens of the
+    /// entries under its own key.</summary>
     public static IEnumerable<SectionedDefinition> Read(JsonObject payload, ICollection<DefinitionFieldError> problems)
     {
         var told = new List<DefinitionFieldError>();
@@ -57,11 +64,12 @@ public static class ModelArrangements
         => ModelSections.Pages(kind, payload).Where(p => kind != DefinitionSections.Model || !Is(KeyOf(payload), ModelSections.List, p)).ToList();
 
     /// <summary>The kind of what an entry gives: a screen, else what its section holds.</summary>
-    public static string KindOf(JsonObject payload, string section, string key, JsonNode? entry) => Is(KeyOf(payload), section, key) ? DefinitionSections.Screen : ModelSections.KindOf(section, entry);
+    public static string KindOf(JsonObject payload, string section, string key, JsonNode? entry) => Is(KeyOf(payload), section, key)
+        ? DefinitionSections.Screen : ModelSections.KindOf(section, entry);
 
     /// <summary>
-    /// Before an edit by the key of the definition <paramref name="held"/>: writes its entry with the whole document of the screen, and the actions it gave as members. Answers the entry when the
-    /// screen itself is edited; null for an action, which has its own place now, and for what another entry gives.
+    /// Before an edit by the key of the definition <paramref name="held"/>: writes its entry with the whole document of the screen, and the actions it gave as
+    /// members. Answers the entry when the screen itself is edited; null for an action, which has its own place now, and for what another entry gives.
     /// </summary>
     public static JsonObject? Unfold(JsonObject payload, SectionedDefinition held)
     {
@@ -94,10 +102,12 @@ public static class ModelArrangements
             else if (section != ModelSections.Form) Page(section, entry, screen);
             else if (Modes.Append("actionKey").Append("save").Any(entry.ContainsKey)) screen["form"] = Form(entry);
             else Arrange(entry, "fields", "name", screen);
-            if ((entry["title"] ?? (entry["create"] as JsonObject)?["title"]) is not JsonObject title) throw new FormatException("title is required as a text in fa and en.");
+            if ((entry["title"] ?? (entry["create"] as JsonObject)?["title"]) is not JsonObject title)
+                throw new FormatException("title is required as a text in fa and en.");
             var description = entry.ContainsKey("description") ? entry["description"] : title;
             var version = entry["version"] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 1;
-            return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at), .. Actions(title)];
+            return [new(DefinitionSections.Screen, key, screen.ToJsonString(), title.ToJsonString(), description?.ToJsonString(), version, at),
+                .. Actions(title)];
         }
 
         // the actions, written as every other entry writes them
@@ -107,7 +117,8 @@ public static class ModelArrangements
             var alone = new JsonObject
             {
                 [DefinitionSections.Model] = payload[DefinitionSections.Model]!.DeepClone(), ["fields"] = payload["fields"]?.DeepClone(),
-                [ModelSections.Form] = new JsonObject { ["held"] = new JsonObject { ["name"] = title.DeepClone(), ["fields"] = new JsonArray(), ["actions"] = _actions } },
+                [ModelSections.Form] = new JsonObject { ["held"] = new JsonObject { ["name"] = title.DeepClone(), ["fields"] = new JsonArray(),
+                    ["actions"] = _actions } },
             };
             var problems = new List<DefinitionFieldError>();
             var given = ModelSections.Read(alone, problems).Where(d => d.Kind == "action").Select(d => d with { Pointer = at }).ToList();
@@ -128,7 +139,8 @@ public static class ModelArrangements
         {
             foreach (var part in (regions as JsonObject ?? []).Select(r => r.Value).OfType<JsonArray>().SelectMany(r => r).OfType<JsonObject>())
                 if (Word(part["component"]) == "record-view" && part["inputs"] is JsonObject inputs && inputs["fields"] is JsonArray shown)
-                    inputs["fields"] = Lines.Lines(shown, n => new JsonObject { ["key"] = n, ["label"] = fields.DetailField(n, Label(n))["label"]?.DeepClone() }, "key");
+                    inputs["fields"] = Lines.Lines(shown,
+                        n => new JsonObject { ["key"] = n, ["label"] = fields.DetailField(n, Label(n))["label"]?.DeepClone() }, "key");
             return regions;
         }
 
@@ -137,7 +149,8 @@ public static class ModelArrangements
             var columns = Lines.Lines(entry["columns"], n => fields.ListColumn(n, Label(n), entry["width"]), "key");
             if (entry["buttons"] is { } buttons)
                 columns.Add((JsonNode)Lines.ButtonsColumn(entry["buttonsWidth"] ?? 220, Lines.Lines(buttons, Button, "key")));
-            var args = new JsonObject { ["url"] = "/d/" + model, ["viewsKey"] = model, ["columns"] = columns, ["variant"] = "minimal", ["fit"] = "viewport", ["density"] = "compact" };
+            var args = new JsonObject { ["url"] = "/d/" + model, ["viewsKey"] = model, ["columns"] = columns, ["variant"] = "minimal", ["fit"] = "viewport",
+                ["density"] = "compact" };
             if (entry["new"] is { } label) (args["newUrl"], args["newLabel"]) = (_address + "/new", label.DeepClone());
             return Lines.Over(args, entry["args"] as JsonObject ?? []);
         }
@@ -146,7 +159,8 @@ public static class ModelArrangements
         {
             "open" or "details" => new() { ["key"] = name, ["url"] = _address + "/{id}", ["method"] = "get" },
             "edit" => new() { ["key"] = name, ["url"] = _address + "/{id}/edit", ["method"] = "get" },
-            "toggle" => new() { ["key"] = name, ["url"] = $"/a/{model}.toggle", ["method"] = "post", ["confirm"] = Lines.Text("وضعیت تغییر کند؟", "Change the status?") },
+            "toggle" => new() { ["key"] = name, ["url"] = $"/a/{model}.toggle", ["method"] = "post",
+                ["confirm"] = Lines.Text("وضعیت تغییر کند؟", "Change the status?") },
             _ => new() { ["key"] = name, ["url"] = $"/f/{model}.{name}/{{id}}", ["method"] = "get" },
         };
 
@@ -164,7 +178,8 @@ public static class ModelArrangements
             screen["fields"] = new JsonArray(lines.Select(l => l[name]?.DeepClone()).ToArray());
             if (lines.Any(l => l.Count > 1))
                 screen["lines"] = new JsonObject(lines.Where(l => l.Count > 1).DistinctBy(l => Word(l[name]))
-                    .Select(l => KeyValuePair.Create(Word(l[name])!, (JsonNode?)new JsonObject(l.Where(p => p.Key != name).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))))));
+                    .Select(l => KeyValuePair.Create(Word(l[name])!,
+                        (JsonNode?)new JsonObject(l.Where(p => p.Key != name).Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))))));
         }
 
         private JsonObject Form(JsonObject entry)
@@ -179,7 +194,8 @@ public static class ModelArrangements
             if (Modes.Any(entry.ContainsKey))
                 form["modes"] = new JsonObject(Modes.Where(entry.ContainsKey)
                     .Select(m => KeyValuePair.Create(m, entry[m] is JsonObject way ? Way(way, model + "." + m, way["save"]) : entry[m]?.DeepClone())));
-            else Lines.Over(form, Way(entry.Where(p => p.Key == "actionKey"), key, entry["save"]).Append(new("title", entry["title"])));   // a form of one way is headed by its title
+            // a form of one way is headed by its title
+            else Lines.Over(form, Way(entry.Where(p => p.Key == "actionKey"), key, entry["save"]).Append(new("title", entry["title"])));
             Lines.Over(form, entry.Where(p => !Own.Contains(p.Key) && !OfScreen.Contains(p.Key) && !Modes.Contains(p.Key)));
             form["fields"] = Lines.Lines(entry["fields"], Field, "name");
             return form;

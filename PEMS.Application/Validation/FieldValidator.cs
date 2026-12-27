@@ -3,8 +3,8 @@ using System.Text.RegularExpressions;
 
 namespace PEMS.Application.Validation;
 
-// SCRUM-372 (the catalog), SCRUM-373 (this engine): one type-dispatched validator for every write path. The server is the authority; the browser only repeats it for feedback. The constraint codes are the
-// stable contract of SCRUM-380 (docs/architecture/FIELD_VALIDATION_CATALOG.md lists them): a form, the REST API and an import report the same code, the same JSON Pointer and the same parameters.
+// one type-dispatched validator for every write path. The server is the authority; the browser only repeats it for feedback. The constraint codes are the
+// stable contract of a form, the REST API and an import report the same code, the same JSON Pointer and the same parameters.
 
 public enum FieldType { Text, TextArea, RichText, Password, Number, Money, Date, Time, Select, Radio, Checkbox, Switch, Tags, File, DateTime, MultiSelect }
 
@@ -35,7 +35,8 @@ public sealed record FieldConstraints
 /// <summary>One broken constraint: a JSON Pointer to the field, a stable code, the message key and the parameters the message needs.</summary>
 public sealed record Violation(string Pointer, string Code, string MessageKey, IReadOnlyDictionary<string, object?> Params);
 
-/// <summary>The stable constraint codes. A new constraint is a new code here, a new case in the dispatch and a row in the catalog document (a test checks that all three agree).</summary>
+/// <summary>The stable constraint codes. A new constraint is a new code here, a new case in the dispatch and a row in the catalog document (a test checks that
+/// all three agree).</summary>
 public static class ConstraintCodes
 {
     public const string Required = "required";
@@ -54,14 +55,15 @@ public static class ConstraintCodes
     public const string Pattern = "pattern";
     public const string MinItems = "min-items";
     public const string MaxItems = "max-items";
-    // file constraints are checked by the upload step (SCRUM-596) with the same codes
+    // file constraints are checked by the upload step with the same codes
     public const string FileTooLarge = "file-too-large";
     public const string FileType = "file-type";
     public const string FileCount = "file-count";
 
     public static readonly IReadOnlyList<string> All =
     [
-        Required, MaxLength, MinLength, NotANumber, Min, Max, Scale, NotADate, NotADateTime, DateBefore, DateAfter, NotATime, NotAllowed, Pattern, MinItems, MaxItems, FileTooLarge, FileType, FileCount,
+        Required, MaxLength, MinLength, NotANumber, Min, Max, Scale, NotADate, NotADateTime, DateBefore, DateAfter, NotATime, NotAllowed, Pattern, MinItems,
+            MaxItems, FileTooLarge, FileType, FileCount,
     ];
 
     public static string MessageKey(string code) => "Val_" + string.Concat(code.Split('-').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
@@ -96,9 +98,11 @@ public static class FieldValidator
         => new("/" + field, code, ConstraintCodes.MessageKey(code), ps.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
 
     public static bool IsEmpty(FieldConstraints f, string? value)
-        => string.IsNullOrWhiteSpace(value) || (f.Type is FieldType.Checkbox or FieldType.Switch && string.Equals(value, "false", StringComparison.OrdinalIgnoreCase));
+        => string.IsNullOrWhiteSpace(value)
+            || (f.Type is FieldType.Checkbox or FieldType.Switch && string.Equals(value, "false", StringComparison.OrdinalIgnoreCase));
 
-    /// <summary>Every violation of one field's value (a non-empty value; emptiness and required are decided by the caller), in the order max-length, min-length, type, range, pattern.</summary>
+    /// <summary>Every violation of one field's value (a non-empty value; emptiness and required are decided by the caller), in the order max-length,
+    /// min-length, type, range, pattern.</summary>
     public static IReadOnlyList<Violation> CheckValue(FieldConstraints f, string value)
     {
         var found = new List<Violation>();
@@ -114,25 +118,30 @@ public static class FieldValidator
                 break;
             case FieldType.Date:
                 var day = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADate)); break; }
+                if (!DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    { found.Add(V(f.Name, ConstraintCodes.NotADate)); break; }
                 if (f.MinDate is { } from && string.CompareOrdinal(day, from) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", from)));
                 if (f.MaxDate is { } to && string.CompareOrdinal(day, to) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", to)));
                 break;
             case FieldType.DateTime:
                 var timestamp = NormalizeDigits(value);
-                if (!DateTime.TryParseExact(timestamp, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) { found.Add(V(f.Name, ConstraintCodes.NotADateTime)); break; }
+                if (!DateTime.TryParseExact(timestamp, "yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    { found.Add(V(f.Name, ConstraintCodes.NotADateTime)); break; }
                 var timestampDay = timestamp[..10];
-                if (f.MinDate is { } minDate && string.CompareOrdinal(timestampDay, minDate) < 0) found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", minDate)));
-                if (f.MaxDate is { } maxDate && string.CompareOrdinal(timestampDay, maxDate) > 0) found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", maxDate)));
+                if (f.MinDate is { } minDate && string.CompareOrdinal(timestampDay, minDate) < 0)
+                    found.Add(V(f.Name, ConstraintCodes.DateBefore, ("min", minDate)));
+                if (f.MaxDate is { } maxDate && string.CompareOrdinal(timestampDay, maxDate) > 0)
+                    found.Add(V(f.Name, ConstraintCodes.DateAfter, ("max", maxDate)));
                 break;
             case FieldType.Time:
-                if (!TimeSpan.TryParseExact(NormalizeDigits(value), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out _)) found.Add(V(f.Name, ConstraintCodes.NotATime));
+                if (!TimeSpan.TryParseExact(NormalizeDigits(value), ["hh\\:mm", "hh\\:mm\\:ss"], CultureInfo.InvariantCulture, out _))
+                    found.Add(V(f.Name, ConstraintCodes.NotATime));
                 break;
             case FieldType.Select or FieldType.Radio:
                 if (f.Options is { Count: > 0 } opts && !opts.Contains(value)) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;
             case FieldType.MultiSelect:
-                // SCRUM-821: every chosen value must be one of the options
+                // every chosen value must be one of the options
                 var chosen = value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
                 if (f.Options is { Count: > 0 } choices && chosen.Any(c => !choices.Contains(c))) found.Add(V(f.Name, ConstraintCodes.NotAllowed));
                 break;
@@ -144,8 +153,10 @@ public static class FieldValidator
         }
         if (!string.IsNullOrEmpty(f.Pattern))
         {
-            try { if (!Regex.IsMatch(value, "^(?:" + f.Pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout)) found.Add(V(f.Name, ConstraintCodes.Pattern)); }
-            catch (RegexMatchTimeoutException) { found.Add(V(f.Name, ConstraintCodes.Pattern)); }   // a pattern that cannot be decided in time is a refusal, never an allow
+            try { if (!Regex.IsMatch(value, "^(?:" + f.Pattern + ")$", RegexOptions.CultureInvariant, PatternTimeout)) found.Add(V(f.Name,
+                ConstraintCodes.Pattern)); }
+            // a pattern that cannot be decided in time is a refusal, never an allow
+            catch (RegexMatchTimeoutException) { found.Add(V(f.Name, ConstraintCodes.Pattern)); }
         }
         return found;
     }

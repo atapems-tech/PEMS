@@ -9,10 +9,11 @@ namespace PEMS.Persistence.Services;
 
 /// <summary>
 /// SCRUM-1250 (wave 2g): the one matcher of code lists (<see cref="ICodeListMatcher"/>), driven by the <c>codeMatchers</c> of the module settings:
-/// <c>"name": { "entity": "X", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"] }</c>.
-/// The raw text is trimmed and upper-cased; the steps are tried in order and the first row (by key) that fits wins: <c>code</c> (the code, without case), <c>alias</c> (one of the comma-separated
-/// aliases), <c>name</c> (the whole name), <c>near</c> (the text starts with the code, or the name contains the text, or the text contains the name) and <c>contains</c> (the name contains the text).
-/// Only the rows whose <c>active</c> property is true are read, once per instance. A matcher whose entity or property cannot be found is not defined. Nothing here names a list or a module.
+/// <c>"name": { "entity": "X", "code": "Code", "name": "Name", "aliases": "ImportAliases", "active": "IsActive", "steps": ["code", "alias", "name", "near"]
+/// }</c>. The raw text is trimmed and upper-cased; the steps are tried in order and the first row (by key) that fits wins: <c>code</c> (the code, without
+/// case), <c>alias</c> (one of the comma-separated aliases), <c>name</c> (the whole name), <c>near</c> (the text starts with the code, or the name contains
+/// the text, or the text contains the name) and <c>contains</c> (the name contains the text). Only the rows whose <c>active</c> property is true are read,
+/// once per instance. A matcher whose entity or property cannot be found is not defined. Nothing here names a list or a module.
 /// </summary>
 public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitions) : ICodeListMatcher
 {
@@ -35,7 +36,8 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
             var row = list.Rows.FirstOrDefault(r => step switch
             {
                 "code" => r.Code.Equals(normalized, StringComparison.OrdinalIgnoreCase),
-                "alias" => r.Aliases.Length > 0 && r.Aliases.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Any(a => a.Equals(normalized, StringComparison.OrdinalIgnoreCase)),
+                "alias" => r.Aliases.Length > 0 && r.Aliases.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Any(a => a.Equals(normalized, StringComparison.OrdinalIgnoreCase)),
                 "name" => r.Name.Equals(normalized, StringComparison.OrdinalIgnoreCase),
                 "near" => CodeListSteps.Near(r.Code, r.Name, normalized),
                 "contains" => r.Name.Length > 0 && r.Name.ToUpperInvariant().Contains(normalized),
@@ -51,13 +53,16 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
         if (_loaded.TryGetValue(key, out var done)) return done;
         _specs ??= await ModuleSettings.NodesAsync(definitions, ModuleSettings.CodeMatchers, ct);
         Loaded? loaded = null;
-        if (_specs.TryGetValue(key, out var node) && node is JsonObject spec && Str(spec["entity"]) is { } entity && Str(spec["code"]) is { } code && Str(spec["name"]) is { } name)
+        if (_specs.TryGetValue(key, out var node) && node is JsonObject spec && Str(spec["entity"]) is { } entity && Str(spec["code"]) is { } code
+            && Str(spec["name"]) is { } name)
         {
             var steps = (spec["steps"] as JsonArray ?? []).Select(Str).OfType<string>().Where(Steps.Contains).ToList();
             var clr = db.Model.GetEntityTypes().FirstOrDefault(e => e.ClrType.Name == entity && !e.HasSharedClrType)?.ClrType;
-            if (clr is not null && steps.Count > 0 && db.Model.FindEntityType(clr)?.FindPrimaryKey() is { Properties: [{ ClrType: var keyType } keyProperty] } && keyType == typeof(int))
+            if (clr is not null && steps.Count > 0 && db.Model.FindEntityType(clr)?.FindPrimaryKey() is { Properties: [{ ClrType: var keyType } keyProperty] }
+                && keyType == typeof(int))
             {
-                var task = (Task<IReadOnlyList<Row>?>)typeof(CodeListMatcher).GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(clr)
+                var task = (Task<IReadOnlyList<Row>?>)typeof(CodeListMatcher)
+                    .GetMethod(nameof(ReadAsync), BindingFlags.NonPublic | BindingFlags.Instance)!.MakeGenericMethod(clr)
                     .Invoke(this, [keyProperty.Name, code, name, Str(spec["aliases"]), Str(spec["active"]), ct])!;
                 if (await task is { } rows) loaded = new Loaded(steps, rows);
             }
@@ -65,7 +70,8 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
         return _loaded[key] = loaded;
     }
 
-    private async Task<IReadOnlyList<Row>?> ReadAsync<T>(string key, string code, string name, string? aliases, string? active, CancellationToken ct) where T : class
+    private async Task<IReadOnlyList<Row>?> ReadAsync<T>(string key, string code, string name, string? aliases, string? active, CancellationToken ct) where T
+        : class
     {
         PropertyInfo? Of(string? property) => property is not null && typeof(T).GetProperty(property) is { } found && !found.IsSecret() ? found : null;
         if (Of(key) is not { } keyInfo || Of(code) is not { } codeInfo || Of(name) is not { } nameInfo) return null;
@@ -74,7 +80,8 @@ public sealed class CodeListMatcher(PEMSDbContext db, IDefinitionStore definitio
         if (aliases is not null && aliasInfo is null || active is not null && (activeInfo is null || activeInfo.PropertyType != typeof(bool))) return null;
         var rows = await db.Set<T>().AsNoTracking().ToListAsync(ct);
         return rows.Where(r => activeInfo is null || (bool)activeInfo.GetValue(r)!)
-            .Select(r => new Row(Convert.ToInt32(keyInfo.GetValue(r)), codeInfo.GetValue(r)?.ToString() ?? "", nameInfo.GetValue(r)?.ToString() ?? "", aliasInfo?.GetValue(r)?.ToString() ?? ""))
+            .Select(r => new Row(Convert.ToInt32(keyInfo.GetValue(r)), codeInfo.GetValue(r)?.ToString() ?? "", nameInfo.GetValue(r)?.ToString() ?? "",
+                aliasInfo?.GetValue(r)?.ToString() ?? ""))
             .OrderBy(r => r.Id).ToList();
     }
 

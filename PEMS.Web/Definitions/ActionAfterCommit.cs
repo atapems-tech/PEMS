@@ -3,9 +3,9 @@ using PEMS.Persistence.Context;
 
 namespace PEMS.Web.Definitions;
 
-// SCRUM-1350 (ERP round 1): work of a write that must wait for the commit of its transaction: a background job that reads the written rows, a message to another process. Without a
-// transaction it runs at once; inside one (an action.steps, a record transaction) it is held on the context and run after the commit, in the order it was given, and dropped on a rollback,
-// so a rolled-back action never leaves a job behind and a job never starts before its rows can be read.
+// work of a write that must wait for the commit of its transaction: a background job that reads the written rows, a message to another process. Without a
+// transaction it runs at once; inside one (an action.steps, a record transaction) it is held on the context and run after the commit, in the order it was
+// given, and dropped on a rollback, so a rolled-back action never leaves a job behind and a job never starts before its rows can be read.
 //   ActionAfterCommit.Run(db, () => jobs.Enqueue(...));
 // A piece of work that throws after the commit does not undo the commit and does not stop the pieces after it.
 public static class ActionAfterCommit
@@ -26,7 +26,8 @@ public static class ActionAfterCommit
         lock (list) list.Add(work);
     }
 
-    /// <summary>The transaction of <paramref name="db"/> was committed: the held work runs, each piece on its own (a failing one is logged; its row keeps the state that shows the work was not done).</summary>
+    /// <summary>The transaction of <paramref name="db"/> was committed: the held work runs, each piece on its own (a failing one is logged; its row keeps the
+    /// state that shows the work was not done).</summary>
     public static void Release(PEMSDbContext db)
     {
         if (!Held.TryGetValue(db, out var list)) return;

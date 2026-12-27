@@ -2,8 +2,9 @@ using PEMS.Domain.Common;
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>A role given to one user, with a scope and a period. It is not kept in AspNetUserRoles, because that table is baked into the cookie at login and is not read again per request:
-/// the older role checks would silently ignore a scope or an expiry. AccessControlService reads this table live. AccessControlSeeder gives every existing AspNetUserRoles row a global, unlimited assignment.</summary>
+/// <summary>A role given to one user, with a scope and a period. It is not kept in AspNetUserRoles, because that table is baked into the cookie at login
+/// and is not read again per request: the older role checks would silently ignore a scope or an expiry. AccessControlService reads this table live.
+/// AccessControlSeeder gives every existing AspNetUserRoles row a global, unlimited assignment.</summary>
 public class RoleAssignment : BaseEntity
 {
     public int RoleAssignmentId { get; set; }

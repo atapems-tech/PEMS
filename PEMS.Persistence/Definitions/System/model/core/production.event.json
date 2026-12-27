@@ -25,7 +25,14 @@
       { "slug": "run", "type": "lookup", "title": { "fa": "اجرای تولید", "en": "Production run" }, "target": "production.run" },
       { "slug": "event-type", "title": { "fa": "نوع رویداد", "en": "Event type" }, "maxLength": 50, "required": true },
       { "slug": "event-date", "type": "datetime", "title": { "fa": "تاریخ", "en": "Date" }, "default": "$now" },
-      { "slug": "employee", "type": "lookup", "title": { "fa": "کاربر", "en": "Employee" }, "target": "entity:Employee", "targetLabel": "LastName", "labelWith": "model" },
+      {
+        "slug": "employee",
+        "type": "lookup",
+        "title": { "fa": "کاربر", "en": "Employee" },
+        "target": "organization.employee",
+        "targetLabel": "last-name",
+        "labelWith": "model"
+      },
       { "slug": "details", "title": { "fa": "جزئیات", "en": "Details" }, "maxLength": 1000 }
     ],
     "access": {
@@ -68,7 +75,7 @@
               "productionEventId": "id"
             },
             "sort": ["-id"],
-            "lookups": { "employeeText": "employee.{FirstName} {LastName}" },
+            "lookups": { "employeeText": "employee.{first-name} {last-name}" },
             "permission": "Production.View"
           }
         }

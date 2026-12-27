@@ -35,8 +35,8 @@
         "slug": "delegator",
         "type": "lookup",
         "title": { "fa": "تفویض‌کننده", "en": "Delegator" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "{FullName}",
+        "target": "core.user",
+        "targetLabel": "{full-name}",
         "labelWith": "model",
         "required": true
       },
@@ -44,12 +44,12 @@
         "slug": "delegate",
         "type": "lookup",
         "title": { "fa": "جانشین", "en": "Delegate" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "{FullName} {EmployeeId.Position}",
+        "target": "core.user",
+        "targetLabel": "{full-name} {employee-id.job-title}",
         "labelWith": "model",
         "required": true,
         "mustExist": {
-          "where": { "IsActive": true },
+          "where": { "is-active": true },
           "message": { "fa": "فرد انتخاب‌شده کارمند فعال دارای حساب کاربری نیست.", "en": "The chosen person is not an active employee with an account." }
         }
       },
@@ -162,7 +162,7 @@
           "fields": ["id", "delegate", "from-date", "to-date", "note", "active"],
           "where": { "delegator": "$userId" },
           "sort": ["-from-date"],
-          "lookups": { "delegateName": "delegate.{FullName}", "delegatePosition": "delegate.{EmployeeId.Position}" },
+          "lookups": { "delegateName": "delegate.{full-name}", "delegatePosition": "delegate.{employee-id.job-title}" },
           "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0" }],
           "as": { "letterDelegationId": "id", "fromDate": "from-date", "toDate": "to-date", "isActive": "active" }
         },
@@ -203,7 +203,7 @@
           "computed": [{ "name": "isEffectiveNow", "expression": "row.active == true && diffDays(row['from-date'], today()) <= 0 && diffDays(row['to-date'], today()) >= 0" }],
           "as": { "letterDelegationId": "id", "fromDate": "from-date", "toDate": "to-date", "isActive": "active" },
           "where": { "delegate": "$userId" },
-          "lookups": { "delegatorName": "delegator.{FullName}" }
+          "lookups": { "delegatorName": "delegator.{full-name}" }
         }
       }
     },

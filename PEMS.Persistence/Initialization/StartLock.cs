@@ -12,11 +12,12 @@ public sealed record StartLockOptions(TimeSpan Wait)
 }
 
 /// <summary>
-/// SCRUM-1359: one start at a time per database. The steps of a start (migrations, system definitions, module data, seeders, the cut-overs) are each idempotent, but most of them read first and
-/// write after, so two instances that start together on one database could both find a row missing and both write it (a duplicate definition stops the second start; a cut-over could carry a
-/// history twice). The lock is a SQL Server application lock owned by a session of its own (<c>sp_getapplock</c>, resource <see cref="Resource"/>): the second instance waits until the first
-/// has finished, then runs the same steps and finds everything applied. EF Core's own migration lock covers the migrations only.
-/// Not SQL Server, no connection string, or a server that cannot be reached: no lock, the start goes on as before (the steps report the database themselves).
+/// SCRUM-1359: one start at a time per database. The steps of a start (migrations, system definitions, module data, seeders, the cut-overs) are each
+/// idempotent, but most of them read first and write after, so two instances that start together on one database could both find a row missing and both
+/// write it (a duplicate definition stops the second start; a cut-over could carry a history twice). The lock is a SQL Server application lock owned by a
+/// session of its own (<c>sp_getapplock</c>, resource <see cref="Resource"/>): the second instance waits until the first has finished, then runs the same
+/// steps and finds everything applied. EF Core's own migration lock covers the migrations only. Not SQL Server, no connection string, or a server that
+/// cannot be reached: no lock, the start goes on as before (the steps report the database themselves).
 /// </summary>
 public sealed class StartLock : IAsyncDisposable
 {
@@ -57,8 +58,8 @@ public sealed class StartLock : IAsyncDisposable
         => AcquireAsync(db.Database.IsSqlServer() ? db.Database.GetConnectionString() : null, options, logger, ct);
 
     /// <summary>
-    /// Waits for the lock and holds it until the result is disposed. Throws when another instance still holds it after the wait (<see cref="Refusal"/>): a start that went on without the lock
-    /// would run its steps between the other one's.
+    /// Waits for the lock and holds it until the result is disposed. Throws when another instance still holds it after the wait (<see cref="Refusal"/>): a
+    /// start that went on without the lock would run its steps between the other one's.
     /// </summary>
     public static async Task<StartLock> AcquireAsync(string? connectionString, StartLockOptions? options, ILogger? logger, CancellationToken ct = default)
     {

@@ -23,8 +23,8 @@
             "key": "LetterContactGroupId",
             "value": "EmployeeId",
             "set": { "CreatedDate": "{now}" },
-            "target": "entity:Employee",
-            "targetLabel": "{FirstName} {LastName}",
+            "target": "organization.employee",
+            "targetLabel": "{first-name} {last-name}",
             "max": 200
           },
           "parties": {
@@ -33,8 +33,8 @@
             "key": "LetterContactGroupId",
             "value": "CorrespondentPartyId",
             "set": { "CreatedDate": "{now}" },
-            "target": "entity:CorrespondentParty",
-            "targetLabel": "Name",
+            "target": "correspondence.party",
+            "targetLabel": "name",
             "max": 200
           }
         },

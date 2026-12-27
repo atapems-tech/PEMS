@@ -10,7 +10,9 @@ public sealed class NumberingPageService(INumberingSchemeService schemes) : INum
     public async Task<List<NumberingSchemeFormRowDto>> SchemeOfAsync(string documentType)
     {
         var s = (await schemes.GetAllAsync()).FirstOrDefault(x => x.DocumentType == documentType);
-        return s == null ? [] : [new NumberingSchemeFormRowDto { DocumentType = s.DocumentType, Pattern = s.Pattern, PadWidth = s.PadWidth, Calendar = s.Calendar, ResetPeriod = s.ResetPeriod, IsActive = s.IsActive, AllowManualEntry = s.AllowManualEntry }];
+        return s == null ? []
+            : [new NumberingSchemeFormRowDto { DocumentType = s.DocumentType, Pattern = s.Pattern, PadWidth = s.PadWidth, Calendar = s.Calendar,
+            ResetPeriod = s.ResetPeriod, IsActive = s.IsActive, AllowManualEntry = s.AllowManualEntry }];
     }
 
     public async Task<NumberingActionResult> SaveAsync(NumberingSchemeInput input)
@@ -21,7 +23,9 @@ public sealed class NumberingPageService(INumberingSchemeService schemes) : INum
 
     public Task<List<NumberingPreviewRowDto>> PreviewAsync(string documentType, string pattern, int padWidth, string calendar, string resetPeriod)
     {
-        var (number, error) = schemes.Preview(new NumberingSchemeInput(documentType, pattern, padWidth, calendar, resetPeriod, true, false, null), new NumberingContext("PRJ", "MEC"));
-        return Task.FromResult(new List<NumberingPreviewRowDto> { new() { DocumentType = documentType, Pattern = pattern, PadWidth = padWidth, Calendar = calendar, ResetPeriod = resetPeriod, Number = number, Error = error } });
+        var (number, error) = schemes.Preview(new NumberingSchemeInput(documentType, pattern, padWidth, calendar, resetPeriod, true, false, null),
+            new NumberingContext("PRJ", "MEC"));
+        return Task.FromResult(new List<NumberingPreviewRowDto> { new() { DocumentType = documentType, Pattern = pattern, PadWidth = padWidth,
+            Calendar = calendar, ResetPeriod = resetPeriod, Number = number, Error = error } });
     }
 }

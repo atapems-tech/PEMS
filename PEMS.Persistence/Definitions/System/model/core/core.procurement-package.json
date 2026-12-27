@@ -48,8 +48,8 @@
         "maxLength": 50,
         "numberingScheme": { "type": "ProcurementPackage", "project": "project", "discipline": "discipline" }
       },
-      { "slug": "project", "type": "lookup", "required": true, "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model" },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model" },
+      { "slug": "project", "type": "lookup", "required": true, "target": "core.project", "targetLabel": "project-name", "labelWith": "model" },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model" },
       { "slug": "title", "required": true, "maxLength": 300 },
       { "slug": "description", "title": { "fa": "شرح", "en": "Description" }, "multiline": true, "maxLength": 1000 },
       { "slug": "stage", "maxLength": 50, "default": "MR" },
@@ -70,7 +70,7 @@
             "fa": "این بسته نیازمند کنترل‌های بازرسی الزامی است ولی هیچ ITP ای برایش تعریف نشده - Closeout مسدود است.",
             "en": "This package requires inspection but has no ITP - the closeout is blocked."
           },
-          "counts": { "plans": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" } } }
+          "counts": { "plans": { "recordType": "quality.itp", "match": { "package": "id" } } }
         },
         {
           "on": "update",
@@ -80,8 +80,8 @@
             "en": "Not every ITP of this package is Closed - the closeout is blocked until every required inspection is complete."
           },
           "counts": {
-            "plans": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" } },
-            "closed": { "entity": "InspectionTestPlan", "match": { "ProcurementPackageId": "id" }, "where": { "Status": "Closed" } }
+            "plans": { "recordType": "quality.itp", "match": { "package": "id" } },
+            "closed": { "recordType": "quality.itp", "match": { "package": "id" }, "where": { "status": "closed" } }
           }
         }
       ]
@@ -157,7 +157,7 @@
             "isActive": "is-active",
             "procurementPackageId": "id"
           },
-          "lookups": { "projectText": "project.ProjectName", "disciplineText": "discipline.Name" },
+          "lookups": { "projectText": "project.project-name", "disciplineText": "discipline.name" },
           "counts": [
             { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
             { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
@@ -530,7 +530,7 @@
               "isActive": "is-active",
               "procurementPackageId": "id"
             },
-            "lookups": { "projectText": "project.ProjectName", "disciplineText": "discipline.Name" },
+            "lookups": { "projectText": "project.project-name", "disciplineText": "discipline.name" },
             "counts": [
               { "name": "mrs", "recordType": "supply.material-requisition", "parent": "package", "on": "id" },
               { "name": "mrqs", "recordType": "supply.mr-quotation", "parent": "package", "on": "id" },
@@ -595,7 +595,7 @@
           "tenderId": "id"
         },
         "where": { "package": "param:id" },
-        "lookups": { "awardedBid": "awarded-bid.BidNumber" }
+        "lookups": { "awardedBid": "awarded-bid.bid-number" }
       },
       "procurement-package-unlinked-mrs": {
         "title": { "fa": "MRهای بدون بسته", "en": "MRs without a package" },

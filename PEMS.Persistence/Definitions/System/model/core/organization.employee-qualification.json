@@ -17,13 +17,13 @@
       }
     },
     "fields": [
-      { "slug": "employee", "type": "lookup", "target": "entity:Employee", "targetLabel": "{FirstName} {LastName}", "labelWith": "model", "required": true },
+      { "slug": "employee", "type": "lookup", "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model", "required": true },
       {
         "slug": "qualification",
         "type": "lookup",
         "title": { "fa": "صلاحیت", "en": "Qualification" },
-        "target": "entity:Qualification",
-        "targetLabel": "Name",
+        "target": "maintenance.qualification",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
@@ -53,7 +53,7 @@
           "fields": ["qualification", "issuer", "issue-date", "expiry-date"],
           "where": { "employee": "param:id", "is-active": true },
           "sort": ["-issue-date"],
-          "lookups": { "qualificationName": "qualification.Name" },
+          "lookups": { "qualificationName": "qualification.name" },
           "computed": [
             { "name": "issueDate", "expression": "row['issue-date'] == null ? '' : left(text(row['issue-date']), 10)" },
             { "name": "expiryDate", "expression": "row['expiry-date'] == null ? '' : left(text(row['expiry-date']), 10)" },

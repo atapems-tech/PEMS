@@ -33,7 +33,7 @@
       { "slug": "meeting-date", "type": "datetime", "title": { "fa": "تاریخ و ساعت", "en": "Date and time" }, "required": true },
       { "slug": "location", "title": { "fa": "محل", "en": "Location" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
       { "slug": "organizer-name", "title": { "fa": "برگزارکننده", "en": "Organizer" }, "maxLength": 200, "normalize": ["trim", "emptyNull"] },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "{ProjectName}", "labelWith": "model" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "{project-name}", "labelWith": "model" },
       {
         "slug": "meeting-type",
         "title": { "fa": "نوع جلسه", "en": "Meeting type" },
@@ -44,13 +44,13 @@
           { "slug": "kick-off", "value": "KickOff", "title": { "fa": "آغاز به کار", "en": "Kick-off" } }
         ]
       },
-      { "slug": "contract", "type": "lookup", "target": "entity:Contract", "targetLabel": "{ContractNo}", "labelWith": "model" },
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "targetLabel": "{contract-no}", "labelWith": "model" },
       {
         "slug": "package",
         "type": "lookup",
         "title": { "fa": "بسته‌ی تدارکات", "en": "Procurement package" },
-        "target": "entity:ProcurementPackage",
-        "targetLabel": "{PackageNumber}",
+        "target": "core.procurement-package",
+        "targetLabel": "{package-number}",
         "labelWith": "model"
       },
       { "slug": "agenda", "title": { "fa": "دستور جلسه", "en": "Agenda" }, "multiline": true, "maxLength": 4000, "normalize": ["emptyNull"] },
@@ -98,7 +98,7 @@
           "search": ["title", "location", "organizer-name"],
           "sort": ["-meeting-date"],
           "where": { "is-active": true },
-          "lookups": { "projectName": "project.{ProjectName}" },
+          "lookups": { "projectName": "project.{project-name}" },
           "counts": [
             { "name": "attendeeCount", "recordType": "tasks.attendee", "parent": "meeting" },
             { "name": "actionItemCount", "recordType": "tasks.item", "parent": "related-id", "on": "id", "where": { "related-type": "Meeting" }, "everyRow": true }
@@ -255,7 +255,7 @@
             "title": { "fa": "یک جلسه", "en": "One meeting" },
             "fields": ["title", "meeting-date", "location", "organizer-name", "project", "status", "agenda", "minutes-notes"],
             "where": { "id": "param:id" },
-            "lookups": { "projectName": "project.{ProjectName}" },
+            "lookups": { "projectName": "project.{project-name}" },
             "as": {
               "meetingId": "id",
               "meetingDate": "meeting-date",
@@ -277,7 +277,7 @@
           "fields": ["title", "assigned-to", "due-date", "priority", "status", "is-active", { "name": "created-at", "hidden": true }],
           "where": { "related-type": "Meeting", "related-id": "param:id", "is-active": true },
           "sort": ["-created-at"],
-          "lookups": { "assigneeName": "assigned-to.{FirstName} {LastName}" },
+          "lookups": { "assigneeName": "assigned-to.{first-name} {last-name}" },
           "computed": [
             { "name": "overdue", "expression": "row['due-date'] != null && row['due-date'] < today() && row.status != 'completed' && row.status != 'cancelled'" },
             { "name": "statusText", "expression": "row.status", "texts": "tasks.item.status" },
@@ -300,7 +300,7 @@
         "recordType": "tasks.attendee",
         "fields": ["external-name", "is-required", "attended", { "name": "employee", "hidden": true }],
         "where": { "meeting": "param:id" },
-        "lookups": { "employeeName": "employee.{FirstName} {LastName}" },
+        "lookups": { "employeeName": "employee.{first-name} {last-name}" },
         "computed": [{ "name": "name", "expression": "coalesce(row.employeeName, row['external-name'], '-')" }],
         "as": { "isRequired": "is-required" }
       }

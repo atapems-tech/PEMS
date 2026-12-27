@@ -6,9 +6,10 @@ using PEMS.Application.Definitions;
 namespace PEMS.Web.Definitions;
 
 /// <summary>
-/// A layout is the frame of a page, defined as data (ADR-0011 point 3, SCRUM-572): a tree of containers with named regions in it. A page names its layout and fills
-/// the regions with component instances; the page host writes the containers around them. Only plain containers are allowed (no script, no inline style, no event handlers).
-/// <code>{ "root": { "tag": "div", "css": "lp-page", "children": [ { "region": "header" }, { "tag": "section", "children": [ { "region": "content", "required": true } ] } ] } }</code>
+/// A layout is the frame of a page, defined as data (ADR-0011 point 3): a tree of containers with named regions in it. A page names its layout and fills
+/// the regions with component instances; the page host writes the containers around them. Only plain containers are allowed (no script, no inline style, no
+/// event handlers). <code>{ "root": { "tag": "div", "css": "lp-page", "children": [ { "region": "header" }, { "tag": "section", "children": [ { "region":
+/// "content", "required": true } ] } ] } }</code>
 /// </summary>
 public sealed class LayoutDefinitionKind : IDefinitionKind
 {
@@ -17,7 +18,6 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
     private static readonly CatalogInputs NodeProperties = CatalogInputs.Of("layout.node");
     private static readonly CatalogInputs RegionProperties = CatalogInputs.Of("layout.region");
     private static readonly Regex RegionName = new("^[a-z][a-z0-9-]{0,39}$", RegexOptions.Compiled);
-    private static readonly Regex AttributeName = new("^(role|id|aria-[a-z-]+|data-[a-z0-9-]+)$", RegexOptions.Compiled);
     private static readonly Regex CssClasses = new(@"^[A-Za-z0-9_\- ]{0,200}$", RegexOptions.Compiled);
 
     public string Key => "layout";
@@ -43,25 +43,21 @@ public sealed class LayoutDefinitionKind : IDefinitionKind
         {
             foreach (var p in node) if (!RegionProperties.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property of a region.");
             var name = node["region"] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? (string?)v : null;
-            if (name is null || !RegionName.IsMatch(name)) errors.Add(new(at + "/region", "invalid-name", "Def_Err_RegionName", "A region name is lower-case letters, digits and hyphens."));
+            if (name is null || !RegionName.IsMatch(name))
+                errors.Add(new(at + "/region", "invalid-name", "Def_Err_RegionName", "A region name is lower-case letters, digits and hyphens."));
             else if (!regions.Add(name)) errors.Duplicate(at + "/region", $"The region \"{name}\" is used twice.");
-            if (node["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False)) errors.WrongType(at + "/required", "required is true or false.");
+            if (node["required"] is { } req && !(req is JsonValue rv && rv.GetValueKind() is JsonValueKind.True or JsonValueKind.False))
+                errors.WrongType(at + "/required", "required is true or false.");
             return;
         }
 
         foreach (var p in node) if (!NodeProperties.Contains(p.Key)) errors.Unknown(at + "/" + p.Key, $"\"{p.Key}\" is not a property of a container.");
         var tag = node["tag"] is JsonValue tv && tv.GetValueKind() == JsonValueKind.String ? (string?)tv : "div";
-        if (!Tags.Contains(tag!)) errors.Add(new(at + "/tag", "invalid-tag", "Def_Err_LayoutTag", $"\"{tag}\" is not an allowed container (div, section, header, main, aside, footer, nav, article)."));
-        if (node["css"] is { } css && !(css is JsonValue cv && cv.GetValueKind() == JsonValueKind.String && CssClasses.IsMatch((string)cv!))) errors.Add(new(at + "/css", "invalid-css", "Def_Err_LayoutCss", "css is a list of class names."));
-        if (node["attrs"] is { } attrs)
-        {
-            if (attrs is not JsonObject ao) errors.WrongType(at + "/attrs", "attrs is an object.");
-            else foreach (var a in ao)
-                {
-                    if (!AttributeName.IsMatch(a.Key)) errors.Add(new(at + "/attrs/" + a.Key, "invalid-attribute", "Def_Err_LayoutAttr", $"\"{a.Key}\" is not allowed (role, id, aria-*, data-*)."));
-                    else if (!(a.Value is JsonValue av && av.GetValueKind() == JsonValueKind.String)) errors.WrongType(at + "/attrs/" + a.Key, "An attribute value is text.");
-                }
-        }
+        if (!Tags.Contains(tag!))
+            errors.Add(new(at + "/tag", "invalid-tag", "Def_Err_LayoutTag",
+                $"\"{tag}\" is not an allowed container (div, section, header, main, aside, footer, nav, article)."));
+        if (node["css"] is { } css && !(css is JsonValue cv && cv.GetValueKind() == JsonValueKind.String && CssClasses.IsMatch((string)cv!)))
+            errors.Add(new(at + "/css", "invalid-css", "Def_Err_LayoutCss", "css is a list of class names."));
         if (node["children"] is not JsonArray children) { errors.Required(at + "/children", "A container needs children."); return; }
         for (var i = 0; i < children.Count; i++)
         {

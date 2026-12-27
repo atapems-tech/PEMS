@@ -3,8 +3,8 @@ using PEMS.Domain.Common;
 namespace PEMS.Domain.Entities;
 
 /// <summary>What is to be produced; the product is a MaterialItem. An order may have several runs.
-/// Status is a text: Draft, Planned, Released, InProgress, OnHold, Completed, Closed, Cancelled. Only ProductionRunService sets InProgress, at the first run that starts,
-/// so an order never shows as running without a run.</summary>
+/// Status is a text: Draft, Planned, Released, InProgress, OnHold, Completed, Closed, Cancelled. Only ProductionRunService sets InProgress, at the first
+/// run that starts, so an order never shows as running without a run.</summary>
 public class ProductionOrder : BaseEntity
 {
     public int ProductionOrderId { get; set; }

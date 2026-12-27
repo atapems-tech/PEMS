@@ -22,7 +22,7 @@
     "fields": [
       { "slug": "position-no", "type": "number", "title": { "fa": "شناسه", "en": "Id" } },
       { "slug": "title", "maxLength": 200 },
-      { "slug": "team", "type": "lookup", "target": "entity:Team", "targetLabel": "Name", "labelWith": "model" }
+      { "slug": "team", "type": "lookup", "target": "organization.team", "targetLabel": "name", "labelWith": "model" }
     ],
     "access": { "everyone": ["read"], "rowAccess": { "default": "none", "rules": [{ "permission": "PartCatalogue.Admin" }] }, "derived": "none" }
   }

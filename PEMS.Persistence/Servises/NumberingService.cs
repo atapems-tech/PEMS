@@ -3,6 +3,7 @@ using PEMS.Application.Interfaces;
 using PEMS.Application.Numbering;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -14,15 +15,15 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class NumberingService : INumberingService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly PEMSDbContext _context;
+    private readonly TimeProvider _clock;
 
     private sealed record Config(string Prefix, int PadWidth, bool IncludeScope);
 
     /// <summary>
     /// The next value of the counter <paramref name="documentType"/> inside <paramref name="scopeKey"/>. A counter is made on first use
-    /// (its row appears in the counters table), so a definition's <c>{counter:type:scope}</c> token needs no entry in this file; the caller builds the text around the value.
+    /// (its row appears in the counters table), so a definition's <c>{counter:type:scope}</c> token needs no entry in this file; the caller builds the text
+    /// around the value.
     /// </summary>
     public async Task<int> GetNextValueAsync(string documentType, string scopeKey)
     {
@@ -36,9 +37,10 @@ public class NumberingService : INumberingService
             "UPDATE NumberingSequences SET CurrentValue = {0} WHERE DocumentType = {1} AND ScopeKey = {2} AND CurrentValue < {0}",
             floor, documentType, scopeKey);
 
-    public NumberingService(PEMSDbContext context)
+    public NumberingService(PEMSDbContext context, TimeProvider? clock = null)
     {
         _context = context;
+        _clock = clock ?? TimeProvider.System;
     }
 
     /// <summary>The column holds 20 letters.</summary>
@@ -60,20 +62,24 @@ public class NumberingService : INumberingService
     /// <summary>کدهای پروژه و دیسیپلین برای توکن‌های الگو.</summary>
     public async Task<NumberingContext> ContextForAsync(int? projectId, int? disciplineId)
     {
-        var project = projectId is int p ? await _context.Projects.AsNoTracking().Where(x => x.ProjectId == p).Select(x => x.ProjectCode).FirstOrDefaultAsync() : null;
-        var discipline = disciplineId is int d ? await _context.Disciplines.AsNoTracking().Where(x => x.DisciplineId == d).Select(x => x.Code).FirstOrDefaultAsync() : null;
+        var project = projectId is int p ? await _context.Projects.AsNoTracking().Where(x => x.ProjectId == p).Select(x => x.ProjectCode)
+            .FirstOrDefaultAsync() : null;
+        var discipline = disciplineId is int d ? await _context.Disciplines.AsNoTracking().Where(x => x.DisciplineId == d).Select(x => x.Code)
+            .FirstOrDefaultAsync() : null;
         return new NumberingContext(project, discipline);
     }
 
     private Task<NumberingScheme?> ActiveSchemeAsync(string documentType) =>
         _context.NumberingSchemes.AsNoTracking().FirstOrDefaultAsync(x => x.DocumentType == documentType && x.IsActive);
 
-    /// <summary>Raises the counter of the scheme's scope and builds the number. Whether a record already has it is asked by the caller, who knows the model (<c>RecordNumbers.NextFreeAsync</c>).</summary>
+    /// <summary>Raises the counter of the scheme's scope and builds the number. Whether a record already has it is asked by the caller, who knows the model
+    /// (<c>RecordNumbers.NextFreeAsync</c>).</summary>
     private async Task<string> NextFromSchemeAsync(NumberingScheme scheme, NumberingContext context)
     {
-        var now = DateTime.Now;
+        var now = _clock.GetLocalNow().LocalDateTime;
         var config = new Config(Prefix(scheme.DocumentType), scheme.PadWidth, false);
-        return NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType, NumberingPattern.ScopeKey(scheme, now, context), config));
+        return NumberingPattern.Format(scheme, now, context, await NextValueAsync(scheme.DocumentType,
+            NumberingPattern.ScopeKey(scheme, now, context), config));
     }
 
     private async Task<int> NextValueAsync(string documentType, string scope, Config config)
@@ -133,8 +139,7 @@ public class NumberingService : INumberingService
                     CurrentValue = 1,
                     Prefix = config.Prefix,
                     PadWidth = config.PadWidth,
-                    IncludeScopeInFormat = config.IncludeScope,
-                    CreatedDate = DateTime.Now
+                    IncludeScopeInFormat = config.IncludeScope
                 });
 
                 await _context.SaveChangesAsync();
@@ -148,7 +153,8 @@ public class NumberingService : INumberingService
             }
         }
 
-        throw new InvalidOperationException(T($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.", $"Numbering for {documentType}/{scope} failed after {maxAttempts} attempts."));
+        throw new InvalidOperationException(
+            T($"شماره‌گذاری برای {documentType}/{scope} پس از {maxAttempts} تلاش ناموفق بود.", $"Numbering for {documentType}/{scope} failed after {maxAttempts} attempts."));
     }
 
     private static bool IsUniqueConstraintViolation(DbUpdateException ex)

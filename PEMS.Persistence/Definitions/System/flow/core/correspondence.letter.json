@@ -752,7 +752,9 @@
             { "$or": [{ "signed-date": { "null": true } }, { "signed-date": { "lt": "param:cutoff" } }] },
             { "$or": [{ "returned-date": { "null": true } }, { "returned-date": { "lt": "param:cutoff" } }] },
             { "$or": [{ "rejected-date": { "null": true } }, { "rejected-date": { "lt": "param:cutoff" } }] },
-            { "notExists": { "entity": "Letter", "match": { "ParentLetterId": "id" }, "where": { "IsActive": true, "CreatedDate": { "gte": "param:cutoff" } } } },
+            {
+              "notExists": { "model": "correspondence.letter", "match": { "parent-letter": "id" }, "where": { "is-active": true, "created-at": { "gte": "param:cutoff" } } }
+            },
             {
               "$or": [
                 { "response-required": false },
@@ -766,13 +768,13 @@
                 }
               ]
             },
-            { "notExists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "where": { "Status": { "ne": "Completed" } } } },
-            { "notExists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "where": { "ReferredDate": { "gte": "param:cutoff" } } } },
-            { "notExists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "where": { "ReadDate": { "gte": "param:cutoff" } } } },
-            { "notExists": { "entity": "LetterReferral", "match": { "LetterId": "id" }, "where": { "CompletedDate": { "gte": "param:cutoff" } } } },
-            { "notExists": { "entity": "LetterReview", "match": { "LetterId": "id" }, "where": { "CreatedDate": { "gte": "param:cutoff" } } } },
-            { "notExists": { "entity": "LetterViewLog", "match": { "LetterId": "id" }, "where": { "LastViewedDate": { "gte": "param:cutoff" } } } },
-            { "notExists": { "entity": "LetterRecipient", "match": { "LetterId": "id" }, "where": { "ReadDate": { "gte": "param:cutoff" } } } }
+            { "notExists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" } } } },
+            { "notExists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "created-at": { "gte": "param:cutoff" } } } },
+            { "notExists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "read-date": { "gte": "param:cutoff" } } } },
+            { "notExists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "completed-date": { "gte": "param:cutoff" } } } },
+            { "notExists": { "model": "correspondence.letter-review", "match": { "letter": "id" }, "where": { "created-at": { "gte": "param:cutoff" } } } },
+            { "notExists": { "model": "correspondence.letter-view", "match": { "letter": "id" }, "where": { "last-viewed": { "gte": "param:cutoff" } } } },
+            { "notExists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "where": { "read-date": { "gte": "param:cutoff" } } } }
           ]
         },
         "age": { "setting": "LetterReminders:AutoArchiveAfterYears", "unit": "years" },

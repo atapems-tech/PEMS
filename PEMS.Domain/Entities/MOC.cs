@@ -2,8 +2,9 @@
 
 namespace PEMS.Domain.Entities;
 
-/// <summary>Management of change, after the process safety practice of the petrochemical industry: no permanent or temporary change of equipment, process or document without this cycle:
-/// request, risk assessment, approval (several steps when the risk is high), execution, closing (documents updated and training done, as a checklist).</summary>
+/// <summary>Management of change, after the process safety practice of the petrochemical industry: no permanent or temporary change of equipment, process
+/// or document without this cycle: request, risk assessment, approval (several steps when the risk is high), execution, closing (documents updated and
+/// training done, as a checklist).</summary>
 public class MOC : BaseEntity
 {
     public int MOCId { get; set; }

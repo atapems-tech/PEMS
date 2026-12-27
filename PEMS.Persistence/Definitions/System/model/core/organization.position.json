@@ -46,10 +46,10 @@
       {
         "slug": "department",
         "type": "lookup",
-        "target": "entity:Department",
-        "targetLabel": "Name",
+        "target": "organization.department",
+        "targetLabel": "name",
         "labelWith": "model",
-        "mustExist": { "where": { "IsActive": true }, "message": { "en": "Select a valid, active department.", "fa": "یک دپارتمان معتبر و فعال انتخاب کنید." } }
+        "mustExist": { "where": { "is-active": true }, "message": { "en": "Select a valid, active department.", "fa": "یک دپارتمان معتبر و فعال انتخاب کنید." } }
       },
       {
         "slug": "parent-position",
@@ -119,7 +119,7 @@
             },
             "sort": ["id"],
             "as": { "primaryPositionId": "id", "primaryPositionTitle": "title" },
-            "lookups": { "positionDepartment": "department.Name" },
+            "lookups": { "positionDepartment": "department.name" },
             "counts": [
               {
                 "name": "employeeId",
@@ -131,7 +131,7 @@
                   "is-active": true,
                   "is-primary": true,
                   "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
                 }
               },
               {
@@ -139,12 +139,12 @@
                 "recordType": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
-                "text": "{employee.FirstName} {employee.LastName}",
+                "text": "{employee.first-name} {employee.last-name}",
                 "where": {
                   "is-active": true,
                   "is-primary": true,
                   "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
                 }
               },
               {
@@ -152,12 +152,13 @@
                 "recordType": "organization.assignment",
                 "parent": "position",
                 "measure": "list",
-                "text": "{employee.Department.Name}",
+                "text": "{employee.department.name}",
+                "labelAccess": "grid",
                 "where": {
                   "is-active": true,
                   "is-primary": true,
                   "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                  "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                  "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
                 }
               }
             ],
@@ -264,7 +265,7 @@
           "where": { "is-active": true },
           "sort": ["sort-order", "title"],
           "as": { "parentId": "parent-position", "positionCode": "position-code", "positionTitle": "title" },
-          "lookups": { "departmentName": "department.Name", "teamName": "team.name" },
+          "lookups": { "departmentName": "department.name", "teamName": "team.name" },
           "counts": [
             {
               "name": "childCount",
@@ -279,7 +280,7 @@
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             },
             {
@@ -287,11 +288,11 @@
               "recordType": "organization.assignment",
               "parent": "position",
               "measure": "list",
-              "text": "{employee.FirstName} {employee.LastName}",
+              "text": "{employee.first-name} {employee.last-name}",
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             },
             {
@@ -303,7 +304,7 @@
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             },
             {
@@ -315,7 +316,7 @@
               "where": {
                 "is-active": true,
                 "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-                "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+                "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
               }
             }
           ],
@@ -926,7 +927,7 @@
         "where": {
           "is-active": true,
           "$expr": "row['parent-position'] == null or row['parent-position'] != row.id",
-          "exists": { "entity": "Department", "match": { "DepartmentId": "department" }, "where": { "IsActive": false } }
+          "exists": { "model": "organization.department", "match": { "id": "department" }, "where": { "is-active": false } }
         },
         "computed": [
           { "name": "severity", "expression": "'P2'" },
@@ -967,7 +968,7 @@
         "roles": ["SystemAdmin"],
         "fields": ["id", "position-code", "title", "description", "department", "parent-position", "sort-order", "is-active"],
         "where": {},
-        "sort": ["department.Name", "sort-order", "title"],
+        "sort": ["department.name", "sort-order", "title"],
         "as": {
           "positionId": "id",
           "positionCode": "position-code",
@@ -976,7 +977,7 @@
           "sortOrder": "sort-order",
           "isActive": "is-active"
         },
-        "lookups": { "departmentName": "department.Name", "parentLabel": "parent-position.{title} [{position-code}]" },
+        "lookups": { "departmentName": "department.name", "parentLabel": "parent-position.{title} [{position-code}]" },
         "counts": [
           { "name": "childCount", "recordType": "organization.position", "parent": "parent-position" },
           { "name": "holderCount", "recordType": "organization.assignment", "parent": "position", "where": { "is-active": true } },
@@ -985,7 +986,7 @@
             "recordType": "organization.assignment",
             "parent": "position",
             "measure": "list",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": { "is-active": true }
           }
         ],
@@ -1039,7 +1040,7 @@
             "recordType": "organization.assignment",
             "parent": "position",
             "measure": "list",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": { "is-active": true },
             "everyRow": true
           },
@@ -1080,7 +1081,7 @@
             "recordType": "organization.assignment",
             "parent": "position",
             "measure": "list",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": { "is-active": true },
             "everyRow": true
           }
@@ -1124,11 +1125,11 @@
             "recordType": "organization.assignment",
             "parent": "position",
             "measure": "list",
-            "text": "{employee.FirstName} {employee.LastName}",
+            "text": "{employee.first-name} {employee.last-name}",
             "where": {
               "is-active": true,
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
             }
           },
           {
@@ -1140,7 +1141,7 @@
             "where": {
               "is-active": true,
               "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())",
-              "exists": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } }
+              "exists": { "model": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } }
             }
           }
         ]

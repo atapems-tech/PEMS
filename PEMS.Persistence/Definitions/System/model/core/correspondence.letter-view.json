@@ -19,7 +19,7 @@
     },
     "fields": [
       { "slug": "letter", "type": "lookup", "target": "correspondence.letter", "required": true },
-      { "slug": "user", "type": "lookup", "target": "entity:ApplicationUser", "targetLabel": "FullName", "labelWith": "model", "required": true },
+      { "slug": "user", "type": "lookup", "target": "core.user", "targetLabel": "full-name", "labelWith": "model", "required": true },
       { "slug": "user-name", "title": { "fa": "نام کاربر", "en": "User name" }, "maxLength": 200 },
       { "slug": "first-viewed", "type": "datetime", "title": { "fa": "اولین مشاهده", "en": "First viewed" } },
       { "slug": "last-viewed", "type": "datetime", "title": { "fa": "آخرین مشاهده", "en": "Last viewed" } },
@@ -55,7 +55,7 @@
           "fields": ["id", "letter", "user", "user-name", "first-viewed", "last-viewed", "view-count"],
           "where": { "letter": "param:id" },
           "sort": ["-last-viewed"],
-          "lookups": { "fullName": "user.{FullName}" },
+          "lookups": { "fullName": "user.{full-name}" },
           "computed": [{ "name": "userName", "expression": "if(isEmpty(row.fullName), row['user-name'], row.fullName)" }],
           "as": { "firstViewed": "first-viewed", "lastViewed": "last-viewed", "viewCount": "view-count" }
         }

@@ -26,8 +26,8 @@
         "slug": "skill",
         "type": "lookup",
         "title": { "en": "Skill", "fa": "مهارت" },
-        "target": "entity:Skill",
-        "targetLabel": "Name",
+        "target": "maintenance.skill",
+        "targetLabel": "name",
         "labelWith": "model",
         "required": true
       },
@@ -65,7 +65,7 @@
             "permission": "WorkOrder.View",
             "fields": ["work-order", "skill", "minimum-level", "planned-hours"],
             "where": { "work-order": "param:workOrderId" },
-            "lookups": [{ "name": "skillName", "field": "skill", "label": "Name", "labelAccess": "grid" }],
+            "lookups": [{ "name": "skillName", "field": "skill", "label": "name", "labelAccess": "grid" }],
             "phase": { "recordType": "work.work-order", "record": "work-order", "columns": { "canRemove": "controls:RequiredSkills" } },
             "as": {
               "requiredSkillId": "id",

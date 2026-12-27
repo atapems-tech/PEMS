@@ -7,8 +7,9 @@ using PEMS.Application.Definitions;
 namespace PEMS.Persistence.Definitions;
 
 /// <summary>
-/// One definition of the shipped package as its own file would carry it: <see cref="Envelope"/> is <c>{ kind, key, appKey, version, title, description, payload }</c>. For a definition held in a
-/// container it is made from the container (the held definition's title, description and version, the container's otherwise); <see cref="File"/> is the file it is in.
+/// One definition of the shipped package as its own file would carry it: <see cref="Envelope"/> is <c>{ kind, key, appKey, version, title, description,
+/// payload }</c>. For a definition held in a container it is made from the container (the held definition's title, description and version, the container's
+/// otherwise); <see cref="File"/> is the file it is in.
 /// </summary>
 /// <param name="Held">True when the definition is made from a container, false when it is its own file.</param>
 public sealed record ShippedFileDefinition(string Kind, string Key, string AppKey, string File, JsonObject Envelope, bool Held = false)
@@ -18,17 +19,19 @@ public sealed record ShippedFileDefinition(string Kind, string Key, string AppKe
 }
 
 /// <summary>
-/// SCRUM-1313: reads the shipped package folder (<c>{kind}/{appKey}/{key}.json</c>) by old kind and key, whether the definition is still its own file or is held in a sectioned container
-/// (<c>model</c>, <c>flow</c>, <c>screen</c>, <c>module</c>), through the same <see cref="DefinitionSections"/> as the loader. Nothing is checked here (the seeder's loader checks the package);
-/// a file that is not valid JSON is skipped. The readers of single shipped definitions (reference data, the admin module's bootstrap models, the tests) use it, so they keep working when the
-/// old kind folders go.
+/// SCRUM-1313: reads the shipped package folder (<c>{kind}/{appKey}/{key}.json</c>) by old kind and key, whether the definition is still its own file or is
+/// held in a sectioned container
+/// (<c>model</c>, <c>flow</c>, <c>screen</c>, <c>module</c>), through the same <see cref="DefinitionSections"/> as the loader. Nothing is checked here (the
+/// seeder's loader checks the package); a file that is not valid JSON is skipped. The readers of single shipped definitions (reference data, the admin
+/// module's bootstrap models, the tests) use it, so they keep working when the old kind folders go.
 /// </summary>
 public static class ShippedDefinitionFiles
 {
     private sealed record Index(string Stamp, IReadOnlyList<ShippedFileDefinition> Items);
     private static readonly ConcurrentDictionary<string, Index> Indexes = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Every definition of <paramref name="kind"/>: its own files (a flat file of a container kind included) and the ones containers hold or flatten to it.</summary>
+    /// <summary>Every definition of <paramref name="kind"/>: its own files (a flat file of a container kind included) and the ones containers hold or
+    /// flatten to it.</summary>
     public static IReadOnlyList<ShippedFileDefinition> OfKind(string folder, string kind, string appKey = "core")
     {
         var found = new List<ShippedFileDefinition>();
@@ -83,16 +86,19 @@ public static class ShippedDefinitionFiles
         return items;
     }
 
-    /// <summary>The text of a shipped definition as its own file would read (indented, the Persian letters as they are): the file itself while it is one, made from its container otherwise.</summary>
+    /// <summary>The text of a shipped definition as its own file would read (indented, the Persian letters as they are): the file itself while it is one,
+    /// made from its container otherwise.</summary>
     public static string Text(ShippedFileDefinition definition)
         => !definition.Held && System.IO.File.Exists(definition.File)
             ? System.IO.File.ReadAllText(definition.File, Encoding.UTF8)
             : definition.Envelope.ToJsonString(Indented);
 
-    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true,
+        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static bool IsSectioned(JsonObject envelope)
-        => Str(envelope["kind"]) is { } kind && DefinitionSections.IsContainerKind(kind) && envelope["payload"] is JsonObject payload && DefinitionSections.IsSectioned(kind, payload);
+        => Str(envelope["kind"]) is { } kind && DefinitionSections.IsContainerKind(kind) && envelope["payload"] is JsonObject payload
+            && DefinitionSections.IsSectioned(kind, payload);
 
     private static JsonObject? Read(string file)
     {

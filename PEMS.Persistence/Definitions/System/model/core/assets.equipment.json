@@ -54,8 +54,8 @@
       { "slug": "tag-number", "title": { "en": "Tag number", "fa": "شماره تگ" }, "maxLength": 100, "required": true },
       { "slug": "name", "maxLength": 200, "required": true },
       { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "maxLength": 100, "required": true },
-      { "slug": "project", "type": "lookup", "target": "entity:Project", "targetLabel": "ProjectName", "labelWith": "model", "required": true },
-      { "slug": "discipline", "type": "lookup", "target": "entity:Discipline", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name", "labelWith": "model", "required": true },
+      { "slug": "discipline", "type": "lookup", "target": "organization.discipline", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "manufacturer", "maxLength": 200 },
       { "slug": "model", "maxLength": 200 },
       { "slug": "serial-number", "title": { "en": "Serial number", "fa": "شماره سریال" }, "maxLength": 200 },
@@ -91,8 +91,8 @@
         "slug": "related-mr",
         "type": "lookup",
         "title": { "en": "Requisition", "fa": "درخواست خرید" },
-        "target": "entity:MaterialRequisition",
-        "targetLabel": "MRNumber",
+        "target": "supply.material-requisition",
+        "targetLabel": "mr-number",
         "labelWith": "model"
       }
     ],
@@ -232,8 +232,8 @@
           "sort": ["tag-number", "id"],
           "search": ["tag-number", "name", "equipment-type", "manufacturer", "serial-number"],
           "lookups": [
-            { "name": "projectName", "field": "project", "label": "ProjectName" },
-            { "name": "disciplineName", "field": "discipline", "label": "Name" },
+            { "name": "projectName", "field": "project", "label": "project-name" },
+            { "name": "disciplineName", "field": "discipline", "label": "name" },
             { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true }
           ],
           "counts": [
@@ -273,7 +273,7 @@
             "groupBy": ["discipline"],
             "where": { "is-active": true },
             "measures": [{ "name": "count", "fn": "count" }],
-            "lookups": { "disciplineName": "discipline.Name" }
+            "lookups": { "disciplineName": "discipline.name" }
           },
           "equipment-count-active": {
             "title": { "en": "Active equipment count", "fa": "تعداد تجهیزات فعال" },
@@ -617,7 +617,7 @@
             "fields": ["id", "tag-number", "name", "equipment-type", "discipline", "pid-number", "status", "functional-location"],
             "where": { "functional-location": "param:functionalLocationId", "is-active": true },
             "sort": ["tag-number"],
-            "lookups": { "disciplineName": "discipline.Name" },
+            "lookups": { "disciplineName": "discipline.name" },
             "as": {
               "equipmentId": "id",
               "tagNumber": "tag-number",
@@ -1032,8 +1032,8 @@
             "where": { "id": "param:id" },
             "limit": 1,
             "lookups": [
-              { "name": "projectName", "field": "project", "label": "ProjectName" },
-              { "name": "disciplineName", "field": "discipline", "label": "Name" },
+              { "name": "projectName", "field": "project", "label": "project-name" },
+              { "name": "disciplineName", "field": "discipline", "label": "name" },
               { "name": "functionalLocationBreadcrumb", "field": "functional-location", "label": "code", "path": true },
               { "name": "parentEquipmentTagNumber", "field": "parent-equipment", "label": "tag-number" }
             ],
@@ -1761,7 +1761,7 @@
             "groupBy": ["discipline"],
             "where": { "is-active": true, "equipment-class": null },
             "measures": [{ "name": "count", "fn": "count" }],
-            "lookups": { "disciplineName": "discipline.Name" }
+            "lookups": { "disciplineName": "discipline.name" }
           },
           "classification-count-type": {
             "title": { "en": "Top unclassified equipment types (counts)", "fa": "پرتکرارترین نوع‌های طبقه‌بندی‌نشده (شمارش)" },
@@ -1810,7 +1810,7 @@
       "fields": ["tag-number", "name", "description", "manufacturer"],
       "weights": [1, 0.8, 0.6, 0.5],
       "label": "tag-number",
-      "subLabel": ["name", "discipline.Name"],
+      "subLabel": ["name", "discipline.name"],
       "url": "/p/equipment-passport?id={id}",
       "project": "project",
       "codes": ["tag-number"],

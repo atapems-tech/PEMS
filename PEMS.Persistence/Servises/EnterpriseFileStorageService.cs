@@ -1,5 +1,6 @@
 using PEMS.Application.DTOs;
 using PEMS.Application.Interfaces;
+using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
@@ -10,18 +11,18 @@ namespace PEMS.Persistence.Services;
 /// </summary>
 public class EnterpriseFileStorageService : IEnterpriseFileStorageService
 {
-    private static string T(string fa, string en) => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fa" ? fa : en;
-
     private readonly IStorageRouteResolver _routeResolver;
     private readonly IStorageProviderClientFactory _clientFactory;
     private readonly PEMS.Persistence.Context.PEMSDbContext _context;
+    private readonly TimeProvider _clock;
 
     public EnterpriseFileStorageService(IStorageRouteResolver routeResolver, IStorageProviderClientFactory clientFactory,
-        PEMS.Persistence.Context.PEMSDbContext context)
+        PEMS.Persistence.Context.PEMSDbContext context, TimeProvider? clock = null)
     {
         _routeResolver = routeResolver;
         _clientFactory = clientFactory;
         _context = context;
+        _clock = clock ?? TimeProvider.System;
     }
 
     public async Task<EnterpriseStorageResultDto> SaveAsync(
@@ -36,7 +37,7 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
         var storedName = $"{Guid.NewGuid()}{extension}";
 
         // طبق بند ۲۰: مسیر قطعی و امن - {Module}/{Year}/{EntityId?}/{Guid}{Ext}
-        var pathParts = new List<string> { module, DateTime.Now.Year.ToString() };
+        var pathParts = new List<string> { module, _clock.GetLocalNow().LocalDateTime.Year.ToString() };
         if (entityId.HasValue) pathParts.Add(entityId.Value.ToString());
         pathParts.Add(storedName);
         var relativePath = string.Join("/", pathParts);
@@ -51,7 +52,7 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
             RelativePath = relativePath,
             Sha256 = hashingStream.GetHexHash(),
             FileSizeBytes = hashingStream.BytesRead,
-            SavedAt = DateTime.Now
+            SavedAt = _clock.GetLocalNow().LocalDateTime
         };
     }
 
@@ -77,9 +78,11 @@ public class EnterpriseFileStorageService : IEnterpriseFileStorageService
     {
         var provider = await _context.StorageProviders.FindAsync(storageProviderId);
         if (provider == null || !provider.IsActive)
-            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderNotFound, T("Storage Provider یافت نشد.", "Storage provider not found."));
+            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderNotFound,
+                T("ارائه‌دهنده‌ی ذخیره‌سازی یافت نشد.", "Storage provider not found."));
         if (!provider.IsEnabled)
-            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderDisabled, T("این Storage Provider غیرفعال است.", "This storage provider is disabled."));
+            throw new Application.Exceptions.StorageException(Application.Exceptions.StorageErrorCodes.StorageProviderDisabled,
+                T("این ارائه‌دهنده‌ی ذخیره‌سازی غیرفعال است.", "This storage provider is disabled."));
         return provider;
     }
 }

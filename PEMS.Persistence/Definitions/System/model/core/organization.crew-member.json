@@ -25,12 +25,12 @@
         "slug": "employee",
         "type": "lookup",
         "title": { "en": "Person", "fa": "فرد" },
-        "target": "entity:Employee",
-        "targetLabel": "{FirstName} {LastName}",
+        "target": "organization.employee",
+        "targetLabel": "{first-name} {last-name}",
         "labelWith": "model",
         "required": true
       },
-      { "slug": "role", "type": "lookup", "target": "entity:MaintenanceRole", "targetLabel": "Name", "labelWith": "model", "required": true },
+      { "slug": "role", "type": "lookup", "target": "maintenance.role", "targetLabel": "name", "labelWith": "model", "required": true },
       { "slug": "joined-date", "type": "datetime", "title": { "en": "Joined", "fa": "تاریخ عضویت" }, "required": true, "default": "$now" },
       { "slug": "left-date", "type": "datetime", "title": { "en": "Left", "fa": "تاریخ خروج" } }
     ],
@@ -40,25 +40,25 @@
           "on": "create",
           "when": "counts.person == 0",
           "message": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." },
-          "counts": { "person": { "entity": "Employee", "match": { "EmployeeId": "employee" } } }
+          "counts": { "person": { "recordType": "organization.employee", "match": { "id": "employee" } } }
         },
         {
           "on": "create",
           "when": "counts.activePerson == 0",
           "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود." },
-          "counts": { "activePerson": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } } }
+          "counts": { "activePerson": { "recordType": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
         },
         {
           "on": "update",
           "when": "values['is-active'] == true and counts.person == 0",
           "message": { "en": "The employee was not found.", "fa": "کارمند یافت نشد." },
-          "counts": { "person": { "entity": "Employee", "match": { "EmployeeId": "employee" } } }
+          "counts": { "person": { "recordType": "organization.employee", "match": { "id": "employee" } } }
         },
         {
           "on": "update",
           "when": "values['is-active'] == true and counts.activePerson == 0",
           "message": { "en": "This employee is inactive and cannot be added to a crew.", "fa": "این کارمند غیرفعال است و نمی‌تواند به Crew جدید اضافه شود." },
-          "counts": { "activePerson": { "entity": "Employee", "match": { "EmployeeId": "employee" }, "where": { "IsActive": true } } }
+          "counts": { "activePerson": { "recordType": "organization.employee", "match": { "id": "employee" }, "where": { "is-active": true } } }
         }
       ]
     },
@@ -81,7 +81,7 @@
           "fields": ["crew", "employee", "role"],
           "where": { "is-active": true, "crew.is-active": true },
           "sort": ["crew.name"],
-          "lookups": { "crewName": "crew.name", "employeeName": "employee.{FirstName} {LastName}", "roleName": "role.Name" },
+          "lookups": { "crewName": "crew.name", "employeeName": "employee.{first-name} {last-name}", "roleName": "role.name" },
           "as": { "crew": "crewName", "employee": "employeeName", "role": "roleName" }
         }
       }

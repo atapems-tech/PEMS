@@ -23,8 +23,8 @@
         "slug": "approver",
         "type": "lookup",
         "title": { "fa": "تأییدکننده", "en": "Approver" },
-        "target": "entity:ApplicationUser",
-        "targetLabel": "{FullName}",
+        "target": "core.user",
+        "targetLabel": "{full-name}",
         "labelWith": "model"
       },
       {
@@ -80,7 +80,7 @@
         "fields": ["id", "letter", "step-order", "status", "decided-date", "comment", "approver"],
         "where": { "letter": "param:id" },
         "sort": ["step-order"],
-        "lookups": { "approver": "approver.{FullName}", "letterStatus": "letter.status" },
+        "lookups": { "approver": "approver.{full-name}", "letterStatus": "letter.status" },
         "computed": [
           { "name": "canReassign", "expression": "'SystemAdmin' in user.roles and row.letterStatus == 'PendingApproval' and row.status == 'Pending'" },
           {

@@ -20,7 +20,7 @@
       }
     },
     "fields": [
-      { "slug": "equipment", "type": "lookup", "target": "entity:Equipment", "targetLabel": "TagNumber", "labelWith": "model", "required": true },
+      { "slug": "equipment", "type": "lookup", "target": "assets.equipment", "targetLabel": "tag-number", "labelWith": "model", "required": true },
       {
         "slug": "variable-type",
         "title": { "en": "Variable", "fa": "متغیر" },
@@ -48,8 +48,8 @@
         "slug": "evaluation-profile",
         "type": "lookup",
         "title": { "en": "Evaluation profile", "fa": "پروفایل ارزیابی" },
-        "target": "entity:EvaluationProfile",
-        "targetLabel": "Code",
+        "target": "maintenance.evaluation-profile",
+        "targetLabel": "code",
         "labelWith": "model"
       },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "multiline": true, "maxLength": 4000 }
@@ -815,7 +815,7 @@
               "where": { "is-active": true, "next-due-date": { "null": false }, "strategy": { "null": false } },
               "fields": ["next-due-date", { "name": "equipment", "hidden": true }, { "name": "strategy", "hidden": true }],
               "sort": ["next-due-date"],
-              "lookups": { "equipmentTagNumber": "equipment.TagNumber" },
+              "lookups": { "equipmentTagNumber": "equipment.tag-number" },
               "as": { "nextDueDate": "next-due-date", "strategyId": "strategy" },
               "permission": "Reliability.View"
             }
@@ -986,7 +986,7 @@
           "condition-point-row": {
             "permission": "Reliability.View",
             "fields": ["variable-type", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }, { "name": "evaluation-profile", "hidden": true }],
-            "lookups": { "equipmentTagNumber": "equipment.TagNumber", "evaluationProfileCode": "evaluation-profile.Code" },
+            "lookups": { "equipmentTagNumber": "equipment.tag-number", "evaluationProfileCode": "evaluation-profile.code" },
             "counts": [
               { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point", "on": "id" },
               {
@@ -1076,7 +1076,7 @@
         "permission": "Reliability.View",
         "fields": ["variable-type", "tag", "unit", "alarm-low", "alarm-high", { "name": "equipment", "hidden": true }, { "name": "evaluation-profile", "hidden": true }],
         "where": { "is-active": true },
-        "lookups": { "equipmentTagNumber": "equipment.TagNumber", "evaluationProfileCode": "evaluation-profile.Code" },
+        "lookups": { "equipmentTagNumber": "equipment.tag-number", "evaluationProfileCode": "evaluation-profile.code" },
         "counts": [
           { "name": "readingCount", "recordType": "reliability.condition-reading", "parent": "point", "on": "id" },
           {
