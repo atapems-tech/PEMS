@@ -322,7 +322,7 @@
               "id": "record",
               "record": "/d/vendor-detail",
               "inputId": "vendor-record",
-              "bindings": { "record": { "source": "/d/vendor-detail", "idField": "vendorId" } },
+              "bindings": { "record": { "source": "/d/vendor-detail" } },
               "fields": [
                 {
                   "key": "vendorCode",

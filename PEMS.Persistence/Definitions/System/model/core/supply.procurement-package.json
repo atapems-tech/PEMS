@@ -419,7 +419,7 @@
               "id": "record",
               "record": "/d/procurement-package-detail",
               "inputId": "package-record",
-              "bindings": { "record": { "source": "/d/procurement-package-detail", "idField": "procurementPackageId" } },
+              "bindings": { "record": { "source": "/d/procurement-package-detail" } },
               "fields": [
                 { "key": "packageNumber", "label": { "en": "Package", "fa": "بسته" }, "mono": true },
                 { "key": "title", "wide": true },

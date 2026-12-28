@@ -368,7 +368,7 @@
               "id": "record",
               "record": "/d/material-item-detail",
               "inputId": "material-record",
-              "bindings": { "record": { "source": "/d/material-item-detail", "idField": "materialItemId" } },
+              "bindings": { "record": { "source": "/d/material-item-detail" } },
               "fields": [
                 { "key": "materialCode", "mono": true },
                 { "key": "materialType", "wide": null },
@@ -462,7 +462,7 @@
               "isCritical",
               "isActive"
             ],
-            "where": { "id": "param:materialItemId" },
+            "where": { "id": "param:id" },
             "lookups": { "categoryName": "category.name", "disciplineName": "discipline.name", "uomCode": "uom.code", "vendorName": "vendor.name" },
             "as": { "materialItemId": "id" }
           }

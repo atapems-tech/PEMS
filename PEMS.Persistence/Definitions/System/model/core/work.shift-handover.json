@@ -404,7 +404,7 @@
               "id": "record",
               "record": "/d/shift-handover-head",
               "inputId": "shift-handover-record",
-              "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId" } },
+              "bindings": { "record": { "source": "/d/shift-handover-head" } },
               "fields": [
                 { "key": "shiftLabel", "wide": null },
                 { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },

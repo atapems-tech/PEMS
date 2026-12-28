@@ -1282,7 +1282,7 @@
               "id": "record",
               "record": "/d/intake-detail",
               "inputId": "intake-record",
-              "bindings": { "record": { "source": "/d/intake-detail", "idField": "attachmentId" } },
+              "bindings": { "record": { "source": "/d/intake-detail" } },
               "fields": [
                 { "key": "fileName", "wide": true },
                 "project",

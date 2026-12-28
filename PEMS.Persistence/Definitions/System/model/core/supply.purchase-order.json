@@ -753,7 +753,7 @@
               "id": "record",
               "record": "/d/purchase-order-detail",
               "inputId": "po-record",
-              "bindings": { "record": { "source": "/d/purchase-order-detail", "idField": "poId" } },
+              "bindings": { "record": { "source": "/d/purchase-order-detail" } },
               "fields": [
                 {
                   "key": "poNumber",

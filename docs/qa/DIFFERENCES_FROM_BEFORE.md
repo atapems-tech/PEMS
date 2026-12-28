@@ -927,6 +927,8 @@ Words that changed (page or form: before → now):
 | PG19 | Improvement | A form opened without its record was not saved and gave no reason | It says "The record is missing." above the form | Every form opened from a record |
 | PG20 | Improvement | About 40 messages of the definition editor were only in English | They are in Persian and English | Definition editor |
 | PG21 | Improvement | A stored code with a sign such as a bracket, a comma, "#" or "+" was not found when a code was checked for duplicates | It is found | Duplicate check of a part request |
+| PG22 | Improvement | Six pages of the definition editor (pairs of duties, storage, missing translations, actions, parts of a page, inputs of an operation) opened only by typing their address | Their content stands in the page that does the same: rights on definitions, kinds, texts and the editor. The old addresses are gone | Definition editor |
+| PG23 | Improvement | The page of a purchase order, a material requisition, a demand, an intake review and a warehouse intake said "The record was not found" since 28 December | They open their record again | Details button of these lists |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 
