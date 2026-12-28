@@ -772,7 +772,6 @@
       "format": { "type": "string", "description": { "en": "The format: of a file (csv, xlsx, pdf) or of a field's text.", "fa": "قالب: قالب فایل (csv، xlsx، pdf) یا قالب متن فیلد." } },
       "fileName": { "type": "string", "description": { "en": "The name of the file, without extension or path.", "fa": "نام فایل، بدون پسوند و مسیر." } },
       "columns": { "type": "array", "description": { "en": "The columns: of the file, the export or the adopted table.", "fa": "ستون‌ها: ستون‌های فایل، خروجی یا جدول پذیرفته‌شده." } },
-      "title": { "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
       "get": { "type": "boolean", "description": { "en": "The action may be run by a link (GET), not only by a form.", "fa": "کنش می‌تواند با پیوند (GET) هم اجرا شود، نه فقط با فرم." } },
       "fileNameFrom": { "$ref": "#/inputs/action:file.export.fileNameFrom", "description": { "en": "Takes the file name from a row: dataSource, field, suffix.", "fa": "نام فایل را از یک ردیف می‌گیرد: dataSource، field، suffix." } },
       "dateSeparator": { "type": "string", "enum": ["-", "_"], "description": { "en": "The character between the file name and its date.", "fa": "نویسه میان نام فایل و تاریخ آن." } },
@@ -2181,7 +2180,6 @@
       "profile": { "description": { "en": "The named profile: an upload profile or an import profile.", "fa": "نمایه نام‌دار: نمایه بارگذاری یا نمایه ایمپورت." } },
       "columns": { "type": "object", "description": { "en": "The columns: of the file, the export or the adopted table.", "fa": "ستون‌ها: ستون‌های فایل، خروجی یا جدول پذیرفته‌شده." } },
       "header": { "description": { "en": "Where the header row of a sheet is: row or detect.", "fa": "جای ردیف سرستون برگه: row یا detect." } },
-      "skipRows": { "description": { "en": "Rows skipped at the top of a sheet.", "fa": "ردیف‌هایی که از بالای برگه نادیده گرفته می‌شوند." } },
       "sheets": { "type": "object", "description": { "en": "The sheets that are read.", "fa": "برگه‌هایی که خوانده می‌شوند." } },
       "template": { "type": "object", "description": { "en": "The template this part is made from.", "fa": "الگویی که این بخش از آن ساخته می‌شود." } },
       "fileName": { "type": "string", "description": { "en": "The name of the file, without extension or path.", "fa": "نام فایل، بدون پسوند و مسیر." } },
@@ -2343,7 +2341,6 @@
       "previewSubtitle": { "type": "string", "description": { "en": "The field shown as the second line in the review.", "fa": "فیلدی که در بازبینی به‌عنوان خط دوم نشان داده می‌شود." } },
       "file": { "type": "string", "description": { "en": "The form field that holds the workbook.", "fa": "فیلد فرمی که فایل اکسل را دارد." } },
       "folder": { "type": "string", "description": { "en": "The folder the uploaded workbook is kept in.", "fa": "پوشه‌ای که فایل بارگذاری‌شده در آن نگه داشته می‌شود." } },
-      "skipRows": { "type": "integer", "minimum": 0, "maximum": 10, "description": { "en": "Rows skipped at the top of a sheet.", "fa": "ردیف‌هایی که از بالای برگه نادیده گرفته می‌شوند." } },
       "maxRows": { "type": "integer", "minimum": 1, "maximum": 20000, "description": { "en": "The largest number of rows read or written.", "fa": "بیشترین تعداد ردیفی که خوانده یا نوشته می‌شود." } },
       "redirect": { "type": "string", "description": { "en": "The local address the user goes to afterwards.", "fa": "نشانی محلی که کاربر پس از آن به آنجا می‌رود." } }
     } },
@@ -2796,7 +2793,6 @@
     "action:record.toggle": { "type": "object", "description": { "en": "The parameters of the action handler record.toggle.", "fa": "پارامترهای هندلر کنش record.toggle." }, "properties": {
       "permission": { "type": "string", "description": { "en": "The permission (Module.Action) the row is found under in place of the read right and row access of the model.", "fa": "مجوزی (Module.Action) که ردیف به‌جای حق خواندن و دسترسی ردیفی مدل با آن پیدا می‌شود." } },
       "recordType": { "type": "string", "description": { "en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند." } },
-      "field": { "type": "string", "description": { "en": "The yes or no field that is turned (is-active when left out).", "fa": "فیلد بله/خیری که برگردانده می‌شود (بدون آن is-active)." } },
       "gate": { "type": "string", "description": { "en": "The named row gate of the model (access.gates) the actor must pass.", "fa": "دروازه ردیفی نام‌دار مدل (access.gates) که کنشگر باید از آن بگذرد." } },
       "deny": { "type": "array", "description": { "en": "Rules that refuse the action, each with its message.", "fa": "قاعده‌هایی که کنش را رد می‌کنند، هرکدام با پیام خود." } },
       "note": { "type": "object", "description": { "en": "A note: a text shown beside the result, or one more audit row.", "fa": "یادداشت: متنی کنار نتیجه یا یک ردیف ممیزی دیگر." } }
@@ -2873,12 +2869,6 @@
       "record": { "type": "string", "description": { "en": "The field of the row that holds the id of the record.", "fa": "فیلدی از ردیف که شناسه رکورد را دارد." } },
       "columns": { "type": "object", "description": { "en": "Column to controls:, access:, flag:, phase, phaseTitle, final or canCorrect.", "fa": "ستون به controls:، access:، flag:، phase، phaseTitle، final یا canCorrect." } }
     } },
-    "source:entity": { "type": "object", "description": { "en": "The parameters of the data provider entity.", "fa": "پارامترهای فراهم‌کننده داده entity." }, "properties": {
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "fields": { "type": "array", "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
-      "sort": { "type": "array", "description": { "en": "The default order: field names, with - for descending.", "fa": "ترتیب پیش‌فرض: نام فیلدها، با - برای نزولی." } },
-      "search": { "type": "array", "description": { "en": "How records are searched: the fields, or the global search entry.", "fa": "شیوه جست‌وجوی رکوردها: فیلدها، یا مدخل جست‌وجوی سراسری." } }
-    } },
     "aggregate.measureRows": { "type": "object", "description": { "en": "The inputs of aggregate.measureRows.", "fa": "ورودی‌های aggregate.measureRows." }, "properties": {
       "label": { "type": "string", "description": { "en": "The column that takes the label of the measure.", "fa": "ستونی که برچسب سنجه را می‌گیرد." } },
       "value": { "type": "string", "description": { "en": "The column that takes the value of the measure.", "fa": "ستونی که مقدار سنجه را می‌گیرد." } },
@@ -2936,12 +2926,6 @@
     "source:steps-row": { "type": "object", "description": { "en": "The parameters of the data provider steps-row.", "fa": "پارامترهای فراهم‌کننده داده steps-row." }, "properties": {
       "steps": { "type": "array", "description": { "en": "The reading steps that run in order.", "fa": "گام‌های خواندن که به ترتیب اجرا می‌شوند." }, "items": { "$ref": "#/inputs/action:action.steps.step" } },
       "row": { "type": "object", "description": { "en": "Column to its source: field:, step: or literal:.", "fa": "ستون به منبع آن: field:، step: یا literal:." } }
-    } },
-    "source:entity-options": { "type": "object", "description": { "en": "The parameters of the data provider entity-options.", "fa": "پارامترهای فراهم‌کننده داده entity-options." }, "properties": {
-      "entity": { "type": "string", "description": { "en": "The registered platform entity this part reads or writes.", "fa": "موجودیت ثبت‌شده سکو که این بخش می‌خواند یا می‌نویسد." } },
-      "value": { "type": "string", "description": { "en": "The value: a literal, a text or an expression.", "fa": "مقدار: یک مقدار ثابت، متن یا عبارت." } },
-      "label": { "type": "string", "description": { "en": "The label shown to the user, in fa and en or a field that gives it.", "fa": "برچسبی که به کاربر نشان داده می‌شود، به فارسی و انگلیسی یا فیلدی که آن را می‌دهد." } },
-      "active": { "type": "string", "description": { "en": "The yes/no field or value that says a row is active.", "fa": "فیلد یا مقدار بله/خیر که می‌گوید ردیف فعال است." } }
     } },
     "source:flow-options": { "type": "object", "description": { "en": "The parameters of the data provider flow-options.", "fa": "پارامترهای فراهم‌کننده داده flow-options." }, "properties": {} },
     "source:grid-views": { "type": "object", "description": { "en": "The parameters of the data provider grid-views.", "fa": "پارامترهای فراهم‌کننده داده grid-views." }, "properties": {} },

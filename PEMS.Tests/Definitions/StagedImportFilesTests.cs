@@ -61,7 +61,6 @@ public sealed partial class StagedImportFilesTests
 
     [Theory]
     [InlineData("""{ "header": { "row": 3 } }""", 3)]
-    [InlineData("""{ "skipRows": 2 }""", 2)]
     [InlineData("""{ "header": { "detect": { "scan": 6, "keys": ["code"] } } }""", 1)]
     public void The_template_puts_the_header_on_the_row_the_profile_reads(string extra, int headerRow)
     {
