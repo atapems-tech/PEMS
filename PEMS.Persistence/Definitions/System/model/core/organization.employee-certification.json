@@ -63,7 +63,7 @@
           ]
         },
         "fields": [
-          { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" },
+          { "use": "organization.employee-of-the-form" },
           { "field": "certification", "optionsFrom": "employee-certification-choices" },
           { "field": "certificate-number", "maxLength": 100 },
           { "field": "issuer", "maxLength": 200 },

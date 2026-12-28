@@ -33,7 +33,19 @@
         "permission": "PartCatalogue.Create",
         "where": { "request.requester": "$userEmployee", "request.status": { "in": ["Draft", "Returned"] } },
         "message": { "fa": "درخواست در وضعیت فعلی قابل ویرایش نیست.", "en": "The request cannot be edited in its current status." }
-      }
+      },
+      "signature": {
+        "width": 1,
+        "border": 0.5,
+        "padding": 3,
+        "minHeight": 46,
+        "blocks": [
+          { "type": "text", "text": "Name: {{print.{who}Name}}", "size": 8, "keepEmpty": true },
+          { "type": "text", "text": "Date: {{print.{who}Date}}", "size": 8, "keepEmpty": true },
+          { "type": "text", "text": "Tel No: {{print.{who}Tel}}", "size": 8, "keepEmpty": true }
+        ]
+      },
+      "signer": { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "{who}", "bold": true, "size": 8 }] }
     },
     "contents": {
       "models": [
@@ -334,77 +346,21 @@
             {
               "type": "row",
               "items": [
-                { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "Originator", "bold": true, "size": 8 }] },
-                { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "Spare Specialist", "bold": true, "size": 8 }] },
-                { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "Maint. Planning", "bold": true, "size": 8 }] },
-                { "width": 1, "border": 0.5, "padding": 2, "background": "#e0e0e0", "blocks": [{ "type": "text", "text": "Part Cataloguer", "bold": true, "size": 8 }] },
-                {
-                  "width": 1,
-                  "border": 0.5,
-                  "padding": 2,
-                  "background": "#e0e0e0",
-                  "blocks": [{ "type": "text", "text": "Inventory Controller", "bold": true, "size": 8 }]
-                }
+                { "use": "part-catalogue.signer", "with": { "who": "Originator" } },
+                { "use": "part-catalogue.signer", "with": { "who": "Spare Specialist" } },
+                { "use": "part-catalogue.signer", "with": { "who": "Maint. Planning" } },
+                { "use": "part-catalogue.signer", "with": { "who": "Part Cataloguer" } },
+                { "use": "part-catalogue.signer", "with": { "who": "Inventory Controller" } }
               ]
             },
             {
               "type": "row",
               "items": [
-                {
-                  "width": 1,
-                  "border": 0.5,
-                  "padding": 3,
-                  "minHeight": 46,
-                  "blocks": [
-                    { "type": "text", "text": "Name: {{print.originatorName}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Date: {{print.originatorDate}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Tel No: {{print.originatorTel}}", "size": 8, "keepEmpty": true }
-                  ]
-                },
-                {
-                  "width": 1,
-                  "border": 0.5,
-                  "padding": 3,
-                  "minHeight": 46,
-                  "blocks": [
-                    { "type": "text", "text": "Name: {{print.spareSpecialistName}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Date: {{print.spareSpecialistDate}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Tel No: {{print.spareSpecialistTel}}", "size": 8, "keepEmpty": true }
-                  ]
-                },
-                {
-                  "width": 1,
-                  "border": 0.5,
-                  "padding": 3,
-                  "minHeight": 46,
-                  "blocks": [
-                    { "type": "text", "text": "Name: {{print.maintPlanningName}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Date: {{print.maintPlanningDate}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Tel No: {{print.maintPlanningTel}}", "size": 8, "keepEmpty": true }
-                  ]
-                },
-                {
-                  "width": 1,
-                  "border": 0.5,
-                  "padding": 3,
-                  "minHeight": 46,
-                  "blocks": [
-                    { "type": "text", "text": "Name: {{print.partCataloguerName}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Date: {{print.partCataloguerDate}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Tel No: {{print.partCataloguerTel}}", "size": 8, "keepEmpty": true }
-                  ]
-                },
-                {
-                  "width": 1,
-                  "border": 0.5,
-                  "padding": 3,
-                  "minHeight": 46,
-                  "blocks": [
-                    { "type": "text", "text": "Name: {{print.inventoryControllerName}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Date: {{print.inventoryControllerDate}}", "size": 8, "keepEmpty": true },
-                    { "type": "text", "text": "Tel No: {{print.inventoryControllerTel}}", "size": 8, "keepEmpty": true }
-                  ]
-                }
+                { "use": "part-catalogue.signature", "with": { "who": "originator" } },
+                { "use": "part-catalogue.signature", "with": { "who": "spareSpecialist" } },
+                { "use": "part-catalogue.signature", "with": { "who": "maintPlanning" } },
+                { "use": "part-catalogue.signature", "with": { "who": "partCataloguer" } },
+                { "use": "part-catalogue.signature", "with": { "who": "inventoryController" } }
               ]
             }
           ]

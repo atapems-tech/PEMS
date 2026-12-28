@@ -126,6 +126,12 @@
         "create": { "openIn": "dialog", "submitLabel": { "en": "Create", "fa": "ایجاد" }, "save": { "redirect": "/p/{page}", "handler": "record.create", "gate": "create" } },
         "edit": { "save": { "redirect": "/p/{page}", "handler": "record.update", "parameters": { "permission": "InventoryMasterData.Edit", "required": ["name"] } } },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." }
+      },
+      "status-history": {
+        "kind": "create-record",
+        "model": "{history}",
+        "field": "{of}",
+        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()" }
       }
     },
     "contents": {

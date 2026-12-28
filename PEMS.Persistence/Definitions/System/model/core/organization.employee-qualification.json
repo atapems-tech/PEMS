@@ -61,7 +61,7 @@
           ]
         },
         "fields": [
-          { "field": "employee", "label": { "en": "Employee id", "fa": "شناسه کارمند" }, "kind": "number" },
+          { "use": "organization.employee-of-the-form" },
           { "field": "qualification", "optionsFrom": "employee-qualification-choices" },
           { "field": "issuer", "maxLength": 200 },
           { "field": "issue-date" },

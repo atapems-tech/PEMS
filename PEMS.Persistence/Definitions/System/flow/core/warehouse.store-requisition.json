@@ -12,10 +12,9 @@
     "flow": { "slug": "store-requisition", "model": "store-requisition" },
     "shared": {
       "log": {
-        "kind": "create-record",
-        "model": "warehouse.store-requisition-history",
-        "field": "store-requisition",
-        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
+        "use": "warehouse.status-history",
+        "with": { "history": "warehouse.store-requisition-history", "of": "store-requisition" },
+        "values": { "reason": "posted.reason" }
       },
       "stock": {
         "model": "warehouse.stock",
@@ -98,16 +97,9 @@
             "set": { "approved-quantity": "param:approved" }
           },
           {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'ApprovedQuantity: line ' + posted.line + ' -> ' + posted.approved"
-            }
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.store-requisition-history", "of": "store-requisition" },
+            "values": { "reason": "'ApprovedQuantity: line ' + posted.line + ' -> ' + posted.approved" }
           }
         ]
       },
@@ -293,16 +285,9 @@
         "effects": [
           { "use": "release" },
           {
-            "kind": "create-record",
-            "model": "warehouse.store-requisition-history",
-            "field": "store-requisition",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'CloseShort: ' + coalesce(posted.reason, '')"
-            }
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.store-requisition-history", "of": "store-requisition" },
+            "values": { "reason": "'CloseShort: ' + coalesce(posted.reason, '')" }
           }
         ]
       },

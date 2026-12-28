@@ -116,7 +116,8 @@
         "buttonsWidth": 240,
         "args": { "newUrl": "/f/{page}", "newLabel": { "fa": "جدید", "en": "New" } },
         "rows": { "key": "{page}-grid", "title": { "fa": "فهرست {fa}", "en": "{en} list" }, "description": null, "sort": ["-code"] }
-      }
+      },
+      "reject-draft": { "slug": "reject-{from}", "title": { "fa": "رد", "en": "Reject" }, "from": ["{from}"], "to": "rejected", "action": "Reject" }
     },
     "contents": {
       "models": [

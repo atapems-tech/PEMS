@@ -11,20 +11,8 @@
   "payload": {
     "flow": { "slug": "irn", "model": "irn" },
     "shared": {
-      "log-decision": {
-        "kind": "create-record",
-        "model": "warehouse.irn-history",
-        "field": "irn",
-        "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.notes" }
-      },
-      "log": [
-        {
-          "kind": "create-record",
-          "model": "warehouse.irn-history",
-          "field": "irn",
-          "values": { "from-status": "step.fromValue", "to-status": "step.toValue", "changed-by": "user.employee", "changed-date": "now()", "reason": "posted.reason" }
-        }
-      ],
+      "log-decision": { "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "posted.notes" } },
+      "log": [{ "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "posted.reason" } }],
       "disposition-ready": [
         {
           "when": "counts.pending == 0",
@@ -250,18 +238,7 @@
             "first": { "order": "dispositioned-date", "desc": true },
             "set": { "workflow-outcome": "'Approved'" }
           },
-          {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'QA approved disposition'"
-            }
-          }
+          { "use": "warehouse.status-history", "with": { "history": "warehouse.irn-history", "of": "irn" }, "values": { "reason": "'QA approved disposition'" } }
         ]
       },
       {
@@ -288,16 +265,9 @@
             "set": { "workflow-outcome": "'Rejected'" }
           },
           {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
-            "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
-              "reason": "'QA rejected disposition - must be re-inspected'"
-            }
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.irn-history", "of": "irn" },
+            "values": { "reason": "'QA rejected disposition - must be re-inspected'" }
           }
         ]
       },
@@ -359,14 +329,9 @@
             }
           },
           {
-            "kind": "create-record",
-            "model": "warehouse.irn-history",
-            "field": "irn",
+            "use": "warehouse.status-history",
+            "with": { "history": "warehouse.irn-history", "of": "irn" },
             "values": {
-              "from-status": "step.fromValue",
-              "to-status": "step.toValue",
-              "changed-by": "user.employee",
-              "changed-date": "now()",
               "reason": "'Hold resolved on line ' + posted.line + ': accepted ' + text(round(coalesce(number(posted.accepted), 0), 3)) + ', rejected ' + text(round(coalesce(number(posted.rejected), 0), 3))"
             }
           }

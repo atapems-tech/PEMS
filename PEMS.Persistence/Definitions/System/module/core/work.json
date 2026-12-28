@@ -57,7 +57,25 @@
         "parameters": { "recordType": "work.work-order-status", "map": { "order": "work-order", "from": "from-status", "to": "to-status", "reason": "reason" }, "defaults": {} },
         "values": { "order": "step:order.id", "from": "literal:", "to": "literal:Open" }
       },
-      "job-plan-entity": { "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" }, "fields": { "JobPlanId": "read-write" } }
+      "job-plan-entity": { "permissions": { "read": "JobPlan.View", "create": "JobPlan.Edit", "edit": "JobPlan.Edit", "delete": "JobPlan.Edit" }, "fields": { "JobPlanId": "read-write" } },
+      "part-check": {
+        "handler": "phase.check",
+        "recordType": "work.work-order",
+        "part": "{part}",
+        "action": "{action}",
+        "values": { "recordId": "field:workOrderId", "recordRef": "field:{row}" }
+      },
+      "part-note": {
+        "handler": "phase.record",
+        "recordType": "work.work-order",
+        "part": "{part}",
+        "action": "{action}",
+        "values": { "recordId": "field:workOrderId", "recordRef": "field:{row}" }
+      },
+      "of-another-order": {
+        "when": "row['work-order'] != number(values.workOrderId)",
+        "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
+      }
     },
     "contents": {
       "models": [

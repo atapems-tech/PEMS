@@ -86,13 +86,7 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "RequiredMaterials",
-              "action": "Add",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId" }
-            },
+            { "use": "work.part-check", "with": { "part": "RequiredMaterials", "action": "Add", "row": "materialItemId" } },
             {
               "as": "item",
               "handler": "record.read",
@@ -104,12 +98,9 @@
             },
             { "as": "material", "handler": "record.create", "writes": ["work-order", "material-item", "required-quantity"], "gate": "add", "rules": "form" },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "RequiredMaterials",
-              "action": "Add",
-              "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:materialItemId" }
+              "use": "work.part-note",
+              "with": { "part": "RequiredMaterials", "action": "Add", "row": "materialItemId" },
+              "audit": "MaterialItemId={materialItemId}; RequiredQuantity={requiredQuantity}"
             }
           ]
         },
@@ -129,35 +120,22 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "RequiredMaterials",
-              "action": "Edit",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId" }
-            },
+            { "use": "work.part-check", "with": { "part": "RequiredMaterials", "action": "Edit", "row": "workOrderMaterialId" } },
             { "as": "was", "handler": "record.read", "id": "field:workOrderMaterialId", "permission": "WorkOrder.Edit" },
             {
               "handler": "record.update",
               "id": "field:workOrderMaterialId",
               "writes": ["supply-code"],
               "permission": "WorkOrder.Edit",
-              "deny": [
-                {
-                  "when": "row['work-order'] != number(values.workOrderId)",
-                  "message": { "en": "This row does not belong to this work order.", "fa": "این ردیف به این Work Order تعلق ندارد." }
-                }
-              ],
+              "deny": [{ "use": "work.of-another-order" }],
               "values": { "workOrderId": "field:workOrderId" }
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "RequiredMaterials",
-              "action": "Edit",
+              "use": "work.part-note",
+              "with": { "part": "RequiredMaterials", "action": "Edit", "row": "workOrderMaterialId" },
               "before": "SupplyCode={was}",
               "audit": "SupplyCode={supplyCode}",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId", "was": "step:was.supply-code" }
+              "values": { "was": "step:was.supply-code" }
             }
           ]
         },
@@ -174,13 +152,7 @@
           "redirect": "/p/work-order-details?id={workOrderId}",
           "transaction": false,
           "steps": [
-            {
-              "handler": "phase.check",
-              "recordType": "work.work-order",
-              "part": "RequiredMaterials",
-              "action": "Remove",
-              "values": { "recordId": "field:workOrderId", "recordRef": "field:workOrderMaterialId" }
-            },
+            { "use": "work.part-check", "with": { "part": "RequiredMaterials", "action": "Remove", "row": "workOrderMaterialId" } },
             {
               "as": "supplied",
               "handler": "record.read",
@@ -204,25 +176,15 @@
                     "en": "A store requisition already supplies this line. Cancel that requisition first."
                   }
                 },
-                {
-                  "when": "row['work-order'] != number(values.workOrderId)",
-                  "message": { "fa": "این ردیف به این Work Order تعلق ندارد.", "en": "This row does not belong to this work order." }
-                }
+                { "use": "work.of-another-order" }
               ],
               "values": { "workOrderId": "field:workOrderId", "supplied": "step:supplied.found" }
             },
             {
-              "handler": "phase.record",
-              "recordType": "work.work-order",
-              "part": "RequiredMaterials",
-              "action": "Remove",
+              "use": "work.part-note",
+              "with": { "part": "RequiredMaterials", "action": "Remove", "row": "workOrderMaterialId" },
               "before": "MaterialItemId={material}; RequiredQuantity={quantity}",
-              "values": {
-                "recordId": "field:workOrderId",
-                "recordRef": "field:workOrderMaterialId",
-                "material": "step:was.material-item",
-                "quantity": "step:was.required-quantity"
-              }
+              "values": { "material": "step:was.material-item", "quantity": "step:was.required-quantity" }
             }
           ]
         },

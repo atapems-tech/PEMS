@@ -297,13 +297,7 @@
         "fields": [
           { "field": "ncr-number" },
           { "field": "project", "optionsFrom": "qc-project-options" },
-          {
-            "name": "qcDisciplineId",
-            "kind": "select",
-            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
-            "required": true,
-            "optionsFrom": "qc-discipline-options"
-          },
+          { "use": "quality.qc-discipline" },
           "severity",
           { "field": "equipment", "optionsFrom": "qc-equipment-options", "searched": true },
           { "name": "itpLineItemId", "kind": "number", "label": { "en": "ITP line item id (optional)", "fa": "شناسه ردیف ITP (اختیاری)" } },

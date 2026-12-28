@@ -254,13 +254,7 @@
               "values": { "status": "step:d.status", "source": "step:d.source-type" }
             },
             { "use": "decision-written", "values": { "status": "literal:Accepted" } },
-            {
-              "as": "review",
-              "handler": "workflow.transition",
-              "flow": "supply.pre-procurement",
-              "idle": "skip",
-              "values": { "recordId": "field:id", "actionType": "literal:Complete", "comment": "literal:Accepted" }
-            }
+            { "use": "close-review", "values": { "comment": "literal:Accepted" } }
           ]
         },
         "columns": 1,
@@ -458,13 +452,7 @@
               "permission": "PreProcurement.Edit",
               "values": { "transition": "literal:return" }
             },
-            {
-              "as": "review",
-              "handler": "workflow.transition",
-              "flow": "supply.pre-procurement",
-              "idle": "skip",
-              "values": { "recordId": "field:id", "actionType": "literal:Cancel", "comment": "step:c.reason" }
-            }
+            { "use": "close-review", "values": { "actionType": "literal:Cancel", "comment": "step:c.reason" } }
           ]
         },
         "columns": 1,

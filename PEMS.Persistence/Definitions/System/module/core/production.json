@@ -167,7 +167,8 @@
       "run-line-entity": {
         "permissions": { "read": "Production.View" },
         "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
-      }
+      },
+      "event": { "kind": "create-record", "model": "production.event", "values": { "event-type": "'{event}'", "employee": "user.employee" } }
     },
     "permissions": {
       "production-defaults": {

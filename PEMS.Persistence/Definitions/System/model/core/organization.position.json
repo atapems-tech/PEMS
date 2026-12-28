@@ -655,18 +655,7 @@
           { "name": "activePositions", "fn": "count" },
           { "name": "positionsWithParent", "fn": "count", "where": { "parent-position": { "null": false } } },
           { "name": "rootPositions", "fn": "count", "where": { "parent-position": null } },
-          {
-            "name": "vacantPositions",
-            "fn": "count",
-            "where": {
-              "notExists": {
-                "model": "organization.assignment",
-                "match": { "position": "id" },
-                "where": { "is-active": true },
-                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-              }
-            }
-          },
+          { "name": "vacantPositions", "fn": "count", "where": { "notExists": { "use": "organization.held-now-by" } } },
           { "name": "activePositionsWithoutDepartment", "fn": "count", "where": { "department": null } }
         ]
       },
@@ -747,16 +736,7 @@
             "fa": "سمت ریشه: معتبر است، ولی دارنده‌ی آن مدیر مستقیم ندارد (درخواست‌های این سمت نیازمند تعیین تکلیف سازمانی‌اند)."
           }
         },
-        "where": {
-          "is-active": true,
-          "parent-position": null,
-          "exists": {
-            "model": "organization.assignment",
-            "match": { "position": "id" },
-            "where": { "is-active": true },
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
-          }
-        }
+        "where": { "is-active": true, "parent-position": null, "exists": { "use": "organization.held-now-by" } }
       },
       "organization-positions-base": {
         "title": { "en": "Positions, unsorted", "fa": "سمت‌ها، پایه" },

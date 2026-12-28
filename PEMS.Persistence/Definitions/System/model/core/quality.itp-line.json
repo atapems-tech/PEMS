@@ -151,13 +151,7 @@
         "fields": [
           { "field": "itp", "label": { "en": "ITP id", "fa": "شناسه ITP" }, "kind": "number", "optionsFrom": null },
           "activity",
-          {
-            "name": "qcDisciplineId",
-            "kind": "select",
-            "label": { "en": "QC discipline", "fa": "دیسیپلین QC" },
-            "required": true,
-            "optionsFrom": "qc-discipline-options"
-          },
+          { "use": "quality.qc-discipline" },
           { "field": "inspection-category", "label": { "en": "Inspection category", "fa": "نوع بازرسی" } },
           { "field": "acceptance-criteria" },
           { "field": "reference-standard", "name": "referenceCodeStandard" },

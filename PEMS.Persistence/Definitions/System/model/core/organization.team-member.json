@@ -181,7 +181,7 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "record": "fromTeamId",
         "fields": [
-          { "field": "employee", "kind": "number", "label": { "en": "Employee id", "fa": "شناسه کارمند" } },
+          { "use": "organization.employee-of-the-form" },
           { "name": "toTeamId", "kind": "select", "label": { "en": "To team", "fa": "به تیم" }, "optionsFrom": "team-team-nodes", "required": true },
           { "field": "role", "optionsFrom": "team-maintenance-roles" }
         ]
