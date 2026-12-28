@@ -4,8 +4,9 @@
     python tools/unify/seed_rows.py --write [module ...]    # writes the starting rows as tables (of every module when none is named)
     python tools/unify/seed_rows.py --check [module ...]    # answers 1 when rows could be shorter
 
-`{ "columns": ["key", "name", "links.classes"], "rows": [["PUMP", "Pump", ["ROTATING"]]] }`: `columns` names the values once, a row is the list of its values and
-null gives no value. Without the column `key` the key of a row is what tells it from the others (`table.matchBy`, `keyField`, the first of `addMissing`).
+`{ "columns": ["key", "name", "links.classes"], "rows": [["PUMP", "Pump", ["ROTATING"]]] }`: `columns` names the values once, a row is the
+list of its values and null gives no value. Without the column `key` the key of a row is what tells it from the others (`table.matchBy`, `keyField`,
+the first of `addMissing`).
 Standard library only.
 """
 from __future__ import annotations

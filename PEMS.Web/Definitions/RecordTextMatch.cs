@@ -75,11 +75,9 @@ public sealed class TextRowMatcher
         var sb = new StringBuilder(s.Length);
         foreach (var raw in s)
         {
-            var ch = FieldValidator.Digit(raw);
+            var ch = FieldValidator.Compared(raw);
             if (ch == '،' || ch == '，') ch = ',';
             else if (ch is '‌' or '‍' or '‎' or '‏' or '­') continue;
-            else if (ch == 'ي') ch = 'ی';
-            else if (ch == 'ك') ch = 'ک';
             else if (char.IsWhiteSpace(ch)) ch = ' ';
             sb.Append(char.ToUpperInvariant(ch));
         }

@@ -8,7 +8,8 @@ namespace PEMS.Web.Definitions;
 /// <summary>The checks of the timers and the votes of a flow.</summary>
 public static partial class SlugWorkflowShape
 {
-    /// <summary>The timers of a flow: the rows of <c>where</c> take the <c>transition</c> as the system (<c>param:cutoff</c> is the day of <c>age</c>).</summary>
+    /// <summary>The timers of a flow: the rows of <c>where</c> take the <c>transition</c> as the system (<c>param:cutoff</c> is the day of
+    /// <c>age</c>).</summary>
     private static void Timers(JsonNode node, Found found, List<DefinitionFieldError> errors)
     {
         if (node is not JsonArray { Count: > 0 and <= MaxTimers })

@@ -23,8 +23,8 @@ public sealed record GridSource(string Key, JsonObject? Read = null)
     /// <summary>The names of the request parameters <paramref name="json"/> asks (param:name, param.name).</summary>
     internal static IEnumerable<string> ParamsIn(string json) => Param.Matches(json).Select(m => m.Groups[1].Value);
 
-    /// <summary>What a rows-pipeline, or a join or union of it, reads, and the filters handed to it: its own <c>args</c>, and for a <c>read</c> also each parameter and each value of the
-    /// row it names. Pure.</summary>
+    /// <summary>What a rows-pipeline, or a join or union of it, reads, and the filters handed to it: its own
+    /// <c>args</c>, and for a <c>read</c> also each parameter and each value of the row it names. Pure.</summary>
     public static (GridSource Source, JsonObject? Args) Of(JsonObject stage)
     {
         var args = stage["args"] as JsonObject;

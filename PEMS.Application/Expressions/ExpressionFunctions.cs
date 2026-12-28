@@ -301,10 +301,9 @@ public static partial class ExpressionCompiler
         private static string Normalize(string s)
         {
             var sb = new StringBuilder(s.Length);
-            foreach (var ch in s.Select(Validation.FieldValidator.Digit))
+            foreach (var ch in s.Select(Validation.FieldValidator.Compared))
             {
-                if (ch == 'ي' || ch == 'ى') sb.Append('ی');
-                else if (ch == 'ك') sb.Append('ک');
+                if (ch == 'ى') sb.Append('ی');
                 else if (ch is 'ـ' or '‌' or '​' or '‍') continue;
                 else sb.Append(ch);
             }

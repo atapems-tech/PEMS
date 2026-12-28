@@ -182,8 +182,8 @@ public static class RecordSearch
         }
     }
 
-    /// <summary>The titles a sub-label field shows for its values, by field: the choices of a field (also of a text) and a status's workflow statuses (the model's flow
-    /// <c>m.x</c>), in <paramref name="culture"/>; other fields are not listed and show their value.</summary>
+    /// <summary>The titles a sub-label field shows for its values, by field: the choices of a field (also of a text) and the statuses of the flow
+    /// of the model, in <paramref name="culture"/>; other fields are not listed and show their value.</summary>
     public static async Task<IReadOnlyDictionary<string, IReadOnlyDictionary<string, object?>>> SubLabelTitlesAsync(IServiceProvider services, RecordType type,
         IReadOnlyList<string> fields, string culture, CancellationToken ct)
     {

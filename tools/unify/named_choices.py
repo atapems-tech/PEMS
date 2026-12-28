@@ -51,7 +51,8 @@ def whole(node, held: dict[str, list[Choice]]):
     if isinstance(asked, dict) and asked.get("of") in held:
         of = held[asked["of"]]
         shown = [next(c for c in of if o in c[:2]) for o in asked["only"]] if "only" in asked else of
-        node[OPTIONS] = [*([{"value": "", "label": asked["any"]}] if "any" in asked else []), *({"value": w, "label": t} for _, w, t, _ in shown), *asked.get("also", [])]
+        any_of = [{"value": "", "label": asked["any"]}] if "any" in asked else []
+        node[OPTIONS] = [*any_of, *({"value": w, "label": t} for _, w, t, _ in shown), *asked.get("also", [])]
     return node
 
 
