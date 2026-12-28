@@ -17,6 +17,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
     }
 
     public const int MaxOptions = 2000;
+    /// <summary>One option for each different value of the field, none for an empty one: the words in use.</summary>
+    public const string Distinct = "distinct";
     public bool Searches(IReadOnlyDictionary<string, string?> parameters) => OptionSearch.InDatabase(parameters);
 
     protected override void Check(JsonObject? parameters, List<DefinitionFieldError> errors)
@@ -36,6 +38,8 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         RecordKeptOption.Check(parameters, errors);
         RecordChoicesOf.Check(parameters, errors);
         RecordOptionRows.Check(parameters, errors);   // more than the usual 2000 options
+        if (On(parameters?[Distinct]) && (Str(parameters?["value"]) is not { } field || Str(parameters?["label"]) != field || EntityLabel.IsTemplate(field)))
+            errors.WrongType("/" + Distinct, "distinct gives the values of one field: value and label name that field.");
     }
 
     /// <summary>The fields a value or a label reads: itself, or the placeholders of a template.</summary>
@@ -63,6 +67,14 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         var read = columns.Select((c, i) => columns.Take(i).Contains(c, StringComparer.Ordinal) ? $"{c} AS [{i}]" : c);
         return $"SELECT TOP ({limit}) {string.Join(", ", read)} FROM {RecordSql.Quoted(type.Key)}{filterSql} ORDER BY "
             + $"{string.Join(", ", ordered)};";
+    }
+
+    /// <summary>The different values the rows of <paramref name="filter"/> hold in a field, in their order.</summary>
+    public static string DistinctSql(RecordType type, string field, RecordFilter filter, int limit)
+    {
+        var column = RecordSql.Column(type, field);
+        filter.Add(column + " <> N''");   // an empty value (NULL too) is no word
+        return $"SELECT DISTINCT TOP ({limit}) {column} FROM {RecordSql.Quoted(type.Key)}{filter.Sql} ORDER BY {column};";
     }
 
     /// <summary>One option of a read row: a template label drops its empty parts (as a lookup label), a template value keeps every part where it stands (a
@@ -121,6 +133,12 @@ public sealed class RecordOptionsProvider(IServiceScopeFactory scopes) : Definit
         if (request.Parameters.GetValueOrDefault("activeOnly") is not "false") filter.Add(RecordSql.Column(type, "is-active") + " = 1");
         await filter.WhereAsync(services, WhereOf(request.Parameters), name => request.Query?.GetValueOrDefault(name), request.UserName, ct);
         var db = services.GetRequiredService<PEMSDbContext>();
+        if (request.Parameters.GetValueOrDefault(Distinct) == "true")
+        {
+            if (request.Search is { } typed) limit = typed.Narrow(filter, type, value, [RecordSql.Column(type, value)]);
+            var words = await RecordDb.RowsAsync(db, DistinctSql(type, value, filter, limit), parameters, ["value"], ct);
+            return words.Select(r => Option("value", "value", r)).ToList();
+        }
         // the options of a tree model labelled by their path among the options read, in the order of the path
         var path = request.Parameters.Json(RecordLookupPaths.Property);
         var treeParent = path is not null && RecordLookupPaths.IsPath(path) ? RecordLookupPaths.ParentOf(type) : null;

@@ -93,6 +93,16 @@ public static partial class ModelDefaults
         return new JsonObject { ["kind"] = "provider", ["provider"] = "record-options", ["parameters"] = parameters };
     }
 
+    /// <summary>The words the rows of <paramref name="owner"/> hold in a field (<c>"choices": "used"</c>), under the read right and the row access of the
+    /// model.</summary>
+    public static JsonObject UsedOptions(ModelFieldInfo field, ModelInfo owner)
+        => new()
+        {
+            ["kind"] = "provider", ["provider"] = "record-options",
+            ["parameters"] = new JsonObject { ["recordType"] = owner.Key, ["value"] = field.Slug, ["label"] = field.Slug, [RecordOptionsProvider.Distinct] = true,
+                ["activeOnly"] = false, [RecordOptionRows.Key] = 200 },
+        };
+
     public static JsonObject TargetOptions(ModelFieldInfo field, ModelInfo owner)
     {
         var parameters = new JsonObject { ["recordType"] = field.Target, ["label"] = RecordLookups.WithoutPaths(field.TargetLabel!) };

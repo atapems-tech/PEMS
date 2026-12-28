@@ -83,7 +83,7 @@ public sealed class ModelFieldLines
     private static JsonObject OwnChoices(JsonObject line, JsonObject written)
     {
         var kind = Word(line["kind"]) ?? "";
-        var own = written["options"] is not null || written["optionsSource"] is not null || !Choosing.Contains(kind)
+        var own = written["options"] is not null || written["optionsSource"] is not null || written["kind"] is not null && !Choosing.Contains(kind)
             || (written["searchSource"] is not null && !string.Equals(kind, "multiSelect", StringComparison.OrdinalIgnoreCase));
         if (own && !written.ContainsKey("optionsFrom")) line.Remove("optionsFrom");
         return line;
@@ -286,11 +286,12 @@ public sealed class ModelFieldLines
         var type = Word(f["type"]) ?? "text";
         var listed = f["choices"] is JsonArray { Count: > 0 } or JsonValue;   // a field with choices offers them (m.x.f.options)
         var wide = type == "text" && !listed && On(f["multiline"]);
+        var open = On(f["newValues"]) || Word(f["choices"]) == "used";   // a new word may be typed: a text box that offers them
         var choices = listed ? $"{_record}.{name}" : type switch { "lookup" => Word(f["target"]), "choice" => Word(f["list"]), _ => null };
         if (ModelTargets.IsPlatform(choices)) choices = null;
         return new()
         {
-            ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
+            ["name"] = name, ["label"] = TitleOf(name, f), ["kind"] = listed && !open ? "select" : wide ? "textarea" : InputType(type), ["span"] = wide ? 2 : null,
             ["optionsFrom"] = OptionsOf(choices), ["required"] = On(f["required"]) ? true : null,
             ["maxLength"] = f["maxLength"]?.DeepClone(), ["min"] = f["min"]?.DeepClone(), ["max"] = f["max"]?.DeepClone(),
         };
