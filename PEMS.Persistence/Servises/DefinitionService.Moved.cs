@@ -96,6 +96,6 @@ public sealed partial class DefinitionService
             if (await PublishUpdateAsync(def, def.PublishedVersion!, rest, "Product update: other containers hold what is no longer here", actor,
                 _clock.GetUtcNow().UtcDateTime, ct)) _store.Evict(row.Kind);
         }
-        await ArchiveRowsAsync(empty, (_, _) => true, ct);
+        await ArchiveRowsAsync(empty, ct);
     }
 }
