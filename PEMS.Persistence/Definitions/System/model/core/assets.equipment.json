@@ -660,7 +660,7 @@
                   "mono": true,
                   "hrefTemplate": "/p/equipment-passport?id={{parentEquipmentId}}"
                 },
-                { "key": "installationDate", "label": { "en": "Installation Date", "fa": "تاریخ نصب" }, "type": "date" },
+                { "key": "installationDate", "type": "date" },
                 {
                   "key": "childEquipmentCount",
                   "label": { "en": "Equipment Hierarchy", "fa": "ساختار درختی تجهیزات" },

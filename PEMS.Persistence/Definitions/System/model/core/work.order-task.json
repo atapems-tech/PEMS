@@ -73,7 +73,7 @@
           { "key": "title", "width": 260 },
           { "key": "description", "width": 280 },
           { "key": "isCompleted", "width": 90 },
-          { "key": "completedBy", "width": 150, "header": { "en": "Completed By", "fa": "تکمیل‌کننده" } },
+          { "key": "completedBy", "width": 150 },
           { "key": "completedDate", "type": "date", "header": { "en": "Completed Date", "fa": "تاریخ تکمیل" } }
         ],
         "buttons": [

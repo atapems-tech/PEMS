@@ -48,7 +48,7 @@
         "columns": [
           { "key": "skill", "width": 220 },
           { "key": "minimumProficiencyLevel", "header": { "en": "Minimum Level", "fa": "حداقل سطح" } },
-          { "key": "plannedHours", "width": 110, "header": { "en": "Planned Hours", "fa": "ساعت برنامه‌ریزی‌شده" } }
+          { "key": "plannedHours", "width": 110 }
         ],
         "buttons": [
           {

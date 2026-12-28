@@ -185,9 +185,9 @@
           { "key": "equipmentClass", "header": { "en": "Equipment Class", "fa": "کلاس تجهیز" }, "sortable": false, "filterable": false },
           { "key": "status", "width": 110 },
           { "key": "override", "header": { "en": "Override", "fa": "استثنا" }, "sortable": false, "filterable": false },
-          { "key": "overrideJustification", "width": 240, "header": { "en": "Override Justification", "fa": "توجیه استثنا" } },
+          { "key": "overrideJustification", "width": 240 },
           { "key": "planCount", "width": 80, "type": "number", "header": { "en": "Plan Count", "fa": "تعداد برنامه" }, "sortable": false, "filterable": false },
-          { "key": "assignedDate", "width": 120, "type": "date", "header": { "en": "Assigned Date", "fa": "تاریخ تخصیص" } }
+          { "key": "assignedDate", "width": 120, "type": "date" }
         ],
         "width": 160,
         "buttons": [

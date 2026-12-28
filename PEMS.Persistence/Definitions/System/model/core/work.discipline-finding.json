@@ -84,8 +84,8 @@
           { "key": "cycleNumber", "width": 80 },
           { "key": "decision", "width": 120 },
           { "key": "findings", "width": 320 },
-          { "key": "failureModeCode", "header": { "en": "Failure Mode", "fa": "حالت خرابی" } },
-          { "key": "failureCauseCode", "header": { "en": "Failure Cause", "fa": "علت خرابی" } },
+          "failureModeCode",
+          "failureCauseCode",
           { "key": "respondedDate", "width": 150, "header": { "en": "Responded Date", "fa": "تاریخ پاسخ" } }
         ],
         "args": { "id": "findings", "title": null },

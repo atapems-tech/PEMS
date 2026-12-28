@@ -272,7 +272,7 @@
         "title": { "en": "Plans by strategy version", "fa": "برنامه‌ها بر اساس نسخه" },
         "table": "def:related-table",
         "columns": [
-          { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
+          "planNumber",
           { "key": "tag", "header": { "en": "Tag", "fa": "تگ" }, "sortable": false, "filterable": false },
           { "key": "title", "width": 240 },
           { "key": "version", "width": 80, "sortable": false, "filterable": false },
@@ -299,7 +299,7 @@
         "title": { "en": "Plans of a tag", "fa": "برنامه‌های تگ" },
         "table": "def:related-table",
         "columns": [
-          { "key": "planNumber", "header": { "en": "Plan Number", "fa": "شماره برنامه" } },
+          "planNumber",
           { "key": "title", "width": 240 },
           {
             "key": "strategyVersion",

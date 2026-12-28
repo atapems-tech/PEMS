@@ -31,7 +31,7 @@
         { "key": "warehouseCode", "label": { "en": "Warehouse", "fa": "انبار" } },
         { "key": "poNumber", "label": { "en": "Purchase order", "fa": "سفارش خرید" } },
         { "key": "receivedBy", "label": { "en": "Received by", "fa": "دریافت‌کننده" } },
-        { "key": "receivingDate", "label": { "en": "Receiving date", "fa": "تاریخ دریافت" }, "type": "date" },
+        { "key": "receivingDate", "type": "date" },
         "notes"
       ],
       "row": {

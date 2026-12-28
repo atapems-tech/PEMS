@@ -651,7 +651,6 @@
           { "key": "equipmentTag", "width": 140, "header": { "en": "Equipment Tag", "fa": "تگ تجهیز" }, "sortable": false, "filterable": false },
           {
             "key": "strategyType",
-            "header": { "en": "Strategy Type", "fa": "نوع استراتژی" },
             "type": "badge",
             "labels": {
               "Preventive": { "fa": "پیشگیرانه (بازسازی/تعویض زمان‌بندی‌شده)", "en": "Preventive (scheduled restoration/discard)" },
@@ -994,7 +993,7 @@
         "columns": [
           { "key": "version", "width": 80, "header": { "en": "Version", "fa": "نسخه" }, "sortable": false, "filterable": false },
           { "key": "status" },
-          { "key": "approvedAt", "type": "date", "header": { "en": "Approved At", "fa": "زمان تأیید" } }
+          { "key": "approvedAt", "type": "date" }
         ],
         "buttons": [{ "key": "open", "url": "/p/strategy-details?id={id}" }],
         "buttonsWidth": 100,

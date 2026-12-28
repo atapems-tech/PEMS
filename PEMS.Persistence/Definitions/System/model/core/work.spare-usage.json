@@ -43,7 +43,7 @@
           { "key": "unitCost", "header": { "en": "Unit Cost", "fa": "هزینه‌ی واحد" } },
           { "key": "totalCost", "width": 110, "header": { "en": "Total Cost", "fa": "هزینه‌ی کل" } },
           { "key": "returned", "width": 120, "type": "number", "header": { "en": "Returned Quantity", "fa": "مقدار برگشتی" } },
-          { "key": "usageDate", "width": 120, "type": "date", "header": { "en": "Usage Date", "fa": "تاریخ مصرف" } }
+          { "key": "usageDate", "width": 120, "type": "date" }
         ],
         "width": 100,
         "buttons": [

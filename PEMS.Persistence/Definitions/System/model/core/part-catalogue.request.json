@@ -1684,11 +1684,7 @@
                 },
                 { "key": "issuedQty", "label": { "en": "Issued quantity", "fa": "مقدار صادره" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 { "key": "stockGrade", "label": { "en": "Stock grade", "fa": "درجه‌ی موجودی" }, "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
-                {
-                  "key": "wantedReceiptDate",
-                  "label": { "en": "Wanted receipt date", "fa": "تاریخ دریافت مورد نیاز" },
-                  "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" }
-                },
+                { "key": "wantedReceiptDate", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } },
                 { "key": "storageVolume", "section": { "en": "Inventory Planning", "fa": "برنامه‌ریزی موجودی" } }
               ],
               "hero": {

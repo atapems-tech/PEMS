@@ -62,10 +62,10 @@
         "title": { "en": "Work order labor", "fa": "ساعت‌کار دستورکار" },
         "table": "def:related-table",
         "columns": [
-          { "key": "workDate", "width": 120, "type": "date", "header": { "en": "Work Date", "fa": "تاریخ کار" } },
+          { "key": "workDate", "width": 120, "type": "date" },
           { "key": "employee", "width": 180 },
           { "key": "team", "width": 150, "header": { "en": "Team", "fa": "تیم" } },
-          { "key": "regularHours", "header": { "en": "Regular Hours", "fa": "ساعت عادی" } },
+          "regularHours",
           { "key": "overtimeHours", "header": { "en": "Overtime Hours", "fa": "اضافه‌کار (ساعت)" } },
           { "key": "laborCost", "width": 120, "header": { "en": "Cost", "fa": "هزینه" } },
           { "key": "notes", "width": 240, "header": { "en": "Notes", "fa": "یادداشت‌ها" } }
