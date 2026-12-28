@@ -252,16 +252,17 @@ public static partial class ModelSections
             if (On(written["opensRows"]))
                 parameters["permission"] = written["permission"]?.DeepClone() ?? throw new FormatException("opensRows stands beside permission.");
             if (parameters["lookups"] is JsonObject texts)
-                parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, Word(t.Value))).ToArray());
+                parameters["lookups"] = new JsonArray(texts.Select(t => (JsonNode?)Lookup(t.Key, t.Value)).ToArray());
             parameters = Lines.Over(fields.Asked(Word(source["provider"])), parameters);
             fields.WriteNames(parameters, Word(source["provider"]));
             if (parameters.Count > 0) source["parameters"] = parameters;
             return source;
         }
 
-        // "unitName": "unitId.title": the text of a lookup, by the field that points and the field it shows
-        private static JsonObject Lookup(string name, string? path)
-            => path?.IndexOf('.', StringComparison.Ordinal) is { } dot and > 0
+        // "unitName": "unitId.title": the text of a lookup, by the field that points and the field it shows; an object says more
+        private static JsonObject Lookup(string name, JsonNode? said)
+            => said is JsonObject more ? Lines.Over(new() { ["name"] = name }, more)
+                : Word(said) is { } path && path.IndexOf('.', StringComparison.Ordinal) is { } dot and > 0
                 ? new() { ["name"] = name, ["field"] = path[..dot], ["label"] = path[(dot + 1)..] }
                 : throw new FormatException($"The lookup '{name}' is \"field.label\".");
 

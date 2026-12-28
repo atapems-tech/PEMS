@@ -255,7 +255,8 @@ def source(m: Model, entry: dict) -> dict:
         parameters["permission"] = entry["permission"]
     payload = over({"kind": "grid", "provider": provider_of({"parameters": parameters})}, {k: v for k, v in entry.items() if k in SOURCE})
     if isinstance(parameters.get("lookups"), dict):
-        parameters["lookups"] = [{"name": n, "field": v.split(".", 1)[0], "label": v.split(".", 1)[1]} for n, v in parameters["lookups"].items()]
+        parameters["lookups"] = [{"name": n, **(v if isinstance(v, dict) else dict(zip(("field", "label"), v.split(".", 1))))}
+            for n, v in parameters["lookups"].items()]
     parameters = m.with_names(over(m.asked(payload.get("provider")), parameters), payload.get("provider"))
     if parameters:
         payload["parameters"] = parameters
