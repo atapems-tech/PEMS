@@ -57,7 +57,7 @@ HEAD_MAP = {
               "rules": ("rules", "validation"), "rowAccess": ("access", "rowAccess"), "rights": ("access", "rights"),
               "adopt": ("storage", "adopt"),   # an adopted EF table (F1 of the fast waves)
               "changed": ("storage", "changed"),   # the fields whose type changed after they were published
-              "singleton": ("model", "singleton"), "reminders": ("reminders", None), "search": ("search", None),
+              "singleton": ("model", "singleton"), "options": ("model", "options"), "reminders": ("reminders", None), "search": ("search", None),
               "index": ("index", None),   # the knowledge-base entry of a record
               "everyone": ("access", "everyone"), "accessOf": ("access", "of"), "derivedOff": ("access", "derivedOff"), "derived": ("access", "derived"),
               "grants": ("access", "grants"), "fixed": ("access", "fixed"),   # who reads a few fields, and the roles that come with the product

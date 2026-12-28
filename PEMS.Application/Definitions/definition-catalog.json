@@ -132,6 +132,7 @@
             "module": { "type": "string", "description": { "en": "The slug of the module that owns the model.", "fa": "نامک ماژولی که مالک مدل است." } },
             "slug": { "type": "string", "description": { "en": "The model's slug inside its module.", "fa": "نامک مدل در ماژول خودش." } },
             "titleField": { "type": "string", "description": { "en": "The field whose value names a record.", "fa": "فیلدی که مقدارش نام رکورد است." } },
+            "options": { "$ref": "#/inputs/model.options", "description": { "en": "What the choices of the model say: value, label and order.", "fa": "آنچه گزینه‌های مدل می‌گویند: مقدار، برچسب و ترتیب." } },
             "workflow": { "type": "string", "description": { "en": "The slug of the flow of this model.", "fa": "نامک گردش‌کار این مدل." } },
             "system": { "type": "boolean", "description": { "en": "A platform model: not offered as a business record.", "fa": "مدل سکویی: به‌عنوان رکورد کسب‌وکاری عرضه نمی‌شود." } },
             "legacy": { "description": { "en": "The old record type or entity key the model came from; true when only the name changed (shop-order for shop.order).", "fa": "کلید نوع رکورد یا موجودیت قدیمی که مدل از آن آمده است؛ true وقتی فقط نام عوض شده است (shop-order برای shop.order)." } },
@@ -1064,6 +1065,7 @@
       "fields": { "type": "array", "items": { "$ref": "#/inputs/model.field" }, "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },
       "indexes": { "type": "array", "items": { "$ref": "#/inputs/model.index" }, "description": { "en": "Indexes over the model's fields.", "fa": "نمایه‌ها روی فیلدهای مدل." } },
       "titleField": { "description": { "en": "The field whose value names a record.", "fa": "فیلدی که مقدارش نام رکورد است." } },
+      "options": { "$ref": "#/inputs/model.options", "description": { "en": "What the choices of the model say: value, label and order.", "fa": "آنچه گزینه‌های مدل می‌گویند: مقدار، برچسب و ترتیب." } },
       "workflow": { "description": { "en": "The flow or workflow this part belongs to or starts.", "fa": "گردش‌کاری که این بخش به آن تعلق دارد یا آن را آغاز می‌کند." } },
       "rules": { "type": "array", "items": { "$ref": "#/inputs/rule" }, "description": { "en": "The rules: conditions checked on a record or on access.", "fa": "قاعده‌ها: شرط‌هایی که روی رکورد یا دسترسی بررسی می‌شوند." } },
       "search": { "$ref": "#/inputs/search", "description": { "en": "How records are searched: the fields, or the global search entry.", "fa": "شیوه جست‌وجوی رکوردها: فیلدها، یا مدخل جست‌وجوی سراسری." } },
@@ -1198,6 +1200,11 @@
       "field": { "of": "fields", "type": "string", "description": { "en": "The field with the id of the record: a lookup or a number.", "fa": "فیلدی که شناسه رکورد را دارد: ارجاع یا عدد." } },
       "model": { "of": "models", "type": "string", "description": { "en": "The model of the record; a lookup to a model needs none.", "fa": "مدل رکورد؛ ارجاع به یک مدل به آن نیاز ندارد." } },
       "where": { "type": "object", "description": { "en": "The rows this record is the parent of; left out: every row with a value.", "fa": "ردیف‌هایی که این رکورد والد آن‌هاست؛ بدون آن: هر ردیف دارای مقدار." } }
+    } },
+    "model.options": { "type": "object", "description": { "en": "The choices module.model.options of a model: active rows, the id by the title when nothing is said.", "fa": "گزینه‌های module.model.options یک مدل: ردیف‌های فعال، شناسه با عنوان وقتی چیزی گفته نشود." }, "properties": {
+      "value": { "type": "string", "description": { "en": "The field kept as the value (the id when left out); another one is for a model that is the list of choice fields, not for one that lookups point to.", "fa": "فیلدی که به‌عنوان مقدار نگه داشته می‌شود (اگر نوشته نشود، شناسه)؛ فیلد دیگر برای مدلی است که فهرستِ فیلدهای انتخابی است، نه مدلی که فیلدهای ارجاعی به آن اشاره می‌کنند." } },
+      "label": { "type": "string", "description": { "en": "The field, or the template of fields, shown (the title field when left out).", "fa": "فیلد یا الگویی از فیلدها که نشان داده می‌شود (اگر نوشته نشود، فیلد عنوان)." } },
+      "order": { "description": { "en": "The field the choices are ordered by (- in front for the largest first), or a list of up to 3 of them.", "fa": "فیلدی که گزینه‌ها با آن مرتب می‌شوند (با - در آغاز، نخست بزرگ‌ترین)، یا فهرستی از حداکثر ۳ فیلد." } }
     } },
     "model.index": { "type": "object", "description": { "en": "The inputs of model.index.", "fa": "ورودی‌های model.index." }, "properties": {
       "fields": { "description": { "en": "The fields: of the model, the list, the index or the search.", "fa": "فیلدها: فیلدهای مدل، فهرست، نمایه یا جست‌وجو." } },

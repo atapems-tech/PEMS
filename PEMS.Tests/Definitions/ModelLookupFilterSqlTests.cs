@@ -45,8 +45,10 @@ public sealed class ModelLookupFilterSqlTests
     }
 
     /// <summary>SCRUM-1484: a value list may be a model, whose own columns have other names than those of an old table.</summary>
-    [Fact]
-    public async Task A_choice_whose_value_list_is_a_model_shows_the_title_of_its_row()
+    [Theory]
+    [InlineData("qa-job-state")]
+    [InlineData("@module.state")]   // the model named itself, without a list between
+    public async Task A_choice_whose_value_list_is_a_model_shows_the_title_of_its_row(string list)
     {
         await using var h = await ModelSqlHarness.StartAsync(("state", """
             { "titleField": "name",
@@ -54,8 +56,8 @@ public sealed class ModelLookupFilterSqlTests
                 { "slug": "code", "type": "text", "maxLength": 20, "title": { "fa": "کد", "en": "Code" } },
                 { "slug": "name", "type": "text", "maxLength": 100, "title": { "fa": "نام", "en": "Name" } } ] }
             """), ("job", """
-            { "fields": [ { "slug": "state", "type": "choice", "list": "qa-job-state", "title": { "fa": "وضعیت", "en": "State" } } ] }
-            """));
+            { "fields": [ { "slug": "state", "type": "choice", "list": "$list", "title": { "fa": "وضعیت", "en": "State" } } ] }
+            """.Replace("$list", list, StringComparison.Ordinal)));
         h.List("qa-job-state", "state");
         var planned = await h.CreateAsync("state", new JsonObject { ["code"] = "code", ["name"] = "name" }, Values(("code", "PLANNED"), ("name", "Planned")));
         Assert.True(planned.Ok);
