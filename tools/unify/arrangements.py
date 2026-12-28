@@ -45,7 +45,7 @@ class Lines:
 
     def __init__(self, doc: dict):
         self.m, self.model = ms.Model(doc["key"], doc), key_of(doc["payload"])
-        self.address = "/" + self.model.replace(".", "/")
+        self.address, self.at = "/" + self.model.replace(".", "/"), ms.Places.at_model(self.model)
 
     @staticmethod
     def names(name) -> dict:   # the column of the text of a lookup or a choice is headed by its field
@@ -58,22 +58,13 @@ class Lines:
         return self.m.label(name, self.names(name))
 
     def field(self, name) -> dict:
-        out, field = self.m.form_field(name), self.m.fields.get(name) or {}
-        if "choices" in field and field["choices"] != "used":
-            out.pop("optionsFrom", None)   # the form lists the choices of the model itself
-        return {**out, "kind": "text", "maxLength": 256} if field.get("type") == "user" else out   # a user is typed
-
-    def button(self, name) -> dict:
-        given = {"open": {"url": self.address + "/{id}", "method": "get"}, "edit": {"url": self.address + "/{id}/edit", "method": "get"},
-                 "toggle": {"url": f"/a/{self.model}.toggle", "method": "post", "confirm": ms.WORDS["page.toggleQuestion"]}}
-        given["details"] = given["open"]
-        return {"key": name, **given.get(name, {"url": f"/f/{self.model}.{name}/{{id}}", "method": "get"})}
+        return self.m.form_field(name, True)
 
 
 # ---------------------------------------------------------------------------------------------------------------------- what an entry gives
-def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
-    """The screen of an entry, and its actions, each with the fields it saves when it says none."""
-    actions = {k: (a, []) for k, a in (e.get("actions") or {}).items()}
+def screen_of(x: Lines, key: str, section: str, e: dict, title: dict) -> tuple[dict, list]:
+    """The screen of an entry, and its actions as members."""
+    actions = ms.attached(x.m, key, {"actions": e.get("actions")}, title)
     screen = ms.over({"purpose": section}, {k: v for k, v in e.items() if k in OF_SCREEN})
     if isinstance(e.get("screen"), dict):
         screen = e["screen"]
@@ -87,20 +78,15 @@ def screen_of(x: Lines, key: str, section: str, e: dict) -> tuple[dict, dict]:
             page |= {"template": "entity-list", "args": list_of(x, e)}
         screen["page"] = ms.over(page, e.get("page") or {})
     elif {"create", "edit", "actionKey", "save"} & set(e):
-        screen["form"] = form_of(x, key, e, actions)
+        (_, _, form), *actions = ms.form(x.m, key, as_form(e, title), x.at)
+        screen["form"] = form["payload"]
     else:
         screen = arrange(e, "fields", "name", screen)
     return screen, actions
 
 
 def list_of(x: Lines, e: dict) -> dict:
-    columns = [ms.line(c, lambda n: x.column(n, e.get("width")), "key") for c in e["columns"]]
-    if "buttons" in e:
-        columns.append({**ms.BUTTONS_COLUMN, "width": e.get("buttonsWidth", 220), "actions": [ms.line(b, x.button, "key") for b in e["buttons"]]})
-    args = {"url": "/d/" + x.model, "viewsKey": x.model, "columns": columns}
-    if "new" in e:
-        args |= {"newUrl": x.address + "/new", "newLabel": e["new"]}
-    return ms.over(args, e.get("args") or {})
+    return ms.shown_as(x.m, x.at, e, {name + "_label": name for name in x.m.fields}, None)
 
 
 def arrange(e: dict, shown: str, name: str, screen: dict) -> dict:
@@ -117,23 +103,10 @@ def arrange(e: dict, shown: str, name: str, screen: dict) -> dict:
     return out
 
 
-def form_of(x: Lines, key: str, e: dict, actions: dict) -> dict:
-    out = {"openIn": "dialog", "columns": 2}
-    lines = [(f, ms.line(f, x.field, "name")) for f in e.get("fields") or []]
-    asked = [ms.Asked(d["name"], x.m.field_of(f), bool(d.get("readOnly"))) for f, d in lines if x.m.field_of(f)]
-
-    def way(written: dict, name: str) -> dict:
-        block = ms.over({"actionKey": name if "save" in written else x.model + ".save"}, {k: v for k, v in written.items() if k != "save"})
-        if "save" in written:
-            actions[block["actionKey"]] = written["save"], ms.asked_in(asked, written.get("fields") or {})
-        return block
-
-    if "create" in e or "edit" in e:
-        out["modes"] = {mode: way(e[mode], f"{x.model}.{mode}") if isinstance(e[mode], dict) else e[mode] for mode in ms.MODES if mode in e}
-    else:
-        out |= way({k: e[k] for k in ("actionKey", "save") if k in e}, key) | {"title": e["title"]}   # a form of one way is headed by its title
-    out = ms.over(out, {k: v for k, v in e.items() if k not in OWN | OF_SCREEN | set(ms.MODES)})
-    return {**out, "fields": [line for _, line in lines]}
+def as_form(e: dict, title: dict) -> dict:
+    """The entry as a form of a page writes it: without what is of the screen; a form of one way is headed by its title."""
+    left = {*OF_SCREEN, "new", "name", *(["title"] if "create" in e or "edit" in e else [])}
+    return {**{k: v for k, v in e.items() if k not in left}, "name": title}
 
 
 def expand(doc: dict) -> list[tuple[str, str, dict, str]]:
@@ -144,10 +117,10 @@ def expand(doc: dict) -> list[tuple[str, str, dict, str]]:
     for section in PURPOSES:
         for key, e in (doc["payload"].get(section) or {}).items():
             if isinstance(e, dict) and is_own(doc["payload"], section, key):
-                screen, actions = screen_of(x, key, section, e)
                 title = e.get("title") or e["create"]["title"]
+                screen, actions = screen_of(x, key, section, e, title)
                 out.append(("screen", key, ms.member({**e, "title": title}, screen, title), f"/{section}/{key}"))
-                out += [("actions", k, ms.member(a, ms.action(x.m, a, asked=asked), title), f"/{section}/{key}") for k, (a, asked) in actions.items()]
+                out += [(*given, f"/{section}/{key}") for given in actions]
     return out
 
 
@@ -197,7 +170,7 @@ def fold_list(x: Lines, page: dict) -> dict:
         raise cv.ConvertError(f"a list of {x.model} is no entity-list")
     if columns[-1].get("key") == "_actions":
         last = columns.pop()
-        out["buttons"] = [readable.fold_line(b, x.button, "key") for b in last["actions"]]
+        out["buttons"] = [readable.fold_line(b, x.at.button, "key") for b in last["actions"]]
         if last.get("width") != 220:
             out["buttonsWidth"] = last.get("width")
     if args.get("newUrl") == x.address + "/new" and "newLabel" in args:

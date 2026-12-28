@@ -109,6 +109,9 @@ public sealed record ModelInfo(string Module, string Slug, JsonObject Title, str
     public string Key => PEMS.Application.Definitions.Slug.Address(Module, Slug);
     public string Address => "/" + Module + "/" + Slug;
 
+    /// <summary>Where the list, form and record of the model stand.</summary>
+    public ModelPlaces Places => ModelPlaces.AtModel(Key);
+
     /// <summary>The module that holds the model's definition (<see cref="PublishedDefinition.Module"/>); the module of the address is the start of its
     /// key.</summary>
     public string? HeldBy { get; init; }
