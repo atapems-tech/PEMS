@@ -95,7 +95,6 @@
         "args": { "idField": "contractApprovalAuthorityRuleId" },
         "rows": {
           "title": { "en": "Contract approval authority rows", "fa": "ردیف‌های اختیار تأیید قرارداد" },
-          "description": { "en": "The rows of the contract approval authority grid", "fa": "ردیف‌های جدول اختیار تأیید قرارداد" },
           "fields": ["priority", "minValue", "maxValue", "criticalityClass", "approver-role", "description", "isActive"],
           "search": ["approver-role", "description"],
           "sort": ["priority", "-id"],

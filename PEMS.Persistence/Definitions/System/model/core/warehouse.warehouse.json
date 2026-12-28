@@ -28,7 +28,6 @@
         "args": { "idField": "warehouseId" },
         "rows": {
           "title": { "en": "Warehouses rows", "fa": "ردیف‌های انبارها" },
-          "description": { "en": "The rows of the warehouses grid", "fa": "ردیف‌های جدول انبارها" },
           "as": { "isActive": "is-active", "warehouseId": "id" },
           "search": ["code", "name", "description"]
         }

@@ -42,7 +42,6 @@
         "args": { "idField": "materialCategoryId" },
         "rows": {
           "title": { "en": "Material categories rows", "fa": "ردیف‌های دسته‌بندی‌های مواد" },
-          "description": { "en": "The rows of the material categories grid", "fa": "ردیف‌های جدول دسته‌بندی‌های مواد" },
           "as": ["parentCategoryId", "isActive", { "materialCategoryId": "id" }],
           "search": ["code", "name", "description"]
         }

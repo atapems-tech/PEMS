@@ -79,7 +79,6 @@
         },
         "rows": {
           "title": { "en": "Departments rows", "fa": "ردیف‌های دپارتمان‌ها" },
-          "description": { "en": "The rows of the departments grid", "fa": "ردیف‌های جدول دپارتمان‌ها" },
           "as": { "isActive": "is-active", "departmentId": "id" },
           "search": ["code", "name", "description"],
           "sort": ["name"],

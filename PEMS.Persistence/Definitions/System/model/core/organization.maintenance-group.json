@@ -86,7 +86,6 @@
         "args": { "idField": "maintenanceGroupId" },
         "rows": {
           "title": { "en": "Maintenance groups rows", "fa": "ردیف‌های گروه‌های تعمیراتی" },
-          "description": { "en": "The rows of the maintenance groups grid", "fa": "ردیف‌های جدول گروه‌های تعمیراتی" },
           "parameters": {
             "fields": ["code", "name", "description", "isActive", "disciplineId"],
             "search": ["code", "name", "description"],

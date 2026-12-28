@@ -92,7 +92,6 @@
         "args": { "idField": "sparePartId", "viewsKey": "spare-parts", "newUrl": "/f/spare-parts", "newLabel": { "en": "New spare part", "fa": "قطعه‌ی یدکی جدید" } },
         "rows": {
           "title": { "en": "Spare parts at or below the reorder point rows", "fa": "ردیف‌های قطعات در نقطه‌ی سفارش یا کمتر" },
-          "description": { "en": "The rows of the spare parts grid", "fa": "ردیف‌های جدول قطعات یدکی" },
           "fields": { "use": "fields" },
           "as": { "use": "names" },
           "search": ["part-number", "part-name", "manufacturer", "storage-location"],
@@ -134,7 +133,6 @@
           "as": { "use": "names" },
           "search": ["part-number", "part-name", "manufacturer", "storage-location"],
           "title": { "en": "Spare parts rows", "fa": "ردیف‌های قطعات یدکی" },
-          "description": { "en": "The rows of the spare parts grid", "fa": "ردیف‌های جدول قطعات یدکی" },
           "where": { "is-active": true }
         }
       }

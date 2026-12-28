@@ -160,8 +160,8 @@ public sealed class StrategyPagesShippedTests
         // the coded columns keep their code (sorted and filtered by it) and the page shows the text
         var columns = Objects(ShippedDefinitions.Payload("page", "strategy-list")).Where(o => o["width"] is not null).ToDictionary(o => (string)o["key"]!);
         foreach (var coded in new[] { "strategyType", "consequence", "frequency", "status" }) Assert.Equal("badge", (string?)columns[coded]["type"]);
-        Assert.Equal("Run to failure", (string?)columns["strategyType"]["labels"]!["RunToFailure"]!["en"]);
-        Assert.Equal(6, columns["status"]["labels"]!.AsObject().Count);
+        Assert.Equal("maintenance.strategy.strategy-type", (string?)columns["strategyType"]["labels"]);   // the titles of the field itself
+        Assert.Equal("maintenance.strategy.status", (string?)columns["status"]["labels"]);
     }
 
     [Theory]

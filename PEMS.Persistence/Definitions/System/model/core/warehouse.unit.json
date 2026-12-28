@@ -32,7 +32,6 @@
         "args": { "idField": "materialUOMId" },
         "rows": {
           "title": { "en": "Units of measure rows", "fa": "ردیف‌های واحدهای اندازه‌گیری" },
-          "description": { "en": "The rows of the units of measure grid", "fa": "ردیف‌های جدول واحدهای اندازه‌گیری" },
           "as": ["conversionFactor", "isActive", { "materialUOMId": "id" }],
           "search": ["code", "name", "description"]
         }

@@ -36,7 +36,6 @@
         "args": { "idField": "qualificationId" },
         "rows": {
           "title": { "en": "Qualifications rows", "fa": "ردیف‌های صلاحیت‌ها" },
-          "description": { "en": "The rows of the qualifications grid", "fa": "ردیف‌های جدول صلاحیت‌ها" },
           "fields": ["name", "description", "isActive", "disciplineId"],
           "search": ["name", "description"],
           "lookups": { "disciplineText": "discipline.name" },

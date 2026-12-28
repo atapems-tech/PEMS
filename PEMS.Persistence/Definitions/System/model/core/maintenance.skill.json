@@ -47,7 +47,6 @@
         "args": { "idField": "skillId" },
         "rows": {
           "title": { "en": "Skills rows", "fa": "ردیف‌های مهارت‌ها" },
-          "description": { "en": "The rows of the skills grid", "fa": "ردیف‌های جدول مهارت‌ها" },
           "fields": ["name", "description", "isActive", "disciplineId"],
           "search": ["name", "description"],
           "lookups": { "disciplineText": "discipline.name" },

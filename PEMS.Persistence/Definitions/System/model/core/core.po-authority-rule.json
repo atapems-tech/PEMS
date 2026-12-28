@@ -105,7 +105,6 @@
         "args": { "idField": "purchaseOrderAuthorityRuleId" },
         "rows": {
           "title": { "en": "PO authority levels rows", "fa": "ردیف‌های سطوح اختیار سفارش خرید" },
-          "description": { "en": "The rows of the po authority levels grid", "fa": "ردیف‌های جدول سطوح اختیار سفارش خرید" },
           "search": ["approver-role", "description"],
           "sort": ["level", "currency"],
           "as": ["minAmount", "maxAmount", "approverRole", "isActive", { "purchaseOrderAuthorityRuleId": "id" }]

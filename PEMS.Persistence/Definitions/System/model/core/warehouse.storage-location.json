@@ -41,7 +41,6 @@
         "args": { "idField": "storageLocationId" },
         "rows": {
           "title": { "en": "Storage locations rows", "fa": "ردیف‌های محل‌های نگهداری" },
-          "description": { "en": "The rows of the storage locations grid", "fa": "ردیف‌های جدول محل‌های نگهداری" },
           "fields": ["code", "name", "isActive", "warehouseId", "parentLocationId"],
           "search": ["code", "name"],
           "lookups": { "warehouseText": "warehouse.name", "parent": "parent-location.name" },
