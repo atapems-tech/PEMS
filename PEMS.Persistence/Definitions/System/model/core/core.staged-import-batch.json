@@ -177,7 +177,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "pageSize": 25, "height": 540, "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -232,7 +232,7 @@
                 ]
               }
             },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -309,7 +309,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -354,7 +354,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -403,7 +403,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -448,7 +448,7 @@
               }
             },
             { "id": "h-batches", "blocks": [{ "level": 6, "text": { "en": "Recent import batches", "fa": "آخرین بسته‌های ایمپورت" } }] },
-            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }
+            { "id": "batches", "list": "data-grid", "settings": { "variant": "minimal" } }
           ]
         },
         "rows": {
@@ -468,7 +468,7 @@
       "strategy-import-batches-grid": {
         "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای استراتژی‌ها", "en": "Strategy staged import history" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-import" }],
@@ -478,7 +478,7 @@
       "strategy-assignment-import-batches-grid": {
         "title": { "fa": "تاریخچه‌ی ورود مرحله‌ای تخصیص استراتژی", "en": "Strategy assignment staged import history" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "url": "/p/staged-import-review?batchId={id}&import=strategy-assignment-import" }],
@@ -548,7 +548,7 @@
       "mrs-import-batches-grid": {
         "title": { "fa": "دسته‌های ورود MRS", "en": "MRS import batches" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": { "use": "import-columns" },
         "width": 80,
         "buttons": [{ "key": "review", "label": { "fa": "بررسی", "en": "Review" }, "url": "/p/staged-import-review?batchId={id}&import=mrs-import" }],
@@ -566,7 +566,7 @@
       "organization-import-batches": {
         "title": { "en": "Organization import batches", "fa": "دسته‌های ایمپورت ساختار سازمانی" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport" },
+        "settings": { "variant": "minimal" },
         "columns": [
           { "key": "fileName", "width": 240, "header": { "en": "File", "fa": "فایل" } },
           { "key": "status", "width": 110 },

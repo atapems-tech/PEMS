@@ -87,7 +87,7 @@
                 }
               ]
             },
-            { "id": "queue", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50 } }
+            { "id": "queue", "list": "data-grid", "settings": { "pageSize": 50 } }
           ]
         }
       },
@@ -166,7 +166,7 @@
               "inputId": "change-sets-filters",
               "resetUrl": "/p/change-sets"
             },
-            { "id": "sets", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50 } }
+            { "id": "sets", "list": "data-grid", "settings": { "pageSize": 50 } }
           ]
         }
       }
