@@ -178,8 +178,8 @@
             "fields": {
               "documentNo": "string or null",
               "title": "string or null",
-              "category": "one of [\"Engineering Drawing\", \"Vendor Drawing\", \"Vendor Datasheet\", \"Material Requisition\", \"Material Requisition Query\", \"Technical Bid\", \"Purchase Order\", \"Contract\", \"Vendor Manual\", \"Inspection Report\", \"Commissioning Report\", \"Construction Package\", \"Correspondence\", \"Meeting Minutes\", \"Calculation\", \"Specification\", \"Other\"] or null",
-              "documentType": "one of [\"Drawing\", \"Datasheet\", \"Procedure\", \"Report\", \"P&ID\", \"Other\"] or null",
+              "category": "one of choices['ai.classification.category'] or null",
+              "documentType": "one of choices['ai.classification.document-type'] or null",
               "discipline": "one of [\"Process\", \"Mechanical\", \"Electrical\", \"Instrumentation\", \"Piping\", \"Civil\"] or null",
               "revisionNo": "string or null",
               "issuePurpose": "string or null",

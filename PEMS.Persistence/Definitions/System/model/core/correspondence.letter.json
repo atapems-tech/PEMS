@@ -6143,10 +6143,7 @@
       "url": "/p/letter-details?id={id}",
       "project": "project",
       "meaning": "Letter",
-      "order": ["-letter-date"],
-      "texts": {
-        "letter-type": { "Incoming": { "en": "Incoming", "fa": "وارده" }, "Outgoing": { "en": "Outgoing", "fa": "صادره" }, "Internal": { "en": "Internal", "fa": "داخلی" } }
-      }
+      "order": ["-letter-date"]
     },
     "index": { "target": "knowledge-base", "type": "Letter", "text": ["letter-number", "sender-reference", "subject", "body"], "plain": ["body"] },
     "sources": {

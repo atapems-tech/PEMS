@@ -1093,7 +1093,7 @@
                     "instrumentType": "string or null",
                     "service": "string or null",
                     "signalType": "string or null",
-                    "signalClass": "one of [\"AI\", \"AO\", \"DI\", \"DO\", \"Pulse\", \"Communication\", \"Other\"] or null",
+                    "signalClass": "one of choices['ai.table-row.signal-class'] or null",
                     "junctionBox": "string or null",
                     "terminal": "string or null",
                     "cableNo": "string or null",
