@@ -901,3 +901,19 @@ Words that changed (page or form: before → now):
 | FK11 | Improvement | A refused import or step could end with an English technical text | A plain sentence; the detail is in the log | Imports, steps of a record |
 | FK12 | Improvement | The boxes of a table of boxes opened empty: what was stored did not show, and saving cleared it | They open as stored, so a save changes only what was changed; a role that does not exist is refused | Permissions of a role, navigation visibility, roles of a user |
 | FK13 | Improvement | A definition the product no longer ships stayed published after an update | It goes out of publication at the start; one that was changed, is being edited, or is named by a definition of your own stays | Definitions after an update |
+
+## ERP definitions, fourth round (SCRUM-1501)
+
+| No. | Kind | Before | Now | Where to look |
+|---|---|---|---|---|
+| EG1 | Improvement | Supplier, purchase order, tender, bid, contract, project and stock item were typed as a number in sixteen procurement and stock models | They are searched and chosen by name. A stored number that names no record stays and can be saved | Forms of guarantee, supplier level, audit, evaluation, expediting, blocked supplier, award, tender communication |
+| EG2 | Limitation | A supplier or purchase order could be deleted while one of these records named it | It is refused while a record names it, as for every other link | Delete a supplier with a guarantee |
+| EG3 | Improvement | The role that answers for each discipline of a contract review was fixed | It is a setting; today's roles are the start values. It cannot be changed while a contract is under review | Settings, contract reviewers; review of a contract |
+| EG4 | Improvement | The codes of the maintenance types behind a strategy were fixed | They are five settings with today's codes as start values | Settings of maintenance; activate a strategy |
+| EG5 | Improvement | The 97 rules that suggest an equipment class were fixed | They are rows one can add, change and switch off; a changed row is not overwritten by an update | Equipment, classification rules; classify equipment |
+| EG6 | Improvement | 25 text boxes offered nothing | The words already in use are offered; a new word can still be typed | Forms of equipment, instruments, assets, inspections, stock items, suppliers, evaluation limits and standard references |
+| EG7 | Improvement | Priority of a condition, level of a skill, type and consequence of a strategy and criticality of an approval rule were typed | They are chosen from the fixed list. A stored word outside the list stays shown and can be saved | Maintenance master data, job plan, strategy, contract approval rules |
+| EG8 | Improvement | The dates of the production schedule and of the equipment effectiveness page were text boxes with an English title | They are date boxes with a title in both languages | Production schedule, OEE |
+| EG9 | Improvement | Notices of a part catalogue request stood in both languages in one line | Each user reads them in the own language | Notices after submit, return, register, complete and cancel |
+| EG10 | Improvement | The events of a batch, the first run of an order and the conversion of a work request were logged in Persian for everybody | They are written in the language of the user who takes the step; the event of a batch keeps the status as the word of the system | History of a batch, an order and a work request |
+| EG11 | Improvement | The two status fields of the histories of a release note, a stock recommendation, a store requisition and a work request were text, so a read page showed the word of the table | They show the title of the status; a word that is no status stays shown | Read pages of these histories |
