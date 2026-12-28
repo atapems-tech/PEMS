@@ -103,7 +103,7 @@
           "unique": [{ "fields": ["work-space", "name"], "message": { "fa": "این نام در فضا وجود دارد.", "en": "This name already exists in the space." } }]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           "name",
           { "field": "name-fa", "label": { "en": "Name (Persian)", "fa": "نام (فارسی)" } },
           { "field": "icon", "label": { "en": "Icon", "fa": "آیکون" }, "required": true, "default": "bi-check2-square", "pattern": "^bi-[a-z0-9-]+$", "maxLength": null },
@@ -120,7 +120,7 @@
           "steps": [{ "as": "type", "handler": "record.update", "id": "field:typeId", "writes": ["is-active"] }]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           { "name": "typeId", "label": { "en": "Type id", "fa": "شناسه نوع" }, "kind": "number", "required": true },
           { "name": "isActive", "kind": "checkbox" }
         ]

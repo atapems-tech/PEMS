@@ -53,10 +53,7 @@
             }
           ]
         },
-        "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
-          { "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }
-        ]
+        "fields": [{ "use": "tasks.task-id" }, { "name": "watch", "label": { "en": "Watch (true) or stop (false)", "fa": "پیگیری (true) یا توقف (false)" }, "required": true }]
       }
     }
   }

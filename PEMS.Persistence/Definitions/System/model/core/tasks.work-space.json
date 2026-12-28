@@ -540,7 +540,7 @@
           "steps": [{ "handler": "rank.set-scope", "recordType": "tasks.item", "id": "field:id", "field": "rank", "scope": "sprint", "values": { "sprint": "field:sprintId" } }]
         },
         "fields": [
-          { "name": "id", "label": { "en": "Task id", "fa": "شناسه وظیفه" }, "kind": "number", "required": true },
+          { "use": "tasks.task-id" },
           { "use": "space-key" },
           {
             "name": "sprintId",

@@ -93,7 +93,7 @@
           ]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           {
             "field": "employee",
             "optionsSource": {
@@ -123,7 +123,7 @@
           "steps": [{ "as": "member", "handler": "record.update", "id": "field:memberId", "writes": ["role", "is-active"] }]
         },
         "fields": [
-          { "field": "work-space", "label": { "en": "Space id", "fa": "شناسه فضا" }, "kind": "number", "optionsFrom": null },
+          { "use": "tasks.space-id" },
           { "name": "memberId", "kind": "number", "label": { "en": "Member id", "fa": "شناسه عضو" }, "required": true },
           { "field": "role", "maxLength": null },
           { "name": "isActive", "kind": "checkbox" }

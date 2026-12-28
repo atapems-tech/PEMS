@@ -735,13 +735,7 @@
               "$or": [
                 { "response-required": false },
                 { "status": "Closed" },
-                {
-                  "exists": {
-                    "model": "correspondence.letter",
-                    "match": { "parent-letter": "id" },
-                    "where": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
-                  }
-                }
+                { "exists": { "model": "correspondence.letter", "match": { "parent-letter": "id" }, "where": { "use": "correspondence.in-force" } } }
               ]
             },
             { "notExists": { "model": "correspondence.letter-referral", "match": { "letter": "id" }, "where": { "status": { "ne": "Completed" } } } },

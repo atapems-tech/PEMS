@@ -45,7 +45,9 @@
         "inputs": { "label": { "en": "Back to correspondence", "fa": "بازگشت به مکاتبات" }, "href": "/p/letters" }
       },
       "asked": { "projectId": "param:projectId?", "disciplineId": "param:disciplineId?", "fromDate": "param:fromDate?", "toDate": "param:toDate?" },
-      "active-or-not": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } }
+      "active-or-not": { "true": { "en": "Active", "fa": "فعال" }, "false": { "en": "Inactive", "fa": "غیرفعال" } },
+      "already-sent": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+      "in-force": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
     },
     "contents": {
       "models": [

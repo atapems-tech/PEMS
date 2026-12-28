@@ -180,15 +180,11 @@
           "response-required": true,
           "response-due-date": { "lt": "$today" },
           "status": { "notIn": ["Closed", "Rejected"] },
-          "notExists": {
-            "model": "correspondence.letter",
-            "match": { "parent-letter": "id" },
-            "where": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
-          }
+          "notExists": { "model": "correspondence.letter", "match": { "parent-letter": "id" }, "where": { "use": "correspondence.in-force" } }
         }
       },
       "to-me": {
-        "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+        "status": { "use": "correspondence.already-sent" },
         "$or": [
           { "receiver-employee": "$userEmployee" },
           { "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee" } },
@@ -211,7 +207,7 @@
       "to-me-in-period": {
         "is-active": true,
         "letter-date": { "range": { "from": "param:from", "to": "param:to", "days": 90, "max": 730 } },
-        "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+        "status": { "use": "correspondence.already-sent" },
         "$or": [
           { "receiver-employee": "$userEmployee" },
           { "exists": { "model": "correspondence.letter-recipient", "match": { "letter": "id" }, "employee": "employee" } },
@@ -272,13 +268,7 @@
           "rejectedBy": "rejected-by.{full-name}"
         },
         "counts": [
-          {
-            "name": "answers",
-            "recordType": "correspondence.letter",
-            "parent": "parent-letter",
-            "everyRow": true,
-            "where": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
-          },
+          { "name": "answers", "recordType": "correspondence.letter", "parent": "parent-letter", "everyRow": true, "where": { "use": "correspondence.in-force" } },
           {
             "name": "firstPending",
             "recordType": "correspondence.letter-approval-step",
@@ -1510,11 +1500,7 @@
               { "param": "folder", "equals": "sent", "where": { "registered-by": "$userId", "status": { "notIn": ["Draft", "ReturnedForRevision"] } } },
               { "param": "folder", "equals": "drafts", "where": { "registered-by": "$userId", "status": { "in": ["Draft", "ReturnedForRevision"] } } },
               { "param": "folder", "equals": "starred", "where": { "exists": { "model": "correspondence.letter-star", "match": { "letter": "id" }, "userId": "user" } } },
-              {
-                "param": "folder",
-                "equals": "delegated",
-                "where": { "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }, "$or": [{ "use": "to-one-who-delegated" }] }
-              },
+              { "param": "folder", "equals": "delegated", "where": { "status": { "use": "correspondence.already-sent" }, "$or": [{ "use": "to-one-who-delegated" }] } },
               { "param": "starred", "where": { "exists": { "model": "correspondence.letter-star", "match": { "letter": "id" }, "userId": "user" } } },
               {
                 "param": "unread",
@@ -1588,13 +1574,7 @@
             { "name": "lastRead", "recordType": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "read-date" },
             { "name": "lastDone", "recordType": "correspondence.letter-referral", "parent": "letter", "everyRow": true, "measure": "max", "field": "completed-date" },
             { "name": "lastReview", "recordType": "correspondence.letter-review", "parent": "letter", "everyRow": true, "measure": "max", "field": "created-at" },
-            {
-              "name": "answers",
-              "recordType": "correspondence.letter",
-              "parent": "parent-letter",
-              "everyRow": true,
-              "where": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
-            },
+            { "name": "answers", "recordType": "correspondence.letter", "parent": "parent-letter", "everyRow": true, "where": { "use": "correspondence.in-force" } },
             { "name": "threadCount", "recordType": "correspondence.letter", "parent": "parent-letter", "thread": true },
             {
               "name": "openReferrals",
@@ -1665,11 +1645,7 @@
               {
                 "name": "delegated",
                 "fn": "count",
-                "where": {
-                  "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
-                  "$or": [{ "use": "to-one-who-delegated" }],
-                  "notExists": { "use": "put-away" }
-                }
+                "where": { "status": { "use": "correspondence.already-sent" }, "$or": [{ "use": "to-one-who-delegated" }], "notExists": { "use": "put-away" } }
               },
               { "name": "archive", "fn": "count", "where": { "use": "archived-by-me" } },
               {
@@ -1776,11 +1752,7 @@
                 "handler": "record.read",
                 "recordType": "correspondence.letter-recipient",
                 "match": { "letter": "letterId" },
-                "where": {
-                  "employee": "$userEmployee",
-                  "is-read": false,
-                  "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
-                },
+                "where": { "employee": "$userEmployee", "is-read": false, "letter.status": { "use": "correspondence.already-sent" } },
                 "missing": { "use": "nothing-to-change" },
                 "values": { "letterId": "field:id" }
               },
@@ -2275,11 +2247,7 @@
                 "handler": "record.read",
                 "recordType": "correspondence.letter-recipient",
                 "match": { "letter": "letterId" },
-                "where": {
-                  "employee": "$userEmployee",
-                  "is-read": true,
-                  "letter.status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] }
-                },
+                "where": { "employee": "$userEmployee", "is-read": true, "letter.status": { "use": "correspondence.already-sent" } },
                 "missing": { "use": "nothing-to-change" },
                 "values": { "letterId": "field:id" }
               },
@@ -4329,7 +4297,7 @@
               "handler": "record.read",
               "when": "not isEmpty(values.parentLetterId)",
               "match": { "id": "parentLetterId" },
-              "where": { "is-active": true, "letter-type": "Outgoing", "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] } },
+              "where": { "is-active": true, "letter-type": "Outgoing", "status": { "use": "correspondence.already-sent" } },
               "allRows": true,
               "missing": { "fa": "به نامه‌ی انتخاب‌شده نمی‌توان پاسخ داد.", "en": "The selected letter cannot be replied to." }
             },
@@ -4535,7 +4503,7 @@
             "fields": ["id", "letterNumber", "letter-type", "subject", "letter-date", "status", "sender-reference", "response-required", "response-due-date"],
             "where": {
               "is-active": true,
-              "status": { "notIn": ["Draft", "PendingApproval", "ReturnedForRevision", "Approved", "Rejected"] },
+              "status": { "use": "correspondence.already-sent" },
               "letter-type": { "in": ["Incoming", "Outgoing"] },
               "$or": [
                 { "party": "param:partyId" },
@@ -5625,7 +5593,7 @@
                 "everyRow": true,
                 "measure": "min",
                 "field": "created-at",
-                "where": { "is-active": true, "status": { "in": ["Issued", "Sent", "Acknowledged", "Closed", "Registered", "UnderReview", "Referred"] } }
+                "where": { "use": "correspondence.in-force" }
               }
             ],
             "as": { "date": "letter-date", "due": "response-due-date" }
