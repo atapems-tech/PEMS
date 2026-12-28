@@ -11,7 +11,7 @@ public sealed class OcrQueueShippedTests
     private static async Task<PEMSDbContext> DbAsync()
     {
         var db = PemsDbContextFactory.CreateInMemory("ocr-" + Guid.NewGuid());
-        db.EngineeringDocuments.Add(new EngineeringDocument { DocumentId = 1, DocumentNo = "DOC-001", Title = "T", ProjectId = 1, IsActive = true });
+        db.Set<EngineeringDocument>().Add(new EngineeringDocument { DocumentId = 1, DocumentNo = "DOC-001", Title = "T", ProjectId = 1, IsActive = true });
         DocumentAttachment File(int id, string status, int? document, bool active) => new()
         {
             AttachmentId = id, FileName = $"f{id}.pdf", FileExtension = ".pdf", FilePath = "/uploads/f" + id, AIStatus = status, DocumentId = document, IsActive = active, UploadDate = DateTime.Today

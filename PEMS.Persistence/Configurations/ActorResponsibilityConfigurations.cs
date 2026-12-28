@@ -3,13 +3,6 @@ using PEMS.Domain.Entities;
 
 namespace PEMS.Persistence.Configurations;
 
-public sealed class PartCatalogueRequestAttributeConfiguration() : Mapping<PartCatalogueRequestAttribute>(b =>
-{
-    b.HasKey(x => x.RequestAttributeId);
-    b.Length(100, x => x.Name);
-    b.HasIndex(x => new { x.PartCatalogueRequestId, x.Name });
-});
-
 public sealed class WorkflowActorResponsibilityConfiguration() : Mapping<WorkflowActorResponsibility>(b =>
 {
     b.Length(100, x => x.ResponsibilityKey, x => x.RoleName);

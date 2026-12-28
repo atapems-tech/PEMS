@@ -48,8 +48,8 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EmptyDatabase_DefaultMaintenanceTypesExist));
 
-        Assert.True(await ctx.MaintenanceTypes.CountAsync() >= 18);
-        Assert.True(await ctx.MaintenanceTypes.AnyAsync(x => x.Code == "PREVENTIVE" && x.IsSystemDefault));
+        Assert.True(await ctx.Set<MaintenanceType>().CountAsync() >= 18);
+        Assert.True(await ctx.Set<MaintenanceType>().AnyAsync(x => x.Code == "PREVENTIVE" && x.IsSystemDefault));
     }
 
     [Fact]
@@ -57,8 +57,8 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EmptyDatabase_DefaultStrategyTypesExist));
 
-        Assert.True(await ctx.MaintenanceStrategyTypes.CountAsync() >= 10);
-        Assert.True(await ctx.MaintenanceStrategyTypes.AnyAsync(x => x.Code == "RCM" && x.IsSystemDefault));
+        Assert.True(await ctx.Set<MaintenanceStrategyType>().CountAsync() >= 10);
+        Assert.True(await ctx.Set<MaintenanceStrategyType>().AnyAsync(x => x.Code == "RCM" && x.IsSystemDefault));
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EmptyDatabase_DefaultEquipmentClassesExist));
 
-        Assert.True(await ctx.EquipmentClasses.AnyAsync(x => x.Code == "PUMP_CENT"));
+        Assert.True(await ctx.Set<EquipmentClass>().AnyAsync(x => x.Code == "PUMP_CENT"));
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EmptyDatabase_DefaultStandardReferencesExist_MetadataOnly));
 
-        var iso14224 = await ctx.StandardReferences.SingleAsync(x => x.Code == "ISO-14224");
+        var iso14224 = await ctx.Set<StandardReference>().SingleAsync(x => x.Code == "ISO-14224");
         Assert.Equal("ISO", iso14224.Organization);
         Assert.Equal("14224", iso14224.StandardNumber);
         // طبق بند ۲: هرگز متن دارای Copyright ذخیره نمی‌شود - فقط توضیح کاربردی کوتاه
@@ -88,10 +88,10 @@ public class EnterpriseMaintenanceMasterDataTests
         // یکی نبودند - این ۷ گروه هرگز Seed نمی‌شدند. این تست همون رفع را اثبات می‌کند.
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EmptyDatabase_DefaultMaintenanceGroupsExist_IncludingPreviouslyBrokenPipeAndCivilGroups));
 
-        Assert.True(await ctx.MaintenanceGroups.AnyAsync(x => x.Code == "PIPE-LIN"));
-        Assert.True(await ctx.MaintenanceGroups.AnyAsync(x => x.Code == "PIPE-FLG"));
-        Assert.True(await ctx.MaintenanceGroups.AnyAsync(x => x.Code == "CIVL-STR"));
-        Assert.True(await ctx.MaintenanceGroups.AnyAsync(x => x.Code == "CIVL-RD"));
+        Assert.True(await ctx.Set<MaintenanceGroup>().AnyAsync(x => x.Code == "PIPE-LIN"));
+        Assert.True(await ctx.Set<MaintenanceGroup>().AnyAsync(x => x.Code == "PIPE-FLG"));
+        Assert.True(await ctx.Set<MaintenanceGroup>().AnyAsync(x => x.Code == "CIVL-STR"));
+        Assert.True(await ctx.Set<MaintenanceGroup>().AnyAsync(x => x.Code == "CIVL-RD"));
     }
 
     [Fact]
@@ -108,8 +108,8 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EmptyDatabase_DefaultMaintenanceActivitiesExist));
 
-        Assert.True(await ctx.MaintenanceActivities.CountAsync() >= 40);
-        Assert.True(await ctx.MaintenanceActivities.AnyAsync(x => x.Code == "ACT_VIBRATION_MEASUREMENT"));
+        Assert.True(await ctx.Set<MaintenanceActivity>().CountAsync() >= 40);
+        Assert.True(await ctx.Set<MaintenanceActivity>().AnyAsync(x => x.Code == "ACT_VIBRATION_MEASUREMENT"));
     }
 
     // ================= Seed: idempotent =================
@@ -120,12 +120,12 @@ public class EnterpriseMaintenanceMasterDataTests
         var ctx = await SeedFullBaselineAsync(nameof(Seed_RunTwice_NoDuplicates));
         var services = BuildProvider(ctx);
 
-        var typeCountBefore = await ctx.MaintenanceTypes.CountAsync();
-        var strategyCountBefore = await ctx.MaintenanceStrategyTypes.CountAsync();
-        var classCountBefore = await ctx.EquipmentClasses.CountAsync();
-        var standardCountBefore = await ctx.StandardReferences.CountAsync();
-        var activityCountBefore = await ctx.MaintenanceActivities.CountAsync();
-        var groupCountBefore = await ctx.MaintenanceGroups.CountAsync();
+        var typeCountBefore = await ctx.Set<MaintenanceType>().CountAsync();
+        var strategyCountBefore = await ctx.Set<MaintenanceStrategyType>().CountAsync();
+        var classCountBefore = await ctx.Set<EquipmentClass>().CountAsync();
+        var standardCountBefore = await ctx.Set<StandardReference>().CountAsync();
+        var activityCountBefore = await ctx.Set<MaintenanceActivity>().CountAsync();
+        var groupCountBefore = await ctx.Set<MaintenanceGroup>().CountAsync();
         var disciplineCountBefore = await ctx.Disciplines.CountAsync();
 
         // اجرای دوباره‌ی کامل همه‌ی Seederها - دقیقاً همون چیزی که هر Startup واقعی انجام می‌دهد
@@ -137,12 +137,12 @@ public class EnterpriseMaintenanceMasterDataTests
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "standard-reference");
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-activities");
 
-        Assert.Equal(typeCountBefore, await ctx.MaintenanceTypes.CountAsync());
-        Assert.Equal(strategyCountBefore, await ctx.MaintenanceStrategyTypes.CountAsync());
-        Assert.Equal(classCountBefore, await ctx.EquipmentClasses.CountAsync());
-        Assert.Equal(standardCountBefore, await ctx.StandardReferences.CountAsync());
-        Assert.Equal(activityCountBefore, await ctx.MaintenanceActivities.CountAsync());
-        Assert.Equal(groupCountBefore, await ctx.MaintenanceGroups.CountAsync());
+        Assert.Equal(typeCountBefore, await ctx.Set<MaintenanceType>().CountAsync());
+        Assert.Equal(strategyCountBefore, await ctx.Set<MaintenanceStrategyType>().CountAsync());
+        Assert.Equal(classCountBefore, await ctx.Set<EquipmentClass>().CountAsync());
+        Assert.Equal(standardCountBefore, await ctx.Set<StandardReference>().CountAsync());
+        Assert.Equal(activityCountBefore, await ctx.Set<MaintenanceActivity>().CountAsync());
+        Assert.Equal(groupCountBefore, await ctx.Set<MaintenanceGroup>().CountAsync());
         Assert.Equal(disciplineCountBefore, await ctx.Disciplines.CountAsync());
     }
 
@@ -170,13 +170,10 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Relationship_ActivityToGroupAndType_AreResolvedCorrectly));
 
-        var activity = await ctx.MaintenanceActivities
-            .Include(x => x.MaintenanceGroup)
-            .Include(x => x.MaintenanceType)
-            .SingleAsync(x => x.Code == "ACT_VIBRATION_MEASUREMENT");
+        var activity = await ctx.Set<MaintenanceActivity>().SingleAsync(x => x.Code == "ACT_VIBRATION_MEASUREMENT");
 
-        Assert.Equal("MECH-ROT", activity.MaintenanceGroup!.Code);
-        Assert.Equal("CONDITION_BASED", activity.MaintenanceType!.Code);
+        Assert.Equal("MECH-ROT", (await ctx.Set<MaintenanceGroup>().SingleAsync(g => g.MaintenanceGroupId == activity.MaintenanceGroupId)).Code);
+        Assert.Equal("CONDITION_BASED", (await ctx.Set<MaintenanceType>().SingleAsync(t => t.MaintenanceTypeId == activity.MaintenanceTypeId)).Code);
     }
 
     [Fact]
@@ -184,9 +181,9 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Relationship_GroupToDiscipline_IsResolvedCorrectly));
 
-        var group = await ctx.MaintenanceGroups.Include(x => x.Discipline).SingleAsync(x => x.Code == "PIPE-LIN");
+        var group = await ctx.Set<MaintenanceGroup>().SingleAsync(x => x.Code == "PIPE-LIN");
 
-        Assert.Equal("PIP", group.Discipline!.Code);
+        Assert.Equal("PIP", (await ctx.Disciplines.SingleAsync(d => d.DisciplineId == group.DisciplineId)).Code);
     }
 
     [Fact]
@@ -194,12 +191,12 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Relationship_ActivityToEquipmentClass_IsPopulated));
 
-        var activityId = await ctx.MaintenanceActivities.Where(x => x.Code == "ACT_VIBRATION_MEASUREMENT")
+        var activityId = await ctx.Set<MaintenanceActivity>().Where(x => x.Code == "ACT_VIBRATION_MEASUREMENT")
             .Select(x => x.MaintenanceActivityId).SingleAsync();
 
-        var equipmentClassCodes = await ctx.MaintenanceActivityEquipmentClasses
+        var equipmentClassCodes = await ctx.Set<MaintenanceActivityEquipmentClass>()
             .Where(x => x.MaintenanceActivityId == activityId)
-            .Join(ctx.EquipmentClasses, l => l.EquipmentClassId, r => r.EquipmentClassId, (l, r) => r.Code)
+            .Join(ctx.Set<EquipmentClass>(), l => l.EquipmentClassId, r => r.EquipmentClassId, (l, r) => r.Code)
             .ToListAsync();
 
         Assert.Contains("PUMP_CENT", equipmentClassCodes);
@@ -211,12 +208,12 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Relationship_ActivityToStandardReference_IsPopulated));
 
-        var activityId = await ctx.MaintenanceActivities.Where(x => x.Code == "ACT_THICKNESS_MEASUREMENT")
+        var activityId = await ctx.Set<MaintenanceActivity>().Where(x => x.Code == "ACT_THICKNESS_MEASUREMENT")
             .Select(x => x.MaintenanceActivityId).SingleAsync();
 
-        var standardCodes = await ctx.MaintenanceActivityStandardReferences
+        var standardCodes = await ctx.Set<MaintenanceActivityStandardReference>()
             .Where(x => x.MaintenanceActivityId == activityId)
-            .Join(ctx.StandardReferences, l => l.StandardReferenceId, r => r.StandardReferenceId, (l, r) => r.Code)
+            .Join(ctx.Set<StandardReference>(), l => l.StandardReferenceId, r => r.StandardReferenceId, (l, r) => r.Code)
             .ToListAsync();
 
         Assert.Contains("API-510", standardCodes);
@@ -227,12 +224,12 @@ public class EnterpriseMaintenanceMasterDataTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Relationship_ActivityToStrategyType_IsPopulated));
 
-        var activityId = await ctx.MaintenanceActivities.Where(x => x.Code == "ACT_VIBRATION_MEASUREMENT")
+        var activityId = await ctx.Set<MaintenanceActivity>().Where(x => x.Code == "ACT_VIBRATION_MEASUREMENT")
             .Select(x => x.MaintenanceActivityId).SingleAsync();
 
-        var strategyCodes = await ctx.MaintenanceActivityStrategyTypes
+        var strategyCodes = await ctx.Set<MaintenanceActivityStrategyType>()
             .Where(x => x.MaintenanceActivityId == activityId)
-            .Join(ctx.MaintenanceStrategyTypes, l => l.MaintenanceStrategyTypeId, r => r.MaintenanceStrategyTypeId, (l, r) => r.Code)
+            .Join(ctx.Set<MaintenanceStrategyType>(), l => l.MaintenanceStrategyTypeId, r => r.MaintenanceStrategyTypeId, (l, r) => r.Code)
             .ToListAsync();
 
         Assert.Contains("PDM", strategyCodes);

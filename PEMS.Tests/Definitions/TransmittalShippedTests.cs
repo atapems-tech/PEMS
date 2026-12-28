@@ -22,7 +22,7 @@ public sealed class TransmittalShippedTests
         db.Projects.Add(new Project { ProjectId = 5, ProjectName = "JPC", ProjectCode = "JPC", IsActive = true });
         foreach (var (id, revision, held) in new[] { (1, "01", false), (2, "00", false), (3, "00", true) })
             db.Set<EngineeringDocument>().Add(new EngineeringDocument { DocumentId = id, DocumentNo = "D" + id, Title = "T" + id, RevisionNo = revision, IsOnHold = held, ProjectId = 5, IsActive = true });
-        db.DocumentRevisions.AddRange(new DocumentRevision { RevisionId = 10, DocumentId = 1, RevisionNo = "00" }, new DocumentRevision { RevisionId = 11, DocumentId = 1, RevisionNo = "01" });
+        db.Set<DocumentRevision>().AddRange(new DocumentRevision { RevisionId = 10, DocumentId = 1, RevisionNo = "00" }, new DocumentRevision { RevisionId = 11, DocumentId = 1, RevisionNo = "01" });
         DocumentAttachment File(int id, int revision, bool official, bool active) => new()
         {
             AttachmentId = id, DocumentId = 1, DocumentRevisionId = revision, IsOfficial = official, IsActive = active, FileName = $"f{id}.pdf", FileHash = "h" + id, FileSize = 100 + id, UploadDate = new DateTime(2026, 12, 1)
@@ -49,11 +49,11 @@ public sealed class TransmittalShippedTests
         var outcome = await Run(db);
         Assert.True(outcome.Ok, outcome.FormError?.ToString());
 
-        var made = await db.Transmittals.AsNoTracking().Include(t => t.Items).SingleAsync();
+        var made = await db.Set<Transmittal>().AsNoTracking().SingleAsync();
         Assert.Equal(("TR-1", 5, "Eng", "Ann; Bob", "IFA", "Draft", false), (made.TransmittalNo, made.ProjectId, made.From, made.To, made.Purpose, made.Status, made.ResponseRequired));
         Assert.Equal(DateTime.Today, made.TransmittalDate.Date);
         Assert.Equal([(1, "01", (int?)11, (int?)23, "f23.pdf", "h23", (long?)123), (2, "00", null, null, null, null, null)],
-            made.Items.OrderBy(i => i.DocumentId).Select(i => (i.DocumentId, i.RevisionNo, i.DocumentRevisionId, i.DocumentAttachmentId, i.SnapshotFileName, i.SnapshotFileHash, i.SnapshotFileSize)));
+            (await db.Set<TransmittalItem>().Where(i => i.TransmittalId == made.TransmittalId).OrderBy(i => i.DocumentId).ToListAsync()).Select(i => (i.DocumentId, i.RevisionNo, i.DocumentRevisionId, i.DocumentAttachmentId, i.SnapshotFileName, i.SnapshotFileHash, i.SnapshotFileSize)));
         Assert.Equal([("Ann", "Client", "ACME", true), ("Bob", "External", null, false)],   // a line without a name is left out; an unknown type is External
             (await db.Set<TransmittalRecipient>().AsNoTracking().OrderBy(r => r.Name).ToListAsync()).Select(r => (r.Name, r.RecipientType, r.Organization, r.ResponseRequired)));
     }
@@ -63,7 +63,7 @@ public sealed class TransmittalShippedTests
     {
         await using var db = await DbAsync();
         Assert.True((await Run(db, ("recipients", null), ("to", "Client office"))).Ok);
-        Assert.Equal("Client office", (await db.Transmittals.AsNoTracking().SingleAsync()).To);
+        Assert.Equal("Client office", (await db.Set<Transmittal>().AsNoTracking().SingleAsync()).To);
         Assert.Empty(await db.Set<TransmittalRecipient>().AsNoTracking().ToListAsync());
     }
 
@@ -75,13 +75,13 @@ public sealed class TransmittalShippedTests
     public async Task A_refusal_writes_nothing(string field, string value, string message)
     {
         await using var db = await DbAsync();
-        db.Transmittals.Add(new Transmittal { TransmittalId = 90, TransmittalNo = "TR-0", ProjectId = 5, From = "A", To = "B", IsActive = true });
+        db.Set<Transmittal>().Add(new Transmittal { TransmittalId = 90, TransmittalNo = "TR-0", ProjectId = 5, From = "A", To = "B", IsActive = true });
         await db.SaveChangesAsync();
 
         var outcome = await Run(db, (field, value));
         Assert.False(outcome.Ok);
         Assert.Contains(message, outcome.FormError?.Resolve(System.Globalization.CultureInfo.GetCultureInfo("en")) ?? "");
-        Assert.Equal(90, (await db.Transmittals.AsNoTracking().SingleAsync()).TransmittalId);
+        Assert.Equal(90, (await db.Set<Transmittal>().AsNoTracking().SingleAsync()).TransmittalId);
         Assert.Empty(await db.Set<TransmittalItem>().AsNoTracking().ToListAsync());
     }
 

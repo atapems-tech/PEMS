@@ -7,11 +7,9 @@ public class DocumentAttachment : IStoredFile
     [Key]
     public int AttachmentId { get; set; }
 
-
     public int? DocumentId { get; set; }
 
     public int? DocumentRevisionId { get; set; }
-    public DocumentRevision? DocumentRevision { get; set; }
 
     public bool IsOfficial { get; set; }
 
@@ -21,9 +19,6 @@ public class DocumentAttachment : IStoredFile
 
     public int? UploadedById { get; set; }
     public Employee? UploadedBy { get; set; }
-
-    public EngineeringDocument? Document { get; set; }
-
 
     public int? IntakeProjectId { get; set; }
     public Project? IntakeProject { get; set; }
@@ -40,11 +35,8 @@ public class DocumentAttachment : IStoredFile
     public Letter? Letter { get; set; }
 
     public int? TechnicalQueryId { get; set; }
-    public TechnicalQuery? TechnicalQuery { get; set; }
 
     public int? MOCId { get; set; }
-    public MOC? MOC { get; set; }
-
 
     public string FileName { get; set; } = string.Empty;
 
@@ -73,7 +65,4 @@ public class DocumentAttachment : IStoredFile
     public DateTime UploadDate { get; set; } = Clock.Now;
 
     public bool IsActive { get; set; } = true;
-
-    public ICollection<AIExtractedTag> ExtractedTags { get; set; } = new List<AIExtractedTag>();
-
 }

@@ -1464,7 +1464,7 @@
               "Applicable",
               "OfficialSourceVerified",
               "ConceptuallyMapped",
-              "PEMS.Domain/Entities/RcmFmea.cs (FailureMode/FailureCause/FailureMechanism/FailureEffect taxonomy); CLAUDE.md documents WorkOrder as \"aligned with ISO 14224\" (FailureModeCode/FailureCauseCode/RootCause)"
+              "PEMS.Persistence/Definitions/System/model/core/maintenance.failure-mode.json, maintenance.failure-cause.json, maintenance.failure-effect.json (failure taxonomy); CLAUDE.md documents WorkOrder as \"aligned with ISO 14224\" (FailureModeCode/FailureCauseCode/RootCause)"
             ],
             [
               "standard-sae-ja1011",
@@ -1487,7 +1487,7 @@
               "Applicable",
               "OfficialSourceVerified",
               "ConceptuallyMapped",
-              "PEMS.Persistence/Definitions/System/model/core/reliability.rcm-analysis.json; PEMS.Domain/Entities/RcmFmea.cs (RCMAnalysis/RCMDecision)"
+              "PEMS.Persistence/Definitions/System/model/core/reliability.rcm-analysis.json, reliability.rcm-decision.json"
             ],
             [
               "standard-sae-ja1012",

@@ -26,8 +26,8 @@ public sealed class Wave2gGenericPartsTests
             new Discipline { Code = "PROC", Name = "Process", ImportAliases = "PR" },
             new Discipline { Code = "ELEC", Name = "Electrical" },
             new Discipline { Code = "OLD", Name = "Retired", IsActive = false });
-        db.DocumentTypeCodes.AddRange(new DocumentTypeCode { Code = "DWG", Name = "Drawing", ImportAliases = "DRW" }, new DocumentTypeCode { Code = "RPT", Name = "Report" });
-        db.VendorDocumentTypologyCodes.Add(new VendorDocumentTypologyCode { Code = "A01", Description = "Datasheet for pumps" });
+        db.Set<DocumentTypeCode>().AddRange(new DocumentTypeCode { Code = "DWG", Name = "Drawing", ImportAliases = "DRW" }, new DocumentTypeCode { Code = "RPT", Name = "Report" });
+        db.Set<VendorDocumentTypologyCode>().Add(new VendorDocumentTypologyCode { Code = "A01", Description = "Datasheet for pumps" });
         await db.SaveChangesAsync();
         return new CodeListMatcher(db, Store());
     }

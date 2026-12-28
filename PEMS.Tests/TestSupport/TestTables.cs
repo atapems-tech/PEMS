@@ -49,6 +49,74 @@ public sealed class TestTables(DbContextOptions<PEMSDbContext> options) : PEMSDb
     public DbSet<TeamMember> TeamMembers { get; set; }
     public DbSet<WorkOrderLabor> WorkOrderLabors { get; set; }
     public DbSet<LetterReferral> LetterReferrals { get; set; }
+    public DbSet<DocumentTypeCode> DocumentTypeCodes { get; set; }
+    public DbSet<VendorDocumentTypologyCode> VendorDocumentTypologyCodes { get; set; }
+    public DbSet<EngineeringDocument> EngineeringDocuments { get; set; }
+    public DbSet<DocumentRevision> DocumentRevisions { get; set; }
+    public DbSet<DocumentWorkflow> DocumentWorkflows { get; set; }
+    public DbSet<Equipment> Equipments { get; set; }
+    public DbSet<WorkOrder> WorkOrders { get; set; }
+    public DbSet<MaterialCategory> MaterialCategories { get; set; }
+    public DbSet<MaterialUOM> MaterialUOMs { get; set; }
+    public DbSet<Warehouse> Warehouses { get; set; }
+    public DbSet<StorageLocation> StorageLocations { get; set; }
+    public DbSet<PartCatalogueRequestAttribute> PartCatalogueRequestAttributes { get; set; }
+    public DbSet<IrnReceipt> IrnReceipts { get; set; }
+    public DbSet<WorkRequest> WorkRequests { get; set; }
+    public DbSet<Permit> Permits { get; set; }
+    public DbSet<Transmittal> Transmittals { get; set; }
+    public DbSet<TransmittalItem> TransmittalItems { get; set; }
+    public DbSet<MaterialRequisition> MaterialRequisitions { get; set; }
+    public DbSet<MaterialRequisitionQuotation> MaterialRequisitionQuotations { get; set; }
+    public DbSet<AIExtractedTag> AIExtractedTags { get; set; }
+    public DbSet<Vendor> Vendors { get; set; }
+    public DbSet<Contract> Contracts { get; set; }
+    public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
+    public DbSet<DocumentIdcReferral> DocumentIdcReferrals { get; set; }
+    public DbSet<QCDiscipline> QCDisciplines { get; set; }
+    public DbSet<TechnicalQuery> TechnicalQueries { get; set; }
+    public DbSet<MOC> MOCs { get; set; }
+    public DbSet<MaintenanceRole> MaintenanceRoles { get; set; }
+    public DbSet<MaintenanceGroup> MaintenanceGroups { get; set; }
+    public DbSet<MaintenanceType> MaintenanceTypes { get; set; }
+    public DbSet<MaintenanceStrategyType> MaintenanceStrategyTypes { get; set; }
+    public DbSet<EquipmentClass> EquipmentClasses { get; set; }
+    public DbSet<StandardReference> StandardReferences { get; set; }
+    public DbSet<MaintenanceActivity> MaintenanceActivities { get; set; }
+    public DbSet<MaintenanceActivityEquipmentClass> MaintenanceActivityEquipmentClasses { get; set; }
+    public DbSet<MaintenanceActivityStrategyType> MaintenanceActivityStrategyTypes { get; set; }
+    public DbSet<MaintenanceActivityStandardReference> MaintenanceActivityStandardReferences { get; set; }
+    public DbSet<FailureMode> FailureModes { get; set; }
+    public DbSet<FailureCause> FailureCauses { get; set; }
+    public DbSet<FailureMechanism> FailureMechanisms { get; set; }
+    public DbSet<FailureEffect> FailureEffects { get; set; }
+    public DbSet<FailureConsequence> FailureConsequences { get; set; }
+    public DbSet<FailureModeCause> FailureModeCauses { get; set; }
+    public DbSet<FailureCauseMechanism> FailureCauseMechanisms { get; set; }
+    public DbSet<PMTemplate> PMTemplates { get; set; }
+    public DbSet<ConditionMonitoringPoint> ConditionMonitoringPoints { get; set; }
+    public DbSet<EvaluationProfile> EvaluationProfiles { get; set; }
+    public DbSet<EvaluationLimit> EvaluationLimits { get; set; }
+    public DbSet<ConditionPriorityMapping> ConditionPriorityMappings { get; set; }
+    public DbSet<Skill> Skills { get; set; }
+    public DbSet<Qualification> Qualifications { get; set; }
+    public DbSet<Certification> Certifications { get; set; }
+    public DbSet<WorkOrderChangeLog> WorkOrderChangeLogs { get; set; }
+    public DbSet<LetterTemplate> LetterTemplates { get; set; }
+    public DbSet<LetterLink> LetterLinks { get; set; }
+    public DbSet<Tender> Tenders { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        base.OnModelCreating(model);
+        model.Entity<EngineeringDocument>().ToTable("EngineeringDocuments");
+        model.Entity<PartCatalogueRequestAttribute>().HasKey(x => x.RequestAttributeId);
+        model.Entity<MaintenanceActivityEquipmentClass>().HasKey(x => new { x.MaintenanceActivityId, x.EquipmentClassId });
+        model.Entity<MaintenanceActivityStrategyType>().HasKey(x => new { x.MaintenanceActivityId, x.MaintenanceStrategyTypeId });
+        model.Entity<MaintenanceActivityStandardReference>().HasKey(x => new { x.MaintenanceActivityId, x.StandardReferenceId });
+        model.Entity<FailureModeCause>().HasKey(x => new { x.FailureModeId, x.FailureCauseId });
+        model.Entity<FailureCauseMechanism>().HasKey(x => new { x.FailureCauseId, x.FailureMechanismId });
+    }
 
     public override async Task<TableRows?> TableAsync(string? name, CancellationToken ct = default)
         => Database.IsInMemory() ? ClassRows.Of(this, name) : await base.TableAsync(name, ct);

@@ -7,7 +7,6 @@ public class Finding : BaseEntity
     public int FindingId { get; set; }
 
     public int EquipmentId { get; set; }
-    public Equipment? Equipment { get; set; }
 
     public int? ConditionReadingId { get; set; }
 
@@ -25,13 +24,10 @@ public class Finding : BaseEntity
 
     // اختیاری - پیوند به طبقه‌بندی خرابی موجود (RCM-FMEA)، هرگز اختراع تازه
     public int? FailureModeId { get; set; }
-    public FailureMode? FailureMode { get; set; }
 
     public int? FailureCauseId { get; set; }
-    public FailureCause? FailureCause { get; set; }
 
     public int? WorkRequestId { get; set; }
-    public WorkRequest? WorkRequest { get; set; }
 
     // Open, Linked, Closed
     public string Status { get; set; } = "Open";

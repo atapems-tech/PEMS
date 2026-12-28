@@ -46,11 +46,11 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     {
         var r = new WorkRequest
         {
-            RequestNumber = "WR-" + (await Ctx.WorkRequests.CountAsync() + 1), Title = "Pump vibration", RequestedById = _requester.EmployeeId!.Value, EquipmentId = EquipmentId,
+            RequestNumber = "WR-" + (await Ctx.Set<WorkRequest>().CountAsync() + 1), Title = "Pump vibration", RequestedById = _requester.EmployeeId!.Value, EquipmentId = EquipmentId,
             Priority = "Medium", Status = status, IsActive = true,
         };
         tweak?.Invoke(r);
-        Ctx.WorkRequests.Add(r);
+        Ctx.Set<WorkRequest>().Add(r);
         await Ctx.SaveChangesAsync();
         return r.WorkRequestId;
     }
@@ -73,7 +73,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
         return error ?? "";
     }
 
-    private Task<WorkRequest> Wr(int id) => Ctx.WorkRequests.AsNoTracking().FirstAsync(x => x.WorkRequestId == id);
+    private Task<WorkRequest> Wr(int id) => Ctx.Set<WorkRequest>().AsNoTracking().FirstAsync(x => x.WorkRequestId == id);
     private Task<List<WorkRequestStatusHistory>> HistoryAsync(int id) => Ctx.Set<WorkRequestStatusHistory>().AsNoTracking().Where(h => h.WorkRequestId == id).OrderBy(h => h.WorkRequestStatusHistoryId).ToListAsync();
 
     [Fact]
@@ -154,7 +154,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
         foreach (var step in new[] { "approve", "reject" }) await RefusedAsync(reviewed, step, _reviewer, "why");   // Create alone is not enough
         await RefusedAsync(await RequestAsync("Approved"), "plan", _reviewer);
         Assert.False((await ConvertAsync(await RequestAsync("Planned"), _reviewer)).Success);
-        Assert.Empty(Ctx.WorkOrders);
+        Assert.Empty(Ctx.Set<WorkOrder>());
     }
 
     [Theory]
@@ -194,9 +194,9 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     [Fact]
     public async Task A_conversion_carries_the_failure_the_hse_flag_and_the_suggested_discipline_and_links_both_records()
     {
-        Ctx.FailureModes.Add(new FailureMode { Code = "LEAK", Name = "Leakage", IsActive = true });
+        Ctx.Set<FailureMode>().Add(new FailureMode { Code = "LEAK", Name = "Leakage", IsActive = true });
         await Ctx.SaveChangesAsync();
-        var mode = Ctx.FailureModes.Single().FailureModeId;
+        var mode = Ctx.Set<FailureMode>().Single().FailureModeId;
         var id = await RequestAsync("Planned", r =>
         {
             r.FailureModeId = mode; r.FailureEffect = "loss of seal flush"; r.ReportedDowntimeHours = 6.5m; r.IsHseRelated = true; r.SuggestedDisciplineId = Mech; r.Priority = "High"; r.Description = "since Monday";
@@ -204,7 +204,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
         var (ok, error) = await ConvertAsync(id, _approver);
         Assert.True(ok, error);
 
-        var order = await Ctx.WorkOrders.AsNoTracking().SingleAsync();
+        var order = await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync();
         Assert.Equal(((int?)id, "Corrective", "High", "Open", EquipmentId), (order.SourceWorkRequestId, order.WorkOrderType, order.Priority, order.Status, order.EquipmentId));
         Assert.Equal(((int?)mode, "LEAK", "loss of seal flush", (decimal?)6.5m, true), (order.FailureModeId, order.FailureModeCode, order.FailureEffect, order.DowntimeHours, order.IsHseRelated));
         Assert.Equal(((int?)Mech, OrganizationDomains.Maintenance), (order.ResponsibleDisciplineId, order.ResponsibleOrganization));
@@ -223,7 +223,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     {
         var (ok, error) = await ConvertAsync(await RequestAsync("Planned"), _approver);
         Assert.True(ok, error);
-        Assert.Null((await Ctx.WorkOrders.AsNoTracking().SingleAsync()).ResponsibleDisciplineId);
+        Assert.Null((await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync()).ResponsibleDisciplineId);
     }
 
     [Fact]
@@ -237,12 +237,12 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
         var (ok, error) = await ConvertAsync(id, _approver);
         Assert.False(ok);
         Assert.Contains("equipment", error!, StringComparison.OrdinalIgnoreCase);
-        Assert.Empty(Ctx.WorkOrders);
+        Assert.Empty(Ctx.Set<WorkOrder>());
         Assert.Equal("Planned", (await Wr(id)).Status);
 
         (ok, error) = await ShippedAsync(_approver, "work-request-convert", ("id", id.ToString()), ("workOrderType", "Corrective"), ("equipmentId", EquipmentId.ToString()));
         Assert.True(ok, error);
-        Assert.Equal(EquipmentId, (await Ctx.WorkOrders.AsNoTracking().SingleAsync()).EquipmentId);
+        Assert.Equal(EquipmentId, (await Ctx.Set<WorkOrder>().AsNoTracking().SingleAsync()).EquipmentId);
         Assert.Equal(EquipmentId, (await Wr(id)).EquipmentId);
     }
 
@@ -255,7 +255,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     {
         var id = await RequestAsync(status);
         Assert.False((await ConvertAsync(id, _approver)).Success);
-        Assert.Empty(Ctx.WorkOrders);
+        Assert.Empty(Ctx.Set<WorkOrder>());
         Assert.Equal(status, (await Wr(id)).Status);
     }
 
@@ -264,7 +264,7 @@ public class WorkRequestFlowTests : WorkOrderGovernanceTestBase
     {
         Assert.False((await ConvertAsync(await RequestAsync("Planned", r => r.LinkedWorkOrderId = 77), _approver)).Success);
         Assert.False((await ConvertAsync(await RequestAsync("Planned"), _approver, "Nonsense")).Success);
-        Assert.Empty(Ctx.WorkOrders);
+        Assert.Empty(Ctx.Set<WorkOrder>());
     }
 
     [Fact]

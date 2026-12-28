@@ -94,7 +94,7 @@ public class RcmAssignmentTests
         var env = await Env(nameof(Assign_SubclassTags_AreAcceptedForParentClassStrategy));
         var (parentClass, modeId) = await RcmTestFactory.SeedCatalogAsync(env.Ctx, "PUMP_PARENT");
         var child = new EquipmentClass { Code = "PUMP_CENT_T", Name = "Centrifugal", ParentEquipmentClassId = parentClass, IsActive = true };
-        env.Ctx.EquipmentClasses.Add(child);
+        env.Ctx.Set<EquipmentClass>().Add(child);
         await env.Ctx.SaveChangesAsync();
         var id = await RcmTestFactory.CreateActiveStrategyAsync(env, parentClass, modeId);
         var tag = await RcmTestFactory.AddEquipmentAsync(env.Ctx, "C-1", child.EquipmentClassId);
@@ -157,9 +157,9 @@ public class RcmAssignmentTests
         await env.Ctx.SaveChangesAsync();
         Equipment Tag(string tag, string type, int? cls, Discipline of, FunctionalLocation? at = null, bool active = true)
             => new() { TagNumber = tag, Name = tag, EquipmentType = type, EquipmentClassId = cls, DisciplineId = of.DisciplineId, FunctionalLocationId = at?.FunctionalLocationId, IsActive = active };
-        env.Ctx.Equipments.AddRange(Tag("N-100", "Pump", classId, mechanical, place), Tag("N-200", "Pump", child.EquipmentClassId, twin), Tag("S-100", "Valve", otherClass, electrical), Tag("S-200", "Valve", null, electrical, place, active: false));
+        env.Ctx.Set<Equipment>().AddRange(Tag("N-100", "Pump", classId, mechanical, place), Tag("N-200", "Pump", child.EquipmentClassId, twin), Tag("S-100", "Valve", otherClass, electrical), Tag("S-200", "Valve", null, electrical, place, active: false));
         await env.Ctx.SaveChangesAsync();
-        await RcmTestFactory.AddCriticalityAsync(env.Ctx, env.Ctx.Equipments.Single(e => e.TagNumber == "N-100").EquipmentId, "B");
+        await RcmTestFactory.AddCriticalityAsync(env.Ctx, env.Ctx.Set<Equipment>().Single(e => e.TagNumber == "N-100").EquipmentId, "B");
 
         string Tags(params (string Name, object? Value)[] filters) => string.Join(",", env.Candidates(filters).Select(r => r["tag"]));
         Assert.Equal("", Tags());

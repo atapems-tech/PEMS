@@ -65,7 +65,7 @@ public class WorkOrderSpareShippedTests
         db.AddRange(a, b, item, wo1, wo2);
         await db.SaveChangesAsync();
         var loc = new StorageLocation { WarehouseId = b.WarehouseId, Code = "B-01", Name = "B1", IsActive = true };
-        db.StorageLocations.Add(loc);
+        db.Set<StorageLocation>().Add(loc);
         await db.SaveChangesAsync();
         return new Env { Db = db, Item = item.MaterialItemId, WhA = a.WarehouseId, WhB = b.WarehouseId, Loc = loc.StorageLocationId, Wo1 = wo1.WorkOrderId, Wo2 = wo2.WorkOrderId };
     }
@@ -115,7 +115,7 @@ public class WorkOrderSpareShippedTests
     {
         var e = await NewAsync();
         var locA = new StorageLocation { WarehouseId = e.WhA, Code = "A-01", Name = "A1", IsActive = true };
-        e.Db.StorageLocations.Add(locA);
+        e.Db.Set<StorageLocation>().Add(locA);
         await e.Db.SaveChangesAsync();
         var nullRow = Stock(e, e.WhA, null, 1);
         var locRow = Stock(e, e.WhA, locA.StorageLocationId, 900);

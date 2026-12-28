@@ -39,7 +39,7 @@ public sealed class TechnicalQueryShippedTests
     {
         var outcome = await Run(db, user, "tq-raise", ("queryType", " tq "), ("subject", "Nozzle size"), ("projectId", 5), ("disciplineId", 2), ("priority", "High"));
         Assert.True(outcome.Ok, outcome.FormError?.ToString());
-        return await db.TechnicalQueries.AsNoTracking().OrderBy(q => q.TechnicalQueryId).LastAsync();
+        return await db.Set<TechnicalQuery>().AsNoTracking().OrderBy(q => q.TechnicalQueryId).LastAsync();
     }
 
     private static string? WaitsFor(PEMSDbContext db, int query)
@@ -62,7 +62,7 @@ public sealed class TechnicalQueryShippedTests
     {
         await using var db = await DbAsync();
         Assert.False((await Run(db, Raiser, "tq-raise", ("queryType", type), ("subject", subject), ("projectId", 5), ("disciplineId", 2), ("priority", "Low"))).Ok);
-        Assert.Empty(await db.TechnicalQueries.AsNoTracking().ToListAsync());
+        Assert.Empty(await db.Set<TechnicalQuery>().AsNoTracking().ToListAsync());
     }
 
     [Theory]
@@ -75,7 +75,7 @@ public sealed class TechnicalQueryShippedTests
         var query = await RaisedAsync(db);
 
         Assert.False((await Run(db, user, "technical-query-respond", ("technicalQueryId", query.TechnicalQueryId), ("responseText", "DN 50"))).Ok);
-        Assert.Equal(("Open", (string?)null), await db.TechnicalQueries.AsNoTracking().Select(q => new ValueTuple<string, string?>(q.Status, q.ResponseText)).SingleAsync());
+        Assert.Equal(("Open", (string?)null), await db.Set<TechnicalQuery>().AsNoTracking().Select(q => new ValueTuple<string, string?>(q.Status, q.ResponseText)).SingleAsync());
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class TechnicalQueryShippedTests
         var outcome = await Run(db, Responsible, "technical-query-respond", ("technicalQueryId", id), ("responseText", "DN 50"));
         Assert.True(outcome.Ok, outcome.FormError?.ToString());
 
-        var query = await db.TechnicalQueries.AsNoTracking().SingleAsync();
+        var query = await db.Set<TechnicalQuery>().AsNoTracking().SingleAsync();
         Assert.Equal(("PendingConfirmation", "DN 50", (int?)12), (query.Status, query.ResponseText, query.RespondedById));
         Assert.NotNull(query.RespondedDate);
         Assert.Equal("role:Discipline:1", WaitsFor(db, id));
@@ -105,7 +105,7 @@ public sealed class TechnicalQueryShippedTests
         Assert.True((await Run(db, Responsible, "technical-query-respond", ("technicalQueryId", id), ("responseText", "DN 50"))).Ok);
 
         Assert.False((await Run(db, Raiser, action, ("technicalQueryId", id), ("reason", "Not clear"))).Ok);
-        Assert.Equal("PendingConfirmation", (await db.TechnicalQueries.AsNoTracking().SingleAsync()).Status);
+        Assert.Equal("PendingConfirmation", (await db.Set<TechnicalQuery>().AsNoTracking().SingleAsync()).Status);
         var step = ShippedDefinitions.Payload("action", action)["parameters"]!["steps"]![0]!;
         Assert.Null(step["parameters"]![WorkflowTransitionAction.ActAs]);
     }
@@ -119,7 +119,7 @@ public sealed class TechnicalQueryShippedTests
             TechnicalQueryId = id, QueryNumber = "N" + id, QueryType = type, Status = status, ProjectId = project, DisciplineId = 2, Subject = "S", IsActive = active,
             RaisedDate = new DateTime(2026, 12, id), RequiredResponseDate = DateTime.Now.AddDays(days)
         };
-        db.TechnicalQueries.AddRange(Row(1, "TQ", "Open", 5, -1), Row(2, "RFI", "Closed", 5, -1), Row(3, "TQ", "Reopened", 6, 4), Row(4, "TQ", "Open", 5, 1, active: false));
+        db.Set<TechnicalQuery>().AddRange(Row(1, "TQ", "Open", 5, -1), Row(2, "RFI", "Closed", 5, -1), Row(3, "TQ", "Reopened", 6, 4), Row(4, "TQ", "Open", 5, 1, active: false));
         await db.SaveChangesAsync();
 
         List<Dictionary<string, object?>> Read(string source, params (string, string?)[] given) => InMemoryRecordSteps.Rows(db, source, given.ToDictionary(g => g.Item1, g => g.Item2));

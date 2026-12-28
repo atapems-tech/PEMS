@@ -1,4 +1,5 @@
 {
+  "AIExtractedTag": {"table": "AIExtractedTags", "key": "ExtractedTagId"},
   "Alarm": {"model": "assets.alarm", "fields": {"CreatedDate": "created-at", "AlarmId": "id"}},
   "ApplicationUser": {"model": "core.user", "fields": {"EmployeeId": "employee-id"}},
   "Asset": {"model": "assets.asset", "fields": {"FunctionalLocation": "location-text", "AssetId": "id"}},

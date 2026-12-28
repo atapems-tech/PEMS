@@ -35,7 +35,6 @@ public class Employee
     public string PersonnelType { get; set; } = "Internal";
 
     public int? VendorId { get; set; }
-    public Vendor? VendorRef { get; set; }
 
     public DateTime CreatedDate { get; set; } = Clock.Now;
 

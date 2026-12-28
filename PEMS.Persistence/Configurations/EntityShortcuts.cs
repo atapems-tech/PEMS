@@ -49,14 +49,6 @@ internal static class EntityShortcuts
         return entity;
     }
 
-    /// <summary>The database type of the columns.</summary>
-    public static EntityTypeBuilder<T> Stored<T>(this EntityTypeBuilder<T> entity, string type, params Expression<Func<T, object?>>[] properties) where T
-        : class
-    {
-        foreach (var property in properties) entity.Property(property.GetMemberAccess().Name).HasColumnType(type);
-        return entity;
-    }
-
     /// <summary>The precision and scale of decimal columns.</summary>
     public static EntityTypeBuilder<T> Precision<T>(this EntityTypeBuilder<T> entity, int precision, int scale,
         params Expression<Func<T, object?>>[] properties) where T : class

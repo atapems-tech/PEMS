@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using PEMS.Domain.Entities;
 using PEMS.Persistence.Services;
 using PEMS.Tests.TestSupport;
 
@@ -53,10 +52,10 @@ public class EquipmentClassificationAndFailureTaxonomyTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EquipmentClass_Phase1CodesUnchanged_NowHaveParent));
 
-        var pumpCent = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
+        var pumpCent = await ctx.Set<EquipmentClass>().SingleAsync(x => x.Code == "PUMP_CENT");
         Assert.NotNull(pumpCent.ParentEquipmentClassId);
 
-        var parent = await ctx.EquipmentClasses.SingleAsync(x => x.EquipmentClassId == pumpCent.ParentEquipmentClassId);
+        var parent = await ctx.Set<EquipmentClass>().SingleAsync(x => x.EquipmentClassId == pumpCent.ParentEquipmentClassId);
         Assert.Equal("PUMP", parent.Code);
     }
 
@@ -65,8 +64,8 @@ public class EquipmentClassificationAndFailureTaxonomyTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EquipmentClass_NewParentCategoriesExist));
 
-        Assert.True(await ctx.EquipmentClasses.AnyAsync(x => x.Code == "ROTATING_EQUIPMENT" && x.ParentEquipmentClassId == null));
-        Assert.True(await ctx.EquipmentClasses.AnyAsync(x => x.Code == "INSTRUMENTATION_EQUIPMENT" && x.ParentEquipmentClassId == null));
+        Assert.True(await ctx.Set<EquipmentClass>().AnyAsync(x => x.Code == "ROTATING_EQUIPMENT" && x.ParentEquipmentClassId == null));
+        Assert.True(await ctx.Set<EquipmentClass>().AnyAsync(x => x.Code == "INSTRUMENTATION_EQUIPMENT" && x.ParentEquipmentClassId == null));
     }
 
     [Fact]
@@ -75,8 +74,8 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         var ctx = await SeedFullBaselineAsync(nameof(Seed_EquipmentClass_RunningTwice_IsIdempotent_NeverOverwritesManualParent));
         var services = BuildProvider(ctx);
 
-        var pumpCent = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "PUMP_CENT");
-        var staticEquipment = await ctx.EquipmentClasses.SingleAsync(x => x.Code == "STATIC_EQUIPMENT");
+        var pumpCent = await ctx.Set<EquipmentClass>().SingleAsync(x => x.Code == "PUMP_CENT");
+        var staticEquipment = await ctx.Set<EquipmentClass>().SingleAsync(x => x.Code == "STATIC_EQUIPMENT");
 
         // شبیه‌سازی یک انتساب دستی کاربر - باید حفظ شود
         pumpCent.ParentEquipmentClassId = staticEquipment.EquipmentClassId;
@@ -84,12 +83,12 @@ public class EquipmentClassificationAndFailureTaxonomyTests
 
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-equipment-classes");
 
-        var reloaded = await ctx.EquipmentClasses.AsNoTracking().SingleAsync(x => x.Code == "PUMP_CENT");
+        var reloaded = await ctx.Set<EquipmentClass>().AsNoTracking().SingleAsync(x => x.Code == "PUMP_CENT");
         Assert.Equal(staticEquipment.EquipmentClassId, reloaded.ParentEquipmentClassId);
 
-        var countBefore = await ctx.EquipmentClasses.CountAsync();
+        var countBefore = await ctx.Set<EquipmentClass>().CountAsync();
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-equipment-classes");
-        Assert.Equal(countBefore, await ctx.EquipmentClasses.CountAsync());
+        Assert.Equal(countBefore, await ctx.Set<EquipmentClass>().CountAsync());
     }
 
     // ================= Failure Taxonomy =================
@@ -99,11 +98,11 @@ public class EquipmentClassificationAndFailureTaxonomyTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_FailureTaxonomy_DefaultsExist));
 
-        Assert.True(await ctx.FailureCauses.AnyAsync(x => x.Code == "CORROSION"));
-        Assert.True(await ctx.FailureMechanisms.AnyAsync(x => x.Code == "PITTING"));
-        Assert.True(await ctx.FailureEffects.AnyAsync(x => x.Code == "LOSS_OF_FUNCTION"));
-        Assert.True(await ctx.FailureConsequences.AnyAsync(x => x.Code == "SAFETY"));
-        Assert.True(await ctx.FailureModes.AnyAsync(x => x.Code == "PUMP_SEAL_LEAKAGE"));
+        Assert.True(await ctx.Set<FailureCause>().AnyAsync(x => x.Code == "CORROSION"));
+        Assert.True(await ctx.Set<FailureMechanism>().AnyAsync(x => x.Code == "PITTING"));
+        Assert.True(await ctx.Set<FailureEffect>().AnyAsync(x => x.Code == "LOSS_OF_FUNCTION"));
+        Assert.True(await ctx.Set<FailureConsequence>().AnyAsync(x => x.Code == "SAFETY"));
+        Assert.True(await ctx.Set<FailureMode>().AnyAsync(x => x.Code == "PUMP_SEAL_LEAKAGE"));
     }
 
     [Fact]
@@ -111,15 +110,11 @@ public class EquipmentClassificationAndFailureTaxonomyTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_FailureTaxonomy_ModeHasValidEquipmentClassAndEffectLinks));
 
-        var mode = await ctx.FailureModes
-            .Include(x => x.EquipmentClass)
-            .Include(x => x.FailureEffect)
-            .Include(x => x.FailureConsequence)
-            .SingleAsync(x => x.Code == "PUMP_SEAL_LEAKAGE");
+        var mode = await ctx.Set<FailureMode>().SingleAsync(x => x.Code == "PUMP_SEAL_LEAKAGE");
 
-        Assert.Equal("PUMP", mode.EquipmentClass!.Code);
-        Assert.Equal("LEAKAGE", mode.FailureEffect!.Code);
-        Assert.Equal("ENVIRONMENT", mode.FailureConsequence!.Code);
+        Assert.Equal("PUMP", (await ctx.Set<EquipmentClass>().SingleAsync(x => x.EquipmentClassId == mode.EquipmentClassId)).Code);
+        Assert.Equal("LEAKAGE", (await ctx.Set<FailureEffect>().SingleAsync(x => x.FailureEffectId == mode.FailureEffectId)).Code);
+        Assert.Equal("ENVIRONMENT", (await ctx.Set<FailureConsequence>().SingleAsync(x => x.FailureConsequenceId == mode.FailureConsequenceId)).Code);
     }
 
     [Fact]
@@ -127,8 +122,8 @@ public class EquipmentClassificationAndFailureTaxonomyTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_FailureTaxonomy_ModeCauseLinks_AreNotEmpty));
 
-        var mode = await ctx.FailureModes.SingleAsync(x => x.Code == "PUMP_BEARING_FAILURE");
-        var causeLinks = await ctx.FailureModeCauses.Where(x => x.FailureModeId == mode.FailureModeId).ToListAsync();
+        var mode = await ctx.Set<FailureMode>().SingleAsync(x => x.Code == "PUMP_BEARING_FAILURE");
+        var causeLinks = await ctx.Set<FailureModeCause>().Where(x => x.FailureModeId == mode.FailureModeId).ToListAsync();
 
         Assert.True(causeLinks.Count >= 2);
     }
@@ -138,8 +133,8 @@ public class EquipmentClassificationAndFailureTaxonomyTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_FailureTaxonomy_CauseMechanismLinks_Exist));
 
-        var corrosion = await ctx.FailureCauses.SingleAsync(x => x.Code == "CORROSION");
-        var links = await ctx.FailureCauseMechanisms.Where(x => x.FailureCauseId == corrosion.FailureCauseId).ToListAsync();
+        var corrosion = await ctx.Set<FailureCause>().SingleAsync(x => x.Code == "CORROSION");
+        var links = await ctx.Set<FailureCauseMechanism>().Where(x => x.FailureCauseId == corrosion.FailureCauseId).ToListAsync();
 
         Assert.True(links.Count >= 2);
     }
@@ -150,9 +145,9 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         var ctx = await SeedFullBaselineAsync(nameof(Seed_FailureTaxonomy_DuplicateCodeRejectedByUniqueBusinessRule));
         var services = BuildProvider(ctx);
 
-        var countBefore = await ctx.FailureCauses.CountAsync();
+        var countBefore = await ctx.Set<FailureCause>().CountAsync();
         await ShippedSeedRows.ApplyAsync(ctx, "maintenance-failure-causes"); // اجرای دوباره - نباید ردیف تکراری اضافه کند
-        Assert.Equal(countBefore, await ctx.FailureCauses.CountAsync());
+        Assert.Equal(countBefore, await ctx.Set<FailureCause>().CountAsync());
     }
 
     // ================= PM Template =================
@@ -162,7 +157,7 @@ public class EquipmentClassificationAndFailureTaxonomyTests
     {
         var ctx = await SeedFullBaselineAsync(nameof(Seed_PMTemplate_DefaultsExist_WithNullJobPlanId));
 
-        var template = await ctx.PMTemplates.SingleAsync(x => x.Code == "PMT_PUMP_CENT_MONTHLY");
+        var template = await ctx.Set<PMTemplate>().SingleAsync(x => x.Code == "PMT_PUMP_CENT_MONTHLY");
         Assert.Null(template.JobPlanId); // طبق بند ۴۴: هرگز یک Job Plan فرضی/ساختگی متصل نمی‌شود
         Assert.Equal("Calendar", template.TriggerType);
         Assert.Equal(30, template.IntervalDays);
@@ -174,9 +169,9 @@ public class EquipmentClassificationAndFailureTaxonomyTests
         var ctx = await SeedFullBaselineAsync(nameof(Seed_PMTemplate_IsIdempotent));
         var services = BuildProvider(ctx);
 
-        var countBefore = await ctx.PMTemplates.CountAsync();
+        var countBefore = await ctx.Set<PMTemplate>().CountAsync();
         await PEMS.Persistence.Definitions.ReferenceDataCatalog.ApplyStoredAsync(services, "maintenance-pm-templates");
-        Assert.Equal(countBefore, await ctx.PMTemplates.CountAsync());
+        Assert.Equal(countBefore, await ctx.Set<PMTemplate>().CountAsync());
     }
 
     // ================= Equipment Classification Backfill =================
