@@ -133,6 +133,10 @@ public sealed class ModelAdoptionTableTests
         Assert.Equal(new[] { "[CreatedDate]", "[IsActive]", "[Title]" }, table.BaseColumns.Order(StringComparer.Ordinal).ToArray());
         Assert.Contains("[Title]", table.BaseColumns);
         Assert.DoesNotContain("[Body]", table.BaseColumns);
+        var missing = table.Missing(new HashSet<string> { "[dbo].[Notes].[PaperId]", "[dbo].[Papers].[CreatedDate]", "[dbo].[Papers].[IsActive]" });
+        Assert.Contains("[Title]", missing);   // each column is looked for in the table that owns it
+        Assert.Contains("[Body]", missing);
+        Assert.DoesNotContain("[IsActive]", missing);
         var view = ModelAdoptions.ViewSql(table);
         Assert.Contains("FROM [dbo].[Notes] c INNER JOIN [dbo].[Papers] b ON b.[PaperId] = c.[PaperId]", view, StringComparison.Ordinal);
         Assert.Contains("b.[Title]", view, StringComparison.Ordinal);

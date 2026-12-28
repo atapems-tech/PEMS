@@ -34,6 +34,7 @@
         "entity": "EquipmentClassificationSuggestion",
         "table": { "name": "EquipmentClassificationSuggestions", "key": "EquipmentClassificationSuggestionId" },
         "columns": { "suggested-class": "SuggestedEquipmentClassId" },
+        "own": ["reason-fa"],
         "write": true,
         "system": { "is-active": null, "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }

@@ -50,9 +50,9 @@ public static class RecordSchemaApplier
     {
         RecordWhere.UseModel(db.Model);
         var noTable = await AdoptedTables.NoTableAsync(db, models, ct);
-        // the models' own columns the old tables have; a field whose column is not there yet waits. Asked only when a model has such a field
-        var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is { } a && m.Fields.Any(f => a.IsOwn(f.Name)))
-            ? (await RecordDb.RowsAsync(db, OwnColumns, [], ["column"], ct)).Select(r => (string)r["column"]!).ToHashSet(StringComparer.OrdinalIgnoreCase)
+        // the columns the old tables have: a field whose own column is not there yet waits, any other missing one is told
+        var present = db.Database.IsSqlServer() && models.Any(m => m.Adopt is not null && !noTable.Contains(m.Key))
+            ? (await RecordDb.RowsAsync(db, Columns, [], ["column"], ct)).Select(r => (string)r["column"]!).ToHashSet(StringComparer.OrdinalIgnoreCase)
                 : null;
         var problems = new List<string>();
         foreach (var model in models)
@@ -62,12 +62,14 @@ public static class RecordSchemaApplier
                 : ModelAdoptions.Register(model, db.Model, present);
             if (found.Count > 0) ModelAdoptions.Forget(model.Key);
             problems.AddRange(found);
+            if (present is not null && ModelAdoptions.TableOf(model.Key) is { } table && table.Missing(present) is { Count: > 0 } missing)
+                problems.Add($"model {model.Key}: adopt: no column of {table.Table}: {string.Join(", ", missing)}.");
         }
         return problems;
     }
 
-    private const string OwnColumns = "SELECT QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name) + N'.' + QUOTENAME(c.name) FROM sys.columns c "
-        + "INNER JOIN sys.tables t ON t.object_id = c.object_id WHERE c.name LIKE N'x-%';";
+    private const string Columns = "SELECT QUOTENAME(SCHEMA_NAME(t.schema_id)) + N'.' + QUOTENAME(t.name) + N'.' + QUOTENAME(c.name) FROM sys.columns c "
+        + "INNER JOIN sys.tables t ON t.object_id = c.object_id WHERE t.is_ms_shipped = 0;";
 
     /// <summary>Reads the adopted tables again after the schema of the models changed (an install, a publish or an undo).</summary>
     public static async Task<IReadOnlyList<string>> AdoptAgainAsync(IServiceProvider services, CancellationToken ct = default)

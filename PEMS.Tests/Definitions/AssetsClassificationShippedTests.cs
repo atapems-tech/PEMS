@@ -65,6 +65,10 @@ public sealed class AssetsClassificationShippedTests
         Assert.Equal("MaintenanceMasterData.Edit", (string?)ShippedDefinitions.Payload("action", "equipment-classify")["permission"]);
     }
 
+    [Fact]
+    public void The_Persian_reason_of_a_suggestion_has_a_column_of_its_own()   // the old table never had one
+        => Assert.True(ModelAdoption.Parse(ShippedDefinitions.Payload("model", "assets.classification-suggestion")["adopt"])!.IsOwn("reason-fa"));
+
     [Theory]
     [InlineData("pummp", "Anything", "EXACT", "PUMP")]
     [InlineData(" PUMP ", null, "EXACT", "PUMP")]

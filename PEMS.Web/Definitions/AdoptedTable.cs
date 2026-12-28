@@ -212,4 +212,11 @@ public sealed record AdoptedTable(string Table, IReadOnlyDictionary<string, stri
     /// <summary>The fields that keep the entity's stored values, slug to their bracketed column and map; <see cref="Columns"/> holds the expression that reads
     /// each one as its slug.</summary>
     public IReadOnlyDictionary<string, AdoptedValues> Values { get; init; } = new Dictionary<string, AdoptedValues>(StringComparer.Ordinal);
+
+    /// <summary>The columns of the record's own row that are not among <paramref name="present"/> (<c>[dbo].[Meetings].[Title]</c>), which a list would fail
+    /// on.</summary>
+    public IReadOnlyList<string> Missing(IReadOnlySet<string> present)
+        => Columns.Where(c => !Constants.Contains(c.Key) && !Children.ContainsKey(c.Key) && !Links.ContainsKey(c.Key))
+            .Select(c => Values.GetValueOrDefault(c.Key)?.Column ?? c.Value).Where(c => c.StartsWith('[') && c.EndsWith(']')).Distinct(StringComparer.Ordinal)
+            .Where(c => !present.Contains($"{(Parts is null ? Table : BaseColumns.Contains(c) ? Parts.Base : Parts.Child)}.{c}")).ToList();
 }
