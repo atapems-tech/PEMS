@@ -278,7 +278,8 @@ public sealed class WriteInputsWave2Tests
         Assert.False((await bulk.ExecuteAsync(Post("1,x", "assign"), default)).Ok);
         Assert.Empty(calls);
         Assert.Null(RecordBulkAction.Ids("1,-2"));
-        Assert.Equal([5, 6], RecordBulkAction.Ids(" 5 ,6, 5 ")!);
+        Assert.Equal(["5", "6", "12-mr"], RecordBulkAction.Ids(" 5 ,6, 05,12-mr")!);   // a word names a row of one of several tables
+        Assert.Null(RecordBulkAction.Ids("0"));
         Assert.Contains("/actions", bulk.ValidateParameters(Obj("""{ "ids": "ids", "choose": "action" }""")).Select(e => e.Pointer));
         Assert.Contains("/pass", bulk.ValidateParameters(Obj("""{ "ids": "ids", "choose": "action", "actions": { "a": "k" }, "pass": { "id": "x" } }""")).Select(e => e.Pointer));
     }

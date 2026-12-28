@@ -1409,7 +1409,7 @@
       "description": { "description": { "en": "A description, in fa and en where it is shown.", "fa": "توضیح؛ اگر نشان داده شود به فارسی و انگلیسی." } }
     } },
     "action:record.bulk": { "type": "object", "description": { "en": "The parameters of the action handler record.bulk.", "fa": "پارامترهای هندلر کنش record.bulk." }, "properties": {
-      "ids": { "type": "string", "description": { "en": "The posted value with the selected ids.", "fa": "مقدار ارسالی که شناسه‌های انتخاب‌شده را دارد." } },
+      "ids": { "type": "string", "description": { "en": "The posted value with the selected ids: whole numbers, or words such as 12-mr for rows of several tables.", "fa": "مقدار ارسالی که شناسه‌های انتخاب‌شده را دارد: عددهای درست، یا واژه‌هایی مانند 12-mr برای ردیف‌های چند جدول." } },
       "max": { "type": "number", "description": { "en": "The largest value or count allowed.", "fa": "بیشترین مقدار یا تعداد مجاز." } },
       "choose": { "type": "string", "description": { "en": "The posted value that says which action runs.", "fa": "مقدار ارسالی که می‌گوید کدام کنش اجرا شود." } },
       "actions": { "type": "object", "description": { "en": "The actions offered or run, by name.", "fa": "کنش‌هایی که عرضه یا اجرا می‌شوند، بر پایه نام." } },
