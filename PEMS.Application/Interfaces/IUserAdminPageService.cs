@@ -1,19 +1,5 @@
 namespace PEMS.Application.Interfaces;
 
-/// <summary>One account in the Users list.</summary>
-public class UserRowDto
-{
-    public int Id { get; set; }
-    public string UserName { get; set; } = string.Empty;
-    public string FullName { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-    public string Roles { get; set; } = string.Empty;
-    public bool IsActive { get; set; }
-    public bool LockedOut { get; set; }
-    public bool IsAdmin { get; set; }
-    public DateTime? LastLoginDate { get; set; }
-}
-
 /// <summary>The values of the edit form of one account; Roles are the ticked cells ("Role|Member", comma separated). The password is never read back.</summary>
 public class UserFormRowDto
 {
@@ -72,15 +58,9 @@ public sealed record UserSaveResult(bool Success, string? Error, string? Detail 
 public sealed record UserResetResult(bool Success, string? Error, string? SecretValue = null, string? SecretTitle = null, string? SecretLabel = null,
     string? SecretNote = null, string? BackUrl = null, string? BackLabel = null);
 
-/// <summary>An exported file (the engine downloads a result with Bytes) or a refusal.</summary>
-public sealed record UserExportResult(bool Success, string? Error, byte[]? Bytes = null, string? FileName = null, string? ContentType = null);
-
 /// <summary>The Admin Users pages as operations.</summary>
 public interface IUserAdminPageService
 {
-    [PEMS.Application.Common.PemsOperation("Users", "Rows", Roles = "SystemAdmin")]
-    Task<List<UserRowDto>> RowsAsync();
-
     [PEMS.Application.Common.PemsOperation("Users", "UserOf", Roles = "SystemAdmin")]
     Task<List<UserFormRowDto>> UserOfAsync(int id);
 
@@ -101,9 +81,6 @@ public interface IUserAdminPageService
 
     [PEMS.Application.Common.PemsOperation("Users", "ResetAdmin", Roles = "SystemAdmin")]
     Task<UserResetResult> ResetAdminAsync(int id, int actorId, string? ip);
-
-    [PEMS.Application.Common.PemsOperation("Users", "Export", Roles = "SystemAdmin")]
-    Task<UserExportResult> ExportAsync(bool onlyActive);
 
     [PEMS.Application.Common.PemsOperation("Users", "SodRows", Roles = "SystemAdmin")]
     Task<List<UserSodRowDto>> SodRowsAsync(int id);

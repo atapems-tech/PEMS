@@ -51,6 +51,23 @@ public sealed class RolesDefinitionsTests
     }
 
     [Fact]
+    public void The_users_list_is_read_a_page_at_a_time_and_its_export_is_the_general_one()   // SCRUM-1498
+    {
+        var grid = Shipped("data-source", "users-grid");
+        Assert.Equal(("record", "core.user"), ((string?)grid["provider"], (string?)grid["parameters"]!["recordType"]));
+        var counts = grid["parameters"]!["counts"]!.AsArray().OfType<JsonObject>().ToDictionary(c => (string)c["name"]!);
+        Assert.Equal(("list", "{role.name}"), ((string?)counts["roles"]["measure"], (string?)counts["roles"]["text"]));
+        Assert.Equal("$utcnow", (string?)counts["locks"]["where"]!["lockout-end"]!["gt"]);
+        var export = Shipped("action", "users-export");
+        Assert.Equal(("file.export", "users-grid"), ((string?)export["handler"], (string?)export["parameters"]!["dataSource"]));
+        // only active users with the switch on, every user with it off or without it
+        var where = grid["parameters"]!["where"]!.AsObject();
+        Assert.Equal("""{"is-active":{"in":["true",true]}}""", WhereWords.BindParams(where, _ => "true")!.ToJsonString());
+        Assert.Equal("""{"is-active":{"in":["false",true]}}""", WhereWords.BindParams(where, _ => "false")!.ToJsonString());
+        Assert.Empty(WhereWords.BindParams(where, _ => null)!);
+    }
+
+    [Fact]
     public async Task Creating_a_role_normalizes_the_name_refuses_a_duplicate_and_redirects_to_its_permissions()
     {
         var (scopes, name) = Setup();

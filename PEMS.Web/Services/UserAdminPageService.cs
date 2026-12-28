@@ -1,4 +1,3 @@
-using ClosedXML.Excel;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PEMS.Application.Common;
@@ -7,7 +6,6 @@ using PEMS.Application.Interfaces;
 using PEMS.Persistence.Context;
 using PEMS.Persistence.Identity;
 using PEMS.Web.Definitions;
-using PEMS.Web.Helpers;
 using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Web.Services;
@@ -21,8 +19,7 @@ public sealed class UserAdminPageService(
     IUserAuthorizationSummaryService summary,
     IUserRoleAssignmentSynchronizer roleSync,
     IRecoveryEventService recoveryEvents,
-    IAdminAccountService adminAccounts,
-    IConfiguration configuration) : IUserAdminPageService
+    IAdminAccountService adminAccounts) : IUserAdminPageService
 {
     private const int RecentAuditLogCount = 20;
     private const string LastAdminKey =
@@ -30,31 +27,6 @@ public sealed class UserAdminPageService(
     private const string CouldNotSaveKey = "The user could not be saved: {0}";
 
     private static UserSaveResult Refuse(string key, string? detail = null) => new(false, key, detail);
-
-    private async Task<Dictionary<int, List<string>>> RolesByUserAsync(IEnumerable<int>? ids = null)
-    {
-        var query = db.UserRoles.AsQueryable();
-        if (ids != null) { var list = ids.ToList(); query = query.Where(ur => list.Contains(ur.UserId)); }
-        return (await query.Join(db.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => new { ur.UserId, r.Name }).ToListAsync())
-            .GroupBy(x => x.UserId).ToDictionary(g => g.Key, g => g.Select(x => x.Name!).OrderBy(n => n, StringComparer.Ordinal).ToList());
-    }
-
-    public async Task<List<UserRowDto>> RowsAsync()
-    {
-        var list = await users.Users.OrderBy(u => u.UserName).ThenBy(u => u.Id)
-            .Select(u => new { u.Id, u.UserName, u.FullName, u.Email, u.IsActive, u.LockoutEnd, u.LastLoginDate }).ToListAsync();
-        var byUser = await RolesByUserAsync();
-        return list.Select(u =>
-        {
-            var names = byUser.GetValueOrDefault(u.Id) ?? [];
-            return new UserRowDto
-            {
-                Id = u.Id, UserName = u.UserName ?? string.Empty, FullName = u.FullName, Email = u.Email ?? string.Empty, Roles = string.Join(", ", names),
-                IsActive = u.IsActive, LockedOut = u.LockoutEnd.HasValue && u.LockoutEnd.Value > Clock.UtcNow,
-                IsAdmin = names.Contains(SystemRoles.SystemAdmin, StringComparer.OrdinalIgnoreCase), LastLoginDate = u.LastLoginDate
-            };
-        }).ToList();
-    }
 
     public async Task<List<UserFormRowDto>> UserOfAsync(int id)
     {
@@ -299,34 +271,5 @@ public sealed class UserAdminPageService(
             });
         return new UserResetResult(true, null, result.TemporaryPassword, "Administrator Account Reset", "Temporary password",
             "Copy or print this password now. It cannot be shown again; if it is lost, reset the account again.", "/p/users", "Back to users");
-    }
-
-    public async Task<UserExportResult> ExportAsync(bool onlyActive)
-    {
-        var query = onlyActive ? users.Users.Where(u => u.IsActive) : users.Users;
-        var total = await query.CountAsync();
-        if (total > configuration.GetValue("Users:MaxExportRows", 20000))
-            return new UserExportResult(false, "There are more users than the safe export limit allows.", null, null, null);
-        var list = await query.Select(u => new { u.Id, u.UserName, u.FullName, u.Email, u.IsActive, u.LastLoginDate }).ToListAsync();
-        var byUser = await RolesByUserAsync();
-        using var workbook = new XLWorkbook();
-        var sheet = workbook.Worksheets.Add("Users");
-        sheet.AddStyledHeaderRow("UserName", "FullName", "Email", "Roles", "IsActive", "LastLoginDate");
-        var row = 2;
-        foreach (var u in list)
-        {
-            sheet.Cell(row, 1).Value = u.UserName;
-            sheet.Cell(row, 2).Value = u.FullName;
-            sheet.Cell(row, 3).Value = u.Email;
-            sheet.Cell(row, 4).Value = string.Join(", ", byUser.GetValueOrDefault(u.Id) ?? []);
-            sheet.Cell(row, 5).Value = u.IsActive;
-            if (u.LastLoginDate.HasValue) sheet.Cell(row, 6).Value = u.LastLoginDate.Value;
-            row++;
-        }
-        sheet.FinalizeExportSheet();
-        using var stream = new MemoryStream();
-        workbook.SaveAs(stream);
-        return new UserExportResult(true, null, stream.ToArray(), $"Users_{Clock.Now:yyyyMMdd}.xlsx",
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     }
 }

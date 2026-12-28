@@ -118,7 +118,7 @@ public static partial class RecordReadColumns
         var by = Str(count["order"]) is { } order ? RecordSql.Column(child, order) : "NULL";
         var separator = filter.Param(Str(count["separator"]) ?? ", ");
         var composed = RecordListTexts.Sql(child, text, filter.Param, models);
-        return $"SELECT x.[k], STRING_AGG(CONVERT(nvarchar(max), x.[v]), {separator}) WITHIN GROUP (ORDER BY x.[o], x.[i]) AS [v] "
+        return $"SELECT x.[k], STRING_AGG(CONVERT(nvarchar(max), x.[v]), {separator}) WITHIN GROUP (ORDER BY x.[o], x.[i], x.[v]) AS [v] "
             + $"FROM (SELECT {parent} AS [k], {composed} AS [v], {by} AS [o], {RecordSql.Column(child, "id")} AS [i] FROM {from}) x GROUP BY x.[k];";
     }
 
