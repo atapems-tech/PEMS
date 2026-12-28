@@ -309,6 +309,31 @@ public sealed class DefinitionStudioTests
     }
 
     [Fact]
+    public async Task What_a_shared_piece_writes_is_shown_and_an_edit_is_written_out_where_it_was_made()   // SCRUM-1497
+    {
+        var world = await NewAsync(("model", """
+            { "model": { "module": "shop", "slug": "order" },
+              "shared": { "names": [ { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" } }, { "slug": "name", "type": "text", "title": { "en": "Name", "fa": "نام" } } ],
+                          "values": { "columns": [ "code", "name" ] } },
+              "fields": [ { "use": "names" } ],
+              "list": { "order": { "use": "values" }, "order-old": { "use": "values" } } }
+            """));
+        async Task<IEnumerable<string>> ColumnsAsync(string list) => (await world.RowsAsync(new DefinitionLinesProvider(world.Scopes), new(), ("ref", Stored), ("section", "list"),
+            ("view", list), ("show", "lines"))).Select(c => (string)c["title"]!);
+        Assert.Equal(["Code", "Name"], await ColumnsAsync("order"));
+        Done(await world.Designer.RemoveLineAsync(Stored + "|/list/order/columns|1", User));
+        Assert.Equal(["Code"], await ColumnsAsync("order"));
+        Assert.Equal(["Code", "Name"], await ColumnsAsync("order-old"));
+        var stored = await world.DraftAsync("model");
+        Assert.Equal("""{"order":{"columns":["code"]},"order-old":{"use":"values"}}""", stored["list"]!.ToJsonString());
+        Assert.Equal("""[{"use":"names"}]""", stored["fields"]!.ToJsonString());
+        Assert.Equal(["names", "values"], ((JsonObject)stored["shared"]!).Select(p => p.Key));
+        Done(await world.Designer.SetScalarAsync(Stored, "/shared/values/columns/1", "code", "text", User));   // the piece itself: every place that uses it follows
+        Assert.Equal(["Code", "Code"], await ColumnsAsync("order-old"));
+        Assert.Equal("""{"use":"values"}""", (await world.DraftAsync("model"))["list"]!["order-old"]!.ToJsonString());
+    }
+
+    [Fact]
     public async Task A_field_and_a_line_without_a_text_show_the_one_their_name_gives()   // SCRUM-1443
     {
         var world = await NewAsync(("model", """

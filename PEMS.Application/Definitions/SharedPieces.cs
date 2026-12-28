@@ -25,6 +25,26 @@ public static partial class SharedPieces
         return new JsonObject(payload.Where(p => p.Key != Section).Select(p => KeyValuePair.Create(p.Key, reader.Read(p.Value, "/" + p.Key))));
     }
 
+    /// <summary>A stored definition as the studio shows it: the pieces it uses written out, and its own pieces beside them (a copy).</summary>
+    public static JsonObject Shown(JsonObject payload)
+    {
+        var shown = (JsonObject)Whole(payload, []).DeepClone();
+        if (payload[Section] is { } own) shown[Section] = own.DeepClone();
+        return shown;
+    }
+
+    /// <summary>Changes <paramref name="payload"/> by what <paramref name="change"/> does to it as it is <see cref="Shown"/>; a section it leaves alone keeps
+    /// its pieces, and in a changed one only what was changed is written out.</summary>
+    public static string? Edit(JsonObject payload, Func<JsonObject, string?> change)
+    {
+        var (before, after) = (Shown(payload), Shown(payload));
+        if (change(after) is { } problem) return problem;
+        foreach (var name in before.Select(p => p.Key).Where(name => !after.ContainsKey(name)).ToList()) payload.Remove(name);
+        foreach (var (name, value) in after)
+            if (!before.ContainsKey(name) || !JsonNode.DeepEquals(before[name], value)) payload[name] = KeptShort.Of(payload[name], before[name], value);
+        return null;
+    }
+
     /// <summary>The names of the pieces <paramref name="node"/> uses, each as often as it stands there.</summary>
     public static IEnumerable<string> Used(JsonNode? node) => node switch
     {

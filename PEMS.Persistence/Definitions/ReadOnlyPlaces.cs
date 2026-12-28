@@ -18,7 +18,7 @@ public sealed class ReadOnlyPlaces
     /// <summary>The places in the document <paramref name="shown"/> has of <paramref name="served"/>.</summary>
     public static ReadOnlyPlaces Of(ServedDefinition served, ServedPayload? shown)
     {
-        var (row, stored) = (served.Row, ServedDefinitions.Parse(shown?.RowPayload));
+        var (row, stored) = (served.Row, ServedDefinitions.Parse(shown?.RowPayload) is { } payload ? SharedPieces.Shown(payload) : null);
         if (stored is null) return None;
         var held = served.Held is { Definition: var part } ? DefinitionSections.Locate(row.Kind, row.Key, stored, part.Kind, part.Key) : null;
         if (served.Held is not null && held is null) return None;
