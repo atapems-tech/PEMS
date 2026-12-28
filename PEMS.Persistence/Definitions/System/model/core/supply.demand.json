@@ -143,7 +143,7 @@
       { "slug": "requisition", "type": "lookup", "title": { "en": "MR", "fa": "MR" }, "target": "supply.material-requisition" },
       { "slug": "description", "title": { "en": "Description", "fa": "شرح" }, "maxLength": 500 },
       { "scale": 4, "slug": "quantity", "type": "decimal", "title": { "en": "Quantity", "fa": "تعداد" } },
-      { "slug": "project", "type": "number" },
+      { "slug": "project", "type": "lookup", "target": "core.project", "targetLabel": "project-name" },
       {
         "slug": "status",
         "choices": [

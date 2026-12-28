@@ -10,8 +10,14 @@
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "GR-{jyyyy}-{seq:4}" },
       { "slug": "type", "type": "lookup", "title": { "fa": "نوع ضمانت‌نامه", "en": "Guarantee type" }, "target": "supply.code", "required": true },
-      { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
-      { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" } },
+      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "target": "supply.vendor", "targetLabel": "name", "required": true },
+      {
+        "slug": "purchase-order-id",
+        "type": "lookup",
+        "title": { "fa": "سفارش خرید", "en": "Purchase order" },
+        "target": "supply.purchase-order",
+        "targetLabel": "po-number"
+      },
       { "slug": "route", "type": "lookup", "title": { "fa": "مسیر خرید", "en": "Purchase route" }, "target": "supply.purchase-route" },
       { "slug": "issuer", "maxLength": 150, "required": true },
       { "slug": "guarantee-number", "title": { "fa": "شماره‌ی ضمانت‌نامه", "en": "Guarantee number" }, "maxLength": 60, "required": true },
@@ -32,8 +38,8 @@
         "columns": [
           "code",
           "typeIdName",
-          { "key": "vendorId", "width": 160 },
-          { "key": "purchaseOrderId", "width": 160 },
+          { "key": "vendorId", "width": 160, "type": "number" },
+          { "key": "purchaseOrderId", "width": 160, "type": "number" },
           "routeIdName",
           "issuer",
           "guaranteeNumber",

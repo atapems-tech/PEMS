@@ -9,7 +9,7 @@
     "menu": { "in": "sourcing", "order": 4 },
     "fields": [
       { "slug": "minutes", "type": "lookup", "title": { "fa": "صورتجلسه‌ی بازگشایی", "en": "Opening minutes" }, "target": "supply.opening-minutes", "required": true },
-      { "slug": "vendor-id", "type": "number", "title": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "required": true },
+      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "پیشنهاددهنده", "en": "Bidder" }, "target": "supply.vendor", "targetLabel": "name", "required": true },
       { "slug": "received-date", "type": "date", "title": { "fa": "تاریخ دریافت", "en": "Received" } },
       { "slug": "seal-intact", "type": "bool", "title": { "fa": "پاکت سالم و لاک‌شده", "en": "Seal intact" }, "default": true },
       { "slug": "offer-amount", "type": "decimal", "title": { "fa": "مبلغ پیشنهاد", "en": "Offer amount" }, "min": 0 },
@@ -24,7 +24,7 @@
         "permission": "Supply.View",
         "columns": [
           { "key": "minutesIdName", "width": 200 },
-          "vendorId",
+          { "key": "vendorId", "type": "number" },
           "receivedDate",
           "sealIntact",
           "offerAmount",

@@ -9,7 +9,7 @@
     "menu": { "in": "sourcing", "order": 11, "page": "supply-audits" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SA-{jyyyy}-{seq:4}" },
-      { "slug": "vendor-id", "type": "number", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "required": true },
+      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "تأمین‌کننده", "en": "Supplier" }, "target": "supply.vendor", "targetLabel": "name", "required": true },
       { "slug": "audit-date", "type": "date", "title": { "fa": "تاریخ ممیزی", "en": "Audit date" }, "required": true },
       { "slug": "lead-auditor", "type": "user", "title": { "fa": "سرممیز", "en": "Lead auditor" }, "default": "$user" },
       { "slug": "scope", "title": { "fa": "دامنه", "en": "Scope" }, "multiline": true, "required": true },

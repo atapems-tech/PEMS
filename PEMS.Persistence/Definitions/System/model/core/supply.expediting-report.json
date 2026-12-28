@@ -9,7 +9,14 @@
     "menu": { "in": "sourcing", "order": 7 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "EX-{jyyyy}-{seq:4}" },
-      { "slug": "purchase-order-id", "type": "number", "title": { "fa": "سفارش خرید", "en": "Purchase order" }, "required": true },
+      {
+        "slug": "purchase-order-id",
+        "type": "lookup",
+        "title": { "fa": "سفارش خرید", "en": "Purchase order" },
+        "target": "supply.purchase-order",
+        "targetLabel": "po-number",
+        "required": true
+      },
       { "slug": "report-date", "type": "date", "title": { "fa": "تاریخ گزارش", "en": "Report date" }, "required": true },
       { "slug": "overall-status", "type": "lookup", "title": { "fa": "وضعیت کلی", "en": "Overall status" }, "target": "supply.code", "required": true },
       {
@@ -69,7 +76,7 @@
         "permission": "Supply.View",
         "columns": [
           { "key": "code", "width": 200 },
-          "purchaseOrderId",
+          { "key": "purchaseOrderId", "type": "number" },
           "reportDate",
           { "key": "overallStatusIdName", "width": 200 },
           "beforeOrderPct",

@@ -123,7 +123,7 @@
         "targetLabel": "{first-name} {last-name}",
         "labelWith": "model"
       },
-      { "slug": "contract", "type": "number" }
+      { "slug": "contract", "type": "lookup", "target": "supply.contract", "targetLabel": "contract-no" }
     ],
     "rules": {
       "validation": [

@@ -62,7 +62,7 @@
       { "slug": "source-page", "type": "number", "title": { "fa": "صفحه‌ی منبع", "en": "Source page" } },
       { "slug": "source-row", "type": "number", "title": { "fa": "ردیف منبع", "en": "Source row" } },
       { "slug": "identity-key", "title": { "fa": "کلید یکتا", "en": "Identity key" }, "maxLength": 400 },
-      { "slug": "vendor-id", "type": "number", "title": { "fa": "شناسه فروشنده در سیستم", "en": "Linked Vendor ID" } },
+      { "slug": "vendor-id", "type": "lookup", "title": { "fa": "شناسه فروشنده در سیستم", "en": "Linked Vendor ID" }, "target": "supply.vendor", "targetLabel": "name" },
       {
         "slug": "match-status",
         "type": "choice",
@@ -190,7 +190,7 @@
           "expiry-date",
           { "name": "source-page", "label": { "fa": "صفحه‌ی منبع PDF", "en": "Source PDF page" } },
           "source-row",
-          { "name": "vendor-id", "label": null },
+          { "name": "vendor-id", "label": null, "kind": "number", "optionsFrom": null },
           { "name": "match-status" },
           "notes"
         ]

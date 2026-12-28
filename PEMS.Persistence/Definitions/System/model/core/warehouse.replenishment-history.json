@@ -29,7 +29,7 @@
       { "scale": 3, "slug": "usable-quantity", "type": "decimal", "title": { "fa": "قابل استفاده", "en": "Usable" } },
       { "scale": 3, "slug": "unreserved-demand", "type": "decimal", "title": { "fa": "تقاضای رزروشده‌نشده", "en": "Unreserved demand" } },
       { "slug": "input-fingerprint", "title": { "fa": "اثر ورودی‌ها", "en": "Input fingerprint" }, "maxLength": 64 },
-      { "slug": "run", "type": "number", "title": { "fa": "اجرا", "en": "Run" } },
+      { "slug": "run", "type": "lookup", "title": { "fa": "اجرا", "en": "Run" }, "target": "warehouse.replenishment-run" },
       {
         "slug": "actor",
         "type": "lookup",
