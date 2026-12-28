@@ -61,7 +61,7 @@ public partial class PemsRecordView
             case "badge":
                 b.OpenElement(2, "span");
                 b.AddAttribute(3, "class", "badge text-bg-secondary");
-                b.AddContent(4, raw);
+                b.AddContent(4, Locale.Stored(raw));
                 b.CloseElement();
                 break;
             case "number" when decimal.TryParse(raw, NumberStyles.Any, CultureInfo.InvariantCulture, out var n):
@@ -85,7 +85,7 @@ public partial class PemsRecordView
                 b.CloseElement();
                 break;
             default:
-                b.AddContent(11, raw);
+                b.AddContent(11, Locale.Stored(raw));
                 break;
         }
     };

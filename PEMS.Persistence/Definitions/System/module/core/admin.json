@@ -322,7 +322,6 @@
     "contents": {
       "models": [
         "admin.change-set",
-        "admin.definition-grant",
         "admin.definition-reference",
         "admin.definition-version",
         "admin.model",
@@ -445,7 +444,7 @@
         "payload": {
           "parameters": {
             "url": { "type": "string", "required": true, "description": "The url of the grid data source that holds the statistics row: /d/{key}" },
-            "idField": { "type": "string", "required": true, "description": "The row property that holds the id" },
+            "idField": { "type": "string", "required": true, "default": "id", "description": "The row property that holds the id; id when not given" },
             "rowId": { "type": "string", "required": true, "description": "The id of the statistics row (usually 1)" },
             "tiles": { "type": "array", "required": true, "description": "The tiles: { key (row property), label, icon, iconClass, tone, href }" },
             "variant": { "type": "string", "required": false, "description": "Optional Typed Baseline look variant for the KPI tiles (e.g. minimal)" }
@@ -476,7 +475,7 @@
           "parameters": {
             "id": { "type": "string", "required": true, "description": "The id of the record view" },
             "url": { "type": "string", "required": true, "description": "The url of the grid data source that holds the record: /d/{key}" },
-            "idField": { "type": "string", "required": true, "description": "The row property that holds the record id" },
+            "idField": { "type": "string", "required": true, "default": "id", "description": "The row property that holds the record id; id when not given" },
             "fields": { "type": "array", "required": true, "description": "The fields shown (key, label, type, wide, mono)" },
             "backUrl": { "type": "string", "description": "Where the back button goes; none without it" },
             "backLabel": { "type": "text", "description": "The label of the back button" },
@@ -954,22 +953,6 @@
           }
         }
       },
-      "form-page": {
-        "version": 1,
-        "title": { "fa": "صفحه فرم", "en": "Form page" },
-        "description": { "fa": "ورود یا ویرایش اطلاعات یک رکورد", "en": "Entry or edit of one record" },
-        "payload": {
-          "root": {
-            "tag": "div",
-            "css": "vs-page",
-            "children": [
-              { "region": "header" },
-              { "region": "messages" },
-              { "tag": "section", "css": "content-card", "children": [{ "region": "content", "required": true }, { "region": "actions" }] }
-            ]
-          }
-        }
-      },
       "list-page": {
         "version": 1,
         "title": { "fa": "صفحه فهرست", "en": "List page" },
@@ -1029,12 +1012,6 @@
             ]
           }
         }
-      },
-      "print-page": {
-        "version": 1,
-        "title": { "en": "Printable page", "fa": "صفحه قابل چاپ" },
-        "description": { "en": "A narrow, chrome-free page for labels, forms and reports that are printed", "fa": "صفحه باریک و بدون حاشیه برای چاپ" },
-        "payload": { "root": { "tag": "div", "css": "pems-print-page", "children": [{ "region": "header" }, { "region": "content", "required": true }, { "region": "footer" }] } }
       }
     }
   }

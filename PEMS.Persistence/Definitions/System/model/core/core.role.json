@@ -374,7 +374,6 @@
         "args": {
           "id": "roles-record",
           "url": "/d/roles-grid",
-          "idField": "id",
           "fields": [
             "name",
             "displayName",

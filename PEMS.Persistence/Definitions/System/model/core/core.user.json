@@ -250,7 +250,7 @@
               "inputs": { "label": { "en": "Export", "fa": "خروجی" }, "href": "/f/users-export" }
             }
           ],
-          "content": [{ "id": "grid", "list": "data-grid", "settings": { "variant": "minimal", "fit": "viewport" } }]
+          "content": [{ "id": "grid", "list": "data-grid", "settings": { "variant": "minimal" } }]
         },
         "rows": { "provider": "operation", "model": "Users", "action": "Rows" },
         "actions": {
@@ -660,7 +660,7 @@
               "id": "simulator",
               "tab": { "key": "access" },
               "component": "data-grid",
-              "settings": { "variant": "embedded", "pageSize": 10, "height": 160 },
+              "settings": { "pageSize": 10, "height": 160 },
               "inputs": {
                 "url": "/d/authorization-simulate-grid?f.userId=eq:{{params.id|url}}",
                 "id": "user-simulator-result",

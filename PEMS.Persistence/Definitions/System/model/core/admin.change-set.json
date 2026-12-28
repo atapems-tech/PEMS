@@ -87,7 +87,7 @@
                 }
               ]
             },
-            { "id": "queue", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50 } }
+            { "id": "queue", "list": "data-grid", "settings": { "pageSize": 50 } }
           ]
         }
       },
@@ -166,7 +166,7 @@
               "inputId": "change-sets-filters",
               "resetUrl": "/p/change-sets"
             },
-            { "id": "sets", "list": "data-grid", "settings": { "variant": "embedded", "pageSize": 50 } }
+            { "id": "sets", "list": "data-grid", "settings": { "pageSize": 50 } }
           ]
         }
       }
@@ -178,8 +178,8 @@
         "description": { "en": "Name and description of a change set", "fa": "نام و شرح بستهٔ تغییر" },
         "submitLabel": { "en": "Save", "fa": "ذخیره" },
         "permission": "Definitions.Edit",
+        "record": "id",
         "fields": [
-          { "name": "id", "label": { "en": "Change set", "fa": "بستهٔ تغییر" }, "required": true, "maxLength": 12 },
           { "name": "name", "messages": { "required": { "en": "Name is required.", "fa": "نام الزامی است." } } },
           { "name": "description", "kind": "textArea", "maxLength": 1000 }
         ],

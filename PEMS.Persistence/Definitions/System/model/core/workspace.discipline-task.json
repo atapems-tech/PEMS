@@ -54,7 +54,7 @@
       "dw-tasks": {
         "title": { "en": "Discipline workspace tasks", "fa": "وظایف فضای کاری دیسیپلین" },
         "table": "data-grid",
-        "settings": { "variant": "minimal", "fit": "viewport", "pageSize": 25 },
+        "settings": { "variant": "minimal", "pageSize": 25 },
         "width": 120,
         "columns": [
           { "key": "type", "type": "badge" },

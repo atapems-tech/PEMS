@@ -32,8 +32,6 @@ public static class StartPipeline
 
         app.UsePemsLanguages();
         app.UseStatusPage();   // ends here, before anything that reads the database
-        // PageRewriting:Off is only for the comparison of the pages with and without this step; both go together
-        if (!app.Configuration.GetValue<bool>("PageRewriting:Off")) app.UseMiddleware<PEMS.Web.Localization.LegacyHtmlLocalizationMiddleware>();
         app.UseAntiforgeryHeaderAlias();
         app.UseModelAddresses();
         app.UseRouting();

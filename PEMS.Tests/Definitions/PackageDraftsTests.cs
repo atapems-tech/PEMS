@@ -129,7 +129,7 @@ public class PackageDraftsTests
         Assert.Equal((DefinitionOrigin.System, false, row.PublishedVersionId), (row.Origin, row.IsCustomized, row.ShippedVersionId));
 
         Assert.Equal((0, 0, 1), Counts(await ImportAsync(world, Package("page", "desk-help", payload))));   // the same package again leaves no draft
-        var release = await world.New().Definitions.ShipAsync([new ShippedDefinition("page", "desk-help", "core", Desk, null, """{"layout":"form-page"}""")], "system");
+        var release = await world.New().Definitions.ShipAsync([new ShippedDefinition("page", "desk-help", "core", Desk, null, """{"layout":"detail-page"}""")], "system");
         Assert.Equal((1, 0), (release.Upgraded, release.CustomerOwned));
     }
 

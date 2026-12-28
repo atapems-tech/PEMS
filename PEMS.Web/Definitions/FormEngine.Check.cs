@@ -210,7 +210,6 @@ public static partial class FormEngine
             if (!string.IsNullOrEmpty(f.UploadUrl) && (f.Kind != FieldKind.RichText || !Regex.IsMatch(f.UploadUrl, "^/a/[a-z0-9][a-z0-9._-]{0,80}$")))
                 errors.WrongPattern(at + "/uploadUrl", "uploadUrl belongs to a richText field and is the address of an action: /a/{key}.");
             ChoicesFromOnePlace(f, at);
-            MergeFields(f, at + "/mergeFields");
             if (f.Span is { } span && (span < 1 || span > Math.Max(form.Columns, 1)))
                 errors.OutOfRange(at + "/span", "span is between 1 and the form's columns.");
             if (!string.IsNullOrEmpty(f.Pattern))
@@ -278,18 +277,6 @@ public static partial class FormEngine
                 errors.Overlap(at + "/optionsSource", "optionsSource belongs to a select, radio or multiSelect field and replaces options and optionsFrom.");
             else if (source["kind"]?.ToString() is not ("provider" or "static"))
                 errors.WrongPattern(at + "/optionsSource/kind", "optionsSource is the payload of a data source: kind provider or static.");
-        }
-
-        private void MergeFields(FieldDescriptor f, string where)
-        {
-            if (f.MergeFields is not { Count: > 0 }) return;
-            if (f.Kind != FieldKind.RichText) errors.Misplaced(where, "mergeFields belong to a richText field.");
-            foreach (var (merge, at) in Each(f.MergeFields, where))
-            {
-                Text(merge.Label, at + "/label");
-                if (!Regex.IsMatch(merge.Value ?? "", "^[A-Za-z][A-Za-z0-9_.]*$"))
-                    errors.WrongPattern(at + "/value", "A merge field name is a letter followed by letters, digits, dots or underscores.");
-            }
         }
 
         // the source of a suggestion or a check is a data source of this host whose placeholders are {value} and fields of the form

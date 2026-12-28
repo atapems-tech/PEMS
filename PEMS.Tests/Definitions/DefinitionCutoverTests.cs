@@ -341,7 +341,7 @@ public sealed class DefinitionCutoverTests
         var fromFiles = new PageRenderer(renderer, catalog, files);
         var fromDb = new PageRenderer(renderer, catalog, dbStore);
 
-        foreach (var layout in new[] { "list-page", "form-page", "detail-page", "dashboard-page" })
+        foreach (var layout in new[] { "list-page", "detail-page", "dashboard-page" })
         {
             var known = new[] { "messages", "header", "toolbar", "filters", "content", "footer", "main", "aside", "actions", "summary", "tabs", "kpis", "charts" };
             var regions = new JsonObject();

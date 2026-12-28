@@ -132,13 +132,8 @@ public sealed record FieldDescriptor
     public IReadOnlyDictionary<string, string>? OptionsArgs { get; init; }
     /// <summary>Columns this field takes in the form grid (1 to the form's <c>columns</c>).</summary>
     public int? Span { get; init; }
-    /// <summary>Shows the value grouped as the user types: <c>9</c> a digit, <c>A</c> a letter, <c>*</c> a letter or digit, any other character a separator
-    /// ("9999-9999-9999-9999", "AA99 9999").</summary>
-    public string? Mask { get; init; }
-    /// <summary>The on-screen keyboard hint: numeric, decimal, tel, email, url or text; money fields and all-digit masks get one by themselves.</summary>
+    /// <summary>The on-screen keyboard hint: numeric, decimal, tel, email, url or text; money fields get one by themselves.</summary>
     public string? InputMode { get; init; }
-    /// <summary>RichText only: the merge fields the editor lists in its "insert field" picker.</summary>
-    public IReadOnlyList<FieldOption>? MergeFields { get; init; }
     /// <summary>A <see cref="FieldKind.TextArea"/> whose lines are rows of columns (<c>description | part | qty | unit</c>) is edited as a table of rows with
     /// Add and Remove (pems-item-rows.js). Null keeps the textarea.</summary>
     public FieldItemRows? ItemRows { get; init; }

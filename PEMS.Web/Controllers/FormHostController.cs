@@ -92,8 +92,6 @@ public sealed class FormHostController(DefinitionPipeline pipeline, ActionExecut
     private Dictionary<string, string?> Posted(FormDefinition form)
     {
         var posted = form.Fields.ToDictionary(f => f.Name, f => Request.Form.TryGetValue(f.Name, out var v) ? v.ToString() : null, StringComparer.Ordinal);
-        // a masked value is stored without separators
-        foreach (var f in form.Fields.Where(f => f.Mask is not null)) posted[f.Name] = FieldMask.Canonical(posted[f.Name]);
         foreach (var f in form.Fields.Where(f => f.Kind == FieldKind.File))
             if (Request.HasFormContentType && Request.Form.Files.GetFile(f.Name) is { } uploaded) posted[f.Name] = uploaded.FileName;
         return posted;

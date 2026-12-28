@@ -147,13 +147,13 @@ public sealed class FileDefinitionStoreTests : IDisposable
     }
 
     [Fact]
-    public void Every_shipped_file_is_valid_and_the_four_layouts_are_there()
+    public void Every_shipped_file_is_valid_and_the_layouts_are_there()
     {
         var shipped = Path.Combine(AppContext.BaseDirectory, "definitions-system");
         Assert.True(Directory.Exists(shipped), "the definitions folder was not copied next to the application: " + shipped);
         using var store = new FileDefinitionStore(Kinds(), new DefinitionLimits(), new DefinitionFileOptions { Folder = shipped, Watch = false }, FilesOwnership.For(Kinds()));
         Assert.True(store.Problems.Count == 0, "invalid shipped definitions: " + string.Join(" || ", store.Problems.Select(p => $"{p.File}{p.Pointer}: {p.Message}")));
-        Assert.Equal(new[] { "dashboard-page", "detail-page", "form-page", "list-page", "mailbox-page", "print-page" }, store.All.Where(d => d.Kind == "layout").Select(d => d.Key).Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "dashboard-page", "detail-page", "list-page", "mailbox-page" }, store.All.Where(d => d.Kind == "layout").Select(d => d.Key).Order(StringComparer.Ordinal));
         // SCRUM-437/578 pilot: the department create form, its data source and its action
         Assert.Contains(store.All, d => d.Kind == "form" && d.Key == "departments");   // SCRUM-1225: one form with a create and an edit mode
         Assert.Contains(store.All, d => d.Kind == "data-source" && d.Key == "departments-grid");

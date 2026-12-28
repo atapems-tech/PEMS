@@ -24,7 +24,7 @@
               "id": "growth",
               "grid": "/d/definition-growth-grid",
               "inputId": "definition-growth",
-              "settings": { "variant": "minimal", "pageSize": 24, "height": 260, "fit": "viewport" },
+              "settings": { "variant": "minimal", "pageSize": 24, "height": 260 },
               "idField": "month",
               "columns": [
                 { "key": "month", "header": { "en": "Month", "fa": "ماه" }, "width": 120 },
@@ -40,7 +40,7 @@
               "id": "health",
               "grid": "/d/definition-health-grid",
               "inputId": "definition-health",
-              "settings": { "variant": "minimal", "pageSize": 20, "height": 320, "fit": "viewport" },
+              "settings": { "variant": "minimal", "pageSize": 20, "height": 320 },
               "idField": "metric",
               "columns": [
                 { "key": "metric", "header": { "en": "Measure", "fa": "شاخص" }, "width": 200 },

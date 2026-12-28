@@ -107,7 +107,6 @@ Do not edit; run `python tools/test-gates/classify.py`. A class moves tier when 
 | free | Definitions/FailureModeCatalogShippedTests.cs | FailureModeCatalogShippedTests | 9 |
 | free | Definitions/FieldChoicesTests.cs | FieldChoicesTests | 5 |
 | free | Definitions/FieldInputsWave2Tests.cs | FieldInputsWave2Tests | 10 |
-| free | Definitions/FieldMaskTests.cs | FieldMaskTests | 1 |
 | free | Definitions/FiguresProviderTests.cs | FiguresProviderTests | 4 |
 | free | Definitions/FileAnalysisTests.cs | FileAnalysisTests | 21 |
 | free | Definitions/FileDefinitionStoreTests.cs | FileDefinitionStoreTests | 10 |

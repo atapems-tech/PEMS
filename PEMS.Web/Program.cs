@@ -18,6 +18,7 @@ builder.Services.AddScoped<PEMS.Application.Interfaces.INotificationBroadcaster,
 builder.Services.AddPemsDatabaseUpdate(builder.Configuration);
 builder.Services.AddPemsLicensing(builder.Configuration);
 builder.Services.AddPemsUi();
+builder.Services.AddScoped<PEMS.UI.Abstractions.IStoredWords, PEMS.Web.Localization.StoredWords>();
 builder.Services.AddPemsRestApi();
 builder.AddPemsDefinitions();
 builder.Services.AddPemsPages();

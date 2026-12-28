@@ -45,7 +45,7 @@
               "id": "inbox",
               "grid": "/d/notifications-grid?f.filter={{params.filter|url}}",
               "inputId": "notifications",
-              "settings": { "pageSize": 25, "variant": "minimal", "fit": "viewport" },
+              "settings": { "pageSize": 25, "variant": "minimal" },
               "idField": "notificationId",
               "emphasisField": "isUnread",
               "columns": [

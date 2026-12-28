@@ -195,13 +195,11 @@ public class PersianMessagesAndTitlesTests
     }
 
     [Fact]
-    public void LegacyHtmlSafetyNet_TranslatesOnlyKnownUiText_InTextAndAccessibleAttributes()
+    public void A_stored_word_the_program_knows_has_its_text_and_any_other_none()
     {
-        var localizer = new SelectiveLocalizer();
-        const string html = "<p>Known UI text</p><button title=\"Known UI text\">Known UI text</button><span>user-entered text</span>";
+        var words = new StoredWords(new SelectiveLocalizer());
 
-        var result = HtmlLocalization.LocalizeLegacyHtml(html, localizer);
-
-        Assert.Equal("<p>متن رابط کاربری</p><button title=\"متن رابط کاربری\">متن رابط کاربری</button><span>user-entered text</span>", result);
+        Assert.Equal("متن رابط کاربری", words.Of("Known UI text"));
+        Assert.Null(words.Of("user-entered text"));
     }
 }

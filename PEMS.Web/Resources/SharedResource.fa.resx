@@ -1554,5 +1554,5 @@
   <data name="Open Batch" xml:space="preserve"><value>باز کردن دسته</value></data>
   <data name="Adjust" xml:space="preserve"><value>اصلاح</value></data>
   <data name="Transfer" xml:space="preserve"><value>انتقال</value></data>
-<data name="Rte_MergeField" xml:space="preserve"><value>درج فیلد</value></data>  <data name="Scan a PDF"><value>اسکن PDF</value></data>
+<data name="Scan a PDF"><value>اسکن PDF</value></data>
 </root>
