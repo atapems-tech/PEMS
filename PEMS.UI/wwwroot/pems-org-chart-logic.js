@@ -42,7 +42,8 @@
         function add(item, name, parent, at) {
             var level = tree.levels[name], id = parent + "/" + name + "-" + at, empty = !!level.vacant && item[level.vacant] === true;
             rows.push({
-                id: id, parent: parent, countId: field(item, level.id), counted: level.vacant ? "yes" : "", active: !level.active || item[level.active] !== false,
+                id: id, parent: parent, countId: field(item, level.id), counted: level.vacant ? "yes" : "",
+                active: !level.active || item[level.active] !== false,
                 holder: empty ? "" : "yes", title: field(item, level.title), subtitle: empty ? "" : field(item, level.subtitle),
                 badge: empty ? vacantWord : filled(level.badge, item, function () { return ""; }), link: linkTo(level, item),
                 kind: level.vacant ? level.kind + (empty ? "-Vacant" : "-Occupied") : field(item, level.kindField) || level.kind

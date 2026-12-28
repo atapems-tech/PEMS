@@ -30,7 +30,7 @@ public sealed record CodePageData
 /// <summary>Draws a page of <see cref="CodeDefinitions"/> for a controller that has its own logic, and reads the post of its form. Who may open the page, what
 /// a post does and which headers the answer has stay with the controller, which names the page by a constant, never by a value of the request.</summary>
 public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifestCatalog catalog, IAntiforgery antiforgery, IHttpContextAccessor http,
-    ILogger<CodePages> log)
+    ILogger<CodePages> log, TimeProvider? clock = null)
 {
     private const string PageView = "~/Views/PageHost/Index.cshtml";
 
@@ -75,7 +75,7 @@ public sealed class CodePages(IPemsComponentRenderer renderer, ComponentManifest
         var definition = await PageAsync("frame-" + name);
         using var written = new StringWriter();
         inner.WriteTo(written, HtmlEncoder.Default);
-        var values = new Dictionary<string, string> { ["year"] = DateTime.Now.Year.ToString(CultureInfo.InvariantCulture) };
+        var values = new Dictionary<string, string> { ["year"] = (clock ?? TimeProvider.System).GetLocalNow().Year.ToString(CultureInfo.InvariantCulture) };
         var frame = await DrawAsync(definition, JsonNode.Parse(definition.PayloadJson)!.AsObject(), values,
             new Dictionary<string, string> { ["page"] = written.ToString() });
         return new HtmlString(frame.Html);

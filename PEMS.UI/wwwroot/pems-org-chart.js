@@ -1,5 +1,6 @@
 // The organization chart component: a tree of rows drawn by the vendored d3-org-chart. The rows come from a data source (data-rows, data-rows-url) or are made
-// from a nested tree whose levels the definition describes (data-tree). The rules without a page are in pems-org-chart-logic.js; texts and addresses are on the element.
+// from a nested tree whose levels the definition describes (data-tree). The rules without a page are in
+// pems-org-chart-logic.js; texts and addresses are on the element.
 (function () {
     'use strict';
 
@@ -113,7 +114,8 @@
         c.nodes = [];
         if (!s.url) { showState(c, 'empty', chartText(c, 'empty')); return; }
         // the tree is narrowed by its source, rows are narrowed here
-        var chosen = chartPart(c, 'filter').value, asks = s.tree ? (chosen ? encodeURIComponent(s.tree.filter.parameter) + '=' + encodeURIComponent(chosen) : '') : 'page=1&pageSize=500';
+        var chosen = chartPart(c, 'filter').value, asks = 'page=1&pageSize=500';
+        if (s.tree) asks = chosen ? encodeURIComponent(s.tree.filter.parameter) + '=' + encodeURIComponent(chosen) : '';
         Dom.getJson(asks ? Dom.withQuery(s.url, asks) : s.url).then(function (data) {
             var items = Array.isArray(data) ? data : data.items || [];
             c.rows = s.tree ? Logic.rowsOfTree(items, s.tree, chartText(c, 'vacant')) : items;

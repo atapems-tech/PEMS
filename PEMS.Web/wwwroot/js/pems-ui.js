@@ -21,7 +21,8 @@
         document.addEventListener('submit', function (e) {
             var f = e.target;
             if (!f || !f.method || String(f.method).toLowerCase() !== 'post') return;
-            var open = Array.prototype.map.call(document.querySelectorAll('[data-pems-tabs] [role="tab"][aria-selected="true"]'), function (t) { return t.id; });
+            var shown = document.querySelectorAll('[data-pems-tabs] [role="tab"][aria-selected="true"]');
+            var open = Array.prototype.map.call(shown, function (t) { return t.id; });
             if (!open.length) return;
             var state = JSON.stringify({ path: location.pathname, tabs: open, at: Date.now() });
             try { sessionStorage.setItem(TAB_KEY, state); } catch (x) { /* storage unavailable */ }

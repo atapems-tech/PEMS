@@ -60,7 +60,8 @@ public static class ComponentSamples
             {"backUrl":"/p/shops","legend":[{"kind":"Group","label":{"en":"Shop","fa":"کارگاه"}},{"kind":"Team","label":{"en":"Team","fa":"تیم"}}],
             "tree":{"url":"/x/shop-tree","first":"shop","filter":{"url":"/x/shop-kinds","parameter":"kindId"},"levels":{
             "shop":{"id":"shopId","title":"name","badge":"{city}","kind":"Group","lists":{"teams":"team"}},
-            "team":{"id":"teamId","title":"name","subtitle":"lead","badge":{"en":"{size} posts","fa":"{size} سمت"},"kind":"Team","kindField":"nodeKind","itemUrl":"/p/team?id={teamId}","lists":{"children":"team","posts":"post"}},
+            "team":{"id":"teamId","title":"name","subtitle":"lead","badge":{"en":"{size} posts","fa":"{size} سمت"},"kind":"Team","kindField":"nodeKind",
+            "itemUrl":"/p/team?id={teamId}","lists":{"children":"team","posts":"post"}},
             "post":{"id":"postId","title":"title","subtitle":"holder","kind":"Position","vacant":"isVacant","active":"isActive"}}}}
             """,
         ["script-island"] = """
@@ -197,7 +198,9 @@ public static class ComponentSamples
         ["bullet"] = """{"css":"small"}""",
         ["divider"] = """{"css":"my-3"}""",
         ["nav-link"] = """{"active":true,"sub":false,"css":"py-1"}""",
-        ["tabs"] = """{"id":"record","items":[{"key":"info","label":{"en":"Overview","fa":"نمای کلی"}},{"key":"files","label":{"en":"Files","fa":"فایل‌ها"}}]}""",
+        ["tabs"] = """
+            {"id":"record","items":[{"key":"info","label":{"en":"Overview","fa":"نمای کلی"}},{"key":"files","label":{"en":"Files","fa":"فایل‌ها"}}]}
+            """,
         ["flex"] = """{"justify":"between","align":"center","wrap":true,"gap":"2","css":"mb-3"}""",
         ["form"] = """{"definition":{"id":"item","title":{"en":"Item","fa":"مورد"},"action":"/items","fields":[{"name":"tag","label":{"en":"Tag","fa":"تگ"}}]"""
             + ""","submitLabel":{"en":"Save","fa":"ذخیره"}}}"""

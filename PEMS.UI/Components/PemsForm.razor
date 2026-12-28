@@ -128,8 +128,9 @@
     /// <summary>One tab per section; the first section with a field error is the open tab, else the first.</summary>
     private RenderFragment SectionTabs(IReadOnlyList<FormSectionDefinition> run) => @<PemsTabs Options="@(new TabsOptions {
         Id = Definition.Id + "-tabs-" + run[0].Key, Variant = "nav", Css = "pems-form-tabs", PanelsCss = "pems-form-tabs__panes",
-        Items = run.Select(s => new TabItem { Key = s.Key, Label = s.Title ?? s.Key }).ToList(),
-        Open = run.FirstOrDefault(s => s.Fields.Any(f => State.ErrorOf(f) is not null))?.Key })">@RenderSection(run.First(s => s.Key == context.Key))</PemsTabs>;
+        Items = run.Select(s => new TabItem { Key = s.Key, Label = s.Title }).ToList(),
+        Open = run.FirstOrDefault(s => s.Fields.Any(f => State.ErrorOf(f) is not null))?.Key
+        })">@RenderSection(run.First(s => s.Key == context.Key))</PemsTabs>;
     private RenderFragment RenderSection(FormSectionDefinition section) => @<PemsFormSection
         Options="@(new FormSectionOptions { Title = section.Title, Description = section.Description, Fields = SectionFields(section),
         Columns = section.Columns ?? Definition.Columns, Presentation = section.Presentation })" State="State" />;
