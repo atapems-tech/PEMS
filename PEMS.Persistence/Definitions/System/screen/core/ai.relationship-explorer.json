@@ -702,7 +702,7 @@
             "with": {
               "type": "MR",
               "raw": "mRNumberRaw",
-              "id": "row.equipmentId * 2",
+              "id": "text(row.equipmentId) + '-mr'",
               "note": { "fa": "طبق شماره‌ی خام «{mRNumberRaw}» - نیاز به تایید", "en": "By the raw number \"{mRNumberRaw}\" - needs a confirmation" }
             }
           },
@@ -724,7 +724,7 @@
             "with": {
               "type": "VDR",
               "raw": "pONumberRaw",
-              "id": "row.equipmentId * 2 + 1",
+              "id": "text(row.equipmentId) + '-vdr'",
               "note": { "fa": "طبق شماره‌ی PO خام «{pONumberRaw}» - نیاز به تایید", "en": "By the raw PO number \"{pONumberRaw}\" - needs a confirmation" }
             }
           },
@@ -1141,7 +1141,7 @@
             "handler": "values.compute",
             "when": "steps.found.count == '0'",
             "id": "field:id",
-            "compute": { "unit": "if(matches(text(values.id), '[13579]$'), (number(values.id) - 1) / 2, number(values.id) / 2)", "document": "matches(text(values.id), '[13579]$')" }
+            "compute": { "unit": "number(replace(replace(values.id, '-mr', ''), '-vdr', ''))", "document": "matches(values.id, '-vdr$')" }
           },
           {
             "as": "unit",
