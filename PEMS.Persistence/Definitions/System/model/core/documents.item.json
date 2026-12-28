@@ -4408,7 +4408,6 @@
         "success": { "fa": "فایل برای بازبینی مرحله‌ای شد.", "en": "The workbook was staged for review." }
       }
     },
-    "link": { "EngineeringDocument": { "address": "/p/eng-doc-details?id={id}" } },
     "sources": {
       "document-revisions-documents-filter": {
         "title": { "en": "Documents", "fa": "مدارک" },

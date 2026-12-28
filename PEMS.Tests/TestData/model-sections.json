@@ -7,7 +7,7 @@
     "version": 3,
     "title": { "en": "Order", "fa": "سفارش" },
     "payload": {
-      "model": { "module": "shop", "slug": "order", "titleField": "code", "origin": { "kind": "model", "key": "shop.order", "props": ["titleField", "fields"] } },
+      "model": { "module": "shop", "slug": "order", "titleField": "code" },
       "fields": [
         { "slug": "code", "type": "text", "title": { "en": "Code", "fa": "کد" }, "required": true, "maxLength": 40 },
         { "slug": "unit", "type": "lookup", "title": { "en": "Unit", "fa": "واحد" }, "target": "shop.unit" },
@@ -491,7 +491,7 @@
       "version": 1,
       "title": { "en": "Item", "fa": "کالا" },
       "payload": {
-        "screen": { "module": "shop", "slug": "item-details", "origin": { "kind": "page", "key": "item-details" } },
+        "screen": { "module": "shop", "slug": "item-details" },
         "pages": {
           "item-details": {
             "version": 3,

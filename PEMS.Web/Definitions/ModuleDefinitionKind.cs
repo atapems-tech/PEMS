@@ -49,7 +49,6 @@ public sealed class ModuleDefinitionKind : IDefinitionPart
             errors.WrongType("/settings/numberingTypes", "numberingTypes maps a document type to its first number pattern.");
         if (groups[ModuleSettings.PermissionMatrix] is { } rows && (rows is not JsonArray names || names.Any(n => !PlainName(Str(n)))))
             errors.WrongType("/settings/permissionMatrix", "permissionMatrix is a list of resource names.");
-        ModelLinks.Validate(groups[ModuleSettings.DocumentTargets], "/settings/documentTargets", errors);   // the same shape as a model's link section
         ModelLinks.ValidatePalette(groups[ModuleSettings.PaletteActions], "/settings/paletteActions", errors);   // the same shape as a model's palette
         if (groups[ModuleSettings.Texts] is { } own) CheckTexts(own, "/settings/texts", errors);
         if (groups[ModuleSettings.TopbarLinks] is { } links) CheckTopbarLinks(links, "/settings/topbarLinks", errors);

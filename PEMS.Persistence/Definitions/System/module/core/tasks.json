@@ -47,7 +47,7 @@
       ],
       "person": { "target": "organization.employee", "targetLabel": "{first-name} {last-name}", "labelWith": "model" },
       "system-columns": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": "CreatedBy", "updated-at": null, "updated-by": "ModifiedBy" },
-      "task-ids": { "name": "ids", "required": true, "hidden": true }
+      "task-ids": { "name": "ids", "label": { "en": "Tasks", "fa": "وظایف" }, "required": true, "hidden": true }
     },
     "access": {
       "meetings": { "models": ["tasks.attendee", "tasks.meeting"], "everyone": ["read", "create", "edit"], "derived": "none" },

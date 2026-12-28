@@ -153,7 +153,7 @@
         "dueDate": "due-date",
         "points": "story-points"
       },
-      "row-version": { "name": "rowVersion", "hidden": true, "maxLength": 200 },
+      "row-version": { "name": "rowVersion", "label": { "en": "Row version", "fa": "نسخه‌ی رکورد" }, "hidden": true, "maxLength": 200 },
       "changed-by-someone-else": { "fa": "شخص دیگری این وظیفه را تغییر داده است. صفحه را بارگذاری مجدد کنید و دوباره تلاش کنید.", "en": "Someone else changed this task. Reload and try again." },
       "change-of-status": {
         "title": { "en": "Change the status", "fa": "تغییر وضعیت" },

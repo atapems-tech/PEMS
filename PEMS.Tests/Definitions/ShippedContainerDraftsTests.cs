@@ -32,7 +32,7 @@ public sealed class ShippedPackageWorld
         Shipped = NewEditor().Definitions.ShipAsync(Package, "system").GetAwaiter().GetResult();
         // a start adds the reference rows of the modules after the definitions; a flow names its owners by these responsibilities
         using var db = PemsDbContextFactory.CreateInMemory(_database);
-        db.AddRange(Package.Where(p => p.Kind == "module").SelectMany(p => Responsibilities(JsonNode.Parse(p.PayloadJson))).Distinct(StringComparer.Ordinal)
+        db.AddRange(Package.Where(p => p.Kind == "module").SelectMany(p => Responsibilities(SeedRows.Whole((JsonObject)JsonNode.Parse(p.PayloadJson)!))).Distinct(StringComparer.Ordinal)
             .Select(key => new PEMS.Domain.Entities.WorkflowActorResponsibility { ResponsibilityKey = key, DisplayName = key }));
         db.SaveChanges();
     }

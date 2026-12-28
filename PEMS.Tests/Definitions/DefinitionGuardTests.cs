@@ -81,6 +81,7 @@ public class DefinitionGuardTests
         // SCRUM-1258: a slug key (module.model, module.model.query, module.model.save, ...) is a stored definition or one the model engine derives; the product's own store answers which
         var store = new ShippedStore(all);
         var derived = new DerivedModelStore(store);
+        var standard = new ActionConventions(store);
         var kinds = new Dictionary<string, string> { ["/p/"] = "page", ["/f/"] = "form", ["/a/"] = "action", ["/d/"] = "data-source" };
         var broken = new List<string>();
         foreach (var (kind, key, text) in all)
@@ -89,18 +90,25 @@ public class DefinitionGuardTests
                 var (prefix, target) = (m.Groups[1].Value, m.Groups[2].Value.TrimEnd('.'));
                 if (keys[prefix].Contains(target)) continue;
                 if (target.Contains('.') && derived.GetPublishedAsync(kinds[prefix], target).GetAwaiter().GetResult() is not null) continue;
+                if (prefix == "/a/" && standard.ResolveAsync(target, null).GetAwaiter().GetResult() is not null) continue;   // the model gives its own standard actions
                 broken.Add($"{kind}/{key}: {prefix}{target}");
             }
         Assert.True(broken.Count == 0, "Links to a definition that does not exist: " + string.Join(", ", broken.Distinct()));
     }
 
     /// <summary>The shipped definition files as a store (payload and title of each file), for the model engine's derived definitions.</summary>
+    /// <summary>The model a form or a page stands in.</summary>
+    private static readonly Lazy<Dictionary<(string, string), string>> ModelOf = new(() => PEMS.Tests.TestSupport.ShippedDefinitions.All(DefinitionSections.Model)
+        .SelectMany(m => DefinitionSections.Expand(DefinitionSections.Model, m.Key, PEMS.Tests.TestSupport.ShippedDefinitions.ContainerPayload(DefinitionSections.Model, m.Key))
+            .Definitions.Where(d => d.Kind is "form" or "page").Select(d => (Place: (d.Kind, d.Key), Model: m.Key)))
+        .DistinctBy(d => d.Place).ToDictionary(d => d.Place, d => d.Model));
+
     private sealed class ShippedStore(List<(string Kind, string Key, string Text)> all) : PEMS.Application.Definitions.IDefinitionStore
     {
         private readonly List<PEMS.Application.Definitions.PublishedDefinition> definitions = all.Select(x =>
         {
             var file = JsonNode.Parse(x.Text)!.AsObject();
-            return new PEMS.Application.Definitions.PublishedDefinition(x.Kind, x.Key, "core", 1, file["payload"]!.ToJsonString(), x.Kind + ":" + x.Key, file["title"]?.ToJsonString());
+            return new PEMS.Application.Definitions.PublishedDefinition(x.Kind, x.Key, "core", 1, file["payload"]!.ToJsonString(), x.Kind + ":" + x.Key, file["title"]?.ToJsonString()) { Model = ModelOf.Value.GetValueOrDefault((x.Kind, x.Key)) };
         }).ToList();
 
         public Task<PEMS.Application.Definitions.PublishedDefinition?> GetPublishedAsync(string kind, string key, string appKey = "core", CancellationToken ct = default)

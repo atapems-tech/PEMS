@@ -257,13 +257,6 @@
       }
     },
     "sources": {
-      "document-open": {
-        "title": { "en": "Open a document on its own page", "fa": "باز کردن مدرک در صفحه‌ی خودش" },
-        "kind": "provider",
-        "provider": "link-to",
-        "target": "document",
-        "id": "param:id"
-      },
       "dw-disciplines": {
         "title": { "en": "Discipline workspace disciplines", "fa": "دیسیپلین‌های فضای کاری" },
         "recordType": "organization.discipline",

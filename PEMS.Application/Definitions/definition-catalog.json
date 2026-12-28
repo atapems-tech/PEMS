@@ -215,8 +215,6 @@
             }
           }
         },
-        "link": { "type": "object", "description": { "en": "The page of a record by document type: a type name or kind:<Kind> to { address }.", "fa": "صفحه رکورد بر پایه نوع سند: نام نوع یا kind:<Kind> به { address }." },
-          "additionalProperties": { "type": "object", "properties": { "address": { "type": "string", "description": { "en": "A local address with {id}.", "fa": "نشانی محلی با {id}." } } } } },
         "palette": { "type": "array", "description": { "en": "The command palette actions of the model: url, icon, title, permission.", "fa": "کنش‌های پالت فرمان مدل: url، icon، title، permission." }, "items": { "$ref": "#/inputs/model.palette.action" } },
         "pages": { "$ref": "#/definitions/pageMembers", "description": { "en": "The pages this model owns, by key.", "fa": "صفحه‌های این مدل، به تفکیک کلید." } },
         "forms": { "$ref": "#/definitions/formMembers", "description": { "en": "The forms this model owns, by key.", "fa": "فرم‌های این مدل، به تفکیک کلید." } },
@@ -1060,7 +1058,6 @@
       "fixed": { "$ref": "#/inputs/model.fixed", "description": { "en": "The access that comes with the product and that no stored change replaces.", "fa": "دسترسی‌ای که همراه محصول می‌آید و هیچ تغییرِ ذخیره‌شده‌ای جای آن را نمی‌گیرد." } },
       "grants": { "type": "array", "items": { "$ref": "#/inputs/model.grant" }, "description": { "en": "Who may read a few named fields without the read right, in lists, choices, totals, labels and counts that read nothing else.", "fa": "چه کسی بدون حق خواندن چند فیلد نام‌برده را در فهرست‌ها، گزینه‌ها، جمع‌ها، برچسب‌ها و شمارش‌هایی می‌خواند که چیز دیگری نمی‌خوانند." } },
       "attachments": { "$ref": "#/inputs/model.attachments", "description": { "en": "The files of a record: link, folder, profile, maxFileMb, access; or fields, or own.", "fa": "فایل‌های رکورد: link، folder، profile، maxFileMb، access؛ یا fields، یا own." } },
-      "link": { "type": "object", "description": { "en": "The link: the address opened, or the column that ties a file to its record.", "fa": "پیوند: نشانی‌ای که باز می‌شود، یا ستونی که فایل را به رکوردش می‌بندد." } },
       "palette": { "type": "array", "items": { "$ref": "#/inputs/model.palette.action" }, "description": { "en": "The command palette actions of the model.", "fa": "کنش‌های پالت فرمان مدل." } },
       "phaseAccess": { "$ref": "#/inputs/model.phaseAccess", "description": { "en": "What each phase of a record lets a user do with each part of it: hidden, read, edit or correct, by permission.", "fa": "در هر مرحله از رکورد، کاربر با هر بخش آن چه می‌تواند بکند: پنهان، خواندن، ویرایش یا اصلاح، بر پایه مجوز." } },
       "persons": { "$ref": "#/inputs/model.persons", "description": { "en": "The rows name responsible persons: of a kind of responsibility, or of a scope.", "fa": "ردیف‌ها اشخاص مسئول را نام می‌برند: برای یک نوع مسئولیت یا یک محدوده." } },
@@ -2303,12 +2300,6 @@
       "title": { "$ref": "#/definitions/texts", "description": { "en": "The title, in fa and en.", "fa": "عنوان، به فارسی و انگلیسی." } },
       "permission": { "of": "permissions", "type": "string", "description": { "en": "The permission a user needs for this part.", "fa": "مجوزی که کاربر برای این بخش لازم دارد." } }
     } },
-    "module.documentTarget": { "type": "object", "description": { "en": "The inputs of module.documentTarget.", "fa": "ورودی‌های module.documentTarget." }, "properties": {
-      "address": { "type": "string", "description": { "en": "A local address with {id}.", "fa": "نشانی محلی با {id}." } },
-      "model": { "type": "string", "description": { "en": "The model (module.slug) this part reads or writes.", "fa": "مدلی (module.slug) که این بخش می‌خواند یا می‌نویسد." } },
-      "id": { "type": "string", "description": { "en": "The id of the row or of the instance; often a value such as {{params.id}}.", "fa": "شناسه ردیف یا نمونه؛ اغلب مقداری مانند {{params.id}}." } },
-      "when": { "type": "string", "description": { "en": "An expression or condition: the part applies only when it holds.", "fa": "عبارت یا شرط: این بخش فقط وقتی برقرار باشد اعمال می‌شود." } }
-    } },
     "module.settings": { "type": "object", "description": { "en": "The inputs of module.settings.", "fa": "ورودی‌های module.settings." }, "properties": {
       "context": { "$ref": "#/inputs/module.context", "description": { "en": "The context drawer of the top bar: contextUrl, articleUrl, indexUrl, icons and texts.", "fa": "کشوی زمینه در نوار بالا: contextUrl، articleUrl، indexUrl، نمادها و متن‌ها." } },
       "topbarLinks": { "type": "array", "items": { "$ref": "#/inputs/module.topbarLink" }, "description": { "en": "Links of the top bar: url, icon, title.", "fa": "پیوندهای نوار بالا: url، icon، title." } },
@@ -2317,7 +2308,6 @@
       "texts": { "type": "object", "additionalProperties": { "$ref": "#/inputs/module.settings.text" }, "description": { "en": "The engine texts this installation changes, by key (the page definition-texts lists them): { en, fa }.", "fa": "متن‌های موتورها که این نصب تغییر می‌دهد، با کلیدشان (صفحه definition-texts فهرستشان است): ‎{ en, fa }‎." } },
       "numberingTypes": { "type": "object", "description": { "en": "The document types an administrator may number with a scheme, each with its first pattern.", "fa": "نوع سندهایی که مدیر می‌تواند با الگو شماره‌گذاری کند، هرکدام با الگوی نخست." } },
       "permissionMatrix": { "type": "array", "items": { "type": "string" }, "description": { "en": "The rows of the permission matrix, in their order: the resource names a role gets rights on.", "fa": "ردیف‌های ماتریس دسترسی به ترتیب: نام منبع‌هایی که نقش روی آن‌ها حق می‌گیرد." } },
-      "documentTargets": { "type": "object", "description": { "en": "The page of a document by its type name or kind:<Kind>: address or model, id, when.", "fa": "صفحه سند بر پایه نام نوع یا kind:<Kind>: address یا model، id، when." } },
       "paletteActions": { "type": "array", "description": { "en": "The command palette actions of the module.", "fa": "کنش‌های پالت فرمان ماژول." } }
     } },
     "module.settings.text": { "type": "object", "description": { "en": "One engine text; a language left out keeps the shipped words, and values such as {0} stay as they are.", "fa": "یک متن موتور؛ زبانی که نوشته نشود همان متن عرضه‌شده می‌ماند و مقدارهایی مانند {0} همان‌طور می‌مانند." }, "properties": {

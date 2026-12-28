@@ -161,7 +161,9 @@ public static partial class DefinitionSections
             if (prop == "legacy") value = LegacyShapes.OfFlow(value, key);
             if (value is not null) flat[prop] = value;
             if (prop == "fields" && kind == Model) StandardTexts.WriteOut(flat[prop]);
-            if (prop == "adopt") AdoptedColumns.WriteOut(flat[prop] as JsonObject, payload["fields"], (payload["storage"] as JsonObject)?["changed"]);
+            if (prop != "adopt" || flat[prop] is not JsonObject adopt) return;
+            AdoptedColumns.WriteOut(adopt, payload["fields"], (payload["storage"] as JsonObject)?["changed"]);
+            adopt.Remove(AdoptedColumns.Own);   // the head says it by the column it does not give (KeepOwn)
         }
     }
 

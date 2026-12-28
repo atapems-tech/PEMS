@@ -111,7 +111,6 @@ public sealed partial class ModelDefinitionKind(EntityCatalog? catalog = null) :
         FixedAccess.Validate(root, errors);
         ModelAttachments.Validate(root[ModelAttachments.Property], parsed, errors);   // the files of a record, a part of the model
         // the page of a record by document type
-        ModelLinks.Validate(root[ModelLinks.Property], "/" + ModelLinks.Property, errors);
         ModelLinks.ValidatePalette(root[ModelLinks.PaletteProperty], "/" + ModelLinks.PaletteProperty, errors);
         ModelSystemTables.Validate(root, errors);
         ValidateUnique(root["unique"], parsed, errors);

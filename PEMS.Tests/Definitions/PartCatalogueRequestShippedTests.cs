@@ -212,9 +212,10 @@ public sealed partial class PartCatalogueRequestShippedTests
     [Fact]
     public void The_request_form_and_the_report_are_workbooks_of_grid_sources()
     {
-        var books = ((JsonObject)Module["sources"]!).Where(s => s.Value!["payload"]!["provider"]?.GetValue<string>() == WorkbookProvider.ProviderKey).ToList();
+        var books = ShippedDefinitions.All("data-source").Where(s => s.Key.StartsWith("pc-", StringComparison.Ordinal)).Select(s => (JsonObject)JsonNode.Parse(s.PayloadJson)!)
+            .Where(s => (string?)s["provider"] == WorkbookProvider.ProviderKey).ToList();
         Assert.Equal(2, books.Count);
-        Assert.All(books, b => Assert.Empty(new WorkbookProvider().ValidateParameters((JsonObject)b.Value!["payload"]!["parameters"]!)));
-        Assert.Contains(books, b => b.Value!["payload"]!["parameters"]!["template"]?.GetValue<string>() == "part-catalogue.request-form.xlsx");
+        Assert.All(books, b => Assert.Empty(new WorkbookProvider().ValidateParameters((JsonObject)b["parameters"]!)));
+        Assert.Contains(books, b => b["parameters"]!["template"]?.GetValue<string>() == "part-catalogue.request-form.xlsx");
     }
 }

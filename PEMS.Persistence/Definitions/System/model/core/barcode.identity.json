@@ -816,26 +816,6 @@
           }
         ]
       },
-      "barcode-resolve-json": {
-        "title": { "en": "Barcode resolution (JSON for the scan fields)", "fa": "نتیجه‌ی بارکد (JSON برای فیلدهای اسکن)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "rows-json",
-        "source": "barcode-resolution",
-        "args": { "code": "param:code?" },
-        "first": true
-      },
-      "barcode-png": {
-        "title": { "en": "Barcode image (PNG)", "fa": "تصویر بارکد (PNG)" },
-        "permission": "Barcode.View",
-        "kind": "provider",
-        "provider": "code-image",
-        "source": "barcode-labelled",
-        "args": { "ids": "param:id" },
-        "code": "code",
-        "symbology": "symbology",
-        "format": "png"
-      },
       "barcode-label-pdf": {
         "title": { "en": "Barcode label (PDF)", "fa": "برچسب بارکد (PDF)" },
         "permission": "Barcode.View",

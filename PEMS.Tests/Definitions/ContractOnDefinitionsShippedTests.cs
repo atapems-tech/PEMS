@@ -346,13 +346,13 @@ public sealed class ContractOnDefinitionsShippedTests
     }
 
     [Fact]
-    public void The_role_rows_of_the_contract_module_are_the_matrix_of_its_permission_set()
+    public void The_roles_of_the_contract_module_have_the_grants_of_its_permission_set()
     {
-        var rows = ((JsonArray)ShippedDefinitions.Payload("permission-set", "contracts-governance")["matrix"]!).OfType<JsonObject>().ToList();
+        var grants = ((JsonArray)ShippedDefinitions.Payload("permission-set", "contracts-governance")["grants"]!).OfType<JsonObject>()
+            .ToDictionary(g => (string)g["permission"]!, g => ((JsonArray)g["roles"]!).Select(r => (string)r!).Order(StringComparer.Ordinal).ToArray());
 
-        Assert.Equal(new[] { "ContractManager", "EngineeringManager", "QAManager", "Legal", "Finance", "HSE" }, rows.Select(r => r["role"]!.GetValue<string>()));
-        Assert.All(rows, r => Assert.Equal("Contracts", r["module"]!.GetValue<string>()));
-        Assert.Equal(new[] { "ContractManager", "EngineeringManager" }, rows.Where(r => r["approve"]?.GetValue<bool>() == true).Select(r => r["role"]!.GetValue<string>()));
-        Assert.Equal(new[] { "ContractManager" }, rows.Where(r => r["create"]?.GetValue<bool>() == true).Select(r => r["role"]!.GetValue<string>()));
+        Assert.Equal(["ContractManager", "EngineeringManager", "Finance", "HSE", "Legal", "QAManager"], grants["Contracts.View"]);
+        Assert.Equal(["ContractManager", "EngineeringManager"], grants["Contracts.Approve"]);
+        Assert.Equal(["ContractManager"], grants["Contracts.Create"]);
     }
 }

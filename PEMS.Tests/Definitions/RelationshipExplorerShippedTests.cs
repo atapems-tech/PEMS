@@ -223,6 +223,6 @@ public sealed class RelationshipExplorerShippedTests
 
     [Fact]
     public void Every_source_a_page_or_the_assistant_asks_needs_the_right_of_the_explorer()
-        => Assert.All(new[] { "head", "context", "start", "ai-nodes", "documents", "vendor-documents", "equipment", "vendors", "purchase-orders", "contracts", "mrs", "quotations", "work-orders", "ncrs", "mocs", "tqs", "tenders", "bids", "ntps", "kickoffs", "packages", "itps", "pid" },
+        => Assert.All(new[] { "head", "context", "start", "ai-nodes", "linked", "pid" },
             key => Assert.Equal("Relationship.View", (string?)Source("relationship-" + key)["permission"]));
 }

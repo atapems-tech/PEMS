@@ -109,7 +109,8 @@ public static class StoredWords
     {
         var read = OldTargets.Read(OldWords.Read(payload)).DeepClone().AsObject();
         ComponentSettings.Split(read);
-        if (kind == DefinitionSections.Module) read.Remove("routes");
+        if (kind == DefinitionSections.Module) { read.Remove("routes"); (read["settings"] as JsonObject)?.Remove("documentTargets"); }
+        if (kind == DefinitionSections.Model) read.Remove("link");   // the page of a document by its type, which only a dropped address asked for
         // a flow names its model; the model named the flow too
         if (read["model"] is JsonObject head) Without(head, ["legacy", "workflow", "origin"]);
         foreach (var own in new[] { "flow", "screen", "module" }.Select(name => read[name]).OfType<JsonObject>()) Without(own, ["origin", "replaces"]);

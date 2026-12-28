@@ -7,7 +7,7 @@ namespace PEMS.Application.Definitions;
 public static class ModuleSettings
 {
     public const string Context = "context", TopbarLinks = "topbarLinks", LinkTargets = "linkTargets", CodeMatchers = "codeMatchers",
-        NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", DocumentTargets = "documentTargets", PaletteActions = "paletteActions",
+        NumberingTypes = "numberingTypes", PermissionMatrix = "permissionMatrix", PaletteActions = "paletteActions",
         Texts = "texts";
 
     /// <summary>The group of the first module (by key) that has one as an object; null when none has.</summary>
@@ -29,7 +29,7 @@ public static class ModuleSettings
         return map;
     }
 
-    /// <summary>A group whose entries are objects (<c>codeMatchers</c>, <c>documentTargets</c>), the entries of every module merged in module key order; the
+    /// <summary>A group whose entries are objects (<c>codeMatchers</c>), the entries of every module merged in module key order; the
     /// first module that names an entry wins.</summary>
     public static async Task<IReadOnlyDictionary<string, JsonNode>> NodesAsync(IDefinitionStore store, string group, CancellationToken ct = default)
     {

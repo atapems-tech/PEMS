@@ -16,7 +16,7 @@
     },
     "fields": [
       { "slug": "role", "type": "lookup", "target": "core.role", "required": true },
-      { "slug": "permission", "type": "lookup", "target": "core.permission", "required": true }
+      { "slug": "permission", "type": "lookup", "target": "core.permission", "required": true, "title": { "en": "Permission", "fa": "مجوز" } }
     ],
     "access": {
       "everyone": ["read"],

@@ -1658,7 +1658,6 @@
         "success": { "fa": "فایل برای بازبینی مرحله‌بندی شد.", "en": "The workbook was staged for review." }
       }
     },
-    "link": { "kind:Vendor": { "address": "/p/vdr-details?id={id}" } },
     "palette": [{ "url": "/f/vdr-create", "icon": "bi-journal-plus", "title": { "fa": "آیتم VDR جدید", "en": "New VDR item" }, "permission": "VDR.Create" }],
     "sources": {
       "widget-vdrsummary": {

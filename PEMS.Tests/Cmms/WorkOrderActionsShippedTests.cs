@@ -361,7 +361,6 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
             ["View"] = viewers,
             ["Create"] = ["MNT.PlanningHead", "MNT.PlanningExpert", "MNT.DisciplineHead"],
             ["Edit"] = ["MNT.DisciplineHead", "MNT.SeniorExpert", "MNT.Expert", "MaintenanceEngineer"],
-            ["Delete"] = [],
             ["Approve"] = ["MNT.Manager"],
             ["Plan"] = ["MNT.PlanningHead", "MNT.PlanningExpert"],
             ["Prepare"] = ["MNT.PlanningHead", "MNT.PlanningExpert"],

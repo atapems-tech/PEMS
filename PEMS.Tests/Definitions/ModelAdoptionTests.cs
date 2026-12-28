@@ -37,7 +37,6 @@ public sealed class ModelAdoptionTests
     {
         { Minute.Replace("\"entity\": \"Project\"", "\"entity\": \"Gathering\"", StringComparison.Ordinal), false, "/adopt/entity", "unknown-entity" },
         { Minute.Replace("\"title\": \"ProjectName\"", "\"title\": \"Headline\"", StringComparison.Ordinal), false, "/adopt/columns/title", "unknown-property" },
-        { Minute.Replace("\"titleField\": \"title\",", "\"titleField\": \"title\", \"legacy\": { \"recordType\": \"desk-minute\" },", StringComparison.Ordinal), false, "/legacy", "not-applicable" },
         { Minute.Replace("\"titleField\": \"title\",", "\"titleField\": \"title\", \"indexes\": [ { \"fields\": [\"title\"] } ],", StringComparison.Ordinal), false, "/indexes", "not-applicable" },
         { Minute.Replace("\"write\": false", "\"write\": true", StringComparison.Ordinal), true, "/adopt/write", "not-allowed" },
         { Minute.Replace("\"type\": \"datetime\"", "\"type\": \"number\"", StringComparison.Ordinal), false, "/adopt/columns/meeting-date", "wrong-type" },

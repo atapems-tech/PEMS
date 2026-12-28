@@ -138,7 +138,6 @@ public sealed class LetterDefinitionsTests
         Assert.Equal("dashboard-page", (string?)payload["layout"]);
         Assert.Equal("entity-dashboard", (string?)payload["template"]);
         Assert.StartsWith("/d/letter-report", (string?)args["url"]);
-        Assert.Equal("id", (string?)args["idField"]);
         Assert.Equal("1", (string?)args["rowId"]);
 
         var tiles = args["tiles"]!.AsArray().Select(x => x!.AsObject()).ToList();

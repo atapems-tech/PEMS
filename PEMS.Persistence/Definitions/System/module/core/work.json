@@ -270,13 +270,7 @@
         { "url": "/f/work-request-create", "icon": "bi-wrench", "title": { "en": "New work request", "fa": "درخواست کار جدید" }, "permission": "WorkRequest.Create" },
         { "url": "/f/work-order-create", "icon": "bi-tools", "title": { "en": "New work order", "fa": "دستور کار جدید" }, "permission": "WorkOrder.Create" }
       ],
-      "linkTargets": { "work.work-order-review": "/p/work-order-details?id={id}" },
-      "documentTargets": {
-        "MaintenanceDocument": [
-          { "address": "/p/work-order-details?id={id}", "id": "WorkOrderId", "when": "WorkOrderId" },
-          { "address": "/p/equipment-passport?id={id}", "id": "EquipmentId" }
-        ]
-      }
+      "linkTargets": { "work.work-order-review": "/p/work-order-details?id={id}" }
     },
     "sources": {
       "job-plan-skills": { "title": { "en": "Skills", "fa": "مهارت‌ها" }, "kind": "provider", "provider": "record-options", "recordType": "maintenance.skill", "label": "name" },

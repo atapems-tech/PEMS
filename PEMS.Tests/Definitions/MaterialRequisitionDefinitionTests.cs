@@ -123,10 +123,8 @@ public sealed class MaterialRequisitionDefinitionTests
             var text = File(kind, key).ToJsonString();
             Assert.DoesNotContain("\"model\":\"MaterialRequisition\"", text, StringComparison.Ordinal);
         }
-        var sources = (JsonObject)File("model", Requisition)["sources"]!;
-        foreach (var key in new[] { "mr-grid", "mr-detail", "mr-items", "mr-quotations", "mr-letters", "mr-part-lookup", "mr-part-exact" }) Assert.NotNull(sources[key]);
-        Assert.NotNull(File("model", Quotation)["sources"]!["mrq-grid"]);
-        Assert.DoesNotContain("operation", File("model", Quotation)["actions"]!.ToJsonString(), StringComparison.Ordinal);
+        foreach (var key in new[] { "mr-grid", "mr-detail", "mr-items", "mr-quotations", "mr-letters", "mr-part-lookup", "mr-part-exact", "mrq-grid" }) Assert.True(ShippedDefinitions.Exists("data-source", key), key);
+        Assert.DoesNotContain("operation", File("model", Quotation)["actions"]?.ToJsonString() ?? "", StringComparison.Ordinal);
     }
 
     // ---------------------------------------------------------------- lines of record.create

@@ -424,8 +424,7 @@
         "supply.pre-procurement": "/p/pre-procurement-details?id={id}",
         "supply.purchase-order-approval": "/p/purchase-order-details?id={id}",
         "supply.contract-finalization": "/p/contract-details?id={id}"
-      },
-      "documentTargets": { "ContractDocument": { "address": "/p/contract-details?id={id}", "id": "ContractId" } }
+      }
     }
   }
 }

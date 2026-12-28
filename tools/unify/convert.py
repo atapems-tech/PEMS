@@ -39,7 +39,7 @@ HEAD = {"model": "model", "flow": "flow", "screen": "screen", "module": "module"
 SECTION_ORDER = {
     "model": ["model", "shared", "menu", "storage", "fields", "rules", "numbering", "access", "list", "form", "detail", "views", "pdf", "reminders", "search",
     "index",
-              "defaults", "seed", "import", "link", "palette", "pages", "forms", "sources", "actions", "components"],
+              "defaults", "seed", "import", "palette", "pages", "forms", "sources", "actions", "components"],
     "flow": ["flow", "shared", "facts", "statuses", "transitions", "actors", "timers", "effects", "legacy", "rows"],
     "screen": ["screen", "shared", "menu", "pages", "forms", "sources", "actions", "components"],
     "module": ["module", "shared", "contents", "access", "menu", "permissions", "settings",
@@ -62,7 +62,7 @@ HEAD_MAP = {
               "permissions": ("access", "permissions"), "listPage": ("list", "page"),   # the permissions the model names itself, and its list
               "detailPage": ("detail", "page"),   # the page the model names as its detail page
               # the files of a record (ModelAttachments)
-              "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"), "link": ("link", None),
+              "attachments": ("storage", "attachments"), "follows": ("storage", "follows"), "persons": ("storage", "persons"),
               "palette": ("palette", None)},
     "workflow": {"module": ("flow", "module"), "context": ("flow", "context"), "name": ("flow", "name"), "description": ("flow", "description"),
                  "slug": ("flow", "slug"), "model": ("flow", "model"), "of": ("flow", "of"), "start": ("flow", "start"),

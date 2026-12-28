@@ -223,7 +223,7 @@ public sealed class StagedImportReadGateTests
 
         var granted = await new StagedImportReadGrant().GrantedAsync(scope.ServiceProvider, [role], CancellationToken.None);
 
-        Assert.Equal(reads ? new[] { "core.avl-entry" } : Array.Empty<string>(), granted.ToArray());
+        Assert.Equal(reads ? new[] { "supply.avl-entry" } : Array.Empty<string>(), granted.ToArray());
         Assert.Equal(reads, await MayAsync(services, Rows, [role]));
     }
 
