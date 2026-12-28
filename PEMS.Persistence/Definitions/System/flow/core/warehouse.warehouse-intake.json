@@ -38,7 +38,7 @@
       "module": "WarehouseIntake",
       "context": "WarehouseIntake",
       "objectTypes": ["WorkOrderMaterialIntake"],
-      "stages": { "warehouseintake": "warehouseintake" },
+      "stages": ["warehouseintake"],
       "completed": "completed",
       "returned": "warehouseintake",
       "cancelled": "cancelled"

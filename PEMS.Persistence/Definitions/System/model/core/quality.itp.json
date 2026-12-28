@@ -22,7 +22,7 @@
       ],
       "row": {
         "permission": "Inspection.View",
-        "fields": ["itp-number", "title", "discipline", "equipment", "status", "revision", "created-at"],
+        "fields": ["itpNumber", "title", "discipline", "equipment", "status", "revision", "created-at"],
         "where": { "is-active": true },
         "sort": ["-created-at"],
         "lookups": [
@@ -30,7 +30,7 @@
           { "name": "equipmentName", "field": "equipment", "label": "tag-number" },
           { "name": "statusName", "field": "status" }
         ],
-        "as": { "itpNumber": "itp-number", "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
+        "as": { "discipline": "disciplineName", "equipment": "equipmentName", "status": "statusName", "createdDate": "created-at" }
       }
     },
     "storage": {

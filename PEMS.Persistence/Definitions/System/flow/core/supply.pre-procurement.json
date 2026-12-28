@@ -38,7 +38,7 @@
       "module": "PreProcurement",
       "context": "PreProcurement",
       "objectTypes": ["ProcurementDemand"],
-      "stages": { "buyerreview": "buyerreview" },
+      "stages": ["buyerreview"],
       "completed": "completed",
       "returned": "buyerreview",
       "cancelled": "cancelled"

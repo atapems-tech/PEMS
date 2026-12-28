@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "تأمین‌کننده‌ی مسدود", "en": "Blocked supplier" },
   "payload": {
-    "model": { "module": "supply", "slug": "blocked-supplier", "titleField": "code", "workflow": "approval", "legacy": { "recordType": "supply-blocked-supplier" } },
+    "model": { "module": "supply", "slug": "blocked-supplier", "titleField": "code", "workflow": "approval", "legacy": true },
     "menu": { "in": "sourcing", "order": 10 },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "BL-{jyyyy}-{seq:4}" },

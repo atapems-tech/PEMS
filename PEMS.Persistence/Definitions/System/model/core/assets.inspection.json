@@ -30,17 +30,17 @@
       "rows": {
         "sort": ["-inspection-date"],
         "lookups": { "tagNumber": "equipment.tag-number" },
-        "as": {
-          "equipmentId": "equipment",
-          "inspectionType": "inspection-type",
-          "inspectionDate": "inspection-date",
-          "measurementValue": "measurement-value",
-          "measurementUnit": "measurement-unit",
-          "lowerLimit": "lower-limit",
-          "upperLimit": "upper-limit",
-          "nextInspectionDate": "next-inspection-date",
-          "inspectionRecordId": "id"
-        }
+        "as": [
+          "equipmentId",
+          "inspectionType",
+          "inspectionDate",
+          "measurementValue",
+          "measurementUnit",
+          "lowerLimit",
+          "upperLimit",
+          "nextInspectionDate",
+          { "inspectionRecordId": "id" }
+        ]
       },
       "fields": [
         "equipment",

@@ -24,7 +24,7 @@
       "module": "IRN",
       "context": "HoldResolution",
       "objectTypes": ["IrnHold"],
-      "stages": { "holdresolution": "holdresolution" },
+      "stages": ["holdresolution"],
       "completed": "completed",
       "returned": "holdresolution",
       "cancelled": "cancelled"

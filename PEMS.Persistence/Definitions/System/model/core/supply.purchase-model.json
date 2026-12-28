@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "مدل خرید", "en": "Purchase model" },
   "payload": {
-    "model": { "module": "supply", "slug": "purchase-model", "titleField": "title", "legacy": { "recordType": "supply-purchase-model" } },
+    "model": { "module": "supply", "slug": "purchase-model", "titleField": "title", "legacy": true },
     "menu": { "in": "sourcing", "order": 17 },
     "fields": [
       { "slug": "code", "maxLength": 30, "required": true, "unique": true },

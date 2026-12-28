@@ -38,7 +38,7 @@
       "module": "CMMS",
       "context": "StrategyApproval",
       "objectTypes": ["MaintenanceStrategy"],
-      "stages": { "strategyreview": "strategyreview" },
+      "stages": ["strategyreview"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "strategyreview",

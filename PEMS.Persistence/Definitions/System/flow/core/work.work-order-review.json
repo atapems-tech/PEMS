@@ -31,7 +31,7 @@
       "module": "WorkOrder",
       "context": "MultiDisciplineReview",
       "objectTypes": ["WorkOrderMultiDisciplineReview", "WorkOrder"],
-      "stages": { "discipline-review": "discipline-review" },
+      "stages": ["discipline-review"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "discipline-review",

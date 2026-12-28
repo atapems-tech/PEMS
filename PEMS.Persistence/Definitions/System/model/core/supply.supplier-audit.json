@@ -5,7 +5,7 @@
   "version": 1,
   "title": { "fa": "ممیزی تأمین‌کننده", "en": "Supplier audit" },
   "payload": {
-    "model": { "module": "supply", "slug": "supplier-audit", "titleField": "code", "legacy": { "recordType": "supply-supplier-audit" } },
+    "model": { "module": "supply", "slug": "supplier-audit", "titleField": "code", "legacy": true },
     "menu": { "in": "sourcing", "order": 11, "page": "supply-audits" },
     "fields": [
       { "slug": "code", "title": { "fa": "شماره", "en": "Number" }, "maxLength": 30, "unique": true, "numbering": "SA-{jyyyy}-{seq:4}" },

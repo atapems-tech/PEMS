@@ -31,7 +31,7 @@
       "module": "PurchaseOrder",
       "context": "PurchaseOrderApproval",
       "objectTypes": ["PurchaseOrder"],
-      "stages": { "approval": "approval" },
+      "stages": ["approval"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "approval",

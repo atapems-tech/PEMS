@@ -55,7 +55,7 @@
       "module": "Contract",
       "context": "Finalization",
       "objectTypes": ["Contract"],
-      "stages": { "discipline-review": "discipline-review", "final-approval": "final-approval" },
+      "stages": ["discipline-review", "final-approval"],
       "completed": "completed",
       "rejected": "rejected",
       "returned": "discipline-review",
