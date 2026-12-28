@@ -35,7 +35,10 @@ public static class ModelImportSection
             if (!System.Text.RegularExpressions.Regex.IsMatch(key, "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"))
                 { problems.Add(new(at, "invalid-key", "Def_Err_Key", "An import key is lowercase words joined by '-'.")); continue; }
             if (value is not JsonObject entry)
-                { problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back, templateName, batches }.")); continue; }
+                {
+                problems.Add(new(at, "wrong-type", "Def_Err_Type", "An import is { label, stage, success, review, back, templateName, batches }."));
+                continue;
+            }
             var bad = false;
             foreach (var extra in entry.Select(p => p.Key).Where(p => !Allowed.Contains(p)))
                 { problems.Add(DefinitionFieldError.Unknown(at + "/" + extra, $"'{extra}' is not a property of an import.")); bad = true; }
@@ -78,7 +81,6 @@ public static class ModelImportSection
             parameters["profile"] = Profile(key);
             if (verb is "template" or "errors") parameters["get"] = true;
             if (verb == "template" && Word(entry["templateName"]) is { } name) parameters["fileName"] = name;
-            if (verb is "commit" or "discard" or "reject" or "errors") parameters["batchField"] = "id";
             if (verb == "commit") parameters["redirect"] = review;
             if (verb is "discard" or "reject") parameters["redirect"] = back;
         }

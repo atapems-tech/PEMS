@@ -17,8 +17,8 @@ public static partial class ModelFlows
         CancellationToken ct)
         => UserOfAsync(services, db, effect.Values ?? effect.Set, invocation, ct);
 
-    /// <summary>Who takes the step, with what the expressions of <paramref name="node"/> read of them: the address too (<c>user.ip</c>), and the permissions they
-    /// ask (<c>hasPermission</c>).</summary>
+    /// <summary>Who takes the step, with what the expressions of <paramref name="node"/> read of them: the address too (<c>user.ip</c>), and the
+    /// permissions they ask (<c>hasPermission</c>).</summary>
     public static async Task<FlowUser> UserOfAsync(IServiceProvider services, PEMSDbContext db, JsonNode? node, ActionInvocation invocation,
         CancellationToken ct)
         => await FlowUser.ForAsync(db, invocation.UserName, invocation.Roles, RecordSets.Texts(node), ct) with

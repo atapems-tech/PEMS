@@ -18,11 +18,11 @@ public sealed partial class DefinitionDesigner
         if (Unnamed("A field", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         if (Halved("The help", helpEn, helpFa) is { } halved) return (false, halved);
         var (found, current, published) = await ReadAsync(reference);
-        if (found is null) return (false, $"The definition {reference} does not exist.");
-        if (found.Kind != SlugKinds.Model) return (false, "Fields belong to a model.");
+        if (found is null) return (false, Say("designer.definitionUnknown", reference));
+        if (found.Kind != SlugKinds.Model) return (false, Say("designer.fieldsBelongToModel"));
         var now = Clean(type) is null && current is not null ? FieldOf(current, Clean(self)) : null;   // a form with a fixed type sends none: it stays
         var kind = Clean(type) ?? Str(now?["type"]);
-        if (kind is null || !Slug.FieldTypes.Contains(kind)) return (false, "The type is one of " + string.Join(", ", Slug.FieldTypes) + ".");
+        if (kind is null || !Slug.FieldTypes.Contains(kind)) return (false, Say("designer.typeIsOneOf", string.Join(", ", Slug.FieldTypes)));
         if (Clean(values) is not (null or "convert" or "empty"))
             return (false, Twice("designer.convertOrEmpty"));
         var publishedFields = Items(published, "fields").ToList();
@@ -249,7 +249,7 @@ public sealed partial class DefinitionDesigner
     {
         if (Unnamed("A choice", titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var parent = Clean(item);
-        if (parent is null) return (false, "A choice belongs to a field.");
+        if (parent is null) return (false, Say("designer.choiceBelongsToField"));
         return await EditAsync(reference, actor, $"Designer: choice of {parent}", (root, published) =>
         {
             var field = FieldOf(root, parent);

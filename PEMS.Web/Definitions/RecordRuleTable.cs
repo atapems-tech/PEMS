@@ -106,7 +106,8 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
             ? Say(persian, "record.startsWith", title(m.Field), rule.When[i]) : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
     }
 
-    /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, reason.fa, code or literal:text. Pure.</summary>
+    /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, reason.fa, code or
+    /// literal:text. Pure.</summary>
     public static Dictionary<string, object?> Written(JsonObject set, int record, int result, RuleTableTier tier, RuleTableRule rule)
         => set.ToDictionary(s => s.Key, s => Str(s.Value) switch
         {

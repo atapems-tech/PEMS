@@ -74,9 +74,11 @@ public sealed class DefinitionPreviewHostController(PageRenderer renderer, Compo
             ("set", set?.ToString(CultureInfo.InvariantCulture)) }
             .Where(q => !string.IsNullOrEmpty(q.Item2)).Select(q => $"{q.Item1}={Uri.EscapeDataString(q.Item2!)}"));
         if (Shown(screens, show, @ref) is not { } screen)
-            return Page(options, "/preview/definition?" + asked, @ref ?? "", new RenderedPage("", null, [DefaultTexts.Text("preview.noScreen").Resolve(language)]));
+            return Page(options, "/preview/definition?" + asked, @ref ?? "",
+                new RenderedPage("", null, [DefaultTexts.Text("preview.noScreen").Resolve(language)]));
         var rendered = await preview.RenderAsync(screen, RequestOf(screen.Kind, screen.Key, options, screen.AppKey), language, ct);
-        var links = screens.Select(s => new PreviewLink($"{DefaultTexts.Text("preview." + s.Kind).Resolve(language)}: {PageRenderer.TitleOf(s.TitleJson, language) ?? s.Key}",
+        var links = screens.Select(s => new PreviewLink(
+            $"{DefaultTexts.Text("preview." + s.Kind).Resolve(language)}: {PageRenderer.TitleOf(s.TitleJson, language) ?? s.Key}",
             $"/preview/definition?{asked}&show={Uri.EscapeDataString(s.Reference)}", s == screen)).ToList();
         return Page(options, $"/preview/definition?{asked}&show={Uri.EscapeDataString(screen.Reference)}",
             PageRenderer.TitleOf(screen.TitleJson, language) ?? screen.Key, rendered, links);

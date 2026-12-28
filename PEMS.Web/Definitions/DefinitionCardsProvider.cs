@@ -24,7 +24,8 @@ public sealed class DefinitionCardsProvider(IServiceScopeFactory scopes) : Studi
     }
 
     private static async Task<JsonObject?> ModelAsync(IServiceProvider services, StudioView view, CancellationToken ct)
-        => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), DefinitionDesigner.ModelOf(view.Reference), ct)).Payload?.Root;
+        => (await DefinitionEditorPayload.LoadAsync(services.GetRequiredService<IDefinitionService>(), DefinitionDesigner.ModelOf(view.Reference), ct))
+            .Payload?.Root;
 
     private static JsonObject Card(StudioView view, JsonObject item, string list, string owner, string pointer, EffectWords words, GridDataRequest request,
         IReadOnlyList<PublishedDefinition> models)

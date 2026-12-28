@@ -118,7 +118,9 @@ internal static class RecordDb
     public static string Marks<T>(IReadOnlyCollection<T> values) => string.Join(", ", values.Select((_, i) => AdminDb.Name(i)));
 
     public static Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body, CancellationToken ct)
-        => db.Database.IsSqlServer() ? AdminDb.RunAsync(db, sql, parameters, body, ct, wait: 120) : throw new GridQueryException("Record types need SQL Server.");
+        => db.Database.IsSqlServer()
+            ? AdminDb.RunAsync(db, sql, parameters, body, ct, wait: 120)
+            : throw new GridQueryException("Record types need SQL Server.");
 
     public static Task<int> ExecuteAsync(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, CancellationToken ct)
         => RunAsync(db, sql, parameters, c => c.ExecuteNonQueryAsync(ct), ct);

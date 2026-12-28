@@ -87,11 +87,6 @@ public sealed record NamedTable(string Name, string Schema, string Table, string
         foreach (var (slug, column) in payload["adopt"]!["columns"] as JsonObject ?? [])
             if ((Str(column) ?? (column?["child"] is null && column?["links"] is null ? Str(column?["column"]) : null)) is { } name)
                 yield return (name, types.GetValueOrDefault(slug) ?? typeof(string));
-            else if (Str(column?["id"]) is { } id)
-            {
-                yield return (id, typeof(int?));
-                if (Str(column?["type"]) is { } type) yield return (type, typeof(string));
-            }
         foreach (var (slug, column) in payload["adopt"]!["system"] as JsonObject ?? [])
             if (Str(column) is { } name && slug != "row-version")
                 yield return (name, slug == "id" ? typeof(int) : slug == "is-active" ? typeof(bool)

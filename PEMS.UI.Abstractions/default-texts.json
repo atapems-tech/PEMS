@@ -369,6 +369,35 @@
       "en": "Only rows of a list can be moved.",
       "fa": "فقط ردیف‌های یک فهرست را می‌توان جابه‌جا کرد."
     },
+    "designer.definitionUnknown": { "en": "The definition {0} does not exist.", "fa": "تعریف {0} وجود ندارد." },
+    "designer.moduleUnknown": { "en": "The module {0} does not exist.", "fa": "ماژول {0} وجود ندارد." },
+    "designer.fieldsBelongToModel": { "en": "Fields belong to a model.", "fa": "فیلدها به یک مدل تعلق دارند." },
+    "designer.typeIsOneOf": { "en": "The type is one of {0}.", "fa": "نوع باید یکی از این‌ها باشد: {0}." },
+    "designer.choiceBelongsToField": { "en": "A choice belongs to a field.", "fa": "گزینه به یک فیلد تعلق دارد." },
+    "designer.moduleHasNoRight": { "en": "The module has no right '{0}'.", "fa": "ماژول مجوز «{0}» را ندارد." },
+    "designer.modelHasWorkflow": {
+      "en": "The model already has its workflow (one workflow per model).",
+      "fa": "این مدل گردش‌کار خود را دارد (هر مدل یک گردش‌کار)."
+    },
+    "designer.conditionRowsOrText": {
+      "en": "Write the condition either as rows or as text, not both.",
+      "fa": "شرط را یا به‌صورت ردیف بنویسید یا به‌صورت متن، نه هر دو."
+    },
+    "designer.transitionsBelongToWorkflow": { "en": "Transitions belong to a workflow.", "fa": "گذارها به یک گردش‌کار تعلق دارند." },
+    "designer.transitionFromTo": {
+      "en": "A transition leaves one status or more and reaches one status.",
+      "fa": "هر گذار از یک یا چند وضعیت آغاز می‌شود و به یک وضعیت می‌رسد."
+    },
+    "designer.conditionTooLong": { "en": "A condition is at most {0} characters.", "fa": "شرط حداکثر {0} نویسه است." },
+    "designer.conditionNotValid": {
+      "en": "The condition is not a valid expression over record and user: {0}",
+      "fa": "شرط یک عبارت معتبر روی record و user نیست: {0}"
+    },
+    "designer.noDraftToUndo": { "en": "There is no draft: nothing to undo.", "fa": "پیش‌نویسی نیست؛ چیزی برای بازگرداندن وجود ندارد." },
+    "designer.noEarlierStep": {
+      "en": "There is no earlier step of this draft to go back to.",
+      "fa": "گام پیشین‌تری در این پیش‌نویس نیست."
+    },
     "designer.positionOutsideList": { "en": "The position is outside the list.", "fa": "جایگاه بیرون از فهرست است." },
     "designer.notADesignerRow": { "en": "The row is not one of a designer list.", "fa": "این ردیف از فهرست‌های طراح نیست." },
     "designer.right.read": { "en": "See the rows", "fa": "دیدن ردیف‌ها" },

@@ -178,7 +178,8 @@ internal sealed class RecordGridRead
             return await LabelSqlAsync(name) is { } text ? (text, SqlKind.Text) : await CountedAsync(name) is { } number
                 ? RecordComputedSql.Field(number.Field, number.Sql) : null;
         if ((_lookups ?? []).Concat(_counts ?? []).Any(o => Str((o as JsonObject)?["name"]) == name)) return null;
-        return _hidden.Contains(name) ? ("NULL", SqlKind.Nothing) : RecordComputedSql.Field(RecordFields.Of(_type, name)!, Read(name));
+        if (_hidden.Contains(name)) return ("NULL", SqlKind.Nothing);
+        return RecordComputedSql.Field(RecordFields.Of(_type, name)!, RecordFields.IsUtc(_type, name) ? Clock.LocalSql(Read(name)) : Read(name));
     }
 
     private async Task<RecordShownColumns.Column?> ShownAsync(string name) => _cap is not null || IsField(name) ? null : await CountedAsync(Source(name))

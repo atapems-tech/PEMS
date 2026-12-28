@@ -109,14 +109,7 @@ public sealed class ModelTablesStep() : ConversionStep("model-tables")
             return;
         }
         adopt["table"] = TableOf(type, own, key.Properties[0]);
-        if (parent is not null && inherited is { } store)
-        {
-            var table = TableOf(parent, store, key.Properties[0]);
-            var ownColumns = type.GetProperties().Select(p => p.GetColumnName(own)).OfType<string>().ToHashSet(StringComparer.Ordinal);
-            table["columns"] = new JsonArray(parent.GetProperties().Select(p => p.GetColumnName(store)).OfType<string>().Where(c => !ownColumns.Contains(c))
-                .Order(StringComparer.Ordinal).Select(c => (JsonNode?)c).ToArray());
-            adopt["table"]!["base"] = table;
-        }
+        if (parent is not null && inherited is { } store) adopt["table"]!["base"] = BaseOf(type, own, parent, store);
         adopt.Remove("base");
         if (columns.Count > 0) adopt["columns"] = columns;
         if (adopt["system"] is not null) adopt["system"] = system;
@@ -139,6 +132,16 @@ public sealed class ModelTablesStep() : ConversionStep("model-tables")
             missing.Add(property);
             return property;
         }
+    }
+
+    /// <summary>The table of the class above, with the columns that only it holds.</summary>
+    private static JsonObject BaseOf(IEntityType type, StoreObjectIdentifier own, IEntityType parent, StoreObjectIdentifier store)
+    {
+        var table = TableOf(parent, store, type.FindPrimaryKey()!.Properties[0]);
+        var held = type.GetProperties().Select(p => p.GetColumnName(own)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        table["columns"] = new JsonArray(parent.GetProperties().Select(p => p.GetColumnName(store)).OfType<string>().Where(c => !held.Contains(c))
+            .Order(StringComparer.Ordinal).Select(c => (JsonNode?)c).ToArray());
+        return table;
     }
 
     /// <summary>The table of a class this version no longer has; each of its properties had the name of its column, so the columns stand as they are. Null for

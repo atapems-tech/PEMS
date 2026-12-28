@@ -49,8 +49,8 @@ public static class RecordCreateManySources
             if (!RecordSql.IsName(field)) yield return new($"{at}/map/{field}", "invalid-name", "Def_Err_Key", "map names fields of the new row.");
             if (!FitsMap(spec, lines))
                 yield return new($"{at}/map/{field}", "wrong-type", "Def_Err_Type",
-                    "A map value is one of { from: field }, { value }, { input } or { text: \"{field} - {lookup.field}\" } (also in fa and en); for lines { from: \"line\" }, { "
-                    + "value } or { input }.");
+                    "A map value is one of { from: field }, { value }, { input } or { text: \"{field} - {lookup.field}\" } (also in fa and en); "
+                    + "for lines { from: \"line\" }, { value } or { input }.");
         }
     }
 
