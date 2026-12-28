@@ -15,8 +15,8 @@ public sealed partial class DefinitionDesigner
         string? readRoles, string? writeRoles, string? helpEn, string? helpFa, string actor,
         string? choices = null, string? values = null)
     {
-        if (Unnamed("A field", titleEn, titleFa) is { } unnamed) return (false, unnamed);
-        if (Halved("The help", helpEn, helpFa) is { } halved) return (false, halved);
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Halved(helpEn, helpFa) is { } halved) return (false, halved);
         var (found, current, published) = await ReadAsync(reference);
         if (found is null) return (false, Say("package.definitionDoesNotExist", reference));
         if (found.Kind != SlugKinds.Model) return (false, Say("designer.fieldsBelongToModel"));
@@ -31,7 +31,7 @@ public sealed partial class DefinitionDesigner
         {
             var fields = ListIn(root, "fields");
             if (fields.OfType<JsonObject>().Any(f => f["slug"] is null && f["name"] is not null))
-                return "This model is written in the older form: change it in the general editor.";
+                return Say("definition.modelWrittenOlderFormYou");
             if (FieldToSave(root, fields, (self, slug, titleEn), publishedFields, out var field, out var was, out var draftType) is { } missing) return missing;
 
             field["title"] = InBoth(titleEn, titleFa);
@@ -71,17 +71,17 @@ public sealed partial class DefinitionDesigner
         {
             var s = Clean(asked.Slug) ?? Slug.FromName(asked.TitleEn);
             var check = Slug.Check(SlugKinds.Field, s, Slug.SlugsIn(fields).ToList());
-            if (!check.Available) return Refusal("field", check, "the fields of the model");
+            if (!check.Available) return Refusal(check);
             field["slug"] = s;
             fields.Add(field);
             return null;
         }
 
-        if (BySlug(fields, own) is not { } there) return $"The model has no field '{own}'.";
+        if (BySlug(fields, own) is not { } there) return Say("designer.noField", own);
         (field, was, draftType) = (there, BySlug(publishedFields, own), Str(there["type"]));
         // A field that is not published yet takes the slug that followed its English name; the model's own references to it follow
         var publishedSlugs = publishedFields.Select(f => Str(f["slug"])).OfType<string>().ToList();
-        var (old, refused) = Rename(fields, field, SlugKinds.Field, "the fields of the model", asked.Slug, publishedSlugs);
+        var (old, refused) = Rename(fields, field, SlugKinds.Field, asked.Slug, publishedSlugs);
         if (refused is not null) return refused;
         if (old is not null) FollowFieldRename(root, old, Str(field["slug"])!);
         return null;
@@ -95,7 +95,7 @@ public sealed partial class DefinitionDesigner
     private static string? SetFormula(JsonObject field, string? formula)
     {
         var text = Clean(formula);
-        if (text is { Length: > MaxFormula }) return $"A formula is at most {MaxFormula} characters.";
+        if (text is { Length: > MaxFormula }) return Say("designer.formulaTooLong", MaxFormula);
         Keep(field, "formula", text);
         return null;
     }
@@ -217,14 +217,14 @@ public sealed partial class DefinitionDesigner
         {
             var parts = line.Split('|', 3, StringSplitOptions.TrimEntries);
             var (en, fa, slug) = (parts[0], parts.ElementAtOrDefault(1) ?? "", Clean(parts.ElementAtOrDefault(2)));
-            if (en.Length == 0 || fa.Length == 0) return "A choice has its name in English and in Persian.";
+            if (en.Length == 0 || fa.Length == 0) return Say("designer.nameInBoth");
             var choice = slug is null ? null : BySlug(before, slug);
             if (choice is not null) before.Remove(choice);
             else
             {
                 var check = Slug.Check(SlugKinds.Choice, slug ?? Slug.FromName(en),
                     Slug.SlugsIn(choices).Concat(before.Select(c => Str(c["slug"])).OfType<string>()).ToList());
-                if (!check.Available) return Refusal("choice", check, "the choices of the field");
+                if (!check.Available) return Refusal(check);
                 choice = new JsonObject { ["slug"] = check.Slug };
             }
             choice["title"] = InBoth(en, fa);
@@ -247,24 +247,24 @@ public sealed partial class DefinitionDesigner
     public async Task<(bool Success, string? Error)> SaveModelChoiceAsync(string reference, string item, string? self, string? slug, string titleEn,
         string titleFa, string actor, string? value = null)
     {
-        if (Unnamed("A choice", titleEn, titleFa) is { } unnamed) return (false, unnamed);
+        if (Unnamed(titleEn, titleFa) is { } unnamed) return (false, unnamed);
         var parent = Clean(item);
         if (parent is null) return (false, Say("designer.choiceBelongsToField"));
         return await EditAsync(reference, actor, $"Designer: choice of {parent}", (root, published) =>
         {
             var field = FieldOf(root, parent);
-            if (field is null) return $"The model has no field '{parent}'.";
+            if (field is null) return Say("designer.noField", parent);
             if (Str(field["choices"]) is { } named) return ChoicesElsewhere(named);
             if (field["choices"] is not JsonArray choices) field["choices"] = choices = [];
             var publishedChoices = Slug.SlugsIn((published is null ? null : FieldOf(published, parent))?["choices"]);
-            return SaveNamed(choices, SlugKinds.Choice, "the choices of the field", self, slug, titleEn, titleFa, choice =>
+            return SaveNamed(choices, SlugKinds.Choice, self, slug, titleEn, titleFa, choice =>
             {
                 if (!IsNumber(field)) return null;
                 if (!decimal.TryParse(Clean(value), NumberStyles.Number, CultureInfo.InvariantCulture, out var number))
-                    return "A choice of a number field needs the number a record keeps.";
+                    return Say("designer.choiceNeedsNumber");
                 var kept = number.ToString("G29", CultureInfo.InvariantCulture);
                 if (publishedChoices.Contains(Str(choice["slug"])!) && Str(choice["value"]) != kept)
-                    return "The number of a published choice is fixed, because records keep it. Add another choice.";
+                    return Say("designer.choiceNumberFixed");
                 choice["value"] = kept;
                 return null;
             }, publishedChoices);
@@ -282,12 +282,12 @@ public sealed partial class DefinitionDesigner
         {
             case "number" or "decimal":
                 if (!decimal.TryParse(FormDigits(value), NumberStyles.Number, CultureInfo.InvariantCulture, out var n))
-                    return $"The default '{value}' is not a number (digits and a dot).";
+                    return Say("designer.notANumber", value);
                 field["default"] = n == decimal.Truncate(n) && n >= long.MinValue && n <= long.MaxValue ? JsonValue.Create((long)n) : JsonValue.Create(n);
                 return null;
             case "bool":
                 var b = value.ToLowerInvariant() switch { "true" or "yes" or "1" => (bool?)true, "false" or "no" or "0" => false, _ => null };
-                if (b is null) return $"The default '{value}' is not yes or no (true or false).";
+                if (b is null) return Say("designer.notYesOrNo", value);
                 field["default"] = b.Value;
                 return null;
             default:

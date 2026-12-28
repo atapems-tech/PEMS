@@ -8,15 +8,15 @@ namespace PEMS.Persistence.Services;
 /// cref="ModelFieldLines"/>).</summary>
 public sealed partial class DefinitionDesigner
 {
-    private const string Own = "It reads or saves its values in a way of its own: change it in the general editor.";
+    private static string Own => Say("designer.ownWay");
 
     public Task<(bool Success, string? Error)> AddLineAsync(string reference, string pointer, string field, string actor)
         => EditAsync(reference, actor, $"Designer: {field} in {pointer}", (root, _) =>
         {
             if (JsonPointer.Resolve(root, pointer) is not JsonArray lines || JsonPointer.Resolve(root, JsonPointer.Parent(pointer)) is not JsonObject owner)
                 return Gone;
-            if (FieldOf(root, field) is null) return $"The model has no field '{field}'.";
-            if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return $"'{field}' is already shown.";
+            if (FieldOf(root, field) is null) return Say("designer.noField", field);
+            if (lines.Any(l => NameOf(l) == field || Str((l as JsonObject)?[ModelFieldLines.Fills]) == field)) return Say("designer.alreadyShown", field);
             var (section, entry) = (JsonPointer.Segments(pointer)[0], JsonPointer.Segments(pointer)[1]);
             new ModelFieldLines(root).WriteMaps(owner);
             // A form whose steps list the fields they write gets the field in each list, filled under a name of its own
@@ -38,7 +38,7 @@ public sealed partial class DefinitionDesigner
         return EditAsync(row.Reference, actor, "Designer: take a line from " + row.Pointer, (root, _) =>
         {
             if (JsonPointer.Resolve(root, row.Pointer) is not JsonArray lines || at >= lines.Count) return Gone;
-            if (lines.Count == 1) return "The last one stays: a list or a form shows at least one field.";
+            if (lines.Count == 1) return Say("designer.lastLineStays");
             var name = Str((lines[at] as JsonObject)?[ModelFieldLines.Fills]) ?? NameOf(lines[at]);
             lines.RemoveAt(at);
             if (JsonPointer.Resolve(root, JsonPointer.Parent(row.Pointer)) is not JsonObject owner) return null;
@@ -67,8 +67,8 @@ public sealed partial class DefinitionDesigner
     public Task<(bool Success, string? Error)> SaveLineAsync(string row, string? titleEn, string? titleFa, int? width, string? wide, string actor)
     {
         if (Row(row) is not { Index: { } index } at) return Refuse(Gone);
-        if (Halved("The name", titleEn, titleFa) is { } halved) return Refuse(halved);
-        if (width is < 40 or > 1000) return Refuse("The width is 40 to 1000.");
+        if (Halved(titleEn, titleFa) is { } halved) return Refuse(halved);
+        if (width is < 40 or > 1000) return Refuse(Say("designer.widthRange"));
         return EditAsync(at.Reference, actor, "Designer: a line of " + at.Pointer, (root, _) =>
         {
             if (JsonPointer.Resolve(root, at.Pointer) is not JsonArray lines || index >= lines.Count || NameOf(lines[index]) is not { } name) return Gone;

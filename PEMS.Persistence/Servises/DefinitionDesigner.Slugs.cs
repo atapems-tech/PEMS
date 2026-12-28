@@ -146,7 +146,7 @@ public sealed partial class DefinitionDesigner
     /// error stops the edit). With <paramref name="published"/> (the slugs of the published version), an existing item that is not published
     /// takes <paramref name="slug"/> (see <see cref="Rename"/>).
     /// </summary>
-    internal static string? SaveNamed(JsonArray items, string kind, string siblings, string? self, string? slug, string titleEn, string titleFa,
+    internal static string? SaveNamed(JsonArray items, string kind, string? self, string? slug, string titleEn, string titleFa,
         Func<JsonObject, string?> more,
         IReadOnlyCollection<string>? published = null)
     {
@@ -156,15 +156,15 @@ public sealed partial class DefinitionDesigner
         {
             var s = Clean(slug) ?? Slug.FromName(titleEn);
             var check = Slug.Check(kind, s, Slug.SlugsIn(items).ToList());
-            if (!check.Available) return Refusal(kind, check, siblings);
+            if (!check.Available) return Refusal(check);
             target = new JsonObject { ["slug"] = s };
             items.Add(target);
         }
         else
         {
-            if (BySlug(items, own) is not { } there) return $"There is no {kind} '{own}'.";
+            if (BySlug(items, own) is not { } there) return Say("designer.noItem", own);
             target = there;
-            if (published is not null && Rename(items, target, kind, siblings, slug, published).Problem is { } refused) return refused;
+            if (published is not null && Rename(items, target, kind, slug, published).Problem is { } refused) return refused;
         }
         target["title"] = InBoth(titleEn, titleFa);
         return more(target);
@@ -175,14 +175,13 @@ public sealed partial class DefinitionDesigner
     /// when it is free among the siblings; a published item keeps its slug (the schema, addresses and permissions hang on it), so only its title changes.
     /// Answers the old slug when the item was renamed, or the refusal.
     /// </summary>
-    internal static (string? Old, string? Problem) Rename(JsonArray items, JsonObject target, string kind, string siblings, string? slug,
-        IReadOnlyCollection<string> published)
+    internal static (string? Old, string? Problem) Rename(JsonArray items, JsonObject target, string kind, string? slug, IReadOnlyCollection<string> published)
     {
         var own = Str(target["slug"]);
         var wanted = Clean(slug);
         if (own is null || wanted is null || wanted == own || published.Contains(own)) return (null, null);
         var check = Slug.Check(kind, wanted, Slug.SlugsIn(items).Where(x => x != own).ToList());
-        if (!check.Available) return (null, Refusal(kind, check, siblings));
+        if (!check.Available) return (null, Refusal(check));
         target["slug"] = wanted;
         return (own, null);
     }
@@ -197,15 +196,16 @@ public sealed partial class DefinitionDesigner
                     if (Str(fields[i]) == old) fields[i] = now;
     }
 
-    internal static string Refusal(string kind, SlugCheck check, string siblings) => check.Problem switch
+    internal static string Refusal(SlugCheck check) => check.Problem switch
     {
-        SlugProblem.Empty => $"The {kind} needs an English name that gives a slug (Latin letters or digits).",
-        SlugProblem.Format => $"'{check.Slug}' is not a slug: lowercase letters, digits and single dashes, a letter first, "
-            + $"at most {Slug.MaxLength} characters.",
-        SlugProblem.Reserved => $"'{check.Slug}' is reserved for a {kind}" + (check.Suggestion is { } r ? $"; '{r}' is free." : "."),
-        SlugProblem.Taken => $"'{check.Slug}' is already used among {siblings}" + (check.Suggestion is { } t ? $"; '{t}' is free." : "."),
-        _ => $"The slug '{check.Slug}' cannot be used.",
+        SlugProblem.Empty => Say("designer.slugEmpty"),
+        SlugProblem.Format => Say("designer.slugShape", check.Slug, Slug.MaxLength),
+        SlugProblem.Reserved => Say("designer.slugReserved", check.Slug) + Free(check),
+        SlugProblem.Taken => Say("designer.slugTaken", check.Slug) + Free(check),
+        _ => Say("designer.slugRefused", check.Slug),
     };
+
+    private static string Free(SlugCheck check) => check.Suggestion is { } free ? " " + Say("designer.slugFree", free) : "";
 
     /// <summary>The list a <c>list</c> name points to in a payload, its pointer, and an error: fields and choices (of the field <paramref name="item"/>) of
     /// a model; statuses, transitions and effects (of the transition <paramref name="item"/>) of a workflow.</summary>
@@ -221,16 +221,16 @@ public sealed partial class DefinitionDesigner
                 var fields = root["fields"] as JsonArray ?? [];
                 for (var i = 0; i < fields.Count; i++)
                     if (fields[i] is JsonObject f && Str(f["slug"]) == owner) return ($"/fields/{i}/choices", f["choices"] as JsonArray ?? [], null);
-                return ("", null, $"There is no field '{owner}'.");
+                return ("", null, Say("designer.noField", owner));
             case "statuses" or "transitions":
                 return ("/" + name, root[name] as JsonArray, null);
             case "effects":
                 var transitions = root["transitions"] as JsonArray ?? [];
                 for (var i = 0; i < transitions.Count; i++)
                     if (transitions[i] is JsonObject t && Str(t["slug"]) == owner) return ($"/transitions/{i}/effects", t["effects"] as JsonArray ?? [], null);
-                return ("", null, $"There is no transition '{owner}'.");
+                return ("", null, Say("designer.noTransition", owner));
             default:
-                return ("", null, $"'{name}' is not a designer list.");
+                return ("", null, Say("designer.notADesignerList", name));
         }
     }
 

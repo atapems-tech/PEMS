@@ -923,6 +923,10 @@ Words that changed (page or form: before → now):
 | PG15 | Improvement | The history of a flow showed Complete, Respond or Confirm in Persian pages | It shows the Persian title of the step | History of a record with a flow |
 | PG16 | Improvement | A feed that leaves a required text empty was taken | It is refused with a sentence | Feeds |
 | PG17 | Limitation | A field of the type "reference" could name any record of any table | The type is gone; a stored one becomes a number or a text that only the system administrator writes. No definition of the product used it | Own models with such a field |
+| PG18 | Improvement | A node of the organization chart showed a technical word such as "Position-Vacant" as its kind, and the top node "Group" | It shows "Position", and an empty position its sign; the top node shows only its name. The colours are the same | Organization chart |
+| PG19 | Improvement | A form opened without its record was not saved and gave no reason | It says "The record is missing." above the form | Every form opened from a record |
+| PG20 | Improvement | About 40 messages of the definition editor were only in English | They are in Persian and English | Definition editor |
+| PG21 | Improvement | A stored code with a sign such as a bracket, a comma, "#" or "+" was not found when a code was checked for duplicates | It is found | Duplicate check of a part request |
 
 ## ERP definitions, fourth round (SCRUM-1501)
 

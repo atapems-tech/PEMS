@@ -96,7 +96,7 @@ public sealed class ReferenceDataPart : IDefinitionPart
         if (!root.ContainsKey("lists")) return ValidateList(root, "");
         var errors = new List<DefinitionFieldError>();
         foreach (var p in root)
-            if (p.Key is not ("$schema" or "lists"))
+            if (p.Key != "lists")
                 errors.Add(DefinitionFieldError.Unknown("/" + p.Key, $"'{p.Key}' is not a property of a reference data bundle."));
         if (root["lists"] is not JsonArray lists || lists.Count == 0)
             { errors.Add(new("/lists", "required", "Def_Err_Required", "A bundle holds at least one list.")); return errors; }

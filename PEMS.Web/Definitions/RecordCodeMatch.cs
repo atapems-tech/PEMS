@@ -25,7 +25,7 @@ namespace PEMS.Web.Definitions;
 public static class CodeMatches
 {
     public const string Exact = "Exact", Partial = "Partial";
-    private static readonly string[] Dropped = [" ", "-", "/", ".", "_"];
+    private static readonly string[] Dropped = [" ", "-", "/", ".", "_", "(", ")", ",", ":", "#", "+", "\\", "&", "*"];
 
     /// <summary>The SQL form of a stored code that the typed form is compared with in the database: without the usual separators, in upper case.</summary>
     public static string Stored(string column) => "UPPER(" + Dropped.Aggregate(column, (sql, c) => $"REPLACE({sql}, N'{c}', N'')") + ")";

@@ -292,6 +292,12 @@ public class StartConversionTests
             O("""{"module":{"slug":"core"},"menu":{"theirs":1},"settings":{"userMenu":["theirs"]}}"""), []).ToJsonString());
 
     [Fact]
+    public void A_legend_of_a_chart_says_the_state_of_a_node_beside_its_kind()
+        => Assert.Equal("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"kind":"Position","state":"filled","label":{"en":"Mine"}},{"kind":"Position","state":"vacant","label":{"en":"Free"}}]}""",
+            MovedWord.Read(O("""{"legend":[{"kind":"Team","label":{"en":"Team"}},{"kind":"Position-Occupied","label":{"en":"Mine"}},{"kind":"Position-Vacant","label":{"en":"Free"}}]}"""),
+                MovedWordsStep.Words.Single(w => w.Key == "state-of-a-chart-node").Value, O("{}"), []).ToJsonString());
+
+    [Fact]
     public void Written_rules_of_a_tier_become_the_rows_of_the_product_and_are_told()
     {
         var words = MovedWordsStep.Words.Single(w => w.Key == "rules-are-rows").Value;

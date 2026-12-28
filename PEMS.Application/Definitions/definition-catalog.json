@@ -371,7 +371,6 @@
       "expr": { "type": "string", "description": { "en": "The number expression over row a sum adds up.", "fa": "عبارت عددی روی row که sum جمع می‌زند." } }
     } },
     "reference-data.list": { "type": "object", "description": { "en": "A list of shipped rows.", "fa": "فهرستی از ردیف‌های همراه محصول." }, "properties": {
-      "$schema": { "type": "string", "description": { "en": "The address of the schema of the file.", "fa": "نشانی طرح‌واره‌ی فایل." } },
       "list": { "type": "string", "required": true, "description": { "en": "The key of the list.", "fa": "کلید فهرست." } },
       "owner": { "type": "string", "description": { "en": "platform or application.", "fa": "platform یا application." } },
       "columns": { "type": "array", "items": { "type": "string" }, "description": { "en": "The names of the values, once for all rows: a row is then the list of its values. key is the key of the row, links.x a link, fill.x a value for an empty field.", "fa": "نام مقدارها، یک بار برای همه‌ی ردیف‌ها؛ هر ردیف فهرست مقدارهای خود است. key کلید ردیف، links.x یک پیوند و fill.x مقداری برای فیلد خالی است." } },
@@ -1199,7 +1198,6 @@
       "through": { "type": "string", "description": { "en": "Of a link: the entity with a row for each pair; its columns have the names of the two keys.", "fa": "برای پیوند: موجودیتی که برای هر جفت یک ردیف دارد و ستون‌هایش نام دو کلید را دارند." } }
     } },
     "permission-set": { "type": "object", "description": { "en": "The inputs of permission-set.", "fa": "ورودی‌های permission-set." }, "properties": {
-      "$schema": { "type": "string", "description": { "en": "The schema address of the file; not read by the engine.", "fa": "نشانی شِمای فایل؛ موتور آن را نمی‌خواند." } },
       "module": { "type": "string", "description": { "en": "The slug of the module that owns the part.", "fa": "نامک ماژولی که مالک این بخش است." } },
       "permissions": { "type": "array", "items": { "$ref": "#/inputs/permission-set.permission" }, "description": { "en": "The permissions: declared, or needed per step.", "fa": "مجوزها: اعلام‌شده، یا لازم برای هر گام." } },
       "resources": { "type": "array", "items": { "type": "string" }, "description": { "en": "The first parts of the permission names the set may grant without declaring them, such as JobPlan for JobPlan.View.", "fa": "بخش نخست نام مجوزهایی که مجموعه بدون اعلام آنها می‌تواند بدهد؛ مانند JobPlan برای JobPlan.View." } },

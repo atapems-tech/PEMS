@@ -5,7 +5,7 @@
     'use strict';
 
     var Dom = window.PemsDom, Logic = window.PemsOrgChartLogic, tpl = Dom.tpl, slot = Dom.slot;
-    var ROOT = '__pems_org_root__', VACANT = 'Position-Vacant';
+    var ROOT = '__pems_org_root__';
 
     function chartPart(c, name) { return c.root.querySelector('[data-org="' + name + '"]'); }
     function chartText(c, name) { return c.root.getAttribute('data-' + name + '-text') || ''; }
@@ -21,8 +21,10 @@
 
     // d3-org-chart takes the content of a node as a text of markup: the registered template is filled and written out
     function nodeHtml(c, d) {
-        var n = d.data || d, empty = n.kind === VACANT, sign = { addClass: empty ? 'bi-person-dash' : 'bi-diagram-3' };
-        var el = tpl('org-node', { root: { attrs: { 'data-kind': n.kind || 'Team' } }, icon: sign, kind: n.kind || '', name: n.title || '' });
+        var n = d.data || d, empty = n.state === 'vacant', sign = { addClass: empty ? 'bi-person-dash' : 'bi-diagram-3' };
+        // a node without a kind has the second colour, one of a kind the legend does not name has none
+        var tone = n.id === ROOT ? 1 : c.tones[n.kind] || (n.kind ? '' : 2);
+        var el = tpl('org-node', { root: { attrs: { 'data-tone': tone, 'data-state': n.state || '' } }, icon: sign, kind: n.kind || '', name: n.title || '' });
         var meta = slot(el, 'meta');
         if (n.subtitle) meta.appendChild(tpl('org-occupant', { name: n.subtitle }));
         else if (empty) meta.appendChild(tpl('org-badge-vacant', { icon: sign, text: n.badge || chartText(c, 'vacant') }));
@@ -38,7 +40,7 @@
 
     function drawChart(c, rows) {
         var canvas = chartPart(c, 'canvas');
-        c.nodes = [{ id: ROOT, parentId: null, title: chartText(c, 'root'), kind: 'Group' }].concat(Logic.nodes(rows, c.source, ROOT));
+        c.nodes = [{ id: ROOT, parentId: null, title: chartText(c, 'root') }].concat(Logic.nodes(rows, c.source, ROOT));
         showState(c, 'viewport');
         canvas.replaceChildren();
         c.chart = new d3.OrgChart()
@@ -56,7 +58,7 @@
         var n = c.nodes.filter(function (node) { return node.id === id; })[0];
         if (!n || n.id === ROOT) return;
         chartPart(c, 'noSelection').hidden = true;
-        var sub = [n.subtitle || (n.kind === VACANT ? chartText(c, 'vacant') : ''), n.badge].filter(Boolean).join(' · ');
+        var sub = [n.subtitle || (n.state === 'vacant' ? chartText(c, 'vacant') : ''), n.badge].filter(Boolean).join(' · ');
         var link = c.source.linkOf(n), detail = chartPart(c, 'detail');
         var content = window.PemsTemplate.fill(window.PemsTemplate.fragment('org-detail'), { title: n.title, sub: sub });
         if (link) content.appendChild(tpl('org-detail-link', { link: { attrs: { href: link } }, label: chartText(c, 'view-details') }));
@@ -70,7 +72,7 @@
         var asked = value.trim().toLowerCase();
         c.chart.clearHighlighting();
         var hit = asked && c.nodes.filter(function (n) {
-            return n.id !== ROOT && [n.title, n.subtitle, n.badge, n.kind].join(' ').toLowerCase().indexOf(asked) >= 0;
+            return n.id !== ROOT && [n.title, n.subtitle, n.badge, n.kind, n.state].join(' ').toLowerCase().indexOf(asked) >= 0;
         })[0];
         if (hit) selectNode(c, hit.id); else c.chart.render();
     }
@@ -178,7 +180,8 @@
         if (root.dataset.pemsReady) return;
         root.dataset.pemsReady = '1';
         var rows = jsonAttribute(root, 'data-rows'), tree = jsonAttribute(root, 'data-tree');
-        var c = { root: root, compact: true, mode: 'all', rows: [], nodes: [], choices: [], chart: null };
+        var c = { root: root, compact: true, mode: 'all', rows: [], nodes: [], choices: [], chart: null,
+            tones: Logic.tonesOf(jsonAttribute(root, 'data-legend')) };
         c.source = rows ? Logic.rowsSource(rows, root.getAttribute('data-rows-url'))
             : tree ? Logic.treeSource(tree) : {};
         if (!window.d3 || !d3.OrgChart) { showState(c, 'error', chartText(c, 'error')); return; }

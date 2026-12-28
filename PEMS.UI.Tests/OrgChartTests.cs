@@ -40,6 +40,9 @@ public sealed class OrgChartTests
         Assert.Equal(3, Regex.Matches(html, "data-filter=\"(all|filled|vacant)\"").Count);
         Assert.Contains("data-filter=\"all\" aria-pressed=\"true\"", html);
         Assert.Equal(2, Regex.Matches(html, "class=\"pems-org-swatch\"").Count);
+        var states = Render(json: """{"tree":{"url":"/x/t","first":"a","levels":{"a":{"id":"id","title":"name","kind":"Plant"}}},"legend":[{"kind":"Post","state":"vacant","label":{"en":"Free","fa":"خالی"}},{"kind":"Plant","label":{"en":"Plant","fa":"کارخانه"}}]}""");
+        Assert.Contains("data-state=\"vacant\"", states);
+        Assert.Contains("data-tone=\"1\"", states);   // the first line without a state
     }
 
     [Fact]
