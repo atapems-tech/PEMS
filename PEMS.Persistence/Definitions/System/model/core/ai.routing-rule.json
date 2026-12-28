@@ -27,7 +27,7 @@
       }
     },
     "fields": [
-      { "slug": "category", "required": true, "maxLength": 200 },
+      { "slug": "category", "required": true, "maxLength": 200, "choices": "ai.classification.category" },
       {
         "slug": "target-module",
         "title": { "en": "Target module", "fa": "ماژول مقصد" },
@@ -101,7 +101,7 @@
         },
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
-          { "field": "category", "name": "documentCategory", "readOnly": true, "required": null, "maxLength": null },
+          { "field": "category", "name": "documentCategory", "readOnly": true, "required": null, "maxLength": null, "kind": "text", "optionsFrom": null },
           { "field": "target-module", "maxLength": null },
           { "name": "allowAutoRouting", "kind": "switch", "label": { "en": "Allow automatic routing", "fa": "مسیریابی خودکار مجاز باشد" } },
           { "field": "description", "kind": "textArea", "span": 2 }

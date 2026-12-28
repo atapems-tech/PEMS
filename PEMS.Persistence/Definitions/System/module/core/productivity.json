@@ -759,6 +759,15 @@
         }
       }
     },
-    "shared": { "unique-code": { "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } } }
+    "shared": {
+      "unique-code": { "fields": ["code"], "message": { "en": "This code already exists.", "fa": "این کد قبلاً ثبت شده است." } },
+      "steps-of-readiness": [
+        { "slug": "awareness", "title": { "en": "Awareness", "fa": "آگاهی" } },
+        { "slug": "desire", "title": { "en": "Desire", "fa": "میل" } },
+        { "slug": "knowledge", "title": { "en": "Knowledge", "fa": "دانش" } },
+        { "slug": "ability", "title": { "en": "Ability", "fa": "توانایی" } },
+        { "slug": "reinforcement", "title": { "en": "Reinforcement", "fa": "تقویت" } }
+      ]
+    }
   }
 }

@@ -19,9 +19,26 @@
       }
     },
     "fields": [
-      { "slug": "source-type", "title": { "en": "Source type", "fa": "نوع مبدأ" }, "maxLength": 50, "required": true },
+      {
+        "slug": "source-type",
+        "title": { "en": "Source type", "fa": "نوع مبدأ" },
+        "maxLength": 50,
+        "required": true,
+        "choices": [
+          { "slug": "document", "value": "Document", "title": { "en": "Document", "fa": "مدرک" } },
+          { "slug": "equipment", "value": "Equipment", "title": { "en": "Equipment", "fa": "تجهیز" } },
+          { "slug": "mr", "value": "MR", "title": { "en": "Material requisition", "fa": "درخواست خرید کالا" } },
+          { "slug": "vdr", "value": "VDR", "title": { "en": "Vendor document", "fa": "مدرک فروشنده" } }
+        ]
+      },
       { "slug": "source-id", "type": "number", "title": { "en": "Source", "fa": "مبدأ" }, "required": true },
-      { "slug": "target-type", "title": { "en": "Target type", "fa": "نوع مقصد" }, "maxLength": 50, "required": true },
+      {
+        "slug": "target-type",
+        "title": { "en": "Target type", "fa": "نوع مقصد" },
+        "maxLength": 50,
+        "required": true,
+        "choices": "reliability.engineering-relationship.source-type"
+      },
       { "slug": "target-id", "type": "number", "title": { "en": "Target", "fa": "مقصد" }, "required": true },
       {
         "slug": "relationship-type",

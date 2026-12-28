@@ -42,7 +42,12 @@
         }
       ],
       "by-code": { "value": "code" },
-      "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } }
+      "unique-code": { "fields": ["code"], "message": { "fa": "این کد قبلاً ثبت شده است.", "en": "This code already exists." } },
+      "states-of-a-committee": [
+        { "slug": "draft", "title": { "fa": "پیش‌نویس", "en": "Draft" }, "initial": true },
+        { "slug": "review", "title": { "fa": "بررسی کمیته", "en": "Committee review" } },
+        { "slug": "completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" }, "final": true, "aside": true }
+      ]
     },
     "access": {
       "audits": {

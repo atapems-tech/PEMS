@@ -332,21 +332,20 @@
         "numbering": "{field:project.project-code:else:PRJ}-{field:discipline.code:else:GEN}-{code:document-type:document-type:letters:3:DOC}-{counter:EngineeringDocument:{field:project}:{field:discipline:else:none}:{field:document-type}:4}"
       },
       { "slug": "title", "maxLength": 1000 },
-      {
-        "slug": "document-type",
-        "title": { "fa": "نوع مدرک", "en": "Document type" },
-        "maxLength": 100,
-        "choices": [
-          { "slug": "drawing", "value": "Drawing", "title": { "fa": "نقشه", "en": "Drawing" } },
-          { "slug": "datasheet", "value": "Datasheet", "title": { "fa": "دیتاشیت", "en": "Datasheet" } },
-          { "slug": "calculation", "value": "Calculation", "title": { "fa": "محاسبات", "en": "Calculation" } },
-          { "slug": "specification", "value": "Specification", "title": { "fa": "مشخصات فنی", "en": "Specification" } }
-        ]
-      },
+      { "slug": "document-type", "title": { "fa": "نوع مدرک", "en": "Document type" }, "maxLength": 100, "choices": [{ "use": "documents.types" }] },
       { "slug": "area", "maxLength": 200 },
       { "slug": "revision-no", "title": { "fa": "ویرایش", "en": "Revision" }, "maxLength": 50 },
       { "slug": "status", "maxLength": 50 },
-      { "slug": "comment-status", "title": { "fa": "وضعیت نظر", "en": "Comment status" }, "maxLength": 50 },
+      {
+        "slug": "comment-status",
+        "title": { "fa": "وضعیت نظر", "en": "Comment status" },
+        "maxLength": 50,
+        "choices": [
+          { "use": "documents.answers-of-a-review" },
+          { "slug": "w-f-c", "value": "W.F.C", "title": { "en": "Waiting for comment", "fa": "در انتظار نظر" } },
+          { "slug": "wfc", "value": "WFC", "title": { "en": "Waiting for comment (WFC)", "fa": "در انتظار نظر (WFC)" } }
+        ]
+      },
       {
         "slug": "issue-purpose",
         "title": { "fa": "هدف صدور", "en": "Purpose of issue" },

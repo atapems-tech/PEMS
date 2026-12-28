@@ -55,6 +55,13 @@
         { "key": "isConfirmed", "type": "bool" },
         { "key": "plannedOrDueDate", "header": { "en": "Due", "fa": "سررسید" }, "width": 120, "type": "date" },
         "priority"
+      ],
+      "states-of-a-file": [
+        { "slug": "pending", "value": "Pending", "title": { "fa": "در انتظار", "en": "Pending" } },
+        { "slug": "processing", "value": "Processing", "title": { "fa": "در حال پردازش", "en": "Processing" } },
+        { "slug": "completed", "value": "Completed", "title": { "fa": "تکمیل‌شده", "en": "Completed" } },
+        { "slug": "failed", "value": "Failed", "title": { "fa": "ناموفق", "en": "Failed" } },
+        { "slug": "not-applicable", "value": "NotApplicable", "title": { "fa": "بدون تحلیل", "en": "Not applicable" } }
       ]
     },
     "access": {

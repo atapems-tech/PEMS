@@ -26,7 +26,7 @@
       { "slug": "file-path", "title": { "fa": "کلید ذخیره‌سازی", "en": "Storage key" }, "required": true, "maxLength": 500 },
       { "slug": "file-size", "type": "number", "title": { "fa": "حجم", "en": "Size" } },
       { "slug": "mime-type", "title": { "fa": "نوع محتوا", "en": "Content type" }, "maxLength": 200 },
-      { "slug": "ai-status", "title": { "fa": "وضعیت هوش مصنوعی", "en": "AI status" }, "maxLength": 50 }
+      { "slug": "ai-status", "title": { "fa": "وضعیت هوش مصنوعی", "en": "AI status" }, "maxLength": 50, "choices": [{ "use": "ai.states-of-a-file" }] }
     ],
     "access": {
       "everyone": ["create"],

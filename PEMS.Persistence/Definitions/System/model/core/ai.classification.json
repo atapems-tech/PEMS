@@ -41,8 +41,44 @@
     "fields": [
       { "slug": "file", "type": "lookup", "target": "ai.file", "required": true },
       { "slug": "document", "type": "number" },
-      { "slug": "category" },
-      { "slug": "document-type", "title": { "en": "Document type", "fa": "نوع مدرک" } },
+      {
+        "slug": "category",
+        "choices": [
+          { "slug": "engineering-drawing", "value": "Engineering Drawing", "title": { "en": "Engineering drawing", "fa": "نقشه مهندسی" } },
+          { "slug": "vendor-drawing", "value": "Vendor Drawing", "title": { "en": "Vendor drawing", "fa": "نقشه فروشنده" } },
+          { "slug": "vendor-datasheet", "value": "Vendor Datasheet", "title": { "en": "Vendor datasheet", "fa": "دیتاشیت فروشنده" } },
+          { "slug": "material-requisition", "value": "Material Requisition", "title": { "en": "Material requisition", "fa": "درخواست خرید کالا" } },
+          {
+            "slug": "material-requisition-query",
+            "value": "Material Requisition Query",
+            "title": { "en": "Material requisition query", "fa": "پرسش درباره درخواست خرید کالا" }
+          },
+          { "slug": "technical-bid", "value": "Technical Bid", "title": { "en": "Technical bid", "fa": "پیشنهاد فنی" } },
+          { "slug": "purchase-order", "value": "Purchase Order", "title": { "en": "Purchase order", "fa": "سفارش خرید" } },
+          { "slug": "contract", "value": "Contract", "title": { "en": "Contract", "fa": "قرارداد" } },
+          { "slug": "vendor-manual", "value": "Vendor Manual", "title": { "en": "Vendor manual", "fa": "راهنمای فروشنده" } },
+          { "slug": "inspection-report", "value": "Inspection Report", "title": { "en": "Inspection report", "fa": "گزارش بازرسی" } },
+          { "slug": "commissioning-report", "value": "Commissioning Report", "title": { "en": "Commissioning report", "fa": "گزارش راه‌اندازی" } },
+          { "slug": "construction-package", "value": "Construction Package", "title": { "en": "Construction package", "fa": "بسته ساخت" } },
+          { "slug": "correspondence", "value": "Correspondence", "title": { "en": "Correspondence", "fa": "مکاتبات" } },
+          { "slug": "meeting-minutes", "value": "Meeting Minutes", "title": { "en": "Meeting minutes", "fa": "صورت‌جلسه" } },
+          { "slug": "calculation", "value": "Calculation", "title": { "en": "Calculation", "fa": "محاسبات" } },
+          { "slug": "specification", "value": "Specification", "title": { "en": "Specification", "fa": "مشخصات فنی" } },
+          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+        ]
+      },
+      {
+        "slug": "document-type",
+        "title": { "en": "Document type", "fa": "نوع مدرک" },
+        "choices": [
+          { "slug": "drawing", "value": "Drawing", "title": { "en": "Drawing", "fa": "نقشه" } },
+          { "slug": "datasheet", "value": "Datasheet", "title": { "en": "Datasheet", "fa": "دیتاشیت" } },
+          { "slug": "procedure", "value": "Procedure", "title": { "en": "Procedure", "fa": "رویه" } },
+          { "slug": "report", "value": "Report", "title": { "en": "Report", "fa": "گزارش" } },
+          { "slug": "p-id", "value": "P&ID", "title": { "en": "P&ID", "fa": "نقشه P&ID" } },
+          { "slug": "other", "value": "Other", "title": { "en": "Other", "fa": "سایر" } }
+        ]
+      },
       { "slug": "discipline-code", "title": { "en": "Discipline", "fa": "دیسیپلین" } },
       { "slug": "project-hint", "title": { "en": "Project hint", "fa": "اشاره‌ی پروژه" } },
       { "slug": "area", "title": { "en": "Area", "fa": "منطقه" } },

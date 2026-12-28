@@ -62,18 +62,7 @@
       },
       { "slug": "comment-sheet-no", "title": { "fa": "شماره برگه نظر", "en": "Comment sheet number" }, "maxLength": 100 },
       { "slug": "comment-date", "type": "datetime", "title": { "fa": "تاریخ نظر", "en": "Comment date" } },
-      {
-        "slug": "review-category",
-        "title": { "fa": "کد بازبینی", "en": "Review category" },
-        "maxLength": 10,
-        "choices": [
-          { "slug": "ap", "value": "AP", "title": { "fa": "تأییدشده", "en": "Approved" } },
-          { "slug": "nc", "value": "NC", "title": { "fa": "بدون نظر", "en": "No Comment" } },
-          { "slug": "ac", "value": "AC", "title": { "fa": "تأیید با توضیحات", "en": "Approved with comments" } },
-          { "slug": "co", "value": "CO", "title": { "fa": "نظر / اصلاح و ارسال مجدد", "en": "Comment / Revise & Resubmit" } },
-          { "slug": "re", "value": "RE", "title": { "fa": "ردشده", "en": "Rejected" } }
-        ]
-      },
+      { "slug": "review-category", "title": { "fa": "کد بازبینی", "en": "Review category" }, "maxLength": 10, "choices": [{ "use": "documents.answers-of-a-review" }] },
       { "slug": "reply-sheet-no", "title": { "fa": "شماره برگه پاسخ", "en": "Reply sheet number" }, "maxLength": 100 },
       { "slug": "reply-sheet-date", "type": "datetime", "title": { "fa": "تاریخ برگه پاسخ", "en": "Reply sheet date" } },
       {
