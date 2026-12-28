@@ -826,14 +826,14 @@
           { "name": "required", "kind": "switch", "label": { "en": "Required", "fa": "الزامی" } },
           {
             "name": "choicesOf",
-            "label": { "en": "Choices of another field", "fa": "گزینه‌های فیلدی دیگر" },
+            "label": { "en": "Where the choices come from", "fa": "سرچشمه‌ی گزینه‌ها" },
             "readOnly": true,
             "maxLength": 200,
             "dir": "ltr",
             "visible": "!isEmpty(values.choicesOf)",
             "helpText": {
-              "en": "This field takes its choices from that field. They are changed there; the link is below.",
-              "fa": "این فیلد گزینه‌هایش را از آن فیلد می‌گیرد. همان‌جا تغییر می‌کنند؛ پیوندش در پایین است."
+              "en": "A field of a model: its choices are changed there; the link is below. 'used': the words the rows hold today.",
+              "fa": "فیلدی از یک مدل: گزینه‌ها همان‌جا تغییر می‌کنند؛ پیوندش در پایین است. used: واژه‌هایی که امروز در ردیف‌ها آمده است."
             }
           },
           {

@@ -21,7 +21,7 @@ public static class AdminDb
         return Name(parameters.Count - 1);
     }
 
-    /// <param name="wait">The seconds the statement may take when the context says none.</param>
+    /// <param name="wait">The least seconds a statement may take when the context says none.</param>
     public static async Task<T> RunAsync<T>(PEMSDbContext db, string sql, IReadOnlyList<object?> parameters, Func<DbCommand, Task<T>> body,
         CancellationToken ct, int? wait = null)
     {
@@ -30,7 +30,7 @@ public static class AdminDb
         {
             await using var cmd = db.Database.GetDbConnection().CreateCommand();
             cmd.CommandText = sql;
-            if ((db.Database.GetCommandTimeout() ?? wait) is { } seconds) cmd.CommandTimeout = seconds;
+            cmd.CommandTimeout = db.Database.GetCommandTimeout() ?? Math.Max(cmd.CommandTimeout, wait ?? 0);
             cmd.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
             for (var i = 0; i < parameters.Count; i++)
             {
