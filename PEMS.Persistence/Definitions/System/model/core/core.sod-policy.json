@@ -43,8 +43,8 @@
                 {
                   "css": "text-muted small",
                   "text": {
-                    "en": "A user who does the first action on a record cannot also do the second on the same record.",
-                    "fa": "کاربری که اقدام اول را روی یک رکورد انجام می‌دهد، نمی‌تواند اقدام دوم را هم روی همان رکورد انجام دهد."
+                    "en": "A user who does the first action on a record cannot also do the second on the same record. This counts at the approvals that check the user on the record: of engineering documents, contracts, procurement packages, purchase orders, tenders, and production orders and batches. Other steps do not look at these policies.",
+                    "fa": "کاربری که اقدام اول را روی یک رکورد انجام می‌دهد، نمی‌تواند اقدام دوم را هم روی همان رکورد انجام دهد. این سیاست در تأییدهایی اثر دارد که کاربر را روی همان رکورد بررسی می‌کنند: تأیید مدرک مهندسی، قرارداد، بسته‌ی تدارکات، سفارش خرید، مناقصه، و سفارش و بچ تولید. مرحله‌های دیگر این سیاست‌ها را نگاه نمی‌کنند."
                   }
                 }
               ]
@@ -99,7 +99,14 @@
         "requiredText": { "en": "{label} is required.", "fa": "{label} الزامی است." },
         "fields": [
           { "field": "permission-a", "optionsFrom": "sod-policies-permission-aid-options" },
-          { "field": "permission-b", "optionsFrom": "sod-policies-permission-aid-options" },
+          {
+            "field": "permission-b",
+            "optionsFrom": "sod-policies-permission-aid-options",
+            "helpText": {
+              "en": "The pair has an effect only when one of the two is such an approval and the other is recorded on the same record: creating or editing an engineering document or a contract, or another of these approvals.",
+              "fa": "این جفت فقط وقتی اثر دارد که یکی از دو مجوز چنین تأییدی باشد و دیگری روی همان رکورد ثبت شود: ایجاد یا ویرایش مدرک مهندسی یا قرارداد، یا یکی دیگر از همین تأییدها."
+            }
+          },
           { "field": "description", "kind": "textArea", "span": 2 }
         ]
       }

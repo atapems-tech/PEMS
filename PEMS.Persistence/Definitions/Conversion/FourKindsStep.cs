@@ -233,9 +233,12 @@ public sealed class FourKindsStep() : ConversionStep("four-kinds")
     private static DefinitionVersion Add(Definition def, DefinitionStatus status, JsonObject payload)
     {
         var text = DefinitionService.Canonical(payload.ToJsonString());
-        var version = new DefinitionVersion { Definition = def, VersionNumber = def.Versions.Select(v => v.VersionNumber).DefaultIfEmpty().Max() + 1, Status = status,
-            PayloadJson = text, ContentHash = DefinitionService.Hash(text), PayloadSchemaVersion = 2, ChangeSummary = Told, CreatedAtUtc = Clock.UtcNow,
-            CreatedBy = "system" };
+        var version = new DefinitionVersion
+        {
+            Definition = def, VersionNumber = def.Versions.Select(v => v.VersionNumber).DefaultIfEmpty().Max() + 1, Status = status,
+            PayloadJson = text, ContentHash = DefinitionService.Hash(text), PayloadSchemaVersion = 2, ChangeSummary = Told,
+            CreatedAtUtc = Clock.UtcNow, CreatedBy = "system",
+        };
         def.Versions.Add(version);
         return version;
     }
