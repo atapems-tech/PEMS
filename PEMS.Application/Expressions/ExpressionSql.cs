@@ -88,6 +88,7 @@ public static partial class ExpressionCompiler
                 case "year": return V($"YEAR({Value(a[0])})");
                 case "month": return V($"MONTH({Value(a[0])})");
                 case "day": return V($"DAY({Value(a[0])})");
+                case "dateOf": return V($"COALESCE(CONVERT(nvarchar(10), {Value(a[0])}, 23), N'')");
                 case "addDays": return V($"DATEADD(day, {Value(a[1])}, {Value(a[0])})");
                 case "addWorkingDays": return WorkingDays(c, a);
                 case "coalesce": return V($"COALESCE({string.Join(", ", a.Select(Value))})");
