@@ -422,7 +422,7 @@
               "inputId": "shift-handover-record",
               "bindings": { "record": { "source": "/d/shift-handover-head", "idField": "shiftHandoverId", "id": "{{params.id}}" } },
               "fields": [
-                "shiftLabel",
+                { "key": "shiftLabel", "wide": null },
                 { "key": "handoverDate", "label": { "en": "Date", "fa": "تاریخ" }, "type": "date" },
                 { "key": "outgoing", "label": { "en": "Outgoing", "fa": "تحویل‌دهنده" } },
                 { "key": "incoming", "label": { "en": "Incoming", "fa": "تحویل‌گیرنده" } },

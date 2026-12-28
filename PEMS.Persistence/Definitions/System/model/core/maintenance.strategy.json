@@ -1634,7 +1634,7 @@
               "fields": [
                 "title",
                 "status",
-                { "key": "version", "type": "number" },
+                { "key": "version", "type": "number", "label": { "en": "Version", "fa": "نسخه" } },
                 "equipmentClass",
                 { "key": "strategyType", "label": { "en": "Strategy type", "fa": "نوع استراتژی" } },
                 "failureMode",
