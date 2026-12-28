@@ -26,7 +26,8 @@
       { "slug": "equipment-type", "title": { "en": "Equipment type", "fa": "نوع تجهیز" }, "required": true, "maxLength": 200, "choices": "used" },
       { "slug": "name-text", "title": { "en": "Name", "fa": "نام" }, "maxLength": 200 },
       { "slug": "class-code", "title": { "en": "Class code", "fa": "کد کلاس" }, "required": true, "maxLength": 30, "choices": "used" },
-      { "slug": "reason", "title": { "en": "Reason", "fa": "دلیل" }, "required": true, "maxLength": 1000 },
+      { "slug": "reason", "title": { "en": "Reason (English)", "fa": "دلیل (انگلیسی)" }, "required": true, "maxLength": 1000, "twin": "reason-fa" },
+      { "slug": "reason-fa", "title": { "en": "Reason (Persian)", "fa": "دلیل (فارسی)" }, "maxLength": 1000 },
       { "slug": "display-order", "type": "number", "default": 0 }
     ],
     "rules": {

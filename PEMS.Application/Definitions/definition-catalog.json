@@ -2964,7 +2964,7 @@
       "where": {"type": "object", "description": {"en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر."}},
       "result": {"$ref": "#/inputs/action:record.apply-rules.result", "description": {"en": "The coded list the rules give a row of.", "fa": "فهرست کددار که قاعده‌ها یک ردیف آن را می‌دهند."}},
       "tiers": {"type": "array", "items": {"$ref": "#/inputs/action:record.apply-rules.tier"}, "description": {"en": "The groups of rules, tried in order from certain to likely.", "fa": "گروه‌های قاعده که به ترتیب از قطعی تا محتمل امتحان می‌شوند."}},
-      "fill": {"type": "object", "description": {"en": "What a certain match writes on the record: field to record, result, tier, reason, code or literal:text.", "fa": "آنچه تطابق قطعی روی رکورد می‌نویسد: فیلد به record، result، tier، reason، code یا literal:متن."}},
+      "fill": {"type": "object", "description": {"en": "What a certain match writes on the record: field to record, result, tier, reason, reason.fa, code or literal:text.", "fa": "آنچه تطابق قطعی روی رکورد می‌نویسد: فیلد به record، result، tier، reason، code یا literal:متن."}},
       "suggest": {"$ref": "#/inputs/action:record.apply-rules.suggest", "description": {"en": "The suggestion a likely match makes.", "fa": "پیشنهادی که تطابق محتمل می‌سازد."}}
     } },
     "action:record.apply-rules.result": { "type": "object", "description": {"en": "The coded list the rules give a row of.", "fa": "فهرست کددار که قاعده‌ها یک ردیف آن را می‌دهند."}, "properties": {
@@ -2983,7 +2983,7 @@
       "where": {"type": "object", "description": {"en": "A condition on the rows: field to value or operator.", "fa": "شرطی روی ردیف‌ها: فیلد به مقدار یا عملگر."}},
       "when": {"type": "array", "description": {"en": "The field with the text for each compared field, in their order.", "fa": "فیلدی که متن هر فیلد مقایسه‌شده در آن است، به ترتیب آن‌ها."}},
       "result": {"type": "string", "description": {"en": "The field with the code the rule gives.", "fa": "فیلدی که کد حاصل قاعده در آن است."}},
-      "reason": {"type": "string", "description": {"en": "The field with the reason shown to the user.", "fa": "فیلدی که دلیل نشان‌داده‌شده به کاربر در آن است."}},
+      "reason": {"type": ["string", "object"], "description": {"en": "The field with the reason shown to the user, or { en, fa }: a field for each language.", "fa": "فیلدی که دلیل نشان‌داده‌شده به کاربر در آن است، یا { en, fa }: یک فیلد برای هر زبان."}},
       "sort": {"type": "string", "description": {"en": "The field that orders the rules; the first one that fits decides.", "fa": "فیلدی که قاعده‌ها را مرتب می‌کند؛ نخستین قاعده‌ی جور تصمیم می‌گیرد."}}
     } },
     "action:record.apply-rules.rule": { "type": "object", "description": {"en": "One rule: texts to a code.", "fa": "یک قاعده: متن‌ها به یک کد."}, "properties": {
@@ -2994,7 +2994,7 @@
     "action:record.apply-rules.suggest": { "type": "object", "description": {"en": "The suggestion a likely match makes.", "fa": "پیشنهادی که تطابق محتمل می‌سازد."}, "properties": {
       "recordType": {"type": "string", "description": {"en": "The model or record type (module.slug) this part works on.", "fa": "مدل یا نوع رکوردی (module.slug) که این بخش روی آن کار می‌کند."}},
       "once": {"type": "array", "description": {"en": "No second suggestion with the same values of these fields.", "fa": "پیشنهاد دوم با همین مقدارِ این فیلدها ساخته نمی‌شود."}},
-      "set": {"type": "object", "description": {"en": "The values of the suggestion: field to record, result, tier, reason, code or literal:text.", "fa": "مقدارهای پیشنهاد: فیلد به record، result، tier، reason، code یا literal:متن."}}
+      "set": {"type": "object", "description": {"en": "The values of the suggestion: field to record, result, tier, reason, reason.fa, code or literal:text.", "fa": "مقدارهای پیشنهاد: فیلد به record، result، tier، reason، code یا literal:متن."}}
     } },
     "import.profile.textRows": { "type": "object", "description": {"en": "The inputs of import.profile.textRows.", "fa": "ورودی‌های import.profile.textRows."}, "properties": {
       "field": {"type": "string", "description": {"en": "The field a found text fills.", "fa": "فیلدی که متن یافت‌شده در آن می‌نشیند."}},

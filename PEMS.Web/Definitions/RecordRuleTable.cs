@@ -11,8 +11,11 @@ namespace PEMS.Web.Definitions;
 // A rule table: known texts of a record to a row of a coded list, in tiers from certain to likely. Two parts read one definition: the action record.apply-rules
 // (with "start": true also run once at every start, for the rows that came in since).
 
-/// <summary>One rule of a tier: the texts it wants, the code it gives and why.</summary>
-public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, string? Reason);
+/// <summary>One rule of a tier: the texts it wants, the code it gives and why, with the Persian text when it has one of its own.</summary>
+public sealed record RuleTableRule(IReadOnlyList<string> When, string Result, string? Reason, string? ReasonFa = null)
+{
+    public string? ReasonIn(bool persian) => persian && !string.IsNullOrEmpty(ReasonFa) ? ReasonFa : Reason;
+}
 
 /// <summary>One tier of a rule table.</summary>
 public sealed record RuleTableTier(string Name, string Label, bool Fill, IReadOnlyList<(string Field, bool Starts)> Match, IReadOnlyList<RuleTableRule> Rules)
@@ -27,7 +30,8 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
     JsonObject? Suggest)
 {
     public const int MaxRules = 2000;
-    public static readonly IReadOnlyCollection<string> Values = ["record", "result", "tier", "reason", "code"];
+    private const string ReasonFa = "reason.fa";
+    public static readonly IReadOnlyCollection<string> Values = ["record", "result", "tier", "reason", ReasonFa, "code"];
 
     public IReadOnlyList<string> Inputs => Tiers.SelectMany(t => t.Match).Select(m => m.Field).Distinct(StringComparer.Ordinal).ToList();
 
@@ -52,13 +56,15 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
     // a rule without one of its texts would fit every record, so it does not count
     private static async Task<IReadOnlyList<RuleTableRule>> RulesAsync(IRecordRows rows, JsonObject from, CancellationToken ct)
     {
-        var (when, result, reason) = (EntityJson.Names(from["when"]), Str(from["result"])!, Str(from["reason"]));
+        var (when, result) = (EntityJson.Names(from["when"]), Str(from["result"])!);
+        var (reason, reasonFa) = (Str(from["reason"]) ?? Str(from["reason"]?["en"]), from["reason"] is JsonObject both ? Str(both["fa"]) : null);
         var where = from["where"]?.DeepClone() as JsonObject ?? [];
         where["is-active"] = true;
-        var read = await rows.RowsAsync(Str(from["model"])!, when.Append(result).Concat(reason is null ? [] : [reason]).Distinct().ToList(), where,
+        var read = await rows.RowsAsync(Str(from["model"])!, when.Append(result).Append(reason).Append(reasonFa).OfType<string>().Distinct().ToList(), where,
             Str(from["sort"]), MaxRules, null, ct);
         string Held(Dictionary<string, object?> row, string name) => (row.GetValueOrDefault(name)?.ToString() ?? "").Trim();
-        return read.Select(r => new RuleTableRule(when.Select(w => Held(r, w)).ToList(), Held(r, result), reason is null ? null : Held(r, reason)))
+        string? Said(Dictionary<string, object?> row, string? name) => name is null ? null : Held(row, name);
+        return read.Select(r => new RuleTableRule(when.Select(w => Held(r, w)).ToList(), Held(r, result), Said(r, reason), Said(r, reasonFa)))
             .Where(r => r.Result.Length > 0 && r.When.All(w => w.Length > 0)).ToList();
     }
 
@@ -103,11 +109,11 @@ public sealed record RuleTable(string RecordType, JsonObject Where, string Resul
             ? Say(persian, "record.startsWith", title(m.Field), rule.When[i]) : $"{title(m.Field)} = \"{Text(row, m.Field)}\""));
     }
 
-    /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, code or literal:text. Pure.</summary>
+    /// <summary>The values a match writes: each field of <paramref name="set"/> to record, result, tier, reason, reason.fa, code or literal:text. Pure.</summary>
     public static Dictionary<string, object?> Written(JsonObject set, int record, int result, RuleTableTier tier, RuleTableRule rule)
         => set.ToDictionary(s => s.Key, s => Str(s.Value) switch
         {
-            "record" => record, "result" => result, "tier" => tier.Name, "reason" => rule.Reason, "code" => rule.Result,
+            "record" => record, "result" => result, "tier" => tier.Name, "reason" => rule.Reason, ReasonFa => rule.ReasonFa, "code" => rule.Result,
             { } text when text.StartsWith("literal:", StringComparison.Ordinal) => text[8..],
             _ => (object?)null,
         }, StringComparer.Ordinal);
@@ -199,11 +205,11 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         void Set(JsonNode? node, string at)
         {
             if (node is not JsonObject { Count: > 0 } set)
-                { errors.WrongType(at, "An object is expected: a field to record, result, tier, reason, code or literal:text."); return; }
+                { errors.WrongType(at, "An object is expected: a field to record, result, tier, reason, reason.fa, code or literal:text."); return; }
             foreach (var (name, value) in set)
                 if (!RecordSql.IsName(name) || Str(value) is not { } text
                     || !(RuleTable.Values.Contains(text) || text.StartsWith("literal:", StringComparison.Ordinal)))
-                    errors.WrongType($"{at}/{name}", "The value is record, result, tier, reason, code or literal:text.");
+                    errors.WrongType($"{at}/{name}", "The value is record, result, tier, reason, reason.fa, code or literal:text.");
         }
 
         if (parameters["where"] is not JsonObject { Count: > 0 } where || !RecordFilter.IsWhere(where))
@@ -253,8 +259,9 @@ public sealed class ApplyRulesAction(IServiceScopeFactory scopes) : DefinitionHa
         if (!RecordSql.IsTypeKey(Str(from["model"])) || !RecordSql.IsName(Str(from["result"])) || EntityJson.Names(from["when"]) is not { } when
             || when.Count != texts || when.Any(w => !RecordSql.IsName(w)))
             errors.WrongType(at, "The rows of a model are { model, where, when, result, reason, sort }: when has one field for each field of match.");
-        foreach (var name in new[] { "reason", "sort" })
-            errors.Expect(from[name], v => RecordSql.IsName(Str(v)?.TrimStart('-')), $"{at}/{name}", $"{name} is a field of the model.");
+        errors.Expect(from["sort"], v => RecordSql.IsName(Str(v)?.TrimStart('-')), at + "/sort", "sort is a field of the model.");
+        errors.Expect(from["reason"], v => RecordSql.IsName(Str(v)) || v is JsonObject { Count: 2 } both && RecordSql.IsName(Str(both["en"]))
+            && RecordSql.IsName(Str(both["fa"])), at + "/reason", "reason is a field of the model, or { en, fa }: a field for each language.");
     }
 
     /// <summary>Whether the caller may change the records the rules fill.</summary>
@@ -340,7 +347,7 @@ public sealed class RuleMatchProvider(IServiceScopeFactory scopes) : DefinitionH
         var persian = request.Culture.StartsWith("fa", StringComparison.OrdinalIgnoreCase);
         var row = new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["id"] = id, ["tier"] = match?.Tier.Label, ["reason"] = match?.Rule.Reason, ["result"] = match?.Rule.Result,
+            ["id"] = id, ["tier"] = match?.Tier.Label, ["reason"] = match?.Rule.ReasonIn(persian), ["result"] = match?.Rule.Result,
             ["input"] = match is { } m ? RuleTable.Input(m.Tier, m.Rule, rows[0], f => Str(labels?[f]?[persian ? "fa" : "en"]) ?? f, persian) : null,
         };
         return ([row], 1);

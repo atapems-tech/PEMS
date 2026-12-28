@@ -48,7 +48,8 @@
         "maxLength": 20,
         "required": true
       },
-      { "slug": "reason", "maxLength": 1000, "required": true },
+      { "slug": "reason", "maxLength": 1000, "required": true, "twin": "reason-fa" },
+      { "slug": "reason-fa", "title": { "en": "Reason (Persian)", "fa": "دلیل (فارسی)" }, "maxLength": 1000 },
       {
         "slug": "status",
         "choices": [
