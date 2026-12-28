@@ -131,116 +131,116 @@
             }
           ]
         },
-        "layout": "list-page"
-      }
-    },
-    "sources": {
-      "organization-blocked-rows": {
-        "title": { "en": "Blocked requests", "fa": "درخواست‌های متوقف‌شده" },
-        "roles": ["SystemAdmin"],
-        "recordType": "organization.blocked-request",
-        "fields": ["id", "requestNumber", "requester", "reason", "submittedDate"],
-        "where": { "is-active": true, "status": "OrgResolution" },
-        "sort": ["submitted-date"],
-        "lookups": { "requesterName": "requester.{first-name} {last-name}" },
-        "computed": [{ "name": "module", "expression": "'PartCatalogue'" }],
-        "as": { "requestId": "id" }
-      },
-      "organization-department-consistency-rows": {
-        "title": { "en": "Department consistency", "fa": "سازگاری دپارتمان" },
-        "roles": ["SystemAdmin"],
-        "provider": "rows-union",
-        "sources": ["organization-department-consistency-base"],
-        "sort": ["settled", "employeeName"],
-        "where": "!isEmpty(row.employeeId)"
-      },
-      "organization-department-consistency-base": {
-        "title": { "en": "Department consistency, all positions", "fa": "سازگاری دپارتمان، همه‌ی سمت‌ها" },
-        "roles": ["SystemAdmin"],
-        "recordType": "organization.position",
-        "fields": ["id", "title", "department"],
-        "where": {
-          "exists": {
-            "model": "organization.assignment",
-            "match": { "position": "id" },
-            "where": { "is-active": true, "is-primary": true },
-            "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+        "layout": "list-page",
+        "reads": {
+          "organization-blocked-rows": {
+            "title": { "en": "Blocked requests", "fa": "درخواست‌های متوقف‌شده" },
+            "roles": ["SystemAdmin"],
+            "recordType": "organization.blocked-request",
+            "fields": ["id", "requestNumber", "requester", "reason", "submittedDate"],
+            "where": { "is-active": true, "status": "OrgResolution" },
+            "sort": ["submitted-date"],
+            "lookups": { "requesterName": "requester.{first-name} {last-name}" },
+            "computed": [{ "name": "module", "expression": "'PartCatalogue'" }],
+            "as": { "requestId": "id" }
+          },
+          "organization-department-consistency-rows": {
+            "title": { "en": "Department consistency", "fa": "سازگاری دپارتمان" },
+            "roles": ["SystemAdmin"],
+            "provider": "rows-union",
+            "sources": ["organization-department-consistency-base"],
+            "sort": ["settled", "employeeName"],
+            "where": "!isEmpty(row.employeeId)"
+          },
+          "organization-department-consistency-base": {
+            "title": { "en": "Department consistency, all positions", "fa": "سازگاری دپارتمان، همه‌ی سمت‌ها" },
+            "roles": ["SystemAdmin"],
+            "recordType": "organization.position",
+            "fields": ["id", "title", "department"],
+            "where": {
+              "exists": {
+                "model": "organization.assignment",
+                "match": { "position": "id" },
+                "where": { "is-active": true, "is-primary": true },
+                "expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())"
+              }
+            },
+            "sort": ["id"],
+            "lookups": { "positionDepartment": "department.name" },
+            "counts": [
+              {
+                "name": "employeeId",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee}",
+                "where": { "use": "primary-now" }
+              },
+              {
+                "name": "employeeName",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee.first-name} {employee.last-name}",
+                "where": { "use": "primary-now" }
+              },
+              {
+                "name": "employeeDepartment",
+                "recordType": "organization.assignment",
+                "parent": "position",
+                "measure": "list",
+                "text": "{employee.department.name}",
+                "labelAccess": "grid",
+                "where": { "use": "primary-now" }
+              }
+            ],
+            "computed": [
+              {
+                "let": { "without-employee": "isEmpty(row.positionDepartment) ? 'NO_DEPARTMENT' : 'POSITION_ONLY'" },
+                "name": "status",
+                "expression": "isEmpty(row.employeeDepartment) ? let.without-employee : isEmpty(row.positionDepartment) ? 'EMPLOYEE_ONLY' : row.employeeDepartment == row.positionDepartment ? 'CONSISTENT' : 'CONFLICT'"
+              },
+              { "name": "settled", "expression": "!isEmpty(row.employeeDepartment) and row.employeeDepartment == row.positionDepartment ? 1 : 0" }
+            ],
+            "as": { "primaryPositionId": "id", "primaryPositionTitle": "title" }
+          },
+          "organization-legacy-positions-rows": {
+            "title": { "en": "Legacy positions", "fa": "سمت‌های قدیمی" },
+            "roles": ["SystemAdmin"],
+            "provider": "rows-union",
+            "sources": ["organization-legacy-positions-base"],
+            "sort": ["settled", "employeeName"]
+          },
+          "organization-legacy-positions-base": {
+            "title": { "en": "Legacy positions, all", "fa": "سمت‌های قدیمی، پایه" },
+            "roles": ["SystemAdmin"],
+            "recordType": "organization.employee",
+            "fields": ["id", "first-name", "last-name", "legacy-position"],
+            "where": { "legacy-position": { "null": false } },
+            "sort": ["id"],
+            "lookups": [{ "name": "legacyTitle", "field": "legacy-position", "label": "title", "columns": { "legacyActive": "is-active" } }],
+            "counts": [
+              {
+                "name": "primaryPositionId",
+                "recordType": "organization.assignment",
+                "parent": "employee",
+                "on": "id",
+                "measure": "list",
+                "field": "position",
+                "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
+              }
+            ],
+            "computed": [
+              { "name": "employeeName", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
+              {
+                "name": "status",
+                "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
+              },
+              { "name": "settled", "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0" }
+            ],
+            "as": { "employeeId": "id", "legacyPositionId": "legacy-position" }
           }
-        },
-        "sort": ["id"],
-        "lookups": { "positionDepartment": "department.name" },
-        "counts": [
-          {
-            "name": "employeeId",
-            "recordType": "organization.assignment",
-            "parent": "position",
-            "measure": "list",
-            "text": "{employee}",
-            "where": { "use": "primary-now" }
-          },
-          {
-            "name": "employeeName",
-            "recordType": "organization.assignment",
-            "parent": "position",
-            "measure": "list",
-            "text": "{employee.first-name} {employee.last-name}",
-            "where": { "use": "primary-now" }
-          },
-          {
-            "name": "employeeDepartment",
-            "recordType": "organization.assignment",
-            "parent": "position",
-            "measure": "list",
-            "text": "{employee.department.name}",
-            "labelAccess": "grid",
-            "where": { "use": "primary-now" }
-          }
-        ],
-        "computed": [
-          {
-            "let": { "without-employee": "isEmpty(row.positionDepartment) ? 'NO_DEPARTMENT' : 'POSITION_ONLY'" },
-            "name": "status",
-            "expression": "isEmpty(row.employeeDepartment) ? let.without-employee : isEmpty(row.positionDepartment) ? 'EMPLOYEE_ONLY' : row.employeeDepartment == row.positionDepartment ? 'CONSISTENT' : 'CONFLICT'"
-          },
-          { "name": "settled", "expression": "!isEmpty(row.employeeDepartment) and row.employeeDepartment == row.positionDepartment ? 1 : 0" }
-        ],
-        "as": { "primaryPositionId": "id", "primaryPositionTitle": "title" }
-      },
-      "organization-legacy-positions-rows": {
-        "title": { "en": "Legacy positions", "fa": "سمت‌های قدیمی" },
-        "roles": ["SystemAdmin"],
-        "provider": "rows-union",
-        "sources": ["organization-legacy-positions-base"],
-        "sort": ["settled", "employeeName"]
-      },
-      "organization-legacy-positions-base": {
-        "title": { "en": "Legacy positions, all", "fa": "سمت‌های قدیمی، پایه" },
-        "roles": ["SystemAdmin"],
-        "recordType": "organization.employee",
-        "fields": ["id", "first-name", "last-name", "legacy-position"],
-        "where": { "legacy-position": { "null": false } },
-        "sort": ["id"],
-        "lookups": [{ "name": "legacyTitle", "field": "legacy-position", "label": "title", "columns": { "legacyActive": "is-active" } }],
-        "counts": [
-          {
-            "name": "primaryPositionId",
-            "recordType": "organization.assignment",
-            "parent": "employee",
-            "on": "id",
-            "measure": "list",
-            "field": "position",
-            "where": { "is-active": true, "is-primary": true, "$expr": "row['start-date'] <= now() and (row['end-date'] == null or row['end-date'] >= now())" }
-          }
-        ],
-        "computed": [
-          { "name": "employeeName", "expression": "trim(row['first-name'] + ' ' + row['last-name'])" },
-          {
-            "name": "status",
-            "expression": "text(row.legacyActive) != 'true' ? 'LEGACY_REFERENCE_INVALID' : text(row.primaryPositionId) == text(row['legacy-position']) ? 'LEGACY_MATCH' : 'LEGACY_CONFLICT'"
-          },
-          { "name": "settled", "expression": "text(row.legacyActive) == 'true' and text(row.primaryPositionId) == text(row['legacy-position']) ? 1 : 0" }
-        ],
-        "as": { "employeeId": "id", "legacyPositionId": "legacy-position" }
+        }
       }
     },
     "shared": {

@@ -188,7 +188,49 @@
             { "id": "stages", "component": "def:pc-admin-stages" }
           ]
         },
-        "layout": "detail-page"
+        "layout": "detail-page",
+        "reads": {
+          "pc-admin-count-commodity-group": {
+            "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" },
+            "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
+            "permission": "PartCatalogue.Admin",
+            "recordType": "part-catalogue.commodity-group",
+            "measures": [{ "name": "count", "fn": "count" }]
+          },
+          "pc-admin-count-manufacturer": {
+            "title": { "en": "Manufacturers", "fa": "سازندگان" },
+            "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
+            "permission": "PartCatalogue.Admin",
+            "recordType": "part-catalogue.manufacturer",
+            "measures": [{ "name": "count", "fn": "count" }]
+          },
+          "pc-admin-count-product-family": {
+            "title": { "en": "Product families", "fa": "خانواده‌های محصول" },
+            "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
+            "permission": "PartCatalogue.Admin",
+            "recordType": "part-catalogue.product-family",
+            "measures": [{ "name": "count", "fn": "count" }]
+          },
+          "pc-admin-count-supplier": {
+            "title": { "en": "Suppliers", "fa": "تأمین‌کنندگان" },
+            "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
+            "permission": "PartCatalogue.Admin",
+            "recordType": "part-catalogue.supplier",
+            "measures": [{ "name": "count", "fn": "count" }]
+          },
+          "pc-admin-count-technical-class": {
+            "title": { "en": "Technical classes", "fa": "کلاس‌های فنی" },
+            "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
+            "permission": "PartCatalogue.Admin",
+            "recordType": "part-catalogue.technical-class",
+            "measures": [{ "name": "count", "fn": "count" }]
+          },
+          "pc-admin-findings": {
+            "title": { "en": "Part Catalogue admin: Findings", "fa": "مدیریت کاتالوگ قطعه: Findings" },
+            "permission": "PartCatalogue.Admin",
+            "provider": "actor-findings"
+          }
+        }
       }
     },
     "forms": {
@@ -258,44 +300,6 @@
           }
         ]
       }
-    },
-    "sources": {
-      "pc-admin-count-commodity-group": {
-        "title": { "en": "Commodity groups", "fa": "گروه‌های کالا" },
-        "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
-        "permission": "PartCatalogue.Admin",
-        "recordType": "part-catalogue.commodity-group",
-        "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "pc-admin-count-manufacturer": {
-        "title": { "en": "Manufacturers", "fa": "سازندگان" },
-        "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
-        "permission": "PartCatalogue.Admin",
-        "recordType": "part-catalogue.manufacturer",
-        "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "pc-admin-count-product-family": {
-        "title": { "en": "Product families", "fa": "خانواده‌های محصول" },
-        "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
-        "permission": "PartCatalogue.Admin",
-        "recordType": "part-catalogue.product-family",
-        "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "pc-admin-count-supplier": {
-        "title": { "en": "Suppliers", "fa": "تأمین‌کنندگان" },
-        "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
-        "permission": "PartCatalogue.Admin",
-        "recordType": "part-catalogue.supplier",
-        "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "pc-admin-count-technical-class": {
-        "title": { "en": "Technical classes", "fa": "کلاس‌های فنی" },
-        "description": { "en": "The number of rows of the reference list", "fa": "تعداد ردیف‌های فهرست مرجع" },
-        "permission": "PartCatalogue.Admin",
-        "recordType": "part-catalogue.technical-class",
-        "measures": [{ "name": "count", "fn": "count" }]
-      },
-      "pc-admin-findings": { "title": { "en": "Part Catalogue admin: Findings", "fa": "مدیریت کاتالوگ قطعه: Findings" }, "permission": "PartCatalogue.Admin", "provider": "actor-findings" }
     }
   }
 }

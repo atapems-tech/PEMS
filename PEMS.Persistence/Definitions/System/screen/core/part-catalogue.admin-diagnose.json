@@ -72,34 +72,34 @@
             { "id": "back", "blocks": [{ "href": "/p/pc-admin", "text": { "en": "Back to the administration", "fa": "بازگشت به مدیریت" } }] }
           ]
         },
-        "layout": "detail-page"
-      }
-    },
-    "sources": {
-      "pc-admin-employee-choices": {
-        "title": { "en": "Part Catalogue: employees", "fa": "کاتالوگ قطعه: کارمندان" },
-        "permission": "PartCatalogue.Admin",
-        "kind": "provider",
-        "provider": "record-options",
-        "recordType": "organization.employee",
-        "label": "{personnel-code} - {first-name} {last-name}",
-        "order": ["last-name", "first-name"]
-      },
-      "pc-admin-group-choices": {
-        "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
-        "permission": "PartCatalogue.Admin",
-        "recordType": "part-catalogue.commodity-group",
-        "fields": ["code", "description", "id"],
-        "where": { "is-active": true },
-        "sort": ["code"],
-        "labels": [{ "name": "label", "template": "{code} - {description}" }],
-        "as": { "commodityGroupId": "id" }
-      },
-      "pc-admin-preview-lines": {
-        "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص Resolver" },
-        "permission": "PartCatalogue.Admin",
-        "provider": "actor-resolution",
-        "parameters": { "key": "key", "requester": "requesterEmployeeId", "context": { "CommodityGroup1Id": "commodityGroupId" } }
+        "layout": "detail-page",
+        "reads": {
+          "pc-admin-employee-choices": {
+            "title": { "en": "Part Catalogue: employees", "fa": "کاتالوگ قطعه: کارمندان" },
+            "permission": "PartCatalogue.Admin",
+            "kind": "provider",
+            "provider": "record-options",
+            "recordType": "organization.employee",
+            "label": "{personnel-code} - {first-name} {last-name}",
+            "order": ["last-name", "first-name"]
+          },
+          "pc-admin-group-choices": {
+            "title": { "en": "Part Catalogue: commodity groups", "fa": "کاتالوگ قطعه: گروه‌های کالایی" },
+            "permission": "PartCatalogue.Admin",
+            "recordType": "part-catalogue.commodity-group",
+            "fields": ["code", "description", "id"],
+            "where": { "is-active": true },
+            "sort": ["code"],
+            "labels": [{ "name": "label", "template": "{code} - {description}" }],
+            "as": { "commodityGroupId": "id" }
+          },
+          "pc-admin-preview-lines": {
+            "title": { "en": "Part Catalogue: resolver diagnosis", "fa": "کاتالوگ قطعه: تشخیص Resolver" },
+            "permission": "PartCatalogue.Admin",
+            "provider": "actor-resolution",
+            "parameters": { "key": "key", "requester": "requesterEmployeeId", "context": { "CommodityGroup1Id": "commodityGroupId" } }
+          }
+        }
       }
     }
   }

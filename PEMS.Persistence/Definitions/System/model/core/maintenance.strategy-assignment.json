@@ -465,6 +465,30 @@
             "value": "id",
             "label": "{classShown} · {strategyType} · {modeShown} · v{version}",
             "maxRows": 500
+          },
+          "strategy-usable": {
+            "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
+            "use": "usable",
+            "parameters": {
+              "fields": [
+                "strategyType",
+                "version-number",
+                { "name": "equipment-class", "hidden": true },
+                { "name": "failure-mode", "hidden": true },
+                { "name": "failure-mode-code", "hidden": true }
+              ],
+              "sort": ["equipment-class.name", "failure-mode-code"],
+              "limit": 500,
+              "lookups": [
+                { "name": "className", "field": "equipment-class", "label": "name", "labelAccess": "grid" },
+                { "name": "modeName", "field": "failure-mode", "label": "name", "labelAccess": "grid" }
+              ],
+              "computed": [
+                { "name": "classShown", "expression": "isEmpty(row.className) ? '-' : row.className" },
+                { "name": "modeShown", "expression": "isEmpty(row.modeName) ? row['failure-mode-code'] : row.modeName" }
+              ],
+              "as": { "version": "version-number" }
+            }
           }
         }
       }
@@ -821,30 +845,6 @@
           "where": { "id": "param:strategyId" },
           "asStored": true,
           "as": { "modeId": "failure-mode", "strategyClass": "equipment-class" }
-        }
-      },
-      "strategy-usable": {
-        "title": { "en": "Usable strategies", "fa": "استراتژی‌های قابل استفاده" },
-        "use": "usable",
-        "parameters": {
-          "fields": [
-            "strategyType",
-            "version-number",
-            { "name": "equipment-class", "hidden": true },
-            { "name": "failure-mode", "hidden": true },
-            { "name": "failure-mode-code", "hidden": true }
-          ],
-          "sort": ["equipment-class.name", "failure-mode-code"],
-          "limit": 500,
-          "lookups": [
-            { "name": "className", "field": "equipment-class", "label": "name", "labelAccess": "grid" },
-            { "name": "modeName", "field": "failure-mode", "label": "name", "labelAccess": "grid" }
-          ],
-          "computed": [
-            { "name": "classShown", "expression": "isEmpty(row.className) ? '-' : row.className" },
-            { "name": "modeShown", "expression": "isEmpty(row.modeName) ? row['failure-mode-code'] : row.modeName" }
-          ],
-          "as": { "version": "version-number" }
         }
       },
       "strategy-usable-codes": {
