@@ -27,13 +27,25 @@
 
     // ---- choosing
 
-    FUNCTIONS['if'] = { min: 3, max: 3, lazy: true, run: function (parts, ev) { return V.truth(ev(parts[0])) ? ev(parts[1]) : ev(parts[2]); } };
+    /** Pairs of a test and a value: the value of the first test that fits, else the last part when it stands alone, else nothing. */
+    function chosen(parts, ev, from, fits) {
+        for (var i = from; i + 1 < parts.length; i += 2) if (fits(ev(parts[i]))) return ev(parts[i + 1]);
+        return i < parts.length ? ev(parts[i]) : null;
+    }
+
+    FUNCTIONS['if'] = { min: 3, max: Infinity, lazy: true, run: function (parts, ev) { return chosen(parts, ev, 0, V.truth); } };   // if(a, x, b, y, else)
     FUNCTIONS.pick = {   // pick(value, 'a', x, 'b', y, else)
         min: 3, max: Infinity, lazy: true,
         run: function (parts, ev) {
             var value = ev(parts[0]);
-            for (var i = 1; i + 1 < parts.length; i += 2) if (equal(value, ev(parts[i]))) return ev(parts[i + 1]);
-            return i < parts.length ? ev(parts[i]) : null;
+            return chosen(parts, ev, 1, function (option) { return equal(value, option); });
+        }
+    };
+    FUNCTIONS.given = {   // given(a, b, else): the first that is not empty
+        min: 2, max: Infinity, lazy: true,
+        run: function (parts, ev) {
+            for (var i = 0; i + 1 < parts.length; i++) { var v = ev(parts[i]); if (!FUNCTIONS.isEmpty.run([v])) return v; }
+            return ev(parts[parts.length - 1]);
         }
     };
     FUNCTIONS.coalesce = {
