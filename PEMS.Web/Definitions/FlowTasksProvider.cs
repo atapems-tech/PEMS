@@ -15,24 +15,17 @@ namespace PEMS.Web.Definitions;
 public sealed class FlowTasksProvider(IServiceScopeFactory scopes) : DefinitionHandler(ProviderKey), IGridDataProvider
 {
     public const string ProviderKey = "flow-tasks";
-    public const int PageSize = 100, MaxPages = 50;
 
     public async Task<(IReadOnlyList<object> Items, int Total)> QueryAsync(GridDataRequest request, CancellationToken ct)
     {
         using var scope = ActionScope.Open(scopes);
         var services = scope.ServiceProvider;
-        var tasks = services.GetRequiredService<IMyWorkService>();
         var localizer = services.GetRequiredService<IStringLocalizer<SharedResource>>();
         var targets = await ModuleSettings.MapAsync(services.GetRequiredService<IDefinitionStore>(), ModuleSettings.LinkTargets);
         var employee = SignedInUser.From(services, request.UserName).EmployeeId ?? 0;
-        var rows = new List<Dictionary<string, object?>>();
-        for (var page = 1; page <= MaxPages; page++)
-        {
-            var read = (await tasks.GetApprovalsAsync(employee, request.Roles.ToList(), null, false, false, page, PageSize)).Page;
-            rows.AddRange(read.Items.Select(task => Row(task, targets, request.Culture, (key, fallback) => Label(localizer, key, fallback, request.Culture))));
-            if (read.Items.Count == 0 || rows.Count >= read.TotalCount) break;
-        }
-        return GridRows.Page(rows, request.Grid, new HashSet<string>());
+        var tasks = await services.GetRequiredService<IMyWorkService>().OpenAsync(employee, request.Roles.ToList());
+        return GridRows.Page(tasks.Select(task => Row(task, targets, request.Culture, (key, fallback) => Label(localizer, key, fallback, request.Culture))),
+            request.Grid, new HashSet<string>());
     }
 
     /// <summary>One step as a row: the module by its own title (else the text of its key), the stage by the name the flow gives in this language, the page of
