@@ -109,6 +109,22 @@ public sealed class EntityCatalogShippedTests
     }
 
     [Fact]
+    public void Every_table_a_shipped_import_names_is_found()
+    {
+        static IEnumerable<string> Named(JsonNode? node, bool import) => node switch
+        {
+            JsonObject o => (import && o["entity"] is JsonValue v && v.TryGetValue<string>(out var table) ? [table] : Enumerable.Empty<string>())
+                .Concat(o.SelectMany(p => Named(p.Value, import || p.Key is "stage" or "revisions" or "submissions" or "fill"))),
+            JsonArray a => a.SelectMany(n => Named(n, import)),
+            _ => [],
+        };
+        var catalog = EntityCatalog.Default();
+        var named = ShippedDefinitions.Containers("model").SelectMany(m => Named(m, false)).Distinct().ToList();
+        Assert.Contains("Equipment", named);
+        Assert.Empty(named.Where(n => catalog.Get(n) is null));
+    }
+
+    [Fact]
     public void A_secret_is_neither_read_nor_written_and_a_link_table_without_a_key_is_unknown()
     {
         Assert.DoesNotContain("PasswordHash", EntityRegistration.Of(typeof(ApplicationUser))!.Readable);
