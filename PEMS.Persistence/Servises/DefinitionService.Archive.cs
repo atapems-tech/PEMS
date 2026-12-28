@@ -9,7 +9,7 @@ public sealed partial class DefinitionService
 {
     /// <summary>
     /// A container an earlier version of the product shipped and this one does not is archived: Retired, no longer published, nothing deleted. Only a row
-    /// that is the product's and untouched (Origin System, not customized, published as it was shipped, no open draft); a definition of the customer that uses
+    /// that is the product's and untouched (Origin System, not customized, published as it was shipped, no open draft); a definition of the customer that names
     /// a part no other container serves keeps it published. A row that does not pass is named in <paramref name="kept"/>. Idempotent.
     /// </summary>
     public async Task<int> ArchiveUnshippedAsync(IReadOnlyList<ShippedDefinition> package, CancellationToken ct = default, ICollection<string>? kept = null)
@@ -23,8 +23,11 @@ public sealed partial class DefinitionService
         rows.RemoveAll(d => shipped.Contains((d.Kind, d.AppKey, d.Key)));
         // what a shipped container holds too is served from that one, whichever key comes first
         var index = await DefinitionStore.BuildSectionsAsync(_db, ct, rows.Where(d => d.Untouched).Select(d => (d.AppKey, d.Kind, d.Key)).ToHashSet());
-        var used = (await _db.DefinitionReferences.AsNoTracking().Where(r => r.FromVersion!.Definition!.IsCustomized
-            || r.FromVersion.Definition.Origin == DefinitionOrigin.Customer).Select(r => new { r.ToKind, r.ToKey }).Distinct().ToListAsync(ct))
+        // a name the definition of the customer does not write is one the engine gives by itself, and an old part of that name would stand in front of it
+        var used = (await _db.DefinitionReferences.AsNoTracking().Where(r => (r.FromVersion!.Definition!.IsCustomized
+            || r.FromVersion.Definition.Origin == DefinitionOrigin.Customer) && (r.FromVersionId == r.FromVersion.Definition.PublishedVersionId
+            || r.FromVersion.Status == DefinitionStatus.Draft || r.FromVersion.Status == DefinitionStatus.Validated)
+            && r.FromVersion.PayloadJson.Contains(r.ToKey)).Select(r => new { r.ToKind, r.ToKey }).Distinct().ToListAsync(ct))
             .Select(r => (r.ToKind, r.ToKey)).ToHashSet();
         var needed = index.All.Where(h => used.Contains((h.Definition.Kind, h.Definition.Key)))
             .Select(h => (h.ContainerKind, h.ContainerAppKey, h.ContainerKey)).ToHashSet();

@@ -458,7 +458,7 @@ public class DefinitionServiceTests
         Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
         IReadOnlyList<ShippedDefinition> package = why switch
         {
-            "used" => [Screen("items.a", OneForm("items.new", FormTitled("New now")))],
+            "used" => [Screen("items.a", OneForm("items.new", FormTitled("As in items.edit")))],
             _ => [Screen("items.a", TwoForms(FormTitled("New now"), FormTitled("Edit now")))],
         };
         Assert.True((await s.ShipAsync(package, "system")).Ok);
@@ -482,6 +482,23 @@ public class DefinitionServiceTests
         var (_, reader, check) = w.NewService();
         Assert.NotNull((await check.Definitions.SingleAsync(d => d.Key == "items.shared")).PublishedVersionId);
         Assert.NotNull(await reader.GetPublishedAsync("form", "items.edit"));
+    }
+
+    [Fact]
+    public async Task SCRUM_1496_a_name_the_customers_definition_does_not_write_keeps_nothing()
+    {
+        var w = new DefinitionTestWorld();
+        var (s, _, db) = w.NewService();
+        Assert.True((await s.ShipAsync([Screen("items.shared", TwoForms(FormTitled("New old"), FormTitled("Edit old")))], "system")).Ok);
+        IReadOnlyList<ShippedDefinition> package = [Screen("items.a", OneForm("items.new", FormTitled("New now")))];
+        Assert.True((await s.ShipAsync(package, "system")).Ok);
+        db.ChangeTracker.Clear();
+        var own = await db.Definitions.SingleAsync(d => d.Key == "items.a");
+        own.IsCustomized = true;
+        db.DefinitionReferences.Add(new DefinitionReference { FromVersionId = own.PublishedVersionId!.Value, ToKind = "form", ToKey = "items.edit", Role = "opens" });
+        await db.SaveChangesAsync();
+
+        Assert.Equal(1, await w.NewService().Service.ArchiveUnshippedAsync(package));   // the engine gives a form of that name by itself
     }
 
     [Theory]
