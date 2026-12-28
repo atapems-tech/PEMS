@@ -75,39 +75,11 @@ public sealed record OrgChartOptions : FrameOptions
     /// <summary>The page the back link opens; left out, there is no back link.</summary>
     public string? BackUrl { get; init; }
     public OrgChartTexts Texts { get; init; } = new();
-    /// <summary>Generic d3-org-chart presentation settings. They apply identically to tree and rows data.</summary>
-    public OrgChartPresentation Presentation { get; init; } = new();
     /// <summary>The chart is drawn from the flat rows of a data source instead of the team tree;
     /// null keeps the team tree of <see cref="TreeUrl"/>.</summary>
     public OrgChartRows? Rows { get; init; }
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
     public string? Css { get; init; }
-}
-
-/// <summary>Read-only d3-org-chart settings exposed by the registered component, never by a page-specific script.</summary>
-public sealed record OrgChartPresentation
-{
-    /// <summary><c>top</c>, <c>bottom</c>, <c>left</c>, or <c>right</c>.</summary>
-    public string Layout { get; init; } = "top";
-    public bool Compact { get; init; } = true;
-    public int InitialExpandLevel { get; init; } = 2;
-    public int PagingStep { get; init; } = 5;
-    public int NodeWidth { get; init; } = 230;
-    public int NodeHeight { get; init; } = 118;
-    public int Duration { get; init; } = 350;
-    public bool Search { get; init; } = true;
-    public bool Fullscreen { get; init; } = true;
-    public bool Export { get; init; } = true;
-    public string ImageName { get; init; } = "organization-chart";
-    public IReadOnlyList<OrgChartConnection> Connections { get; init; } = Array.Empty<OrgChartConnection>();
-}
-
-/// <summary>A read-only non-hierarchical d3-org-chart connection between two node identifiers.</summary>
-public sealed record OrgChartConnection
-{
-    public required string From { get; init; }
-    public required string To { get; init; }
-    public string? Label { get; init; }
 }
 
 /// <summary>

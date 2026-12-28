@@ -100,7 +100,7 @@
     }
 
     function drawRows(g, count) {
-        var height = Grid.rowHeight(g), columns = Grid.visibleCols(g), box = g.el.rowsBox, part = windowOf(g, count, height);
+        var height = Grid.rowHeight(g), columns = Grid.visibleCols(g), box = g.el.rows, part = windowOf(g, count, height);
         g.el.spacer.style.blockSize = count * height + 'px';
         box.textContent = '';
         box.style.transform = 'translateY(' + part.first * height + 'px)';

@@ -7,8 +7,7 @@ public enum AlertTone { Info, Success, Warning, Danger, Primary, Secondary, Ligh
 public enum DrawerSide { End, Start }
 
 /// <summary>
-/// Inputs of <see cref="PemsAlert"/> (toast or inline notice). Danger and warning announce as an alert, the others as a status.
-/// With a trace id and a copy label the alert shows the id and a copy button (the error contract of ADR-0009 carries the trace id).
+/// Inputs of <see cref="PemsAlert"/>, an inline notice. Danger and warning announce as an alert, the others as a status.
 /// </summary>
 public sealed record AlertOptions
 {
@@ -18,10 +17,6 @@ public sealed record AlertOptions
     /// small</c>).</summary>
     public string? Css { get; init; }
     public AlertTone Tone { get; init; } = AlertTone.Info;
-    public string? TraceId { get; init; }
-    public TranslatableText? TraceLabel { get; init; }
-    public TranslatableText? CopyLabel { get; init; }
-    public TranslatableText? DismissLabel { get; init; }
     /// <summary>The other attributes of the element (id, role, hidden, aria-*, data-*), written after the role so a page can set its
     /// own role.</summary>
     public IReadOnlyDictionary<string, object>? Attributes { get; init; }
@@ -74,11 +69,6 @@ public sealed record StepperOptions
     /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses (see <see cref="StepperVariants"/>).
     /// Null or <c>default</c> keeps the baseline stepper.</summary>
     public string? Variant { get; init; }
-    /// <summary>
-    /// Typed Baseline (SCRUM-938): <c>vertical</c> puts the stages in a column joined by a vertical line (the look the stepper had only inside an aside,
-    /// now declared); null keeps the baseline row. Any variant works in either orientation.
-    /// </summary>
-    public string? Orientation { get; init; }
     /// <summary>SCRUM-1249: when true, omits the stepper markup entirely if <see cref="Steps"/> is empty.</summary>
     public bool HideWhenEmpty { get; init; }
 }

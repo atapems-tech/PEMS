@@ -5,7 +5,7 @@ using PEMS.UI.Manifest;
 
 namespace PEMS.UI.Tests;
 
-/// <summary>SCRUM-54: the grid component writes its configuration (columns, endpoint, every text in the language of the request); the script builds all markup from registered templates and uses logical CSS only.</summary>
+/// <summary>SCRUM-54: the grid component writes its frame and its configuration (columns, endpoint, every text in the language of the request); the script fills it from registered templates and uses logical CSS only.</summary>
 public sealed class DataGridTests
 {
     private static string Here([CallerFilePath] string p = "") => p;
@@ -28,7 +28,7 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void The_grid_is_one_element_with_its_configuration_and_nothing_else_the_script_builds_the_rest()
+    public void The_grid_is_one_element_with_its_configuration_and_its_whole_frame()
     {
         var html = Render(Sample());
         Assert.StartsWith("<div class=\"pems-grid\" id=\"items\" data-pems-grid=\"\" data-config=\"", html);
@@ -39,6 +39,35 @@ public sealed class DataGridTests
         Assert.True((bool)cfg["selectable"]!);
         Assert.Equal("items", (string?)cfg["viewsKey"]);
         Assert.Equal(100, (int)cfg["pageSize"]!);
+        // the plain look: buttons with their texts, the search box in the toolbar, the filter row shown, no button for filters or counts
+        foreach (var part in new[] { "data-act=\"columns\"", "aria-label=\"Columns\">Columns</button>", "data-slot=\"viewsBtn\"", "data-slot=\"scroller\"", "data-slot=\"bulk\"", "data-slot=\"pgSize\"" })
+            Assert.Contains(part, html);
+        Assert.Contains("<div class=\"pems-grid__filters\" role=\"row\" data-slot=\"filters\">", html);
+        foreach (var none in new[] { "pems-grid__tool-icon", "pems-grid__search-wrap", "data-act=\"filters\"", "data-act=\"summary\"", "data-act=\"pageFilters\"", "pems-grid__pane" })
+            Assert.DoesNotContain(none, html);
+    }
+
+    [Fact]
+    public void In_the_looks_with_icon_tools_the_search_box_and_the_filter_row_wait_behind_their_buttons()
+    {
+        foreach (var look in new[] { "minimal", "embedded" })
+        {
+            var html = Render(Sample() with { Variant = look });
+            foreach (var act in new[] { "searchToggle", "filters", "columns", "density", "views" }) Assert.Contains($"data-act=\"{act}\"", html);
+            Assert.Contains("pems-grid__search-pop", html);
+            Assert.Contains("<div class=\"pems-grid__filters\" role=\"row\" hidden data-slot=\"filters\">", html);
+            Assert.Contains("title=\"Columns\" aria-label=\"Columns\"><i class=\"bi bi-layout-three-columns\" aria-hidden=\"true\"></i></button>", html);
+        }
+    }
+
+    [Fact]
+    public void A_list_of_one_row_is_a_strip_and_with_actions_a_bar()
+    {
+        var strip = Render(Sample() with { PageSize = 1 });
+        Assert.Contains("class=\"pems-grid pems-grid--single-row\"", strip);
+        var bar = Render(Sample() with { PageSize = 1, Variant = "toolbar", Columns = [new GridColumn { Key = "_actions", Type = "actions" }] });
+        Assert.Contains("class=\"pems-grid pems-grid--single-row pems-grid--action-bar\"", bar);
+        Assert.DoesNotContain("data-act=\"searchToggle\"", Render(Sample() with { PageSize = 1, Variant = "minimal" }));
     }
 
     [Fact]
@@ -47,12 +76,12 @@ public sealed class DataGridTests
         var options = Sample();
         var fa = UiTestRenderer.Instance.RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("fa")).GetAwaiter().GetResult();
         var en = UiTestRenderer.Instance.RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("en")).GetAwaiter().GetResult();
-        Assert.Equal("Search", (string?)Config(en)["texts"]!["search"]);
+        Assert.Contains("placeholder=\"Search\" aria-label=\"Search\"", en);
         Assert.Equal("Code", (string?)Config(en)["columns"]![0]!["header"]);
-        Assert.Equal("جستجو", (string?)Config(fa)["texts"]!["search"]);
+        Assert.Contains("placeholder=\"جستجو\"", System.Net.WebUtility.HtmlDecode(fa));
         Assert.Equal("کد", (string?)Config(fa)["columns"]![0]!["header"]);
         Assert.Equal("{0} ردیف", (string?)Config(fa)["texts"]!["rows"]);
-        Assert.Equal("Previous page", (string?)Config(en)["texts"]!["previous"]);
+        Assert.Contains("title=\"Previous page\"", en);
         Assert.Equal("صفحه {0} از {1}", (string?)Config(fa)["texts"]!["page"]);
         Assert.Equal("Close the selected items?", (string?)Config(en)["bulkActions"]![0]!["confirm"]);
     }
@@ -161,16 +190,11 @@ public sealed class DataGridTests
     [Fact]
     public void A_grid_without_a_type_is_the_baseline_grid_and_the_SCRUM_846_look_is_the_type_minimal()
     {
-        // SCRUM-937, Typed Baseline: text toolbar buttons, the filter row shown, the plain search box, nothing docked, the declared height
+        // SCRUM-937, Typed Baseline: the declared height, no counts, no links of the page
         var plain = Config(Render(Sample()));
         Assert.Null(plain["fit"]);
         Assert.Null(plain["facets"]);
-        Assert.Null(plain["dockLinks"]);
         var js = UiScripts.Read("pems-grid");
-        Assert.Contains("if (g.look.iconTools) return;", js);
-        Assert.Contains("if (!g.look.filterToggle) { el.filterRow.hidden = false;", js);
-        Assert.Contains("if (!g.look.searchIcon)", js);
-        Assert.Contains("if (g.singleRow || !host || !g.look.dock) return;", js);
         Assert.Contains("fitViewport: cfg.fit === 'viewport'", js);
         // no screen or id exceptions in the shared script and sheet (G-05..G-08)
         foreach (var exception in new[] { "root.id === 'equipments'", "equipment-discipline-counts", "#eng-doc-op-summary", "querySelector('#nav')", "#actions:not", "'جدید'" }) Assert.DoesNotContain(exception, js);
@@ -183,19 +207,18 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void Fit_facets_and_docked_links_are_declared_inputs_that_reach_the_client_configuration()
+    public void Fit_and_facets_reach_the_client_configuration_and_docked_links_are_a_declared_input()
     {
         var options = Sample() with
         {
             Fit = "viewport",
             Facets = new GridFacets { Field = "disciplineName", Source = "/d/equipment-discipline-counts" },
-            DockLinks = new GridDockLinks { From = "actions", To = "nav", Icons = ["plus", "excel"] },
+            DockLinks = new GridDockLinks { From = "actions", Icons = ["bi-plus-lg", "bi-upload"] },
         };
         var config = Config(Render(options));
         Assert.Equal("viewport", (string?)config["fit"]);
         Assert.Equal(("disciplineName", "/d/equipment-discipline-counts"), ((string?)config["facets"]!["field"], (string?)config["facets"]!["source"]));
-        Assert.Equal(("actions", "nav", "nav"), ((string?)config["dockLinks"]!["from"], (string?)config["dockLinks"]!["to"], (string?)config["dockLinks"]!["nav"]));
-        Assert.Equal("excel", (string?)config["dockLinks"]!["icons"]![1]);
+        Assert.Null(config["dockLinks"]);   // the page engine writes the links, the script knows nothing of them
         Assert.Equal("All", (string?)config["texts"]!["all"]);
         Assert.Equal("همه", (string?)Config(RenderIn(options, "fa"))["texts"]!["all"]);
         Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(options, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
@@ -219,17 +242,15 @@ public sealed class DataGridTests
     public void The_pager_has_the_baseline_First_Last_Rows_per_page_and_Showing_texts_in_each_language()
     {
         // SCRUM-937 re-audit: the baseline lists showed First, Previous, Next, Last, "Rows per page" and "Showing 1-20 of 57 records"
-        var en = Config(Render(Sample()))["texts"]!;
-        Assert.Equal("First page", (string?)en["first"]); Assert.Equal("Last page", (string?)en["last"]);
-        Assert.Equal("Showing {0}-{1} of {2} records", (string?)en["showing"]);
+        var html = Render(Sample());
+        Assert.Contains("data-act=\"firstPage\" data-slot=\"firstBtn\" title=\"First page\"", html);
+        Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\" title=\"Last page\"", html);
+        Assert.Contains(">Rows per page</span>", html);
+        Assert.Equal("Showing {0}-{1} of {2} records", (string?)Config(html)["texts"]!["showing"]);
         Assert.Equal("نمایش {0} تا {1} از {2} رکورد", (string?)Config(RenderIn(Sample(), "fa"))["texts"]!["showing"]);
         var js = UiScripts.Read("pems-grid");
         Assert.Contains("firstPage: 1, lastPage: last", js);
-        Assert.Contains("pgLabel: T.pageSize || ''", js);
         Assert.Contains("fmt(T.showing, number(", js);
-        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
-        Assert.Contains("data-act=\"firstPage\" data-slot=\"firstBtn\"", templates);
-        Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\"", templates);
     }
 
     [Fact]
@@ -250,23 +271,11 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void The_summary_button_has_a_text_in_each_language_and_the_script_shows_a_docked_strip_only_through_it()
+    public void A_list_draws_its_second_line_from_a_template_and_a_counts_button_folds_the_strip()
     {
-        var options = Sample();
-        var fa = UiTestRenderer.Instance.RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("fa")).GetAwaiter().GetResult();
-        var en = UiTestRenderer.Instance.RenderAsync("data-grid", new Dictionary<string, object?> { ["Options"] = options }, new System.Globalization.CultureInfo("en")).GetAwaiter().GetResult();
-        Assert.Equal("Summary counts", (string?)Config(en)["texts"]!["summary"]);
-        Assert.Equal("خلاصه آمار", (string?)Config(fa)["texts"]!["summary"]);
         var js = UiScripts.Read("pems-grid");
-        Assert.Contains("strip.hidden = true", js);
-        Assert.Contains("g.summary.hidden = !g.summary.hidden", js);   // Typed Baseline 2026-12-02: only a strip of variant collapsible starts hidden (SCRUM-1024)
-        Assert.Contains("minimal: { iconTools: true, filterToggle: true, searchIcon: true, dock: true }", js);
-        Assert.Contains("summary: function (g, button)", js);
-        Assert.Contains("isActionStrip(strip)", js);   // an action bar is never docked as the summary strip
-        Assert.Contains("c.type === 'actions'", js);
-        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
-        Assert.Contains("data-act=\"summary\"", templates);
-        Assert.Contains("data-pems-template=\"dg-subtitle\"", templates);
+        Assert.Contains("g.summary.hidden = !g.summary.hidden", js);
+        Assert.Contains("data-pems-template=\"dg-subtitle\"", Read("PEMS.UI", "Components", "PemsScriptTemplates.razor"));
         Assert.Contains("'dg-subtitle'", js);
     }
 
@@ -277,7 +286,7 @@ public sealed class DataGridTests
         Assert.DoesNotContain("createElement", js);
         Assert.DoesNotContain("innerHTML", js);
         Assert.DoesNotMatch("https?://", js);
-        foreach (var name in new[] { "dg-root", "dg-hcell", "dg-fcell", "dg-row", "dg-cell", "dg-check", "dg-menu-item", "dg-menu-group", "dg-view-item", "dg-bulk-action", "dg-cell-actions", "dg-row-link", "dg-row-button", "dg-row-icon", "dg-row-more", "dg-view-option" })
+        foreach (var name in new[] { "dg-hcell", "dg-fcell", "dg-row", "dg-cell", "dg-check", "dg-menu-item", "dg-menu-group", "dg-view-item", "dg-bulk-action", "dg-cell-actions", "dg-row-link", "dg-row-button", "dg-row-icon", "dg-row-more", "dg-view-option" })
         {
             Assert.Contains("'" + name + "'", js);
             Assert.Contains($"data-pems-template=\"{name}\"", Read("PEMS.UI", "Components", "PemsScriptTemplates.razor"));
@@ -308,7 +317,7 @@ public sealed class DataGridTests
         Assert.Equal("No letters", texts.Empty.Texts["en"]);
         Assert.Equal(GridTexts.Default.Search, texts.Search);
         var config = Config(Render(Sample() with { Texts = texts }))["texts"]!;
-        Assert.Equal("No letters", (string?)config["empty"]); Assert.Equal("Search", (string?)config["search"]);
+        Assert.Equal("No letters", (string?)config["empty"]); Assert.Equal("Columns", (string?)config["columns"]);
     }
 
     [Fact]
@@ -336,6 +345,10 @@ public sealed class DataGridTests
         Assert.Equal(new[] { 20, 50 }, ((JsonArray)s["pageSizes"]!).Select(n => (int)n!));
         Assert.Equal("Reading pane", (string?)s["texts"]!["readingPane"]);
         Assert.Equal("پنل خواندن", (string?)Config(RenderIn(options, "fa"))["settings"]!["texts"]!["readingPane"]);
+        var html = Render(options);
+        foreach (var part in new[] { "data-act=\"pane\"", "data-act=\"settings\"", "<div class=\"pems-grid__body\">", "<aside class=\"pems-grid__pane\" hidden", "<option value=\"20\">20</option>" })
+            Assert.Contains(part, html);
+        Assert.Contains("<option value=\"100\">100</option>", html);   // the size in use is always a choice
         Assert.True(new ComponentManifestCatalog(new PEMS.UI.Rendering.PemsComponentRegistry()).Validate("data-grid", System.Text.Json.JsonSerializer.Serialize(options, PEMS.UI.Abstractions.PemsJson.Options)).IsValid);
     }
 
@@ -351,7 +364,7 @@ public sealed class DataGridTests
     }
 
     [Fact]
-    public void The_script_keeps_the_choices_per_user_and_builds_the_panel_and_the_pane_from_templates()
+    public void The_script_keeps_the_choices_per_user_and_builds_the_panel_from_templates()
     {
         var js = UiScripts.Read("pems-grid");
         Assert.Contains("g.prefsKey = 'PemsGrid.settings.' + g.root.id;", js);
@@ -361,7 +374,7 @@ public sealed class DataGridTests
         Assert.Contains("a.key === g.S.confirmAction && g.prefs.confirm === false", js);
         Assert.Contains("!g.prefs.keys", js);
         var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
-        foreach (var name in new[] { "dg-settings-btn", "dg-setting-select", "dg-setting-check", "dg-body", "dg-pane" })
+        foreach (var name in new[] { "dg-setting-select", "dg-setting-check" })
         {
             Assert.Contains("'" + name + "'", js);
             Assert.Contains($"data-pems-template=\"{name}\"", templates);
@@ -375,10 +388,7 @@ public sealed class DataGridTests
         Assert.Contains("data-pems-variant=\"embedded\"", html);
         Assert.Contains("data-pems-size=\"sm\"", html);
 
-        var templates = Read("PEMS.UI", "Components", "PemsScriptTemplates.razor");
-        Assert.Contains("data-act=\"firstPage\" data-slot=\"firstBtn\"><i class=\"bi bi-chevron-double-left\"", templates);
-        Assert.Contains("data-act=\"lastPage\" data-slot=\"lastBtn\"><i class=\"bi bi-chevron-double-right\"", templates);
-        Assert.Contains("class=\"pems-grid__rows\" role=\"rowgroup\"", templates);
+        foreach (var part in new[] { "bi bi-chevron-double-left", "bi bi-chevron-double-right", "class=\"pems-grid__rows\" role=\"rowgroup\"" }) Assert.Contains(part, html);
 
         var css = UiScripts.Sheets("pems-grid*");
         Assert.DoesNotContain("var(--pems-border)", css);
@@ -390,7 +400,6 @@ public sealed class DataGridTests
         Assert.Contains(".pems-grid[data-pems-size=\"sm\"]", css);
 
         var js = UiScripts.Read("pems-grid");
-        Assert.Contains("embedded:", js);
         Assert.Contains("AbortController", js);
         Assert.Contains("Grid.syncHeader(g)", js);
         Assert.Contains("is-dropup", js);

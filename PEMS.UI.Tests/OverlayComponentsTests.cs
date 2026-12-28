@@ -32,24 +32,14 @@ public sealed class OverlayComponentsTests : IAsyncLifetime
 
     // ---- alert
     [Fact]
-    public async Task Alert_danger_is_an_alert_with_trace_id_and_a_copy_button_and_info_is_a_status()
+    public async Task Alert_danger_is_an_alert_and_info_is_a_status()
     {
-        var o = new AlertOptions { Title = T("ذخیره نشد", "Could not save"), Message = T("دوباره تلاش کنید", "Try again"), Tone = AlertTone.Danger, TraceId = "00-abc123", TraceLabel = T("شناسه", "Trace"), CopyLabel = T("کپی", "Copy"), DismissLabel = T("بستن", "Dismiss") };
+        var o = new AlertOptions { Title = T("ذخیره نشد", "Could not save"), Message = T("دوباره تلاش کنید", "Try again"), Tone = AlertTone.Danger };
         var en = await Render("alert", o, "en");
-        Has("role=\"alert\"", en); Has("alert-danger", en); Has(">Could not save<", en); Has("<code dir=\"ltr\">00-abc123</code>", en);
-        Has("data-pems-copy=\"00-abc123\"", en); Has(">Copy</button>", en); Has("aria-label=\"Dismiss\"", en);
+        Has("role=\"alert\"", en); Has("alert-danger", en); Has(">Could not save<", en);
         Has(">ذخیره نشد<", await Render("alert", o, "fa"));
         var info = await Render("alert", new AlertOptions { Title = T("ثبت شد", "Saved") }, "en");
-        Has("role=\"status\"", info); HasNot("<code", info); HasNot("btn-close", info);
-    }
-
-    [Fact]
-    public async Task A_button_can_open_a_dialog_for_a_row_and_stays_byte_identical_without_it()
-    {
-        var plain = await Render("button", new ButtonOptions { Label = T("ذخیره", "Save") }, "en");
-        HasNot("data-pems-open", plain); HasNot("aria-haspopup", plain);
-        var open = await Render("button", new ButtonOptions { Label = T("لغو", "Cancel"), Opens = "c1", RowKey = "42" }, "en");
-        Has("data-pems-open=\"#c1\"", open); Has("data-pems-row-key=\"42\"", open); Has("aria-haspopup=\"dialog\"", open);
+        Has("role=\"status\"", info);
     }
 
     // ---- navigation

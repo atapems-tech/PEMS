@@ -21,10 +21,6 @@ public sealed record SecretRevealOptions : FrameOptions
     public IReadOnlyList<SecretRevealItem> Items { get; init; } = [];
     /// <summary>The file name of a Download button; none = no such button.</summary>
     public string? Download { get; init; }
-    public TranslatableText CopyLabel { get; init; } = TranslatableText.Of(("en", "Copy"), ("fa", "کپی"));
-    public TranslatableText CopiedText { get; init; } = TranslatableText.Of(("en", "Copied"), ("fa", "کپی شد"));
-    public TranslatableText PrintLabel { get; init; } = TranslatableText.Of(("en", "Print"), ("fa", "چاپ"));
-    public TranslatableText DownloadLabel { get; init; } = TranslatableText.Of(("en", "Download"), ("fa", "دانلود"));
     /// <summary>The shared css setting: extra classes after the component's own.</summary>
     public string? Css { get; init; }
 }

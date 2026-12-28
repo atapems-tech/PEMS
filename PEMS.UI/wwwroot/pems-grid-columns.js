@@ -77,7 +77,7 @@
         try { window.localStorage.removeItem(g.stateKey); } catch (e) { /* storage blocked: nothing was remembered */ }
         g.el.panel.hidden = true;
         rebuild(g);
-        var button = slot(g.shell, 'columnsBtn');
+        var button = g.el.columnsBtn;
         if (button) button.focus();
     }
 
@@ -113,7 +113,7 @@
         columns.forEach(function (c, i) { if (c.pinned === 'start') { g.offsets[c.key] = start; start += widths[i]; } });
         for (var i = columns.length - 1; i >= 0; i--) if (columns[i].pinned === 'end') { g.offsets[columns[i].key] = end; end += widths[i]; }
         var width = parts.reduce(function (sum, w) { return sum + parseInt(w, 10); }, 0);
-        [g.el.head, g.el.filterRow, g.el.rowsBox].forEach(function (el) {
+        [g.el.head, g.el.filters, g.el.rows].forEach(function (el) {
             el.style.setProperty('--dg-cols', parts.map(function (w) { return w + 'px'; }).join(' '));
             el.style.inlineSize = width + 'px';
         });
@@ -246,7 +246,7 @@
     }
 
     function buildHeader(g) {
-        var head = g.el.head, filters = g.el.filterRow;
+        var head = g.el.head, filters = g.el.filters;
         head.textContent = '';
         filters.textContent = '';
         if (g.cfg.selectable) {
@@ -265,7 +265,7 @@
     /** The header follows a new query without being built again, so the input in use keeps its focus. */
     function syncHeader(g) {
         g.el.head.querySelectorAll('[data-col-key]').forEach(function (cell) { showSort(cell, sortOf(g, cell.getAttribute('data-col-key'))); });
-        g.el.filterRow.querySelectorAll('input[data-key]').forEach(function (input) {
+        g.el.filters.querySelectorAll('input[data-key]').forEach(function (input) {
             if (document.activeElement !== input) showFilter(g, input.getAttribute('data-key'), input);
         });
     }

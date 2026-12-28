@@ -44,9 +44,8 @@ public sealed class CheckRowPagerTests
     public void Tab_parts_and_text_elements_write_the_bootstrap_classes()
     {
         Assert.Equal("<div class=\"tab-content pt-3\">x</div>", UiTestRenderer.Html<PemsTabContent>(new TabContentOptions { Css = "pt-3" }, "x"));
-        Assert.Equal("<div class=\"tab-pane fade show active\" id=\"a\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Fade = true, Active = true, Attributes = new Dictionary<string, object> { ["id"] = "a" } }, "x"));
-        Assert.Equal("<div class=\"tab-pane active\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Active = true }, "x"));
-        Assert.Equal("<div class=\"tab-pane fade\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Fade = true }, "x"));
+        Assert.Equal("<div class=\"tab-pane active\" id=\"a\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions { Active = true, Attributes = new Dictionary<string, object> { ["id"] = "a" } }, "x"));
+        Assert.Equal("<div class=\"tab-pane\">x</div>", UiTestRenderer.Html<PemsTabPane>(new TabPaneOptions(), "x"));
         Assert.Equal("<li class=\"nav-item\" role=\"presentation\"><button class=\"nav-link active\" data-bs-toggle=\"tab\" data-bs-target=\"#tab-a\" type=\"button\">x</button></li>", UiTestRenderer.Html<PemsTab>(new TabOptions { Target = "tab-a", Active = true }, "x"));
         Assert.Equal("<h6 class=\"mb-3\" id=\"t\">x</h6>", Run(new PemsHeadingTagHelper(UiTestRenderer.Instance) { Level = 6 }, "pems-heading", [new("class", "mb-3"), new("id", "t")], "x"));
         Assert.Equal("<p class=\"small\">x</p>", Run(new PemsTextTagHelper(UiTestRenderer.Instance), "pems-text", [new("class", "small")], "x"));

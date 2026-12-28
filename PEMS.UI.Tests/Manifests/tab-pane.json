@@ -9,9 +9,6 @@
   "options": {
     "type": "object",
     "properties": {
-      "fade": {
-        "type": "boolean"
-      },
       "active": {
         "type": "boolean"
       },
@@ -60,12 +57,10 @@
     }
   ],
   "sample": {
-    "fade": true,
     "active": true,
     "css": "pt-2"
   },
   "settings": [
-    "fade",
     "css",
     "variant",
     "size"

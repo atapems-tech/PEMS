@@ -1,12 +1,8 @@
-// The one dialog script of PEMS.UI: native dialogs with their tabs and menus, the question before an action, and a page of this site in a dialog.
+// The one dialog script of PEMS.UI: tabs and menus, the question before an action, and a page of this site in a dialog.
 //
-// Overlays, tabs and small page actions (window.PemsOverlay.init(scope) for parts added later):
-//   [data-pems-open="#id"]      opens that <dialog>; [data-pems-row-key] is copied to dialog.dataset.rowKey, to every
-//                               [data-pems-row-key-target] input value and sent in the "pems:dialog-open" event (detail.rowKey)
-//   [data-pems-close]           closes the dialog it is in; a click on the backdrop and Escape close it (native <dialog>)
+// Tabs and menus (window.PemsOverlay.init(scope) for parts added later):
 //   [data-pems-tabs]            tablist/tabpanel with arrow keys, Home and End;  [data-goto-tab="key"] opens that tab
 //   [data-pems-menu]            <details> menu: closes on Escape and on an outside click
-//   [data-pems-copy="text"]     copies text to the clipboard
 //
 // Questions (the texts are on <body data-pems-confirm-title / -ok / -cancel / -discard>):
 //   data-pems-confirm="text"          on a button, link, input or form: asks first; OK continues the click or the submit, Cancel does nothing
@@ -25,19 +21,7 @@
 
     function closest(e, selector) { return e.target.closest ? e.target.closest(selector) : null; }
 
-    // ---- overlays
-
-    function takeRowKey(dialog, key) {
-        dialog.dataset.rowKey = key;
-        dialog.querySelectorAll('[data-pems-row-key-target]').forEach(function (t) { t.value = key; });
-    }
-
-    function openDialog(dialog, opener) {
-        var key = opener.getAttribute('data-pems-row-key');
-        if (key !== null) takeRowKey(dialog, key);
-        if (typeof dialog.showModal === 'function' && !dialog.open) dialog.showModal();
-        dialog.dispatchEvent(new CustomEvent('pems:dialog-open', { bubbles: true, detail: { rowKey: key } }));
-    }
+    // ---- tabs and menus
 
     function firstTime(el) {
         if (el.dataset.pemsInit) return false;
@@ -47,8 +31,6 @@
 
     // a click on the backdrop is a click on the dialog element itself, outside its panel
     function closesOnBackdrop(dialog, close) { dialog.addEventListener('click', function (e) { if (e.target === dialog) close(); }); }
-
-    function initDialog(dialog) { if (firstTime(dialog)) closesOnBackdrop(dialog, function () { dialog.close(); }); }
 
     function selectTab(tabs, tab) {
         tabs.forEach(function (t) {
@@ -99,35 +81,12 @@
 
     function initDialogs(scope) {
         var root = scope || document;
-        root.querySelectorAll('dialog[data-pems-dialog]').forEach(initDialog);
         root.querySelectorAll('[data-pems-tabs]').forEach(initTabs);
         root.querySelectorAll('[data-pems-menu]').forEach(initMenu);
     }
 
-    // what a click on an element with this attribute does; the first that fits wins
-    var CLICKS = {
-        'data-pems-open': function (opener, selector) {
-            var dialog = document.querySelector(selector);
-            if (dialog) { initDialog(dialog); openDialog(dialog, opener); }
-        },
-        'data-pems-close': function (closer) { var d = closer.closest('dialog'); if (d) d.close(); },
-        'data-pems-copy': function (copy, text) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text); }
-    };
-
     document.addEventListener('click', function (e) {
-        var done = Object.keys(CLICKS).some(function (name) {
-            var el = e.target.closest('[' + name + ']');
-            if (el) CLICKS[name](el, el.getAttribute(name));
-            return !!el;
-        });
-        if (done) return;
         document.querySelectorAll('details[data-pems-menu][open]').forEach(function (m) { if (!m.contains(e.target)) m.open = false; });
-    });
-
-    // a Bootstrap modal has no native open hook, so the row key of its opener is copied on Bootstrap's own event
-    document.addEventListener('show.bs.modal', function (e) {
-        var key = e.relatedTarget ? e.relatedTarget.getAttribute('data-pems-row-key') : null;
-        if (key !== null) takeRowKey(e.target, key);
     });
 
     // ---- questions

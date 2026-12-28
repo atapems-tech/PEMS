@@ -119,17 +119,7 @@
         (g.bulkBottom ? drawBottom : drawTop)(g, holder, actions, count);
     }
 
-    function setUpBulk(g) {
-        g.bulkBottom = g.cfg.bulkPosition === 'bottom';
-        if (!g.bulkBottom) return;
-        var clear = slot(g.el.bulk, 'clearBtn');
-        g.el.bulk.classList.add('pems-grid__bulk--bottom');
-        g.shell.appendChild(g.el.bulk);
-        clear.textContent = '×';
-        Grid.name(clear, g.T.clearSelection || 'Clear');
-    }
-
     Object.assign(Grid, {
-        clearSelection: clearSelection, fitsPage: fitsPage, select: setSelected, selectLoaded: selectLoaded, drawBulk: drawBulk, setUpBulk: setUpBulk
+        clearSelection: clearSelection, fitsPage: fitsPage, select: setSelected, selectLoaded: selectLoaded, drawBulk: drawBulk
     });
 })();

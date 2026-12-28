@@ -54,6 +54,17 @@ public sealed class ComponentManifestTests : IAsyncLifetime
         Assert.Contains("[PemsComponent]", ex.Message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("button", """{"label":"Go","opens":"d1"}""", "/opens")]
+    [InlineData("data-grid", """{"id":"g","url":"/d/x","columns":[{"key":"a"}],"dockLinks":{"from":"actions","to":"toolbar"}}""", "/dockLinks/to")]
+    [InlineData("record-view", """{"fields":[{"key":"a","label":"A"},{"key":"b","label":"B","itemLabelKey":"x"}]}""", "/fields/1/itemLabelKey")]
+    public void An_input_a_component_no_longer_has_is_left_out_when_drawn_and_named_when_the_definition_is_checked(string key, string options, string pointer)
+    {
+        Assert.NotEmpty(_catalog.ToParameters(key, options));
+        var error = Assert.Single(_catalog.Validate(key, options).Errors);
+        Assert.Equal((pointer, "unknown-property"), (error.Pointer, error.Code));
+    }
+
     private sealed class Unannotated : Microsoft.AspNetCore.Components.ComponentBase { }
 
     [Theory, MemberData(nameof(Keys))]

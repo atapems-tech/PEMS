@@ -36,12 +36,14 @@
         <button type="submit" class="btn btn-sm btn-primary">@Locale.Text(Options.Submit)</button>
         @if (OfThisSite(Options.ResetUrl))
         {
-            <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Options.Reset)</a>
+            <a class="btn btn-sm btn-outline-secondary" href="@Options.ResetUrl">@Locale.Text(Reset)</a>
         }
     </div>
 </form>
 @code {
     [Parameter, EditorRequired] public PageFiltersOptions Options { get; set; } = default!;
+
+    private static readonly TranslatableText Reset = TranslatableText.Of(("en", "Reset"), ("fa", "بازنشانی"));
 
     private static string Join(params string?[] parts) => string.Join(" ", parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()));
 

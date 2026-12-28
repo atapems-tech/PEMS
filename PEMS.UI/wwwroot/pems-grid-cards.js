@@ -44,7 +44,7 @@
     function drawCards(g, count) {
         var all = Grid.visibleCols(g), columns = all.filter(function (c) { return c.type !== 'actions'; });
         var actionColumn = all.filter(function (c) { return c.type === 'actions'; })[0], actions = actionColumn ? actionColumn.actions : [];
-        var box = g.el.rowsBox, groups = new Map();
+        var box = g.el.rows, groups = new Map();
         g.el.spacer.style.blockSize = 'auto';
         box.style.transform = '';
         box.textContent = '';

@@ -67,18 +67,6 @@
           "null"
         ]
       },
-      "opens": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
-      "rowKey": {
-        "type": [
-          "string",
-          "null"
-        ]
-      },
       "confirm": {
         "oneOf": [
           {
@@ -153,7 +141,6 @@
     "tone",
     "size",
     "type",
-    "opens",
     "outline",
     "css",
     "variant"
@@ -164,7 +151,6 @@
     "name",
     "value",
     "href",
-    "rowKey",
     "confirm",
     "icon",
     "busy"

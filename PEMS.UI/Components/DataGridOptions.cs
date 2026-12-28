@@ -214,12 +214,10 @@ public sealed record DataGridOptions : FrameOptions
     /// <summary>Height of the scroll area in pixels.</summary>
     public int Height { get; init; } = 480;
     public string Density { get; init; } = "compact";
-    /// <summary>Typed Baseline (owner decision 2026-12-02; SCRUM-1024: variant): the general look a screen chooses for this grid; the script maps it
-    /// in <c>VARIANTS</c> (<c>minimal</c>: the SCRUM-846 look, icon toolbar, filter row behind a button, page filters and the count strip docked into
-    /// the grid; <c>embedded</c>: compact child/dashboard widget with filter row behind a button and slim footer; <c>collapsible</c>: a docked
-    /// one-row strip starts hidden behind the Summary button; <c>toolbar</c>: a one-row action bar fits its container and its menus open over the
-    /// content; <c>facets</c>: a one-row strip whose counts look clickable) and the CSS scopes by <c>[data-pems-variant]</c>. Null or <c>default</c>
-    /// keeps the baseline grid (SCRUM-937).</summary>
+    /// <summary>The general look of the list: <c>minimal</c> (icon tools, the filter row behind a button, the page's filters, counts and create button in
+    /// the list), <c>embedded</c> (the same tools in a small list beside other parts), <c>collapsible</c> (a one-row strip that starts folded behind the
+    /// counts button), <c>toolbar</c> (a one-row bar of actions as wide as its place), <c>facets</c> (a one-row strip whose counts look clickable);
+    /// null or <c>default</c> is the plain list with text buttons.</summary>
     public string? Variant { get; init; }
     /// <summary>Typed Baseline shared size (<c>sm</c>, <c>md</c> or <c>lg</c>; null keeps default <c>md</c>).</summary>
     public string? Size { get; init; }
@@ -239,8 +237,7 @@ public sealed record DataGridOptions : FrameOptions
     public string? Fit { get; init; }
     /// <summary>SCRUM-937 (G-07): clickable count pills in the footer that filter one column; null shows none.</summary>
     public GridFacets? Facets { get; init; }
-    /// <summary>SCRUM-937 (G-05): the links of a page region docked into this grid's toolbar or a nav strip; null leaves them where the page puts
-    /// them (the baseline).</summary>
+    /// <summary>The links of the page that stand in the toolbar of this list; null leaves them where the page has them.</summary>
     public GridDockLinks? DockLinks { get; init; }
     /// <summary>SCRUM-845 (R2 F-e, the baseline cartable settings): the personal settings of this list (reading pane, mark read on open, confirm
     /// before a delete, page size, density,
@@ -253,6 +250,19 @@ public sealed record DataGridOptions : FrameOptions
     public string? BulkPosition { get; init; }
     /// <summary>SCRUM-1249: whether the top toolbar (search, filter, columns, density) is shown; defaults to <c>true</c>.</summary>
     public bool ShowToolbar { get; init; } = true;
+
+    /// <summary>What the page gives this list; the page engine fills it, a definition never does.</summary>
+    internal GridPlaces? Places { get; init; }
+    /// <summary>A strip of one row: no search, tools or pager. With actions it is a bar of buttons, not a strip of counts.</summary>
+    internal bool OneRow => PageSize == 1;
+    internal bool IsActionBar => OneRow && Columns.Any(c => c.Type == "actions");
+    /// <summary>The looks whose tools are icons, with the search box and the filter row behind their buttons.</summary>
+    internal bool IconTools => Variant is Minimal or "embedded";
+    /// <summary>The look of a list page: the filter bar, the counts and the create button of the page stand in the list.</summary>
+    internal bool TakesPageParts => Variant == Minimal;
+    /// <summary>A strip that starts folded behind the counts button of the list it stands in.</summary>
+    internal bool Folded => Variant == "collapsible";
+    private const string Minimal = "minimal";
 }
 
 /// <summary>
@@ -314,14 +324,31 @@ public sealed record GridFacets
     public required string Source { get; init; }
 }
 
-/// <summary>SCRUM-937: the links of the region <see cref="From"/> (its id) move into the grid toolbar (<see cref="To"/> <c>toolbar</c>) or into the nav strip
-/// <see cref="Nav"/> (<see cref="To"/> <c>nav</c>). <see cref="Icons"/> gives one icon name per link in link order (<c>plus</c>, <c>excel</c>,
-/// <c>upload</c>, <c>link</c>):
-/// a link with an icon shows only the icon, its text becomes the tooltip; a link without one keeps its text.</summary>
+/// <summary>The links of the content blocks <see cref="From"/> (their ids, separated by commas) stand in the toolbar of the list. <see cref="Icons"/> gives
+/// one Bootstrap icon per link in link order: a link with an icon shows only the icon, its text is the label; one without keeps its text.</summary>
 public sealed record GridDockLinks
 {
     public required string From { get; init; }
-    public string To { get; init; } = "toolbar";
-    public string Nav { get; init; } = "nav";
     public IReadOnlyList<string> Icons { get; init; } = [];
 }
+
+/// <summary>What a page writes into the frame of a list (<see cref="PEMS.UI.Rendering.PageParts"/>): finished markup, and the links to draw as tools.</summary>
+internal sealed record GridPlaces
+{
+    /// <summary>The navigation strip, at the start of the toolbar.</summary>
+    public string? Strip { get; init; }
+    /// <summary>The view switch, before the tools.</summary>
+    public string? Switch { get; init; }
+    /// <summary>The filter bar of the page, behind its button, and how many of its filters are in use.</summary>
+    public string? Filters { get; init; }
+    public int UsedFilters { get; init; }
+    /// <summary>The one-row strip of counts under the footer; folded, it waits behind its button.</summary>
+    public string? Counts { get; init; }
+    public bool CountsFolded { get; init; }
+    public string? Create { get; init; }
+    public IReadOnlyList<GridLink> Links { get; init; } = [];
+    /// <summary>The buttons of the page that run an action.</summary>
+    public string? Buttons { get; init; }
+}
+
+internal sealed record GridLink(string Href, TranslatableText Text, string? Css, string? Icon);

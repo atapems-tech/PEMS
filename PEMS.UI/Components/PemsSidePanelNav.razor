@@ -24,7 +24,8 @@
             @foreach (var item in VisibleItems())
             {
                 <li>
-                    <a class="@ItemCss(item)" href="@item.Href" aria-current="@(item.Active ? "page" : null)">
+                    <a class="@ItemCss(item)" href="@item.Href" aria-current="@(item.Active ? "page" : null)" title="@IconLabel(item)"
+                        aria-label="@IconLabel(item)">
                         <span class="pems-sidenav__label">
                             @if (!string.IsNullOrWhiteSpace(item.DotColor))
                             {
@@ -55,6 +56,8 @@
         .Where(i => !(i.HideWhenZero && (i.Count is null or <= 0)))
         .Select(WithCurrent)
         .ToList();
+    /// <summary>The segmented look shows only the icons, so each item says its text as a label.</summary>
+    private string? IconLabel(NavItem item) => Options.Variant == "segmented" ? Locale.Text(item.Label) : null;
     private static string ItemCss(NavItem item)
     {
         var depth = Math.Clamp(item.Depth, 0, 4);

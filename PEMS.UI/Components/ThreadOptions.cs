@@ -32,6 +32,4 @@ public sealed record CommentsThreadOptions : FrameOptions
     /// <summary>R2 of the Typed Baseline (the baseline conversation view): every message folds to its head line, open at first, with Expand all and
     /// Collapse all above the thread. False keeps the flat thread.</summary>
     public bool Collapsible { get; init; }
-    public TranslatableText ExpandAll { get; init; } = TranslatableText.Of(("en", "Expand all"), ("fa", "باز کردن همه"));
-    public TranslatableText CollapseAll { get; init; } = TranslatableText.Of(("en", "Collapse all"), ("fa", "بستن همه"));
 }
