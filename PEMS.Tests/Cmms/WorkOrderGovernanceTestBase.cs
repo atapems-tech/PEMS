@@ -211,7 +211,7 @@ public abstract class WorkOrderGovernanceTestBase : IDisposable
         Ctx.MaintenanceGroups.Add(g);
         Ctx.SaveChanges();
         var t = new Team { Code = "T" + Guid.NewGuid().ToString("N")[..6], Name = name, MaintenanceGroupId = g.MaintenanceGroupId, IsActive = true };
-        Ctx.Teams.Add(t);
+        Ctx.Set<Team>().Add(t);
         Ctx.SaveChanges();
         return t.TeamId;
     }

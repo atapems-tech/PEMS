@@ -10,10 +10,8 @@ public class Finding : BaseEntity
     public Equipment? Equipment { get; set; }
 
     public int? ConditionReadingId { get; set; }
-    public ConditionReading? ConditionReading { get; set; }
 
     public int? InspectionRecordId { get; set; }
-    public InspectionRecord? InspectionRecord { get; set; }
 
     public DateTime ObservedAt { get; set; } = DateTime.Now;
 

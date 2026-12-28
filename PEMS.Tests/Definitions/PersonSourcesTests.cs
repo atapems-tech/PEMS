@@ -17,11 +17,6 @@ public sealed class PersonSourcesTests
 {
     private const string Key = "GroupReview";
 
-    private sealed class NoActions : IRoleModuleActionService
-    {
-        public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) => Task.FromResult(false);
-    }
-
     /// <summary>Employees 1 to 9 (1 asks), position 50 "Reviewer" held by 5, and one responsibility of the given kind.</summary>
     private static async Task<(EnterpriseActorResolver Resolver, FakeRecordRows Rows)> SetUpAsync(string kind, string strategy = ActorSelectionStrategies.Queue)
     {
@@ -33,7 +28,7 @@ public sealed class PersonSourcesTests
         db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility { ResponsibilityKey = Key, DisplayName = Key, Kind = kind, SelectionStrategy = strategy });
         await db.SaveChangesAsync();
         var rows = new FakeRecordRows();
-        return (new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over(rows)), rows);
+        return (new EnterpriseActorResolver(db, new FakePermissionService { AllowAll = false }, ShippedPersons.Over(rows)), rows);
     }
 
     private static void Responsible(FakeRecordRows rows, int id, int group, int? employee = null, int? position = null, int priority = 1, DateTime? from = null, bool active = true)

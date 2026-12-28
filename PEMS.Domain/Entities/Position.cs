@@ -18,7 +18,6 @@ public class Position
     public Department? Department { get; set; }
 
     public int? TeamId { get; set; }
-    public Team? Team { get; set; }
 
     public int SortOrder { get; set; }
 

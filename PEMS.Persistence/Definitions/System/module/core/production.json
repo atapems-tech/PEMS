@@ -163,10 +163,6 @@
             "inventoryTransactionId": "inventory-transaction"
           }
         }
-      },
-      "run-line-entity": {
-        "permissions": { "read": "Production.View" },
-        "fields": { "ProductionRunId": "read", "Quantity": "read", "UomId": "read", "EmployeeId": "read", "TransactionDate": "read", "Notes": "read" }
       }
     },
     "permissions": {
@@ -175,11 +171,15 @@
         "title": { "en": "Default access of production", "fa": "دسترسی پیش‌فرض تولید" },
         "payload": {
           "module": "Production",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "Production", "create": true, "edit": true, "hold": true, "releaseHold": true },
-            { "role": "QAManager", "module": "Production", "approve": true },
-            { "role": "EngineeringManager", "module": "Production", "create": true, "edit": true, "delete": true, "approve": true, "hold": true, "releaseHold": true },
-            { "role": "Viewer", "module": "Production" }
+          "resources": ["Production"],
+          "grants": [
+            { "permission": "Production.Approve", "roles": ["EngineeringManager", "QAManager"] },
+            {
+              "roles": ["EngineeringManager", "MaintenanceEngineer"],
+              "permissions": ["Production.Create", "Production.Edit", "Production.Hold", "Production.ReleaseHold"]
+            },
+            { "permission": "Production.Delete", "roles": ["EngineeringManager"] },
+            { "permission": "Production.View", "roles": ["EngineeringManager", "MaintenanceEngineer", "QAManager", "Viewer"] }
           ]
         }
       },
@@ -216,27 +216,6 @@
                 "CreatedDate": "read"
               }
             },
-            "ProductionTarget": {
-              "key": "ProductionTargetId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "TargetDate": "read",
-                "ProductionOrderId": "read",
-                "MaterialItemId": "read",
-                "ProductionWorkCenterId": "read",
-                "ShiftDefinitionId": "read",
-                "TargetQuantity": "read",
-                "UomId": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProductionOutput": {
-              "use": "run-line-entity",
-              "key": "ProductionOutputId",
-              "fields": { "MaterialItemId": "read", "ProductionBatchId": "read", "OutputClassification": "read", "InventoryTransactionId": "read" }
-            },
-            "ProductionLoss": { "use": "run-line-entity", "key": "ProductionLossId", "fields": { "LossCategory": "read" } },
             "ProductionRecipeItem": {
               "key": "ProductionRecipeItemId",
               "permissions": { "read": "Production.View", "create": "Production.Edit" },
@@ -252,81 +231,6 @@
                 "IsCritical": "read-write",
                 "Notes": "read-write"
               }
-            },
-            "ProductionOrder": {
-              "key": "ProductionOrderId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "OrderNumber": "read",
-                "MaterialItemId": "read",
-                "ProductionProductId": "read",
-                "PlannedQuantity": "read",
-                "UomId": "read",
-                "PlannedStartDate": "read",
-                "PlannedFinishDate": "read",
-                "ActualStartDate": "read",
-                "ActualFinishDate": "read",
-                "Status": "read",
-                "PreHoldStatus": "read",
-                "ProductionWorkCenterId": "read",
-                "EquipmentId": "read",
-                "ResponsibleEmployeeId": "read",
-                "Notes": "read",
-                "CancellationReason": "read",
-                "HoldReason": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProductionRun": {
-              "key": "ProductionRunId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "ProductionOrderId": "read",
-                "RunNumber": "read",
-                "StartDate": "read",
-                "EndDate": "read",
-                "Status": "read",
-                "PreHoldStatus": "read",
-                "ProductionWorkCenterId": "read",
-                "EquipmentId": "read",
-                "OperatorEmployeeId": "read",
-                "ShiftDefinitionId": "read",
-                "Notes": "read",
-                "HoldReason": "read",
-                "CancellationReason": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ProductionBatch": {
-              "key": "ProductionBatchId",
-              "permissions": { "read": "Production.View" },
-              "fields": {
-                "BatchNumber": "read",
-                "ProductionOrderId": "read",
-                "ProductionRunId": "read",
-                "MaterialItemId": "read",
-                "Quantity": "read",
-                "UomId": "read",
-                "ProducedDate": "read",
-                "QualityStatus": "read",
-                "QualityStatusReason": "read",
-                "QualityStatusChangedDate": "read",
-                "QualityStatusChangedById": "read",
-                "Notes": "read",
-                "CreatedDate": "read"
-              }
-            },
-            "ShiftDefinition": { "key": "ShiftDefinitionId", "permissions": { "read": "Production.View" }, "fields": { "Code": "read", "Name": "read", "IsActive": "read" } },
-            "ProductionEvent": {
-              "key": "ProductionEventId",
-              "permissions": { "read": "Production.View" },
-              "fields": { "ProductionOrderId": "read", "ProductionRunId": "read", "EventType": "read", "EventDate": "read", "EmployeeId": "read", "Details": "read" }
-            },
-            "ProductionInput": {
-              "use": "run-line-entity",
-              "key": "ProductionInputId",
-              "fields": { "MaterialItemId": "read", "SourceProductionBatchId": "read", "InventoryTransactionId": "read" }
             },
             "ProductionRecipe": {
               "key": "ProductionRecipeId",

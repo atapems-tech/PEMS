@@ -33,7 +33,6 @@
         "core.permission",
         "core.project",
         "core.role",
-        "core.role-permission",
         "core.role-permission-grant",
         "core.security-event",
         "core.sod-policy",
@@ -153,8 +152,7 @@
                 "UnitCode": "read-write",
                 "JobNumber": "read-write"
               }
-            },
-            "QCDiscipline": { "key": "QCDisciplineId", "fields": { "Code": "read", "Name": "read", "IsActive": "read" } }
+            }
           }
         }
       }

@@ -210,12 +210,6 @@ public sealed class EntityDefinitionsTests
     [InlineData("EvaluationProfile", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
     [InlineData("EvaluationLimit", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
     [InlineData("ConditionPriorityMapping", "MaintenanceMasterData.View", "MaintenanceMasterData.Create", "MaintenanceMasterData.Edit")]
-    [InlineData("Alarm", null, null, null)]
-    [InlineData("CalibrationHistory", null, null, null)]
-    [InlineData("CauseEffect", null, null, null)]
-    [InlineData("ControlLoop", null, null, null)]
-    [InlineData("IOPoint", null, null, null)]
-    [InlineData("EquipmentCriticality", "EquipmentCriticality.View", null, null)]
     public void The_equipment_and_asset_tables_are_registered_with_the_permissions_of_their_operations(string entity, string? read, string? create, string? edit)
     {
         var e = Catalog.Get(entity);
@@ -272,10 +266,6 @@ public sealed class EntityDefinitionsTests
         Assert.Equal(["IsActive", "Name", "VendorId"], Fields("Vendor", "Tender.Edit"));
         Assert.Equal(["Code", "DisciplineId", "IsActive", "Name"], Fields("Discipline", "PreProcurement.View"));
         Assert.Equal(["DisciplineId", "Name"], Fields("Discipline", "ProcurementPackage.View"));
-        Assert.Equal(["Description", "IsActive", "IsStockItem", "MaterialCode", "MaterialItemId"], Fields("MaterialItem", "IRN.Create"));
-        Assert.Equal(["Description", "EquipmentId", "TagNumber"], Fields("Equipment", "WorkOrder.View"));
-        Assert.Equal(["IsActive", "Name", "TeamId"], Fields("Team", "WorkOrder.View"));   // SCRUM-1098: IsActive for the active teams of the maintenance calendar filter
-        Assert.Equal(["DocumentId", "DocumentNo", "IsActive", "ModifiedDate", "Status", "Title"], Fields("EngineeringDocument", "DCC.View"));
         // SCRUM-1181
         Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "ShiftHandover.View"));
         Assert.Equal(["EmployeeId", "FirstName", "IsActive", "LastName"], Fields("Employee", "Team.View"));

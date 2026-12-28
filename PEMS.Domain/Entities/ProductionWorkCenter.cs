@@ -14,7 +14,6 @@ public class ProductionWorkCenter : BaseEntity
     public string Name { get; set; } = string.Empty;
 
     public int FunctionalLocationId { get; set; }
-    public FunctionalLocation? FunctionalLocation { get; set; }
 
     public int? EquipmentId { get; set; }
     public Equipment? Equipment { get; set; }

@@ -436,10 +436,6 @@
       "kind": "slug",
       "target": "/p/core.role"
     },
-    "/core/role-permission": {
-      "kind": "slug",
-      "target": "/p/core.role-permission"
-    },
     "/core/role-permission-grant": {
       "kind": "slug",
       "target": "/p/core.role-permission-grant"
@@ -455,18 +451,6 @@
     "/core/role-permission-grant/{id}/edit": {
       "kind": "slug",
       "target": "/f/core.role-permission-grant/{id}"
-    },
-    "/core/role-permission/new": {
-      "kind": "slug",
-      "target": "/f/core.role-permission"
-    },
-    "/core/role-permission/{id}": {
-      "kind": "slug",
-      "target": "/p/core.role-permission._detail?id={id}"
-    },
-    "/core/role-permission/{id}/edit": {
-      "kind": "slug",
-      "target": "/f/core.role-permission/{id}"
     },
     "/core/role/new": {
       "kind": "slug",
@@ -2017,19 +2001,11 @@
       "found": false,
       "kind": "form"
     },
-    "/f/core.role-permission": {
-      "found": false,
-      "kind": "form"
-    },
     "/f/core.role-permission-grant": {
       "found": false,
       "kind": "form"
     },
     "/f/core.role-permission-grant/{id}": {
-      "found": false,
-      "kind": "form"
-    },
-    "/f/core.role-permission/{id}": {
       "found": false,
       "kind": "form"
     },
@@ -7179,19 +7155,11 @@
       "found": false,
       "kind": "page"
     },
-    "/p/core.role-permission": {
-      "found": false,
-      "kind": "page"
-    },
     "/p/core.role-permission-grant": {
       "found": false,
       "kind": "page"
     },
     "/p/core.role-permission-grant._detail": {
-      "found": false,
-      "kind": "page"
-    },
-    "/p/core.role-permission._detail": {
       "found": false,
       "kind": "page"
     },
@@ -9534,7 +9502,6 @@
       "core.project",
       "core.purchase-order",
       "core.role",
-      "core.role-permission",
       "core.role-permission-grant",
       "core.security-event",
       "core.sod-policy",
@@ -9945,6 +9912,7 @@
       },
       "core.permission": {
         "fields": {
+          "action": {},
           "name": {}
         },
         "read": {
@@ -10541,25 +10509,9 @@
           "roles": []
         }
       },
-      "core.role-permission": {
-        "fields": {
-          "module-name": {},
-          "role-name": {}
-        },
-        "read": {
-          "roles": [
-            "SystemAdmin"
-          ]
-        },
-        "write": {
-          "create": "core.role-permission.write",
-          "delete": "core.role-permission.delete",
-          "edit": "core.role-permission.write",
-          "roles": []
-        }
-      },
       "core.role-permission-grant": {
         "fields": {
+          "permission": {},
           "role": {}
         },
         "read": {

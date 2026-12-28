@@ -29,7 +29,6 @@ public class AIExtractedTag
     public Equipment? LinkedEquipment { get; set; }
 
     public int? CreatedTagId { get; set; }
-    public EquipmentTag? CreatedTag { get; set; }
 
     public DateTime CreatedDate { get; set; } = DateTime.Now;
 }

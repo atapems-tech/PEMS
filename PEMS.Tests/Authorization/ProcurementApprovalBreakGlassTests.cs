@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using PEMS.Application.DTOs;
 using PEMS.Domain.Entities;
 using PEMS.Persistence.Context;
@@ -29,12 +28,7 @@ public class ProcurementApprovalBreakGlassTests
         await ctx.SaveChangesAsync();
 
         var accessControl = new AccessControlService(ctx);
-        await PEMS.Tests.TestSupport.ShippedPermissionSets.ApplyDefaultsAsync(ctx);
-
-        var services = new ServiceCollection();
-        services.AddSingleton(ctx);
-        var provider = services.BuildServiceProvider();
-        await AccessControlSeeder.SeedFromLegacyAsync(provider);
+        await ShippedPermissionSets.ApplyDefaultsAsync(ctx);
         await ShippedPermissionSets.ApplyAsync(ctx, ShippedPermissionSets.AccessControlPolicies);   // SCRUM-1150: was AccessControlSeeder phase 5
 
         ctx.Projects.Add(new Project { ProjectId = 1, ProjectCode = "P1", ProjectName = "Project One", IsActive = true });

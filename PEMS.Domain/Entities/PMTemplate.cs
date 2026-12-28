@@ -27,7 +27,6 @@ public class PMTemplate : BaseEntity
     public MaintenanceType? MaintenanceType { get; set; }
 
     public int? JobPlanId { get; set; }
-    public JobPlan? JobPlan { get; set; }
 
     public string TriggerType { get; set; } = "Calendar";
     public int? IntervalDays { get; set; }

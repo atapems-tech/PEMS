@@ -116,7 +116,6 @@
             { "name": "WorkOrder.Create", "title": { "en": "Create work orders", "fa": "ایجاد دستور کار" } },
             { "name": "WorkOrder.Edit", "title": { "en": "Edit work orders", "fa": "ویرایش دستور کار" } },
             { "name": "WorkOrder.Approve", "title": { "en": "Approve work orders (before the workflow)", "fa": "تأیید دستور کار (پیش از گردش‌کار)" } },
-            { "name": "WorkOrder.Delete", "title": { "en": "Delete work orders", "fa": "حذف دستور کار" } },
             { "name": "WorkOrder.Plan", "title": { "en": "Plan work orders", "fa": "برنامه‌ریزی دستور کار" } },
             { "name": "WorkOrder.Prepare", "title": { "en": "Prepare work orders", "fa": "آماده‌سازی دستور کار" } },
             { "name": "WorkOrder.Assign", "title": { "en": "Assign and schedule", "fa": "تخصیص و زمان‌بندی" } },
@@ -163,20 +162,6 @@
                 "Viewer"
               ]
             }
-          ],
-          "matrix": [
-            { "role": "MNT.Manager", "module": "WorkOrder", "approve": true },
-            { "role": "MNT.PlanningHead", "module": "WorkOrder", "create": true },
-            { "role": "MNT.PlanningExpert", "module": "WorkOrder", "create": true },
-            { "role": "MNT.DisciplineHead", "module": "WorkOrder", "create": true, "edit": true, "hold": true },
-            { "role": "MNT.SeniorExpert", "module": "WorkOrder", "edit": true },
-            { "role": "MNT.Expert", "module": "WorkOrder", "edit": true },
-            { "role": "OPS.IssueAuthority", "module": "WorkOrder" },
-            { "role": "DisciplineEngineer", "module": "WorkOrder" },
-            { "role": "EngineeringSupervisor", "module": "WorkOrder" },
-            { "role": "EngineeringManager", "module": "WorkOrder" },
-            { "role": "MaintenanceEngineer", "module": "WorkOrder", "edit": true },
-            { "role": "Viewer", "module": "WorkOrder" }
           ]
         }
       },
@@ -185,28 +170,27 @@
         "title": { "en": "Default access of work management", "fa": "دسترسی پیش‌فرض مدیریت کار" },
         "payload": {
           "module": "Work",
-          "matrix": [
-            { "role": "MaintenanceEngineer", "module": "WorkRequest", "only": "new-module", "create": true },
-            { "role": "EngineeringSupervisor", "module": "WorkRequest", "only": "new-module", "create": true, "approve": true },
-            { "role": "EngineeringManager", "module": "WorkRequest", "only": "new-module", "create": true, "delete": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "WorkRequest", "only": "new-module", "create": true },
-            { "role": "Viewer", "module": "WorkRequest", "only": "new-module" },
-            { "role": "MaintenanceEngineer", "module": "JobPlan", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "JobPlan", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "JobPlan", "create": true, "edit": true },
-            { "role": "Viewer", "module": "JobPlan" },
-            { "role": "MaintenanceEngineer", "module": "MaintenancePlan", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "MaintenancePlan", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "MaintenancePlan", "create": true, "edit": true },
-            { "role": "Viewer", "module": "MaintenancePlan" }
-          ],
-          "actions": [
+          "resources": ["JobPlan", "MaintenancePlan", "ShiftHandover", "WorkRequest"],
+          "grants": [
             {
-              "module": "ShiftHandover",
-              "roles": ["MaintenanceEngineer", "EngineeringSupervisor", "EngineeringManager"],
-              "actions": ["View", "Create", "Prepare", "Acknowledge", "Complete"]
+              "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"],
+              "permissions": [
+                "JobPlan.Create",
+                "JobPlan.Edit",
+                "MaintenancePlan.Create",
+                "MaintenancePlan.Edit",
+                "ShiftHandover.Acknowledge",
+                "ShiftHandover.Complete",
+                "ShiftHandover.Create",
+                "ShiftHandover.Prepare"
+              ]
             },
-            { "module": "ShiftHandover", "roles": ["QAManager", "Viewer"], "actions": ["View"] }
+            { "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"], "permissions": ["JobPlan.View", "MaintenancePlan.View"] },
+            { "permission": "ShiftHandover.View", "roles": ["EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "QAManager", "Viewer"] },
+            { "permission": "WorkRequest.Approve", "roles": ["EngineeringManager", "EngineeringSupervisor"] },
+            { "permission": "WorkRequest.Create", "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer"] },
+            { "permission": "WorkRequest.Delete", "roles": ["EngineeringManager"] },
+            { "permission": "WorkRequest.View", "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor", "MaintenanceEngineer", "Viewer"] }
           ]
         }
       },
@@ -216,12 +200,6 @@
         "payload": {
           "module": "Work",
           "entities": {
-            "WorkRequest": {
-              "key": "WorkRequestId",
-              "roles": { "read": ["SystemAdmin"] },
-              "fields": { "Status": "read", "IsActive": "read" },
-              "grants": [{ "permission": "WorkOrder.View", "fields": ["Status", "IsActive"] }]
-            },
             "ShiftHandoverItem": {
               "key": "ShiftHandoverItemId",
               "permissions": { "read": "ShiftHandover.View", "create": "ShiftHandover.Prepare" },
@@ -263,21 +241,6 @@
                 "Reason": "read-write"
               }
             },
-            "WorkOrderLabor": {
-              "key": "WorkOrderLaborId",
-              "permissions": { "read": "WorkOrder.View" },
-              "fields": {
-                "WorkOrderId": "read",
-                "EmployeeId": "read",
-                "TeamId": "read",
-                "WorkDate": "read",
-                "RegularHours": "read",
-                "OvertimeHours": "read",
-                "LaborCost": "read",
-                "Notes": "read",
-                "IsActive": "read"
-              }
-            },
             "MaintenanceTask": {
               "use": "job-plan-entity",
               "key": "MaintenanceTaskId",
@@ -292,91 +255,6 @@
               "use": "job-plan-entity",
               "key": "JobPlanRequiredMaterialId",
               "fields": { "MaterialItemId": "read-write", "RequiredQuantity": "read-write", "UomId": "read", "CreatedDate": "read" }
-            },
-            "JobPlan": {
-              "key": "JobPlanId",
-              "permissions": { "read": "JobPlan.View" },
-              "fields": {
-                "JobPlanNumber": "read",
-                "Title": "read",
-                "Scope": "read",
-                "EstimatedDurationHours": "read",
-                "SafetyRequirements": "read",
-                "EquipmentClassId": "read",
-                "PermitRequired": "read",
-                "LOTORequired": "read",
-                "IsActive": "read",
-                "CreatedDate": "read"
-              },
-              "grants": [
-                { "permission": "MaintenancePlan.Create", "fields": ["JobPlanNumber", "Title", "IsActive"] },
-                { "permission": "MaintenanceMasterData.View", "fields": ["EquipmentClassId", "JobPlanNumber", "Title", "IsActive"] }
-              ]
-            },
-            "MaintenancePlan": {
-              "key": "MaintenancePlanId",
-              "permissions": { "read": "MaintenancePlan.View" },
-              "fields": { "JobPlanId": "read", "IsActive": "read" },
-              "grants": [{ "permission": "JobPlan.View", "fields": ["JobPlanId", "IsActive"] }]
-            },
-            "WorkOrder": {
-              "key": "WorkOrderId",
-              "permissions": { "read": "WorkOrder.View" },
-              "fields": {
-                "EquipmentId": "read",
-                "MaintenancePlanId": "read",
-                "DueDate": "read",
-                "SourceWorkRequestId": "read",
-                "WorkOrderNumber": "read",
-                "WorkOrderType": "read",
-                "Priority": "read",
-                "Status": "read",
-                "AssignedTo": "read",
-                "AssignedTeamId": "read",
-                "AssignedEmployeeId": "read",
-                "FailureModeCode": "read",
-                "FailureCauseCode": "read",
-                "FailureModeId": "read",
-                "FailureCauseId": "read",
-                "RootCause": "read",
-                "FailureEffect": "read",
-                "IsHseRelated": "read",
-                "DowntimeHours": "read",
-                "ContractorCost": "read",
-                "ContractorName": "read",
-                "StartDate": "read",
-                "CompletionDate": "read",
-                "PlannedStart": "read",
-                "PlannedFinish": "read",
-                "Description": "read",
-                "CreatedDate": "read",
-                "IsActive": "read",
-                "OriginatingOrganization": "read",
-                "OriginatingDisciplineId": "read",
-                "OriginatingRequestedById": "read",
-                "ResponsibleOrganization": "read",
-                "ResponsibleDisciplineId": "read"
-              },
-              "grants": [
-                { "permission": "Crew.View", "fields": ["WorkOrderNumber", "Status", "IsActive", "CreatedDate"] },
-                { "permission": "Relationship.View", "fields": ["EquipmentId"] }
-              ]
-            },
-            "MaintenanceSpareUsage": {
-              "key": "MaintenanceSpareUsageId",
-              "permissions": { "read": "WorkOrder.View" },
-              "fields": {
-                "WorkOrderId": "read",
-                "MaterialItemId": "read",
-                "Quantity": "read",
-                "UnitCost": "read",
-                "TotalCost": "read",
-                "ReturnedQuantity": "read",
-                "UsageDate": "read",
-                "Description": "read",
-                "CreatedDate": "read",
-                "IsActive": "read"
-              }
             }
           }
         }

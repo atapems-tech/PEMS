@@ -113,50 +113,41 @@
         },
         "payload": {
           "module": "Documents",
-          "matrix": [
-            { "role": "DocumentController", "module": "Transmittal", "create": true, "edit": true, "delete": true, "approve": true },
-            { "role": "EngineeringManager", "module": "Transmittal", "create": true, "edit": true, "delete": true, "approve": true },
-            { "role": "EngineeringSupervisor", "module": "Transmittal", "create": true, "edit": true, "approve": true },
-            { "role": "DisciplineEngineer", "module": "Transmittal", "create": true },
-            { "role": "Viewer", "module": "Transmittal" },
+          "resources": ["DisciplineMaster", "DisciplineWorkspace", "EngineeringDocuments", "MDRImport", "OCRProcessing", "Transmittal"],
+          "grants": [
             {
-              "role": "EngineeringManager",
-              "module": "EngineeringDocuments",
-              "create": true,
-              "edit": true,
-              "delete": true,
-              "approve": true,
-              "manualNumber": true,
-              "freeze": true,
-              "unfreeze": true,
-              "hold": true,
-              "releaseHold": true
+              "roles": ["EngineeringManager"],
+              "permissions": ["DisciplineMaster.Create", "DisciplineMaster.Edit", "DisciplineMaster.View", "EngineeringDocuments.Delete"]
             },
-            { "role": "EngineeringSupervisor", "module": "EngineeringDocuments", "create": true, "edit": true, "approve": true, "hold": true, "releaseHold": true },
-            { "role": "DisciplineEngineer", "module": "EngineeringDocuments", "create": true, "edit": true, "hold": true },
+            { "roles": ["DisciplineEngineer", "EngineeringManager", "EngineeringSupervisor"], "permissions": ["DisciplineWorkspace.Create", "DisciplineWorkspace.Edit"] },
             {
-              "role": "DocumentController",
-              "module": "EngineeringDocuments",
-              "create": true,
-              "edit": true,
-              "manualNumber": true,
-              "freeze": true,
-              "unfreeze": true,
-              "hold": true,
-              "releaseHold": true
+              "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor", "Viewer"],
+              "permissions": ["DisciplineWorkspace.View", "EngineeringDocuments.View", "Transmittal.View"]
             },
-            { "role": "Viewer", "module": "EngineeringDocuments" },
-            { "role": "EngineeringSupervisor", "module": "DisciplineWorkspace", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "DisciplineWorkspace", "create": true, "edit": true },
-            { "role": "EngineeringManager", "module": "DisciplineWorkspace", "create": true, "edit": true },
-            { "role": "DocumentController", "module": "DisciplineWorkspace" },
-            { "role": "Viewer", "module": "DisciplineWorkspace" },
-            { "role": "EngineeringManager", "module": "DisciplineMaster", "create": true, "edit": true },
-            { "role": "DocumentController", "module": "MDRImport", "create": true, "delete": true, "approve": true },
-            { "role": "EngineeringManager", "module": "MDRImport", "create": true, "delete": true, "approve": true },
-            { "role": "Viewer", "module": "MDRImport" },
-            { "role": "DocumentController", "module": "OCRProcessing", "create": true },
-            { "role": "EngineeringManager", "module": "OCRProcessing", "create": true }
+            { "permission": "EngineeringDocuments.Approve", "roles": ["EngineeringManager", "EngineeringSupervisor"] },
+            {
+              "roles": ["DisciplineEngineer", "DocumentController", "EngineeringManager", "EngineeringSupervisor"],
+              "permissions": ["EngineeringDocuments.Create", "EngineeringDocuments.Edit", "EngineeringDocuments.Hold", "Transmittal.Create"]
+            },
+            {
+              "roles": ["DocumentController", "EngineeringManager"],
+              "permissions": [
+                "EngineeringDocuments.Freeze",
+                "EngineeringDocuments.ManualNumber",
+                "EngineeringDocuments.Unfreeze",
+                "MDRImport.Approve",
+                "MDRImport.Create",
+                "MDRImport.Delete",
+                "OCRProcessing.Create",
+                "OCRProcessing.View",
+                "Transmittal.Delete"
+              ]
+            },
+            {
+              "roles": ["DocumentController", "EngineeringManager", "EngineeringSupervisor"],
+              "permissions": ["EngineeringDocuments.ReleaseHold", "Transmittal.Approve", "Transmittal.Edit"]
+            },
+            { "permission": "MDRImport.View", "roles": ["DocumentController", "EngineeringManager", "Viewer"] }
           ]
         }
       },
@@ -166,37 +157,6 @@
         "payload": {
           "module": "Documents",
           "entities": {
-            "EngineeringDocument": {
-              "key": "DocumentId",
-              "permissions": { "read": "EngineeringDocuments.View" },
-              "fields": {
-                "ProjectId": "read",
-                "DisciplineId": "read",
-                "DocumentNo": "read",
-                "Title": "read",
-                "Status": "read",
-                "CommentStatus": "read",
-                "IsActive": "read",
-                "CreatedDate": "read",
-                "ModifiedDate": "read",
-                "ApprovedDate": "read",
-                "PlannedDate": "read",
-                "ActualDate": "read",
-                "EquipmentId": "read"
-              },
-              "grants": [
-                { "permission": "Relationship.View", "fields": ["EquipmentId", "IsActive"] },
-                { "permission": "DisciplineMaster.View", "fields": ["DisciplineId"] },
-                { "permission": "DisciplineWorkspace.View", "fields": ["DisciplineId", "ProjectId", "DocumentNo", "Title", "Status", "IsActive", "CreatedDate"] },
-                { "permission": "DCC.View", "fields": ["DocumentNo", "Title", "Status", "IsActive", "ModifiedDate"] }
-              ]
-            },
-            "Document": {
-              "key": "DocumentId",
-              "roles": { "read": ["SystemAdmin"] },
-              "fields": { "DocumentNo": "read", "Title": "read", "IsActive": "read", "CreatedDate": "read" },
-              "grants": [{ "permission": "Correspondence.Create", "fields": ["DocumentNo", "Title", "IsActive", "CreatedDate"] }]
-            },
             "DocumentRevision": {
               "key": "RevisionId",
               "permissions": { "read": "EngineeringDocuments.View" },
@@ -227,11 +187,6 @@
                 "Comment": "write",
                 "IsActive": "write"
               }
-            },
-            "DocumentAttachment": {
-              "key": "AttachmentId",
-              "permissions": { "read": "OCRProcessing.View" },
-              "fields": { "AIStatus": "read", "IntakeStage": "read", "IsActive": "read", "FileName": "read", "FileExtension": "read", "UploadDate": "read" }
             },
             "Transmittal": {
               "key": "TransmittalId",

@@ -129,15 +129,21 @@
         },
         "payload": {
           "module": "Task",
-          "matrix": [
-            { "role": "EngineeringManager", "module": "Task", "create": true, "edit": true },
-            { "role": "EngineeringSupervisor", "module": "Task", "create": true, "edit": true },
-            { "role": "DisciplineEngineer", "module": "Task", "create": true, "edit": true },
-            { "role": "DocumentController", "module": "Task", "create": true, "edit": true },
-            { "role": "MaintenanceEngineer", "module": "Task", "create": true, "edit": true },
-            { "role": "ContractManager", "module": "Task", "create": true, "edit": true },
-            { "role": "QAManager", "module": "Task", "create": true, "edit": true },
-            { "role": "Viewer", "module": "Task", "create": true, "edit": true }
+          "resources": ["Task"],
+          "grants": [
+            {
+              "roles": [
+                "ContractManager",
+                "DisciplineEngineer",
+                "DocumentController",
+                "EngineeringManager",
+                "EngineeringSupervisor",
+                "MaintenanceEngineer",
+                "QAManager",
+                "Viewer"
+              ],
+              "permissions": ["Task.Create", "Task.Edit", "Task.View"]
+            }
           ]
         }
       }

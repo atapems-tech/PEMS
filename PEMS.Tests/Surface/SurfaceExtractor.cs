@@ -563,8 +563,6 @@ internal sealed class SurfaceExtractor(SurfaceWorld world)
             foreach (var r in (root["roles"] as JsonArray ?? []).OfType<JsonObject>()) Add(Str(r["name"]));
             foreach (var g in (root["grants"] as JsonArray ?? []).OfType<JsonObject>()) foreach (var r in g["roles"] as JsonArray ?? []) Add(Str(r));
         }
-        AddAll(world.Db.RolePermissions.Select(r => r.RoleName).ToList());
-        AddAll(world.Db.RoleModuleActions.Select(r => r.RoleName).ToList());
         foreach (var d in await world.Store.ListPublishedAsync(SlugKinds.Workflow, SurfaceWorld.AppKey, ct))
             foreach (var t in ModelFlow.Parse(d.Key, d.PayloadJson)?.Transitions ?? []) AddAll(t.Roles);
         foreach (var h in world.Handlers.Values) AddAll(h.AllowedRoles);

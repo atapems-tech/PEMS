@@ -22,7 +22,6 @@ public class IrnReceipt : BaseEntity
     public PurchaseOrder? PurchaseOrder { get; set; }
 
     public int? MrsImportBatchId { get; set; }
-    public MrsImportBatch? MrsImportBatch { get; set; }
 
     public int ReceivedById { get; set; }
     public Employee? ReceivedBy { get; set; }

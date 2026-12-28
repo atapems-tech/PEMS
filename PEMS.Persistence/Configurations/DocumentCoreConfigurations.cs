@@ -40,11 +40,6 @@ public sealed class TransmittalItemConfiguration() : Mapping<TransmittalItem>(bu
     builder.Restrict(x => x.DocumentRevision, x => x.DocumentAttachment);
 });
 
-public sealed class TransmittalRecipientConfiguration() : Mapping<TransmittalRecipient>(builder =>
-{
-    builder.Restrict(x => x.AcknowledgedBy);
-});
-
 public sealed class EngineeringDocumentConfiguration() : Mapping<EngineeringDocument>(builder =>
 {
     builder.ToTable("EngineeringDocuments");

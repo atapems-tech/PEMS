@@ -77,7 +77,7 @@ public sealed class LetterFileAccessSqlTests(LetterFileAccessSqlTests.World worl
 
     private async Task<IActionResult[]> OpenAsync(string user, string role, string status, string level, bool active = true)
     {
-        await using var db = world.Sql.NewContext();
+        await using var db = world.Sql.NewTables();
         var letter = new Letter
         {
             LetterType = "Internal", LetterNumber = "T-" + Guid.NewGuid().ToString("N")[..12], Subject = "Subject", Body = "<p>Body</p>", LetterDate = DateTime.Today,
@@ -91,7 +91,7 @@ public sealed class LetterFileAccessSqlTests(LetterFileAccessSqlTests.World worl
             INSERT INTO LetterApprovalSteps (LetterId, StepOrder, ApproverUserId, Status, CreatedDate)
             VALUES ({letter.LetterId}, 1, {world.People[Approver].UserId}, 'Pending', SYSDATETIME());
             """);
-        db.LetterReferrals.Add(new LetterReferral { LetterId = letter.LetterId, ReferredToEmployeeId = world.People[Referred].EmployeeId });
+        db.Set<LetterReferral>().Add(new LetterReferral { LetterId = letter.LetterId, ReferredToEmployeeId = world.People[Referred].EmployeeId });
         return await RecordFileRig.OpenAsync(db, new DocumentAttachment { LetterId = letter.LetterId }, StubDefinitions.Without(null, RecordFileRig.Shipped(Model)), user, role);
     }
 }

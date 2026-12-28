@@ -14,9 +14,8 @@ public class Asset : BaseEntity
 
     public string? FunctionalLocation { get; set; }
 
-    // رابطه‌ی واقعی به FunctionalLocation - این همون "فاز بعدی"ای هست که کامنت بالا بهش اشاره می‌کرد.
+    // ردیف جدول FunctionalLocations؛ متن بالا نوشته‌ی قدیمی است
     public int? FunctionalLocationId { get; set; }
-    public FunctionalLocation? FunctionalLocationRef { get; set; }
 
     // کلاس تعمیراتی Rotating, Static, Electrical...
     public string? MaintenanceClass { get; set; }

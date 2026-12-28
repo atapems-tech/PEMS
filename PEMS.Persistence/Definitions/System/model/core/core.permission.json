@@ -11,11 +11,11 @@
       "adopt": {
         "table": { "name": "Permissions", "key": "PermissionId" },
         "write": false,
-        "columns": { "name": "Name" },
+        "columns": { "name": "Name", "action": "ActionName" },
         "system": { "is-active": "IsActive", "created-at": "CreatedDate", "created-by": null, "updated-at": null, "updated-by": null }
       }
     },
-    "fields": [{ "slug": "name", "maxLength": 200, "required": true }],
+    "fields": [{ "slug": "name", "maxLength": 200, "required": true }, { "slug": "action", "maxLength": 100, "required": true }],
     "access": { "everyone": ["read"], "derived": "none", "fixed": { "read": ["SystemAdmin"] } }
   }
 }

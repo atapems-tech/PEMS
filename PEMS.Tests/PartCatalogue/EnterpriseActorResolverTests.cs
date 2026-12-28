@@ -16,17 +16,10 @@ public class EnterpriseActorResolverTests
     private const string Key = "TestResp";
     private const int Requester = 1;
 
-    private sealed class MapActions : IRoleModuleActionService
-    {
-        public HashSet<(string Role, string Module, string Action)> Grants { get; } = new();
-        public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) =>
-            Task.FromResult(userRoles.Any(r => Grants.Contains((r, module, action))));
-    }
-
     private sealed class Fx
     {
         public required PEMSDbContext Db { get; init; }
-        public required MapActions Actions { get; init; }
+        public required FakePermissionService Permissions { get; init; }
         public required EnterpriseActorResolver Resolver { get; init; }
 
         /// <summary>The rows of the models that are a source of persons.</summary>
@@ -99,9 +92,9 @@ public class EnterpriseActorResolverTests
     private static async Task<Fx> NewFx()
     {
         var db = PemsDbContextFactory.CreateInMemory("ar_" + Guid.NewGuid().ToString("N"));
-        var actions = new MapActions();
+        var permissions = new FakePermissionService { AllowAll = false };
         var rows = new FakeRecordRows();
-        var fx = new Fx { Db = db, Actions = actions, Rows = rows, Resolver = new EnterpriseActorResolver(db, actions, ShippedPersons.Over(rows)) };
+        var fx = new Fx { Db = db, Permissions = permissions, Rows = rows, Resolver = new EnterpriseActorResolver(db, permissions, ShippedPersons.Over(rows)) };
         await fx.Emp(Requester, roles: "Reviewer");
         return fx;
     }
@@ -223,7 +216,7 @@ public class EnterpriseActorResolverTests
         var e3 = await fx.Emp(3, roles: "Reviewer");
         var p2 = await fx.Position("P2", e2);
         var p3 = await fx.Position("P3", e3);
-        fx.Actions.Grants.Add(("Reviewer", "PartCatalogue", "Review"));
+        fx.Permissions.Granted.Add(("Reviewer", "PartCatalogue", "Review"));
         await fx.Resp(positions: new[] { p2, p3 }, perm: "Review");
 
         var r = await fx.Resolve();
@@ -398,7 +391,7 @@ public class EnterpriseActorResolverTests
         var fx = await NewFx();
         var reviewer = await fx.Emp(2, roles: "Reviewer"); var plain = await fx.Emp(3, roles: "Plain");
         var g = fx.CommodityGroup();
-        fx.Actions.Grants.Add(("Reviewer", "PartCatalogue", "Review"));
+        fx.Permissions.Granted.Add(("Reviewer", "PartCatalogue", "Review"));
         fx.Responsible(g, employee: reviewer, priority: 1);
         fx.Responsible(g, employee: plain, priority: 2);
         fx.Responsible(g, employee: Requester, priority: 3);

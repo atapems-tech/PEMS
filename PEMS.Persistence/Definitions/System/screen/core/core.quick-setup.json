@@ -118,8 +118,9 @@
       "setup-grants": {
         "title": { "en": "Role permissions", "fa": "مجوزهای نقش‌ها" },
         "description": { "en": "Role permissions (counts only)", "fa": "مجوزهای نقش‌ها (فقط شمار)" },
-        "recordType": "core.role-permission",
+        "recordType": "core.role-permission-grant",
         "byGrant": true,
+        "where": { "is-active": true },
         "measures": [{ "name": "number", "fn": "count" }]
       },
       "setup-documents": {

@@ -50,20 +50,6 @@
             { "roles": ["SystemAdmin", "Definitions.Editor"], "permissions": ["Definitions.Create", "Definitions.Edit", "Definitions.View"] }
           ]
         }
-      },
-      "definition-studio-entities": {
-        "version": 1,
-        "title": { "en": "Entities of the module: who reads and writes which fields", "fa": "موجودیت‌های ماژول: چه کسی کدام فیلدها را می‌خواند و می‌نویسد" },
-        "payload": {
-          "module": "DefinitionStudio",
-          "entities": {
-            "DefinitionGrantSummary": {
-              "key": "GrantKey",
-              "roles": { "read": ["SystemAdmin"] },
-              "fields": { "Kind": "read", "DefinitionKey": "read", "AllowCount": "read", "DenyCount": "read", "RoleCount": "read" }
-            }
-          }
-        }
       }
     }
   }

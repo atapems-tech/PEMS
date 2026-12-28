@@ -8,9 +8,8 @@ using static PEMS.Shared.Localization.CurrentText;
 
 namespace PEMS.Persistence.Services;
 
-/// <summary>The central engine of the authorization decisions. AuthorizeForRolesAsync must repeat HasPermissionAsync and HasActionAsync exactly
-/// (AccessControlParityTests), as both hand over to it; so DecideAsync (roles only) has no scope and no segregation of duties: those stand only in
-/// AuthorizeAsync, which knows the user.
+/// <summary>The central engine of the authorization decisions. AuthorizeForRolesAsync knows the roles only, so it has no scope and
+/// no segregation of duties: those stand only in AuthorizeAsync, which knows the user.
 /// Security: the bypass of SystemAdmin does not count for ExecutionGate.EmergencyOverride, on both ways; a break-glass right is never implicit.</summary>
 public class AccessControlService : IAccessControlService
 {

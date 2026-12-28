@@ -13,8 +13,6 @@ public class WorkOrder : BaseEntity
 
     public int? MaintenancePlanId { get; set; }
 
-    public MaintenancePlan? MaintenancePlan { get; set; }
-
     // سررسیدی که این WorkOrder (اگر از یک MaintenancePlan تولید شده) قرار بود پوشش دهد - در لحظه‌ی تولید از MaintenancePlan.NextDueDate کپی می‌شود (کنش
     // maintenance-plan-generate-wo)، پیش از این‌که خودِ Plan آن را جلو ببرد. بدون این فیلد، محاسبه‌ی «به‌موقع تکمیل شد یا دیر» بعداً غیرممکن است چون
     // NextDueDate هر بار جلو می‌رود. برای WorkOrder های اصلاحی/اضطراری/دستی همیشه Null است؛ برای رکوردهای تاریخی پیش از این فیلد هم Null می‌ماند (طبق بند ۳۸:
@@ -38,9 +36,6 @@ public class WorkOrder : BaseEntity
     public string? AssignedTo { get; set; }
 
     public int? AssignedTeamId { get; set; }
-    public Team? AssignedTeam { get; set; }
-
-    public ICollection<WorkOrderLabor> LaborEntries { get; set; } = new List<WorkOrderLabor>();
 
     public int? AssignedEmployeeId { get; set; }
     public Employee? AssignedEmployee { get; set; }

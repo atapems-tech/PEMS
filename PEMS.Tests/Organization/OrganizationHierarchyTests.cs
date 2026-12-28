@@ -13,11 +13,6 @@ namespace PEMS.Tests.Organization;
 /// <summary>Organization Hierarchy Phase 1: اعتبارسنجی ساختار، سرویس سلسله‌مراتب، Resolver مدیر مستقیم، Import، امنیت.</summary>
 public class OrganizationHierarchyTests
 {
-    private sealed class NoActions : IRoleModuleActionService
-    {
-        public Task<bool> HasActionAsync(IEnumerable<string> userRoles, string module, string action) => Task.FromResult(true);
-    }
-
     private static PEMSDbContext NewDb() => PemsDbContextFactory.CreateInMemory("org_" + Guid.NewGuid().ToString("N"));
 
     private static async Task Employees(PEMSDbContext db, params int[] ids)
@@ -32,7 +27,7 @@ public class OrganizationHierarchyTests
         db.WorkflowActorResponsibilities.Add(new WorkflowActorResponsibility
         { ResponsibilityKey = "MGR", DisplayName = "MGR", Kind = ActorResponsibilityKinds.RequesterManager, ManagerLevel = level });
         await db.SaveChangesAsync();
-        return await new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over())
+        return await new EnterpriseActorResolver(db, new FakePermissionService(), ShippedPersons.Over())
             .ResolveAsync(new ActorResolutionRequest("MGR", requester, new Dictionary<string, string?>()));
     }
 
@@ -132,11 +127,11 @@ public class OrganizationHierarchyTests
         Assert.Equal(OrganizationIssueCodes.AssignmentExpired, (await ResolveManager(db, 1)).OrganizationIssue);
 
         holder.EndDate = null; holder.StartDate = DateTime.Now.AddDays(5); await db.SaveChangesAsync();
-        Assert.Equal(OrganizationIssueCodes.AssignmentExpired, (await new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over())
+        Assert.Equal(OrganizationIssueCodes.AssignmentExpired, (await new EnterpriseActorResolver(db, new FakePermissionService(), ShippedPersons.Over())
             .ResolveAsync(new ActorResolutionRequest("MGR", 1, new Dictionary<string, string?>()))).OrganizationIssue);
 
         holder.StartDate = DateTime.Now.AddYears(-1); (await db.Employees.FindAsync(2))!.IsActive = false; await db.SaveChangesAsync();
-        Assert.Equal(OrganizationIssueCodes.HolderEmployeeInactive, (await new EnterpriseActorResolver(db, new NoActions(), ShippedPersons.Over())
+        Assert.Equal(OrganizationIssueCodes.HolderEmployeeInactive, (await new EnterpriseActorResolver(db, new FakePermissionService(), ShippedPersons.Over())
             .ResolveAsync(new ActorResolutionRequest("MGR", 1, new Dictionary<string, string?>()))).OrganizationIssue);
     }
 

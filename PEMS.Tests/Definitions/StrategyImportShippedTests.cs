@@ -96,7 +96,7 @@ public sealed class StrategyImportShippedTests
         var posted = StagedImportRuns.Posted(StagedImportRuns.ActionOf(Profile(Strategies))!, [payload]);
         Assert.Null(await env.RunAsync("strategy-create", RcmTestFactory.Actor(7), [.. posted.Select(p => (p.Key, (object?)p.Value))]));
 
-        var made = await env.Ctx.MaintenanceStrategies.AsNoTracking().SingleAsync();
+        var made = await env.Ctx.Set<MaintenanceStrategy>().AsNoTracking().SingleAsync();
         Assert.Equal((classId, modeId, "CBM", "Operational", "Monthly"), (made.EquipmentClassId, made.FailureModeId, made.StrategyType, made.ConsequenceCategory, made.Frequency));
         Assert.Equal(("Vibration", 7.1m, 60, "Vibration route", "Draft"), (made.CbmParameter, made.AlarmThreshold, made.PfIntervalDays, made.Title, made.Status));
         Assert.False(made.IsHiddenFailure);

@@ -44,7 +44,7 @@ public sealed class AiReviewShippedTests
             Assert.True(outcome.Ok, outcome.FormError?.ToString());
         }
 
-        var made = Assert.Single(await db.EquipmentTags.AsNoTracking().ToListAsync());
+        var made = Assert.Single(await db.Set<EquipmentTag>().AsNoTracking().ToListAsync());
         Assert.Equal(("P-101A", 7, "A1"), (made.TagNumber, made.EquipmentId, made.Area));
         Assert.All(await db.AIExtractedTags.AsNoTracking().ToListAsync(), t => Assert.Equal(("Approved", (int?)7, (int?)made.TagId), (t.ReviewStatus, t.LinkedEquipmentId, t.CreatedTagId)));
     }
@@ -56,7 +56,7 @@ public sealed class AiReviewShippedTests
     {
         await using var db = await WithTagAsync();
         Assert.False((await Run(db, "ai-tag-approve", ("extractedTagId", tag), ("equipmentId", equipment), ("attachmentId", 1))).Ok);
-        Assert.Empty(await db.EquipmentTags.AsNoTracking().ToListAsync());
+        Assert.Empty(await db.Set<EquipmentTag>().AsNoTracking().ToListAsync());
         Assert.Equal("Draft", (await db.AIExtractedTags.AsNoTracking().SingleAsync()).ReviewStatus);
     }
 
@@ -77,22 +77,22 @@ public sealed class AiReviewShippedTests
     {
         await using var db = Db();
         db.Equipments.Add(new Equipment { EquipmentId = 7, TagNumber = "80-ZSX-1", Name = "Switch", IsActive = true });
-        db.Instruments.Add(new Instrument { InstrumentId = 5, EquipmentId = 7, InstrumentType = "Switch", JunctionBox = "JB-OLD", IsActive = true });
+        db.Set<Instrument>().Add(new Instrument { InstrumentId = 5, EquipmentId = 7, InstrumentType = "Switch", JunctionBox = "JB-OLD", IsActive = true });
         db.Set<TableExtractionRow>().Add(new TableExtractionRow { TableExtractionRowId = 2, TableExtractionBatchId = 1, TagNumber = "80_ZSX_1", JunctionBox = "JB-1", CableNo = "C-9", IoChannel = "3", SignalClass = null, MatchStatus = "MatchedHasInstrument", MatchedEquipmentId = 7 });
         await db.SaveChangesAsync();
 
         var outcome = await Run(db, "table-extraction-confirm-row", ("rowId", 2), ("equipmentId", 7), ("batchId", 1));
         Assert.True(outcome.Ok, outcome.FormError?.ToString());
 
-        var instrument = await db.Instruments.AsNoTracking().SingleAsync();
+        var instrument = await db.Set<Instrument>().AsNoTracking().SingleAsync();
         Assert.Equal(("JB-OLD", "C-9"), (instrument.JunctionBox, instrument.CableNumber));
-        var point = await db.IOPoints.AsNoTracking().SingleAsync();
+        var point = await db.Set<IOPoint>().AsNoTracking().SingleAsync();
         Assert.Equal((5, "80_ZSX_1", "3"), (point.InstrumentId, point.TagNumber, point.Channel));
         var row = await db.Set<TableExtractionRow>().AsNoTracking().SingleAsync();
         Assert.Equal(("Confirmed", (int?)5), (row.MatchStatus, row.ResultInstrumentId));
 
         Assert.False((await Run(db, "table-extraction-confirm-row", ("rowId", 2), ("equipmentId", 7), ("batchId", 1))).Ok);
-        Assert.Single(await db.IOPoints.AsNoTracking().ToListAsync());
+        Assert.Single(await db.Set<IOPoint>().AsNoTracking().ToListAsync());
     }
 
     [Fact]

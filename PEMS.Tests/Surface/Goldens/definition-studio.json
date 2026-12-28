@@ -48,8 +48,7 @@
       "definition-studio"
     ],
     "permission-set": [
-      "definition-studio-access",
-      "definition-studio-entities"
+      "definition-studio-access"
     ]
   },
   "facts": {

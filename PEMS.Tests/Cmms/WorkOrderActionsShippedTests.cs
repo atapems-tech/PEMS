@@ -19,10 +19,10 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     private async Task<int> WaitingAsync(bool permit, bool isolation)
     {
         var job = new JobPlan { JobPlanNumber = "JP-1", Title = "Overhaul", PermitRequired = permit, LOTORequired = isolation, IsActive = true };
-        Ctx.JobPlans.Add(job);
+        Ctx.Set<JobPlan>().Add(job);
         await Ctx.SaveChangesAsync();
         var plan = new MaintenancePlan { PlanNumber = "MP-1", Title = "PM", EquipmentId = EquipmentId, JobPlanId = job.JobPlanId, IsActive = true };
-        Ctx.MaintenancePlans.Add(plan);
+        Ctx.Set<MaintenancePlan>().Add(plan);
         await Ctx.SaveChangesAsync();
         var id = await CreateAsync();
         (await Ctx.WorkOrders.SingleAsync(w => w.WorkOrderId == id)).MaintenancePlanId = plan.MaintenancePlanId;
@@ -113,10 +113,10 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     public async Task The_older_start_passes_the_same_gate()
     {
         var job = new JobPlan { JobPlanNumber = "JP-2", Title = "Overhaul", PermitRequired = true, IsActive = true };
-        Ctx.JobPlans.Add(job);
+        Ctx.Set<JobPlan>().Add(job);
         await Ctx.SaveChangesAsync();
         var plan = new MaintenancePlan { PlanNumber = "MP-2", Title = "PM", EquipmentId = EquipmentId, JobPlanId = job.JobPlanId, IsActive = true };
-        Ctx.MaintenancePlans.Add(plan);
+        Ctx.Set<MaintenancePlan>().Add(plan);
         await Ctx.SaveChangesAsync();
         var order = new WorkOrder { EquipmentId = EquipmentId, WorkOrderNumber = "WO-OLD-1", WorkOrderType = "Preventive", Priority = "Medium", Status = "Open", MaintenancePlanId = plan.MaintenancePlanId, IsActive = true };
         Ctx.WorkOrders.Add(order);
@@ -212,13 +212,13 @@ public class WorkOrderActionsShippedTests : WorkOrderGovernanceTestBase
     {
         var id = await InExecutionAsync("Corrective");
         var item = new MaterialItem { MaterialCode = "SEAL-1", Description = "Mechanical seal", IsActive = true };
-        Ctx.MaterialItems.Add(item);
+        Ctx.Set<MaterialItem>().Add(item);
         await Ctx.SaveChangesAsync();
         void Labour(decimal hours, decimal overtime, decimal cost, bool active = true)
-            => Ctx.WorkOrderLabors.Add(new WorkOrderLabor { WorkOrderId = id, EmployeeId = Executor.EmployeeId!.Value, WorkDate = DateTime.Today, RegularHours = hours, OvertimeHours = overtime, LaborCost = cost, IsActive = active });
+            => Ctx.Set<WorkOrderLabor>().Add(new WorkOrderLabor { WorkOrderId = id, EmployeeId = Executor.EmployeeId!.Value, WorkDate = DateTime.Today, RegularHours = hours, OvertimeHours = overtime, LaborCost = cost, IsActive = active });
         Labour(4, 1, 550); Labour(9, 0, 900, active: false);
-        Ctx.MaintenanceSpareUsages.Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 2, TotalCost = 100.254m, IsActive = true });
-        Ctx.MaintenanceSpareUsages.Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 1, TotalCost = null, IsActive = true });
+        Ctx.Set<MaintenanceSpareUsage>().Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 2, TotalCost = 100.254m, IsActive = true });
+        Ctx.Set<MaintenanceSpareUsage>().Add(new MaintenanceSpareUsage { WorkOrderId = id, MaterialItemId = item.MaterialItemId, Quantity = 1, TotalCost = null, IsActive = true });
         await Ctx.SaveChangesAsync();
 
         await Do(id, "record-completion", Executor, null, [.. Data(), ("contractorName", "Seal Co"), ("contractorCost", "50.5")]);

@@ -24,20 +24,20 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         Ctx.AddRange(item, wh);
         Ctx.Users.Add(new ApplicationUser { Id = 90, UserName = "exec", NormalizedUserName = "EXEC", EmployeeId = emp, Email = "e@t.local" });
         await Ctx.SaveChangesAsync();
-        Ctx.MaterialStocks.Add(new MaterialStock { MaterialItemId = item.MaterialItemId, WarehouseId = wh.WarehouseId, OnHandQuantity = 10, IsActive = true });
+        Ctx.Set<MaterialStock>().Add(new MaterialStock { MaterialItemId = item.MaterialItemId, WarehouseId = wh.WarehouseId, OnHandQuantity = 10, IsActive = true });
         await Ctx.SaveChangesAsync();
 
         var ctl = new WorkOrderController(Ctx, new FakeCurrentUserService { UserId = 90, Roles = Executor.Roles.ToList() }, new PermissionService(Ctx, AccessControl),
             null!, PhaseAccess).WithTempData().As(this, Executor);
 
-        decimal OnHand() => Ctx.MaterialStocks.AsNoTracking().Single().OnHandQuantity;
+        decimal OnHand() => Ctx.Set<MaterialStock>().AsNoTracking().Single().OnHandQuantity;
 
         // 1) مصرف: موجودی کم می‌شود، تراکنش Issue و ردیف مصرف با هزینه ثبت می‌شود
         await ctl.AddSpareUsage(id, item.MaterialItemId, 4, 50, null);
         Assert.Equal(6, OnHand());
-        var usage = await Ctx.MaintenanceSpareUsages.AsNoTracking().SingleAsync();
+        var usage = await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync();
         Assert.Equal(200, usage.TotalCost);
-        Assert.Single(Ctx.InventoryTransactions.Where(t => t.TransactionType == "Issue" && t.WorkOrderId == id));
+        Assert.Single(Ctx.Set<InventoryTransaction>().Where(t => t.TransactionType == "Issue" && t.WorkOrderId == id));
 
         // 2) مصرف بیش از موجودی: رد با پیام مشخص، موجودی دست‌نخورده
         ctl.TempData.Clear();
@@ -49,8 +49,8 @@ public class WorkOrderMaterialIntegrationTests : WorkOrderGovernanceTestBase
         // 3) برگشت ۱ عدد: موجودی برمی‌گردد، هزینه‌ی خالص کم می‌شود
         await ctl.ReturnSpareUsage(usage.MaintenanceSpareUsageId, id, 1, "unused");
         Assert.Equal(7, OnHand());
-        Assert.Equal(150, (await Ctx.MaintenanceSpareUsages.AsNoTracking().SingleAsync()).TotalCost);
-        Assert.Single(Ctx.InventoryTransactions.Where(t => t.TransactionType == "Return"));
+        Assert.Equal(150, (await Ctx.Set<MaintenanceSpareUsage>().AsNoTracking().SingleAsync()).TotalCost);
+        Assert.Single(Ctx.Set<InventoryTransaction>().Where(t => t.TransactionType == "Return"));
 
         // 4) برگشت بیش از مقدار مصرف‌شده رد می‌شود
         ctl.TempData.Clear();
